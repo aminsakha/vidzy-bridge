@@ -160,7 +160,7 @@ deps.retrofit = retrofit
 
 deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
 
-deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
+//deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
 
 // chat
 deps.chat = "com.fanap.chat:podchat:$versions.chat"
@@ -212,7 +212,7 @@ static def addRepos(RepositoryHandler handler) {
     handler.mavenCentral()
     handler.maven { url "https://jitpack.io" }
     // Reactive network library
-    handler.maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
+//    handler.maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
     // pod chat
     handler.maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
     // cache manager
