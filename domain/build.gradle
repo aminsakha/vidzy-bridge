@@ -1,6 +1,7 @@
 plugins {
     id 'java-library'
     id 'kotlin'
+    id 'kotlin-kapt'
 }
 
 java {
@@ -9,5 +10,15 @@ java {
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    //kotlin
+    implementation deps.kotlin
+
+    implementation deps.retrofit.gson
+
+    //DI
+    implementation deps.hilt.runtime
+    kapt deps.hilt.compiler
+
+    //Async
+    implementation deps.coroutines.core
 }
