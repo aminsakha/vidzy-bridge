@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Text Size -->
+    <dimen name="text_size_tiny">6dp</dimen>
+    <dimen name="text_size_xTiny">8dp</dimen>
+    <dimen name="text_size_xxTiny">10dp</dimen>
+    <dimen name="text_size_small">12dp</dimen>
+    <dimen name="text_size_normal">13dp</dimen>
+    <dimen name="text_size_xNormal">16dp</dimen>
+    <dimen name="text_size_xxNormal">18dp</dimen>
+    <dimen name="text_size_header">20dp</dimen>
+    <dimen name="text_size_xHeader">22dp</dimen>
+    <dimen name="text_size_large">24dp</dimen>
+    <dimen name="text_size_xLarge">26dp</dimen>
+    <dimen name="text_size_xxLarge">28dp</dimen>
+    <dimen name="text_size_huge">32dp</dimen>
+
+    <!-- Margin & padding -->
+    <dimen name="margin_padding_tiny">4dp</dimen>
+    <dimen name="margin_padding_xTiny">6dp</dimen>
+    <dimen name="margin_padding_small">9dp</dimen>
+    <dimen name="margin_padding_xSmall">12dp</dimen>
+    <dimen name="margin_padding_normal">15dp</dimen>
+    <dimen name="margin_padding_xNormal">20dp</dimen>
+    <dimen name="margin_padding_xxNormal">25dp</dimen>
+    <dimen name="margin_padding_large">30dp</dimen>
+    <dimen name="margin_padding_xLarge">40dp</dimen>
+    <dimen name="margin_padding_xxLarge">50dp</dimen>
+    <dimen name="margin_padding_xxxLarge">60dp</dimen>
+
+    <!--Icon Size-->
+    <dimen name="iconSize_tiny">10dp</dimen>
+    <dimen name="iconSize_small">15dp</dimen>
+    <dimen name="iconSize_normal">20dp</dimen>
+    <dimen name="iconSize_xNormal">25dp</dimen>
+    <dimen name="iconSize_xxNormal">30dp</dimen>
+    <dimen name="iconSize_large">35dp</dimen>
+    <dimen name="iconSize_xLarge">45dp</dimen>
+
+    <dimen name="keyboard_height">180dp</dimen>
+
+    <!--Corner Radius-->
+    <dimen name="corner_radius_normal">7dp</dimen>
+    <dimen name="corner_radius_xNormal">10dp</dimen>
+    <dimen name="corner_radius_xxNormal">16dp</dimen>
+    <dimen name="corner_infinity">100dp</dimen>
+
+    <dimen name="circular_progress_size">45dp</dimen>
+    <dimen name="lottie_progress_size">70dp</dimen>
+
+    <!--layout shadow-->
+    <dimen name="shadow_default_radius">3dp</dimen>
+    <dimen name="shadow_default_distance">3dp</dimen>
+    <dimen name="shadow_default_negative_margin">-6dp</dimen>
+
+    <!--dialog-->
+    <dimen name="dialog_corner_radius">30dp</dimen>
+    <dimen name="dialog_content_bottom_padding">80dp</dimen>
+
+
+    <!--GuidLines-->
+    <item name="left_guideline_percent" format="float" type="dimen">0.04</item>
+    <item name="right_guideline_percent" format="float" type="dimen">0.96</item>
+
+    <!--Toaster-->
+    <dimen name="toaster_icon_size">30dp</dimen>
+    <dimen name="toaster_text_max_width">250dp</dimen>
+
+    <!--NoData-->
+    <dimen name="nodata_icon_size">170dp</dimen>
+    <dimen name="nodata_side_margin">40dp</dimen>
+
+    <!--toolbar-->
+    <dimen name="statusbar_height">0dp</dimen>
+    <dimen name="toolbar_height">60dp</dimen>
+    <dimen name="content_top_padding">55dp</dimen>
+    <dimen name="toolbar_plus_statusbar_height">60dp</dimen>
+    <dimen name="toolbar_bottom_corner">35dp</dimen>
+    <dimen name="toolbar_icon_size">40dp</dimen>
+
+
+</resources>

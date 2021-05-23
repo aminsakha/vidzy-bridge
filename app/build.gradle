@@ -145,7 +145,7 @@ dependencies {
     implementation deps.retrofit.runtime
     implementation deps.retrofit.gson
     implementation deps.okhttp_logging_interceptor
-//    implementation deps.network_connection
+    implementation deps.network_connection
 
     //Database
     implementation deps.room.runtime
