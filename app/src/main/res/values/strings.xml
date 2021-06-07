@@ -1,3 +1,27 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Vidzy</string>
+
+    <!--General-->
+    <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="not_available">این امکان فعلا در دسترس نیست</string>
+    <string name="login">ورود به حساب کاربری</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="ok">باشه</string>
+
+    <!--errors-->
+    <string name="error_no_network">اتصال به اینترنت را بررسی کنید</string>
+    <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
+    <string name="error_token_expired">توکن شما منقضی شده</string>
+    <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
+    <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
+    <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
+
+    <!--Date-->
+    <string name="some_minutes_ago" formatted="false">‏%s دقیقه قبل</string>
+    <string name="some_hours_ago" formatted="false">‏%s ساعت قبل</string>
+    <string name="some_days_ago" formatted="false">‏%s روز قبل</string>
+    <string name="right_now">همین الان</string>
+    <string name="yesterday">دیروز</string>
+
 </resources>

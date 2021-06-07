@@ -14,6 +14,14 @@
     <color name="white">#FFFFFFFF</color>
     <color name="shadow">#D6D6E5</color>
 
+
+    <!--toaster-->
+    <color name="toaster_background_color">#ee3A54EA</color>
+    <color name="toaster_border_color">#162371</color>
+    <color name="toaster_shadow_color">#aa162371</color>
+    <color name="toaster_divider_color">#FFFFFF</color>
+
+
     <!--*** Default material pallet ****-->
 
     <!--Black Transparent-->

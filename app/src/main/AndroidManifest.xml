@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="ir.kidzy.app">
+    package="ir.vidzy.app">
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name="ir.vidzy.app.VidzyApp"
@@ -19,6 +23,17 @@
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />
+
+        <activity android:name=".view.activity.VideoPlayerActivity"
+            android:screenOrientation="landscape"
+            android:launchMode="singleInstance">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
 
         <!--file provider-->
         <provider

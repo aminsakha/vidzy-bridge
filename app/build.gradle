@@ -24,6 +24,10 @@ android {
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // default app config
+        buildConfigField "String", "IMAGE_BASE_URL", FILE_BASE_URL
+        buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+        buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
 
         // svg support
         vectorDrawables {
@@ -60,14 +64,17 @@ android {
         bazaar {
             dimension "version"
             versionNameSuffix ".bazaar"
+            buildConfigField "String", "MARKET_RATE_PAGE", '"bazaar://details?id=ir.vidzy.app"'
         }
         podbox {
             dimension "version"
             versionNameSuffix ".podbox"
+            buildConfigField "String", "MARKET_RATE_PAGE", 'null'
         }
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
+            buildConfigField "String", "MARKET_RATE_PAGE", '"market://details?id=ir.vidzy.app"'
         }
     }
 
@@ -155,6 +162,8 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
+    //video player
+    implementation deps.exo_player
 }
 
 // set apk name for different variants
