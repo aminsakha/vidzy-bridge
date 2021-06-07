@@ -24,7 +24,7 @@
             android:name="android.max_aspect"
             android:value="2.1" />
 
-        <activity android:name=".view.activity.VideoPlayerActivity"
+        <activity android:name=".view.activity.MainActivity"
             android:screenOrientation="landscape"
             android:launchMode="singleInstance">
 
@@ -32,6 +32,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+        </activity>
+
+        <activity android:name=".view.activity.VideoPlayerActivity"
+            android:screenOrientation="landscape"
+            android:usesCleartextTraffic="true"
+            android:launchMode="singleInstance">
+
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.MAIN" />-->
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
+<!--            </intent-filter>-->
 
         </activity>
 

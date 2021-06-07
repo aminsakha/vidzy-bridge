@@ -7,7 +7,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 
 class VideoPlayerViewModel : BaseViewModel() {
 
-    private val videoUrl = "https://www.rmp-streaming.com/media/big-buck-bunny-360p.mp4"
+    private val videoUrl = "https://podspace.pod.ir/api/files/9A3NHLX8M4YXWWYA"
 
     private var videoPlayer: SimpleExoPlayer? = null
 

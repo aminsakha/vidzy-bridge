@@ -21,6 +21,8 @@
     <color name="toaster_shadow_color">#aa162371</color>
     <color name="toaster_divider_color">#FFFFFF</color>
 
+    <color name="home_main_menu_bg">#7700F0</color>
+
 
     <!--*** Default material pallet ****-->
 
