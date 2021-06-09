@@ -35,15 +35,23 @@ class SingleVideoViewModel : BaseViewModel() {
         videoPlayer?.apply {
             setMediaItem(mediaItem)
             playWhenReady = true
-
             prepare()
         }
+    }
 
+    fun playVideo() {
+        videoPlayer?.apply {
+            play()
+        }
+    }
+
+    fun pausePlayer() {
+        videoPlayer?.apply { pause() }
     }
 
     fun releasePlayer() {
-        videoPlayer?.let {
-            it.release()
+        videoPlayer?.apply {
+            release()
             videoPlayer = null
         }
     }

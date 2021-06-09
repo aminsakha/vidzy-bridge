@@ -1,17 +1,22 @@
 package ir.vidzy.app.view.activity
 
+import android.graphics.Outline
+import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
+
 
 @AndroidEntryPoint
 class SingleVideoActivity : BaseActivity() {
@@ -29,12 +34,48 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
-
         btnBack.setOnClickListener { finish() }
+        btnPlayVideo.setOnClickListener {
+            btnPlayVideo.gone()
+//            viewModel.playVideo()
+        }
 
         initRelativeVideosList()
     }
 
+    /**
+     * Player
+     */
+    private fun initializePlayer() {
+        viewModel.initialPlayer(this)
+        videoView.player = viewModel.getPlayer()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            setPLayerRoundCorner()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
+    private fun setPLayerRoundCorner() {
+        videoView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, 35f)
+            }
+        }
+        videoView.clipToOutline = true
+    }
+
+    private fun hideSystemUi() {
+        videoView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+    /**
+     * Relative videos
+     */
     private fun initRelativeVideosList() {
         val layoutManager = LinearLayoutManager(this)
         relativeVideoList.layoutManager = layoutManager
@@ -46,6 +87,9 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.adapter = relativeVideosAdapter
     }
 
+    /**
+     * Observers
+     */
     private fun initObservers() {
         //Relative videos
         viewModel.relativeVideosLoading.observe(this) { loading ->
@@ -63,5 +107,26 @@ class SingleVideoActivity : BaseActivity() {
                 addAll(videos)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        initializePlayer()
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemUi()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        viewModel.pausePlayer()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.releasePlayer()
     }
 }
