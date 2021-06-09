@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="videos"
+            type="ir.vidzy.app.model.VideoListModel" />
+
+    </data>
+
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal">
+
+        <TextView
+            android:id="@+id/txtListHeader"
+            style="@style/Text.White.Bold"
+            android:text="@{videos.title}" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/videoList"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/home_video_list_height"
+            android:layout_below="@+id/txtListHeader"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="@dimen/margin_padding_small"
+            android:requiresFadingEdge="horizontal" />
+
+    </RelativeLayout>
+</layout>

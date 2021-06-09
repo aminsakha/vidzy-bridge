@@ -7,6 +7,8 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.recyclerview.widget.DefaultItemAnimator
 import ir.vidzy.app.R
 import ir.vidzy.app.model.CategoryModel
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import kotlinx.android.synthetic.main.activity_main.*
@@ -15,14 +17,31 @@ import kotlinx.android.synthetic.main.activity_main.*
 class MainActivity : BaseActivity() {
 
     private var mainMenuVisible = false
+    private var searchBoxVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        initView()
+        initObservers()
+    }
+
+    private fun initView() {
         btnMainMenu.setOnClickListener {
             animateMainMenu()
         }
+
+        btnShowSearchBox.setOnClickListener {
+            if (searchBoxVisible) {
+                edtSearchFor.gone()
+            } else {
+                edtSearchFor.show()
+            }
+            searchBoxVisible = !searchBoxVisible
+        }
+
+        initMainMenu(mutableListOf())
     }
 
     private fun initMainMenu(categories: MutableList<CategoryModel>) {
@@ -35,6 +54,13 @@ class MainActivity : BaseActivity() {
         })
     }
 
+    /**
+     * Observers
+     */
+
+    private fun initObservers() {
+
+    }
 
     /**
      *  MainMenu animations

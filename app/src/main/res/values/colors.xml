@@ -12,7 +12,7 @@
     <color name="transparent">#00000000</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="shadow">#D6D6E5</color>
+    <color name="shadow">@color/black_transparent_30</color>
 
 
     <!--toaster-->
@@ -21,19 +21,22 @@
     <color name="toaster_shadow_color">#aa162371</color>
     <color name="toaster_divider_color">#FFFFFF</color>
 
+    <!--    Home-->
+    <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#7700F0</color>
 
 
     <!--*** Default material pallet ****-->
 
     <!--Black Transparent-->
-    <color name="black_transparent_90">#de000000</color>
+    <color name="black_transparent_90">#E6000000</color>
     <color name="black_transparent_80">#cc000000</color>
-    <color name="black_transparent_60">#a5000000</color>
-    <color name="black_transparent_50">#7e000000</color>
-    <color name="black_transparent_40">#61000000</color>
-    <color name="black_transparent_20">#39000000</color>
-    <color name="black_transparent_10">#15000000</color>
+    <color name="black_transparent_60">#99000000</color>
+    <color name="black_transparent_50">#80000000</color>
+    <color name="black_transparent_40">#66000000</color>
+    <color name="black_transparent_30">#4D000000</color>
+    <color name="black_transparent_20">#33000000</color>
+    <color name="black_transparent_10">#1A000000</color>
 
     <!--White Transparent-->
     <color name="white_transparent_80">#CCFFFFFF</color>

@@ -7,24 +7,31 @@
             type="ir.vidzy.app.model.CategoryModel" />
     </data>
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="@dimen/home_main_menu_category_image_size"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/imgCategory"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/home_main_menu_category_image_size"
-            android:src="@mipmap/ic_launcher_round"/>
+        <com.gigamole.library.ShadowLayout
+            android:id="@+id/imgCategoryParent"
+            style="@style/ShadowLayout.Bottom">
+
+            <ImageView
+                android:id="@+id/imgCategory"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/home_main_menu_category_image_size"
+                android:src="@mipmap/ic_launcher_round"/>
+
+        </com.gigamole.library.ShadowLayout>
 
         <TextView
             android:id="@+id/categoryTitle"
             style="@style/Text.White"
+            android:layout_below="@+id/imgCategoryParent"
             android:layout_width="match_parent"
             android:text="@{category.title}"/>
 
 
-    </LinearLayout>
+    </RelativeLayout>
 
 </layout>

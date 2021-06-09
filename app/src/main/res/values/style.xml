@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!--Texts-->
+
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -42,6 +44,69 @@
 
     <style name="Text.Title.White">
         <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!--Loading view-->
+
+    <style name="LottieLoadingView">
+        <item name="android:layout_width">@dimen/lottie_progress_size</item>raw
+        <item name="android:layout_height">@dimen/lottie_progress_size</item>
+        <item name="android:visibility">invisible</item>raw
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+        <item name="lottie_rawRes">@raw/loading</item>
+    </style>
+
+    <!--Image Button-->
+    <style name="ImageButton">
+        <item name="android:layout_height">@dimen/iconSize_xLarge</item>
+        <item name="android:layout_width">@dimen/iconSize_xLarge</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">@dimen/margin_padding_xTiny</item>
+    </style>
+
+    <style name="ImageButton.Small">
+        <item name="android:layout_height">@dimen/iconSize_large</item>
+        <item name="android:layout_width">@dimen/iconSize_large</item>
+    </style>
+
+
+    <!--Shadow-->
+    <style name="ShadowLayout">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="sl_shadowed">true</item>
+        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
+        <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
+    </style>
+
+    <style name="ShadowLayout.Top">
+        <item name="sl_shadow_angle">270</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom">
+        <item name="sl_shadow_angle">90</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Left">
+        <item name="sl_shadow_angle">180</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <!--Home-->
+    <style name="ImageButton.Home">
+        <item name="android:layout_height">@dimen/home_icons_size</item>
+        <item name="android:layout_width">@dimen/home_icons_size</item>
     </style>
 
 

@@ -24,4 +24,7 @@
     <string name="right_now">همین الان</string>
     <string name="yesterday">دیروز</string>
 
+    <!--Home-->
+    <string name="home_search_text_hint">دنبال چی میگردی؟</string>
+
 </resources>

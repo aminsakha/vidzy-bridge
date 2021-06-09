@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="video"
+            type="ir.vidzy.app.model.VideoModel" />
+
+    </data>
+
+
+    <RelativeLayout
+        android:id="@+id/parent"
+        android:layout_width="@dimen/home_video_item_width"
+        android:layout_height="@dimen/home_video_list_height"
+        android:background="@drawable/bg_video_item"
+        android:padding="@dimen/margin_padding_tiny"
+        android:layout_marginTop="@dimen/margin_padding_xNormal">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/videoPicture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@+id/txtTitle"
+            android:scaleType="fitXY"
+            android:src="@mipmap/ic_launcher"/>
+
+        <TextView
+            android:id="@+id/txtTitle"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:gravity="right|center_vertical"
+            android:singleLine="true"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="5"
+            android:layout_alignParentBottom="true"
+            android:text="@{video.title}" />
+
+
+    </RelativeLayout>
+</layout>
