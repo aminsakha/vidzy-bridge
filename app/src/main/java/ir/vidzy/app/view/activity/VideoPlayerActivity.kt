@@ -5,13 +5,13 @@ import android.view.View
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.viewmodel.VideoPlayerViewModel
+import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_video_player.*
 
 @AndroidEntryPoint
 class VideoPlayerActivity : BaseActivity() {
 
-    private val viewModel: VideoPlayerViewModel by viewModels()
+    private val viewModelSingle: SingleVideoViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,8 +19,8 @@ class VideoPlayerActivity : BaseActivity() {
     }
 
     private fun initializePlayer() {
-        viewModel.initialPlayer(this)
-        videoView.player = viewModel.getPlayer()
+        viewModelSingle.initialPlayer(this)
+        videoView.player = viewModelSingle.getPlayer()
     }
 
     private fun hideSystemUi() {
@@ -45,6 +45,6 @@ class VideoPlayerActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
-        viewModel.releasePlayer()
+        viewModelSingle.releasePlayer()
     }
 }

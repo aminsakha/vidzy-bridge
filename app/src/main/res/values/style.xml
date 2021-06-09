@@ -60,15 +60,20 @@
 
     <!--Image Button-->
     <style name="ImageButton">
-        <item name="android:layout_height">@dimen/iconSize_xLarge</item>
-        <item name="android:layout_width">@dimen/iconSize_xLarge</item>
+        <item name="android:layout_height">@dimen/image_button_size</item>
+        <item name="android:layout_width">@dimen/image_button_size</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:padding">@dimen/margin_padding_xTiny</item>
     </style>
 
     <style name="ImageButton.Small">
-        <item name="android:layout_height">@dimen/iconSize_large</item>
-        <item name="android:layout_width">@dimen/iconSize_large</item>
+        <item name="android:layout_height">@dimen/image_button_small_size</item>
+        <item name="android:layout_width">@dimen/image_button_small_size</item>
+    </style>
+
+    <style name="ImageButton.Big">
+        <item name="android:layout_height">@dimen/image_button_big_size</item>
+        <item name="android:layout_width">@dimen/image_button_big_size</item>
     </style>
 
 
@@ -96,6 +101,10 @@
         <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
     </style>
 
+    <style name="ShadowLayout.Bottom.Wrap">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
     <style name="ShadowLayout.Left">
         <item name="sl_shadow_angle">180</item>
         <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
@@ -107,6 +116,19 @@
     <style name="ImageButton.Home">
         <item name="android:layout_height">@dimen/home_icons_size</item>
         <item name="android:layout_width">@dimen/home_icons_size</item>
+    </style>
+
+    <!--Single Video-->
+    <style name="SingleVideoButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
+        <item name="ib_size">NORMAL</item>
+    </style>
+
+    <style name="ImageButton.PlayVideo">
+        <item name="android:layout_height">@dimen/single_video_play_button</item>
+        <item name="android:layout_width">@dimen/single_video_play_button</item>
     </style>
 
 

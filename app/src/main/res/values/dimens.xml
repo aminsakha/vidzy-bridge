@@ -58,6 +58,10 @@
     <dimen name="dialog_corner_radius">30dp</dimen>
     <dimen name="dialog_content_bottom_padding">80dp</dimen>
 
+    <!--Image button-->
+    <dimen name="image_button_size">60dp</dimen>
+    <dimen name="image_button_big_size">75dp</dimen>
+    <dimen name="image_button_small_size">45dp</dimen>
 
     <!--GuidLines-->
     <item name="left_guideline_percent" format="float" type="dimen">0.04</item>
@@ -94,4 +98,10 @@
     <dimen name="home_main_menu_grid_left_padding">60dp</dimen>
     <dimen name="home_main_menu_category_image_size">70dp</dimen>
 
+    <!--Single Video-->
+    <dimen name="single_video_button_top_margin">10dp</dimen>
+    <dimen name="single_video_play_button">100dp</dimen>
+    <dimen name="single_video_relative_videos_height">90dp</dimen>
+    <dimen name="single_video_relative_videos_width">160dp</dimen>
+    <dimen name="single_video_row_image_corner_radius">12dp</dimen>
 </resources>

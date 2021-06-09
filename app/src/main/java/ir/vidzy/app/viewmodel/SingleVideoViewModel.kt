@@ -5,7 +5,7 @@ import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 
 
-class VideoPlayerViewModel : BaseViewModel() {
+class SingleVideoViewModel : BaseViewModel() {
 
     private val videoUrl = "https://podspace.pod.ir/api/files/9A3NHLX8M4YXWWYA"
 
