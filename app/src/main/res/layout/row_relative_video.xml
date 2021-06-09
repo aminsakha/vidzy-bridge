@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+
+        <variable
+            name="video"
+            type="ir.vidzy.app.model.VideoModel" />
+
+    </data>
+
+
+    <com.gigamole.library.ShadowLayout
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:id="@+id/parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/videoPicture"
+            android:layout_width="@dimen/single_video_relative_videos_width"
+            android:layout_height="@dimen/single_video_relative_videos_height"/>
+
+    </com.gigamole.library.ShadowLayout>
+</layout>
