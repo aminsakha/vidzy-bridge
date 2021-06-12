@@ -2,7 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:id="@+id/root">
 
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
@@ -37,14 +38,13 @@
 
     <!--Player-->
     <FrameLayout
+        android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
         app:layout_constraintStart_toEndOf="@+id/btnLock"
-        app:layout_constraintTop_toTopOf="@+id/btnLock"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_marginLeft="@dimen/margin_padding_normal">
+        app:layout_constraintTop_toTopOf="@+id/btnLock">
 
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/videoView"
@@ -52,9 +52,6 @@
             android:layout_height="match_parent"
             app:fastforward_increment="30000"
             android:background="@color/black_transparent_30"
-            app:layout_constraintEnd_toStartOf="@+id/btnShare"
-            app:layout_constraintStart_toEndOf="@+id/btnLock"
-            app:layout_constraintTop_toTopOf="@+id/btnLock"
             app:rewind_increment="30000"
             app:show_timeout="10000"
             app:surface_type="surface_view"

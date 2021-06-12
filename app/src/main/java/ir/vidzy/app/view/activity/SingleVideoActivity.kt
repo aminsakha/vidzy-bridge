@@ -3,10 +3,12 @@ package ir.vidzy.app.view.activity
 import android.graphics.Outline
 import android.os.Build
 import android.os.Bundle
+import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,6 +26,7 @@ class SingleVideoActivity : BaseActivity() {
     private val viewModel: SingleVideoViewModel by viewModels()
 
     private var relativeVideosAdapter: RelativeVideosAdapter? = null
+    private var isFullScreen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,8 +39,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
         btnBack.setOnClickListener { finish() }
         btnPlayVideo.setOnClickListener {
-            btnPlayVideo.gone()
-//            viewModel.playVideo()
+            animateVideoToFullscreenAndBack()
         }
 
         initRelativeVideosList()
@@ -128,5 +130,23 @@ class SingleVideoActivity : BaseActivity() {
     override fun onStop() {
         super.onStop()
         viewModel.releasePlayer()
+    }
+
+    /**
+     * Animations
+     */
+
+    private fun animateVideoToFullscreenAndBack() {
+        val constraint1 = ConstraintSet()
+        constraint1.clone(this, R.layout.activity_single_video)
+        val constraint2 = ConstraintSet()
+        constraint2.clone(this, R.layout.activity_single_video_alt)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            TransitionManager.beginDelayedTransition(root)
+            val constraint = if (isFullScreen) constraint1 else constraint2
+            constraint.applyTo(root)
+            isFullScreen = !isFullScreen
+        }
     }
 }
