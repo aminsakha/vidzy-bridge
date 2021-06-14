@@ -1,6 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!--Guidelines-->
+    <style name="GuideLine">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
+    <style name="GuideLine.Top">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Top.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">
@@ -76,6 +118,23 @@
         <item name="android:layout_width">@dimen/image_button_big_size</item>
     </style>
 
+    <!--Button-->
+    <style name="Button">
+        <item name="android:layout_height">@dimen/primary_btn_height</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_xLarge</item>
+        <item name="android:paddingRight">@dimen/margin_padding_xLarge</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Button.Primary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+    </style>
 
     <!--Shadow-->
     <style name="ShadowLayout">

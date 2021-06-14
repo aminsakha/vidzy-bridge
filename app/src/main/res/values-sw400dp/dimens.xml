@@ -11,17 +11,5 @@
     <dimen name="primary_btn_height">60dp</dimen>
     <dimen name="primary_btn_corner_radius">30dp</dimen>
 
-    <!--login-->
-    <item name="login_otp_big_icon_vertical_bias" format="float" type="dimen">0.05</item>
-    <item name="login_success_big_icon_vertical_bias" format="float" type="dimen">0.1</item>
-
-    <!--fav row-->
-    <dimen name="fav_row_image_size">96dp</dimen>
-    <dimen name="fav_row_image_corner_radius">43dp</dimen>
-
-
-    <!--game-single-->
-    <dimen name="game_single_content_top_padding">50dp</dimen>
-    <dimen name="game_single_description_text_size">15dp</dimen>
 
 </resources>

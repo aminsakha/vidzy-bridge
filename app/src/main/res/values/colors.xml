@@ -21,9 +21,23 @@
     <color name="toaster_shadow_color">#aa162371</color>
     <color name="toaster_divider_color">#FFFFFF</color>
 
+    <!--    dialogs-->
+    <color name="dialog_back_color">@color/black_transparent_50</color>
+    <color name="dialog_bg_color">#631CAA</color>
+    <color name="dialog_stroke_color">#1AADFF</color>
+
+    <!--    buttons-->
+    <color name="button_primary_color">#0075FF</color>
+    <color name="button_primary_stroke_color">#1AADFF</color>
+
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#7700F0</color>
+
+    <!--    EditProfile-->
+    <color name="edit_profile_name_bg">#8C38E0</color>
+    <color name="edit_profile_age_selected">#571B93</color>
+    <color name="edit_profile_divider">#9B38FF</color>
 
 
     <!--*** Default material pallet ****-->
