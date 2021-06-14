@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
+        <import type="android.view.View" />
 
         <variable
             name="video"
@@ -10,34 +12,44 @@
 
     </data>
 
-
     <RelativeLayout
         android:id="@+id/parent"
         android:layout_width="@dimen/home_video_item_width"
         android:layout_height="@dimen/home_video_list_height"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
         android:background="@drawable/bg_video_item"
-        android:padding="@dimen/margin_padding_tiny"
-        android:layout_marginTop="@dimen/margin_padding_xNormal">
+        android:padding="@dimen/margin_padding_tiny">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/videoPicture"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_above="@+id/txtTitle"
-            android:scaleType="fitXY"
-            android:src="@mipmap/ic_launcher"/>
+            android:src="@mipmap/ic_launcher" />
 
         <TextView
             android:id="@+id/txtTitle"
             style="@style/Text"
-            android:layout_width="match_parent"
-            android:gravity="right|center_vertical"
-            android:singleLine="true"
-            android:ellipsize="marquee"
-            android:marqueeRepeatLimit="5"
+            android:layout_alignParentRight="true"
             android:layout_alignParentBottom="true"
-            android:text="@{video.title}" />
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:layout_toRightOf="@+id/txtEpisode"
+            android:ellipsize="marquee"
+            android:gravity="right"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
+            android:text="@{video.title}"
+            tools:text="خوک صورتی" />
 
+        <TextView
+            android:id="@+id/txtEpisode"
+            style="@style/Text"
+            android:layout_alignParentBottom="true"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:text="@{video.title}"
+            android:visibility="@{video.episode > 0 ? View.VISIBLE : View.GONE}"
+            tools:text="قسمت ۱"
+            tools:visibility="visible" />
 
     </RelativeLayout>
 </layout>
