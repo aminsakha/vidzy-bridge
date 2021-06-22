@@ -1,7 +1,46 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
+import ir.vidzy.app.R
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.Toaster
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 open class BaseActivity : AppCompatActivity() {
 
+    private var loadingDialog: DialogFragment? = null
+
+    fun showLoadingDialog() {
+        loadingDialog?.dismiss()
+        loadingDialog = DialogManager.showLoadingDialog(this)
+    }
+
+    fun hideLoadingDialog() {
+        loadingDialog?.dismiss()
+    }
+
+
+    fun showLoginActivity(showToast: Boolean = true) {
+        lifecycleScope.launch {
+            if (showToast) {
+                Toaster.message(this@BaseActivity, R.string.error_not_login)
+                delay(1500)
+            }
+            startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
+        }
+    }
+
+    fun resetApp() {
+        lifecycleScope.launch {
+            val intent = Intent(this@BaseActivity, SplashActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            finish()
+        }
+    }
 }

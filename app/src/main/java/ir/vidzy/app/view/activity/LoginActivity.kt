@@ -9,6 +9,7 @@ import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login.*
 
@@ -24,12 +25,13 @@ class LoginActivity : BaseActivity() {
         setContentView(R.layout.activity_login)
 
         initObserver()
-
     }
 
     private fun initObserver() {
         viewModel.currentState.observe(this) { loginState ->
-
+            when(loginState) {
+                LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+            }
         }
 
         viewModel.backPressedDisabled.observe(this) { disabled ->
@@ -38,6 +40,22 @@ class LoginActivity : BaseActivity() {
             else
                 btnLoginClose.show()
         }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+    }
+
+    private fun showEnterMobileFragment(){
+        showFragment(LoginEnterMobileFragment())
     }
 
 

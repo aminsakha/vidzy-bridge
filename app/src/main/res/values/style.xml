@@ -88,6 +88,22 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="EditText">
+        <item name="android:layout_height">@dimen/edit_text_height</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/bg_edit_texts</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:imeOptions">actionDone</item>
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColorHint">@color/secondaryText</item>
+    </style>
+
     <!--Loading view-->
 
     <style name="LottieLoadingView">
@@ -169,6 +185,15 @@
         <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <!--Login-->
+    <style name="EditText.Mobile">
+        <item name="android:gravity">left|center_vertical</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:inputType">phone</item>
+        <item name="android:maxLength">@integer/mobile_number_length</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
     </style>
 
     <!--Home-->

@@ -12,5 +12,6 @@
     <dimen name="primary_btn_negative_margin">-25dp</dimen>
     <dimen name="primary_btn_corner_radius">30dp</dimen>
 
+    <dimen name="edit_text_height">55dp</dimen>
 
 </resources>

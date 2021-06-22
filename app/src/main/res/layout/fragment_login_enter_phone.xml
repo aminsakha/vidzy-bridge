@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+
+    <data>
+
+        <variable
+            name="viewModel"
+            type="ir.vidzy.app.viewmodel.LoginViewModel" />
+    </data>
+
+    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <TextView
+            style="@style/Text.White.Bold"
+            android:layout_above="@+id/edtLoginMobileNum"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
+            android:text="@string/login_mobile_field_description" />
+
+        <!--phone number-->
+        <EditText
+            android:id="@+id/edtLoginMobileNum"
+            style="@style/EditText.Mobile"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_centerInParent="true"
+            android:hint="@string/login_mobile_number_hint"
+            android:text="@{viewModel.mobileNumber}" />
+
+    </RelativeLayout>
+
+
+</layout>

@@ -50,6 +50,8 @@
     <dimen name="circular_progress_size">45dp</dimen>
     <dimen name="lottie_progress_size">70dp</dimen>
 
+    <dimen name="edit_text_height">50dp</dimen>
+
     <!--layout shadow-->
     <dimen name="shadow_default_radius">3dp</dimen>
     <dimen name="shadow_default_distance">3dp</dimen>
@@ -99,6 +101,10 @@
     <dimen name="toolbar_icon_size">40dp</dimen>
 
 
+    <!--Login-->
+    <dimen name="login_mobile_field_width">250dp</dimen>
+
+
     <!--    Home-->
     <dimen name="home_icons_size">55dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
@@ -114,12 +120,10 @@
     <dimen name="home_main_menu_category_image_size">70dp</dimen>
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">80dp</dimen>
-    <dimen name="edit_profile_name_height">45dp</dimen>
     <dimen name="edit_profile_age_list_height">40dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
     <dimen name="edit_profile_avatar_list_item_size">70dp</dimen>
-
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>
