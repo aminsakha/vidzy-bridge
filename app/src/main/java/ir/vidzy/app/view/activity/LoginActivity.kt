@@ -1,0 +1,70 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.viewModels
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.viewmodel.LoginViewModel
+import kotlinx.android.synthetic.main.activity_login.*
+
+@AndroidEntryPoint
+class LoginActivity : BaseActivity() {
+
+    private val viewModel: LoginViewModel by viewModels()
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContentView(R.layout.activity_login)
+
+        initObserver()
+
+    }
+
+    private fun initObserver() {
+        viewModel.currentState.observe(this) { loginState ->
+
+        }
+
+        viewModel.backPressedDisabled.observe(this) { disabled ->
+            if (disabled)
+                btnLoginClose.hide()
+            else
+                btnLoginClose.show()
+        }
+    }
+
+
+    private fun showFragment(fragment: BaseFragment) {
+        showFragment(fragment, R.id.loginContentFrame)
+    }
+
+
+    override fun onBackPressed() {
+        if (!viewModel.isBackPressedDisabled()) {
+            handleBackPressed()
+        }
+
+    }
+
+    private fun handleBackPressed() {
+        when {
+            viewModel.isEnterPhoneNumState() -> {
+                if (isTaskRoot) {
+                    startActivity(Intent(this, MainActivity::class.java))
+                }
+                finish()
+            } else -> {
+                viewModel.backToTheLastState()
+            }
+        }
+    }
+
+
+}

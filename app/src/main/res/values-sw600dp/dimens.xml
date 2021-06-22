@@ -57,6 +57,7 @@
 
     <!--button-->
     <dimen name="primary_btn_height">70dp</dimen>
+    <dimen name="primary_btn_negative_margin">-30dp</dimen>
     <dimen name="primary_btn_corner_radius">35dp</dimen>
 
 </resources>

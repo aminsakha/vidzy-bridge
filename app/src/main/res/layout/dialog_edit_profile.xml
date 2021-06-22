@@ -217,7 +217,7 @@
             style="@style/ImageButton"
             android:layout_marginTop="@dimen/margin_padding_xxNormal"
             android:layout_marginRight="@dimen/margin_padding_xxNormal"
-            app:srcCompat="@drawable/ic_dialog_close" />
+            app:srcCompat="@drawable/ic_close" />
 
     </FrameLayout>
 

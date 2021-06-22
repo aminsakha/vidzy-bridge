@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/loginContentFrame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_login_page"
+        android:layout_margin="@dimen/margin_padding_large"/>
+
+    <!--close button-->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnLoginClose"
+        style="@style/ImageButton"
+        android:layout_alignTop="@+id/loginContentFrame"
+        android:layout_alignRight="@+id/loginContentFrame"
+        android:layout_marginTop="-20dp"
+        android:layout_marginRight="-20dp"
+        app:srcCompat="@drawable/ic_close" />
+
+    <TextView
+        android:id="@+id/btnLoginAction"
+        style="@style/Button.Primary"
+        android:layout_centerHorizontal="true"
+        android:layout_alignBottom="@+id/loginContentFrame"
+        android:layout_marginBottom="@dimen/primary_btn_negative_margin"
+        android:text="@string/dialog_update_profile_confirm_button" />
+
+</RelativeLayout>

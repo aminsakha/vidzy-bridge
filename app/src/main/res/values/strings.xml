@@ -24,6 +24,34 @@
     <string name="right_now">همین الان</string>
     <string name="yesterday">دیروز</string>
 
+    <!--Splash-->
+    <string name="splash_version" formatted="false">Version : %s</string>
+
+    <!--Login-->
+    <string name="login_otp_page_title">ورود با شماره موبایل</string>
+    <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
+    <string name="login_otp_page_description">لطفا شماره خود را تایید کنید</string>
+    <string name="login_mobile_number_hint">۰۹.........</string>
+    <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
+    <string name="login_btn_validate_otp_code">ثبت و ورود</string>
+    <string name="login_btn_dependent_login">شماره نداری؟</string>
+    <string name="login_validate_code_page_title">ورود کد تایید</string>
+    <string name="login_validate_code_page_description">لطفا کد دریافتی را در کادر زیر وارد کنید</string>
+    <string name="login_successful_page_title">ورود موفقیت آمیز</string>
+    <string name="login_successful_page_description1">تبریک !</string>
+    <string name="login_successful_page_description2">با موفقیت وارد شدید</string>
+    <string name="login_about_page_title">درباره ما</string>
+    <string name="login_privacy_title">حریم خصوصی</string>
+    <!--login errors-->
+    <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
+    <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
+    <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با صفر وارد کنید</string>
+    <string name="login_username_error_empty">لطفا نام کاربری دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_short">طول نام کاربری باید بیش از ۴ کارکتر باشد</string>
+    <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
+    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+
     <!--Home-->
     <string name="home_search_text_hint">دنبال چی میگردی؟</string>
 
