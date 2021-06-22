@@ -117,3 +117,15 @@ fun Activity.hideKeyboard(view: View) {
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
     inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
 }
+
+/**
+ * Avatars Grid size
+ **/
+
+fun Activity.getAvatarGridSize(): Int {
+    return when (getDeviceSizeCategory()) {
+        DeviceSize.TABLET -> 5
+        DeviceSize.PHONE_SMALL -> 3
+        else -> 4
+    }
+}

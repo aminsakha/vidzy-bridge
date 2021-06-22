@@ -2,6 +2,7 @@
 <resources>
 
     <integer name="mobile_number_length">11</integer>
+    <integer name="username_limit">25</integer>
     <integer name="anim_duration_medium">500</integer>
 
 </resources>

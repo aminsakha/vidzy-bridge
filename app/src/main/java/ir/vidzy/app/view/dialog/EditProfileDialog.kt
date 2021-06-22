@@ -14,12 +14,13 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.material.tabs.TabLayoutMediator
 import ir.vidzy.app.R
-import ir.vidzy.app.databinding.RowAgeRangeBinding
 import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.AgeRangeAdapter
+import ir.vidzy.app.view.adapter.AvatarPagerAdapter
+import ir.vidzy.app.view.adapter.AvatarsGridAdapter
 import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 import kotlinx.android.synthetic.main.dialog_edit_profile.*
-import kotlinx.android.synthetic.main.row_avatar_item.view.*
 import kotlinx.android.synthetic.main.row_avatar_item.view.avatar
 import kotlinx.android.synthetic.main.row_avatar_list.view.*
 import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.*
@@ -33,8 +34,6 @@ class EditProfileDialog : BaseDialog() {
     private var currentAvatar: String? = null
     private var avatarPagerAdapter: AvatarPagerAdapter? = null
     private var avatarsList: MutableList<AvatarsModel> = arrayListOf()
-
-    private val ageRange = mutableListOf(5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)
 
     fun setValues(
         currentName: String,
@@ -100,7 +99,7 @@ class EditProfileDialog : BaseDialog() {
     }
 
     private fun initAvatarsList() {
-        avatarPagerAdapter = AvatarPagerAdapter(avatarsList) { selectedAvatar ->
+        avatarPagerAdapter = AvatarPagerAdapter(avatarsList, currentAvatar, getGridNumColumns()) { selectedAvatar ->
             currentAvatar = selectedAvatar
             userAvatar.loadAvatar(selectedAvatar)
             avatarPagerAdapter?.notifyDataSetChanged()
@@ -145,11 +144,7 @@ class EditProfileDialog : BaseDialog() {
 
     private fun getGridNumColumns(): Int {
         activity?.let {
-            return when (it.getDeviceSizeCategory()) {
-                DeviceSize.TABLET -> 5
-                DeviceSize.PHONE_SMALL -> 3
-                else -> 4
-            }
+            return it.getAvatarGridSize()
         } ?: kotlin.run {
             return 4
         }
@@ -167,113 +162,13 @@ class EditProfileDialog : BaseDialog() {
         }
     }
 
-    private var selectedAvatarTabPosition = -1
-    private var selectedAvatarListPosition = -1
-
-    // Avatar PagerAdapter
-    inner class AvatarPagerAdapter(
-        objects: MutableList<AvatarsModel>,
-        val onClick: (String) -> Unit
-    ) :
-        BaseRecyclerAdapter<AvatarsModel, AvatarPagerAdapter.AvatarPagerViewHolder>(objects) {
-
-        private lateinit var inflater: LayoutInflater
-
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AvatarPagerViewHolder {
-            if (!::inflater.isInitialized) {
-                inflater = LayoutInflater.from(parent.context)
-            }
-
-            return AvatarPagerViewHolder(inflater.inflate(R.layout.row_avatar_list, parent, false))
-        }
-
-        override fun onBindViewHolder(holder: AvatarPagerViewHolder, position: Int) {
-            holder.bind(getItem(position), position)
-        }
-
-        inner class AvatarPagerViewHolder(private val view: View) : RecyclerView.ViewHolder(view) {
-            fun bind(avatarsModel: AvatarsModel, position: Int) {
-                view.avatarList.layoutManager = GridLayoutManager(view.context, getGridNumColumns())
-                view.avatarList.itemAnimator = DefaultItemAnimator()
-                view.avatarList.setHasFixedSize(true)
-                val adapter = AvatarsAdapter(position, avatarsModel.categoryAvatars, onClick)
-                view.avatarList.adapter = adapter
-                currentAvatar?.let { adapter.setCurrentAvatar(it) }
-            }
-        }
-    }
-
-    inner class AvatarsAdapter(private val tabIndex : Int, objects: MutableList<String>, val onClick: (String) -> Unit) :
-        BaseRecyclerAdapter<String, AvatarsAdapter.AvatarViewHolder>(objects) {
-
-        private lateinit var inflater: LayoutInflater
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AvatarViewHolder {
-            if (!::inflater.isInitialized) {
-                inflater = LayoutInflater.from(parent.context)
-            }
-
-            return AvatarViewHolder(inflater.inflate(R.layout.row_avatar_item, parent, false))
-        }
-
-        override fun onBindViewHolder(holder: AvatarViewHolder, position: Int) {
-            holder.bind(getItem(position), position)
-        }
-
-        inner class AvatarViewHolder(private val view: View) :
-            RecyclerView.ViewHolder(view) {
-
-            fun bind(avatar: String, position: Int) {
-
-                view.avatar.loadCircleImage(avatar)
-
-                if (tabIndex == selectedAvatarTabPosition && position == selectedAvatarListPosition)
-                    view.selectedAvatar.show()
-                else
-                    view.selectedAvatar.gone()
-
-                view.avatarParent.setOnClickListener {
-                    changeSelectedPosition(position)
-                    onClick(avatar)
-                }
-            }
-        }
-
-        fun setCurrentAvatar(currentAvatar: String): Int {
-            val currentIndex = findCurrentAvatarPosition(currentAvatar)
-            changeSelectedPosition(currentIndex)
-            return currentIndex
-        }
-
-        private fun findCurrentAvatarPosition(currentAvatar: String): Int {
-            allItems.forEachIndexed { index, avatar ->
-                if (avatar == currentAvatar)
-                    return index
-            }
-            return -1
-        }
-
-        private fun changeSelectedPosition(newPosition: Int) {
-            val lastSelected = selectedAvatarListPosition
-            selectedAvatarListPosition = newPosition
-            selectedAvatarTabPosition = tabIndex
-
-            notifyItemChanged(lastSelected)
-            notifyItemChanged(selectedAvatarListPosition)
-        }
-
-    }
-
-
     /**
      * Age range
      */
     private fun initAgeRange() {
-        ageRangeList.layoutManager =
-            LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
+        ageRangeList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         ageRangeList.itemAnimator = null
-        val ageRangeAdapter = AgeRangeAdapter(ageRange) { newAge ->
+        val ageRangeAdapter = AgeRangeAdapter(mutableListOf(5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)) { newAge ->
             currentAge = newAge
         }
         ageRangeList.adapter = ageRangeAdapter
@@ -285,68 +180,6 @@ class EditProfileDialog : BaseDialog() {
                     it.scrollToPosition(index)
                 }
         }
-    }
-
-    // Age Range Adapter
-    inner class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
-        BaseRecyclerAdapter<Int, AgeRangeAdapter.AgeRangeViewHolder>(objects) {
-
-        private lateinit var inflater: LayoutInflater
-        private var selectedPosition = -1
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AgeRangeViewHolder {
-            if (!::inflater.isInitialized) {
-                inflater = LayoutInflater.from(parent.context)
-            }
-
-            return AgeRangeViewHolder(RowAgeRangeBinding.inflate(inflater, parent, false))
-        }
-
-        override fun onBindViewHolder(holder: AgeRangeViewHolder, position: Int) {
-            holder.bind(getItem(position), position)
-        }
-
-        inner class AgeRangeViewHolder(private val binding: RowAgeRangeBinding) :
-            RecyclerView.ViewHolder(binding.root) {
-
-            fun bind(age: Int, position: Int) {
-                binding.age = age
-                binding.executePendingBindings()
-
-                if (position == selectedPosition)
-                    binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age_selected)
-                else
-                    binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age)
-
-                binding.txtAge.setOnClickListener {
-                    changeSelectedPosition(position)
-                    onClick(age)
-                }
-            }
-        }
-
-        fun setCurrentAge(currentAge: Int): Int {
-            val currentIndex = findCurrentAgePosition(currentAge)
-            changeSelectedPosition(currentIndex)
-            return currentIndex
-        }
-
-        private fun findCurrentAgePosition(currentAge: Int): Int {
-            allItems.forEachIndexed { index, age ->
-                if (age == currentAge)
-                    return index
-            }
-            return -1
-        }
-
-        private fun changeSelectedPosition(newPosition: Int) {
-            val lastSelected = selectedPosition
-            selectedPosition = newPosition
-
-            notifyItemChanged(lastSelected)
-            notifyItemChanged(selectedPosition)
-        }
-
     }
 
 }

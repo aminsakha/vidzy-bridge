@@ -9,6 +9,7 @@ import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.LoginEnterDataFragment
 import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login.*
@@ -31,6 +32,7 @@ class LoginActivity : BaseActivity() {
         viewModel.currentState.observe(this) { loginState ->
             when(loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
             }
         }
 
@@ -54,10 +56,17 @@ class LoginActivity : BaseActivity() {
         }
     }
 
+    /**
+     * Fragments
+     */
+
     private fun showEnterMobileFragment(){
         showFragment(LoginEnterMobileFragment())
     }
 
+    private fun showEnterUserDataFragment(){
+        showFragment(LoginEnterDataFragment())
+    }
 
     private fun showFragment(fragment: BaseFragment) {
         showFragment(fragment, R.id.loginContentFrame)
