@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+
+        <import type="android.view.View"/>
+
+        <variable
+            name="viewModel"
+            type="ir.vidzy.app.viewmodel.LoginViewModel" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
+        android:gravity="center"
+        android:animateLayoutChanges="true"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/Text.White.Bold"
+            android:text="@string/login_validate_code_description" />
+
+        <TextView
+            style="@style/Text.White"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:text="@{String.format(@string/login_validate_code_sent_to, viewModel.mobileNumber)}" />
+
+        <com.mukesh.OtpView
+            android:id="@+id/otpCodeView"
+            style="@style/LoginOtpView"
+            android:text="@={viewModel.otpCode}" />
+
+        <TextView
+            android:id="@+id/optCodeTimer"
+            style="@style/Text.Secondary"
+            android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
+            android:visibility="@{viewModel.canSendCodeAgain() ? View.GONE : View.VISIBLE}"
+            android:textSize="@dimen/text_size_normal" />
+
+        <TextView
+            android:id="@+id/btnSendCodeAgain"
+            style="@style/Button"
+            android:visibility="@{viewModel.canSendCodeAgain() ? View.VISIBLE : View.GONE}"
+            android:onClick="@{() -> viewModel.sendOtpCode()}"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:text="@string/login_validate_send_code_again"/>
+
+    </LinearLayout>
+</layout>

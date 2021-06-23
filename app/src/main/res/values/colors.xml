@@ -35,7 +35,7 @@
     <color name="home_main_menu_bg">#7700F0</color>
 
     <!--    EditProfile-->
-    <color name="edit_profile_name_bg">#8C38E0</color>
+    <color name="fields_bg">#8C38E0</color>
     <color name="edit_profile_age_selected">#571B93</color>
     <color name="edit_profile_divider">#9B38FF</color>
 

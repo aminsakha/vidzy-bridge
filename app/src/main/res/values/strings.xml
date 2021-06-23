@@ -35,8 +35,10 @@
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_btn_validate_otp_code">ثبت و ورود</string>
     <string name="login_btn_dependent_login">شماره نداری؟</string>
-    <string name="login_validate_code_page_title">ورود کد تایید</string>
-    <string name="login_validate_code_page_description">لطفا کد دریافتی را در کادر زیر وارد کنید</string>
+    <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
+    <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">ورود موفقیت آمیز</string>
     <string name="login_successful_page_description1">تبریک !</string>
     <string name="login_successful_page_description2">با موفقیت وارد شدید</string>

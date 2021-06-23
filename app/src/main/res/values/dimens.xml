@@ -103,6 +103,7 @@
 
     <!--Login-->
     <dimen name="login_mobile_field_width">250dp</dimen>
+    <dimen name="login_otp_view_size">60dp</dimen>
 
 
     <!--    Home-->

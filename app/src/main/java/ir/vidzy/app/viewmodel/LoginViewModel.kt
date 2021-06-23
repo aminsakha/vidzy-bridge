@@ -1,5 +1,6 @@
 package ir.vidzy.app.viewmodel
 
+import android.os.Handler
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.R
@@ -13,6 +14,8 @@ class LoginViewModel () : BaseViewModel() {
         private const val MOBILE_NUMBER_LENGTH = 11
         private const val USERNAME_MIN_LENGTH = 5
         private const val OTP_CODE_LENGTH = 6
+
+        private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
     }
 
 
@@ -22,11 +25,15 @@ class LoginViewModel () : BaseViewModel() {
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastState: LoginState? = null
 
+    private val handler = Handler()
+
     var mobileNumber = ""
     var username = ""
     var userAge = 0
     var userAvatar = ""
     var otpCode = ""
+
+    var secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
@@ -142,5 +149,21 @@ class LoginViewModel () : BaseViewModel() {
     fun clearFields() {
         // because it called each time view created
         errorEvent.value = ErrorEvent(text = "")
+    }
+
+    fun sendOtpCode() {
+        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
+        startSendAgainTimer()
+    }
+
+    fun canSendCodeAgain(): Boolean = secondsToSendCodeAgain <= 0
+
+    private fun startSendAgainTimer() {
+        handler.postDelayed(updateSendAgainTimer, 1000)
+    }
+
+    private val updateSendAgainTimer = Runnable {
+        secondsToSendCodeAgain -= 1
+        startSendAgainTimer()
     }
 }
