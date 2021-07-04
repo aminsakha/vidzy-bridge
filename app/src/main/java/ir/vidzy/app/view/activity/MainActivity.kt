@@ -32,6 +32,8 @@ class MainActivity : BaseActivity() {
             animateMainMenu()
         }
 
+        userAvatarParent.setOnClickListener {  }
+
         btnShowSearchBox.setOnClickListener {
             if (searchBoxVisible) {
                 edtSearchFor.gone()

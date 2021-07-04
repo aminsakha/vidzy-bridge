@@ -1,0 +1,132 @@
+package ir.vidzy.data.source
+
+import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.mappers.toEntity
+import ir.vidzy.data.model.body.ConfirmOTPBody
+import ir.vidzy.data.model.body.RequestOTPBody
+import ir.vidzy.data.model.body.RevokeTokenBody
+import ir.vidzy.data.model.entity.UserEntity
+import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.base.Result
+import javax.inject.Inject
+
+class AuthDataSource @Inject constructor(
+    private val authApiService: AuthApiService,
+    private val userDAO: UserDAO,
+    private val vidzyPref: VidzyPreferences
+) {
+
+
+    suspend fun getSavedMobileNumber(): String? = vidzyPref.loggedInMobileNumber
+
+    suspend fun getSavedUserName(): String? = vidzyPref.loggedInUsername
+
+    /**
+     * Request to send a code to user's mobile number
+     *
+     * @param mobileNumber User's mobile number
+     *
+     */
+    suspend fun requestOTP(mobileNumber: String,childName:String): Result<Unit> {
+        return when (val response =
+            authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
+            is NetworkResponse.Success -> {
+                vidzyPref.keyId = response.body.singleResult.keyId
+                Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
+     * Confirm OTP code and Login user
+     *
+     * @param code OTP code that sent to user mobile number
+     * @param mobileNumber User's mobile number
+     *
+     */
+    suspend fun confirmOTP(
+        code: String,
+        mobileNumber: String
+    ): Result<Unit> {
+        // get key id from preferences
+        val keyId = vidzyPref.keyId!!
+        return when (val response =
+            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
+            is NetworkResponse.Success -> {
+                //save user in database
+                val body = response.body.singleResult
+                saveUserAccessToken(body.accessToken, body.refreshToken)
+                // save user data
+                saveUserInDatabase(body.toDomain().toEntity())
+
+                return Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError( response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun revokeToken(): Result<Unit> {
+        if (!vidzyPref.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val response =
+            authApiService.revokeToken(RevokeTokenBody(vidzyPref.refreshToken!!))) {
+            is NetworkResponse.Success -> {
+                userDAO.removeTable()
+                vidzyPref.clearAll()
+                return Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * save user in database after successful login
+     */
+    private suspend fun saveUserInDatabase(userEntity: UserEntity) {
+        //first remove old user data then save new user
+        userDAO.removeTable()
+        userDAO.saveUser(userEntity)
+    }
+
+    /**
+     * save user accessToken and refreshToken in preferences
+     */
+    private fun saveUserAccessToken(accessToken: String, refreshToken: String) {
+        vidzyPref.userToken = accessToken
+        vidzyPref.refreshToken = refreshToken
+    }
+}

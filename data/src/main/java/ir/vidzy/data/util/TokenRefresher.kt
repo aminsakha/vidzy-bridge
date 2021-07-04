@@ -1,0 +1,48 @@
+package ir.vidzy.data.util
+
+import ir.vidzy.data.api.RefreshTokenApiService
+import ir.vidzy.data.model.body.RefreshTokenBody
+import ir.vidzy.data.preferences.VidzyPreferences
+import javax.inject.Inject
+
+class TokenRefresher @Inject constructor(
+    private val refreshTokenApiService: RefreshTokenApiService,
+    private val vidzyPreferences: VidzyPreferences
+) {
+
+    private val RETRY_LIMIT = 3
+    private var retryCounter = 0
+
+    /**
+     * Refresh token and save it in preferences then return new token, return null if can't refresh token
+     */
+    fun refreshToken() : String? {
+        retryCounter += 1
+        val refreshToken = vidzyPreferences.refreshToken
+        refreshToken?.let {
+            val tokenResponse = refreshTokenApiService.refreshToken(it).execute()
+            if (tokenResponse.isSuccessful) {
+                resetCounter()
+                // save new token
+                val body = tokenResponse.body()!!.singleResult
+                vidzyPreferences.userToken = body.accessToken
+                vidzyPreferences.refreshToken = body.refreshToken
+
+                return body.accessToken
+            }
+        }
+
+        //Refresh Token fail when changing server configurations, set a counter to prevent a loop
+        if (counterHitLimit()) {
+            resetCounter()
+            vidzyPreferences.clearAll()
+        }
+
+
+        return null
+    }
+
+    private fun resetCounter() { retryCounter = 0}
+    private fun counterHitLimit() : Boolean = retryCounter >= RETRY_LIMIT
+
+}

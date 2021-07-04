@@ -1,0 +1,39 @@
+package ir.vidzy.app.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ActivityComponent
+import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.repository.AuthRepository
+import ir.vidzy.data.source.AuthDataSource
+import ir.vidzy.domain.repository.IAuthRepository
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import javax.inject.Singleton
+
+@Module
+@InstallIn(ActivityComponent::class)
+abstract class AuthBindingModule {
+    @Singleton
+    @Binds
+    abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
+}
+
+@Module
+@InstallIn(ActivityComponent::class)
+class AuthModule {
+
+    @Provides
+    fun provideAuthUseCase(authRepository: AuthRepository) : AuthRepositoryUseCase = AuthRepositoryUseCase(authRepository)
+
+    @Provides
+    fun provideAuthDataSource(
+        authApiService: AuthApiService,
+        userDAO: UserDAO,
+        vidzyPref: VidzyPreferences,
+    ) = AuthDataSource(authApiService, userDAO, vidzyPref)
+
+}

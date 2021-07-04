@@ -42,6 +42,8 @@ open class BaseViewModel : ViewModel() {
         return true
     }
 
+    fun noConnection(): Boolean = !hasConnection()
+
     fun handleError(error: Error) {
         if (error is Error.NotLoggedIn || error is Error.TokenExpired)
             notLoggedIn.value = true

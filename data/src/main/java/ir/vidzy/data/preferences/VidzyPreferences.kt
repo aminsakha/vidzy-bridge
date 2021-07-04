@@ -1,0 +1,80 @@
+package ir.vidzy.data.preferences
+
+import android.content.SharedPreferences
+import android.text.TextUtils
+import javax.inject.Inject
+
+class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
+
+    companion object {
+        private const val PREF_KEY_ID = "Pref_key_id"
+        private const val PREF_USER_TOKEN = "Pref_user_token"
+        private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
+
+
+        //save logged in user data
+        private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
+        private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
+    }
+
+    private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
+        val editor = edit()
+        operation(editor)
+        editor.apply()
+    }
+
+
+    /**
+     * Authentication
+     */
+    var keyId: String?
+        get() = sharedPreferences.getString(PREF_KEY_ID, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_KEY_ID, value)
+        }
+
+    var userToken: String?
+        get() = sharedPreferences.getString(PREF_USER_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_USER_TOKEN, value)
+        }
+
+    var refreshToken: String?
+        get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_REFRESH_TOKEN, value)
+        }
+
+    fun isUserLoggedIn(): Boolean {
+        return !TextUtils.isEmpty(userToken)
+    }
+
+
+    /**
+     * Saved logged in data
+     */
+
+    var loggedInUsername: String?
+    get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME,null)
+    set(value) = sharedPreferences.edit {
+        it.putString(PREF_LOGGED_IN_USERNAME,value)
+    }
+
+    var loggedInMobileNumber: String?
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER,null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER,value)
+        }
+
+    /**
+     * Clear preferences
+     */
+
+    fun clearAll() {
+        // because we don't want clear logged in data after logout!
+        sharedPreferences.edit().remove(PREF_KEY_ID).apply()
+        sharedPreferences.edit().remove(PREF_USER_TOKEN).apply()
+        sharedPreferences.edit().remove(PREF_REFRESH_TOKEN).apply()
+    }
+
+}

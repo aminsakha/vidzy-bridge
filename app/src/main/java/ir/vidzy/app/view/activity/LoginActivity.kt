@@ -11,6 +11,8 @@ import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.LoginEnterDataFragment
 import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
+import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login.*
 
@@ -25,7 +27,18 @@ class LoginActivity : BaseActivity() {
 
         setContentView(R.layout.activity_login)
 
+        initView()
         initObserver()
+    }
+
+    private fun initView() {
+        btnLoginAction.setOnClickListener {
+            when {
+                viewModel.isEnterPhoneNumState() -> viewModel.showEnterUserData()
+                viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                else -> viewModel.confirmOtpCode()
+            }
+        }
     }
 
     private fun initObserver() {
@@ -33,6 +46,11 @@ class LoginActivity : BaseActivity() {
             when(loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
                 LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
+                LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                    Toaster.message(this, R.string.login_successful_page_description)
+                    finish()
+                }
             }
         }
 
@@ -68,6 +86,10 @@ class LoginActivity : BaseActivity() {
         showFragment(LoginEnterDataFragment())
     }
 
+    private fun showValidateCodeFragment(){
+        showFragment(LoginValidateCodeFragment())
+    }
+
     private fun showFragment(fragment: BaseFragment) {
         showFragment(fragment, R.id.loginContentFrame)
     }
@@ -77,7 +99,6 @@ class LoginActivity : BaseActivity() {
         if (!viewModel.isBackPressedDisabled()) {
             handleBackPressed()
         }
-
     }
 
     private fun handleBackPressed() {

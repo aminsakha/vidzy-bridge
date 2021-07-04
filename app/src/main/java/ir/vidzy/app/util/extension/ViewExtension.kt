@@ -43,6 +43,14 @@ fun View.dpToPx(dip: Int): Int =
         .toInt()
 
 /**
+ * Vidzy click listener
+ */
+
+fun View.setVidzyClickListener(clickListener: View.OnClickListener) {
+    setOnClickListener(clickListener)
+}
+
+/**
  * Change background color of a shape set as view's background
  */
 fun View.changeDrawableBackgroundColor(

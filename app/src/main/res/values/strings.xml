@@ -40,8 +40,7 @@
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
     <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">ورود موفقیت آمیز</string>
-    <string name="login_successful_page_description1">تبریک !</string>
-    <string name="login_successful_page_description2">با موفقیت وارد شدید</string>
+    <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
     <string name="login_about_page_title">درباره ما</string>
     <string name="login_privacy_title">حریم خصوصی</string>
     <!--login errors-->

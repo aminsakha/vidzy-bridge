@@ -1,0 +1,21 @@
+package ir.vidzy.domain.usecase
+
+import ir.vidzy.domain.repository.IAuthRepository
+import javax.inject.Inject
+
+class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAuthRepository) {
+
+    suspend fun getSavesMobileNumber() = iAuthRepository.getSavesMobileNumber()
+
+    suspend fun getSavesUserName() = iAuthRepository.getSavesUserName()
+
+    suspend fun requestOTP(mobileNumber: String, childName: String) =
+        iAuthRepository.requestOTP(mobileNumber, childName)
+
+    suspend fun confirmOTP(code: String, mobileNumber: String) =
+        iAuthRepository.confirmOTP(code, mobileNumber)
+
+    suspend fun revokeToken(refreshToken: String) =
+        iAuthRepository.revokeToken(refreshToken)
+
+}

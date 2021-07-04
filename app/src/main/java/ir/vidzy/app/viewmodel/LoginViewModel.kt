@@ -3,12 +3,21 @@ package ir.vidzy.app.viewmodel
 import android.os.Handler
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.toErrorEvent
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import kotlinx.coroutines.launch
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.base.Error
+import javax.inject.Inject
 
 
-class LoginViewModel () : BaseViewModel() {
+class LoginViewModel @Inject constructor(
+    private val authRepositoryUseCase: AuthRepositoryUseCase
+) : BaseViewModel() {
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
@@ -19,7 +28,7 @@ class LoginViewModel () : BaseViewModel() {
     }
 
 
-    enum class LoginState { ENTER_PHONE_NUM, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US ,PRIVACY_POLICY}
+    enum class LoginState { ENTER_PHONE_NUM, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
 
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
@@ -43,29 +52,48 @@ class LoginViewModel () : BaseViewModel() {
 
     init {
         showEnterPhoneNum()
+        getSavedLoggedInData()
+    }
+
+    private fun getSavedLoggedInData() {
+        viewModelScope.launch {
+            authRepositoryUseCase.getSavesMobileNumber()?.let {
+                mobileNumber = it
+            }
+
+            authRepositoryUseCase.getSavesUserName()?.let { username = it }
+        }
     }
 
 
     // navigation through fragments
 
-    fun isEnterPhoneNumState() : Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
+    fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
 
     fun showEnterPhoneNum() {
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
+
+    fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
 
     fun showEnterUserData() {
         changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
     private fun showValidateOtp() {
+        // reset send again timer
+        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
+        startSendAgainTimer()
+        // reset code
         otpCode = ""
+
         changeLoginState(LoginState.VALIDATE_OTP_CODE)
     }
 
     fun showAboutUs() {
         changeLoginState(LoginState.ABOUT_US)
     }
+
     fun showPrivacyPolicy() {
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
@@ -94,7 +122,7 @@ class LoginViewModel () : BaseViewModel() {
     fun isBackPressedDisabled(): Boolean = backPressedDisabled.value == true
 
     // Validators
-    internal fun isMobileNumberValid(): Boolean {
+    private fun isMobileNumberValid(): Boolean {
         when {
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
@@ -151,10 +179,50 @@ class LoginViewModel () : BaseViewModel() {
         errorEvent.value = ErrorEvent(text = "")
     }
 
+
+    /**
+     * Login API
+     */
     fun sendOtpCode() {
-        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
-        startSendAgainTimer()
+        if (!isMobileNumberValid() || !isUsernameValid())
+            return
+
+        if (noConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {
+                is Result.Success -> showValidateOtp()
+                is Result.Error -> errorEvent.value = result.error.toEvent()
+            }
+        }
     }
+
+    fun confirmOtpCode() {
+        if (!isOTPCodeValid())
+            return
+
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                authRepositoryUseCase.confirmOTP(otpCode, mobileNumber).also { stopLoading() }) {
+                is Result.Success -> showSuccessLogin()
+                is Result.Error -> errorEvent.value = result.error.toEvent()
+            }
+        }
+    }
+
 
     fun canSendCodeAgain(): Boolean = secondsToSendCodeAgain <= 0
 
@@ -166,4 +234,6 @@ class LoginViewModel () : BaseViewModel() {
         secondsToSendCodeAgain -= 1
         startSendAgainTimer()
     }
+
+
 }
