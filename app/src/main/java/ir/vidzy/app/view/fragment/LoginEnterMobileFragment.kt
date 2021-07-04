@@ -26,6 +26,7 @@ class LoginEnterMobileFragment: BaseFragment() {
             inflater, R.layout.fragment_login_enter_phone, container, false
         )
 
+        binding.viewModel = viewModel
         return binding.root
     }
 

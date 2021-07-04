@@ -36,13 +36,11 @@
             android:id="@+id/optCodeTimer"
             style="@style/Text.Secondary"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
-            android:visibility="@{viewModel.canSendCodeAgain() ? View.GONE : View.VISIBLE}"
             android:textSize="@dimen/text_size_normal" />
 
         <TextView
             android:id="@+id/btnSendCodeAgain"
             style="@style/Button"
-            android:visibility="@{viewModel.canSendCodeAgain() ? View.VISIBLE : View.GONE}"
             android:onClick="@{() -> viewModel.sendOtpCode()}"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/login_validate_send_code_again"/>

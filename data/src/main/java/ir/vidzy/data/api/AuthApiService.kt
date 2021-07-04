@@ -18,7 +18,7 @@ interface AuthApiService {
      * @param requestOTPBody  Must contain mobileNumber and UUID
      * @return return keyId, must be sent with confirm otp api
      */
-    @POST("/api/account/requestForOTP")
+    @POST("api/account/requestForOTP")
     suspend fun requestOTP(@Body requestOTPBody: RequestOTPBody): GenericResponse<RequestOTPResponse>
 
 
@@ -27,7 +27,7 @@ interface AuthApiService {
      * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
      * @return user data
      */
-    @POST("api/Account/AuthenticateHandShake")
+    @POST("api/account/login")
     suspend fun confirmOTP(@Body confirmOTPBody: ConfirmOTPBody): GenericResponse<ConfirmOTPResponse>
 
     /**
@@ -35,7 +35,7 @@ interface AuthApiService {
      * @param revokeTokenBody must contain refresh token
      */
     @NeedAuthentication
-    @POST("/api/Account/RevokeToken")
+    @POST("api/account/logout")
     suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
 
 

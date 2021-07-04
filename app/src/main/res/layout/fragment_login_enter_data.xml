@@ -38,7 +38,7 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_large"
             android:maxLength="@integer/username_limit"
-            android:text="@{viewModel.username}"
+            android:text="@={viewModel.username}"
             app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtNameTitle" />
@@ -134,8 +134,7 @@
             android:layout_height="match_parent"
             app:layout_constraintStart_toStartOf="@+id/centerGuideline"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/avatarsPager"
-            android:background="@drawable/bg_edit_avatar_list" />
+            app:layout_constraintTop_toTopOf="@+id/avatarsPager"/>
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/avatarsPager"

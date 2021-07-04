@@ -6,6 +6,7 @@ import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -32,12 +33,16 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun initView() {
-        btnLoginAction.setOnClickListener {
+        btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.showEnterUserData()
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
                 else -> viewModel.confirmOtpCode()
             }
+        }
+
+        btnLoginClose.setVidzyClickListener {
+            onBackPressed()
         }
     }
 

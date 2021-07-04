@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.os.Handler
 import android.text.TextUtils
+import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.R
@@ -15,7 +16,7 @@ import ir.vidzy.domain.base.Error
 import javax.inject.Inject
 
 
-class LoginViewModel @Inject constructor(
+class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase
 ) : BaseViewModel() {
 
@@ -42,7 +43,9 @@ class LoginViewModel @Inject constructor(
     var userAvatar = ""
     var otpCode = ""
 
-    var secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
+    //timer
+    var secondsToSendCodeAgain = 0
+    val timerUpdated : MutableLiveData<Int> = MutableLiveData()
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
@@ -80,13 +83,11 @@ class LoginViewModel @Inject constructor(
         changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
+    fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
+
     private fun showValidateOtp() {
-        // reset send again timer
-        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
-        startSendAgainTimer()
         // reset code
         otpCode = ""
-
         changeLoginState(LoginState.VALIDATE_OTP_CODE)
     }
 
@@ -184,6 +185,9 @@ class LoginViewModel @Inject constructor(
      * Login API
      */
     fun sendOtpCode() {
+        if (!canSendCodeAgain())
+            return
+
         if (!isMobileNumberValid() || !isUsernameValid())
             return
 
@@ -197,7 +201,12 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {
-                is Result.Success -> showValidateOtp()
+                is Result.Success -> {
+                    if (!isValidateOtpState()) {
+                        showValidateOtp()
+                    }
+                    resetAndStartTimer()
+                }
                 is Result.Error -> errorEvent.value = result.error.toEvent()
             }
         }
@@ -224,7 +233,21 @@ class LoginViewModel @Inject constructor(
     }
 
 
-    fun canSendCodeAgain(): Boolean = secondsToSendCodeAgain <= 0
+    private fun canSendCodeAgain(): Boolean {
+        return if (secondsToSendCodeAgain <= 0) {
+            true
+        } else {
+            errorEvent.value = ErrorEvent(textRes = R.string.please_wait)
+            false
+        }
+    }
+
+    private fun resetAndStartTimer() {
+        // reset send again timer
+        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
+        timerUpdated.value = secondsToSendCodeAgain
+        startSendAgainTimer()
+    }
 
     private fun startSendAgainTimer() {
         handler.postDelayed(updateSendAgainTimer, 1000)
@@ -232,7 +255,9 @@ class LoginViewModel @Inject constructor(
 
     private val updateSendAgainTimer = Runnable {
         secondsToSendCodeAgain -= 1
-        startSendAgainTimer()
+        timerUpdated.value = secondsToSendCodeAgain
+        if (secondsToSendCodeAgain>0)
+            startSendAgainTimer()
     }
 
 

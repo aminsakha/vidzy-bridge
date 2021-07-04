@@ -6,6 +6,8 @@
     <string name="share_menu_title">ارسال به ...</string>
     <string name="not_available">این امکان فعلا در دسترس نیست</string>
     <string name="login">ورود به حساب کاربری</string>
+    <string name="default_username">کاربر جدید</string>
+    <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
     <string name="retry">تلاش مجدد</string>
     <string name="ok">باشه</string>
 
