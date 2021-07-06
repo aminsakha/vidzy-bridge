@@ -5,8 +5,8 @@
     <data>
 
         <variable
-            name="videos"
-            type="ir.vidzy.app.model.VideoListModel" />
+            name="season"
+            type="ir.vidzy.app.model.SeasonModel" />
 
     </data>
 
@@ -18,7 +18,7 @@
         <TextView
             android:id="@+id/txtListHeader"
             style="@style/Text.White.Bold"
-            android:text="@{videos.title}" />
+            android:text="@{season.title}" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/videoList"

@@ -9,8 +9,8 @@ interface ISerialRepository {
 
     suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Serial>>
 
-    suspend fun getSeasonsOfSerial(serialId: Long): Result<List<Season>>
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>>
 
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Episode>>
+    suspend fun getRelatedEpisodes(seasonId: Long, episodeId: Long): Result<List<Episode>>
 
 }

@@ -68,4 +68,7 @@
     <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
 
+    <!--Season-->
+    <string name="season_id_failure">مشکل در نمایش فصل ها</string>
+
 </resources>

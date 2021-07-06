@@ -59,7 +59,7 @@ class MainActivity : BaseActivity() {
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
         mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
-            //TODO : open seasons!
+            SeasonActivity.showSeason(this, serialId = serial.id)
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {

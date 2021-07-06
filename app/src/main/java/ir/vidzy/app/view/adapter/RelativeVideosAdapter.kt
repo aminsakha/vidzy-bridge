@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowRelativeVideoBinding
+import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 
@@ -35,7 +36,6 @@ class RelativeVideosAdapter(objects: MutableList<VideoModel>, val onClick: (Vide
         fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
-            binding.videoPicture.loadImageWithRoundedCorners(video.imageHash, imageCorner)
             binding.parent.setOnClickListener { onClick(video) }
         }
     }

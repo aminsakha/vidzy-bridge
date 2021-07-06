@@ -46,7 +46,8 @@ internal fun SeasonItem.toDomain(): Season {
         name= name,
         description = description,
         price = price,
-        thumbnail = thumbnailImageHash
+        thumbnail = thumbnailImageHash,
+        episodes = episodes?.map { it.toDomain() }
     )
 }
 
@@ -56,6 +57,7 @@ internal fun EpisodeItem.toDomain(): Episode {
         name= name,
         description = description,
         price = price,
-        thumbnail = thumbnailImageHash
+        thumbnail = thumbnailImageHash,
+        videoHash = videoHash
     )
 }

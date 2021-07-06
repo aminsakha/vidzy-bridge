@@ -43,6 +43,10 @@
             android:screenOrientation="landscape"/>
 
         <activity
+            android:name=".view.activity.SeasonActivity"
+            android:screenOrientation="landscape"/>
+
+        <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"

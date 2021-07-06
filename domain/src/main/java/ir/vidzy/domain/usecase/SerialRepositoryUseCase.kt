@@ -7,7 +7,7 @@ class SerialRepositoryUseCase @Inject constructor(private val iSerialRepository:
 
     suspend fun getAllSerials(page: Int, pageSize: Int = 30) = iSerialRepository.getAllSerials(page, pageSize)
 
-    suspend fun getSeasonsOfSerial(serialId: Long) = iSerialRepository.getSeasonsOfSerial(serialId)
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long) = iSerialRepository.getSeasonsOfSerialWithEpisodes(serialId)
 
-    suspend fun getEpisodesOfSeason(seasonId: Long) = iSerialRepository.getEpisodesOfSeason(seasonId)
+    suspend fun getRelatedEpisodes(seasonId: Long, episodeId: Long) = iSerialRepository.getRelatedEpisodes(seasonId, episodeId)
 }

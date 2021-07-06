@@ -2,6 +2,7 @@ package ir.vidzy.data.source.remote
 
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.EpisodeItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.source.cache.CachedSerialDataSource
 import ir.vidzy.data.util.Cacher
@@ -35,10 +36,13 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    suspend fun getSeasonsOfSerial(serialId: Long): Result<List<Season>> {
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
                 val seasons = response.body.result
+                seasons.forEach { season ->
+                    season.episodes = getEpisodesOfSeason(season.entityId)
+                }
                 Result.Success(seasons.map {it.toDomain()})
             }
             is NetworkResponse.ApiError -> {
@@ -53,21 +57,11 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Episode>> {
+    private suspend fun getEpisodesOfSeason(seasonId: Long): List<EpisodeItem> {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
-                val seasons = response.body.result
-                Result.Success(seasons.map {it.toDomain()})
-            }
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
-            }
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+                response.body.result
+            } else ->  emptyList()
         }
     }
 

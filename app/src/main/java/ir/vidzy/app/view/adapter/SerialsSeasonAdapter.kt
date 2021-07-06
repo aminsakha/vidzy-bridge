@@ -4,13 +4,13 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.databinding.RowCategoryBinding
-import ir.vidzy.app.model.VideoListModel
+import ir.vidzy.app.databinding.RowSeasonBinding
+import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 
 
-class CategoryVideosAdapter (objects: MutableList<VideoListModel>, val onClick: (VideoModel) -> Unit) :
-    BaseRecyclerAdapter<VideoListModel, CategoryVideosAdapter.CategoryViewHolder>(objects) {
+class SerialsSeasonAdapter (objects: MutableList<SeasonModel>, val onClick: (VideoModel) -> Unit) :
+    BaseRecyclerAdapter<SeasonModel, SerialsSeasonAdapter.CategoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -19,7 +19,7 @@ class CategoryVideosAdapter (objects: MutableList<VideoListModel>, val onClick: 
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return CategoryViewHolder(RowCategoryBinding.inflate(inflater, parent, false))
+        return CategoryViewHolder(RowSeasonBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
@@ -27,15 +27,15 @@ class CategoryVideosAdapter (objects: MutableList<VideoListModel>, val onClick: 
     }
 
 
-    inner class CategoryViewHolder(private val binding: RowCategoryBinding) :
+    inner class CategoryViewHolder(private val binding: RowSeasonBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoList: VideoListModel) {
-            binding.videos = videoList
+        fun bind(season: SeasonModel) {
+            binding.season = season
             binding.executePendingBindings()
             binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, true)
             binding.videoList.setHasFixedSize(true)
-            val adapter = HorizontalVideoListAdapter(videoList.videos) { video ->
+            val adapter = HorizontalVideoListAdapter(season.episodes!!.toMutableList()) { video ->
                 onClick(video)
             }
             binding.videoList.adapter = adapter

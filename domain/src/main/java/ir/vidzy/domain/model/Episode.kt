@@ -6,5 +6,6 @@ data class Episode(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnail: String
+    override val thumbnail: String,
+    val videoHash: String
 ) : Product()

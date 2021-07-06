@@ -17,12 +17,9 @@ class SerialDataSource @Inject constructor(
         return remoteSerialDataSource.getAllSerials(page, pageSize)
     }
 
-    suspend fun getSeasonsOfSerial(serialId: Long): Result<List<Season>> {
-        return remoteSerialDataSource.getSeasonsOfSerial(serialId)
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
+        return remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(serialId)
     }
 
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Episode>> {
-        return remoteSerialDataSource.getEpisodesOfSeason(seasonId)
-    }
 
 }

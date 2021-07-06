@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
+import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import kotlinx.coroutines.launch
 
