@@ -4,6 +4,8 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
 import androidx.annotation.ColorInt
+import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 
 fun View.show() {
     try {

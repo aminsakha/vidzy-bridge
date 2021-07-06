@@ -7,6 +7,7 @@ import dagger.hilt.android.components.ApplicationComponent
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.RefreshTokenApiService
+import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.api.middleware.TokenInterceptor
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
@@ -90,6 +91,12 @@ object NetworkModule {
             .build()
 
         return retrofit.create(RefreshTokenApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSerialApiService(retrofit: Retrofit): SerialApiService {
+        return retrofit.create(SerialApiService::class.java)
     }
 
 }

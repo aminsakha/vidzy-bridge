@@ -13,7 +13,7 @@ class TokenAuthenticator @Inject constructor(private val tokenRefresher: TokenRe
     override fun authenticate(route: Route?, response: Response): Request? {
         return tokenRefresher.refreshToken()?.let {
             response.request().newBuilder()
-                .header("Authorization", "Bearer $it")
+                .header("accessToken", it)
                 .build()
         } ?: kotlin.run {
             response.request().newBuilder().build()

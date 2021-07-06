@@ -40,8 +40,7 @@ class TokenInterceptor constructor(private val vidzyPreferences: VidzyPreference
         if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(refreshToken))
             return chain.proceed(requestBuilder.build())
 
-        requestBuilder
-            .addHeader("Authorization", "Bearer $accessToken")
+        requestBuilder.addHeader("accessToken", accessToken!!)
 
         return chain.proceed(requestBuilder.build())
     }

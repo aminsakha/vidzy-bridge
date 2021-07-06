@@ -9,9 +9,9 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.CategoryModel
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -36,10 +36,13 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initView() {
+        // main menu
+        initMainMenu()
         btnMainMenu.setOnClickListener {
             animateMainMenu()
         }
 
+        // searchBox
         btnShowSearchBox.setOnClickListener {
             if (searchBoxVisible) {
                 edtSearchFor.gone()
@@ -48,18 +51,22 @@ class MainActivity : BaseActivity() {
             }
             searchBoxVisible = !searchBoxVisible
         }
-
-        initMainMenu(mutableListOf())
     }
 
-    private fun initMainMenu(categories: MutableList<CategoryModel>) {
+    private fun initMainMenu() {
         val layoutManager = RtlGridLayoutManager(this, 4)
         mainMenuGrid.layoutManager = layoutManager
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
-        mainMenuGrid.adapter = MainMenuAdapter(categories, onClick = { category ->
-
+        mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
+            //TODO : open seasons!
         })
+        mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
+            override fun onLoadMore() {
+                viewModel.getAllSerials()
+            }
+        })
+        viewModel.getAllSerials()
     }
 
     /**
@@ -89,6 +96,19 @@ class MainActivity : BaseActivity() {
                 }
             }
         }
+
+        // main menu (serials)
+        viewModel.serialsLoading.observe(this) { isLoading ->
+            if (isLoading)
+                mainMenuLoading.start()
+            else
+                mainMenuLoading.stop()
+        }
+
+        viewModel.serialsUpdated.observe(this) { serials ->
+            mainMenuGrid.adapter?.let { (it as MainMenuAdapter).addAll(serials) }
+        }
+
     }
 
     /**

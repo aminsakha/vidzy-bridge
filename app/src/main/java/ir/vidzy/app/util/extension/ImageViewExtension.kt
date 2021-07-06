@@ -91,21 +91,18 @@ fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
  * Create a binding adapter to load image from xml
  * @param imageUrl url to load
  * @param circleCrop is circle image?
- * @param placeholder placeHolder drawable
  * @param cornerRadius image corner radius, only works if its not circular!
  */
 
 @BindingAdapter(
     "imageUrl",
     "circleCrop",
-    "placeholder",
     "cornerRadius",
     requireAll = false
 )
 fun ImageView.bindImageUrl(
     imageUrl: String?,
     circleCrop: Boolean = false,
-    placeholder: Drawable?,
     cornerRadius: Int,
 ) {
     if (circleCrop) {

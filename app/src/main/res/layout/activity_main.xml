@@ -99,8 +99,14 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/mainMenuGrid"
                     android:layout_width="@dimen/home_main_menu_grid_width"
+                    android:paddingRight="@dimen/margin_padding_normal"
                     android:layout_height="match_parent"
                     android:paddingLeft="@dimen/home_main_menu_grid_left_padding"/>
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/mainMenuLoading"
+                    style="@style/LottieLoadingView"
+                    android:layout_gravity="center"/>
 
             </FrameLayout>
 

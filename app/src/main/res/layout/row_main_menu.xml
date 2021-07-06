@@ -3,8 +3,8 @@
 
     <data>
         <variable
-            name="category"
-            type="ir.vidzy.app.model.CategoryModel" />
+            name="serial"
+            type="ir.vidzy.app.model.SerialModel" />
     </data>
 
     <RelativeLayout
@@ -13,24 +13,26 @@
         android:orientation="vertical">
 
         <com.gigamole.library.ShadowLayout
-            android:id="@+id/imgCategoryParent"
+            android:id="@+id/imgSerialParent"
             style="@style/ShadowLayout.Bottom">
 
             <ImageView
-                android:id="@+id/imgCategory"
+                android:id="@+id/imgSerial"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/home_main_menu_category_image_size"
+                imageUrl="@{serial.image}"
+                circleCrop="true"
                 android:src="@mipmap/ic_launcher_round"/>
 
         </com.gigamole.library.ShadowLayout>
 
         <TextView
-            android:id="@+id/categoryTitle"
+            android:id="@+id/serialTitle"
             style="@style/Text.White"
-            android:layout_below="@+id/imgCategoryParent"
+            android:layout_below="@+id/imgSerialParent"
             android:layout_width="match_parent"
-            android:text="@{category.title}"/>
-
+            android:gravity="center"
+            android:text="@{serial.name}"/>
 
     </RelativeLayout>
 

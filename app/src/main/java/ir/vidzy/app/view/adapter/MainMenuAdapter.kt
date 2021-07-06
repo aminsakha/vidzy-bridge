@@ -5,9 +5,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowMainMenuBinding
 import ir.vidzy.app.model.CategoryModel
+import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.util.extension.loadCircleImage
 
-class MainMenuAdapter(objects: MutableList<CategoryModel>, val onClick: (CategoryModel) -> Unit) :
-    BaseRecyclerAdapter<CategoryModel, MainMenuAdapter.MainMenuViewHolder>(objects) {
+class MainMenuAdapter(objects: MutableList<SerialModel>, val onClick: (SerialModel) -> Unit) :
+    BaseRecyclerAdapter<SerialModel, MainMenuAdapter.MainMenuViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -20,14 +22,16 @@ class MainMenuAdapter(objects: MutableList<CategoryModel>, val onClick: (Categor
     }
 
     override fun onBindViewHolder(holder: MainMenuViewHolder, position: Int) {
-        holder.bind(getItem(position), position)
+        holder.bind(getItem(position))
     }
 
-    inner class MainMenuViewHolder(binding: RowMainMenuBinding) :
+    inner class MainMenuViewHolder(private val binding: RowMainMenuBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(categoryModel: CategoryModel, position: Int) {
-
+        fun bind(serial: SerialModel) {
+            binding.serial = serial
+            binding.executePendingBindings()
+            binding.root.setOnClickListener { onClick(serial) }
         }
     }
 }
