@@ -1,7 +1,7 @@
 package ir.vidzy.domain.model
 
 
-data class Episode(
+data class Video(
     override val entityId: Long,
     override val name: String,
     override val description: String,

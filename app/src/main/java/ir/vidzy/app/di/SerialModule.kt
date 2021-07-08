@@ -29,24 +29,22 @@ abstract class SerialBindingModule {
 class SerialModule {
 
     @Provides
-    fun provideSerialRepositoryUseCase(serialRepository: SerialRepository): SerialRepositoryUseCase =
-        SerialRepositoryUseCase(serialRepository)
+    fun provideSerialRepositoryUseCase(serialRepository: SerialRepository) = SerialRepositoryUseCase(serialRepository)
 
     @Provides
-    fun provideCachedSerialDataSource(cacher: Cacher): CachedSerialDataSource =
-        CachedSerialDataSource(cacher)
+    fun provideCachedSerialDataSource(cacher: Cacher) = CachedSerialDataSource(cacher)
 
     @Provides
     fun provideSerialRemoteDataSource(
         serialApiService: SerialApiService,
         cachedSerialDataSource: CachedSerialDataSource
-    ): RemoteSerialDataSource = RemoteSerialDataSource(serialApiService, cachedSerialDataSource)
+    ) = RemoteSerialDataSource(serialApiService, cachedSerialDataSource)
 
 
     @Provides
     fun provideSerialDataSource(
         remoteSerialDataSource: RemoteSerialDataSource,
         cachedSerialDataSource: CachedSerialDataSource
-    ): SerialDataSource = SerialDataSource(remoteSerialDataSource, cachedSerialDataSource)
+    ) = SerialDataSource(remoteSerialDataSource, cachedSerialDataSource)
 }
 

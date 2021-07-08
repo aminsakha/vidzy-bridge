@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Outline
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +15,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
@@ -23,17 +26,37 @@ import kotlinx.android.synthetic.main.activity_single_video.*
 @AndroidEntryPoint
 class SingleVideoActivity : BaseActivity() {
 
-    private val viewModel: SingleVideoViewModel by viewModels()
+    companion object {
+        private const val EXTRA_VIDEO = "video_extra"
 
-    private var relativeVideosAdapter: RelativeVideosAdapter? = null
+        fun showVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, SingleVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            context.startActivity(intent)
+        }
+    }
+
+
+    private val viewModel: SingleVideoViewModel by viewModels()
     private var isFullScreen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
 
+        handleIntent()
+
         initViews()
         initObservers()
+    }
+
+    private fun handleIntent() {
+        val video = intent.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
+        video?.let {
+            viewModel.setVideo(it)
+        } ?: kotlin.run {
+
+        }
     }
 
     private fun initViews() {
@@ -83,10 +106,9 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.layoutManager = layoutManager
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
-        relativeVideosAdapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-
+        relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
+            showVideo(this, video)
         })
-        relativeVideoList.adapter = relativeVideosAdapter
     }
 
     /**
@@ -105,10 +127,11 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.relativeVideos.observe(this) { videos ->
-            relativeVideosAdapter?.apply {
-                addAll(videos)
+            relativeVideoList.adapter?.let {
+                (it as RelativeVideosAdapter).addAll(videos)
             }
         }
+
     }
 
     override fun onStart() {

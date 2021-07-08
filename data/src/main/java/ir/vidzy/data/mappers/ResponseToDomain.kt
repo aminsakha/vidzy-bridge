@@ -1,10 +1,10 @@
 package ir.vidzy.data.mappers
 
 import ir.vidzy.data.model.response.ConfirmOTPResponse
-import ir.vidzy.data.model.response.EpisodeItem
+import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.SeasonItem
 import ir.vidzy.data.model.response.SerialItem
-import ir.vidzy.domain.model.Episode
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.User
@@ -51,8 +51,8 @@ internal fun SeasonItem.toDomain(): Season {
     )
 }
 
-internal fun EpisodeItem.toDomain(): Episode {
-    return Episode(
+internal fun VideoItem.toDomain(): Video {
+    return Video(
         entityId = entityId,
         name= name,
         description = description,

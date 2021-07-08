@@ -8,6 +8,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.api.SerialApiService
+import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.api.middleware.TokenInterceptor
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
@@ -21,8 +22,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-@Qualifier
-annotation class SSOLoginURL
 
 @Module
 @InstallIn(ApplicationComponent::class)
@@ -97,6 +96,12 @@ object NetworkModule {
     @Singleton
     fun provideSerialApiService(retrofit: Retrofit): SerialApiService {
         return retrofit.create(SerialApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideVideoApiService(retrofit: Retrofit): VideoApiService {
+        return retrofit.create(VideoApiService::class.java)
     }
 
 }

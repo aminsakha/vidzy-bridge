@@ -3,7 +3,6 @@ package ir.vidzy.data.source
 import ir.vidzy.data.source.cache.CachedSerialDataSource
 import ir.vidzy.data.source.remote.RemoteSerialDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Episode
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import javax.inject.Inject

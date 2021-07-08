@@ -31,7 +31,6 @@ class MainViewModel @ViewModelInject constructor(
         profileUpdated.value = UserModel(0, null, null, 0)
 
         serials.value = arrayListOf()
-        serialsLoading.value = false
     }
 
 
@@ -50,9 +49,13 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     fun getAllSerials() {
-        if (serialsLoading.value!! || !hasMoreSerials)
-            return
+        serialsLoading.value?.let {
+            if (it)
+                return
+        }
 
+        if (!hasMoreSerials)
+            return
 
         serialsLoading.value = true
         viewModelScope.launch {

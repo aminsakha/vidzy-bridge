@@ -25,11 +25,11 @@ abstract class ProfileBindingModule {
 class ProfileModule {
 
     @Provides
-    fun provideProfileRepositoryUseCase(profileRepository: ProfileRepository): ProfileRepositoryUseCase = ProfileRepositoryUseCase(profileRepository)
+    fun provideProfileRepositoryUseCase(profileRepository: ProfileRepository) = ProfileRepositoryUseCase(profileRepository)
 
     @Provides
     fun provideProfileDataSource(
         userDAO: UserDAO
-    ): ProfileDataSource = ProfileDataSource(userDAO)
+    ) = ProfileDataSource(userDAO)
 
 }

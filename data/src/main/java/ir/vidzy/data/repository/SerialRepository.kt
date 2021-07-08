@@ -2,7 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.SerialDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Episode
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.repository.ISerialRepository
@@ -21,7 +21,7 @@ class SerialRepository @Inject constructor(private val serialDataSource: SerialD
     override suspend fun getRelatedEpisodes(
         seasonId: Long,
         episodeId: Long
-    ): Result<List<Episode>> {
+    ): Result<List<Video>> {
         TODO("Not yet implemented")
     }
 

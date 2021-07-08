@@ -1,7 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.EpisodeItem
+import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.SeasonItem
 import ir.vidzy.data.model.response.SerialItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
@@ -25,6 +25,6 @@ interface SerialApiService {
     @GET("api/product/getEpisodesOfSeason")
     suspend fun getEpisodesOfSeason(
         @Query("entityId") seasonId: Long,
-    ) : GenericResponse<EpisodeItem>
+    ) : GenericResponse<VideoItem>
 
 }

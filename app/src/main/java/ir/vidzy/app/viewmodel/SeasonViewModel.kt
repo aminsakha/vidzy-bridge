@@ -23,7 +23,7 @@ class SeasonViewModel @ViewModelInject constructor(
         getAllSeasonsAndEpisodes()
     }
 
-    fun getAllSeasonsAndEpisodes() {
+    private fun getAllSeasonsAndEpisodes() {
         if (isLoading())
             return
 

@@ -4,7 +4,7 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.model.UserModel
-import ir.vidzy.domain.model.Episode
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.User
@@ -42,7 +42,7 @@ fun Season.toPresentation(): SeasonModel {
     )
 }
 
-fun Episode.toPresentation(): VideoModel {
+fun Video.toPresentation(): VideoModel {
     return VideoModel(
         id = entityId,
         title = name,

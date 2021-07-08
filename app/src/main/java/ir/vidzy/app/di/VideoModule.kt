@@ -1,0 +1,35 @@
+package ir.vidzy.app.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ActivityComponent
+import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.repository.VideoRepository
+import ir.vidzy.data.source.VideoDataSource
+import ir.vidzy.domain.repository.IVideoRepository
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+
+
+@Module
+@InstallIn(ActivityComponent::class)
+abstract class BindingVideoModule {
+
+    @Binds
+    abstract fun bindVideoRepository(videoRepository: VideoRepository) : IVideoRepository
+
+}
+
+@Module
+@InstallIn(ActivityComponent::class)
+class VideoModule {
+
+    @Provides
+    fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) = VideoRepositoryUseCase(videoRepository)
+
+    @Provides
+    fun providesVideoDataSource(videoApiService: VideoApiService, vidzyPreferences: VidzyPreferences) = VideoDataSource(videoApiService, vidzyPreferences)
+
+}
