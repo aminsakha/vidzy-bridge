@@ -6,12 +6,14 @@ import android.os.Bundle
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.CategoryModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
+import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -51,6 +53,20 @@ class MainActivity : BaseActivity() {
             }
             searchBoxVisible = !searchBoxVisible
         }
+
+        //home lists
+        initHomeList()
+
+    }
+
+    private fun initHomeList() {
+        val layoutManager = LinearLayoutManager(this)
+        homeLists.layoutManager = layoutManager
+        homeLists.itemAnimator = DefaultItemAnimator()
+        homeLists.setHasFixedSize(true)
+        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
+        })
     }
 
     private fun initMainMenu() {
@@ -109,6 +125,11 @@ class MainActivity : BaseActivity() {
             mainMenuGrid.adapter?.let { (it as MainMenuAdapter).addAll(serials) }
         }
 
+        // lists
+        viewModel.videoGroups.observe(this) { videoGroups ->
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
+        }
+
     }
 
     /**
@@ -162,6 +183,7 @@ class MainActivity : BaseActivity() {
         super.onResume()
 
         viewModel.getProfile()
+        viewModel.loadHomeVideos()
     }
 
 }

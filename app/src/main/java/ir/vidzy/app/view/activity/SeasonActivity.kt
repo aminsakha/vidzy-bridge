@@ -58,8 +58,8 @@ class SeasonActivity : BaseActivity(){
         seasonList.layoutManager = layoutManager
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
-        seasonList.adapter = SerialsSeasonAdapter(seasons, onClick = { season ->
-
+        seasonList.adapter = SerialsSeasonAdapter(seasons, onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
         })
 
     }

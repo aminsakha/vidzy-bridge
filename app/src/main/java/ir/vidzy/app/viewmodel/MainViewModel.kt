@@ -6,14 +6,17 @@ import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.VideoGroupModel
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class MainViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val serialRepositoryUseCase: SerialRepositoryUseCase
+    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val videoRepositoryUseCase: VideoRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -25,12 +28,15 @@ class MainViewModel @ViewModelInject constructor(
     private var serialPageNum = 1
     private var hasMoreSerials = true
 
+    //videos
+    val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
     init {
         // set initial value
         profileUpdated.value = UserModel(0, null, null, 0)
 
         serials.value = arrayListOf()
+        videoGroups.value = arrayListOf()
     }
 
 
@@ -47,6 +53,10 @@ class MainViewModel @ViewModelInject constructor(
             }
         }
     }
+
+    /**
+     * Get main menu's items
+     */
 
     fun getAllSerials() {
         serialsLoading.value?.let {
@@ -73,7 +83,43 @@ class MainViewModel @ViewModelInject constructor(
                 is Result.Error -> handleError(response.error)
             }
         }
+    }
 
+    /**
+     * Get home page lists
+     */
+
+    fun loadHomeVideos() {
+        if (videoGroups.value.isNullOrEmpty()){
+            getAllQueryVideos()
+            getAllTagsVideos()
+        }
+    }
+
+    private fun getAllQueryVideos() {
+        viewModelScope.launch {
+            when(val result = videoRepositoryUseCase.getMainPageQueryVideos()) {
+                is Result.Success -> {
+                    if (!result.data.isNullOrEmpty()) {
+                        videoGroups.value!!.addAll(0,result.data.map { it.toPresentation() })
+                    }
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    private fun getAllTagsVideos() {
+        viewModelScope.launch {
+            when(val result = videoRepositoryUseCase.getMainPageTagsVideos()) {
+                is Result.Success -> {
+                    if (!result.data.isNullOrEmpty()) {
+                        videoGroups.value!!.addAll(result.data.map { it.toPresentation() })
+                    }
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
     }
 
 

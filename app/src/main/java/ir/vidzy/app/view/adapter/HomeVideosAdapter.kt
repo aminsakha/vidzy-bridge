@@ -6,10 +6,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowHomeVideosBinding
 import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.VideoGroupModel
 import ir.vidzy.app.model.VideoModel
 
-class HomeVideosAdapter (objects: MutableList<SeasonModel>, val onClick: (VideoModel) -> Unit) :
-    BaseRecyclerAdapter<SeasonModel, HomeVideosAdapter.VideoListViewHolder>(objects) {
+class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (VideoModel) -> Unit) :
+    BaseRecyclerAdapter<VideoGroupModel, HomeVideosAdapter.VideoListViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -29,12 +30,12 @@ class HomeVideosAdapter (objects: MutableList<SeasonModel>, val onClick: (VideoM
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(seasonModel: SeasonModel) {
-            binding.season = seasonModel
+        fun bind(videoGroupModel: VideoGroupModel) {
+            binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
             binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, true)
             binding.videoList.setHasFixedSize(true)
-            val adapter = HorizontalVideoListAdapter(seasonModel.episodes!!.toMutableList()) { video ->
+            val adapter = HorizontalVideoListAdapter(videoGroupModel.items.toMutableList()) { video ->
                 onClick(video)
             }
             binding.videoList.adapter = adapter

@@ -1,13 +1,7 @@
 package ir.vidzy.app.mappers
 
-import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.model.SerialModel
-import ir.vidzy.app.model.UserModel
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
-import ir.vidzy.domain.model.User
+import ir.vidzy.app.model.*
+import ir.vidzy.domain.model.*
 
 /**
  * User
@@ -48,5 +42,12 @@ fun Video.toPresentation(): VideoModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash
+    )
+}
+
+fun VideoGroup.toPresentation(): VideoGroupModel {
+    return VideoGroupModel(
+        title = title,
+        items = items.map { it.toPresentation() }.toMutableList()
     )
 }

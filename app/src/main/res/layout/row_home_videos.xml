@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
 
     <data>
 
         <variable
-            name="season"
-            type="ir.vidzy.app.model.SeasonModel" />
+            name="videoGroup"
+            type="ir.vidzy.app.model.VideoGroupModel" />
 
     </data>
 
@@ -18,7 +17,7 @@
         <TextView
             android:id="@+id/txtListHeader"
             style="@style/Text.White.Bold"
-            android:text="@{season.title}" />
+            android:text="@{videoGroup.title}" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/videoList"

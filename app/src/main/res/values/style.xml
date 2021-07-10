@@ -222,6 +222,7 @@
     <style name="ImageButton.Home">
         <item name="android:layout_height">@dimen/home_icons_size</item>
         <item name="android:layout_width">@dimen/home_icons_size</item>
+        <item name="android:padding">0dp</item>
     </style>
 
     <!--Single Video-->

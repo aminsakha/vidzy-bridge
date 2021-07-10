@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.VideoGroup
 
 interface IVideoRepository {
 
@@ -10,4 +11,8 @@ interface IVideoRepository {
     suspend fun getLastSeenVideo(): Video?
 
     suspend fun getRelatedVideos(videoId: Long): Result<List<Video>>
+
+    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>>
+
+    suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>>
 }

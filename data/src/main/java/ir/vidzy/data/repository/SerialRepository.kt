@@ -18,11 +18,4 @@ class SerialRepository @Inject constructor(private val serialDataSource: SerialD
         return serialDataSource.getSeasonsOfSerialWithEpisodes(serialId)
     }
 
-    override suspend fun getRelatedEpisodes(
-        seasonId: Long,
-        episodeId: Long
-    ): Result<List<Video>> {
-        TODO("Not yet implemented")
-    }
-
 }

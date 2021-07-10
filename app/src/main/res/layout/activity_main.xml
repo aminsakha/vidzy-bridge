@@ -12,6 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_marginTop="@dimen/statusbar_height"
         android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         style="@style/ShadowLayout.Bottom">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -25,7 +26,7 @@
     <com.gigamole.library.ShadowLayout
         android:layout_width="wrap_content"
         android:layout_toRightOf="@+id/userAvatarParent"
-        android:layout_alignTop="@+id/userAvatarParent"
+        android:layout_marginTop="@dimen/statusbar_height"
         style="@style/ShadowLayout.Bottom">
 
         <LinearLayout

@@ -1,13 +1,17 @@
 package ir.vidzy.data.source
 
 import com.google.gson.Gson
+import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.VideoGroup
+import java.net.URLEncoder
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
@@ -48,6 +52,76 @@ class VideoDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
+        }
+    }
+
+    /**
+     * Get videos of a query
+     */
+
+    suspend fun getMainPageQueryVideos() : Result<List<VideoGroup>> {
+        return when (val response = videoApiService.getMainPageLists()) {
+            is NetworkResponse.Success -> {
+                val queries = response.body.result
+                val videoGroups: MutableList<VideoGroup> = arrayListOf()
+                queries.forEach { item ->
+                    getVideosOfQuery(item.queryName)?.let { videoGroups.add(VideoGroup(item.title, it)) }
+                }
+                Result.Success(videoGroups)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    private suspend fun getVideosOfQuery(query: String): List<Video>? {
+        return when (val response = videoApiService.getMainPageListsItems(query)) {
+            is NetworkResponse.Success -> {
+                val videos = response.body.result
+                return videos.map { it.toDomain() }
+            } else ->  null
+        }
+    }
+
+    /**
+     * Get videos of a tag tree
+     */
+
+    suspend fun getMainPageTagsVideos() : Result<List<VideoGroup>> {
+        return when (val response = videoApiService.getMainPageTags()) {
+            is NetworkResponse.Success -> {
+                val tags = response.body.result
+                val videoGroups: MutableList<VideoGroup> = arrayListOf()
+                tags.forEach { item ->
+                    getVideosOfTagTree(item.name)?.let { videoGroups.add(VideoGroup(item.name, it)) }
+                }
+                Result.Success(videoGroups)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    private suspend fun getVideosOfTagTree(tagTree: String): List<Video>? {
+        return when (val response = videoApiService.getAllProductsByTagTree(0, 10, tagTree)) {
+            is NetworkResponse.Success -> {
+                val videos = response.body.result
+                return videos.map { it.toDomain() }
+            } else ->  null
         }
     }
 

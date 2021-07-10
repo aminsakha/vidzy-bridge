@@ -5,10 +5,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ApplicationComponent
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.data.api.AuthApiService
-import ir.vidzy.data.api.RefreshTokenApiService
-import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.api.middleware.TokenInterceptor
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
@@ -102,6 +99,12 @@ object NetworkModule {
     @Singleton
     fun provideVideoApiService(retrofit: Retrofit): VideoApiService {
         return retrofit.create(VideoApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBaseApiService(retrofit: Retrofit): BaseApiService {
+        return retrofit.create(BaseApiService::class.java)
     }
 
 }

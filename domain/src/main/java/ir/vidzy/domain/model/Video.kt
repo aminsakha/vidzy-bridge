@@ -9,3 +9,5 @@ data class Video(
     override val thumbnail: String,
     val videoHash: String
 ) : Product()
+
+data class VideoGroup(val title: String, val items: List<Video>)
