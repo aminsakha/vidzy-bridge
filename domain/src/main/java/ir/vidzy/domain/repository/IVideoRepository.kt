@@ -15,4 +15,12 @@ interface IVideoRepository {
     suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>>
 
     suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>>
+
+    /**
+     * Fav and unFav
+     */
+
+    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit>
+
+    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit>
 }

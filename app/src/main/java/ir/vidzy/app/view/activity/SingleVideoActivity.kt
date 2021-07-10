@@ -17,6 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
@@ -60,10 +61,13 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        btnBack.setOnClickListener { finish() }
-        btnPlayVideo.setOnClickListener {
+        btnBack.setVidzyClickListener { finish() }
+        btnPlayVideo.setVidzyClickListener {
             animateVideoToFullscreenAndBack()
         }
+
+        // fav
+        btnFav.setVidzyClickListener{ viewModel.switchFavStatus() }
 
         initRelativeVideosList()
     }
@@ -115,6 +119,19 @@ class SingleVideoActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
+        viewModel.notLoggedIn.observe(this) { notLogin ->
+            if (notLogin)
+                showLoginActivity(true)
+        }
+
+        // Fav
+        viewModel.favedStateSwitched.observe(this) { faved ->
+            if (faved)
+                btnFav.setIcon(R.drawable.ic_like)
+            else
+                btnFav.setIcon(R.drawable.ic_not_like)
+        }
+
         //Relative videos
         viewModel.relativeVideosLoading.observe(this) { loading ->
             if (loading) {

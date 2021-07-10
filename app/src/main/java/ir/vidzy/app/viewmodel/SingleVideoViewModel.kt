@@ -7,10 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -29,6 +30,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var relativeVideosPageNumber = 1
 
 
+    val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
+
     /**
      * Video player
      */
@@ -36,6 +39,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun setVideo(videoModel: VideoModel){
         this.videoModel = videoModel
+
+        favedStateSwitched.value = videoModel.isFaved
+
         addVideoToPlayer()
 
         getRelativeVideos()
@@ -85,12 +91,58 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             relativeVideosLoading.value = true
-            when(val result = videoRepositoryUseCase.getRelatedVideos(videoModel.id).also { relativeVideosLoading.value = false }) {
+            when(val result = videoRepositoryUseCase.getRelatedVideos(videoModel.entityId).also { relativeVideosLoading.value = false }) {
                 is Result.Success -> relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
                 is Result.Error -> handleError(result.error)
             }
         }
+    }
 
+    /**
+     * Fav & unFav
+     */
+
+    fun isVideoFaved(): Boolean = videoModel.isFaved
+
+    fun switchFavStatus() {
+        if (videoModel.isFaved)
+            removeFromFavourites()
+        else
+            addToFavourites()
+    }
+
+    private fun addToFavourites() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when(val result = videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId).also { stopLoading() }) {
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
+                    videoModel.isFaved = true
+                    favedStateSwitched.value = true
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    private fun removeFromFavourites() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when(val result = videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId).also { stopLoading() }) {
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(textRes = R.string.video_remove_from_favourite)
+                    videoModel.isFaved = false
+                    favedStateSwitched.value = false
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
     }
 
 

@@ -38,10 +38,12 @@ fun Season.toPresentation(): SeasonModel {
 
 fun Video.toPresentation(): VideoModel {
     return VideoModel(
-        id = entityId,
+        postId = postId,
+        entityId = entityId,
         title = name,
         image = thumbnail,
-        videoHash = videoHash
+        videoHash = videoHash,
+        isFaved = false
     )
 }
 

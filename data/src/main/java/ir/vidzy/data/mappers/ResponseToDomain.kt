@@ -32,6 +32,7 @@ internal fun ConfirmOTPResponse.toDomain(): User {
 
 internal fun SerialItem.toDomain(): Serial {
     return Serial(
+        postId = postId,
         entityId = entityId,
         name= name,
         description = description,
@@ -42,6 +43,7 @@ internal fun SerialItem.toDomain(): Serial {
 
 internal fun SeasonItem.toDomain(): Season {
     return Season(
+        postId = postId,
         entityId = entityId,
         name= name,
         description = description,
@@ -53,6 +55,7 @@ internal fun SeasonItem.toDomain(): Season {
 
 internal fun VideoItem.toDomain(): Video {
     return Video(
+        postId = postId,
         entityId = entityId,
         name= name,
         description = description,

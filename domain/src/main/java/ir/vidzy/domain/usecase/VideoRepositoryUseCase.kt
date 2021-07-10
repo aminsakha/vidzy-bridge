@@ -1,8 +1,6 @@
 package ir.vidzy.domain.usecase
 
-import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -17,4 +15,12 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getMainPageQueryVideos() = iVideoRepository.getMainPageQueryVideos()
 
     suspend fun getMainPageTagsVideos() = iVideoRepository.getMainPageTagsVideos()
+
+    /**
+     * Fav and unFav
+     */
+
+    suspend fun addToFavourites(entityId: Long, postId: Long) = iVideoRepository.addToFavourites(entityId, postId)
+
+    suspend fun removeFromFavourites(entityId: Long, postId: Long) = iVideoRepository.removeFromFavourites(entityId, postId)
 }

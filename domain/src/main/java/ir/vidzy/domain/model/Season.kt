@@ -1,6 +1,7 @@
 package ir.vidzy.domain.model
 
 data class Season(
+    override val postId: Long,
     override val entityId: Long,
     override val name: String,
     override val description: String,

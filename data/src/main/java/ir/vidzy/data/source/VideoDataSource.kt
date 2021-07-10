@@ -125,5 +125,29 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    /**
+     * Fav & unFave
+     */
+
+    suspend fun addToFavourites(entityId: Long, postId: Long) : Result<Unit> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when(videoApiService.addToFavourites(entityId, postId)) {
+            is NetworkResponse.Success -> Result.Success(Unit)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun removeFromFavourites(entityId: Long, postId: Long) : Result<Unit> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when(videoApiService.removeFromFavourites(entityId, postId)) {
+            is NetworkResponse.Success -> Result.Success(Unit)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
 
 }

@@ -49,4 +49,23 @@ interface VideoApiService {
     ) : GenericResponse<VideoItem>
 
 
+    /**
+     * Fav & unFav
+     */
+    @NeedAuthentication
+    @GET("api/product/addProductToUserFavoriteList")
+    suspend fun addToFavourites(
+        @Query("entityId") entityId: Long,
+        @Query("postId") postId: Long,
+    ) : GenericResponse<Unit>
+
+
+    @NeedAuthentication
+    @GET("api/product/removeProductFromUserFavoriteList")
+    suspend fun removeFromFavourites(
+        @Query("entityId") entityId: Long,
+        @Query("postId") postId: Long,
+    ) : GenericResponse<Unit>
+
+
 }

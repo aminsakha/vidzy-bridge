@@ -27,4 +27,12 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>> {
         return videoDataSource.getMainPageTagsVideos()
     }
+
+    override suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
+        return videoDataSource.addToFavourites(entityId, postId)
+    }
+
+    override suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
+        return videoDataSource.removeFromFavourites(entityId, postId)
+    }
 }

@@ -71,4 +71,8 @@
     <!--Season-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
 
+    <!--Single Video-->
+    <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>
+    <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
+
 </resources>

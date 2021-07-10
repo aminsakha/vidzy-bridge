@@ -22,9 +22,9 @@
 
 
     <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnLike"
+        android:id="@+id/btnFav"
         style="@style/SingleVideoButton"
-        app:ib_icon="@drawable/ic_like_button"
+        app:ib_icon="@drawable/ic_like"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -32,7 +32,7 @@
         android:id="@+id/btnShare"
         style="@style/SingleVideoButton"
         app:ib_icon="@drawable/ic_share_button"
-        app:layout_constraintEnd_toStartOf="@+id/btnLike"
+        app:layout_constraintEnd_toStartOf="@+id/btnFav"
         app:layout_constraintTop_toTopOf="parent" />
 
 
