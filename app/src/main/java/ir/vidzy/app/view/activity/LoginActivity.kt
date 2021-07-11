@@ -9,10 +9,7 @@ import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.LoginEnterDataFragment
-import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
-import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login.*
@@ -41,6 +38,14 @@ class LoginActivity : BaseActivity() {
             }
         }
 
+        btnAbout.setVidzyClickListener{
+            viewModel.showAboutUs()
+        }
+
+        btnPrivacy.setVidzyClickListener{
+            viewModel.showPrivacyPolicy()
+        }
+
         btnLoginClose.setVidzyClickListener {
             onBackPressed()
         }
@@ -52,10 +57,20 @@ class LoginActivity : BaseActivity() {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
                 LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
                 LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                     Toaster.message(this, R.string.login_successful_page_description)
                     finish()
                 }
+            }
+
+            if (viewModel.isEnterPhoneNumState()) {
+                btnAbout.show()
+                btnPrivacy.show()
+            } else {
+                btnAbout.hide()
+                btnPrivacy.hide()
             }
         }
 
@@ -93,6 +108,14 @@ class LoginActivity : BaseActivity() {
 
     private fun showValidateCodeFragment(){
         showFragment(LoginValidateCodeFragment())
+    }
+
+    private fun showAboutFragment(){
+        showFragment(LoginAboutFragment())
+    }
+
+    private fun showPrivacyFragment(){
+        showFragment(LoginPrivacyFragment())
     }
 
     private fun showFragment(fragment: BaseFragment) {

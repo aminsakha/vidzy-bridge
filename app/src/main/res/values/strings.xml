@@ -43,16 +43,14 @@
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_mobile_number_hint">۰۹.........</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
-    <string name="login_btn_validate_otp_code">ثبت و ورود</string>
-    <string name="login_btn_dependent_login">شماره نداری؟</string>
     <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
     <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">ورود موفقیت آمیز</string>
     <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
-    <string name="login_about_page_title">درباره ما</string>
-    <string name="login_privacy_title">حریم خصوصی</string>
+    <string name="login_about_page">درباره ما</string>
+    <string name="login_privacy">حریم خصوصی</string>
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>

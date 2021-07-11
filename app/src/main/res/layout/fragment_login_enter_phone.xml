@@ -13,10 +13,10 @@
         android:layout_height="match_parent">
 
         <TextView
-            style="@style/Text.White.Bold"
+            style="@style/LoginTitle"
             android:layout_above="@+id/edtLoginMobileNum"
             android:layout_centerHorizontal="true"
-            android:layout_marginBottom="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_xLarge"
             android:text="@string/login_mobile_field_description" />
 
         <!--phone number-->

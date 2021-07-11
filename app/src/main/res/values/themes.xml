@@ -12,6 +12,10 @@
 
     <style name="Vidzy" parent="VidzyBase" />
 
+    <style name="Vidzy.Login">
+        <item name="android:windowBackground">@mipmap/bg_login</item>
+    </style>
+
     <style name="Vidzy.Transparent">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

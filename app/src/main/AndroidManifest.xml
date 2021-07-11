@@ -50,6 +50,7 @@
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"
+            android:theme="@style/Vidzy.Login"
             android:windowSoftInputMode="adjustResize|stateHidden"/>
 
         <activity

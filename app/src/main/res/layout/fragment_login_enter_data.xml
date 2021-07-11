@@ -22,7 +22,7 @@
         <!--name title-->
         <TextView
             android:id="@+id/txtNameTitle"
-            style="@style/Text.White"
+            style="@style/LoginTitle"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_profile_name_title"
             app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
@@ -46,7 +46,7 @@
         <!--age title-->
         <TextView
             android:id="@+id/txtAgeTitle"
-            style="@style/Text.White"
+            style="@style/LoginTitle"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_profile_age_title"
             app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
@@ -106,7 +106,7 @@
         <!--avatar title-->
         <TextView
             android:id="@+id/txtAvatarTitle"
-            style="@style/Text.White"
+            style="@style/LoginTitle"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_profile_avatar_title"
             app:layout_constraintEnd_toEndOf="parent"

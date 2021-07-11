@@ -60,7 +60,7 @@ class LoginViewModel @ViewModelInject constructor(
         getSavedLoggedInData()
 
         getAboutUsText()
-        getPrivacyText()
+        getPrivacyPolicyText()
     }
 
     private fun getSavedLoggedInData() {
@@ -268,6 +268,18 @@ class LoginViewModel @ViewModelInject constructor(
     /**
      * About Us & Privacy Policy
      */
+
+    fun isAboutTextEmpty(): Boolean {
+        return if(TextUtils.isEmpty(aboutUsText.value)) {
+            getAboutUsText()
+            true
+        } else {
+            false
+        }
+    }
+
+    fun getAboutText(): String? = aboutUsText.value
+
     private fun getAboutUsText() {
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getAboutUsText()) {
@@ -275,7 +287,12 @@ class LoginViewModel @ViewModelInject constructor(
             }
         }
     }
-    private fun getPrivacyText() {
+
+    fun isPrivacyTextEmpty(): Boolean = TextUtils.isEmpty(privacyText.value)
+
+    fun getPrivacyText(): String? = privacyText.value
+
+    private fun getPrivacyPolicyText() {
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getPrivacyText()) {
                 is Result.Success -> privacyText.value = result.data

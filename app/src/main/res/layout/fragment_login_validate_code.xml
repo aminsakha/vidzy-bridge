@@ -19,7 +19,7 @@
         android:orientation="vertical">
 
         <TextView
-            style="@style/Text.White.Bold"
+            style="@style/LoginTitle"
             android:text="@string/login_validate_code_description" />
 
         <TextView

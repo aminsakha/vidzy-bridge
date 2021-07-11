@@ -192,8 +192,13 @@
         <item name="android:gravity">left|center_vertical</item>
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">phone</item>
+        <item name="android:textColor">@color/black</item>
         <item name="android:maxLength">@integer/mobile_number_length</item>
         <item name="android:textSize">@dimen/text_size_header</item>
+    </style>
+
+    <style name="LoginTitle" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
     </style>
 
     <style name="LoginOtpView">
