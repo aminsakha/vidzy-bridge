@@ -13,11 +13,13 @@ import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import kotlinx.coroutines.launch
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import javax.inject.Inject
 
 
 class LoginViewModel @ViewModelInject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val baseRepositoryUseCase: BaseRepositoryUseCase
 ) : BaseViewModel() {
 
     companion object {
@@ -56,6 +58,9 @@ class LoginViewModel @ViewModelInject constructor(
     init {
         showEnterPhoneNum()
         getSavedLoggedInData()
+
+        getAboutUsText()
+        getPrivacyText()
     }
 
     private fun getSavedLoggedInData() {
@@ -258,6 +263,24 @@ class LoginViewModel @ViewModelInject constructor(
         timerUpdated.value = secondsToSendCodeAgain
         if (secondsToSendCodeAgain>0)
             startSendAgainTimer()
+    }
+
+    /**
+     * About Us & Privacy Policy
+     */
+    private fun getAboutUsText() {
+        viewModelScope.launch {
+            when (val result = baseRepositoryUseCase.getAboutUsText()) {
+                is Result.Success -> aboutUsText.value = result.data
+            }
+        }
+    }
+    private fun getPrivacyText() {
+        viewModelScope.launch {
+            when (val result = baseRepositoryUseCase.getPrivacyText()) {
+                is Result.Success -> privacyText.value = result.data
+            }
+        }
     }
 
 

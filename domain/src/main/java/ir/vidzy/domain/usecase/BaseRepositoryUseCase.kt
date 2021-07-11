@@ -1,0 +1,12 @@
+package ir.vidzy.domain.usecase
+
+import ir.vidzy.domain.repository.IBaseRepository
+import javax.inject.Inject
+
+class BaseRepositoryUseCase @Inject constructor(private val iBaseRepository: IBaseRepository) {
+
+    suspend fun getAboutUsText() = iBaseRepository.getAboutUsText()
+
+    suspend fun getPrivacyText() = iBaseRepository.getPrivacyText()
+
+}
