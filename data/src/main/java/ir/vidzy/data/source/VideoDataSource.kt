@@ -40,8 +40,10 @@ class VideoDataSource @Inject constructor(
     suspend fun getRelatedVideos(videoId: Long) : Result<List<Video>> {
         return when (val response = videoApiService.getRelatedVideos(videoId)) {
             is NetworkResponse.Success -> {
-                val videos = response.body.result
-                Result.Success(videos.map {it.toDomain()})
+                response.body.result?.let {
+                    Result.Success(it.map {item -> item.toDomain()})
+                }
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -62,9 +64,8 @@ class VideoDataSource @Inject constructor(
     suspend fun getMainPageQueryVideos() : Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageLists()) {
             is NetworkResponse.Success -> {
-                val queries = response.body.result
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
-                queries.forEach { item ->
+                response.body.result?.forEach { item ->
                     getVideosOfQuery(item.queryName)?.let { videoGroups.add(VideoGroup(item.title, it)) }
                 }
                 Result.Success(videoGroups)
@@ -84,8 +85,7 @@ class VideoDataSource @Inject constructor(
     private suspend fun getVideosOfQuery(query: String): List<Video>? {
         return when (val response = videoApiService.getMainPageListsItems(query)) {
             is NetworkResponse.Success -> {
-                val videos = response.body.result
-                return videos.map { it.toDomain() }
+                return response.body.result?.map { it.toDomain() }
             } else ->  null
         }
     }
@@ -97,9 +97,8 @@ class VideoDataSource @Inject constructor(
     suspend fun getMainPageTagsVideos() : Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageTags()) {
             is NetworkResponse.Success -> {
-                val tags = response.body.result
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
-                tags.forEach { item ->
+                response.body.result?.forEach { item ->
                     getVideosOfTagTree(item.name)?.let { videoGroups.add(VideoGroup(item.name, it)) }
                 }
                 Result.Success(videoGroups)
@@ -119,8 +118,7 @@ class VideoDataSource @Inject constructor(
     private suspend fun getVideosOfTagTree(tagTree: String): List<Video>? {
         return when (val response = videoApiService.getAllProductsByTagTree(0, 10, tagTree)) {
             is NetworkResponse.Success -> {
-                val videos = response.body.result
-                return videos.map { it.toDomain() }
+                return response.body.result?.map { it.toDomain() }
             } else ->  null
         }
     }

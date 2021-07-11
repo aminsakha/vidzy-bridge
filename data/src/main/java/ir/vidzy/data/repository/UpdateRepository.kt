@@ -1,0 +1,21 @@
+package ir.vidzy.data.repository
+
+import ir.vidzy.data.source.UpdateDataSource
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.repository.IUpdateRepository
+import javax.inject.Inject
+
+class UpdateRepository @Inject constructor(private val updateDataSource: UpdateDataSource) :
+    IUpdateRepository {
+
+    override suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
+        return updateDataSource.checkForUpdate(currentVersionCode)
+    }
+
+    override suspend fun resetCheckUpdateFlag() {
+        updateDataSource.resetUpdateCheckFlag()
+    }
+
+
+}

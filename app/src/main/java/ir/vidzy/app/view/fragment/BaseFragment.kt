@@ -2,7 +2,7 @@ package ir.vidzy.app.view.fragment
 
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import com.orhanobut.logger.Logger
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.messageHandler.PopupEvent
 import ir.vidzy.app.view.widget.Toaster
 

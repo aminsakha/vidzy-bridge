@@ -1,13 +1,7 @@
 package ir.vidzy.data.mappers
 
-import ir.vidzy.data.model.response.ConfirmOTPResponse
-import ir.vidzy.data.model.response.VideoItem
-import ir.vidzy.data.model.response.SeasonItem
-import ir.vidzy.data.model.response.SerialItem
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
-import ir.vidzy.domain.model.User
+import ir.vidzy.data.model.response.*
+import ir.vidzy.domain.model.*
 
 /**
  * Profile
@@ -62,5 +56,28 @@ internal fun VideoItem.toDomain(): Video {
         price = price,
         thumbnail = thumbnailImageHash,
         videoHash = videoHash
+    )
+}
+
+/**
+ * Update App
+ */
+
+internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
+    val isUpdateReady = try {
+        lastVersion.toInt() > currentVersionCode
+    } catch (e: Exception) {
+        false
+    }
+    val isForce = try {
+        leastVersion.toInt() > currentVersionCode
+    } catch (e: Exception) {
+        false
+    }
+
+    return UpdateInfo(
+        isUpdateReady = isUpdateReady,
+        isForceUpdate = isForce,
+        title, description, link, newFeatures
     )
 }

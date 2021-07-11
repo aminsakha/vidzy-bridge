@@ -26,6 +26,14 @@
     <string name="right_now">همین الان</string>
     <string name="yesterday">دیروز</string>
 
+    <!--Daily Notification-->
+    <string name="daily_notification_title">کجایی؟</string>
+    <string name="daily_notification_message">کجایی خبری ازت نیست؟ بیا یه کم کارتون ببین!</string>
+
+    <!--dialog update app-->
+    <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_app_default_description">نسخه جدید کیدزی بازی با ویژگی های زیر آماده ست</string>
+
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
 

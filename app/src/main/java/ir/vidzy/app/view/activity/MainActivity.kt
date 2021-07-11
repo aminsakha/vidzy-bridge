@@ -130,6 +130,25 @@ class MainActivity : BaseActivity() {
             homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
         }
 
+        // show update app dialog
+        viewModel.updateReady.observe(this) { updateModel ->
+            if (updateModel.isUpdateReady)
+                DialogManager.showUpdateAppDialog(
+                    this,
+                    updateModel.title,
+                    updateModel.description,
+                    updateModel.newFeatures,
+                    onPositive = {
+                        openAppPageInMarket()
+                    },
+                    onDismiss = {
+                        if (updateModel.isForceUpdate)
+                            finish()
+                    }
+                )
+
+        }
+
     }
 
     /**
@@ -184,6 +203,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.getProfile()
         viewModel.loadHomeVideos()
+        viewModel.checkForUpdate()
     }
 
 }

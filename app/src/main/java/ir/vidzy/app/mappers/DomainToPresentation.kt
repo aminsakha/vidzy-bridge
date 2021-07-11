@@ -53,3 +53,10 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
         items = items.map { it.toPresentation() }.toMutableList()
     )
 }
+
+/**
+ * Update
+ */
+internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
+    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures)
+}

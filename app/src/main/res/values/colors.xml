@@ -23,12 +23,12 @@
 
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
-    <color name="dialog_bg_color">#631CAA</color>
-    <color name="dialog_stroke_color">#1AADFF</color>
+    <color name="dialog_bg_color">#7F21DF</color>
+    <color name="dialog_stroke_color">#FFC738</color>
 
     <!--    buttons-->
-    <color name="button_primary_color">#0075FF</color>
-    <color name="button_primary_stroke_color">#1AADFF</color>
+    <color name="button_primary_color">#FFC738</color>
+    <color name="button_primary_stroke_color">#FFC738</color>
 
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>

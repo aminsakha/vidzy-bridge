@@ -24,11 +24,12 @@ class TokenRefresher @Inject constructor(
             if (tokenResponse.isSuccessful) {
                 resetCounter()
                 // save new token
-                val body = tokenResponse.body()!!.singleResult
-                vidzyPreferences.userToken = body.accessToken
-                vidzyPreferences.refreshToken = body.refreshToken
+                tokenResponse.body()?.singleResult?.let { result ->
+                    vidzyPreferences.userToken = result.accessToken
+                    vidzyPreferences.refreshToken = result.refreshToken
 
-                return body.accessToken
+                    return result.accessToken
+                }
             }
         }
 
@@ -37,7 +38,6 @@ class TokenRefresher @Inject constructor(
             resetCounter()
             vidzyPreferences.clearAll()
         }
-
 
         return null
     }

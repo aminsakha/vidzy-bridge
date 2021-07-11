@@ -39,6 +39,23 @@ object DialogManager {
         return null
     }
 
+    fun showUpdateAppDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        features: MutableList<String>,
+        onPositive: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
+                "UpdateAppDialogFragment"
+            )
+        }
+    }
+
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)

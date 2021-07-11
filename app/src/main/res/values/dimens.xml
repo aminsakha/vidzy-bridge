@@ -100,6 +100,8 @@
     <dimen name="toolbar_bottom_corner">35dp</dimen>
     <dimen name="toolbar_icon_size">40dp</dimen>
 
+    <!--update dialog-->
+    <dimen name="dialog_update_list_height">110dp</dimen>
 
     <!--Login-->
     <dimen name="login_mobile_field_width">250dp</dimen>

@@ -35,8 +35,11 @@ class AuthDataSource @Inject constructor(
         return when (val response =
             authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
             is NetworkResponse.Success -> {
-                vidzyPref.keyId = response.body.singleResult.keyId
-                Result.Success(Unit)
+                response.body.singleResult?.let {
+                    vidzyPref.keyId = it.keyId
+                    Result.Success(Unit)
+                }
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -67,12 +70,13 @@ class AuthDataSource @Inject constructor(
             authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
             is NetworkResponse.Success -> {
                 //save user in database
-                val body = response.body.singleResult
-                saveUserAccessToken(body.accessToken, body.refreshToken)
-                // save user data
-                saveUserInDatabase(body.toDomain().toEntity())
-
-                return Result.Success(Unit)
+                response.body.singleResult?.let {
+                    saveUserAccessToken(it.accessToken, it.refreshToken)
+                    // save user data
+                    saveUserInDatabase(it.toDomain().toEntity())
+                    return Result.Success(Unit)
+                }
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError( response.body.getErrorMessage()))

@@ -14,13 +14,16 @@ import javax.inject.Inject
 class RemoteSerialDataSource @Inject constructor(
     private val serialApiService: SerialApiService,
     private val cachedSerialDataSource: CachedSerialDataSource
-){
+) {
 
     suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Serial>> {
-        return when (val response = serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
+        return when (val response =
+            serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
-                val serials = response.body.result
-                Result.Success(serials.map {it.toDomain()})
+                response.body.result?.let {
+                    Result.Success(it.map { it.toDomain() })
+                }
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -38,10 +41,13 @@ class RemoteSerialDataSource @Inject constructor(
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
                 val seasons = response.body.result
-                seasons.forEach { season ->
-                    season.episodes = getEpisodesOfSeason(season.entityId)
+                seasons?.let {
+                    it.forEach { season ->
+                        season.episodes = getEpisodesOfSeason(season.entityId)
+                    }
+                    Result.Success(seasons.map { item -> item.toDomain() })
                 }
-                Result.Success(seasons.map {it.toDomain()})
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -55,15 +61,16 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getEpisodesOfSeason(seasonId: Long): List<VideoItem> {
+    private suspend fun getEpisodesOfSeason(seasonId: Long): List<VideoItem>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 response.body.result
-            } else ->  emptyList()
+            }
+            else -> emptyList()
         }
     }
 
-    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int) : Int{
+    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
         return if (page - 1 == 0) {
             0
         } else {

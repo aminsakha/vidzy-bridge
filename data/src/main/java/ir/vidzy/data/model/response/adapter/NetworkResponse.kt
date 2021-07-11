@@ -33,8 +33,8 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
 
 
 data class Response<T: Any>(
-    val result: MutableList<T>,
-    val singleResult: T
+    val result: MutableList<T>?,
+    val singleResult: T?
 )
 
 typealias GenericResponse<S> = NetworkResponse<Response<S>, ResponseError>
