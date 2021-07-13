@@ -206,12 +206,12 @@
         app:layout_constraintStart_toEndOf="@+id/dialogContent"
         app:layout_constraintTop_toTopOf="@+id/dialogContent">
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnCloseDialog"
-            style="@style/ImageButton"
+            style="@style/ImageButton.Small"
             android:layout_marginTop="@dimen/margin_padding_xxNormal"
             android:layout_marginRight="@dimen/margin_padding_xxNormal"
-            app:srcCompat="@drawable/ic_close" />
+            app:ib_icon="@drawable/ic_close" />
 
     </FrameLayout>
 

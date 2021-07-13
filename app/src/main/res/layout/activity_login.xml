@@ -12,14 +12,14 @@
         android:layout_margin="@dimen/margin_padding_xxLarge"/>
 
     <!--close button-->
-    <androidx.appcompat.widget.AppCompatImageView
+    <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLoginClose"
         style="@style/ImageButton"
         android:layout_alignTop="@+id/loginContentFrame"
         android:layout_alignRight="@+id/loginContentFrame"
         android:layout_marginTop="-15dp"
         android:layout_marginRight="-15dp"
-        app:srcCompat="@drawable/ic_close" />
+        app:ib_icon="@drawable/ic_close" />
 
     <TextView
         android:id="@+id/btnLoginAction"
@@ -48,5 +48,12 @@
         android:layout_marginRight="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_xNormal"
         android:text="@string/login_about_page" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_back_button" />
 
 </RelativeLayout>

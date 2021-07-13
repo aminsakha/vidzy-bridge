@@ -118,20 +118,17 @@
 
     <!--Image Button-->
     <style name="ImageButton">
-        <item name="android:layout_height">@dimen/image_button_size</item>
-        <item name="android:layout_width">@dimen/image_button_size</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:padding">@dimen/margin_padding_xTiny</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="ib_size">NORMAL</item>
     </style>
 
     <style name="ImageButton.Small">
-        <item name="android:layout_height">@dimen/image_button_small_size</item>
-        <item name="android:layout_width">@dimen/image_button_small_size</item>
+        <item name="ib_size">SMALL</item>
     </style>
 
     <style name="ImageButton.Big">
-        <item name="android:layout_height">@dimen/image_button_big_size</item>
-        <item name="android:layout_width">@dimen/image_button_big_size</item>
+        <item name="ib_size">BIG</item>
     </style>
 
     <!--Button-->

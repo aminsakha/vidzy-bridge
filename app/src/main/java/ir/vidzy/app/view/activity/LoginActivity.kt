@@ -47,6 +47,10 @@ class LoginActivity : BaseActivity() {
         }
 
         btnLoginClose.setVidzyClickListener {
+            finish()
+        }
+
+        btnBack.setVidzyClickListener{
             onBackPressed()
         }
     }
