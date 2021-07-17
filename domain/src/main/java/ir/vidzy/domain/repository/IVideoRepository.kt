@@ -20,6 +20,8 @@ interface IVideoRepository {
      * Fav and unFav
      */
 
+    suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<Video>>
+
     suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit>
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit>

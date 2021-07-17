@@ -1,5 +1,6 @@
 package ir.vidzy.domain.usecase
 
+import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
@@ -19,6 +20,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * Fav and unFav
      */
+
+    suspend fun getFavourites(pageNum: Int, pageSize: Int = 30) = iVideoRepository.getFavourites(pageNum, pageSize)
 
     suspend fun addToFavourites(entityId: Long, postId: Long) = iVideoRepository.addToFavourites(entityId, postId)
 

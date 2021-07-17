@@ -53,6 +53,13 @@ interface VideoApiService {
      * Fav & unFav
      */
     @NeedAuthentication
+    @GET("api/product/getUserProductFavoriteList")
+    suspend fun getFavourites(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int,
+    ) : GenericResponse<VideoItem>
+
+    @NeedAuthentication
     @GET("api/product/addProductToUserFavoriteList")
     suspend fun addToFavourites(
         @Query("entityId") entityId: Long,

@@ -127,6 +127,26 @@ class VideoDataSource @Inject constructor(
      * Fav & unFave
      */
 
+    suspend fun getFavouriteVideos(page: Int, pageSize: Int) : Result<List<Video>> {
+        return when (val response = videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    Result.Success(it.map {item -> item.toDomain()})
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     suspend fun addToFavourites(entityId: Long, postId: Long) : Result<Unit> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
@@ -144,6 +164,14 @@ class VideoDataSource @Inject constructor(
         return when(videoApiService.removeFromFavourites(entityId, postId)) {
             is NetworkResponse.Success -> Result.Success(Unit)
             else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
+        return if (page - 1 == 0) {
+            0
+        } else {
+            (page - 1) * pageSize + 1
         }
     }
 
