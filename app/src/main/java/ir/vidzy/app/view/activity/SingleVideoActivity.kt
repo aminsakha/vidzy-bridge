@@ -127,7 +127,7 @@ class SingleVideoActivity : BaseActivity() {
         // Fav
         viewModel.favedStateSwitched.observe(this) { faved ->
             if (faved)
-                btnFav.setIcon(R.drawable.ic_like)
+                btnFav.setIcon(R.drawable.ic_like_button)
             else
                 btnFav.setIcon(R.drawable.ic_not_like)
         }

@@ -24,7 +24,7 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
         style="@style/SingleVideoButton"
-        app:ib_icon="@drawable/ic_like"
+        app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
