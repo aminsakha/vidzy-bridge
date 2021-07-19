@@ -1,6 +1,5 @@
 package ir.vidzy.app.util.extension
 
-import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.databinding.BindingAdapter

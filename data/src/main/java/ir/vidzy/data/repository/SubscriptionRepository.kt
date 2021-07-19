@@ -1,0 +1,25 @@
+package ir.vidzy.data.repository
+
+import ir.vidzy.data.source.SubscriptionDataSource
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.repository.ISubscriptionRepository
+import javax.inject.Inject
+
+class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) : ISubscriptionRepository {
+    override suspend fun getSubscriptionStatus() {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getAllSubscriptionPlans(
+        page: Int,
+        pageSize: Int
+    ): Result<List<Subscription>> {
+        return subscriptionDataSource.getAllPlans(page, pageSize)
+    }
+
+    override suspend fun activeSubscriptionPlan(planId: Long): Result<SubscriptionRequest> {
+        return subscriptionDataSource.requestPlans(planId)
+    }
+}

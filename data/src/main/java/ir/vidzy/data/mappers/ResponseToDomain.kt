@@ -81,3 +81,27 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
         title, description, link, newFeatures
     )
 }
+
+/**
+ * Subscription
+ */
+
+internal fun SubscriptionItem.toDomain() :Subscription {
+
+    val periodType: PeriodType = when(periodTypeCode) {
+        "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> PeriodType.DAILY
+        "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> PeriodType.YEARLY
+        else-> PeriodType.MONTHLY
+    }
+
+    return Subscription(
+        id = id,
+        productId = productId,
+        periodType = periodType,
+        periodCount, name, price, enable
+    )
+}
+
+internal fun SubscriptionRequestItem.toDomain() : SubscriptionRequest {
+    return SubscriptionRequest(plan = plan.toDomain(), status, paymentURL)
+}

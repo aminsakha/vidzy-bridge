@@ -41,7 +41,7 @@ interface VideoApiService {
      * Get a videos of a 'query' that must be loaded in the main page
      */
     @NeedAuthentication
-    @GET("/api/product/getAllProducts")
+    @GET("api/product/getAllProducts")
     suspend fun getAllProductsByTagTree(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,

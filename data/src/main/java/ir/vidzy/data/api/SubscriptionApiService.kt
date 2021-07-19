@@ -1,0 +1,24 @@
+package ir.vidzy.data.api
+
+import ir.vidzy.data.api.middleware.NeedAuthentication
+import ir.vidzy.data.model.response.SubscriptionItem
+import ir.vidzy.data.model.response.SubscriptionRequestItem
+import ir.vidzy.data.model.response.adapter.GenericResponse
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface SubscriptionApiService {
+
+    @GET("api/subscriptionplan/getAllCashSubscriptionPlans")
+    suspend fun getAllSubscriptionPlans(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int,
+    ) : GenericResponse<SubscriptionItem>
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/requestSubscriptionPlanByUser")
+    suspend fun requestSubscriptionPlans(
+        @Query("subscriptionPlanId") planId: Long
+    ) : GenericResponse<SubscriptionRequestItem>
+}

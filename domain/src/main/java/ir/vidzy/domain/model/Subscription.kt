@@ -1,0 +1,21 @@
+package ir.vidzy.domain.model
+
+data class Subscription(
+    val id: Long,
+    val productId: Long,
+    val periodType: PeriodType,
+    val periodCount: Int,
+    val name: String,
+    val price: Int,
+    val enable: Boolean
+)
+
+enum class PeriodType {
+    DAILY, MONTHLY, YEARLY
+}
+
+data class SubscriptionRequest(
+    val plan: Subscription,
+    val status: String,
+    val paymentURL: String
+)
