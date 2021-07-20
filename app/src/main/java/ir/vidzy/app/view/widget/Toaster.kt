@@ -80,4 +80,8 @@ object Toaster {
     }
 
 
+    fun exitMessage(context: Context) {
+        show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_exit)
+    }
+
 }

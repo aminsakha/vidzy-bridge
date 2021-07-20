@@ -3,20 +3,20 @@ package ir.vidzy.app.view.activity
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.os.Bundle
+import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.model.CategoryModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
 
@@ -25,6 +25,7 @@ import kotlinx.android.synthetic.main.activity_main.*
 class MainActivity : BaseActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    private var backedOnce = false
 
     private var mainMenuVisible = false
     private var searchBoxVisible = false
@@ -204,6 +205,18 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeVideos()
         viewModel.checkForUpdate()
+    }
+
+    override fun onBackPressed() {
+        if (!backedOnce) {
+            Toaster.exitMessage(this@MainActivity)
+            backedOnce = true
+            Handler().postDelayed({
+                backedOnce = false
+            }, 3000)
+        } else {
+            finish()
+        }
     }
 
 }
