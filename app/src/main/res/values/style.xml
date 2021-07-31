@@ -48,14 +48,10 @@
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">normal</item>
-    </style>
-
-    <style name="Text.Medium">
-        <item name="android:fontFamily">@font/iranian_medium</item>
     </style>
 
     <style name="Text.Bold">
@@ -78,7 +74,7 @@
     <style name="Text.Title">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textSize">@dimen/text_size_xHeader</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">bold</item>
@@ -95,7 +91,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">normal</item>
         <item name="android:imeOptions">actionDone</item>
         <item name="android:inputType">textPersonName</item>
@@ -137,7 +133,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:textSize">@dimen/text_size_header</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:paddingLeft">@dimen/margin_padding_xLarge</item>
@@ -211,7 +207,7 @@
         <item name="android:layout_marginBottom">@dimen/margin_padding_normal</item>
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">@dimen/text_size_large</item>
