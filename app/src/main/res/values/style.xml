@@ -147,6 +147,7 @@
 
     <style name="Button.Primary">
         <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/button_primary_text_color</item>
     </style>
 
     <!--Shadow-->

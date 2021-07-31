@@ -26,7 +26,8 @@
 
     <!--    buttons-->
     <color name="button_primary_color">#FFC738</color>
-    <color name="button_primary_stroke_color">#FFC738</color>
+    <color name="button_green_color">#6EC622</color>
+    <color name="button_primary_text_color">#2E005E</color>
 
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>

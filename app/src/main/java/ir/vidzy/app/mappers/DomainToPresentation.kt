@@ -55,6 +55,15 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
 }
 
 /**
+ * Subscription plans
+ */
+
+fun Subscription.toPresentation(): SubscriptionModel {
+    return SubscriptionModel(id, periodType, periodCount, name, price)
+}
+
+
+/**
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {

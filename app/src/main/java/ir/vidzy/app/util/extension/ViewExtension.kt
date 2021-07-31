@@ -3,7 +3,10 @@ package ir.vidzy.app.util.extension
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
+import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.annotation.ColorRes
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 
@@ -68,4 +71,8 @@ fun View.changeDrawableBackgroundColor(
     } catch (e: Exception) {
         e.printStackTrace()
     }
+}
+
+fun TextView.changeTextColor(@ColorRes color: Int) {
+    setTextColor(ContextCompat.getColor(context, color))
 }

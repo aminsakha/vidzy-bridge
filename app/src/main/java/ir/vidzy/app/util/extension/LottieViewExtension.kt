@@ -11,3 +11,11 @@ fun LottieAnimationView.stop() {
     pauseAnimation()
     hide()
 }
+
+fun LottieAnimationView.changeState(isLoading: Boolean) {
+    if (isLoading) {
+        start()
+    } else {
+        stop()
+    }
+}

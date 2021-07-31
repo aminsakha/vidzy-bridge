@@ -208,7 +208,7 @@
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnCloseDialog"
-            style="@style/ImageButton.Small"
+            style="@style/ImageButton"
             android:layout_marginTop="@dimen/margin_padding_xxNormal"
             android:layout_marginRight="@dimen/margin_padding_xxNormal"
             app:ib_icon="@drawable/ic_close" />

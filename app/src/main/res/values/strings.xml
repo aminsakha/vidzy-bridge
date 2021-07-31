@@ -81,4 +81,9 @@
     <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>
     <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
 
+    <!--Subscription-->
+    <string name="subscription_plan_dialog_title">خرید اشتراک ویدزی</string>
+    <string name="subscription_plan_price" formatted="false">%s تومان</string>
+    <string name="subscription_plan_selected" formatted="false">خرید %s</string>
+
 </resources>
