@@ -29,6 +29,10 @@ import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.*
 class EditProfileDialog : BaseDialog() {
 
     private lateinit var onNewData: (String, Int, String?) -> Unit
+
+    private var subscriptionLeft: String? = null
+    private lateinit var onBuySubscription: () -> Unit
+
     private var currentAge = 0
     private var currentName: String? = null
     private var currentAvatar: String? = null
@@ -39,12 +43,16 @@ class EditProfileDialog : BaseDialog() {
         currentName: String,
         currentAge: Int = 0,
         currentAvatar: String? = null,
-        onNewData: (String, Int, String?) -> Unit
+        onNewData: (String, Int, String?) -> Unit,
+        subscriptionLeft: String? = null,
+        onBuySubscription: () -> Unit,
     ): EditProfileDialog {
         this.currentName = currentName
         this.currentAge = currentAge
         this.currentAvatar = currentAvatar
         this.onNewData = onNewData
+        this.subscriptionLeft = subscriptionLeft
+        this.onBuySubscription = onBuySubscription
         return this
     }
 
@@ -63,6 +71,16 @@ class EditProfileDialog : BaseDialog() {
         if (!TextUtils.isEmpty(currentName))
             edtUsername.setText(currentName)
         userAvatar.loadAvatar(currentAvatar)
+
+        if (!TextUtils.isEmpty(subscriptionLeft)) {
+            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, subscriptionLeft)
+            btnBuySubscription.gone()
+        } else {
+            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
+            btnBuySubscription.show()
+        }
+
+        btnBuySubscription.setOnClickListener { onBuySubscription() }
 
         // set age range list
         initAgeRange()

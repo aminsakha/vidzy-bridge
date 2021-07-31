@@ -1,6 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
+import ir.vidzy.data.model.response.ActiveSubscriptionItem
 import ir.vidzy.data.model.response.SubscriptionItem
 import ir.vidzy.data.model.response.SubscriptionRequestItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
@@ -14,6 +15,11 @@ interface SubscriptionApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
     ) : GenericResponse<SubscriptionItem>
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/getLastActiveSubscriptionOfUser")
+    suspend fun getActiveSubscriptionPlan() : GenericResponse<ActiveSubscriptionItem>
 
 
     @NeedAuthentication

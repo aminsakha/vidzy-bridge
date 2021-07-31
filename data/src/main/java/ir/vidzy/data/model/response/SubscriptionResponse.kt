@@ -10,6 +10,12 @@ data class SubscriptionItem(
     val enable: Boolean
 )
 
+data class ActiveSubscriptionItem(
+    val plan: SubscriptionItem,
+    val status: String,
+    val remained: Long
+)
+
 data class SubscriptionRequestItem(
     val plan: SubscriptionItem,
     val status: String,

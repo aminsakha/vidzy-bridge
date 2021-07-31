@@ -8,8 +8,9 @@ import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
 class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) : ISubscriptionRepository {
-    override suspend fun getSubscriptionStatus() {
-        TODO("Not yet implemented")
+
+    override suspend fun getSubscriptionStatus(): Result<Long> {
+        return subscriptionDataSource.getActiveSubscriptionPlan()
     }
 
     override suspend fun getAllSubscriptionPlans(

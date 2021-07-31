@@ -23,11 +23,13 @@ object DialogManager {
         currentName: String,
         currentAge: Int = 0,
         currentAvatar: String? = null,
-        onNewData: (String, Int, String?) -> Unit
+        onNewData: (String, Int, String?) -> Unit,
+        subscriptionDaysLeft: String?,
+        onBuySubscription: () -> Unit,
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData)
+                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionDaysLeft, onBuySubscription )
             showDialogFragment(
                 context,
                 dialog,

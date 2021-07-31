@@ -7,7 +7,7 @@ import ir.vidzy.domain.model.SubscriptionRequest
 
 interface ISubscriptionRepository {
 
-    suspend fun getSubscriptionStatus()
+    suspend fun getSubscriptionStatus(): Result<Long>
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int) : Result<List<Subscription>>
 

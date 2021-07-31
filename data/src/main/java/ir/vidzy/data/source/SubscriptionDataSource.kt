@@ -35,6 +35,28 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    suspend fun getActiveSubscriptionPlan() : Result<Long> {
+        return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    val secondsLeft = it.remained / 1000
+                    vidzyPreferences.subscriptionSecondsLeft = secondsLeft
+                    Result.Success(secondsLeft)
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     suspend fun requestPlans(planId: Long) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)

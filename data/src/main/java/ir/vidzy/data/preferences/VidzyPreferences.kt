@@ -19,6 +19,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
+
+        private const val PREF_SUBSCRIPTION_LEFT = "Pref_subscription_left"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -77,6 +79,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var lastSeenVideo: String?
         get() = sharedPreferences.getString(PREF_LAST_SEEN_VIDEO, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
+
+    /**
+     * Save subscription seconds left
+     */
+
+    var subscriptionSecondsLeft: Long
+        get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_LEFT, 0)
+        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_LEFT, value) }
 
 
     /**

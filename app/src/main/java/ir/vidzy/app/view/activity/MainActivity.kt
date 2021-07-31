@@ -109,6 +109,8 @@ class MainActivity : BaseActivity() {
                         "",
                         onNewData = { name, age, avatar ->
 
+                        }, null, onBuySubscription = {
+
                         })
                 }
             }
