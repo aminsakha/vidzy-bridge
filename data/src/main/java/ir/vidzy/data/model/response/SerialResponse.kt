@@ -6,7 +6,7 @@ data class SerialItem(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnailImageHash: String
+    override val imageHash: String?
 ) : ProductItem()
 
 data class SeasonItem(
@@ -15,7 +15,7 @@ data class SeasonItem(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnailImageHash: String,
+    override val imageHash: String?,
     var episodes: List<VideoItem>?
 ) : ProductItem()
 
@@ -25,6 +25,6 @@ data class VideoItem(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnailImageHash: String,
-    val videoHash: String
+    override val imageHash: String?,
+    val videoHash: String?
 ) : ProductItem()

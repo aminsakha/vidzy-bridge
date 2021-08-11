@@ -30,10 +30,10 @@
             android:launchMode="singleInstance"
             android:screenOrientation="landscape">
 
-<!--            <intent-filter>-->
-<!--                <action android:name="android.intent.action.MAIN" />-->
-<!--                <category android:name="android.intent.category.LAUNCHER" />-->
-<!--            </intent-filter>-->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
 
         </activity>
 
@@ -57,14 +57,7 @@
             android:name=".view.activity.SingleVideoActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"
-            android:usesCleartextTraffic="true">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-        </activity>
+            android:usesCleartextTraffic="true"/>
 
         <!--file provider-->
         <provider

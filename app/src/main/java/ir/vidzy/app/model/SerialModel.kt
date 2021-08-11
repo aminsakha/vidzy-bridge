@@ -1,3 +1,3 @@
 package ir.vidzy.app.model
 
-data class SerialModel(val id: Long, val name:String, val image:String)
+data class SerialModel(val id: Long, val name:String, val image:String?)

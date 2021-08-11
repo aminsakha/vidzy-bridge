@@ -6,5 +6,5 @@ sealed class Product {
     abstract val name: String
     abstract val description: String
     abstract val price: Int
-    abstract val thumbnail: String
+    abstract val thumbnail: String?
 }

@@ -7,6 +7,6 @@ sealed class ProductItem {
     abstract val name: String
     abstract val description: String
     abstract val price: Int
-    abstract val thumbnailImageHash: String
+    abstract val imageHash: String?
 }
 

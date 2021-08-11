@@ -6,5 +6,5 @@ data class Serial(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnail: String
+    override val thumbnail: String?
 ) : Product()

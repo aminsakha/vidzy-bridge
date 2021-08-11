@@ -31,7 +31,7 @@ internal fun SerialItem.toDomain(): Serial {
         name= name,
         description = description,
         price = price,
-        thumbnail = thumbnailImageHash
+        thumbnail = imageHash
     )
 }
 
@@ -42,7 +42,7 @@ internal fun SeasonItem.toDomain(): Season {
         name= name,
         description = description,
         price = price,
-        thumbnail = thumbnailImageHash,
+        thumbnail = imageHash,
         episodes = episodes?.map { it.toDomain() }
     )
 }
@@ -54,7 +54,7 @@ internal fun VideoItem.toDomain(): Video {
         name= name,
         description = description,
         price = price,
-        thumbnail = thumbnailImageHash,
+        thumbnail = imageHash,
         videoHash = videoHash
     )
 }

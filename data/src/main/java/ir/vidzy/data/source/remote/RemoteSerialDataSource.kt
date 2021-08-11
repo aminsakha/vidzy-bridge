@@ -21,7 +21,7 @@ class RemoteSerialDataSource @Inject constructor(
             serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    Result.Success(it.map { it.toDomain() })
+                    return Result.Success(it.map { it.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -45,7 +45,7 @@ class RemoteSerialDataSource @Inject constructor(
                     it.forEach { season ->
                         season.episodes = getEpisodesOfSeason(season.entityId)
                     }
-                    Result.Success(seasons.map { item -> item.toDomain() })
+                    return Result.Success(seasons.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }

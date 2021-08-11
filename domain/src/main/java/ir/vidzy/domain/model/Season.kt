@@ -6,6 +6,6 @@ data class Season(
     override val name: String,
     override val description: String,
     override val price: Int,
-    override val thumbnail: String,
+    override val thumbnail: String?,
     var episodes: List<Video>?
 ) : Product()
