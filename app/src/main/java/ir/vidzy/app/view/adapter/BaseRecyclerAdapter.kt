@@ -37,6 +37,14 @@ abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.Recycler
         }
     }
 
+    fun addAllToPosition(position: Int, items: List<T>?) {
+        items?.let {
+            val oldSize = mObjects.size
+            mObjects.addAll(position, items)
+            notifyItemRangeInserted(oldSize, mObjects.size)
+        }
+    }
+
     /**
      * Remove all elements from the list.
      */

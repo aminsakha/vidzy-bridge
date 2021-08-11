@@ -27,6 +27,7 @@ fun ImageView.loadImage(hash: String?) {
         .with(context)
         .load(createImageUrlFromHash(hash))
         .centerCrop()
+        .placeholder(R.drawable.ic_image_placeholder)
         .into(this)
 
 }
@@ -102,13 +103,13 @@ fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
 fun ImageView.bindImageUrl(
     imageUrl: String?,
     circleCrop: Boolean = false,
-    cornerRadius: Int,
+    cornerRadius: Float,
 ) {
     if (circleCrop) {
         loadCircleImage(imageUrl)
     } else {
         if (cornerRadius > 0) {
-            loadImageWithRoundedCorners(imageUrl, cornerRadius)
+            loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
         } else {
             loadImage(imageUrl)
         }

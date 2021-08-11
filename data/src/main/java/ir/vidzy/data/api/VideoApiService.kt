@@ -19,13 +19,13 @@ interface VideoApiService {
     /**
      * Get a list of titles that must be loaded in the main page
      */
-    @GET("api/baseinfo/getAllQueryNamesForMainPage")
+    @GET("api/content/getAllQueryNamesForMainPage")
     suspend fun getMainPageLists() : GenericResponse<MainPageListResponse>
 
     /**
      * Get a list of tag trees that must be loaded in the main page
      */
-    @GET("api/tagtree/getAllTagTreesForMainPage")
+    @GET("api/tagtree/getAllTagBasedListNamesForMainPage")
     suspend fun getMainPageTags() : GenericResponse<TagTreeResponse>
 
     /**

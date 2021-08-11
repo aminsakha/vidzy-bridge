@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -16,18 +17,18 @@
         android:id="@+id/parent"
         android:layout_width="@dimen/home_video_item_width"
         android:layout_height="@dimen/home_video_list_height"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
         android:background="@drawable/bg_video_item"
         android:padding="@dimen/margin_padding_tiny">
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <ImageView
             android:id="@+id/videoPicture"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_above="@+id/txtTitle"
             imageUrl="@{video.image}"
-            cornerRadius="@dimen/home_video_row_image_corner_radius"
-            android:src="@mipmap/ic_launcher" />
+            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"/>
 
         <TextView
             android:id="@+id/txtTitle"

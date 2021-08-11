@@ -17,6 +17,9 @@
         <TextView
             android:id="@+id/txtListHeader"
             style="@style/Text.White.Bold"
+            android:textSize="@dimen/text_size_xNormal"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_small"
             android:text="@{videoGroup.title}" />
 
         <androidx.recyclerview.widget.RecyclerView

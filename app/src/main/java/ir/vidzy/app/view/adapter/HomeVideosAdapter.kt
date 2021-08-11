@@ -33,7 +33,7 @@ class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (Vi
         fun bind(videoGroupModel: VideoGroupModel) {
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
-            binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, true)
+            binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, false)
             binding.videoList.setHasFixedSize(true)
             val adapter = HorizontalVideoListAdapter(videoGroupModel.items.toMutableList()) { video ->
                 onClick(video)

@@ -129,8 +129,12 @@ class MainActivity : BaseActivity() {
         }
 
         // lists
-        viewModel.videoGroups.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
+        viewModel.newQueryVideos.observe(this) { videoGroups ->
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0,videoGroups) }
+        }
+
+        viewModel.newTagsVideos.observe(this) { videoGroups ->
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0,videoGroups) }
         }
 
         // show update app dialog

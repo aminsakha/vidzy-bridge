@@ -33,6 +33,8 @@ class MainViewModel @ViewModelInject constructor(
     private var hasMoreSerials = true
 
     //videos
+    val newQueryVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    val newTagsVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
     var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -107,7 +109,9 @@ class MainViewModel @ViewModelInject constructor(
             when(val result = videoRepositoryUseCase.getMainPageQueryVideos()) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
-                        videoGroups.value!!.addAll(0,result.data.map { it.toPresentation() })
+                        val newVideos = result.data.map { it.toPresentation() }.toMutableList()
+                        newQueryVideos.value = newVideos
+                        videoGroups.value!!.addAll(0, newVideos)
                     }
                 }
                 is Result.Error -> handleError(result.error)
@@ -120,6 +124,8 @@ class MainViewModel @ViewModelInject constructor(
             when(val result = videoRepositoryUseCase.getMainPageTagsVideos()) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
+                        val newVideos = result.data.map { it.toPresentation() }.toMutableList()
+                        newTagsVideos.value = newVideos
                         videoGroups.value!!.addAll(result.data.map { it.toPresentation() })
                     }
                 }

@@ -41,7 +41,7 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getRelatedVideos(videoId)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map {item -> item.toDomain()})
                 }
                 Result.Error(Error.Unknown)
             }
@@ -131,7 +131,7 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map {item -> item.toDomain()})
                 }
                 Result.Error(Error.Unknown)
             }
