@@ -1,7 +1,9 @@
 package ir.vidzy.data.util
 
+import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
+import ir.vidzy.domain.model.AvatarCategory
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -20,6 +22,7 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         private val CACHE_EXPIRE_TIME = CacheManager.ExpiryTimes.ONE_WEEK
 
         // cache keys
+        private const val AVATARS = "AvatarsCacheKey"
     }
 
     /**
@@ -41,5 +44,25 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         }
     }
 
+    /**
+     * Avatar
+     */
+    fun avatarsCacheExists(): Boolean = cacheManager.exists(AVATARS)
+
+    suspend fun saveAvatar(avatars: List<AvatarCategory>) {
+        saveInCache(AVATARS, avatars)
+    }
+
+    suspend fun getAvatars(): List<AvatarCategory>? {
+        try {
+            val type = object : TypeToken<List<AvatarCategory>>() {}.type
+            val avatars = cacheManager.get(AVATARS, AvatarCategory::class.java, type)
+            avatars?.let {
+                return it as List<AvatarCategory>
+            }
+        } catch (e: Exception) {
+        }
+        return null
+    }
 
 }

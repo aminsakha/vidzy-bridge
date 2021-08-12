@@ -21,6 +21,19 @@ internal fun ConfirmOTPResponse.toDomain(): User {
 }
 
 /**
+ * Avatar
+ */
+
+internal fun AvatarCat.toDomain(): AvatarCategory {
+    return AvatarCategory(name = name, imageHash = avatars[0].picture, avatars = avatars.map { it.toDomain() })
+}
+
+internal fun AvatarItem.toDomain(): Avatar {
+    return Avatar(imageHash = picture)
+}
+
+
+/**
  * Serial, Season, Episode
  */
 

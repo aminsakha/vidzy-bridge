@@ -37,7 +37,7 @@ class AuthDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPref.keyId = it.keyId
-                    Result.Success(Unit)
+                    return Result.Success(Unit)
                 }
                 Result.Error(Error.Unknown)
             }
