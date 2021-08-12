@@ -33,7 +33,7 @@ class SerialsSeasonAdapter (objects: MutableList<SeasonModel>, val onClick: (Vid
         fun bind(season: SeasonModel) {
             binding.season = season
             binding.executePendingBindings()
-            binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, true)
+            binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, false)
             binding.videoList.setHasFixedSize(true)
             val adapter = HorizontalVideoListAdapter(season.episodes!!.toMutableList()) { video ->
                 onClick(video)

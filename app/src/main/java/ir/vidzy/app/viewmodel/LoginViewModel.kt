@@ -6,6 +6,7 @@ import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
@@ -14,12 +15,14 @@ import kotlinx.coroutines.launch
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import javax.inject.Inject
 
 
 class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase
+    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel() {
 
     companion object {
@@ -52,6 +55,8 @@ class LoginViewModel @ViewModelInject constructor(
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
 
+    val avatars: MutableLiveData<MutableList<String>> = MutableLiveData()
+
     var backPressedDisabled = MutableLiveData<Boolean>()
 
 
@@ -61,6 +66,9 @@ class LoginViewModel @ViewModelInject constructor(
 
         getAboutUsText()
         getPrivacyPolicyText()
+
+        avatars.value = arrayListOf()
+        getAvatarsForGuest()
     }
 
     private fun getSavedLoggedInData() {
@@ -231,8 +239,27 @@ class LoginViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.confirmOTP(otpCode, mobileNumber).also { stopLoading() }) {
-                is Result.Success -> showSuccessLogin()
+                is Result.Success -> updateUserMetaData()
                 is Result.Error -> errorEvent.value = result.error.toEvent()
+            }
+        }
+    }
+
+    private fun updateUserMetaData() {
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.updateProfile(username,userAge, userAvatar).also { stopLoading() }) {
+                is Result.Success -> showSuccessLogin()
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                    showSuccessLogin()
+                }
             }
         }
     }
@@ -296,6 +323,34 @@ class LoginViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getPrivacyText()) {
                 is Result.Success -> privacyText.value = result.data
+            }
+        }
+    }
+
+    /**
+     * Avatars
+     */
+    fun getAvatars(): MutableList<String> {
+        return if (avatars.value.isNullOrEmpty()) {
+            getAvatarsForGuest()
+            mutableListOf()
+        } else {
+            avatars.value!!
+        }
+    }
+
+    private fun getAvatarsForGuest() {
+        if (!hasConnection())
+            return
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getAvatarsForGuest()) {
+                is Result.Success -> {
+                    val avatarList = result.data.map { it.toPresentation() }.toMutableList()
+                    avatars.value = avatarList
+                }
+                else -> {
+                    avatars.value = arrayListOf()
+                }
             }
         }
     }

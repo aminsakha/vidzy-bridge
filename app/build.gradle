@@ -25,8 +25,6 @@ android {
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
         // default app config
-        buildConfigField "String", "IMAGE_BASE_URL", FILE_BASE_URL
-        buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
 
         // svg support
@@ -49,11 +47,15 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
         }
 
         release {
             resValue "string", "app_version", "${defaultConfig.versionName}"
             buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -171,6 +173,8 @@ dependencies {
 
     //video player
     implementation deps.exo_player
+    //scalable video layout
+    implementation deps.video_layout
 }
 
 // set apk name for different variants

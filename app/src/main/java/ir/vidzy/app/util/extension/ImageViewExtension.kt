@@ -1,5 +1,6 @@
 package ir.vidzy.app.util.extension
 
+import android.content.Context
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.databinding.BindingAdapter
@@ -8,11 +9,31 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+
+enum class ImageSize {ACTUAL, LARGE, MEDIUM, SMALL}
+
+fun getImageSizeBaseOnDensity(context: Context): ImageSize {
+    val density: Float = context.resources.displayMetrics.density
+    return if (density == 0.75f) {
+        ImageSize.SMALL
+    } else if (density >= 1.0f && density < 1.5f) {
+        ImageSize.SMALL
+    } else if (density == 1.5f) {
+        ImageSize.MEDIUM
+    } else if (density > 1.5f && density <= 2.0f) {
+        ImageSize.MEDIUM
+    } else if (density > 2.0f && density <= 3.0f) {
+        ImageSize.LARGE
+    } else {
+        ImageSize.ACTUAL
+    }
+}
 
 
 fun createImageUrlFromHash(imageHsh: String?) : String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=${VidzyApp.imageSize}"
 }
 
 

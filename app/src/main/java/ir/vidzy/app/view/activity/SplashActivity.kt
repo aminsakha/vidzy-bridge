@@ -34,32 +34,13 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        val videoPath = "android.resource://" + packageName + "/" + R.raw.splash_vidzy
-        splashVideo.setVideoURI(videoPath.toUri())
-        splashVideo.setOnCompletionListener {
-            lifecycleScope.launch {
-                delay(500)
-                startMainActivity()
-            }
-        }
-        // scale video to be center crop
-        splashVideo.setOnPreparedListener { mediaPlayer ->
-            val videoRatio = mediaPlayer.videoWidth / mediaPlayer.videoHeight.toFloat()
-            val screenRatio = splashVideo.width / splashVideo.height.toFloat()
-            val scaleX = videoRatio / screenRatio
-            if (scaleX >= 1f) {
-                splashVideo.scaleY = scaleX
-            } else {
-                splashVideo.scaleX = 1f / scaleX
-            }
-        }
-
         txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
         lifecycleScope.launch {
-            splashVideo.start()
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
+            delay(7000)
+            startMainActivity()
         }
 
     }
@@ -67,6 +48,21 @@ class SplashActivity : BaseActivity() {
     private fun startMainActivity() {
         startActivity(Intent(this@SplashActivity, MainActivity::class.java))
         finish()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        splashVideo.onDestroyVideoLayout()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        splashVideo.onPauseVideoLayout()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        splashVideo.onResumeVideoLayout()
     }
 
 }

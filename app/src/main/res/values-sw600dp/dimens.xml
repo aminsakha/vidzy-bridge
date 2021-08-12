@@ -36,7 +36,7 @@
     <dimen name="iconSize_large">44dp</dimen>
     <dimen name="iconSize_xLarge">55dp</dimen>
 
-    <dimen name="circular_progress_size">55dp</dimen>
+    <dimen name="lottie_progress_size">130dp</dimen>
 
     <dimen name="keyboard_height">220dp</dimen>
 

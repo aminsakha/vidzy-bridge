@@ -103,7 +103,7 @@
     <!--Loading view-->
 
     <style name="LottieLoadingView">
-        <item name="android:layout_width">@dimen/lottie_progress_size</item>raw
+        <item name="android:layout_width">@dimen/lottie_progress_size</item>
         <item name="android:layout_height">@dimen/lottie_progress_size</item>
         <item name="android:visibility">invisible</item>raw
         <item name="android:scaleType">centerInside</item>
