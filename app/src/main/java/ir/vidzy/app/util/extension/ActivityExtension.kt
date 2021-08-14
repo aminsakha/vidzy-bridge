@@ -129,3 +129,11 @@ fun Activity.getAvatarGridSize(): Int {
         else -> 4
     }
 }
+
+fun Activity.getListsGridSize(): Int {
+    return when (getDeviceSizeCategory()) {
+        DeviceSize.TABLET -> 4
+        DeviceSize.PHONE_SMALL -> 2
+        else -> 3
+    }
+}

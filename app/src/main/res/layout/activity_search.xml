@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        app:ib_icon="@drawable/ic_back_button" />
+
+
+    <LinearLayout
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/search_box_height"
+        android:layout_alignTop="@+id/btnBack"
+        android:layout_marginLeft="@dimen/margin_padding_xLarge"
+        android:layout_marginRight="@dimen/margin_padding_xLarge"
+        android:layout_toRightOf="@+id/btnBack"
+        android:background="@drawable/bg_search_box"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnSearch"
+            android:layout_width="@dimen/search_box_height"
+            android:layout_height="@dimen/search_box_height"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="@dimen/margin_padding_small"
+            app:srcCompat="@drawable/ic_search" />
+
+        <EditText
+            android:id="@+id/edtSearchFor"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_large"
+            android:layout_weight="1"
+            android:inputType="textPersonName"
+            android:background="@color/search_box_bg"
+            android:gravity="right|center_vertical"
+            android:hint="@string/search_text_hint"
+            android:imeOptions="actionSearch" />
+
+    </LinearLayout>
+
+
+    <!--List-->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/searchList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/searchBox"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_large" />
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/searchLoading"
+        style="@style/LottieLoadingView"
+        android:layout_centerInParent="true"
+        android:visibility="visible" />
+
+</RelativeLayout>

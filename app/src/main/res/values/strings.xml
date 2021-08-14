@@ -62,7 +62,6 @@
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
 
     <!--Home-->
-    <string name="home_search_text_hint">دنبال چی میگردی؟</string>
 
     <!--edit profile-->
     <string name="dialog_update_profile_name_title">اسمت رو بنویس</string>
@@ -75,6 +74,10 @@
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
     <string name="dialog_update_profile_subscription_days_left" formatted="false">%s از اشتراکت مونده</string>
+
+    <!--Search-->
+    <string name="search_text_hint">دنبال چی میگردی؟</string>
+    <string name="search_text_empty_error">یه قسمتی از اسم رو وارد کن</string>
 
     <!--Season-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>

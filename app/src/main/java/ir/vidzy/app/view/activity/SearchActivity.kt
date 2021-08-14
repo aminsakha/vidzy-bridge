@@ -1,0 +1,77 @@
+package ir.vidzy.app.view.activity
+
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
+import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.getListsGridSize
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.view.adapter.HorizontalVideoListAdapter
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.viewmodel.SearchViewModel
+import kotlinx.android.synthetic.main.activity_search.*
+
+@AndroidEntryPoint
+class SearchActivity : BaseActivity() {
+
+    private val viewModel: SearchViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_search)
+
+        initViews()
+        initObservers()
+
+    }
+
+    private fun initViews() {
+        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        searchList.layoutManager = layoutManager
+        searchList.itemAnimator = DefaultItemAnimator()
+        searchList.setHasFixedSize(true)
+        searchList.adapter = HorizontalVideoListAdapter(arrayListOf(), onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
+        })
+        searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
+            override fun onLoadMore() {
+                viewModel.loadNextPage()
+            }
+        })
+
+        btnBack.setVidzyClickListener {
+            finish()
+        }
+
+        // Search actions
+        btnSearch.setVidzyClickListener {
+            viewModel.searchTheWord(edtSearchFor.text.toString())
+        }
+
+        edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
+            override fun onEditorAction(p0: TextView?, actionId: Int, event: KeyEvent?): Boolean {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    viewModel.searchTheWord(edtSearchFor.text.toString())
+                    return true
+                }
+                return false
+            }
+        })
+    }
+
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            searchLoading.changeState(isLoading)
+        }
+
+        viewModel.videosUpdated.observe(this) { videos ->
+            searchList.adapter?.let { (it as HorizontalVideoListAdapter).addAll(videos) }
+        }
+    }
+}

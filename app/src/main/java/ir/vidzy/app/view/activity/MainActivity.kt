@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.animation.Animator
 import android.animation.ValueAnimator
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -28,7 +29,6 @@ class MainActivity : BaseActivity() {
     private var backedOnce = false
 
     private var mainMenuVisible = false
-    private var searchBoxVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,12 +47,7 @@ class MainActivity : BaseActivity() {
 
         // searchBox
         btnShowSearchBox.setOnClickListener {
-            if (searchBoxVisible) {
-                edtSearchFor.gone()
-            } else {
-                edtSearchFor.show()
-            }
-            searchBoxVisible = !searchBoxVisible
+            startActivity(Intent(this, SearchActivity::class.java))
         }
 
         //home lists
@@ -118,10 +113,7 @@ class MainActivity : BaseActivity() {
 
         // main menu (serials)
         viewModel.serialsLoading.observe(this) { isLoading ->
-            if (isLoading)
-                mainMenuLoading.start()
-            else
-                mainMenuLoading.stop()
+            mainMenuLoading.changeState(isLoading)
         }
 
         viewModel.serialsUpdated.observe(this) { serials ->
@@ -130,11 +122,11 @@ class MainActivity : BaseActivity() {
 
         // lists
         viewModel.newQueryVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0,videoGroups) }
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0, videoGroups) }
         }
 
         viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0,videoGroups) }
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0, videoGroups) }
         }
 
         // show update app dialog

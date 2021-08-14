@@ -38,6 +38,8 @@
     <color name="edit_profile_age_selected">#571B93</color>
     <color name="edit_profile_divider">#9B38FF</color>
 
+    <!--    SearchBox-->
+    <color name="search_box_bg">#3893FF</color>
 
     <!--*** Default material pallet ****-->
 

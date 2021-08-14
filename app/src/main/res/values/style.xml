@@ -127,6 +127,10 @@
         <item name="ib_size">BIG</item>
     </style>
 
+    <style name="ImageButton.Huge">
+        <item name="ib_size"></item>
+    </style>
+
     <!--Button-->
     <style name="Button">
         <item name="android:layout_height">@dimen/primary_btn_height</item>
@@ -209,7 +213,7 @@
         <item name="android:gravity">center</item>
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_large</item>
         <item name="android:imeOptions">actionDone</item>
         <item name="android:itemBackground">@drawable/bg_login_otp_code</item>

@@ -50,6 +50,17 @@ interface VideoApiService {
 
 
     /**
+     * Search for videos by a name
+     */
+    @NeedAuthentication
+    @GET("api/product/getAllProducts")
+    suspend fun searchForVideo(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int,
+        @Query("name") name: String,
+    ) : GenericResponse<VideoItem>
+
+    /**
      * Fav & unFav
      */
     @NeedAuthentication

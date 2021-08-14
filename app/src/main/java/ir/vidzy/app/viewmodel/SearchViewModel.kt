@@ -1,0 +1,76 @@
+package ir.vidzy.app.viewmodel
+
+import android.text.TextUtils
+import androidx.hilt.lifecycle.ViewModelInject
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.coroutines.launch
+
+class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUseCase: VideoRepositoryUseCase) :
+    BaseViewModel() {
+
+    private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val videosUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    private var pageNum = 1
+    private var hasMoreVideos = true
+    var searchKeyword: String = ""
+
+    init {
+        stopLoading()
+        videos.value = arrayListOf()
+    }
+
+    fun searchTheWord(keyword: String) {
+        if (TextUtils.isEmpty(keyword)){
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
+        }
+
+        if (searchKeyword == keyword) {
+            // is same with last one
+            loadNextPage()
+            return
+        }
+
+        // it's new keyword
+        searchKeyword = keyword
+        pageNum = 1
+        videos.value?.clear()
+        searchForVideos()
+    }
+
+    fun loadNextPage() {
+        searchForVideos()
+    }
+
+    private fun searchForVideos() {
+        if (isLoading())
+            return
+        if (!hasMoreVideos)
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val response = videoRepositoryUseCase.searchForVideo(page = pageNum, searchKeyword).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreVideos = false
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        videos.value?.addAll(result)
+                        videosUpdated.value = result.toMutableList()
+                        pageNum += 1
+                    }
+                }
+                is Result.Error -> handleError(response.error)
+            }
+        }
+    }
+
+}

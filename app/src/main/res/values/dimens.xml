@@ -133,4 +133,8 @@
     <dimen name="single_video_relative_videos_height">90dp</dimen>
     <dimen name="single_video_relative_videos_width">160dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
+
+    <!--Search-->
+    <dimen name="search_box_height">50dp</dimen>
+
 </resources>

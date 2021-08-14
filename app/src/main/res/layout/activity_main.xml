@@ -24,44 +24,23 @@
 
     <!--Search-->
     <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnShowSearchBox"
         android:layout_width="wrap_content"
         android:layout_toRightOf="@+id/userAvatarParent"
         android:layout_marginTop="@dimen/statusbar_height"
         style="@style/ShadowLayout.Bottom">
 
-        <LinearLayout
-            android:id="@+id/searchBox"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/home_icons_size"
-            android:minWidth="@dimen/home_icons_size"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:background="@drawable/bg_home_search_box"
-            android:animateLayoutChanges="true">
+        <FrameLayout
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_home_search_box">
 
             <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/btnShowSearchBox"
-                android:layout_width="@dimen/iconSize_normal"
-                android:layout_height="@dimen/iconSize_normal"
+                style="@style/ImageButton"
+                android:layout_gravity="center"
                 app:srcCompat="@drawable/ic_search"/>
-
-            <EditText
-                android:id="@+id/edtSearchFor"
-                style="@style/Text.White"
-                android:visibility="gone"
-                android:layout_width="@dimen/home_search_box_size"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/margin_padding_small"
-                android:layout_marginRight="@dimen/margin_padding_large"
-                android:background="@color/home_search_box_bg"
-                android:gravity="right|center_vertical"
-                android:hint="@string/home_search_text_hint"
-                android:imeOptions="actionSearch"/>
-
-        </LinearLayout>
+        </FrameLayout>
 
     </com.gigamole.library.ShadowLayout>
-
 
     <!--ShowMore-->
     <androidx.appcompat.widget.AppCompatImageView

@@ -32,8 +32,7 @@ class AuthDataSource @Inject constructor(
      *
      */
     suspend fun requestOTP(mobileNumber: String,childName:String): Result<Unit> {
-        return when (val response =
-            authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
+        return when (val response = authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPref.keyId = it.keyId

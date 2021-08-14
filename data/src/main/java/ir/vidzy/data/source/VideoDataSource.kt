@@ -124,6 +124,31 @@ class VideoDataSource @Inject constructor(
     }
 
     /**
+     * Search For videos
+     */
+
+    suspend fun searchForVideo(page: Int, name: String) : Result<List<Video>> {
+        return when (val response = videoApiService.searchForVideo(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
+            is NetworkResponse.Success -> {
+                val videoGroups: MutableList<Video> = arrayListOf()
+                response.body.result?.let { item ->
+                    return Result.Success(item.map { it.toDomain() })
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
      * Fav & unFave
      */
 

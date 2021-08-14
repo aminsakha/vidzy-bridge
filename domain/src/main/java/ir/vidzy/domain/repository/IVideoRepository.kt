@@ -16,6 +16,8 @@ interface IVideoRepository {
 
     suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>>
 
+    suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
+
     /**
      * Fav and unFav
      */
