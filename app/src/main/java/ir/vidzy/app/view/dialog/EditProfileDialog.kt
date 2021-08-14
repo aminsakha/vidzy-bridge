@@ -40,7 +40,7 @@ class EditProfileDialog : BaseDialog() {
     private var avatarsList: MutableList<AvatarsModel> = arrayListOf()
 
     fun setValues(
-        currentName: String,
+        currentName: String?,
         currentAge: Int = 0,
         currentAvatar: String? = null,
         onNewData: (String, Int, String?) -> Unit,

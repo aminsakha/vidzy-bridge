@@ -24,6 +24,13 @@ class SubscriptionsDialog : BaseDialog() {
 
     private lateinit var goForPayment: (String) -> Unit
 
+    fun setValues(
+        goForPayment: (String) -> Unit,
+    ): SubscriptionsDialog {
+        this.goForPayment = goForPayment
+        return this
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -43,6 +50,7 @@ class SubscriptionsDialog : BaseDialog() {
         //click listeners
         btnRequestSubscriptionProfile.setOnClickListener {
 //            goForPayment(viewModel.)
+            dismiss()
         }
 
         btnCloseDialog.setOnClickListener {

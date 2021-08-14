@@ -10,6 +10,8 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -100,6 +102,14 @@ fun Activity.openAppPageInMarket() {
 fun Activity.openUrlInBrowser(url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(intent)
+}
+
+fun Activity.openUrlInChromeTab(url: String) {
+    val builder = CustomTabsIntent.Builder()
+    builder.setUrlBarHidingEnabled(false)
+    builder.setToolbarColor(ContextCompat.getColor(this, R.color.primary_color))
+    val customTabsIntent = builder.build()
+    customTabsIntent.launchUrl(this, Uri.parse(url))
 }
 
 /**

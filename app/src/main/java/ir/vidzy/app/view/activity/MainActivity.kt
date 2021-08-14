@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
+import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -16,10 +18,13 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.dialog.EditProfileDialog
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -29,6 +34,8 @@ class MainActivity : BaseActivity() {
     private var backedOnce = false
 
     private var mainMenuVisible = false
+
+    private var editProfileDialog: DialogFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,16 +104,7 @@ class MainActivity : BaseActivity() {
                 }
             } else {
                 userAvatarParent.setVidzyClickListener {
-                    DialogManager.showEditProfileDialog(
-                        this,
-                        "",
-                        0,
-                        "",
-                        onNewData = { name, age, avatar ->
-
-                        }, null, onBuySubscription = {
-
-                        })
+                    showEditProfileDialog()
                 }
             }
         }
@@ -148,6 +146,39 @@ class MainActivity : BaseActivity() {
 
         }
 
+        // edit profile
+        viewModel.dismissEditProfilePopup.observe(this) { dismiss ->
+            if (dismiss) {
+                editProfileDialog?.dismiss()
+            }
+        }
+
+        viewModel.avatars.observe(this) { avatars ->
+            editProfileDialog?.let {
+                (it as EditProfileDialog).setAvatars(avatars)
+            }
+        }
+
+    }
+
+    private fun showEditProfileDialog() {
+        editProfileDialog = DialogManager.showEditProfileDialog(
+            this,
+            viewModel.getUserName(this),
+            viewModel.getUserAge(),
+            viewModel.getUserAvatar(),
+            onNewData = { name, age, avatar ->
+                viewModel.updateProfile(name, age, avatar)
+            }, null, onBuySubscription = {
+                lifecycleScope.launch {
+                    editProfileDialog?.dismiss()
+                    delay(1000)
+                    DialogManager.showBuySubscriptionDialog(this@MainActivity) { paymentUrl ->
+                        openUrlInChromeTab(paymentUrl)
+                    }
+                }
+            })
+        viewModel.getAvatars()
     }
 
     /**

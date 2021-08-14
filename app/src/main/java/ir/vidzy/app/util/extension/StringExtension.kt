@@ -7,3 +7,18 @@ fun String.onlyContainNumber(): Boolean {
 fun String.containPhoneNumber(): Boolean {
     return contains(Regex("[\\u06F0-\\u06F90-9]{11}")) || contains(Regex("[\\u06F0-\\u06F90-9]{10}"))
 }
+
+fun String.containForbiddenNames(): Boolean {
+    return equals("ادمین")
+            || contains("ادمین ")
+            || contains(" ادمین")
+            || equals("مدیر")
+            || contains("مدیر ")
+            || contains(" مدیر")
+            || equals("مدیریت")
+            || contains(" مدیریت")
+            || contains("مدیریت ")
+            || equals("admin", ignoreCase = true)
+            || contains(" admin", ignoreCase = true)
+            || contains("admin ", ignoreCase = true)
+}

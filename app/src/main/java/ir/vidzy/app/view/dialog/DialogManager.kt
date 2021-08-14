@@ -20,7 +20,7 @@ object DialogManager {
 
     fun showEditProfileDialog(
         context: Context?,
-        currentName: String,
+        currentName: String?,
         currentAge: Int = 0,
         currentAvatar: String? = null,
         onNewData: (String, Int, String?) -> Unit,
@@ -54,6 +54,19 @@ object DialogManager {
                 context,
                 UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
                 "UpdateAppDialogFragment"
+            )
+        }
+    }
+
+    fun showBuySubscriptionDialog(
+        context: Context?,
+        goForPayment: (String) -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                SubscriptionsDialog().setValues(goForPayment),
+                "SubscriptionsDialogFragment"
             )
         }
     }
