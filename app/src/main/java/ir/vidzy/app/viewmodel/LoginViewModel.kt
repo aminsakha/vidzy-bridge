@@ -38,7 +38,7 @@ class LoginViewModel @ViewModelInject constructor(
 
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
-    private var lastState: LoginState? = null
+    private var lastStates: MutableList<LoginState> = mutableListOf()
 
     private val handler = Handler()
 
@@ -104,9 +104,13 @@ class LoginViewModel @ViewModelInject constructor(
         changeLoginState(LoginState.VALIDATE_OTP_CODE)
     }
 
+    fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
+
     fun showAboutUs() {
         changeLoginState(LoginState.ABOUT_US)
     }
+
+    fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
         changeLoginState(LoginState.PRIVACY_POLICY)
@@ -118,16 +122,16 @@ class LoginViewModel @ViewModelInject constructor(
     }
 
     private fun changeLoginState(newState: LoginState) {
-        lastState = currentState.value
+        currentState.value?.let {
+            lastStates.add(it)
+        }
         currentState.value = newState
     }
 
     fun backToTheLastState() {
-        val tempState = currentState.value
-        currentState.value = lastState
-        lastState = tempState
+        currentState.value = lastStates.last()
+        lastStates.removeAt(lastStates.lastIndex)
     }
-
 
     private fun disableBackPressed() {
         backPressedDisabled.value = true

@@ -11,8 +11,8 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
     suspend fun getAboutUsText() : Result<String> {
         return when(val response = baseApiService.getAboutUs()) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    Result.Success(it.description)
+                response.body.result?.let {
+                    return Result.Success(it.last().description)
                 }
                 Result.Error(Error.Unknown)
             }
@@ -29,8 +29,8 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
     suspend fun getPrivacyText() : Result<String> {
         return when(val response = baseApiService.getPrivacyPolicy()) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    Result.Success(it.description)
+                response.body.result?.let {
+                    return Result.Success(it.last().description)
                 }
                 Result.Error(Error.Unknown)
             }

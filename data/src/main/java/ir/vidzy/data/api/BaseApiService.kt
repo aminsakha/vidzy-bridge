@@ -7,10 +7,10 @@ import retrofit2.http.GET
 
 interface BaseApiService {
 
-    @GET("api/baseinfo/getAboutUs")
+    @GET("api/content/getAboutUs")
     suspend fun getAboutUs() : GenericResponse<AboutUsResponse>
 
-    @GET("api/baseinfo/getPrivacyPolicy")
+    @GET("api/content/getPrivacyPolicy")
     suspend fun getPrivacyPolicy() : GenericResponse<PrivacyResponse>
 
 }

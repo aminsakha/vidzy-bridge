@@ -37,6 +37,7 @@ class LoginAboutFragment : BaseFragment() {
     private fun initView() {
         if (!viewModel.isAboutTextEmpty()) {
             description.text = viewModel.getAboutText()
+            textLoading.stop()
         } else {
             textLoading.start()
         }

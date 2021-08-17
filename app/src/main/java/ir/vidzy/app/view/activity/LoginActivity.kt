@@ -76,6 +76,12 @@ class LoginActivity : BaseActivity() {
                 btnAbout.hide()
                 btnPrivacy.hide()
             }
+
+            if (viewModel.isAboutUsState() || viewModel.isPrivacyState())  {
+                btnLoginAction.hide()
+            } else {
+                btnLoginAction.show()
+            }
         }
 
         viewModel.backPressedDisabled.observe(this) { disabled ->

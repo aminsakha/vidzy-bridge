@@ -56,7 +56,7 @@
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Login"
-            android:windowSoftInputMode="adjustResize|stateHidden" />
+            android:windowSoftInputMode="adjustPan|stateHidden" />
 
         <activity
             android:name=".view.activity.SingleVideoActivity"
