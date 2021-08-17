@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadCircleImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import kotlinx.android.synthetic.main.row_avatar_item.view.*
 
@@ -42,7 +43,7 @@ class AvatarsGridAdapter(private val tabIndex : Int, objects: MutableList<String
             else
                 view.selectedAvatar.gone()
 
-            view.avatarParent.setOnClickListener {
+            view.avatarParent.setVidzyClickListener {
                 changeSelectedPosition(position)
                 onClick(avatar)
             }

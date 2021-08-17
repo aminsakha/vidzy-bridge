@@ -80,7 +80,7 @@ class EditProfileDialog : BaseDialog() {
             btnBuySubscription.show()
         }
 
-        btnBuySubscription.setOnClickListener { onBuySubscription() }
+        btnBuySubscription.setVidzyClickListener { onBuySubscription() }
 
         // set age range list
         initAgeRange()
@@ -95,11 +95,11 @@ class EditProfileDialog : BaseDialog() {
         }, 500)
 
         //click listeners
-        btnUpdateProfile.setOnClickListener {
+        btnUpdateProfile.setVidzyClickListener {
             onNewData(edtUsername.text.toString(), currentAge, currentAvatar)
         }
 
-        btnCloseDialog.setOnClickListener {
+        btnCloseDialog.setVidzyClickListener {
             dismiss()
         }
     }
@@ -131,7 +131,7 @@ class EditProfileDialog : BaseDialog() {
                 tabView.selectedTab.unFade()
             else
             tabView.selectedTab.fade()
-            tabView.avatarTabParent.setOnClickListener {
+            tabView.avatarTabParent.setVidzyClickListener {
                 avatarsPager.setCurrentItem(
                     position,
                     false

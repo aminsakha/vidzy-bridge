@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowSubscriptionBinding
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class SubscriptionsAdapter(items: MutableList<SubscriptionModel>, private val onItemSelected: (SubscriptionModel) -> Unit) : BaseRecyclerAdapter<SubscriptionModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
 
@@ -35,7 +36,7 @@ class SubscriptionsAdapter(items: MutableList<SubscriptionModel>, private val on
                 binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan)
             }
 
-            binding.root.setOnClickListener {
+            binding.root.setVidzyClickListener {
                 selectedPosition = position
                 notifyDataSetChanged()
                 onItemSelected(item)

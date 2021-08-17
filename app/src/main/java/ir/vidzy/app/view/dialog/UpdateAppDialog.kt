@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.UpdateFeaturesAdapter
 import kotlinx.android.synthetic.main.dialog_base.*
 import kotlinx.android.synthetic.main.dialog_update_app.*
@@ -69,12 +70,12 @@ class UpdateAppDialog : BaseDialog() {
 
 
         //click listeners
-        btnPositive.setOnClickListener {
+        btnPositive.setVidzyClickListener {
             onPositive()
             dismiss()
         }
 
-        btnNegative.setOnClickListener {
+        btnNegative.setVidzyClickListener {
             dismiss()
         }
     }

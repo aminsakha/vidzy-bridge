@@ -7,6 +7,7 @@ import ir.vidzy.app.databinding.RowMainMenuBinding
 import ir.vidzy.app.model.CategoryModel
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.util.extension.loadCircleImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class MainMenuAdapter(objects: MutableList<SerialModel>, val onClick: (SerialModel) -> Unit) :
     BaseRecyclerAdapter<SerialModel, MainMenuAdapter.MainMenuViewHolder>(objects) {
@@ -31,7 +32,7 @@ class MainMenuAdapter(objects: MutableList<SerialModel>, val onClick: (SerialMod
         fun bind(serial: SerialModel) {
             binding.serial = serial
             binding.executePendingBindings()
-            binding.root.setOnClickListener { onClick(serial) }
+            binding.root.setVidzyClickListener { onClick(serial) }
         }
     }
 }

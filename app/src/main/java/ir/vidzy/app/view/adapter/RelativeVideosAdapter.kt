@@ -8,6 +8,7 @@ import ir.vidzy.app.databinding.RowRelativeVideoBinding
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class RelativeVideosAdapter(objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
     BaseRecyclerAdapter<VideoModel, RelativeVideosAdapter.RelativeVideoViewHolder>(objects) {
@@ -36,7 +37,7 @@ class RelativeVideosAdapter(objects: MutableList<VideoModel>, val onClick: (Vide
         fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
-            binding.parent.setOnClickListener { onClick(video) }
+            binding.parent.setVidzyClickListener { onClick(video) }
         }
     }
 

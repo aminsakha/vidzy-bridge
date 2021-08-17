@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowAgeRangeBinding
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
     BaseRecyclerAdapter<Int, AgeRangeAdapter.AgeRangeViewHolder>(objects) {
@@ -36,7 +37,7 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
             else
                 binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age)
 
-            binding.txtAge.setOnClickListener {
+            binding.txtAge.setVidzyClickListener {
                 changeSelectedPosition(position)
                 onClick(age)
             }

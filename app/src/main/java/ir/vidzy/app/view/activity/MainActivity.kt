@@ -48,12 +48,12 @@ class MainActivity : BaseActivity() {
     private fun initView() {
         // main menu
         initMainMenu()
-        btnMainMenu.setOnClickListener {
+        btnMainMenu.setVidzyClickListener {
             animateMainMenu()
         }
 
         // searchBox
-        btnShowSearchBox.setOnClickListener {
+        btnShowSearchBox.setVidzyClickListener {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 

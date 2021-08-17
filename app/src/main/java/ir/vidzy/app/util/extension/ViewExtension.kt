@@ -1,13 +1,20 @@
 package ir.vidzy.app.util.extension
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 
 fun View.show() {
@@ -48,14 +55,6 @@ fun View.dpToPx(dip: Int): Int =
         .toInt()
 
 /**
- * Vidzy click listener
- */
-
-fun View.setVidzyClickListener(clickListener: View.OnClickListener) {
-    setOnClickListener(clickListener)
-}
-
-/**
  * Change background color of a shape set as view's background
  */
 fun View.changeDrawableBackgroundColor(
@@ -75,4 +74,27 @@ fun View.changeDrawableBackgroundColor(
 
 fun TextView.changeTextColor(@ColorRes color: Int) {
     setTextColor(ContextCompat.getColor(context, color))
+}
+
+/**
+ * Custom click listener
+ **/
+
+fun View.setVidzyClickListener(onClick: () -> Unit) {
+    setOnClickListener {
+        MusicManager.getInstance().play(context, R.raw.bloop)
+        val scaleDown = AnimatorSet()
+        scaleDown.playTogether(
+            ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),
+            ObjectAnimator.ofFloat(this, "scaleY", 1f, 0.7f, 1f)
+        )
+        scaleDown.duration = 200
+        scaleDown.interpolator = AccelerateDecelerateInterpolator()
+        scaleDown.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator?) {
+                onClick()
+            }
+        })
+        scaleDown.start()
+    }
 }

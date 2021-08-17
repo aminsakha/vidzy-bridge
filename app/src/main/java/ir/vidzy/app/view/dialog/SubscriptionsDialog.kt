@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -12,10 +11,10 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.changeTextColor
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.dialog_subscription.*
-import kotlinx.android.synthetic.main.dialog_subscription.btnCloseDialog
 
 @AndroidEntryPoint
 class SubscriptionsDialog : BaseDialog() {
@@ -48,12 +47,12 @@ class SubscriptionsDialog : BaseDialog() {
 
     private fun initView() {
         //click listeners
-        btnRequestSubscriptionProfile.setOnClickListener {
+        btnRequestSubscriptionProfile.setVidzyClickListener {
 //            goForPayment(viewModel.)
             dismiss()
         }
 
-        btnCloseDialog.setOnClickListener {
+        btnCloseDialog.setVidzyClickListener {
             dismiss()
         }
 

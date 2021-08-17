@@ -52,7 +52,7 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/ImageButton"
-        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
         android:layout_marginLeft="@dimen/margin_padding_small"
         app:ib_icon="@drawable/ic_back_button" />
 

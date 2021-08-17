@@ -14,7 +14,7 @@ interface RefreshTokenApiService {
      * @param
      * @return Access token
      */
-    @POST("/api/account/refreshToken")
+    @POST("api/account/refreshToken")
     fun refreshToken(@Header("refreshToken") refreshToken: String): Call<Response<RefreshTokenResponse>>
 
 }
