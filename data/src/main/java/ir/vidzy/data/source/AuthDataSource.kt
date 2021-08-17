@@ -1,12 +1,14 @@
 package ir.vidzy.data.source
 
 import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.ConfirmOTPBody
 import ir.vidzy.data.model.body.RequestOTPBody
 import ir.vidzy.data.model.body.RevokeTokenBody
+import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -16,6 +18,7 @@ import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
+    private val profileApiService: ProfileApiService,
     private val userDAO: UserDAO,
     private val vidzyPref: VidzyPreferences
 ) {
@@ -61,7 +64,10 @@ class AuthDataSource @Inject constructor(
      */
     suspend fun confirmOTP(
         code: String,
-        mobileNumber: String
+        mobileNumber: String,
+        name: String,
+        age: Int,
+        avatar: String?
     ): Result<Unit> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
@@ -74,6 +80,8 @@ class AuthDataSource @Inject constructor(
                     // save user data
                     saveUserInDatabase(it.toDomain().toEntity())
                     return Result.Success(Unit)
+
+//                    return updateProfile(it.toDomain().toEntity(), name, age, avatar)
                 }
                 Result.Error(Error.Unknown)
             }
@@ -86,6 +94,34 @@ class AuthDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
+        }
+    }
+
+    private suspend fun updateProfile(
+        userEntity: UserEntity,
+        newName: String,
+        newAge: Int,
+        newAvatar: String?
+    ): Result<Unit> {
+        return when (val response = profileApiService.updateUserMetaData(
+            UpdateMetaDataBody(
+                newAge,
+                newName,
+                newAvatar
+            )
+        )) {
+            is NetworkResponse.Success -> {
+                //override user data with meta data values
+                userEntity.nickName = newName
+                userEntity.age = newAge
+                userEntity.avatar = newAvatar
+                saveUserInDatabase(userEntity)
+                return Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            else -> Result.Error(Error.Unknown)
         }
     }
 

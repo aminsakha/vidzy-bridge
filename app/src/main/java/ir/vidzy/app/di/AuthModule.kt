@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
@@ -32,8 +33,9 @@ class AuthModule {
     @Provides
     fun provideAuthDataSource(
         authApiService: AuthApiService,
+        profileApiService: ProfileApiService,
         userDAO: UserDAO,
         vidzyPref: VidzyPreferences,
-    ) = AuthDataSource(authApiService, userDAO, vidzyPref)
+    ) = AuthDataSource(authApiService, profileApiService, userDAO, vidzyPref)
 
 }

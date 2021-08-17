@@ -224,6 +224,7 @@
         <item name="OtpLineColor">@color/transparent</item>
         <item name="OtpLineWidth">0dp</item>
         <item name="OtpViewType">rectangle</item>
+        <item name="android:focusableInTouchMode">true</item>
     </style>
 
     <!--Home-->

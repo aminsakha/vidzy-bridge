@@ -57,6 +57,7 @@
     <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با صفر وارد کنید</string>
     <string name="login_username_error_empty">لطفا نام کاربری دلخواه خود را وارد کنید</string>
     <string name="login_username_error_short">طول نام کاربری باید بیش از ۴ کارکتر باشد</string>
+    <string name="login_user_age_error">لطفا سن کودک را وارد کنیدد</string>
     <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>

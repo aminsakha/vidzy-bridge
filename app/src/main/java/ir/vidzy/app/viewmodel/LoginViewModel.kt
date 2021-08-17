@@ -27,7 +27,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
-        private const val USERNAME_MIN_LENGTH = 5
+        private const val USERNAME_MIN_LENGTH = 4
         private const val OTP_CODE_LENGTH = 6
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
@@ -86,22 +86,27 @@ class LoginViewModel @ViewModelInject constructor(
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
 
-    fun showEnterPhoneNum() {
+    private fun showEnterPhoneNum() {
+        secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
 
     fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
 
     fun showEnterUserData() {
-        changeLoginState(LoginState.ENTER_USER_DATA)
+        secondsToSendCodeAgain = 0
+        if (isMobileNumberValid())
+            changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
     fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
     private fun showValidateOtp() {
-        // reset code
-        otpCode = ""
-        changeLoginState(LoginState.VALIDATE_OTP_CODE)
+        if (isUsernameValid() && isUserAgeValid()) {
+            // reset code
+            otpCode = ""
+            changeLoginState(LoginState.VALIDATE_OTP_CODE)
+        }
     }
 
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
@@ -175,6 +180,14 @@ class LoginViewModel @ViewModelInject constructor(
         return false
     }
 
+    private fun isUserAgeValid(): Boolean {
+        if (userAge == 0) {
+            errorEvent.value = R.string.login_user_age_error.toErrorEvent()
+            return false
+        }
+        return true
+    }
+
     private fun isOTPCodeValid(): Boolean {
         when {
             TextUtils.isEmpty(otpCode) -> {
@@ -242,32 +255,12 @@ class LoginViewModel @ViewModelInject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.confirmOTP(otpCode, mobileNumber).also { stopLoading() }) {
-                is Result.Success -> updateUserMetaData()
+                authRepositoryUseCase.confirmOTP(otpCode, mobileNumber, username, userAge, userAvatar).also { stopLoading() }) {
+                is Result.Success -> showSuccessLogin()
                 is Result.Error -> errorEvent.value = result.error.toEvent()
             }
         }
     }
-
-    private fun updateUserMetaData() {
-        if (!hasConnection())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.updateProfile(username,userAge, userAvatar).also { stopLoading() }) {
-                is Result.Success -> showSuccessLogin()
-                is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
-                    showSuccessLogin()
-                }
-            }
-        }
-    }
-
 
     private fun canSendCodeAgain(): Boolean {
         return if (secondsToSendCodeAgain <= 0) {
