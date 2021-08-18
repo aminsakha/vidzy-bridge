@@ -21,13 +21,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase
 ) : BaseViewModel() {
 
-    private var videoModel : VideoModel by initOnce()
+    private var videoModel: VideoModel by initOnce()
 
     private var videoPlayer: SimpleExoPlayer? = null
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
+    private var hasMoreRelatedVideo = true
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -35,9 +36,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Video player
      */
-    fun getPlayer() : SimpleExoPlayer? = videoPlayer
+    fun getPlayer(): SimpleExoPlayer? = videoPlayer
 
-    fun setVideo(videoModel: VideoModel){
+    fun setVideo(videoModel: VideoModel) {
         this.videoModel = videoModel
 
         favedStateSwitched.value = videoModel.isFaved
@@ -84,6 +85,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
      * Relative videos
      */
     private fun getRelativeVideos() {
+        if (!hasMoreRelatedVideo)
+            return
+
         relativeVideosLoading.value?.let {
             if (it)
                 return
@@ -91,8 +95,18 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             relativeVideosLoading.value = true
-            when(val result = videoRepositoryUseCase.getRelatedVideos(videoModel.entityId).also { relativeVideosLoading.value = false }) {
-                is Result.Success -> relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+            when (val result = videoRepositoryUseCase.getRelatedVideos(
+                videoModel.entityId,
+                relativeVideosPageNumber
+            ).also { relativeVideosLoading.value = false }) {
+                is Result.Success ->
+                    if (result.data.isNotEmpty()) {
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideosPageNumber++
+                    } else {
+                        hasMoreRelatedVideo = false
+                    }
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -117,7 +131,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when(val result = videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId).also { stopLoading() }) {
+            when (val result =
+                videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
+                    .also { stopLoading() }) {
                 is Result.Success -> {
                     messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
                     videoModel.isFaved = true
@@ -134,9 +150,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when(val result = videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId).also { stopLoading() }) {
+            when (val result =
+                videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
+                    .also { stopLoading() }) {
                 is Result.Success -> {
-                    messageEvent.value = MessageEvent(textRes = R.string.video_remove_from_favourite)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.video_remove_from_favourite)
                     videoModel.isFaved = false
                     favedStateSwitched.value = false
                 }

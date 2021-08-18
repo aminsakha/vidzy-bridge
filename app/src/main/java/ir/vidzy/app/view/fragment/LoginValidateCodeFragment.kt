@@ -52,7 +52,11 @@ class LoginValidateCodeFragment : BaseFragment() {
                 btnSendCodeAgain.show()
                 optCodeTimer.gone()
             }
+        }
 
+        viewModel.clearOtpView.observe(viewLifecycleOwner) {
+            if (it)
+                otpCodeView.setText("")
         }
     }
 }

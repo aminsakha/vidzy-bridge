@@ -152,5 +152,10 @@ class LoginActivity : BaseActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        viewModel.resetLoginProcess()
+    }
+
 
 }

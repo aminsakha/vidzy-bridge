@@ -81,6 +81,8 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/single_video_relative_videos_height"
         android:layout_marginBottom="@dimen/margin_padding_small"
+        android:paddingLeft="@dimen/margin_padding_normal"
+        android:paddingRight="@dimen/margin_padding_normal"
         android:fadingEdge="horizontal"
         android:fadingEdgeLength="@dimen/margin_padding_small"
         android:requiresFadingEdge="horizontal"

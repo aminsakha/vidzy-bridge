@@ -37,8 +37,8 @@ class VideoDataSource @Inject constructor(
         return null
     }
 
-    suspend fun getRelatedVideos(videoId: Long) : Result<List<Video>> {
-        return when (val response = videoApiService.getRelatedVideos(videoId)) {
+    suspend fun getRelatedVideos(videoId: Long, page: Int) : Result<List<Video>> {
+        return when (val response = videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page, 50), 50)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     return Result.Success(it.map {item -> item.toDomain()})

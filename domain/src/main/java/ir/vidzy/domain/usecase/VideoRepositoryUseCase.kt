@@ -11,7 +11,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getLastSeenVideo() = iVideoRepository.getLastSeenVideo()
 
-    suspend fun getRelatedVideos(videoId: Long) = iVideoRepository.getRelatedVideos(videoId)
+    suspend fun getRelatedVideos(videoId: Long, page: Int) = iVideoRepository.getRelatedVideos(videoId, page)
 
     suspend fun getMainPageQueryVideos() = iVideoRepository.getMainPageQueryVideos()
 

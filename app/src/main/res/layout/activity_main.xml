@@ -56,8 +56,10 @@
         android:id="@+id/homeLists"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fadingEdge="vertical"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
         android:paddingTop="@dimen/margin_padding_normal"
-        android:paddingBottom="@dimen/margin_padding_large"
         android:layout_below="@+id/userAvatarParent"/>
 
     <!--MainMenu-->

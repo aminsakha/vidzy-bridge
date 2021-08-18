@@ -16,8 +16,8 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getLastSeenVideo()
     }
 
-    override suspend fun getRelatedVideos(videoId: Long): Result<List<Video>> {
-        return videoDataSource.getRelatedVideos(videoId)
+    override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
+        return videoDataSource.getRelatedVideos(videoId, page)
     }
 
     override suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>> {

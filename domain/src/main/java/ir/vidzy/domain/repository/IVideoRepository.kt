@@ -10,7 +10,7 @@ interface IVideoRepository {
 
     suspend fun getLastSeenVideo(): Video?
 
-    suspend fun getRelatedVideos(videoId: Long): Result<List<Video>>
+    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
     suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>>
 

@@ -14,6 +14,8 @@ interface VideoApiService {
     @GET("api/product/getRelatedProducts")
     suspend fun getRelatedVideos(
         @Query("entityId") videoId: Long,
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int,
     ) : GenericResponse<VideoItem>
 
     /**

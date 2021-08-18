@@ -51,6 +51,7 @@ class LoginViewModel @ViewModelInject constructor(
     //timer
     var secondsToSendCodeAgain = 0
     val timerUpdated : MutableLiveData<Int> = MutableLiveData()
+    val clearOtpView : MutableLiveData<Boolean> = MutableLiveData()
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
@@ -79,6 +80,19 @@ class LoginViewModel @ViewModelInject constructor(
 
             authRepositoryUseCase.getSavesUserName()?.let { username = it }
         }
+    }
+
+
+    fun resetLoginProcess() {
+        if(currentState.value == LoginState.SUCCESSFUL_LOGIN)
+            return
+
+        mobileNumber = ""
+        username = ""
+        userAvatar = ""
+        userAge = 0
+        lastStates = mutableListOf()
+        currentState.value = LoginState.ENTER_PHONE_NUM
     }
 
 
@@ -134,6 +148,7 @@ class LoginViewModel @ViewModelInject constructor(
     }
 
     fun backToTheLastState() {
+        secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
     }
@@ -273,6 +288,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     private fun resetAndStartTimer() {
         // reset send again timer
+        clearOtpView.value = true
         secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
         timerUpdated.value = secondsToSendCodeAgain
         startSendAgainTimer()
