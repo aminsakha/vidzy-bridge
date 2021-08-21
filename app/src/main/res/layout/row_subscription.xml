@@ -17,6 +17,8 @@
         android:paddingRight="@dimen/margin_padding_normal"
         android:paddingLeft="@dimen/margin_padding_normal"
         android:paddingTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
         android:paddingBottom="@dimen/margin_padding_small">
 
         <ir.vidzy.app.view.widget.ImageButton

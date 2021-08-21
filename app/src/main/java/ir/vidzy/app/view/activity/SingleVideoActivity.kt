@@ -16,10 +16,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
 
@@ -45,6 +44,8 @@ class SingleVideoActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
 
+        initializePlayer()
+
         handleIntent()
 
         initViews()
@@ -61,16 +62,38 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+        // lock
+        if (viewModel.isVideoLocked()) {
+            btnLock.show()
+        } else {
+            btnLock.hide()
+        }
+
+        btnLock.setVidzyClickListener {
+            DialogManager.showBuySubscriptionDialog(this) { paymentUrl ->
+                openUrlInChromeTab(paymentUrl)
+            }
+        }
+
         btnBack.setVidzyClickListener { finish() }
+
         btnPlayVideo.setVidzyClickListener {
-            animateVideoToFullscreenAndBack()
+            viewModel.playVideo()
         }
 
         // fav
         btnFav.setVidzyClickListener{ viewModel.switchFavStatus() }
+        btnShare.setVidzyClickListener {
+            sharePost(getString(R.string.video_share_description, viewModel.getVideoTitle())
+                    + "\r\n"
+                    + shareUrl()
+            )
+        }
 
         initRelativeVideosList()
     }
+
+    private fun shareUrl(): String = marketUrl
 
     /**
      * Player
@@ -148,12 +171,6 @@ class SingleVideoActivity : BaseActivity() {
                 (it as RelativeVideosAdapter).addAll(videos)
             }
         }
-
-    }
-
-    override fun onStart() {
-        super.onStart()
-        initializePlayer()
 
     }
 

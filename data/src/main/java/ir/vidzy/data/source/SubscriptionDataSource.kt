@@ -19,7 +19,7 @@ class SubscriptionDataSource @Inject constructor(
         return when(val response = subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map {item -> item.toDomain()})
                 }
                 Result.Error(Error.Unknown)
             }
@@ -41,7 +41,7 @@ class SubscriptionDataSource @Inject constructor(
                 response.body.singleResult?.let {
                     val secondsLeft = it.remained / 1000
                     vidzyPreferences.subscriptionSecondsLeft = secondsLeft
-                    Result.Success(secondsLeft)
+                    return Result.Success(secondsLeft)
                 }
                 Result.Error(Error.Unknown)
             }
@@ -64,7 +64,7 @@ class SubscriptionDataSource @Inject constructor(
         return when(val response = subscriptionApiService.requestSubscriptionPlans(planId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    Result.Success(it.toDomain())
+                    return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.Unknown)
             }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
 
@@ -17,18 +17,35 @@
         android:id="@+id/parent"
         android:layout_width="@dimen/home_video_item_width"
         android:layout_height="@dimen/home_video_list_height"
-        android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:background="@drawable/bg_video_item"
         android:padding="@dimen/margin_padding_tiny">
 
         <ImageView
             android:id="@+id/videoPicture"
+            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
+            imageUrl="@{video.image}"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_above="@+id/txtTitle" />
+
+        <FrameLayout
+            android:id="@+id/videoLockParent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_video_locked"
             android:layout_above="@+id/txtTitle"
-            imageUrl="@{video.image}"
-            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"/>
+            android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="@dimen/iconSize_xLarge"
+                android:layout_height="@dimen/iconSize_xLarge"
+                android:layout_gravity="center"
+                app:srcCompat="@drawable/ic_video_locked" />
+
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/txtTitle"

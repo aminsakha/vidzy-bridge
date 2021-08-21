@@ -33,6 +33,11 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
+    fun getVideoTitle(): String = videoModel.title
+
+    fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
+
+
     /**
      * Video player
      */
@@ -59,7 +64,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         val mediaItem: MediaItem = MediaItem.fromUri(createVideoUrlFromHash())
         videoPlayer?.apply {
             setMediaItem(mediaItem)
-            playWhenReady = true
+            playWhenReady = false
             prepare()
         }
     }

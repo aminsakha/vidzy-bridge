@@ -48,8 +48,7 @@ class SubscriptionsDialog : BaseDialog() {
     private fun initView() {
         //click listeners
         btnRequestSubscriptionProfile.setVidzyClickListener {
-//            goForPayment(viewModel.)
-            dismiss()
+            viewModel.requestForPaymentUrl()
         }
 
         btnCloseDialog.setVidzyClickListener {
@@ -65,6 +64,7 @@ class SubscriptionsDialog : BaseDialog() {
             btnRequestSubscriptionProfile.setBackgroundResource(R.drawable.bg_button_green)
             btnRequestSubscriptionProfile.changeTextColor(R.color.white)
             btnRequestSubscriptionProfile.text = getString(R.string.subscription_plan_selected, plan.name)
+            viewModel.setSelectedPlanId(plan.id)
         }
         subscriptionsList.adapter = adapter
     }
@@ -74,9 +74,18 @@ class SubscriptionsDialog : BaseDialog() {
             subscriptionsLoading.changeState(isLoading)
         }
 
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            activity?.let { errorEvent.showToast(it) }
+        }
+
         viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
             if (plans.isNotEmpty())
                 initSubscriptionList(plans.toMutableList())
+        }
+
+        viewModel.paymentUrl.observe(viewLifecycleOwner) { url ->
+            goForPayment(url)
+            dismiss()
         }
     }
 

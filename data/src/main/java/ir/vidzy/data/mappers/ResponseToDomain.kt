@@ -116,5 +116,5 @@ internal fun SubscriptionItem.toDomain() :Subscription {
 }
 
 internal fun SubscriptionRequestItem.toDomain() : SubscriptionRequest {
-    return SubscriptionRequest(plan = plan.toDomain(), status, paymentURL)
+    return SubscriptionRequest(plan = plan.toDomain(), status, paymentGatewayURL)
 }
