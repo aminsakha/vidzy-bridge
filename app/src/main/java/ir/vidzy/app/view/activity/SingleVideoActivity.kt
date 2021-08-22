@@ -11,6 +11,7 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,6 +23,8 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -63,6 +66,10 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+        // scale the video parent
+        playerParent.post {
+            playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
+        }
         // lock
         if (viewModel.isVideoLocked()) {
             btnLock.show()
@@ -71,17 +78,17 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         btnLock.setVidzyClickListener {
-            DialogManager.showBuySubscriptionDialog(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL) { paymentUrl ->
-                openUrlInChromeTab(paymentUrl)
-            }
+            showBuySubscriptionDialog()
         }
 
         btnBack.setVidzyClickListener { finish() }
 
         btnPlayVideo.setVidzyClickListener {
-            viewModel.playVideo()
-            btnPlayVideo.hide()
-            videoView.setBackgroundResource(R.color.transparent)
+            if (viewModel.isVideoReady()) {
+                playVideo()
+            } else {
+                viewModel.getVideoHash()
+            }
         }
 
         // fav
@@ -89,14 +96,30 @@ class SingleVideoActivity : BaseActivity() {
         btnShare.setVidzyClickListener {
             sharePost(getString(R.string.video_share_description, viewModel.getVideoTitle())
                     + "\r\n"
-                    + shareUrl()
+                    + marketUrl
             )
         }
 
         initRelativeVideosList()
     }
 
-    private fun shareUrl(): String = marketUrl
+    private fun playVideo() {
+        viewModel.playVideo()
+        btnPlayVideo.hide()
+        videoView.setBackgroundResource(R.color.transparent)
+    }
+
+    private fun setNotPlayVideo() {
+        btnPlayVideo.show()
+        videoView.setBackgroundResource(R.color.black_transparent_30)
+    }
+
+    private fun showBuySubscriptionDialog() {
+        DialogManager.showBuySubscriptionDialog(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL) { paymentUrl ->
+            openUrlInChromeTab(paymentUrl)
+        }
+    }
+
 
     /**
      * Player
@@ -154,6 +177,19 @@ class SingleVideoActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
+        viewModel.videoIsLoading.observe(this) {
+            videoLoading.changeState(it)
+        }
+
+        viewModel.needSubscription.observe(this) {
+            videoLoading.stop()
+            setNotPlayVideo()
+            lifecycleScope.launch {
+                delay(1000)
+                showBuySubscriptionDialog()
+            }
+        }
+
         // Fav
         viewModel.favedStateSwitched.observe(this) { faved ->
             if (faved)
@@ -184,6 +220,7 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
+        viewModel.getVideoHash()
     }
 
     override fun onPause() {
@@ -191,9 +228,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.pausePlayer()
     }
 
-    override fun onStop() {
-        super.onStop()
+    override fun onDestroy() {
         viewModel.releasePlayer()
+        super.onDestroy()
     }
 
     /**

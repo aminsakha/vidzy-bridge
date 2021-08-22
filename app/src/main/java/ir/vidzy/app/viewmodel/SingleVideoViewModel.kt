@@ -15,6 +15,7 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -27,7 +28,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var videoModel: VideoModel by initOnce()
 
     private var videoPlayer: SimpleExoPlayer? = null
-    val videoIsReady: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -45,16 +47,22 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Video player
      */
+    fun isVideoReady(): Boolean = !videoModel.videoHash.isNullOrBlank()
+
     fun getPlayer(): SimpleExoPlayer? = videoPlayer
 
     fun setVideo(videoModel: VideoModel) {
         this.videoModel = videoModel
-        videoIsReady.value = false
         favedStateSwitched.value = videoModel.isFaved
 
         addVideoToPlayer()
 
         getRelativeVideos()
+    }
+
+    private fun setVideoHash(videoHash: String) {
+        videoModel.videoHash = videoHash
+        addVideoToPlayer(true)
     }
 
     fun initialPlayer(context: Context) {
@@ -64,7 +72,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
                     if (state == Player.STATE_READY) {
-                        videoIsReady.value = true
+                        videoIsLoading.value = false
                     }
                 }
 
@@ -80,14 +88,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun createVideoUrlFromHash(): String = BuildConfig.VIDEO_BASE_URL + videoModel.videoHash
+    private fun createVideoUrlFromHash(videoHash: String): String = BuildConfig.VIDEO_BASE_URL + videoHash
 
-    private fun addVideoToPlayer() {
-        val mediaItem: MediaItem = MediaItem.fromUri(createVideoUrlFromHash())
-        videoPlayer?.apply {
-            setMediaItem(mediaItem)
-            playWhenReady = false
-            prepare()
+    private fun addVideoToPlayer(playWhenIsReady: Boolean = false) {
+        videoModel.videoHash?.let { hash ->
+            val mediaItem: MediaItem = MediaItem.fromUri(createVideoUrlFromHash(hash))
+            videoPlayer?.apply {
+                setMediaItem(mediaItem)
+                playWhenReady = playWhenIsReady
+                videoIsLoading.value = true
+                prepare()
+            }
         }
     }
 
@@ -105,6 +116,35 @@ class SingleVideoViewModel @ViewModelInject constructor(
         videoPlayer?.apply {
             release()
             videoPlayer = null
+        }
+    }
+
+    /**
+     * Get video's hash
+     */
+
+    fun getVideoHash() {
+        if (!videoModel.videoHash.isNullOrBlank()) {
+            videoIsLoading.value = false
+            return
+        }
+
+        viewModelScope.launch {
+            videoIsLoading.value = true
+            when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
+                is Result.Success -> {
+                    setVideoHash(result.data)
+                }
+                is Result.Error -> {
+                    videoIsLoading.value = false
+                    if (result.error is Error.AccessDenied) {
+                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_access_denied_error)
+                        needSubscription.value = true
+                    } else {
+                        handleError(result.error)
+                    }
+                }
+            }
         }
     }
 

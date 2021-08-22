@@ -8,7 +8,7 @@ import kotlinx.android.parcel.Parcelize
  */
 
 @Parcelize
-data class VideoModel(val entityId: Long, val postId: Long, val title: String, val image: String?, val videoHash: String?, var isFaved: Boolean): Parcelable {
+data class VideoModel(val entityId: Long, val postId: Long, val title: String, val image: String?, var videoHash: String?, var isFaved: Boolean): Parcelable {
     fun isLocked() : Boolean = videoHash.isNullOrBlank()
 }
 

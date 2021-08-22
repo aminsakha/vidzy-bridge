@@ -65,6 +65,11 @@
             android:layout_gravity="center"
             app:ib_icon="@drawable/ic_play_button"/>
 
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/videoLoading"
+            style="@style/LottieLoadingView"
+            android:layout_gravity="center"/>
+
 
     </FrameLayout>
 

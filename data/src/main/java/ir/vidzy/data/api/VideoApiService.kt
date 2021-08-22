@@ -52,6 +52,15 @@ interface VideoApiService {
 
 
     /**
+     * Get video's hash
+     */
+    @NeedAuthentication
+    @GET("api/product/getVideoHash")
+    suspend fun getVideoHash(
+        @Query("entityId") entityId: Long,
+    ) : GenericResponse<VideoItem>
+
+    /**
      * Search for videos by a name
      */
     @NeedAuthentication

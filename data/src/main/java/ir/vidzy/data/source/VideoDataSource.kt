@@ -1,17 +1,14 @@
 package ir.vidzy.data.source
 
 import com.google.gson.Gson
-import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
-import java.net.URLEncoder
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
@@ -37,11 +34,12 @@ class VideoDataSource @Inject constructor(
         return null
     }
 
-    suspend fun getRelatedVideos(videoId: Long, page: Int) : Result<List<Video>> {
-        return when (val response = videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page, 50), 50)) {
+    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
+        return when (val response =
+            videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page, 50), 50)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -57,16 +55,44 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun getVideoHash(videoId: Long): Result<String> {
+        return when (val response = videoApiService.getVideoHash(videoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.videoHash?.let {
+                    return Result.Success(it)
+                }
+                Result.Error(Error.AccessDenied)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
     /**
      * Get videos of a query
      */
 
-    suspend fun getMainPageQueryVideos() : Result<List<VideoGroup>> {
+    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageLists()) {
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
-                    getVideosOfQuery(item.queryName)?.let { videoGroups.add(VideoGroup(item.title, it)) }
+                    getVideosOfQuery(item.queryName)?.let {
+                        videoGroups.add(
+                            VideoGroup(
+                                item.title,
+                                it
+                            )
+                        )
+                    }
                 }
                 Result.Success(videoGroups)
             }
@@ -86,7 +112,8 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getMainPageListsItems(query)) {
             is NetworkResponse.Success -> {
                 return response.body.result?.map { it.toDomain() }
-            } else ->  null
+            }
+            else -> null
         }
     }
 
@@ -94,12 +121,19 @@ class VideoDataSource @Inject constructor(
      * Get videos of a tag tree
      */
 
-    suspend fun getMainPageTagsVideos() : Result<List<VideoGroup>> {
+    suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageTags()) {
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
-                    getVideosOfTagTree(item.name)?.let { videoGroups.add(VideoGroup(item.name, it)) }
+                    getVideosOfTagTree(item.name)?.let {
+                        videoGroups.add(
+                            VideoGroup(
+                                item.name,
+                                it
+                            )
+                        )
+                    }
                 }
                 Result.Success(videoGroups)
             }
@@ -119,7 +153,8 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getAllProductsByTagTree(0, 10, tagTree)) {
             is NetworkResponse.Success -> {
                 return response.body.result?.map { it.toDomain() }
-            } else ->  null
+            }
+            else -> null
         }
     }
 
@@ -127,8 +162,9 @@ class VideoDataSource @Inject constructor(
      * Search For videos
      */
 
-    suspend fun searchForVideo(page: Int, name: String) : Result<List<Video>> {
-        return when (val response = videoApiService.searchForVideo(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
+    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> {
+        return when (val response =
+            videoApiService.searchForVideo(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<Video> = arrayListOf()
                 response.body.result?.let { item ->
@@ -152,11 +188,12 @@ class VideoDataSource @Inject constructor(
      * Fav & unFave
      */
 
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int) : Result<List<Video>> {
-        return when (val response = videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
+    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> {
+        return when (val response =
+            videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -172,21 +209,21 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun addToFavourites(entityId: Long, postId: Long) : Result<Unit> {
+    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(videoApiService.addToFavourites(entityId, postId)) {
+        return when (videoApiService.addToFavourites(entityId, postId)) {
             is NetworkResponse.Success -> Result.Success(Unit)
             else -> Result.Error(Error.Unknown)
         }
     }
 
-    suspend fun removeFromFavourites(entityId: Long, postId: Long) : Result<Unit> {
+    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(videoApiService.removeFromFavourites(entityId, postId)) {
+        return when (videoApiService.removeFromFavourites(entityId, postId)) {
             is NetworkResponse.Success -> Result.Success(Unit)
             else -> Result.Error(Error.Unknown)
         }
