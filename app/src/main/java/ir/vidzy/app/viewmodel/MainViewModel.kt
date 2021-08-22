@@ -1,10 +1,12 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
+import android.net.Uri
 import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -15,14 +17,12 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.launch
 
 class MainViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases
@@ -47,6 +47,7 @@ class MainViewModel @ViewModelInject constructor(
     // edit profile dialog
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         // set initial value
@@ -226,6 +227,28 @@ class MainViewModel @ViewModelInject constructor(
                     updateReady.value = result.data.toPresentation()
                 }
             }
+        }
+    }
+
+    /**
+     * Log out
+     */
+    fun logout() {
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        loading.value = true
+        viewModelScope.launch {
+            when (val result = authRepositoryUseCase.revokeToken()) {
+                is Result.Success -> {
+                    userLoggedOut.value = true
+                }
+                is Result.Error -> handleError(result.error)
+            }
+            loading.value = false
         }
     }
 

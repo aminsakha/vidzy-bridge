@@ -18,6 +18,18 @@ object DialogManager {
         return null
     }
 
+    fun showConfirmationDialog(
+        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                ConfirmationDialog().setValues(message, onPositive, onNegative),
+                "ConfirmationDialogFragment"
+            )
+        }
+    }
+
     fun showEditProfileDialog(
         context: Context?,
         currentName: String?,
@@ -26,10 +38,11 @@ object DialogManager {
         onNewData: (String, Int, String?) -> Unit,
         subscriptionDaysLeft: String?,
         onBuySubscription: () -> Unit,
+        onLogout: () -> Unit,
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionDaysLeft, onBuySubscription )
+                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionDaysLeft, onBuySubscription, onLogout)
             showDialogFragment(
                 context,
                 dialog,
@@ -60,12 +73,13 @@ object DialogManager {
 
     fun showBuySubscriptionDialog(
         context: Context?,
+        redirectUri: String,
         goForPayment: (String) -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                SubscriptionsDialog().setValues(goForPayment),
+                SubscriptionsDialog().setValues(redirectUri, goForPayment),
                 "SubscriptionsDialogFragment"
             )
         }

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.changeState
@@ -22,10 +23,13 @@ class SubscriptionsDialog : BaseDialog() {
     private val viewModel: SubscriptionViewModel by viewModels()
 
     private lateinit var goForPayment: (String) -> Unit
+    private var redirectUri: String = BuildConfig.PAYMENT_REDIRECT_URL
 
     fun setValues(
+        redirectUri: String,
         goForPayment: (String) -> Unit,
     ): SubscriptionsDialog {
+        this.redirectUri = redirectUri
         this.goForPayment = goForPayment
         return this
     }
@@ -48,7 +52,7 @@ class SubscriptionsDialog : BaseDialog() {
     private fun initView() {
         //click listeners
         btnRequestSubscriptionProfile.setVidzyClickListener {
-            viewModel.requestForPaymentUrl()
+            viewModel.requestForPaymentUrl(redirectUri)
         }
 
         btnCloseDialog.setVidzyClickListener {

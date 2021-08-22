@@ -57,11 +57,11 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long) : Result<SubscriptionRequest> {
+    suspend fun requestPlans(planId: Long, redirectUri: String) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId)) {
+        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())

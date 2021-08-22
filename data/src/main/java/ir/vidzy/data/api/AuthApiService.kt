@@ -8,6 +8,7 @@ import ir.vidzy.data.model.response.ConfirmOTPResponse
 import ir.vidzy.data.model.response.RequestOTPResponse
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface AuthApiService {
@@ -32,11 +33,11 @@ interface AuthApiService {
 
     /**
      * Revoke user refresh token, AKA logout
-     * @param revokeTokenBody must contain refresh token
+     * @param refreshToken must contain refresh token
      */
     @NeedAuthentication
     @POST("api/account/logout")
-    suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
+    suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<Unit>
 
 
 }

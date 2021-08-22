@@ -20,7 +20,7 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getAllPlans(page, pageSize)
     }
 
-    override suspend fun activeSubscriptionPlan(planId: Long): Result<SubscriptionRequest> {
-        return subscriptionDataSource.requestPlans(planId)
+    override suspend fun activeSubscriptionPlan(planId: Long, redirectUri: String): Result<SubscriptionRequest> {
+        return subscriptionDataSource.requestPlans(planId, redirectUri)
     }
 }

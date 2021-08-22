@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import ir.vidzy.app.BuildConfig.PAYMENT_REDIRECT_URL
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
@@ -45,7 +46,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
         selectedPlanId = planId
     }
 
-    fun requestForPaymentUrl() {
+    fun requestForPaymentUrl(redirectUri: String) {
         if (selectedPlanId == 0L) {
             errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
             return
@@ -57,7 +58,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
 
-            when(val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(selectedPlanId).also { stopLoading() }) {
+            when(val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(selectedPlanId, redirectUri).also { stopLoading() }) {
                 is Result.Success -> {
                     paymentUrl.value = response.data.paymentURL
                 }

@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -12,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
@@ -159,6 +161,12 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
     }
 
     private fun showEditProfileDialog() {
@@ -173,13 +181,28 @@ class MainActivity : BaseActivity() {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    DialogManager.showBuySubscriptionDialog(this@MainActivity) { paymentUrl ->
+                    DialogManager.showBuySubscriptionDialog(this@MainActivity,
+                        BuildConfig.PAYMENT_REDIRECT_URL
+                    ) { paymentUrl ->
                         openUrlInChromeTab(paymentUrl)
                     }
                 }
+            }, onLogout = {
+                showConfirmLogoutDialog()
             })
         viewModel.getAvatars()
     }
+
+    private fun showConfirmLogoutDialog() {
+        DialogManager.showConfirmationDialog(this,
+            getString(R.string.dialog_logout_message),
+            onPositive = {
+                viewModel.logout()
+            }, onNegative = {
+                // just dismiss dialog, do nothing
+            })
+    }
+
 
     /**
      *  MainMenu animations

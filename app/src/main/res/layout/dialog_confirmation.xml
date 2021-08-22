@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@color/dialog_back_color">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog" />
+
+    <include
+        layout="@layout/dialog_base"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="@+id/dialogDescription"
+        app:layout_constraintEnd_toEndOf="@+id/dialogDescription"
+        app:layout_constraintStart_toStartOf="@+id/dialogDescription"
+        app:layout_constraintTop_toTopOf="@+id/dialogDescription" />
+
+    <TextView
+        android:id="@+id/dialogDescription"
+        style="@style/Text.White"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="right"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/margin_padding_large"
+        android:paddingTop="@dimen/margin_padding_large"
+        android:paddingRight="@dimen/margin_padding_large"
+        android:paddingBottom="@dimen/dialog_content_bottom_padding"
+        android:textSize="@dimen/text_size_xxNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

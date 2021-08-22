@@ -1,6 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Vidzy</string>
 
+    <string name="deep_link_schema" translatable="false">vdz</string>
+    <string name="deep_link_host" translatable="false">www.vidzy.com</string>
+    <string name="deep_link_host_single" translatable="false">www.vidzys.com</string>
+
     <!--General-->
     <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
     <string name="share_menu_title">ارسال به ...</string>
@@ -33,6 +37,8 @@
     <!--dialog update app-->
     <string name="dialog_update_app_default_title">بروزرسانی</string>
     <string name="dialog_update_app_default_description">نسخه جدید کیدزی بازی با ویژگی های زیر آماده ست</string>
+
+    <string name="dialog_logout_message">به همین زودی میخوای بری؟</string>
 
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
@@ -90,11 +96,14 @@
     <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>
     <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
     <string name="video_share_description" formatted="false">ویدزی رو نصب کن و از %s لذت ببر</string>
+    <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
+    <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
 
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک ویدزی</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
+    <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
 
 </resources>

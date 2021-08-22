@@ -26,7 +26,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar)
     }
 
-    override suspend fun revokeToken(refreshToken: String): Result<Unit> {
+    override suspend fun revokeToken(): Result<Unit> {
         return authDataSource.revokeToken()
     }
 

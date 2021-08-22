@@ -1,5 +1,6 @@
 package ir.vidzy.app.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ir.vidzy.app.R

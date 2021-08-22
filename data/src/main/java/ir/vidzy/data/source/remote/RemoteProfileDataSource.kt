@@ -1,6 +1,5 @@
 package ir.vidzy.data.source.remote
 
-import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
@@ -19,8 +18,7 @@ class RemoteProfileDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
     private val userDAO: UserDAO,
     private val cachedProfileDataSource: CachedProfileDataSource,
-    private val profileApiService: ProfileApiService,
-    private val authApiService: AuthApiService
+    private val profileApiService: ProfileApiService
 ) {
 
     fun isLoggedIn(): Boolean {

@@ -12,5 +12,5 @@ interface IAuthRepository {
 
     suspend fun confirmOTP(code: String, mobileNumber: String, name: String, age: Int, avatar: String?): Result<Unit>
 
-    suspend fun revokeToken(refreshToken: String) : Result<Unit>
+    suspend fun revokeToken() : Result<Unit>
 }

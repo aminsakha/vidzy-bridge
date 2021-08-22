@@ -25,6 +25,7 @@ interface SubscriptionApiService {
     @NeedAuthentication
     @GET("api/usersubscription/requestSubscriptionPlanByUser")
     suspend fun requestSubscriptionPlans(
-        @Query("subscriptionPlanId") planId: Long
+        @Query("subscriptionPlanId") planId: Long,
+        @Query("redirectURI") redirectUri: String,
     ) : GenericResponse<SubscriptionRequestItem>
 }

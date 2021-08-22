@@ -15,7 +15,6 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
     suspend fun confirmOTP(code: String, mobileNumber: String, name: String, age: Int, avatar: String?) =
         iAuthRepository.confirmOTP(code, mobileNumber, name, age, avatar)
 
-    suspend fun revokeToken(refreshToken: String) =
-        iAuthRepository.revokeToken(refreshToken)
+    suspend fun revokeToken() = iAuthRepository.revokeToken()
 
 }

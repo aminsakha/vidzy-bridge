@@ -4,13 +4,16 @@ import android.content.Context
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.android.exoplayer2.ExoPlaybackException
 import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -24,6 +27,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var videoModel: VideoModel by initOnce()
 
     private var videoPlayer: SimpleExoPlayer? = null
+    val videoIsReady: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -45,7 +49,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun setVideo(videoModel: VideoModel) {
         this.videoModel = videoModel
-
+        videoIsReady.value = false
         favedStateSwitched.value = videoModel.isFaved
 
         addVideoToPlayer()
@@ -54,8 +58,26 @@ class SingleVideoViewModel @ViewModelInject constructor(
     }
 
     fun initialPlayer(context: Context) {
-        if (videoPlayer == null)
+        if (videoPlayer == null) {
             videoPlayer = SimpleExoPlayer.Builder(context).build()
+            videoPlayer?.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    super.onPlaybackStateChanged(state)
+                    if (state == Player.STATE_READY) {
+                        videoIsReady.value = true
+                    }
+                }
+
+                override fun onPlayerError(error: ExoPlaybackException) {
+                    super.onPlayerError(error)
+                    if (error.type == ExoPlaybackException.TYPE_SOURCE) {
+                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_source_error)
+                    } else {
+                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
+                    }
+                }
+            })
+        }
     }
 
     private fun createVideoUrlFromHash(): String = BuildConfig.VIDEO_BASE_URL + videoModel.videoHash

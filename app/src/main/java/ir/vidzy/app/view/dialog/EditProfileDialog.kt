@@ -32,6 +32,7 @@ class EditProfileDialog : BaseDialog() {
 
     private var subscriptionLeft: String? = null
     private lateinit var onBuySubscription: () -> Unit
+    private lateinit var onLogout: () -> Unit
 
     private var currentAge = 0
     private var currentName: String? = null
@@ -46,6 +47,7 @@ class EditProfileDialog : BaseDialog() {
         onNewData: (String, Int, String?) -> Unit,
         subscriptionLeft: String? = null,
         onBuySubscription: () -> Unit,
+        onLogout: () -> Unit,
     ): EditProfileDialog {
         this.currentName = currentName
         this.currentAge = currentAge
@@ -53,6 +55,7 @@ class EditProfileDialog : BaseDialog() {
         this.onNewData = onNewData
         this.subscriptionLeft = subscriptionLeft
         this.onBuySubscription = onBuySubscription
+        this.onLogout = onLogout
         return this
     }
 
@@ -97,6 +100,11 @@ class EditProfileDialog : BaseDialog() {
         //click listeners
         btnUpdateProfile.setVidzyClickListener {
             onNewData(edtUsername.text.toString(), currentAge, currentAvatar)
+        }
+
+        btnLogout.setVidzyClickListener {
+            onLogout()
+            dismiss()
         }
 
         btnCloseDialog.setVidzyClickListener {

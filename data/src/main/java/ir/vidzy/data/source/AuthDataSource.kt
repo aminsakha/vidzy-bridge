@@ -130,7 +130,7 @@ class AuthDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response =
-            authApiService.revokeToken(RevokeTokenBody(vidzyPref.refreshToken!!))) {
+            authApiService.revokeToken(vidzyPref.refreshToken!!)) {
             is NetworkResponse.Success -> {
                 userDAO.removeTable()
                 vidzyPref.clearAll()

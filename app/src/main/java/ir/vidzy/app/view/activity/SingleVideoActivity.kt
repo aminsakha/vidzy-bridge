@@ -14,6 +14,7 @@ import androidx.constraintlayout.widget.ConstraintSet
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
@@ -70,7 +71,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         btnLock.setVidzyClickListener {
-            DialogManager.showBuySubscriptionDialog(this) { paymentUrl ->
+            DialogManager.showBuySubscriptionDialog(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL) { paymentUrl ->
                 openUrlInChromeTab(paymentUrl)
             }
         }
@@ -79,6 +80,8 @@ class SingleVideoActivity : BaseActivity() {
 
         btnPlayVideo.setVidzyClickListener {
             viewModel.playVideo()
+            btnPlayVideo.hide()
+            videoView.setBackgroundResource(R.color.transparent)
         }
 
         // fav
@@ -145,6 +148,10 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.notLoggedIn.observe(this) { notLogin ->
             if (notLogin)
                 showLoginActivity(true)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
         }
 
         // Fav

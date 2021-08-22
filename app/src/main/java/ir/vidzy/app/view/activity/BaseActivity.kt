@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.activity
 
 import android.content.Intent
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -11,6 +12,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 open class BaseActivity : AppCompatActivity() {
+
+    companion object {
+        // Deep Link Actions
+        private const val ACTION_CHARGE_WALLET = "wallet"
+    }
 
     private var loadingDialog: DialogFragment? = null
 
@@ -41,6 +47,22 @@ open class BaseActivity : AppCompatActivity() {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             finish()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
+                dataUri?.let { Toaster.message(this, R.string.subscription_plan_activated) }
+            }
         }
     }
 }

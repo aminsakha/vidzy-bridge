@@ -26,6 +26,8 @@ android {
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
         // default app config
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
+        buildConfigField "String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL
+        buildConfigField "String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL
 
         // svg support
         vectorDrawables {

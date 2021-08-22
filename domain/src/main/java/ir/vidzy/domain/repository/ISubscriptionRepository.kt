@@ -11,6 +11,6 @@ interface ISubscriptionRepository {
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int) : Result<List<Subscription>>
 
-    suspend fun activeSubscriptionPlan(planId: Long) : Result<SubscriptionRequest>
+    suspend fun activeSubscriptionPlan(planId: Long, redirectUri: String) : Result<SubscriptionRequest>
 
 }

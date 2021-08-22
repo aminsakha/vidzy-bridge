@@ -46,15 +46,13 @@ class ProfileModule {
         vidzyPreferences: VidzyPreferences,
         userDAO: UserDAO,
         cachedProfileDataSource: CachedProfileDataSource,
-        profileApiService: ProfileApiService,
-        authApiService: AuthApiService
+        profileApiService: ProfileApiService
     ): RemoteProfileDataSource =
         RemoteProfileDataSource(
             vidzyPreferences,
             userDAO,
             cachedProfileDataSource,
-            profileApiService,
-            authApiService
+            profileApiService
         )
 
     @Provides

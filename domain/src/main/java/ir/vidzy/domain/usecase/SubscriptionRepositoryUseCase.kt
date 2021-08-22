@@ -9,6 +9,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) = iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)
 
-    suspend fun activeSubscriptionPlan(planId: Long) = iSubscriptionRepository.activeSubscriptionPlan(planId)
+    suspend fun activeSubscriptionPlan(planId: Long, redirectUri: String) = iSubscriptionRepository.activeSubscriptionPlan(planId, redirectUri)
 
 }
