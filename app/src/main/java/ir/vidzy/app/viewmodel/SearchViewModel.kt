@@ -8,6 +8,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -17,14 +18,17 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
 
     private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val videosUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     private var pageNum = 1
     private var hasMoreVideos = true
     var searchKeyword: String = ""
 
     init {
         stopLoading()
+        noVideosFound.value = false
         videos.value = arrayListOf()
     }
+
 
     fun searchTheWord(keyword: String) {
         if (TextUtils.isEmpty(keyword)){
@@ -42,6 +46,7 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
         searchKeyword = keyword
         pageNum = 1
         videos.value?.clear()
+        noVideosFound.value = false
         searchForVideos()
     }
 
@@ -68,7 +73,15 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
                         pageNum += 1
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> {
+                    when(response.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            noVideosFound.value = true
+
+                        } else -> handleError(response.error)
+                    }
+                }
             }
         }
     }

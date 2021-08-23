@@ -53,6 +53,8 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_large"
             android:maxLength="@integer/username_limit"
+            android:hint="@string/login_enter_name_hint"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
             android:text="@={viewModel.username}"
             app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
             app:layout_constraintStart_toStartOf="parent"

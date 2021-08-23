@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.android.synthetic.main.dialog_base.*
 import kotlinx.android.synthetic.main.dialog_confirmation.*
 
@@ -44,12 +45,12 @@ class ConfirmationDialog : BaseDialog() {
         }, 500)
 
         //click listeners
-        btnPositive.setOnClickListener {
+        btnPositive.setVidzyClickListener {
             onPositive()
             dismiss()
         }
 
-        btnNegative.setOnClickListener {
+        btnNegative.setVidzyClickListener {
             onNegative()
             dismiss()
         }

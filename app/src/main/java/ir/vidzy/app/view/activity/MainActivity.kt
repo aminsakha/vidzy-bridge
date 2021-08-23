@@ -3,7 +3,6 @@ package ir.vidzy.app.view.activity
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -181,7 +180,8 @@ class MainActivity : BaseActivity() {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    DialogManager.showBuySubscriptionDialog(this@MainActivity,
+                    DialogManager.showBuySubscriptionDialog(
+                        this@MainActivity,
                         BuildConfig.PAYMENT_REDIRECT_URL
                     ) { paymentUrl ->
                         openUrlInChromeTab(paymentUrl)
@@ -207,6 +207,11 @@ class MainActivity : BaseActivity() {
     /**
      *  MainMenu animations
      */
+    private fun closeMainMenuInstantly() {
+        mainMenuParent.translationX =
+            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+    }
+
     private fun animateMainMenu() {
         val mainMenuAnimator = if (mainMenuVisible) {
             ValueAnimator.ofFloat(
@@ -257,6 +262,16 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeVideos()
         viewModel.checkForUpdate()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        try {
+            homeLists.scrollTo(0, 0)
+        } catch (e: Exception) {
+        }
+        closeMainMenuInstantly()
+
     }
 
     override fun onBackPressed() {

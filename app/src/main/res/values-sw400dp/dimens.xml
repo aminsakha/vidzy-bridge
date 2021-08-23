@@ -4,7 +4,7 @@
     <dimen name="keyboard_height">200dp</dimen>
 
     <!--NoData-->
-    <dimen name="nodata_icon_size">200dp</dimen>
+    <dimen name="nodata_icon_size">140dp</dimen>
     <dimen name="nodata_side_margin">50dp</dimen>
 
     <!--button-->

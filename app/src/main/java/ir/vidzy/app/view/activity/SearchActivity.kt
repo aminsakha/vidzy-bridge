@@ -9,9 +9,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.getListsGridSize
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HorizontalVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
@@ -32,6 +30,10 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun initViews() {
+        // noData
+        searchNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
+
+        // search list
         val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
@@ -55,8 +57,9 @@ class SearchActivity : BaseActivity() {
         }
 
         edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
-            override fun onEditorAction(p0: TextView?, actionId: Int, event: KeyEvent?): Boolean {
+            override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    hideKeyboard(edtSearchFor)
                     viewModel.searchTheWord(edtSearchFor.text.toString())
                     return true
                 }
@@ -73,5 +76,14 @@ class SearchActivity : BaseActivity() {
         viewModel.videosUpdated.observe(this) { videos ->
             searchList.adapter?.let { (it as HorizontalVideoListAdapter).addAll(videos) }
         }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                searchNoData.unFade()
+            } else {
+                searchNoData.fade()
+            }
+        }
     }
+
 }

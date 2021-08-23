@@ -32,15 +32,11 @@ class TokenInterceptor constructor(private val vidzyPreferences: VidzyPreference
             ?.getAnnotation(NeedAuthentication::class.java)
             ?: return chain.proceed(requestBuilder.build())
 
-        // if token is null or empty, returning
-        val accessToken = vidzyPreferences.userToken
-        val refreshToken = vidzyPreferences.refreshToken
-
-        // if both access token and refresh token are empty, cant do anything
-        if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(refreshToken))
-            return chain.proceed(requestBuilder.build())
-
-        requestBuilder.addHeader("accessToken", accessToken!!)
+        vidzyPreferences.userToken?.let {
+            requestBuilder.addHeader("accessToken", it)
+        } ?: kotlin.run {
+            requestBuilder.addHeader("accessToken", "")
+        }
 
         return chain.proceed(requestBuilder.build())
     }

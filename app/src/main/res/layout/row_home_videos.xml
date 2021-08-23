@@ -16,16 +16,13 @@
 
         <TextView
             android:id="@+id/txtListHeader"
-            style="@style/Text.White.Bold"
-            android:textSize="@dimen/text_size_xNormal"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            android:layout_marginTop="@dimen/margin_padding_small"
+            style="@style/ListHeader"
             android:text="@{videoGroup.title}" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/videoList"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/home_video_list_height"
+            android:layout_height="wrap_content"
             android:layout_below="@+id/txtListHeader"
             android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_small"

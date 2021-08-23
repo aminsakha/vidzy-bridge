@@ -81,7 +81,7 @@
     <dimen name="toaster_text_max_width">250dp</dimen>
 
     <!--NoData-->
-    <dimen name="nodata_icon_size">170dp</dimen>
+    <dimen name="nodata_icon_size">120dp</dimen>
     <dimen name="nodata_side_margin">40dp</dimen>
 
     <!--button-->
@@ -110,11 +110,12 @@
     <!--    Home-->
     <dimen name="home_icons_size">55dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
-    <dimen name="home_video_list_height">165dp</dimen>
-    <dimen name="home_video_item_width">220dp</dimen>
+    <dimen name="home_video_list_height">125dp</dimen>
+    <dimen name="home_video_item_width">210dp</dimen>
+    <dimen name="home_video_list_padding_top">90dp</dimen>
     <dimen name="home_video_row_image_corner_radius">12dp</dimen>
     <!--    MainMenu-->
-    <dimen name="home_main_menu_size">70dp</dimen>
+    <dimen name="home_main_menu_size">80dp</dimen>
     <dimen name="home_main_menu_grid_width">500dp</dimen>
     <dimen name="home_main_menu_grid_translate_x">440dp</dimen>
     <dimen name="home_main_menu_grid_left_margin">-40dp</dimen>

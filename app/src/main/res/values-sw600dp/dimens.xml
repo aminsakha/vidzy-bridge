@@ -52,7 +52,7 @@
     <dimen name="toolbar_icon_size">50dp</dimen>
 
     <!--NoData-->
-    <dimen name="nodata_icon_size">250dp</dimen>
+    <dimen name="nodata_icon_size">200dp</dimen>
     <dimen name="nodata_side_margin">80dp</dimen>
 
     <!--button-->

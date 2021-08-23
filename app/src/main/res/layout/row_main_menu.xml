@@ -21,7 +21,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/home_main_menu_category_image_size"
                 imageUrl="@{serial.image}"
-                circleCrop="true"
+                circleCrop="@{true}"
                 android:src="@mipmap/ic_launcher_round"/>
 
         </com.gigamole.library.ShadowLayout>

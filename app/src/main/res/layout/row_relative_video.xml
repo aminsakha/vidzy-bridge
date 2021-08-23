@@ -19,7 +19,7 @@
             android:layout_width="@dimen/single_video_relative_videos_width"
             android:layout_height="@dimen/single_video_relative_videos_height"
             imageUrl="@{video.image}"
-            cornerRadius="@dimen/single_video_row_image_corner_radius"/>
+            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"/>
 
     </com.gigamole.library.ShadowLayout>
 </layout>

@@ -94,7 +94,10 @@ class VideoDataSource @Inject constructor(
                         )
                     }
                 }
-                Result.Success(videoGroups)
+                return if (videoGroups.isNotEmpty())
+                    Result.Success(videoGroups)
+                else
+                    Result.Error(Error.NotFound)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -111,7 +114,10 @@ class VideoDataSource @Inject constructor(
     private suspend fun getVideosOfQuery(query: String): List<Video>? {
         return when (val response = videoApiService.getMainPageListsItems(query)) {
             is NetworkResponse.Success -> {
-                return response.body.result?.map { it.toDomain() }
+                if (!response.body.result.isNullOrEmpty()) {
+                    return response.body.result.map { it.toDomain() }
+                }
+                return null
             }
             else -> null
         }
@@ -166,11 +172,11 @@ class VideoDataSource @Inject constructor(
         return when (val response =
             videoApiService.searchForVideo(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
             is NetworkResponse.Success -> {
-                val videoGroups: MutableList<Video> = arrayListOf()
                 response.body.result?.let { item ->
-                    return Result.Success(item.map { it.toDomain() })
+                    if (item.isNotEmpty())
+                        return Result.Success(item.map { it.toDomain() })
                 }
-                Result.Error(Error.Unknown)
+                Result.Error(Error.NotFound)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
