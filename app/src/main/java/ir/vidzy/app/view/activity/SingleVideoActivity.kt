@@ -14,6 +14,7 @@ import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -92,11 +93,12 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         // fav
-        btnFav.setVidzyClickListener{ viewModel.switchFavStatus() }
+        btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
         btnShare.setVidzyClickListener {
-            sharePost(getString(R.string.video_share_description, viewModel.getVideoTitle())
-                    + "\r\n"
-                    + marketUrl
+            sharePost(
+                getString(R.string.video_share_description, viewModel.getVideoTitle())
+                        + "\r\n"
+                        + marketUrl
             )
         }
 
@@ -104,9 +106,13 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun playVideo() {
-        viewModel.playVideo()
-        btnPlayVideo.hide()
-        videoView.setBackgroundResource(R.color.transparent)
+        if (viewModel.isUserLoggedIn()) {
+            viewModel.playVideo()
+            btnPlayVideo.hide()
+            videoView.setBackgroundResource(R.color.transparent)
+        } else {
+            showLoginActivity(true)
+        }
     }
 
     private fun setNotPlayVideo() {
@@ -115,7 +121,10 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        DialogManager.showBuySubscriptionDialog(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL) { paymentUrl ->
+        DialogManager.showBuySubscriptionDialog(
+            this,
+            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL
+        ) { paymentUrl ->
             openUrlInChromeTab(paymentUrl)
         }
     }
@@ -155,7 +164,7 @@ class SingleVideoActivity : BaseActivity() {
      * Relative videos
      */
     private fun initRelativeVideosList() {
-        val layoutManager = LinearLayoutManager(this)
+        val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         relativeVideoList.layoutManager = layoutManager
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
@@ -177,6 +186,10 @@ class SingleVideoActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
         viewModel.videoIsLoading.observe(this) {
             videoLoading.changeState(it)
         }
@@ -187,6 +200,13 @@ class SingleVideoActivity : BaseActivity() {
             lifecycleScope.launch {
                 delay(1000)
                 showBuySubscriptionDialog()
+            }
+        }
+
+        viewModel.videoIsPlaying.observe(this) { isPlaying ->
+            if (isPlaying && !viewModel.isUserLoggedIn()) {
+                viewModel.pausePlayer()
+                showLoginActivity(true)
             }
         }
 

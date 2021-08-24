@@ -17,18 +17,22 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel() {
 
     private var videoModel: VideoModel by initOnce()
 
     private var videoPlayer: SimpleExoPlayer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -42,6 +46,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     fun getVideoTitle(): String = videoModel.title
 
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
+
+    fun isUserLoggedIn() : Boolean = profileRepositoryUseCase.isLoggedIn()
 
 
     /**
@@ -74,6 +80,11 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     if (state == Player.STATE_READY) {
                         videoIsLoading.value = false
                     }
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    super.onIsPlayingChanged(isPlaying)
+                    videoIsPlaying.value = isPlaying
                 }
 
                 override fun onPlayerError(error: ExoPlaybackException) {
@@ -182,8 +193,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Fav & unFav
      */
-
-    fun isVideoFaved(): Boolean = videoModel.isFaved
 
     fun switchFavStatus() {
         if (videoModel.isFaved)

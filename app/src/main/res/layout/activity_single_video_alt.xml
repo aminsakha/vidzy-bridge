@@ -50,10 +50,10 @@
             android:id="@+id/videoView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:fastforward_increment="30000"
+            app:fastforward_increment="@integer/fastforward_increment"
             android:background="@color/black_transparent_30"
-            app:rewind_increment="30000"
-            app:show_timeout="10000"
+            app:rewind_increment="@integer/rewind_increment"
+            app:show_timeout="@integer/show_timeout"
             app:surface_type="surface_view"
             app:controller_layout_id="@layout/player_control_view"/>
 
@@ -79,7 +79,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/relativeVideoList"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/single_video_relative_videos_height"
+        android:layout_height="@dimen/single_video_relative_list_height"
         android:layout_marginBottom="@dimen/margin_padding_small"
         android:fadingEdge="horizontal"
         android:fadingEdgeLength="@dimen/margin_padding_small"

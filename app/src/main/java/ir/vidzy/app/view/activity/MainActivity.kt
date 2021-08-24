@@ -125,7 +125,11 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0, videoGroups) }
+            homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
+        }
+
+        viewModel.videosLoading.observe(this) {
+            homeLoading.changeState(it)
         }
 
         // show update app dialog
@@ -275,7 +279,9 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (!backedOnce) {
+        if (mainMenuVisible) {
+            animateMainMenu()
+        } else if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
             Handler().postDelayed({

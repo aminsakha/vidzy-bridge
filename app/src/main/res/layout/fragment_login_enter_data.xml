@@ -23,6 +23,7 @@
             android:id="@+id/avatarBg"
             style="@style/ShadowLayout.Bottom.Wrap"
             app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="@dimen/margin_padding_small"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -30,7 +31,6 @@
                 android:id="@+id/userAvatar"
                 android:layout_width="@dimen/edit_profile_avatar_size"
                 android:layout_height="@dimen/edit_profile_avatar_size"
-                android:layout_margin="@dimen/margin_padding_xTiny"
                 android:src="@mipmap/ic_default_avatar" />
 
         </com.gigamole.library.ShadowLayout>
@@ -54,7 +54,7 @@
             android:layout_marginRight="@dimen/margin_padding_large"
             android:maxLength="@integer/username_limit"
             android:hint="@string/login_enter_name_hint"
-            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
             android:text="@={viewModel.username}"
             app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
             app:layout_constraintStart_toStartOf="parent"
@@ -75,7 +75,7 @@
             android:id="@+id/ageRangeList"
             android:layout_width="0dp"
             android:layout_height="@dimen/edit_profile_age_list_height"
-            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
             android:paddingLeft="@dimen/margin_padding_normal"

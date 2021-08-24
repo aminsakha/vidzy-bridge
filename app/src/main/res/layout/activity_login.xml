@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_login_page"
-        android:layout_margin="@dimen/margin_padding_xxLarge"/>
+        android:layout_margin="@dimen/margin_padding_xLarge"/>
 
     <!--close button-->
     <ir.vidzy.app.view.widget.ImageButton
@@ -53,8 +53,8 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/ImageButton"
-        android:layout_marginTop="@dimen/margin_padding_xxNormal"
-        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
         app:ib_icon="@drawable/ic_back_button" />
 
 </RelativeLayout>

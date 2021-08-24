@@ -47,7 +47,7 @@ interface VideoApiService {
     suspend fun getAllProductsByTagTree(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
-        @Query("tagTrees", encoded = true) tagTree: String,
+        @Query("tags", encoded = true) tagTree: String,
     ) : GenericResponse<VideoItem>
 
 

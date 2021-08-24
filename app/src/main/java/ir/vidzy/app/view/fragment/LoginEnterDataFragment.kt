@@ -100,7 +100,7 @@ class LoginEnterDataFragment: BaseFragment() {
     private fun initAgeRange() {
         ageRangeList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         ageRangeList.itemAnimator = null
-        val ageRangeAdapter = AgeRangeAdapter(mutableListOf(5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)) { newAge ->
+        val ageRangeAdapter = AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
             viewModel.userAge = newAge
         }
         ageRangeList.adapter = ageRangeAdapter

@@ -40,7 +40,8 @@ class MainViewModel @ViewModelInject constructor(
     //videos
     val newQueryVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val newTagsVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
-    val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    private val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
     var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
 
@@ -202,8 +203,9 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     private fun getAllTagsVideos() {
+        videosLoading.value = true
         viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageTagsVideos()) {
+            when(val result = videoRepositoryUseCase.getMainPageTagsVideos().also { videosLoading.value = false }) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         val newVideos = result.data.map { it.toPresentation() }.toMutableList()

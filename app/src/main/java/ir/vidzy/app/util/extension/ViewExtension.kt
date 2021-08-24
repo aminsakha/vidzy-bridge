@@ -86,7 +86,7 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
 
 fun View.setVidzyClickListener(onClick: () -> Unit) {
     setOnClickListener {
-        MusicManager.getInstance().play(context, R.raw.bloop)
+        MusicManager.getInstance().playClickSound(context)
         val scaleDown = AnimatorSet()
         scaleDown.playTogether(
             ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),

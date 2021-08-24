@@ -35,7 +35,7 @@ class TokenInterceptor constructor(private val vidzyPreferences: VidzyPreference
         vidzyPreferences.userToken?.let {
             requestBuilder.addHeader("accessToken", it)
         } ?: kotlin.run {
-            requestBuilder.addHeader("accessToken", "")
+            return chain.proceed(requestBuilder.build())
         }
 
         return chain.proceed(requestBuilder.build())

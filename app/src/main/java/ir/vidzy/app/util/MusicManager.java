@@ -3,11 +3,14 @@ package ir.vidzy.app.util;
 import android.content.Context;
 import android.media.MediaPlayer;
 
+import ir.vidzy.app.R;
+
 /** Plays music and one-off sound files while managing the resources efficiently */
 public class MusicManager {
 
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
+    private MediaPlayer clickMediaPlayer;
 
     private MusicManager() { }
 
@@ -70,6 +73,19 @@ public class MusicManager {
 
             // start playback
             mMediaPlayer.start();
+        }
+    }
+
+    public void playClickSound(final Context context) {
+        try {
+            // if there's an existing stream playing already
+            if (clickMediaPlayer == null) {
+                // create a new stream for the sound to play
+                clickMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.bloop);
+            }
+            clickMediaPlayer.start();
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
         }
     }
 
