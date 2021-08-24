@@ -37,17 +37,17 @@
         style="@style/Text.White.Bold"
         android:layout_alignParentBottom="true"
         android:layout_alignParentRight="true"
-        android:layout_marginRight="@dimen/margin_padding_xxxLarge"
-        android:layout_marginBottom="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxLarge"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         android:text="@string/login_privacy" />
 
     <TextView
         android:id="@+id/btnAbout"
         style="@style/Text.White.Bold"
         android:layout_alignParentBottom="true"
-        android:layout_toLeftOf="@+id/btnPrivacy"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_marginBottom="@dimen/margin_padding_xNormal"
+        android:layout_alignParentLeft="true"
+        android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         android:text="@string/login_about_page" />
 
     <ir.vidzy.app.view.widget.ImageButton

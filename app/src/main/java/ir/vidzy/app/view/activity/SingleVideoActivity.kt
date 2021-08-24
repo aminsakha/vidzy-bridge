@@ -57,6 +57,12 @@ class SingleVideoActivity : BaseActivity() {
         initObservers()
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+
+        handleIntent()
+    }
+
     private fun handleIntent() {
         val video = intent.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
         video?.let {

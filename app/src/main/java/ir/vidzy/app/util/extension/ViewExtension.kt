@@ -14,6 +14,7 @@ import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import at.wirecube.additiveanimations.additive_animator.AdditiveAnimator
+import com.airbnb.lottie.LottieAnimationView
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
@@ -53,6 +54,14 @@ fun View.unFade() {
 }
 
 fun View.isFade(): Boolean = alpha == 0f
+
+fun View.changeFadeState(show: Boolean) {
+    if (show) {
+        unFade()
+    } else {
+        fade()
+    }
+}
 
 fun View.dpToPx(dip: Int): Int =
     TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dip.toFloat(), resources.displayMetrics)

@@ -62,7 +62,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         favedStateSwitched.value = videoModel.isFaved
 
         addVideoToPlayer()
-
         getRelativeVideos()
     }
 
