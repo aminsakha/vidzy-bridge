@@ -51,7 +51,7 @@ class SingleVideoActivity : BaseActivity() {
 
         initializePlayer()
 
-        handleIntent()
+        handleIntent(intent)
 
         initViews()
         initObservers()
@@ -60,12 +60,15 @@ class SingleVideoActivity : BaseActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
 
-        handleIntent()
+        handleIntent(intent)
     }
 
-    private fun handleIntent() {
-        val video = intent.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
+    private fun handleIntent(intent: Intent?) {
+        val video = intent?.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
         video?.let {
+            relativeVideoList.adapter?.let {
+                (it as RelativeVideosAdapter).clear()
+            }
             viewModel.setVideo(it)
         } ?: kotlin.run {
 
@@ -210,9 +213,16 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
-            if (isPlaying && !viewModel.isUserLoggedIn()) {
-                viewModel.pausePlayer()
-                showLoginActivity(true)
+            if (isPlaying) {
+                if (!viewModel.isUserLoggedIn()) {
+                    viewModel.pausePlayer()
+                    showLoginActivity(true)
+                } else {
+                    animateVideoToFullscreenAndBack()
+                }
+            } else {
+                if (!viewModel.isVideoLoading())
+                    animateVideoToFullscreenAndBack()
             }
         }
 
@@ -274,6 +284,12 @@ class SingleVideoActivity : BaseActivity() {
             val constraint = if (isFullScreen) constraint1 else constraint2
             constraint.applyTo(root)
             isFullScreen = !isFullScreen
+
+            if (isFullScreen) {
+                playerParent.setBackgroundResource(R.color.black)
+            } else {
+                playerParent.setBackgroundResource(R.color.transparent)
+            }
         }
     }
 }

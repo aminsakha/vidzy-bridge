@@ -28,7 +28,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel() {
 
-    private var videoModel: VideoModel by initOnce()
+    private lateinit var videoModel: VideoModel
 
     private var videoPlayer: SimpleExoPlayer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -61,6 +61,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
         this.videoModel = videoModel
         favedStateSwitched.value = videoModel.isFaved
 
+        relativeVideosPageNumber = 1
+        hasMoreRelatedVideo = true
+        relativeVideos.value?.clear()
+
         addVideoToPlayer()
         getRelativeVideos()
     }
@@ -76,8 +80,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
-                    if (state == Player.STATE_READY) {
-                        videoIsLoading.value = false
+                    when (state) {
+                        Player.STATE_READY -> videoIsLoading.value = false
+                        Player.STATE_BUFFERING -> videoIsLoading.value = true
                     }
                 }
 
@@ -128,6 +133,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoPlayer = null
         }
     }
+
+    fun isVideoLoading() : Boolean = videoIsLoading.value == true
 
     /**
      * Get video's hash

@@ -38,43 +38,6 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-    <!--Player-->
-    <FrameLayout
-        android:id="@+id/playerParent"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
-        app:layout_constraintEnd_toStartOf="@+id/btnShare"
-        app:layout_constraintStart_toEndOf="@+id/btnLock"
-        app:layout_constraintTop_toTopOf="@+id/btnLock">
-
-        <com.google.android.exoplayer2.ui.PlayerView
-            android:id="@+id/videoView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:fastforward_increment="@integer/fastforward_increment"
-            android:background="@color/black_transparent_30"
-            app:rewind_increment="@integer/rewind_increment"
-            app:show_timeout="@integer/show_timeout"
-            app:surface_type="surface_view"
-            app:controller_layout_id="@layout/player_control_view"/>
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnPlayVideo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:ib_size="BIG"
-            android:layout_gravity="center"
-            app:ib_icon="@drawable/ic_play_button"/>
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView"
-            android:layout_gravity="center"/>
-
-
-    </FrameLayout>
-
     <!--Relative videos-->
     <TextView
         android:id="@+id/txtRelativeVideosHeader"
@@ -102,5 +65,35 @@
         app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
         app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
         app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
+
+    <!--Player-->
+    <FrameLayout
+        android:id="@+id/playerParent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
+        app:layout_constraintEnd_toStartOf="@+id/btnShare"
+        app:layout_constraintStart_toEndOf="@+id/btnLock"
+        app:layout_constraintTop_toTopOf="@+id/btnLock">
+
+        <com.google.android.exoplayer2.ui.PlayerView
+            style="@style/Player"
+            android:id="@+id/videoView"/>
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnPlayVideo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:ib_size="BIG"
+            android:layout_gravity="center"
+            app:ib_icon="@drawable/ic_play_button"/>
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/videoLoading"
+            style="@style/LottieLoadingView"
+            android:layout_gravity="center"/>
+
+
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
