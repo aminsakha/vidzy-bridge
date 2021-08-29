@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
@@ -170,6 +171,9 @@ class LoginViewModel @ViewModelInject constructor(
             }
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {
                 errorEvent.value = R.string.login_mobile_error_short.toErrorEvent()
+            }
+            !mobileNumber.onlyContainNumber() -> {
+                errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
             }
             else -> {
                 return true

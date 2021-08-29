@@ -10,7 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.HorizontalVideoListAdapter
+import ir.vidzy.app.view.adapter.SearchVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
 import kotlinx.android.synthetic.main.activity_search.*
@@ -38,7 +38,7 @@ class SearchActivity : BaseActivity() {
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
-        searchList.adapter = HorizontalVideoListAdapter(arrayListOf(), onClick = { video ->
+        searchList.adapter = SearchVideoListAdapter(arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
         searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
@@ -53,19 +53,28 @@ class SearchActivity : BaseActivity() {
 
         // Search actions
         btnSearch.setVidzyClickListener {
-            viewModel.searchTheWord(edtSearchFor.text.toString())
+            hideKeyboard(edtSearchFor)
+            searchForTheWord()
         }
 
         edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
             override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                     hideKeyboard(edtSearchFor)
-                    viewModel.searchTheWord(edtSearchFor.text.toString())
+                    searchForTheWord()
                     return true
                 }
                 return false
             }
         })
+    }
+
+    private fun searchForTheWord() {
+        edtSearchFor.text.toString().let { word ->
+            if (!viewModel.isTheSameWord(word))
+                searchList.adapter?.let { (it as SearchVideoListAdapter).clear() }
+            viewModel.searchTheWord(word)
+        }
     }
 
     private fun initObservers() {
@@ -74,7 +83,7 @@ class SearchActivity : BaseActivity() {
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            searchList.adapter?.let { (it as HorizontalVideoListAdapter).addAll(videos) }
+            searchList.adapter?.let { (it as SearchVideoListAdapter).addAll(videos) }
         }
 
         viewModel.noVideosFound.observe(this) {

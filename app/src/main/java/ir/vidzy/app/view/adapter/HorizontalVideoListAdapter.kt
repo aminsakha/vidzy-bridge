@@ -14,12 +14,10 @@ class HorizontalVideoListAdapter (objects: MutableList<VideoModel>, val onClick:
     BaseRecyclerAdapter<VideoModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
-    private var imageCorner: Int = 12
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VideoViewHolder {
         if (!::inflater.isInitialized){
             inflater = LayoutInflater.from(parent.context)
-            imageCorner = parent.context.resources.getDimensionPixelSize(R.dimen.home_video_row_image_corner_radius)
         }
 
         return VideoViewHolder(RowVideoBinding.inflate(inflater, parent, false))

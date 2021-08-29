@@ -105,7 +105,7 @@
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">normal</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
-        <item name="android:inputType">textPersonName</item>
+        <item name="android:inputType">textVisiblePassword</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>

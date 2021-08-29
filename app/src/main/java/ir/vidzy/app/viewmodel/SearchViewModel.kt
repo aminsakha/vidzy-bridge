@@ -36,9 +36,7 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
             return
         }
 
-        if (searchKeyword == keyword) {
-            // is same with last one
-            loadNextPage()
+        if (isTheSameWord(keyword)) {
             return
         }
 
@@ -49,6 +47,8 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
         noVideosFound.value = false
         searchForVideos()
     }
+
+    fun isTheSameWord(keyword: String) : Boolean = searchKeyword == keyword
 
     fun loadNextPage() {
         searchForVideos()
@@ -77,7 +77,10 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
                     when(response.error) {
                         is Error.NotFound -> {
                             // show noData
-                            noVideosFound.value = true
+                            if (pageNum == 1)
+                                noVideosFound.value = true
+                            else
+                                hasMoreVideos = false
 
                         } else -> handleError(response.error)
                     }

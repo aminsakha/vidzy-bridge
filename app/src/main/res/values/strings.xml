@@ -61,6 +61,7 @@
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
+    <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
     <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با صفر وارد کنید</string>
     <string name="login_username_error_empty">لطفا نام کاربری دلخواه خود را وارد کنید</string>
     <string name="login_username_error_short">طول نام کاربری باید بیش از ۴ کارکتر باشد</string>
