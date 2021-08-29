@@ -66,8 +66,8 @@ class SingleVideoActivity : BaseActivity() {
     private fun handleIntent(intent: Intent?) {
         val video = intent?.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
         video?.let {
-            relativeVideoList.adapter?.let {
-                (it as RelativeVideosAdapter).clear()
+            relativeVideoList.adapter?.let { adapter ->
+                (adapter as RelativeVideosAdapter).clear()
             }
             viewModel.setVideo(it)
         } ?: kotlin.run {
@@ -80,6 +80,20 @@ class SingleVideoActivity : BaseActivity() {
         playerParent.post {
             playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
         }
+
+        videoView.controllerAutoShow = false
+        videoView.controllerShowTimeoutMs = 3000
+
+        videoView.setControllerVisibilityListener { visibility ->
+            if (visibility == View.VISIBLE) {
+                videoTitle.unFade()
+            } else {
+                videoTitle.fade()
+            }
+        }
+
+        videoTitle.text = viewModel.getVideoTitle()
+
         // lock
         if (viewModel.isVideoLocked()) {
             btnLock.show()

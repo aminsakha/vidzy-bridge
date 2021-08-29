@@ -77,7 +77,10 @@ class AuthDataSource @Inject constructor(
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)
-                    return updateProfile(it.toDomain().toEntity(), name, age, avatar)
+                    // save user data
+                    saveUserInDatabase(it.toDomain().toEntity())
+                    return Result.Success(Unit)
+//                    return updateProfile(it.toDomain().toEntity(), name, age, avatar)
                 }
                 Result.Error(Error.Unknown)
             }

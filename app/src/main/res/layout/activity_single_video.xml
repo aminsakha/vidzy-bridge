@@ -93,6 +93,13 @@
             style="@style/LottieLoadingView"
             android:layout_gravity="center"/>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:id="@+id/videoTitle"
+            style="@style/Text.White.Bold"
+            android:layout_margin="@dimen/margin_padding_normal"
+            android:textSize="@dimen/text_size_header"
+            android:gravity="left"/>
 
     </FrameLayout>
 
