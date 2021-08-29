@@ -29,7 +29,7 @@ class ProfileRepository @Inject constructor(private val profileDataSource: Profi
         return profileDataSource.getAvatars()
     }
 
-    override suspend fun getAvatarsForGuest(): Result<List<Avatar>> {
+    override suspend fun getAvatarsForLogin(): Result<List<Avatar>> {
         return profileDataSource.getAvatarsListForGuest()
     }
 

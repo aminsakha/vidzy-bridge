@@ -4,6 +4,7 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.UpdateMetaDataBody
+import ir.vidzy.data.model.response.AvatarItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.cache.CachedProfileDataSource
@@ -91,15 +92,21 @@ class RemoteProfileDataSource @Inject constructor(
     }
 
     suspend fun getAvatarsListForGuest(): Result<List<Avatar>> {
-        return when (val response = profileApiService.getGuestAvatarList()) {
+        return when (val response = profileApiService.getAvatars()) {
             is NetworkResponse.Success -> {
-                val avatars = response.body.result
-                avatars?.let { avatars ->
-                    return Result.Success(avatars.map { avatarList -> avatarList.toDomain() })
-                }
-                    ?: kotlin.run {
-                        Result.Error(Error.Unknown)
+                val avatarsCategory = response.body.result
+                avatarsCategory?.let { avatarCats ->
+                    val avatars: MutableList<AvatarItem> = mutableListOf()
+                    avatarCats.forEach {
+                        try {
+                            avatars.addAll(it.avatars.subList(0, 3).toMutableList())
+                        } catch (e: Exception) {
+                        }
                     }
+                    return Result.Success(avatars.map { avatarList -> avatarList.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.Unknown)
+                }
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)

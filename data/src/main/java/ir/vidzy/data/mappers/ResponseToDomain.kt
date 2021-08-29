@@ -25,7 +25,7 @@ internal fun ConfirmOTPResponse.toDomain(): User {
  */
 
 internal fun AvatarCat.toDomain(): AvatarCategory {
-    return AvatarCategory(name = name, imageHash = avatars[0].picture, avatars = avatars.map { it.toDomain() })
+    return AvatarCategory(name = packageName, imageHash = avatars[0].picture, avatars = avatars.map { it.toDomain() })
 }
 
 internal fun AvatarItem.toDomain(): Avatar {

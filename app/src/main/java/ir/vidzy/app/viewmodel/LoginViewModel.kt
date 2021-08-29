@@ -69,7 +69,7 @@ class LoginViewModel @ViewModelInject constructor(
         getPrivacyPolicyText()
 
         avatars.value = arrayListOf()
-        getAvatarsForGuest()
+        getAvatarsFromServer()
     }
 
     private fun getSavedLoggedInData() {
@@ -345,18 +345,18 @@ class LoginViewModel @ViewModelInject constructor(
      */
     fun getAvatars(): MutableList<String> {
         return if (avatars.value.isNullOrEmpty()) {
-            getAvatarsForGuest()
+            getAvatarsFromServer()
             mutableListOf()
         } else {
             avatars.value!!
         }
     }
 
-    private fun getAvatarsForGuest() {
+    private fun getAvatarsFromServer() {
         if (!hasConnection())
             return
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatarsForGuest()) {
+            when (val result = profileRepositoryUseCase.getAvatarsForLogin()) {
                 is Result.Success -> {
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList

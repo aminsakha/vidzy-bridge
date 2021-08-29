@@ -16,6 +16,6 @@ interface IProfileRepository {
 
     suspend fun getAvatars(): Result<List<AvatarCategory>>
 
-    suspend fun getAvatarsForGuest(): Result<List<Avatar>>
+    suspend fun getAvatarsForLogin(): Result<List<Avatar>>
 
 }

@@ -17,10 +17,10 @@ interface ProfileApiService {
      * @return List of avatar category
      */
     @NeedAuthentication
-    @GET("api/Avatar/GetAllPackagesWithAvatars")
+    @GET("api/account/getAllAvatars")
     suspend fun getAvatars(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 100,
+        @Query("offset") offset: Int = 1,
+        @Query("size") size: Int = 100,
     ): GenericResponse<AvatarCat>
 
     /**
@@ -41,14 +41,4 @@ interface ProfileApiService {
         @Body updateMetaDataBody: UpdateMetaDataBody
     ): GenericResponse<Unit>
 
-
-    /**
-     * Get All Avatars For Guest
-     * @return List of avatar
-     */
-    @GET("api/Avatar/GetAllForGuest")
-    suspend fun getGuestAvatarList(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 100,
-    ): GenericResponse<AvatarItem>
 }
