@@ -157,6 +157,9 @@ class MainActivity : BaseActivity() {
         viewModel.videosLoading.observe(this) {
             homeLoading.changeState(it)
             btnShowMore.changeFadeState(!it)
+            if (!it)
+                homeLists.unFade()
+
 
         }
 

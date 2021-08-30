@@ -64,7 +64,7 @@
         app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
 
     <!--Player-->
-    <FrameLayout
+    <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -75,21 +75,38 @@
 
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/videoView"
-            style="@style/Player"/>
+            style="@style/Player" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:ib_size="BIG"
-            android:layout_gravity="center"
-            app:ib_icon="@drawable/ic_play_button"/>
+            style="@style/ImageButton.Big"
+            android:layout_centerInParent="true"
+            app:ib_icon="@drawable/ic_play_button" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnFullScreenToggle"
+            style="@style/ImageButton.Small"
+            android:layout_alignParentRight="true"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_fullscreen_toggle" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
             style="@style/LottieLoadingView"
-            android:layout_gravity="center"/>
+            android:layout_centerInParent="true" />
 
-    </FrameLayout>
+        <TextView
+            android:id="@+id/videoTitle"
+            style="@style/Text.White.Bold"
+            android:layout_width="match_parent"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_toLeftOf="@+id/btnFullScreenToggle"
+            android:alpha="0"
+            android:textSize="@dimen/text_size_xNormal" />
+
+    </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

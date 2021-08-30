@@ -12,6 +12,10 @@
 
     <style name="Vidzy" parent="VidzyBase" />
 
+    <style name="Vidzy.Splash">
+        <item name="android:windowBackground">@drawable/bg_splash</item>
+    </style>
+
     <style name="Vidzy.Login">
         <item name="android:windowBackground">@mipmap/bg_login</item>
     </style>

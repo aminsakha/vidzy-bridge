@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:animateLayoutChanges="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:id="@+id/root">
+    android:layout_height="match_parent">
 
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/SingleVideoButton"
-        app:ib_icon="@drawable/ic_back_button"
         android:layout_marginLeft="@dimen/margin_padding_normal"
+        app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -25,8 +26,8 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
         style="@style/SingleVideoButton"
-        app:ib_icon="@drawable/ic_like_button"
         android:layout_marginRight="@dimen/margin_padding_normal"
+        app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -67,7 +68,7 @@
         app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
 
     <!--Player-->
-    <FrameLayout
+    <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -77,30 +78,39 @@
         app:layout_constraintTop_toTopOf="@+id/btnLock">
 
         <com.google.android.exoplayer2.ui.PlayerView
-            style="@style/Player"
-            android:id="@+id/videoView"/>
+            android:id="@+id/videoView"
+            style="@style/Player" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:ib_size="BIG"
-            android:layout_gravity="center"
-            app:ib_icon="@drawable/ic_play_button"/>
+            style="@style/ImageButton.Big"
+            android:layout_centerInParent="true"
+            app:ib_icon="@drawable/ic_play_button" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnFullScreenToggle"
+            style="@style/ImageButton.Small"
+            android:layout_alignParentLeft="true"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_fullscreen_toggle" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
             style="@style/LottieLoadingView"
-            android:layout_gravity="center"/>
+            android:layout_centerInParent="true" />
 
         <TextView
-            android:layout_width="match_parent"
             android:id="@+id/videoTitle"
             style="@style/Text.White.Bold"
-            android:layout_margin="@dimen/margin_padding_normal"
-            android:textSize="@dimen/text_size_xNormal"
-            android:gravity="left"/>
+            android:layout_width="match_parent"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_toRightOf="@+id/btnFullScreenToggle"
+            android:alpha="0"
+            android:textSize="@dimen/text_size_xNormal" />
 
-    </FrameLayout>
+    </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -33,6 +33,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var videoPlayer: SimpleExoPlayer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
+    val newVideoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -57,7 +58,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun getPlayer(): SimpleExoPlayer? = videoPlayer
 
-    fun setVideo(videoModel: VideoModel) {
+    fun setVideo(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
         this.videoModel = videoModel
         favedStateSwitched.value = videoModel.isFaved
 
@@ -65,7 +66,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
         hasMoreRelatedVideo = true
         relativeVideos.value?.clear()
 
-        addVideoToPlayer()
+        newVideoIsPlaying.value = true
+
+        addVideoToPlayer(playWhenIsReady)
         getRelativeVideos()
     }
 
@@ -83,6 +86,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     when (state) {
                         Player.STATE_READY -> videoIsLoading.value = false
                         Player.STATE_BUFFERING -> videoIsLoading.value = true
+                        Player.STATE_ENDED -> playNextVideo()
                     }
                 }
 
@@ -125,6 +129,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun pausePlayer() {
         videoPlayer?.apply { pause() }
+    }
+
+    private fun playNextVideo() {
+        relativeVideos.value?.let {
+            setVideo(it[0], true)
+        }
     }
 
     fun releasePlayer() {

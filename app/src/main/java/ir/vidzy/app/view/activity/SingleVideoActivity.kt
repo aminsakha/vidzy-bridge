@@ -5,11 +5,13 @@ import android.content.Intent
 import android.graphics.Outline
 import android.os.Build
 import android.os.Bundle
+import android.transition.ChangeBounds
+import android.transition.Transition
 import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
+import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -44,6 +46,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private val viewModel: SingleVideoViewModel by viewModels()
     private var isFullScreen = false
+    private var isFullScreenForFirstTime = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,42 +60,31 @@ class SingleVideoActivity : BaseActivity() {
         initObservers()
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-
-        handleIntent(intent)
-    }
-
     private fun handleIntent(intent: Intent?) {
         val video = intent?.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
         video?.let {
-            relativeVideoList.adapter?.let { adapter ->
-                (adapter as RelativeVideosAdapter).clear()
-            }
             viewModel.setVideo(it)
-        } ?: kotlin.run {
-
         }
     }
 
     private fun initViews() {
-        // scale the video parent
-        playerParent.post {
-            playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
-        }
-
+        scaleVideoParent()
         videoView.controllerAutoShow = false
         videoView.controllerShowTimeoutMs = 3000
 
         videoView.setControllerVisibilityListener { visibility ->
             if (visibility == View.VISIBLE) {
                 videoTitle.unFade()
+                btnFullScreenToggle.unFade()
             } else {
                 videoTitle.fade()
+                btnFullScreenToggle.fade()
             }
         }
 
         videoTitle.text = viewModel.getVideoTitle()
+
+        btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
 
         // lock
         if (viewModel.isVideoLocked()) {
@@ -128,6 +120,20 @@ class SingleVideoActivity : BaseActivity() {
         initRelativeVideosList()
     }
 
+    private fun scaleVideoParent() {
+        // scale the video parent
+        try {
+            playerParent.post {
+                try {
+                    playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
+                    setPLayerRoundCorner()
+                } catch (e: Exception) {
+                }
+            }
+        } catch (e: Exception) {
+        }
+    }
+
     private fun playVideo() {
         if (viewModel.isUserLoggedIn()) {
             viewModel.playVideo()
@@ -157,21 +163,21 @@ class SingleVideoActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
+        videoView.hideController()
         viewModel.initialPlayer(this)
         videoView.player = viewModel.getPlayer()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            setPLayerRoundCorner()
-        }
+        setPLayerRoundCorner()
     }
 
-    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private fun setPLayerRoundCorner() {
-        videoView.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, 35f)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            videoView.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, 35f)
+                }
             }
+            videoView.clipToOutline = true
         }
-        videoView.clipToOutline = true
     }
 
     private fun hideSystemUi() {
@@ -192,7 +198,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            showVideo(this, video)
+            viewModel.setVideo(video, true)
         })
     }
 
@@ -232,11 +238,21 @@ class SingleVideoActivity : BaseActivity() {
                     viewModel.pausePlayer()
                     showLoginActivity(true)
                 } else {
-                    animateVideoToFullscreenAndBack()
+                    if (!isFullScreen && !isFullScreenForFirstTime)
+                        animateVideoToFullscreenAndBack()
+
+                    btnPlayVideo.hide()
                 }
-            } else {
-                if (!viewModel.isVideoLoading())
-                    animateVideoToFullscreenAndBack()
+            }
+        }
+
+        viewModel.newVideoIsPlaying.observe(this) { newVideo ->
+            if (newVideo) {
+                relativeVideoList.adapter?.let { adapter ->
+                    (adapter as RelativeVideosAdapter).clear()
+                }
+                isFullScreenForFirstTime = false
+                videoTitle.text = viewModel.getVideoTitle()
             }
         }
 
@@ -294,16 +310,29 @@ class SingleVideoActivity : BaseActivity() {
         constraint2.clone(this, R.layout.activity_single_video_alt)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            TransitionManager.beginDelayedTransition(root)
+            val transition: Transition = ChangeBounds()
+            transition.addListener(object : Transition.TransitionListener {
+                override fun onTransitionStart(@NonNull transition: Transition?) {}
+                override fun onTransitionEnd(@NonNull transition: Transition?) {
+                    if (isFullScreen) {
+                        isFullScreenForFirstTime = true
+                        playerParent.setBackgroundResource(R.color.black)
+                    } else {
+                        playerParent.postDelayed({ scaleVideoParent() }, 1000)
+                        playerParent.setBackgroundResource(R.color.transparent)
+                    }
+                }
+
+                override fun onTransitionCancel(@NonNull transition: Transition?) {}
+                override fun onTransitionPause(@NonNull transition: Transition?) {}
+                override fun onTransitionResume(@NonNull transition: Transition?) {}
+            })
+            TransitionManager.beginDelayedTransition(root, transition)
             val constraint = if (isFullScreen) constraint1 else constraint2
             constraint.applyTo(root)
             isFullScreen = !isFullScreen
 
-            if (isFullScreen) {
-                playerParent.setBackgroundResource(R.color.black)
-            } else {
-                playerParent.setBackgroundResource(R.color.transparent)
-            }
+
         }
     }
 }
