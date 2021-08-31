@@ -127,6 +127,7 @@ class SingleVideoActivity : BaseActivity() {
                 try {
                     playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
                     setPLayerRoundCorner()
+                    playerParent.invalidate()
                 } catch (e: Exception) {
                 }
             }
