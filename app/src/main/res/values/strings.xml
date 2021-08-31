@@ -94,6 +94,8 @@
 
     <!--Season-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
+    <string name="season_not_found_error">برای این سریال ویدیویی ثبت نشده</string>
+
 
     <!--Single Video-->
     <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>

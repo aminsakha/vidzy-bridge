@@ -2,6 +2,7 @@ package ir.vidzy.data.source.remote
 
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.SeasonItem
 import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.source.cache.CachedSerialDataSource
@@ -40,14 +41,21 @@ class RemoteSerialDataSource @Inject constructor(
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
-                val seasons = response.body.result
-                seasons?.let {
+                val seasons: MutableList<SeasonItem> = mutableListOf()
+                response.body.result?.let {
                     it.forEach { season ->
-                        season.episodes = getEpisodesOfSeason(season.entityId)
+                        getEpisodesOfSeason(season.entityId)?.let { episodes ->
+                            season.episodes = episodes
+                            seasons.add(season)
+                        }
                     }
-                    return Result.Success(seasons.map { item -> item.toDomain() })
                 }
-                Result.Error(Error.Unknown)
+
+                return if (seasons.isNotEmpty()) {
+                    Result.Success(seasons.map { item -> item.toDomain() })
+                } else {
+                    Result.Error(Error.NotFound)
+                }
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
@@ -64,9 +72,12 @@ class RemoteSerialDataSource @Inject constructor(
     private suspend fun getEpisodesOfSeason(seasonId: Long): List<VideoItem>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
-                response.body.result
+                return if (response.body.result.isNullOrEmpty())
+                    null
+                else
+                    response.body.result
             }
-            else -> emptyList()
+            else -> null
         }
     }
 

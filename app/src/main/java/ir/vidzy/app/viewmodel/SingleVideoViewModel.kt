@@ -4,20 +4,15 @@ import android.content.Context
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.android.exoplayer2.ExoPlaybackException
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.*
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.initOnce
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -33,7 +28,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var videoPlayer: SimpleExoPlayer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
-    val newVideoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
+    val newVideoIsPlaying: MutableLiveData<String> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -42,13 +37,15 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var hasMoreRelatedVideo = true
 
 
+    private val playlist: MutableList<VideoModel> = mutableListOf()
+
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
     fun getVideoTitle(): String = videoModel.title
 
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
-    fun isUserLoggedIn() : Boolean = profileRepositoryUseCase.isLoggedIn()
+    fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
 
 
     /**
@@ -66,15 +63,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
         hasMoreRelatedVideo = true
         relativeVideos.value?.clear()
 
-        newVideoIsPlaying.value = true
+        newVideoIsPlaying.value = videoModel.title
 
-        addVideoToPlayer(playWhenIsReady)
+        videoPlayer?.clearMediaItems()
+
+        addVideoToPlayer(videoModel, playWhenIsReady)
         getRelativeVideos()
     }
 
     private fun setVideoHash(videoHash: String) {
         videoModel.videoHash = videoHash
-        addVideoToPlayer(true)
+        addVideoToPlayer(videoModel, true)
     }
 
     fun initialPlayer(context: Context) {
@@ -95,6 +94,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     videoIsPlaying.value = isPlaying
                 }
 
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    super.onMediaItemTransition(mediaItem, reason)
+                     mediaItem?.mediaMetadata?.title.toString().let {
+                         newVideoIsPlaying.value = it
+                    }
+
+                }
+
                 override fun onPlayerError(error: ExoPlaybackException) {
                     super.onPlayerError(error)
                     if (error.type == ExoPlaybackException.TYPE_SOURCE) {
@@ -107,11 +114,11 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun createVideoUrlFromHash(videoHash: String): String = BuildConfig.VIDEO_BASE_URL + videoHash
+    private fun createVideoUrlFromHash(videoHash: String): String =
+        BuildConfig.VIDEO_BASE_URL + videoHash
 
-    private fun addVideoToPlayer(playWhenIsReady: Boolean = false) {
-        videoModel.videoHash?.let { hash ->
-            val mediaItem: MediaItem = MediaItem.fromUri(createVideoUrlFromHash(hash))
+    private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+        createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
                 setMediaItem(mediaItem)
                 playWhenReady = playWhenIsReady
@@ -119,6 +126,36 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 prepare()
             }
         }
+    }
+
+    private fun addVideosToPlayer() {
+        relativeVideos.value?.let { relatedVideos ->
+            val mediaItems: MutableList<MediaItem> = mutableListOf()
+            relatedVideos.forEach { video ->
+                createMediaItem(video)?.let {
+                    playlist.add(video)
+                    mediaItems.add(it)
+                }
+            }
+            videoPlayer?.apply {
+                setMediaItems(mediaItems)
+            }
+        }
+    }
+
+    private fun createMediaItem(videoModel: VideoModel): MediaItem? {
+        videoModel.videoHash?.let { hash ->
+            return MediaItem.Builder()
+                .setUri(createVideoUrlFromHash(hash))
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(videoModel.title)
+                        .build()
+                )
+                .build()
+        }
+
+        return null
     }
 
     fun playVideo() {
@@ -132,9 +169,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
     }
 
     private fun playNextVideo() {
-        relativeVideos.value?.let {
-            setVideo(it[0], true)
-        }
+//        relativeVideos.value?.let {
+//            setVideo(it[0], true)
+//        }
     }
 
     fun releasePlayer() {
@@ -144,7 +181,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    fun isVideoLoading() : Boolean = videoIsLoading.value == true
+    fun isVideoLoading(): Boolean = videoIsLoading.value == true
 
     /**
      * Get video's hash
@@ -165,7 +202,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Error -> {
                     videoIsLoading.value = false
                     if (result.error is Error.AccessDenied) {
-                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_access_denied_error)
+                        errorEvent.value =
+                            ErrorEvent(textRes = R.string.video_play_access_denied_error)
                         needSubscription.value = true
                     } else {
                         handleError(result.error)
@@ -197,6 +235,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value =
                             result.data.map { it.toPresentation() }.toMutableList()
+                        addVideosToPlayer()
                         relativeVideosPageNumber++
                     } else {
                         hasMoreRelatedVideo = false

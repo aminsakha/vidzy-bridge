@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 7
+def versionDebug = 9
 
 
 android {

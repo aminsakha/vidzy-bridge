@@ -61,10 +61,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        val video = intent?.extras?.getParcelable<VideoModel>(EXTRA_VIDEO)
-        video?.let {
-            viewModel.setVideo(it)
-        }
+        setVideo(intent?.extras?.getParcelable(EXTRA_VIDEO))
     }
 
     private fun initViews() {
@@ -81,8 +78,6 @@ class SingleVideoActivity : BaseActivity() {
                 btnFullScreenToggle.fade()
             }
         }
-
-        videoTitle.text = viewModel.getVideoTitle()
 
         btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
 
@@ -133,6 +128,17 @@ class SingleVideoActivity : BaseActivity() {
             }
         } catch (e: Exception) {
         }
+    }
+
+    private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
+        video?.let {
+            viewModel.setVideo(it, playWhenReady)
+            relativeVideoList.adapter?.let { adapter ->
+                (adapter as RelativeVideosAdapter).clear()
+            }
+            isFullScreenForFirstTime = false
+        }
+
     }
 
     private fun playVideo() {
@@ -199,7 +205,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            viewModel.setVideo(video, true)
+            setVideo(video, true)
         })
     }
 
@@ -247,14 +253,8 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.newVideoIsPlaying.observe(this) { newVideo ->
-            if (newVideo) {
-                relativeVideoList.adapter?.let { adapter ->
-                    (adapter as RelativeVideosAdapter).clear()
-                }
-                isFullScreenForFirstTime = false
-                videoTitle.text = viewModel.getVideoTitle()
-            }
+        viewModel.newVideoIsPlaying.observe(this) { title ->
+                videoTitle.text = title
         }
 
         // Fav
@@ -332,8 +332,7 @@ class SingleVideoActivity : BaseActivity() {
             val constraint = if (isFullScreen) constraint1 else constraint2
             constraint.applyTo(root)
             isFullScreen = !isFullScreen
-
-
+            videoView.hideController()
         }
     }
 }

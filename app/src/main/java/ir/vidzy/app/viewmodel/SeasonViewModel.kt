@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.util.initOnce
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ class SeasonViewModel @ViewModelInject constructor(
 
     private var serialId: Long by initOnce()
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
 
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
@@ -32,12 +34,17 @@ class SeasonViewModel @ViewModelInject constructor(
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        // TODO : Show No Data
+                        noVideosFound.value = true
                     } else {
                         seasons.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> {
+                    when(response.error) {
+                        is Error.NotFound -> noVideosFound.value = true
+                        else -> handleError(response.error)
+                    }
+                }
             }
         }
 

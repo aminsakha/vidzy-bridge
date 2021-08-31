@@ -9,14 +9,17 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SeasonViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_search.*
 import kotlinx.android.synthetic.main.activity_seeason.*
 
 @AndroidEntryPoint
@@ -39,7 +42,7 @@ class SeasonActivity : BaseActivity(){
         setContentView(R.layout.activity_seeason)
 
         handleIntent()
-
+        initViews()
         initObservers()
     }
 
@@ -51,6 +54,11 @@ class SeasonActivity : BaseActivity(){
             Toaster.error(this, R.string.season_id_failure)
             finish()
         }
+    }
+
+    private fun initViews() {
+        // noData
+        seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
     }
 
     private fun initSeasonList(seasons: MutableList<SeasonModel>) {
@@ -74,6 +82,14 @@ class SeasonActivity : BaseActivity(){
 
         viewModel.seasons.observe(this) { seasons ->
             initSeasonList(seasons)
+        }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                seasonNoData.unFade()
+            } else {
+                seasonNoData.fade()
+            }
         }
     }
 }
