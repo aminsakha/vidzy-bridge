@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:fitsSystemWindows="true">
+
+    <FrameLayout
+        android:id="@+id/loginContentFrame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_login_page"
+        android:layout_margin="@dimen/margin_padding_xLarge"/>
+
+    <!--close button-->
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnLoginClose"
+        style="@style/ImageButton"
+        android:layout_alignTop="@+id/loginContentFrame"
+        android:layout_alignRight="@+id/loginContentFrame"
+        android:layout_marginTop="-15dp"
+        android:layout_marginRight="-15dp"
+        app:ib_icon="@drawable/ic_close" />
+
+    <TextView
+        android:id="@+id/btnLoginAction"
+        style="@style/Button.Primary"
+        android:textColor="@color/black"
+        android:layout_centerHorizontal="true"
+        android:layout_alignBottom="@+id/loginContentFrame"
+        android:layout_marginBottom="@dimen/primary_btn_negative_margin"
+        android:text="@string/dialog_update_profile_confirm_button" />
+
+
+    <TextView
+        android:id="@+id/btnPrivacy"
+        style="@style/Text.White.Bold"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentRight="true"
+        android:layout_marginRight="@dimen/margin_padding_xxLarge"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:text="@string/login_privacy" />
+
+    <TextView
+        android:id="@+id/btnAbout"
+        style="@style/Text.White.Bold"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentLeft="true"
+        android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:text="@string/login_about_page" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        app:ib_icon="@drawable/ic_back_button" />
+
+</RelativeLayout>

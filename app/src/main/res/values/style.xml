@@ -1,17 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!--Guidelines-->
+    <style name="GuideLine">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
+    <style name="GuideLine.Top">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Top.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
+    </style>
+
+    <!--Texts-->
+
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">normal</item>
-    </style>
-
-    <style name="Text.Medium">
-        <item name="android:fontFamily">@font/iranian_medium</item>
+        <item name="android:shadowDy">2</item>
+        <item name="android:shadowRadius">1</item>
+        <item name="android:shadowColor">@color/shadow</item>
     </style>
 
     <style name="Text.Bold">
@@ -30,11 +73,19 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="ListHeader" parent="Text.White.Bold">
+        <item name="android:shadowColor">@color/shadow</item>
+        <item name="android:shadowRadius">1</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
+        <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
+    </style>
 
     <style name="Text.Title">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/iranian</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textSize">@dimen/text_size_xHeader</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">bold</item>
@@ -44,5 +95,190 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="EditText">
+        <item name="android:layout_height">@dimen/edit_text_height</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/bg_edit_texts</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
+        <item name="android:inputType">textVisiblePassword</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColorHint">@color/secondaryText</item>
+    </style>
+
+    <!--Loading view-->
+
+    <style name="LottieLoadingView">
+        <item name="android:layout_width">@dimen/lottie_progress_size</item>
+        <item name="android:layout_height">@dimen/lottie_progress_size</item>
+        <item name="android:visibility">invisible</item>raw
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+        <item name="lottie_rawRes">@raw/loading</item>
+    </style>
+
+    <!--Image Button-->
+    <style name="ImageButton">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="ib_size">NORMAL</item>
+    </style>
+
+    <style name="ImageButton.Small">
+        <item name="ib_size">SMALL</item>
+    </style>
+
+    <style name="ImageButton.Big">
+        <item name="ib_size">BIG</item>
+    </style>
+
+    <!--No Data-->
+    <style name="NoData">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:alpha">0</item>
+    </style>
+
+    <!--Button-->
+    <style name="Button">
+        <item name="android:layout_height">@dimen/primary_btn_height</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_xLarge</item>
+        <item name="android:paddingRight">@dimen/margin_padding_xLarge</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Button.Primary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">@color/button_primary_text_color</item>
+    </style>
+
+    <style name="Button.Green">
+        <item name="android:background">@drawable/bg_button_green</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!--Shadow-->
+    <style name="ShadowLayout">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="sl_shadowed">true</item>
+        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
+        <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
+    </style>
+
+    <style name="ShadowLayout.Top">
+        <item name="sl_shadow_angle">270</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom">
+        <item name="sl_shadow_angle">90</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom.Wrap">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
+    <style name="ShadowLayout.Left">
+        <item name="sl_shadow_angle">180</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <!--Login-->
+    <style name="EditText.Mobile">
+        <item name="android:gravity">left|center_vertical</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:inputType">numberDecimal</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:maxLength">@integer/mobile_number_length</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
+    </style>
+
+    <style name="LoginTitle" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+    </style>
+
+    <style name="LoginOtpView">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/margin_padding_normal</item>
+        <item name="android:layout_marginBottom">@dimen/margin_padding_normal</item>
+        <item name="android:inputType">numberDecimal</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+        <item name="android:imeOptions">actionDone</item>
+        <item name="android:itemBackground">@drawable/bg_login_otp_code</item>
+        <item name="OtpItemCount">@integer/otp_code_length</item>
+        <item name="OtpItemSpacing">@dimen/margin_padding_xSmall</item>
+        <item name="OtpItemWidth">@dimen/login_otp_view_size</item>
+        <item name="OtpItemHeight">@dimen/login_otp_view_size</item>
+        <item name="OtpLineColor">@color/transparent</item>
+        <item name="OtpLineWidth">0dp</item>
+        <item name="OtpViewType">rectangle</item>
+        <item name="android:focusableInTouchMode">true</item>
+    </style>
+
+    <!--Home-->
+    <style name="ImageButton.Home">
+        <item name="android:layout_height">@dimen/home_icons_size</item>
+        <item name="android:layout_width">@dimen/home_icons_size</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!--Single Video-->
+    <style name="SingleVideoButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
+        <item name="ib_size">NORMAL</item>
+    </style>
+
+    <style name="ImageButton.PlayVideo">
+        <item name="android:layout_height">@dimen/single_video_play_button</item>
+        <item name="android:layout_width">@dimen/single_video_play_button</item>
+    </style>
+
+    <style name="Player">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="fastforward_increment">@integer/fastforward_increment</item>
+        <item name="rewind_increment">@integer/rewind_increment</item>
+        <item name="show_timeout">@integer/show_timeout</item>
+        <item name="surface_type">surface_view</item>
+        <item name="controller_layout_id">@layout/player_control_view</item>
+        <item name="android:background">@color/black_transparent_30</item>
+    </style>
+
+    <!--Search-->
+    <style name="EditText.Search">
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:background">@color/search_box_bg</item>
+        <item name="android:gravity">right|center_vertical</item>
+        <item name="android:hint">@string/search_text_hint</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
+    </style>
 
 </resources>

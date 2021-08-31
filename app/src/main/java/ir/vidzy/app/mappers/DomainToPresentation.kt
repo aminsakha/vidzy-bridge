@@ -1,0 +1,88 @@
+package ir.vidzy.app.mappers
+
+import ir.vidzy.app.model.*
+import ir.vidzy.domain.model.*
+
+/**
+ * User
+ */
+fun User.toPresentation(): UserModel {
+    return UserModel(
+        userId = userId,
+        fullName = getDisplayName(),
+        avatar = avatar,
+        age = age
+    )
+}
+
+/**
+ * Avatars
+ */
+
+fun AvatarCategory.toPresentation(): AvatarsModel {
+    return AvatarsModel(
+        categoryName = name,
+        categoryIcon = imageHash,
+        categoryAvatars = avatars.map { it.toPresentation() }.toMutableList()
+    )
+}
+
+fun Avatar.toPresentation(): String {
+    return this.imageHash
+}
+
+/**
+ * Serial
+ */
+fun Serial.toPresentation(): SerialModel {
+    return SerialModel(
+        id = entityId,
+        name = name,
+        image = thumbnail
+    )
+}
+
+fun Season.toPresentation(): SeasonModel {
+    return SeasonModel(
+        id = entityId,
+        title = name,
+        image = thumbnail,
+        episodes = episodes?.map { it.toPresentation() }
+    )
+}
+
+fun Video.toPresentation(): VideoModel {
+    return VideoModel(
+        postId = postId,
+        entityId = entityId,
+        title = name,
+        image = thumbnail,
+        videoHash = videoHash,
+        price = price,
+        isFaved = false
+
+    )
+}
+
+fun VideoGroup.toPresentation(): VideoGroupModel {
+    return VideoGroupModel(
+        title = title,
+        items = items.map { it.toPresentation() }.toMutableList()
+    )
+}
+
+/**
+ * Subscription plans
+ */
+
+fun Subscription.toPresentation(): SubscriptionModel {
+    return SubscriptionModel(id, periodType, periodCount, name, price)
+}
+
+
+/**
+ * Update
+ */
+internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
+    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures)
+}

@@ -1,0 +1,338 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Outline
+import android.os.Build
+import android.os.Bundle
+import android.transition.ChangeBounds
+import android.transition.Transition
+import android.transition.TransitionManager
+import android.view.View
+import android.view.ViewOutlineProvider
+import androidx.activity.viewModels
+import androidx.annotation.NonNull
+import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.RelativeVideosAdapter
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+
+@AndroidEntryPoint
+class SingleVideoActivity : BaseActivity() {
+
+    companion object {
+        private const val EXTRA_VIDEO = "video_extra"
+
+        fun showVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, SingleVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            context.startActivity(intent)
+        }
+    }
+
+
+    private val viewModel: SingleVideoViewModel by viewModels()
+    private var isFullScreen = false
+    private var isFullScreenForFirstTime = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_single_video)
+
+        initializePlayer()
+
+        handleIntent(intent)
+
+        initViews()
+        initObservers()
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        setVideo(intent?.extras?.getParcelable(EXTRA_VIDEO))
+    }
+
+    private fun initViews() {
+        scaleVideoParent()
+        videoView.controllerAutoShow = false
+        videoView.controllerShowTimeoutMs = 3000
+
+        videoView.setControllerVisibilityListener { visibility ->
+            if (visibility == View.VISIBLE) {
+                videoTitle.unFade()
+                btnFullScreenToggle.unFade()
+            } else {
+                videoTitle.fade()
+                btnFullScreenToggle.fade()
+            }
+        }
+
+        btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
+
+        // lock
+        if (viewModel.isVideoLocked()) {
+            btnLock.show()
+        } else {
+            btnLock.hide()
+        }
+
+        btnLock.setVidzyClickListener {
+            showBuySubscriptionDialog()
+        }
+
+        btnBack.setVidzyClickListener { finish() }
+
+        btnPlayVideo.setVidzyClickListener {
+            if (viewModel.isVideoReady()) {
+                playVideo()
+            } else {
+                viewModel.getVideoHash()
+            }
+        }
+
+        // fav
+        btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
+        btnShare.setVidzyClickListener {
+            sharePost(
+                getString(R.string.video_share_description, viewModel.getVideoTitle())
+                        + "\r\n"
+                        + marketUrl
+            )
+        }
+
+        initRelativeVideosList()
+    }
+
+    private fun scaleVideoParent() {
+        // scale the video parent
+        try {
+            playerParent.post {
+                try {
+                    playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
+                    setPLayerRoundCorner()
+                    playerParent.invalidate()
+                } catch (e: Exception) {
+                }
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
+        video?.let {
+            viewModel.setVideo(it, playWhenReady)
+            relativeVideoList.adapter?.let { adapter ->
+                (adapter as RelativeVideosAdapter).clear()
+            }
+            isFullScreenForFirstTime = false
+        }
+
+    }
+
+    private fun playVideo() {
+        if (viewModel.isUserLoggedIn()) {
+            viewModel.playVideo()
+            btnPlayVideo.hide()
+            videoView.setBackgroundResource(R.color.transparent)
+        } else {
+            showLoginActivity(true)
+        }
+    }
+
+    private fun setNotPlayVideo() {
+        btnPlayVideo.show()
+        videoView.setBackgroundResource(R.color.black_transparent_30)
+    }
+
+    private fun showBuySubscriptionDialog() {
+        DialogManager.showBuySubscriptionDialog(
+            this,
+            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL
+        ) { paymentUrl ->
+            openUrlInChromeTab(paymentUrl)
+        }
+    }
+
+
+    /**
+     * Player
+     */
+    private fun initializePlayer() {
+        videoView.hideController()
+        viewModel.initialPlayer(this)
+        videoView.player = viewModel.getPlayer()
+        setPLayerRoundCorner()
+    }
+
+    private fun setPLayerRoundCorner() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            videoView.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, 35f)
+                }
+            }
+            videoView.clipToOutline = true
+        }
+    }
+
+    private fun hideSystemUi() {
+        videoView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+    /**
+     * Relative videos
+     */
+    private fun initRelativeVideosList() {
+        val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        relativeVideoList.layoutManager = layoutManager
+        relativeVideoList.itemAnimator = DefaultItemAnimator()
+        relativeVideoList.setHasFixedSize(true)
+        relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
+            setVideo(video, true)
+        })
+    }
+
+    /**
+     * Observers
+     */
+    private fun initObservers() {
+        viewModel.notLoggedIn.observe(this) { notLogin ->
+            if (notLogin)
+                showLoginActivity(true)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.videoIsLoading.observe(this) {
+            videoLoading.changeState(it)
+        }
+
+        viewModel.needSubscription.observe(this) {
+            videoLoading.stop()
+            setNotPlayVideo()
+            lifecycleScope.launch {
+                delay(1000)
+                showBuySubscriptionDialog()
+            }
+        }
+
+        viewModel.videoIsPlaying.observe(this) { isPlaying ->
+            if (isPlaying) {
+                if (!viewModel.isUserLoggedIn()) {
+                    viewModel.pausePlayer()
+                    showLoginActivity(true)
+                } else {
+                    if (!isFullScreen && !isFullScreenForFirstTime)
+                        animateVideoToFullscreenAndBack()
+
+                    btnPlayVideo.hide()
+                }
+            }
+        }
+
+        viewModel.newVideoIsPlaying.observe(this) { title ->
+                videoTitle.text = title
+        }
+
+        // Fav
+        viewModel.favedStateSwitched.observe(this) { faved ->
+            if (faved)
+                btnFav.setIcon(R.drawable.ic_like_button)
+            else
+                btnFav.setIcon(R.drawable.ic_not_like)
+        }
+
+        //Relative videos
+        viewModel.relativeVideosLoading.observe(this) { loading ->
+            if (loading) {
+                relativeVideosLoading.playAnimation()
+                relativeVideosLoading.show()
+            } else {
+                relativeVideosLoading.pauseAnimation()
+                relativeVideosLoading.gone()
+            }
+        }
+
+        viewModel.relativeVideos.observe(this) { videos ->
+            relativeVideoList.adapter?.let {
+                (it as RelativeVideosAdapter).addAll(videos)
+            }
+        }
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemUi()
+        viewModel.getVideoHash()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        viewModel.pausePlayer()
+    }
+
+    override fun onDestroy() {
+        viewModel.releasePlayer()
+        super.onDestroy()
+    }
+
+    /**
+     * Animations
+     */
+
+    private fun animateVideoToFullscreenAndBack() {
+        val constraint1 = ConstraintSet()
+        constraint1.clone(this, R.layout.activity_single_video)
+        val constraint2 = ConstraintSet()
+        constraint2.clone(this, R.layout.activity_single_video_alt)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            val transition: Transition = ChangeBounds()
+            transition.addListener(object : Transition.TransitionListener {
+                override fun onTransitionStart(@NonNull transition: Transition?) {}
+                override fun onTransitionEnd(@NonNull transition: Transition?) {
+                    if (isFullScreen) {
+                        isFullScreenForFirstTime = true
+                        playerParent.setBackgroundResource(R.color.black)
+                    } else {
+                        playerParent.postDelayed({ scaleVideoParent() }, 1000)
+                        playerParent.setBackgroundResource(R.color.transparent)
+                    }
+                }
+
+                override fun onTransitionCancel(@NonNull transition: Transition?) {}
+                override fun onTransitionPause(@NonNull transition: Transition?) {}
+                override fun onTransitionResume(@NonNull transition: Transition?) {}
+            })
+            TransitionManager.beginDelayedTransition(root, transition)
+            val constraint = if (isFullScreen) constraint1 else constraint2
+            constraint.applyTo(root)
+            isFullScreen = !isFullScreen
+            videoView.hideController()
+        }
+    }
+}

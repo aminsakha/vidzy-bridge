@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/dialog_bg_color"
+    android:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog" />
+
+    <include
+        layout="@layout/dialog_base"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="@+id/fieldsParent"
+        app:layout_constraintEnd_toEndOf="@+id/fieldsParent"
+        app:layout_constraintStart_toStartOf="@+id/fieldsParent"
+        app:layout_constraintTop_toTopOf="@+id/fieldsParent" />
+
+    <LinearLayout
+        android:id="@+id/fieldsParent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/margin_padding_normal"
+        android:paddingTop="@dimen/margin_padding_xNormal"
+        android:paddingRight="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/dialog_content_bottom_padding"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/updateTitle"
+            style="@style/Text.Bold"
+            android:layout_width="match_parent"
+            android:gravity="center"
+            android:text="@string/dialog_update_app_default_title"
+            android:textSize="@dimen/text_size_xxNormal" />
+
+        <TextView
+            android:id="@+id/updateDescription"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="@string/dialog_update_app_default_description"
+            android:textSize="@dimen/text_size_normal" />
+
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/updateFeatureList"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dialog_update_list_height"
+            android:clipToPadding="false"
+            android:fadingEdge="vertical"
+            android:fadingEdgeLength="@dimen/margin_padding_small"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,30 @@
+package ir.vidzy.data.model.response
+
+data class SerialItem(
+    override val postId: Long,
+    override val entityId: Long,
+    override val name: String,
+    override val description: String,
+    override val price: Int,
+    override val imageHash: String?
+) : ProductItem()
+
+data class SeasonItem(
+    override val postId: Long,
+    override val entityId: Long,
+    override val name: String,
+    override val description: String,
+    override val price: Int,
+    override val imageHash: String?,
+    var episodes: List<VideoItem>?
+) : ProductItem()
+
+data class VideoItem(
+    override val postId: Long,
+    override val entityId: Long,
+    override val name: String,
+    override val description: String,
+    override val price: Int,
+    override val imageHash: String?,
+    val videoHash: String?
+) : ProductItem()

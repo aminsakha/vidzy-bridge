@@ -1,0 +1,299 @@
+package ir.vidzy.app.viewmodel
+
+import android.content.Context
+import androidx.hilt.lifecycle.ViewModelInject
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.google.android.exoplayer2.*
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.coroutines.launch
+
+
+class SingleVideoViewModel @ViewModelInject constructor(
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+) : BaseViewModel() {
+
+    private lateinit var videoModel: VideoModel
+
+    private var videoPlayer: SimpleExoPlayer? = null
+    val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
+    val newVideoIsPlaying: MutableLiveData<String> = MutableLiveData()
+    val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+
+    val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    private var relativeVideosPageNumber = 1
+    private var hasMoreRelatedVideo = true
+
+
+    private val playlist: MutableList<VideoModel> = mutableListOf()
+
+    val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
+
+    fun getVideoTitle(): String = videoModel.title
+
+    fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
+
+    fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
+
+
+    /**
+     * Video player
+     */
+    fun isVideoReady(): Boolean = !videoModel.videoHash.isNullOrBlank()
+
+    fun getPlayer(): SimpleExoPlayer? = videoPlayer
+
+    fun setVideo(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+        this.videoModel = videoModel
+        favedStateSwitched.value = videoModel.isFaved
+
+        relativeVideosPageNumber = 1
+        hasMoreRelatedVideo = true
+        relativeVideos.value?.clear()
+
+        newVideoIsPlaying.value = videoModel.title
+
+        videoPlayer?.clearMediaItems()
+
+        addVideoToPlayer(videoModel, playWhenIsReady)
+        getRelativeVideos()
+    }
+
+    private fun setVideoHash(videoHash: String) {
+        videoModel.videoHash = videoHash
+        addVideoToPlayer(videoModel, true)
+    }
+
+    fun initialPlayer(context: Context) {
+        if (videoPlayer == null) {
+            videoPlayer = SimpleExoPlayer.Builder(context).build()
+            videoPlayer?.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    super.onPlaybackStateChanged(state)
+                    when (state) {
+                        Player.STATE_READY -> videoIsLoading.value = false
+                        Player.STATE_BUFFERING -> videoIsLoading.value = true
+                        Player.STATE_ENDED -> playNextVideo()
+                    }
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    super.onIsPlayingChanged(isPlaying)
+                    videoIsPlaying.value = isPlaying
+                }
+
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    super.onMediaItemTransition(mediaItem, reason)
+                     mediaItem?.mediaMetadata?.title.toString().let {
+                         newVideoIsPlaying.value = it
+                    }
+
+                }
+
+                override fun onPlayerError(error: ExoPlaybackException) {
+                    super.onPlayerError(error)
+                    if (error.type == ExoPlaybackException.TYPE_SOURCE) {
+                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_source_error)
+                    } else {
+                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
+                    }
+                }
+            })
+        }
+    }
+
+    private fun createVideoUrlFromHash(videoHash: String): String =
+        BuildConfig.VIDEO_BASE_URL + videoHash
+
+    private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+        createMediaItem(videoModel)?.let { mediaItem ->
+            videoPlayer?.apply {
+                setMediaItem(mediaItem)
+                playWhenReady = playWhenIsReady
+                videoIsLoading.value = true
+                prepare()
+            }
+        }
+    }
+
+    private fun addVideosToPlayer() {
+        relativeVideos.value?.let { relatedVideos ->
+            val mediaItems: MutableList<MediaItem> = mutableListOf()
+            relatedVideos.forEach { video ->
+                createMediaItem(video)?.let {
+                    playlist.add(video)
+                    mediaItems.add(it)
+                }
+            }
+            videoPlayer?.apply {
+                setMediaItems(mediaItems)
+            }
+        }
+    }
+
+    private fun createMediaItem(videoModel: VideoModel): MediaItem? {
+        videoModel.videoHash?.let { hash ->
+            return MediaItem.Builder()
+                .setUri(createVideoUrlFromHash(hash))
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(videoModel.title)
+                        .build()
+                )
+                .build()
+        }
+
+        return null
+    }
+
+    fun playVideo() {
+        videoPlayer?.apply {
+            play()
+        }
+    }
+
+    fun pausePlayer() {
+        videoPlayer?.apply { pause() }
+    }
+
+    private fun playNextVideo() {
+//        relativeVideos.value?.let {
+//            setVideo(it[0], true)
+//        }
+    }
+
+    fun releasePlayer() {
+        videoPlayer?.apply {
+            release()
+            videoPlayer = null
+        }
+    }
+
+    fun isVideoLoading(): Boolean = videoIsLoading.value == true
+
+    /**
+     * Get video's hash
+     */
+
+    fun getVideoHash() {
+        if (!videoModel.videoHash.isNullOrBlank()) {
+            videoIsLoading.value = false
+            return
+        }
+
+        viewModelScope.launch {
+            videoIsLoading.value = true
+            when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
+                is Result.Success -> {
+                    setVideoHash(result.data)
+                }
+                is Result.Error -> {
+                    videoIsLoading.value = false
+                    if (result.error is Error.AccessDenied) {
+                        errorEvent.value =
+                            ErrorEvent(textRes = R.string.video_play_access_denied_error)
+                        needSubscription.value = true
+                    } else {
+                        handleError(result.error)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Relative videos
+     */
+    private fun getRelativeVideos() {
+        if (!hasMoreRelatedVideo)
+            return
+
+        relativeVideosLoading.value?.let {
+            if (it)
+                return
+        }
+
+        viewModelScope.launch {
+            relativeVideosLoading.value = true
+            when (val result = videoRepositoryUseCase.getRelatedVideos(
+                videoModel.entityId,
+                relativeVideosPageNumber
+            ).also { relativeVideosLoading.value = false }) {
+                is Result.Success ->
+                    if (result.data.isNotEmpty()) {
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
+                        addVideosToPlayer()
+                        relativeVideosPageNumber++
+                    } else {
+                        hasMoreRelatedVideo = false
+                    }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    /**
+     * Fav & unFav
+     */
+
+    fun switchFavStatus() {
+        if (videoModel.isFaved)
+            removeFromFavourites()
+        else
+            addToFavourites()
+    }
+
+    private fun addToFavourites() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
+                    .also { stopLoading() }) {
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
+                    videoModel.isFaved = true
+                    favedStateSwitched.value = true
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    private fun removeFromFavourites() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
+                    .also { stopLoading() }) {
+                is Result.Success -> {
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.video_remove_from_favourite)
+                    videoModel.isFaved = false
+                    favedStateSwitched.value = false
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+
+}

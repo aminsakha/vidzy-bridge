@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 0
+def versionDebug = 9
 
 
 android {
@@ -24,6 +24,10 @@ android {
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // default app config
+        buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
+        buildConfigField "String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL
+        buildConfigField "String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL
 
         // svg support
         vectorDrawables {
@@ -42,13 +46,21 @@ android {
     buildTypes {
         debug {
             versionNameSuffix ".${versionDebug}.debug"
+            applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
         }
 
         release {
             resValue "string", "app_version", "${defaultConfig.versionName}"
             buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -60,14 +72,17 @@ android {
         bazaar {
             dimension "version"
             versionNameSuffix ".bazaar"
+            buildConfigField "String", "MARKET_RATE_PAGE", '"bazaar://details?id=ir.vidzy.app"'
         }
         podbox {
             dimension "version"
             versionNameSuffix ".podbox"
+            buildConfigField "String", "MARKET_RATE_PAGE", 'null'
         }
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
+            buildConfigField "String", "MARKET_RATE_PAGE", '"market://details?id=ir.vidzy.app"'
         }
     }
 
@@ -85,6 +100,11 @@ android {
         jvmTarget = '1.8'
     }
 
+    // Add for using latest experimental build of Android Extensions
+    androidExtensions {
+        experimental = true
+    }
+
     testOptions.unitTests {
         includeAndroidResources = true
     }
@@ -92,6 +112,7 @@ android {
 
 dependencies {
     implementation project(path: ':data')
+    implementation project(path: ':shadowLayout')
 
     //kotlin
     implementation deps.kotlin
@@ -108,7 +129,7 @@ dependencies {
     //Crash Reporter && analytics
     implementation deps.metrix
     //logger
-    implementation deps.logger
+    implementation project(path: ':logger')
 
     //UI
     implementation deps.app_compat
@@ -124,6 +145,9 @@ dependencies {
     //Animation
     implementation deps.yoyo
     implementation deps.yoyo_easing
+    implementation (deps.additive_animation) {
+        exclude group:'com.google.android.material', module:'material'
+    }
 
     //Architecture components
     implementation deps.lifecycle.runtime
@@ -155,6 +179,10 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
+    //video player
+    implementation deps.exo_player
+    //scalable video layout
+    implementation deps.video_layout
 }
 
 // set apk name for different variants

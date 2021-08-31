@@ -1,0 +1,14 @@
+package ir.vidzy.domain.model
+
+
+data class Video(
+    override val postId: Long,
+    override val entityId: Long,
+    override val name: String,
+    override val description: String,
+    override val price: Int,
+    override val thumbnail: String?,
+    val videoHash: String?
+) : Product()
+
+data class VideoGroup(val title: String, val items: List<Video>)

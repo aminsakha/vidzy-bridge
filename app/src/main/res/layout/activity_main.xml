@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:animateLayoutChanges="true">
+
+    <!--Content-->
+    <!--Lists-->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/homeLists"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fadingEdge="vertical"
+        android:alpha="0"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"
+        android:paddingTop="@dimen/home_video_list_padding_top"/>
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/homeLoading"
+        style="@style/LottieLoadingView"
+        android:layout_centerInParent="true"/>
+
+    <!--Avatar-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/userAvatarParent"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        style="@style/ShadowLayout.Bottom">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/userAvatar"
+            style="@style/ImageButton.Home"
+            app:srcCompat="@mipmap/ic_default_avatar"/>
+        
+    </com.gigamole.library.ShadowLayout>
+
+    <!--Search-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnShowSearchBox"
+        android:layout_width="wrap_content"
+        android:layout_toRightOf="@+id/userAvatarParent"
+        android:layout_marginTop="@dimen/statusbar_height"
+        style="@style/ShadowLayout.Bottom">
+
+        <FrameLayout
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_home_search_box">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/ImageButton"
+                android:layout_gravity="center"
+                app:srcCompat="@drawable/ic_search"/>
+        </FrameLayout>
+
+    </com.gigamole.library.ShadowLayout>
+
+
+    <!--ShowMore-->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnShowMore"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/iconSize_normal"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:alpha="0"
+        app:srcCompat="@drawable/ic_home_show_more"/>
+
+    <!--MainMenu-->
+    <com.gigamole.library.ShadowLayout
+        style="@style/ShadowLayout.Left">
+        <RelativeLayout
+            android:id="@+id/mainMenuParent"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true"
+            android:translationX="@dimen/home_main_menu_grid_translate_x">
+
+            <RelativeLayout
+                android:id="@+id/mainMenuGridParent"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/home_main_menu_grid_left_padding"
+                android:paddingTop="@dimen/statusbar_height"
+                android:layout_alignParentRight="true"
+                android:background="@color/home_main_menu_bg">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/mainMenuHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/iconSize_xLarge"
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
+                    app:srcCompat="@drawable/ic_main_menu_header"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/mainMenuGrid"
+                    android:layout_width="@dimen/home_main_menu_grid_width"
+                    android:paddingRight="@dimen/margin_padding_normal"
+                    android:layout_below="@+id/mainMenuHeader"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:layout_height="match_parent"
+                    android:paddingLeft="@dimen/home_main_menu_grid_left_padding"/>
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/mainMenuLoading"
+                    style="@style/LottieLoadingView"
+                    android:layout_centerInParent="true"/>
+
+            </RelativeLayout>
+
+            <FrameLayout
+                android:id="@+id/btnMainMenu"
+                android:layout_width="@dimen/home_main_menu_size"
+                android:layout_height="@dimen/home_main_menu_size"
+                android:layout_centerVertical="true"
+                android:layout_marginRight="@dimen/home_main_menu_grid_left_margin"
+                android:layout_toLeftOf="@+id/mainMenuGridParent"
+                android:padding="@dimen/margin_padding_xxNormal"
+                android:background="@drawable/bg_main_menu_button">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:srcCompat="@drawable/ic_main_menu" />
+
+            </FrameLayout>
+
+        </RelativeLayout>
+    </com.gigamole.library.ShadowLayout>
+
+
+
+</RelativeLayout>

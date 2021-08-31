@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialogs"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:id="@+id/buttonsParent"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/iconSize_xLarge"
+        android:layout_gravity="bottom|center"
+        android:gravity="center"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnPositive"
+            android:layout_width="@dimen/iconSize_xLarge"
+            android:layout_height="@dimen/iconSize_xLarge"
+            app:srcCompat="@drawable/ic_ok" />
+
+        <View
+            android:id="@+id/buttonDivider"
+            android:layout_width="1dp"
+            android:layout_height="@dimen/iconSize_large"
+            android:layout_marginRight="@dimen/margin_padding_large"
+            android:layout_marginLeft="@dimen/margin_padding_large"
+            android:background="@color/gray550"/>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnNegative"
+            android:layout_width="@dimen/iconSize_xLarge"
+            android:layout_height="@dimen/iconSize_xLarge"
+            app:srcCompat="@drawable/ic_denied" />
+
+    </LinearLayout>
+
+</FrameLayout>

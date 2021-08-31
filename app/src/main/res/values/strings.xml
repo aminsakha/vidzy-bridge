@@ -1,3 +1,115 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Vidzy</string>
+
+    <string name="deep_link_schema" translatable="false">vdz</string>
+    <string name="deep_link_host" translatable="false">www.vidzy.com</string>
+    <string name="deep_link_host_single" translatable="false">www.vidzys.com</string>
+
+    <!--General-->
+    <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="not_available">این امکان فعلا در دسترس نیست</string>
+    <string name="login">ورود به حساب کاربری</string>
+    <string name="default_username">کاربر جدید</string>
+    <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="ok">باشه</string>
+
+    <!--errors-->
+    <string name="error_no_network">اتصال به اینترنت را بررسی کنید</string>
+    <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
+    <string name="error_token_expired">توکن شما منقضی شده</string>
+    <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
+    <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
+    <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
+
+    <!--Date-->
+    <string name="some_minutes_ago" formatted="false">‏%s دقیقه قبل</string>
+    <string name="some_hours_ago" formatted="false">‏%s ساعت قبل</string>
+    <string name="some_days_ago" formatted="false">‏%s روز قبل</string>
+    <string name="right_now">همین الان</string>
+    <string name="yesterday">دیروز</string>
+
+    <!--Daily Notification-->
+    <string name="daily_notification_title">کجایی؟</string>
+    <string name="daily_notification_message">کجایی خبری ازت نیست؟ بیا یه کم کارتون ببین!</string>
+
+    <!--dialog update app-->
+    <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_app_default_description">نسخه جدید کیدزی بازی با ویژگی های زیر آماده ست</string>
+
+    <string name="dialog_logout_message">به همین زودی میخوای بری؟</string>
+
+    <!--Splash-->
+    <string name="splash_version" formatted="false">Version : %s</string>
+
+    <!--Login-->
+    <string name="login_otp_page_title">ورود با شماره موبایل</string>
+    <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
+    <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
+    <string name="login_enter_name_hint">با حروف انگلیسی</string>
+    <string name="login_mobile_number_hint">۰۹.........</string>
+    <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
+    <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
+    <string name="login_validate_send_code_again">ارسال مجدد</string>
+    <string name="login_successful_page_title">ورود موفقیت آمیز</string>
+    <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
+    <string name="login_about_page">درباره ما</string>
+    <string name="login_privacy">حریم خصوصی</string>
+    <!--login errors-->
+    <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
+    <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
+    <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
+    <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با صفر وارد کنید</string>
+    <string name="login_username_error_empty">لطفا نام کاربری دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_short">طول نام کاربری باید بیش از ۴ کارکتر باشد</string>
+    <string name="login_user_age_error">لطفا سن کودک را وارد کنیدد</string>
+    <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
+    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+
+    <!--Home-->
+
+    <!--edit profile-->
+    <string name="dialog_update_buy_subscription">میتونی بخری</string>
+    <string name="dialog_update_profile_name_title">اسمت رو بنویس</string>
+    <string name="dialog_update_profile_age_title">چند سالته؟</string>
+    <string name="dialog_update_profile_avatar_title">یکی رو انتخاب کن</string>
+    <string name="dialog_update_profile_confirm_button">برو بریم</string>
+    <string name="dialog_update_profile_no_name">لطفا نام خود را وارد کنید</string>
+    <string name="dialog_update_profile_no_age">لطفا سن خود را وارد کنید</string>
+    <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
+    <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
+    <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
+    <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
+    <string name="profile_updated_successfully">اطلاعات کاربری شما تغییر کرد</string>
+    <string name="dialog_update_profile_subscription_days_left" formatted="false">%s از اشتراکت مونده</string>
+
+    <!--Search-->
+    <string name="search_text_hint">دنبال چی میگردی؟</string>
+    <string name="search_text_empty_error">یه قسمتی از اسم رو وارد کن</string>
+    <string name="search_not_found_error">ویدیویی پیدا نشده</string>
+
+    <!--Season-->
+    <string name="season_id_failure">مشکل در نمایش فصل ها</string>
+    <string name="season_not_found_error">برای این سریال ویدیویی ثبت نشده</string>
+
+
+    <!--Single Video-->
+    <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>
+    <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
+    <string name="video_share_description" formatted="false">ویدزی رو نصب کن و از %s لذت ببر</string>
+    <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
+    <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
+    <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
+
+    <!--Subscription-->
+    <string name="subscription_plan_dialog_title">خرید اشتراک ویدزی</string>
+    <string name="subscription_plan_price" formatted="false">%s تومان</string>
+    <string name="subscription_plan_selected" formatted="false">خرید %s</string>
+    <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
+    <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+
 </resources>

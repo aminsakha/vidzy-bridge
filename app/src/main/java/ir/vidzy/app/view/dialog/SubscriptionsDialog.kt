@@ -1,0 +1,96 @@
+package ir.vidzy.app.view.dialog
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.changeTextColor
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.view.adapter.SubscriptionsAdapter
+import ir.vidzy.app.viewmodel.SubscriptionViewModel
+import kotlinx.android.synthetic.main.dialog_subscription.*
+
+@AndroidEntryPoint
+class SubscriptionsDialog : BaseDialog() {
+
+    private val viewModel: SubscriptionViewModel by viewModels()
+
+    private lateinit var goForPayment: (String) -> Unit
+    private var redirectUri: String = BuildConfig.PAYMENT_REDIRECT_URL
+
+    fun setValues(
+        redirectUri: String,
+        goForPayment: (String) -> Unit,
+    ): SubscriptionsDialog {
+        this.redirectUri = redirectUri
+        this.goForPayment = goForPayment
+        return this
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.dialog_subscription, container)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        initView()
+        initObservers()
+    }
+
+    private fun initView() {
+        //click listeners
+        btnRequestSubscriptionProfile.setVidzyClickListener {
+            viewModel.requestForPaymentUrl(redirectUri)
+        }
+
+        btnCloseDialog.setVidzyClickListener {
+            dismiss()
+        }
+
+    }
+
+    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
+        subscriptionsList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
+        subscriptionsList.itemAnimator = null
+        val adapter = SubscriptionsAdapter(items) { plan ->
+            btnRequestSubscriptionProfile.setBackgroundResource(R.drawable.bg_button_green)
+            btnRequestSubscriptionProfile.changeTextColor(R.color.white)
+            btnRequestSubscriptionProfile.text = getString(R.string.subscription_plan_selected, plan.name)
+            viewModel.setSelectedPlanId(plan.id)
+        }
+        subscriptionsList.adapter = adapter
+    }
+
+    private fun initObservers() {
+        viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            subscriptionsLoading.changeState(isLoading)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            activity?.let { errorEvent.showToast(it) }
+        }
+
+        viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
+            if (plans.isNotEmpty())
+                initSubscriptionList(plans.toMutableList())
+        }
+
+        viewModel.paymentUrl.observe(viewLifecycleOwner) { url ->
+            goForPayment(url)
+            dismiss()
+        }
+    }
+
+}

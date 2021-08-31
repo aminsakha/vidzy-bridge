@@ -257,6 +257,7 @@ fabric.properties
 
 !/gradle/wrapper/gradle-wrapper.jar
 
-# test keyStore
-/KidzyTest
-/KidzyTestKeystorePass.txt
+# keyStore
+/Kidzy
+/KidzyKeystorePass.txt
+

@@ -7,23 +7,51 @@
     <color name="ripple_color">@color/black_transparent_20</color>
     <color name="app_background_color">#F3F3F7</color>
 
-    <color name="primaryText">#414758</color>
-    <color name="secondaryText">#67707B</color>
+    <color name="primaryText">#272727</color>
+    <color name="secondaryText">@color/gray400</color>
     <color name="transparent">#00000000</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="shadow">#D6D6E5</color>
+    <color name="shadow">@color/black_transparent_30</color>
+
+
+    <!--toaster-->
+    <color name="toaster_background_color">#F9008F</color>
+    <color name="toaster_border_color">#ffffff</color>
+
+    <!--    dialogs-->
+    <color name="dialog_back_color">@color/black_transparent_50</color>
+    <color name="dialog_bg_color">#7F21DF</color>
+    <color name="dialog_stroke_color">#FFC738</color>
+
+    <!--    buttons-->
+    <color name="button_primary_color">#FFC738</color>
+    <color name="button_green_color">#6EC622</color>
+    <color name="button_primary_text_color">#2E005E</color>
+
+    <!--    Home-->
+    <color name="home_search_box_bg">#0075FF</color>
+    <color name="home_main_menu_bg">#7700F0</color>
+
+    <!--    EditProfile-->
+    <color name="fields_bg">#8C38E0</color>
+    <color name="edit_profile_age_selected">#571B93</color>
+    <color name="edit_profile_divider">#9B38FF</color>
+
+    <!--    SearchBox-->
+    <color name="search_box_bg">#3893FF</color>
 
     <!--*** Default material pallet ****-->
 
     <!--Black Transparent-->
-    <color name="black_transparent_90">#de000000</color>
+    <color name="black_transparent_90">#E6000000</color>
     <color name="black_transparent_80">#cc000000</color>
-    <color name="black_transparent_60">#a5000000</color>
-    <color name="black_transparent_50">#7e000000</color>
-    <color name="black_transparent_40">#61000000</color>
-    <color name="black_transparent_20">#39000000</color>
-    <color name="black_transparent_10">#15000000</color>
+    <color name="black_transparent_60">#99000000</color>
+    <color name="black_transparent_50">#80000000</color>
+    <color name="black_transparent_40">#66000000</color>
+    <color name="black_transparent_30">#4D000000</color>
+    <color name="black_transparent_20">#33000000</color>
+    <color name="black_transparent_10">#1A000000</color>
 
     <!--White Transparent-->
     <color name="white_transparent_80">#CCFFFFFF</color>
@@ -33,7 +61,6 @@
     <color name="white_transparent_30">#4DFFFFFF</color>
     <color name="white_transparent_20">#33FFFFFF</color>
     <color name="white_transparent_10">#1AFFFFFF</color>
-    <color name="avatar_transparent_30">#4DC7C7D6</color>
 
     <!--Gray-->
     <color name="gray900">#212121</color>

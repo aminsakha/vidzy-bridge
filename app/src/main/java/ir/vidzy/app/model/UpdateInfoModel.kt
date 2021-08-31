@@ -1,0 +1,10 @@
+package ir.vidzy.app.model
+
+data class UpdateInfoModel (
+    val isUpdateReady: Boolean,
+    val isForceUpdate: Boolean,
+    val title: String,
+    val description: String,
+    val link: String,
+    val newFeatures: MutableList<String>
+)

@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">kidzytst.fanapsoft.ir</domain>
-        <domain includeSubdomains="true">Kidzygame.pod.ir</domain>
-        <domain includeSubdomains="true">192.168.112.16</domain>
+        <domain includeSubdomains="true">192.168.112.83</domain>
         <domain includeSubdomains="true">clients3.google.com</domain>
         <domain includeSubdomains="true">podspace.pod.ir</domain>
-        <domain includeSubdomains="true">kidzyland.ir</domain>
     </domain-config>
 </network-security-config>

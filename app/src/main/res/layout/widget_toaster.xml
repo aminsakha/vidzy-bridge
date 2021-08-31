@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/toasterParent"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_toaster"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingLeft="@dimen/margin_padding_xNormal"
+    android:paddingTop="@dimen/margin_padding_xSmall"
+    android:paddingRight="@dimen/margin_padding_xNormal"
+    android:paddingBottom="@dimen/margin_padding_xSmall">
+
+    <!--text-->
+    <TextView
+        style="@style/Text.White"
+        android:id="@+id/toastMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_weight="1"
+        android:textSize="@dimen/text_size_xNormal"
+        android:gravity="center"
+        tools:text="ksddddsjhasdsdasasasdasasasddadsgkdjshh" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/toasterIcon"
+        android:layout_width="@dimen/toaster_icon_size"
+        android:layout_height="@dimen/toaster_icon_size"
+        app:srcCompat="@drawable/ic_toast_info" />
+
+</LinearLayout>

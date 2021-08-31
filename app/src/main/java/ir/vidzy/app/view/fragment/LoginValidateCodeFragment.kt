@@ -1,0 +1,62 @@
+package ir.vidzy.app.view.fragment
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
+import androidx.lifecycle.ViewModelProvider
+import ir.vidzy.app.R
+import ir.vidzy.app.databinding.FragmentLoginEnterPhoneBinding
+import ir.vidzy.app.databinding.FragmentLoginValidateCodeBinding
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.viewmodel.LoginViewModel
+import kotlinx.android.synthetic.main.fragment_login_validate_code.*
+
+class LoginValidateCodeFragment : BaseFragment() {
+
+    override fun fragmentTag(): String  = "ValidateCodeFragment"
+
+    private lateinit var viewModel: LoginViewModel
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        viewModel =  ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
+        viewModel.clearFields()
+
+        val binding: FragmentLoginValidateCodeBinding = DataBindingUtil.inflate(
+            inflater, R.layout.fragment_login_validate_code, container, false
+        )
+
+        binding.viewModel = viewModel
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        initObservers()
+    }
+
+    fun initObservers() {
+        viewModel.timerUpdated.observe(viewLifecycleOwner) { seconds ->
+            if (seconds > 0) {
+                optCodeTimer.text = getString(R.string.login_validate_send_code_again_timer, seconds.toString())
+                optCodeTimer.show()
+                btnSendCodeAgain.gone()
+            } else {
+                btnSendCodeAgain.show()
+                optCodeTimer.gone()
+            }
+        }
+
+        viewModel.clearOtpView.observe(viewLifecycleOwner) {
+            if (it)
+                otpCodeView.setText("")
+        }
+    }
+}
