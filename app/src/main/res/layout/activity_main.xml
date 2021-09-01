@@ -59,6 +59,21 @@
 
     </com.gigamole.library.ShadowLayout>
 
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/userFavouritesParent"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_toRightOf="@+id/btnShowSearchBox"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        style="@style/ShadowLayout.Bottom">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/userFavourites"
+            style="@style/ImageButton.Home"
+            app:srcCompat="@drawable/ic_like_button"/>
+
+    </com.gigamole.library.ShadowLayout>
 
     <!--ShowMore-->
     <androidx.appcompat.widget.AppCompatImageView

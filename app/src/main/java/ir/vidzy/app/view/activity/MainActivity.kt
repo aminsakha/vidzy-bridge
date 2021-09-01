@@ -64,6 +64,10 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
+        userFavouritesParent.setVidzyClickListener {
+
+        }
+
         //home lists
         initHomeList()
 
