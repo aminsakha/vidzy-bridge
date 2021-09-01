@@ -9,10 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.start
-import ir.vidzy.app.util.extension.stop
-import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SeasonViewModel
@@ -59,7 +56,10 @@ class SeasonActivity : BaseActivity() {
     private fun initViews() {
         // noData
         seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
+
         title?.let { txtTitle.text = it }
+
+        btnBack.setVidzyClickListener { finish() }
     }
 
     private fun initSeasonList(seasons: MutableList<SeasonModel>) {

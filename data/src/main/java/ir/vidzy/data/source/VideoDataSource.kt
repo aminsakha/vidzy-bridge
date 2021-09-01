@@ -199,9 +199,10 @@ class VideoDataSource @Inject constructor(
             videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
+                    if (it.isNotEmpty())
+                        return Result.Success(it.map { item -> item.toDomain() })
                 }
-                Result.Error(Error.Unknown)
+                Result.Error(Error.NotFound)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))

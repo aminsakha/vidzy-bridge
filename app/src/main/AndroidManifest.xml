@@ -62,6 +62,10 @@
             android:screenOrientation="landscape" />
 
         <activity
+            android:name=".view.activity.FavouritesActivity"
+            android:screenOrientation="landscape" />
+
+        <activity
             android:name=".view.activity.SeasonActivity"
             android:screenOrientation="landscape" />
 

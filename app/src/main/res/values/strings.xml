@@ -112,4 +112,7 @@
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
     <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
 
+    <!--favourites-->
+    <string name="favourites_title">علاقه مندی ها</string>
+
 </resources>

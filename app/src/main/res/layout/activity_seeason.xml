@@ -19,7 +19,8 @@
         android:layout_alignBottom="@+id/btnBack"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_toRightOf="@+id/btnBack"
-        android:gravity="center_vertical|left" />
+        android:gravity="center_vertical|left"
+        android:textSize="@dimen/text_size_header" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/seasonList"
