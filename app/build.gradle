@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 10
+def versionDebug = 11
 
 
 android {
@@ -183,6 +183,8 @@ dependencies {
     implementation deps.exo_player
     //scalable video layout
     implementation deps.video_layout
+
+    implementation deps.eventbus
 }
 
 // set apk name for different variants

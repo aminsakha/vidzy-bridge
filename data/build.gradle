@@ -63,6 +63,8 @@ dependencies {
     kapt deps.room.compiler
     implementation deps.room.ktx
 
+    implementation deps.eventbus
+
     // cache
     implementation deps.cache
 }

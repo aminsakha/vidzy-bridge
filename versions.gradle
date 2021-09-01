@@ -58,6 +58,7 @@ versions.room = "2.3.0"
 versions.cache = "0.0.18-SNAPSHOT"
 //Async
 versions.coroutines = "1.5.0"
+versions.eventbus = "3.2.0"
 //Image Loading
 versions.glide = "4.11.0"
 
@@ -176,6 +177,8 @@ def coroutines = [:]
 coroutines.core = "org.jetbrains.kotlinx:kotlinx-coroutines-core:$versions.coroutines"
 coroutines.android = "org.jetbrains.kotlinx:kotlinx-coroutines-android:$versions.coroutines"
 deps.coroutines = coroutines
+
+deps.eventbus = "org.greenrobot:eventbus:$versions.eventbus"
 
 def glide = [:]
 glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
