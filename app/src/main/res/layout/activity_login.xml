@@ -20,7 +20,7 @@
         android:layout_alignRight="@+id/loginContentFrame"
         android:layout_marginTop="-15dp"
         android:layout_marginRight="-15dp"
-        app:ib_icon="@drawable/ic_close" />
+        app:ib_icon="@drawable/ic_login_close" />
 
     <TextView
         android:id="@+id/btnLoginAction"

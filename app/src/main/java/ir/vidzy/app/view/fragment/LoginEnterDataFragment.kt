@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterDataBinding
 import ir.vidzy.app.util.extension.getAvatarGridSize
@@ -59,10 +60,10 @@ class LoginEnterDataFragment: BaseFragment() {
     }
 
     /**
-     * Avater Lists
+     * Avatars List
      */
     private fun initAvatarsList() {
-        avatarList.layoutManager = GridLayoutManager(activity, getGridNumColumns())
+        avatarList.layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
         avatarList.itemAnimator = DefaultItemAnimator()
         avatarList.setHasFixedSize(true)
         val adapter = AvatarsGridAdapter(1, viewModel.getAvatars()) { selectedAvatar ->
@@ -72,14 +73,6 @@ class LoginEnterDataFragment: BaseFragment() {
         avatarList.adapter = adapter
         viewModel.userAvatar.let { adapter.setCurrentAvatar(it) }
         startAvatarLoading()
-    }
-
-    private fun getGridNumColumns(): Int {
-        activity?.let {
-            return it.getAvatarGridSize()
-        } ?: kotlin.run {
-            return 4
-        }
     }
 
     private fun startAvatarLoading() {

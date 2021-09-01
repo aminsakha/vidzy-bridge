@@ -8,27 +8,34 @@
             type="ir.vidzy.app.viewmodel.LoginViewModel" />
     </data>
 
-    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
 
-        <TextView
-            style="@style/LoginTitle"
-            android:layout_above="@+id/edtLoginMobileNum"
-            android:layout_centerHorizontal="true"
-            android:layout_marginBottom="@dimen/margin_padding_xLarge"
-            android:text="@string/login_mobile_field_description" />
+        <!--username-->
+        <EditText
+            android:id="@+id/edtUsername"
+            style="@style/EditText"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_marginLeft="@dimen/margin_padding_large"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_large"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            android:hint="@string/login_enter_name_hint"
+            android:maxLength="@integer/username_limit"
+            android:text="@={viewModel.username}" />
 
         <!--phone number-->
         <EditText
             android:id="@+id/edtLoginMobileNum"
             style="@style/EditText.Mobile"
             android:layout_width="@dimen/login_mobile_field_width"
-            android:layout_centerInParent="true"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:hint="@string/login_mobile_number_hint"
             android:text="@={viewModel.mobileNumber}" />
 
-    </RelativeLayout>
-
+    </LinearLayout>
 
 </layout>

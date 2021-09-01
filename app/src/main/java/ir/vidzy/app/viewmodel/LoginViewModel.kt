@@ -61,6 +61,9 @@ class LoginViewModel @ViewModelInject constructor(
 
     var backPressedDisabled = MutableLiveData<Boolean>()
 
+    // errors
+    val mobileError : MutableLiveData<Boolean> = MutableLiveData()
+    val usernameError : MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         showEnterPhoneNum()
@@ -176,10 +179,12 @@ class LoginViewModel @ViewModelInject constructor(
                 errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
             }
             else -> {
+                mobileError.value = false
                 return true
             }
         }
 
+        mobileError.value = true
         return false
     }
 
@@ -192,10 +197,12 @@ class LoginViewModel @ViewModelInject constructor(
                 errorEvent.value = R.string.login_username_error_short.toErrorEvent()
             }
             else -> {
+                usernameError.value = false
                 return true
             }
         }
 
+        usernameError.value = true
         return false
     }
 
