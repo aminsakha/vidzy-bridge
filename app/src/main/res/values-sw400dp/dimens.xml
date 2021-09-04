@@ -13,5 +13,7 @@
     <dimen name="primary_btn_corner_radius">30dp</dimen>
 
     <dimen name="edit_text_height">55dp</dimen>
+    <dimen name="main_menu_icon_padding">29dp</dimen>
+
 
 </resources>

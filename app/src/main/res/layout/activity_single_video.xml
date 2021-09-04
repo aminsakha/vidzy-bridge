@@ -10,7 +10,7 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/SingleVideoButton"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -26,7 +26,7 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
         style="@style/SingleVideoButton"
-        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -72,6 +72,8 @@
         android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginEnd="@dimen/margin_padding_tiny"
+        android:layout_marginStart="@dimen/margin_padding_tiny"
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
         app:layout_constraintStart_toEndOf="@+id/btnLock"
