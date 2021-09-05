@@ -37,7 +37,7 @@
         app:layout_constraintTop_toTopOf="@+id/topGuideline">
 
         <TextView
-            style="@style/Text.White"
+            style="@style/Text.White.Bold"
             android:textSize="@dimen/text_size_header"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/subscription_plan_dialog_title"/>

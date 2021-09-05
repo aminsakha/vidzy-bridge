@@ -17,5 +17,7 @@ enum class PeriodType {
 data class SubscriptionRequest(
     val plan: Subscription,
     val status: String,
-    val paymentURL: String
-)
+    val paymentURL: String?
+) {
+    fun isConfirmed() : Boolean = status == "SUBSCRIPTION_CONFIRM"
+}

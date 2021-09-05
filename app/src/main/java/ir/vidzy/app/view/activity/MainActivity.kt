@@ -219,16 +219,18 @@ class MainActivity : BaseActivity() {
             viewModel.getUserAvatar(),
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
-            }, null, onBuySubscription = {
+            }, viewModel.subscriptionSecondsLeft, onBuySubscription = {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
                     DialogManager.showBuySubscriptionDialog(
                         this@MainActivity,
                         BuildConfig.PAYMENT_REDIRECT_URL
-                    ) { paymentUrl ->
+                    , goForPayment = { paymentUrl ->
                         openUrlInChromeTab(paymentUrl)
-                    }
+                    } , subscriptionActivated = {
+                        viewModel.updateActiveSubscriptionStatus()
+                    })
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()
@@ -314,7 +316,7 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
         }
         closeMainMenuInstantly()
-
+        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onBackPressed() {

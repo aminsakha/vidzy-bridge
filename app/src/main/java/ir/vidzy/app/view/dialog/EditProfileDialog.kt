@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.dialog
 
+import android.content.Context
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -30,7 +31,7 @@ class EditProfileDialog : BaseDialog() {
 
     private lateinit var onNewData: (String, Int, String?) -> Unit
 
-    private var subscriptionLeft: String? = null
+    private var subscriptionSecondsLeft: Long = 0
     private lateinit var onBuySubscription: () -> Unit
     private lateinit var onLogout: () -> Unit
 
@@ -45,7 +46,7 @@ class EditProfileDialog : BaseDialog() {
         currentAge: Int = 0,
         currentAvatar: String? = null,
         onNewData: (String, Int, String?) -> Unit,
-        subscriptionLeft: String? = null,
+        subscriptionSecondsLeft: Long,
         onBuySubscription: () -> Unit,
         onLogout: () -> Unit,
     ): EditProfileDialog {
@@ -53,7 +54,7 @@ class EditProfileDialog : BaseDialog() {
         this.currentAge = currentAge
         this.currentAvatar = currentAvatar
         this.onNewData = onNewData
-        this.subscriptionLeft = subscriptionLeft
+        this.subscriptionSecondsLeft = subscriptionSecondsLeft
         this.onBuySubscription = onBuySubscription
         this.onLogout = onLogout
         return this
@@ -75,8 +76,8 @@ class EditProfileDialog : BaseDialog() {
             edtUsername.setText(currentName)
         userAvatar.loadAvatar(currentAvatar)
 
-        if (!TextUtils.isEmpty(subscriptionLeft)) {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, subscriptionLeft)
+        if (subscriptionSecondsLeft > 0) {
+            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, timeLeft(subscriptionSecondsLeft))
             btnBuySubscription.gone()
         } else {
             subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
@@ -207,6 +208,25 @@ class EditProfileDialog : BaseDialog() {
                 }
         }
     }
+
+    /**
+     * Subscription days left
+     */
+    private fun timeLeft(secondsLeft: Long): String =
+        when {
+            secondsLeft < 60 * 60 -> {
+                //less than one hour
+                getString(R.string.subscription_time_less_than_hour)
+            }
+            secondsLeft < 24 * 60 * 60 -> {
+                //less than one day
+                getString(R.string.subscription_time_less_than_day)
+            }
+            else -> {
+                val daysLeft = subscriptionSecondsLeft / (24 * 60 * 60)
+                getString(R.string.subscription_time_days_left, daysLeft.toString())
+            }
+        }
 
 }
 

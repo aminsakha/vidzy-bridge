@@ -19,7 +19,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     private var selectedPlanId = 0L
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
-    val paymentUrl: MutableLiveData<String> = MutableLiveData()
+    val paymentUrl: MutableLiveData<String?> = MutableLiveData()
 
     init {
         loadSubscriptionsPlans()

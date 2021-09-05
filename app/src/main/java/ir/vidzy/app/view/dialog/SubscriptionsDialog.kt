@@ -23,14 +23,17 @@ class SubscriptionsDialog : BaseDialog() {
     private val viewModel: SubscriptionViewModel by viewModels()
 
     private lateinit var goForPayment: (String) -> Unit
+    private lateinit var subscriptionActivated: () -> Unit
     private var redirectUri: String = BuildConfig.PAYMENT_REDIRECT_URL
 
     fun setValues(
         redirectUri: String,
         goForPayment: (String) -> Unit,
+        subscriptionActivated: () -> Unit,
     ): SubscriptionsDialog {
         this.redirectUri = redirectUri
         this.goForPayment = goForPayment
+        this.subscriptionActivated = subscriptionActivated
         return this
     }
 
@@ -88,7 +91,9 @@ class SubscriptionsDialog : BaseDialog() {
         }
 
         viewModel.paymentUrl.observe(viewLifecycleOwner) { url ->
-            goForPayment(url)
+            url?.let {
+                goForPayment(url)
+            } ?: kotlin.run { subscriptionActivated() }
             dismiss()
         }
     }

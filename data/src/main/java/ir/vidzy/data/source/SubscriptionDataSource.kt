@@ -41,7 +41,7 @@ class SubscriptionDataSource @Inject constructor(
                 response.body.singleResult?.let {
                     val secondsLeft = it.remained / 1000
                     vidzyPreferences.subscriptionSecondsLeft = secondsLeft
-                    return Result.Success(secondsLeft)
+                        return Result.Success(secondsLeft)
                 }
                 Result.Error(Error.Unknown)
             }

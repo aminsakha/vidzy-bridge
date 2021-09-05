@@ -111,6 +111,9 @@
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
     <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+    <string name="subscription_time_less_than_hour">کمتر از یک ساعت</string>
+    <string name="subscription_time_less_than_day">کمتر از یک روز</string>
+    <string name="subscription_time_days_left" formatted="false">%s روز مانده</string>
 
     <!--favourites-->
     <string name="favourites_title">علاقه مندی ها</string>

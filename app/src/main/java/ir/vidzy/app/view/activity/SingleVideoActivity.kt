@@ -160,9 +160,11 @@ class SingleVideoActivity : BaseActivity() {
         DialogManager.showBuySubscriptionDialog(
             this,
             BuildConfig.PAYMENT_SINGLE_REDIRECT_URL
-        ) { paymentUrl ->
+        , goForPayment = { paymentUrl ->
             openUrlInChromeTab(paymentUrl)
-        }
+        }, subscriptionActivated = {
+            viewModel.getVideoHash()
+        })
     }
 
 
@@ -250,7 +252,6 @@ class SingleVideoActivity : BaseActivity() {
 
                     btnPlayVideo.hide()
                 }
-
                 keepScreenOn()
             } else {
                 disableKeepScreenOn()
