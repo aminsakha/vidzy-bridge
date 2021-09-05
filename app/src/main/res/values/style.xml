@@ -43,6 +43,22 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
     </style>
 
+    <style name="GuideLine.Top.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">
@@ -100,14 +116,15 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:background">@drawable/bg_edit_texts</item>
         <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
         <item name="android:fontFamily">@font/pelak</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textVisiblePassword</item>
         <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
 
@@ -206,7 +223,6 @@
 
     <!--Login-->
     <style name="EditText.Mobile">
-        <item name="android:gravity">left|center_vertical</item>
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>
         <item name="android:textColor">@color/black</item>

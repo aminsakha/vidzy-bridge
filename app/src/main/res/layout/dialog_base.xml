@@ -8,31 +8,23 @@
     <LinearLayout
         android:id="@+id/buttonsParent"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/iconSize_xLarge"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom|center"
         android:gravity="center"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:orientation="horizontal">
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <ir.vidzy.app.view.widget.ImageButton
+            style="@style/ImageButton.Big"
             android:id="@+id/btnPositive"
-            android:layout_width="@dimen/iconSize_xLarge"
-            android:layout_height="@dimen/iconSize_xLarge"
-            app:srcCompat="@drawable/ic_ok" />
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_ok" />
 
-        <View
-            android:id="@+id/buttonDivider"
-            android:layout_width="1dp"
-            android:layout_height="@dimen/iconSize_large"
-            android:layout_marginRight="@dimen/margin_padding_large"
-            android:layout_marginLeft="@dimen/margin_padding_large"
-            android:background="@color/gray550"/>
-
-        <androidx.appcompat.widget.AppCompatImageView
+        <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnNegative"
-            android:layout_width="@dimen/iconSize_xLarge"
-            android:layout_height="@dimen/iconSize_xLarge"
-            app:srcCompat="@drawable/ic_denied" />
+            style="@style/ImageButton.Big"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_denied" />
 
     </LinearLayout>
 

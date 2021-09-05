@@ -64,6 +64,14 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
+        userFavouritesParent.setVidzyClickListener {
+            if (viewModel.isLoggedIn()) {
+                startActivity(Intent(this, FavouritesActivity::class.java))
+            } else {
+                showLoginActivity(true)
+            }
+        }
+
         //home lists
         initHomeList()
 
@@ -97,7 +105,7 @@ class MainActivity : BaseActivity() {
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
         mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
-            SeasonActivity.showSeason(this, serialId = serial.id)
+            SeasonActivity.showSeason(this, serialId = serial.id, serial.name)
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {

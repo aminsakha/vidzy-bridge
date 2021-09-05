@@ -16,4 +16,8 @@
     <dimen name="main_menu_icon_padding">29dp</dimen>
 
 
+    <!--Login-->
+    <dimen name="login_mobile_field_width">340dp</dimen>
+    <dimen name="login_otp_view_size">65dp</dimen>
+
 </resources>

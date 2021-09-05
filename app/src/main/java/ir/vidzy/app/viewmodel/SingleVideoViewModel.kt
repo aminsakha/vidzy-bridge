@@ -138,7 +138,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 }
             }
             videoPlayer?.apply {
-                setMediaItems(mediaItems)
+                addMediaItems(mediaItems)
             }
         }
     }

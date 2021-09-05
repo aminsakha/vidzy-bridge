@@ -47,7 +47,7 @@
     <string name="login_otp_page_title">ورود با شماره موبایل</string>
     <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
-    <string name="login_enter_name_hint">با حروف انگلیسی</string>
+    <string name="login_enter_name_hint"> نام با حروف انگلیسی</string>
     <string name="login_mobile_number_hint">۰۹.........</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
@@ -111,5 +111,8 @@
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
     <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+
+    <!--favourites-->
+    <string name="favourites_title">علاقه مندی ها</string>
 
 </resources>

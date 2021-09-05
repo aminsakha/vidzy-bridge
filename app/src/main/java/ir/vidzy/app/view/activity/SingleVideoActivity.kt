@@ -10,6 +10,7 @@ import android.transition.Transition
 import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
@@ -122,7 +123,6 @@ class SingleVideoActivity : BaseActivity() {
                 try {
                     playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
                     setPLayerRoundCorner()
-                    playerParent.invalidate()
                 } catch (e: Exception) {
                 }
             }
@@ -250,6 +250,10 @@ class SingleVideoActivity : BaseActivity() {
 
                     btnPlayVideo.hide()
                 }
+
+                keepScreenOn()
+            } else {
+                disableKeepScreenOn()
             }
         }
 

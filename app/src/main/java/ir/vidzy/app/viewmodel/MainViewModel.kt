@@ -17,8 +17,12 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 class MainViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
@@ -56,6 +60,7 @@ class MainViewModel @ViewModelInject constructor(
 
         serials.value = arrayListOf()
         videoGroups.value = arrayListOf()
+        EventBus.getDefault().register(this)
     }
 
 
@@ -205,17 +210,22 @@ class MainViewModel @ViewModelInject constructor(
     private fun getAllTagsVideos() {
         videosLoading.value = true
         viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageTagsVideos().also { videosLoading.value = false }) {
+            when(val result = videoRepositoryUseCase.getMainPageTagsVideos()) {
                 is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        val newVideos = result.data.map { it.toPresentation() }.toMutableList()
-                        newTagsVideos.value = newVideos
-                        videoGroups.value!!.addAll(result.data.map { it.toPresentation() })
-                    }
+
                 }
                 is Result.Error -> handleError(result.error)
             }
         }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onOneTagDataReceived(videoGroup: VideoGroup) {
+        if (videosLoading.value == true)
+            videosLoading.value = false
+        val tagVideos = videoGroup.toPresentation()
+        newTagsVideos.value = mutableListOf(tagVideos)
+        videoGroups.value!!.add(tagVideos)
     }
 
     /**
@@ -252,6 +262,11 @@ class MainViewModel @ViewModelInject constructor(
             }
             loading.value = false
         }
+    }
+
+    override fun onCleared() {
+        EventBus.getDefault().unregister(this)
+        super.onCleared()
     }
 
 

@@ -17,6 +17,9 @@
         <TextView
             android:id="@+id/txtListHeader"
             style="@style/ListHeader"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:text="@{videoGroup.title}" />
 
         <androidx.recyclerview.widget.RecyclerView

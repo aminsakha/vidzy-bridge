@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/dialog_bg_color"
-    android:alpha="1">
+    android:alpha="0">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
@@ -41,7 +41,7 @@
 
         <TextView
             android:id="@+id/updateTitle"
-            style="@style/Text.Bold"
+            style="@style/Text.White.Bold"
             android:layout_width="match_parent"
             android:gravity="center"
             android:text="@string/dialog_update_app_default_title"
@@ -49,7 +49,7 @@
 
         <TextView
             android:id="@+id/updateDescription"
-            style="@style/Text"
+            style="@style/Text.White"
             android:layout_width="match_parent"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"

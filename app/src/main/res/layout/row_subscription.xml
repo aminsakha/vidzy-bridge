@@ -22,6 +22,7 @@
         android:paddingBottom="@dimen/margin_padding_small">
 
         <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/planImage"
             style="@style/ImageButton.Big"
             app:ib_icon="@drawable/ic_calendar"/>
 

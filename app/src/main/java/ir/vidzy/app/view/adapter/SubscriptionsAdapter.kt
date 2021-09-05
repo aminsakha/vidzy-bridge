@@ -31,8 +31,10 @@ class SubscriptionsAdapter(items: MutableList<SubscriptionModel>, private val on
             binding.executePendingBindings()
 
             if (position == selectedPosition) {
+                binding.planImage.setIcon(R.drawable.ic_calendar_selected)
                 binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_selected)
             } else {
+                binding.planImage.setIcon(R.drawable.ic_calendar)
                 binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan)
             }
 

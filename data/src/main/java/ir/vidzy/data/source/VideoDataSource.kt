@@ -9,6 +9,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
@@ -133,12 +134,9 @@ class VideoDataSource @Inject constructor(
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
                     getVideosOfTagTree(item.name)?.let {
-                        videoGroups.add(
-                            VideoGroup(
-                                item.name,
-                                it
-                            )
-                        )
+                        val videoGroup = VideoGroup(item.name, it)
+                        EventBus.getDefault().post(videoGroup)
+                        videoGroups.add(videoGroup)
                     }
                 }
                 Result.Success(videoGroups)
@@ -199,9 +197,10 @@ class VideoDataSource @Inject constructor(
             videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
+                    if (it.isNotEmpty())
+                        return Result.Success(it.map { item -> item.toDomain() })
                 }
-                Result.Error(Error.Unknown)
+                Result.Error(Error.NotFound)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))
