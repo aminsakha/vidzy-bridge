@@ -113,14 +113,14 @@ class LoginViewModel @ViewModelInject constructor(
 
     fun showEnterUserData() {
         secondsToSendCodeAgain = 0
-        if (isMobileNumberValid())
+        if (isUsernameValid() && isMobileNumberValid())
             changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
     fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
     private fun showValidateOtp() {
-        if (isUsernameValid() && isUserAgeValid()) {
+        if (isUserAgeValid()) {
             // reset code
             otpCode = ""
             changeLoginState(LoginState.VALIDATE_OTP_CODE)

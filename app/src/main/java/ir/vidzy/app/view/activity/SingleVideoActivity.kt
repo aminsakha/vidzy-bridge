@@ -10,6 +10,7 @@ import android.transition.Transition
 import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
@@ -249,6 +250,10 @@ class SingleVideoActivity : BaseActivity() {
 
                     btnPlayVideo.hide()
                 }
+
+                keepScreenOn()
+            } else {
+                disableKeepScreenOn()
             }
         }
 

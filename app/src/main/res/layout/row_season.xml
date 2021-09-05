@@ -20,6 +20,8 @@
             android:id="@+id/txtListHeader"
             style="@style/ListHeader"
             android:text="@{season.title}"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_small"
             tools:text="فصل اول" />
 
         <androidx.appcompat.widget.AppCompatImageView

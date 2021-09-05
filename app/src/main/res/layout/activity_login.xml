@@ -5,29 +5,38 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:fitsSystemWindows="true">
 
-    <FrameLayout
-        android:id="@+id/loginContentFrame"
+    <ScrollView
+        android:id="@+id/loginContentFrameParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_login_page"
-        android:layout_margin="@dimen/margin_padding_xLarge"/>
+        android:layout_margin="@dimen/margin_padding_xLarge">
+
+        <FrameLayout
+            android:id="@+id/loginContentFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            />
+
+    </ScrollView>
 
     <!--close button-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLoginClose"
         style="@style/ImageButton"
-        android:layout_alignTop="@+id/loginContentFrame"
-        android:layout_alignRight="@+id/loginContentFrame"
+        android:layout_alignTop="@+id/loginContentFrameParent"
+        android:layout_alignRight="@+id/loginContentFrameParent"
         android:layout_marginTop="-15dp"
         android:layout_marginRight="-15dp"
-        app:ib_icon="@drawable/ic_login_close" />
+        app:ib_icon="@drawable/ic_close" />
 
     <TextView
         android:id="@+id/btnLoginAction"
         style="@style/Button.Primary"
         android:textColor="@color/black"
         android:layout_centerHorizontal="true"
-        android:layout_alignBottom="@+id/loginContentFrame"
+        android:layout_alignBottom="@+id/loginContentFrameParent"
         android:layout_marginBottom="@dimen/primary_btn_negative_margin"
         android:text="@string/dialog_update_profile_confirm_button" />
 
@@ -56,5 +65,14 @@
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_xTiny"
         app:ib_icon="@drawable/ic_back_button" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="@dimen/login_star_image_size"
+        android:layout_height="@dimen/login_star_image_size"
+        android:layout_alignBottom="@+id/loginContentFrameParent"
+        android:layout_alignLeft="@+id/loginContentFrameParent"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:srcCompat="@drawable/ic_login_star"/>
 
 </RelativeLayout>

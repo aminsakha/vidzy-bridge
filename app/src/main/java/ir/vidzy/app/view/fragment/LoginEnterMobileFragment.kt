@@ -1,15 +1,20 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterPhoneBinding
+import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.fragment_login_enter_phone.*
 

@@ -51,7 +51,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/searchBox"
-        android:paddingTop="@dimen/margin_padding_normal" />
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_large"
+        />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/searchLoading"

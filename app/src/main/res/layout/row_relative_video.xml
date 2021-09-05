@@ -10,19 +10,18 @@
     </data>
 
 
-    <com.gigamole.library.ShadowLayout
+    <FrameLayout
         android:id="@+id/parent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginLeft="0dp"
-        android:layout_marginRight="0dp">
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_related_video"
+        android:padding="@dimen/margin_padding_tiny">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/videoPicture"
             cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
             imageUrl="@{video.image}"
             android:layout_width="@dimen/single_video_relative_videos_width"
-            android:layout_height="@dimen/single_video_relative_videos_height"
-            android:background="@drawable/bg_related_video" />
-
-    </com.gigamole.library.ShadowLayout>
+            android:layout_height="@dimen/single_video_relative_videos_height" />
+    </FrameLayout>
 </layout>

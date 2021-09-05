@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.text.TextUtils
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
@@ -146,4 +147,16 @@ fun Activity.getListsGridSize(): Int {
         DeviceSize.PHONE_SMALL -> 2
         else -> 3
     }
+}
+
+/**
+ * Screen on / off
+ **/
+
+fun Activity.keepScreenOn() {
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+fun Activity.disableKeepScreenOn() {
+    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }

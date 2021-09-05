@@ -9,19 +9,19 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog" />
+        style="@style/GuideLine.Top.Dialog.Large" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog" />
+        style="@style/GuideLine.Bottom.Dialog.Large" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog" />
+        style="@style/GuideLine.Left.Dialog.Large" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog" />
+        style="@style/GuideLine.Right.Dialog.Large" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/dialogContent"
@@ -72,8 +72,10 @@
                 style="@style/Button.Green"
                 android:minWidth="0dp"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/margin_padding_small"
-                android:paddingBottom="@dimen/margin_padding_small"
+                android:paddingTop="@dimen/margin_padding_tiny"
+                android:paddingBottom="@dimen/margin_padding_tiny"
+                android:paddingLeft="@dimen/margin_padding_small"
+                android:paddingRight="@dimen/margin_padding_small"
                 android:visibility="visible"
                 android:text="@string/dialog_update_buy_subscription"
                 app:layout_constraintTop_toBottomOf="@+id/subscriptionStatus"
@@ -211,15 +213,12 @@
                 app:layout_constraintTop_toTopOf="@+id/avatarPagerTabLayout"
                 app:layout_constraintBottom_toBottomOf="@+id/avatarsPager"/>
 
-            <Button
+            <ir.vidzy.app.view.widget.ImageButton
+                style="@style/ImageButton"
                 android:id="@+id/btnLogout"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@+id/avatarsPager"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                android:text="LogOut"/>
+                app:layout_constraintTop_toTopOf="parent"
+                app:ib_icon="@drawable/ic_logout"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
