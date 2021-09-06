@@ -33,6 +33,7 @@
             selectable="@{true}"
             android:layout_width="match_parent"
             android:alpha="0.8"
+            android:gravity="center"
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"

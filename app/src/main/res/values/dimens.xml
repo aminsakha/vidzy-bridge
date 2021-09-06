@@ -61,7 +61,7 @@
     <!--dialog-->
     <dimen name="dialog_corner_radius">30dp</dimen>
     <dimen name="dialog_stroke_width">7dp</dimen>
-    <dimen name="dialog_content_bottom_padding">100dp</dimen>
+    <dimen name="dialog_content_bottom_padding">120dp</dimen>
 
     <!--Image button-->
     <dimen name="image_button_size">60dp</dimen>
