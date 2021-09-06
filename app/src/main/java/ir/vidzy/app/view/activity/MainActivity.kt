@@ -307,6 +307,7 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeVideos()
         viewModel.checkForUpdate()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onStart() {
@@ -316,7 +317,6 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
         }
         closeMainMenuInstantly()
-        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onBackPressed() {

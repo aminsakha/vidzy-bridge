@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -15,7 +17,10 @@ import ir.vidzy.app.util.extension.changeTextColor
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
+import kotlinx.android.synthetic.main.dialog_edit_profile.*
 import kotlinx.android.synthetic.main.dialog_subscription.*
+import kotlinx.android.synthetic.main.dialog_subscription.btnCloseDialog
+import kotlinx.android.synthetic.main.dialog_subscription.dialogParent
 
 @AndroidEntryPoint
 class SubscriptionsDialog : BaseDialog() {
@@ -50,6 +55,13 @@ class SubscriptionsDialog : BaseDialog() {
 
         initView()
         initObservers()
+
+        dialogParent.postDelayed({
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+            } catch (e: Exception) {
+            }
+        }, 500)
     }
 
     private fun initView() {
