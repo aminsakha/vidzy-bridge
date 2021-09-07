@@ -253,8 +253,8 @@ class MainActivity : BaseActivity() {
      *  MainMenu animations
      */
     private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX =
-            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuParent.translationX = resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuVisible = false
     }
 
     private fun animateMainMenu() {

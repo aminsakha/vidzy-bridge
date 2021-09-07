@@ -6,6 +6,16 @@ import ir.vidzy.domain.model.VideoGroup
 
 interface IVideoRepository {
 
+    /**
+     * Token
+     */
+    fun getToken(): String?
+
+    suspend fun refreshToken(): Result<String>
+
+    /**
+     * Video
+     */
     suspend fun saveLastSeenVideo(video: Video)
 
     suspend fun getLastSeenVideo(): Video?

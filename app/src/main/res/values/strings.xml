@@ -63,9 +63,9 @@
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
     <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
     <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با صفر وارد کنید</string>
-    <string name="login_username_error_empty">لطفا نام کاربری دلخواه خود را وارد کنید</string>
-    <string name="login_username_error_short">طول نام کاربری باید بیش از ۴ کارکتر باشد</string>
-    <string name="login_user_age_error">لطفا سن کودک را وارد کنیدد</string>
+    <string name="login_username_error_empty">لطفا نام دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_short">طول نام باید بیش از ۴ کارکتر باشد</string>
+    <string name="login_user_age_error">لطفا سن را وارد کنیدد</string>
     <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
@@ -102,6 +102,8 @@
     <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
     <string name="video_share_description" formatted="false">ویدزی رو نصب کن و از %s لذت ببر</string>
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
+    <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
+    <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
 
@@ -111,6 +113,7 @@
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
     <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+    <string name="subscription_plan_not_activated">خرید طرح اشتراک شما موفقیت آمیز نبود</string>
     <string name="subscription_time_less_than_hour">کمتر از یک ساعت</string>
     <string name="subscription_time_less_than_day">کمتر از یک روز</string>
     <string name="subscription_time_days_left" formatted="false">%s روز مانده</string>

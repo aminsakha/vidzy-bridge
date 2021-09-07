@@ -15,6 +15,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_related_video"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:padding="@dimen/margin_padding_tiny">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -23,5 +25,6 @@
             imageUrl="@{video.image}"
             android:layout_width="@dimen/single_video_relative_videos_width"
             android:layout_height="@dimen/single_video_relative_videos_height" />
+
     </FrameLayout>
 </layout>

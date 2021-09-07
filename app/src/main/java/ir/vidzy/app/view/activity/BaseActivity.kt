@@ -61,7 +61,12 @@ open class BaseActivity : AppCompatActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
-                dataUri?.let { Toaster.message(this, R.string.subscription_plan_activated) }
+                val paid = dataUri?.getQueryParameter("paid")
+                if (!paid.isNullOrEmpty() && paid == "True") {
+                    Toaster.message(this, R.string.subscription_plan_activated)
+                } else {
+                    Toaster.message(this, R.string.subscription_plan_not_activated)
+                }
             }
         }
     }
