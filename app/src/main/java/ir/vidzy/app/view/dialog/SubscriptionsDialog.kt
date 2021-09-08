@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.dialog
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -29,16 +30,16 @@ class SubscriptionsDialog : BaseDialog() {
 
     private lateinit var goForPayment: (String) -> Unit
     private lateinit var subscriptionActivated: () -> Unit
-    private var redirectUri: String = BuildConfig.PAYMENT_REDIRECT_URL
+    private lateinit var onDismiss: () -> Unit
 
     fun setValues(
-        redirectUri: String,
         goForPayment: (String) -> Unit,
         subscriptionActivated: () -> Unit,
+        onDismiss: () -> Unit,
     ): SubscriptionsDialog {
-        this.redirectUri = redirectUri
         this.goForPayment = goForPayment
         this.subscriptionActivated = subscriptionActivated
+        this.onDismiss = onDismiss
         return this
     }
 
@@ -67,13 +68,18 @@ class SubscriptionsDialog : BaseDialog() {
     private fun initView() {
         //click listeners
         btnRequestSubscriptionProfile.setVidzyClickListener {
-            viewModel.requestForPaymentUrl(redirectUri)
+            viewModel.requestForPaymentUrl()
         }
 
         btnCloseDialog.setVidzyClickListener {
             dismiss()
         }
 
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        onDismiss()
     }
 
     private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
@@ -83,7 +89,7 @@ class SubscriptionsDialog : BaseDialog() {
             btnRequestSubscriptionProfile.setBackgroundResource(R.drawable.bg_button_green)
             btnRequestSubscriptionProfile.changeTextColor(R.color.white)
             btnRequestSubscriptionProfile.text = getString(R.string.subscription_plan_selected, plan.name)
-            viewModel.setSelectedPlanId(plan.id)
+            viewModel.setSelectedPlan(plan)
         }
         subscriptionsList.adapter = adapter
     }

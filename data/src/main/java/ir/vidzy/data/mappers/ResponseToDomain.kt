@@ -107,11 +107,17 @@ internal fun SubscriptionItem.toDomain() :Subscription {
         else-> PeriodType.MONTHLY
     }
 
+    val seconds: Long = periodCount.toLong() * when (periodType) {
+        PeriodType.DAILY -> 24 * 3600
+        PeriodType.MONTHLY -> 30 * 24 * 3600
+        PeriodType.YEARLY -> 365 * 24 * 3600
+    }
+
     return Subscription(
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, price / 10, enable
+        periodCount, name, price / 10, enable, seconds - 1
     )
 }
 

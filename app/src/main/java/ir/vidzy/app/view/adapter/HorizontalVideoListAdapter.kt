@@ -10,7 +10,7 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class HorizontalVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
+class HorizontalVideoListAdapter (objects: MutableList<VideoModel>,  val onClick: (VideoModel) -> Unit) :
     BaseRecyclerAdapter<VideoModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater

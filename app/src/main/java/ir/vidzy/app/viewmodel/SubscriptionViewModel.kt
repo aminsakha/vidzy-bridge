@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.BuildConfig.PAYMENT_REDIRECT_URL
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -16,7 +17,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
-    private var selectedPlanId = 0L
+    private var selectedPlan : SubscriptionModel? = null
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
@@ -42,28 +43,33 @@ class SubscriptionViewModel @ViewModelInject constructor(
         }
     }
 
-    fun setSelectedPlanId(planId: Long) {
-        selectedPlanId = planId
+    fun setSelectedPlan(plan: SubscriptionModel) {
+        selectedPlan = plan
     }
 
-    fun requestForPaymentUrl(redirectUri: String) {
-        if (selectedPlanId == 0L) {
-            errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
-            return
-        }
+    private fun createRedirectUrl(secondsLeft: Long) : String {
+        return BuildConfig.PAYMENT_REDIRECT_URL + "?timeLeft=$secondsLeft"
+    }
 
-        if (isLoading())
-            return
+    fun requestForPaymentUrl() {
+        selectedPlan?.let {
 
-        viewModelScope.launch {
-            startLoading()
+            if (isLoading())
+                return
 
-            when(val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(selectedPlanId, redirectUri).also { stopLoading() }) {
-                is Result.Success -> {
-                    paymentUrl.value = response.data.paymentURL
+            viewModelScope.launch {
+                startLoading()
+
+                when(val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(it.id, createRedirectUrl(it.seconds)).also { stopLoading() }) {
+                    is Result.Success -> {
+                        paymentUrl.value = response.data.paymentURL
+                    }
+                    is Result.Error -> handleError(response.error)
                 }
-                is Result.Error -> handleError(response.error)
             }
+
+        } ?: kotlin.run {
+            errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
         }
     }
 

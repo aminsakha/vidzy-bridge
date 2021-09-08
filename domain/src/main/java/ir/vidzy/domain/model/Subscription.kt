@@ -7,7 +7,8 @@ data class Subscription(
     val periodCount: Int,
     val name: String,
     val price: Int,
-    val enable: Boolean
+    val enable: Boolean,
+    val seconds: Long
 )
 
 enum class PeriodType {

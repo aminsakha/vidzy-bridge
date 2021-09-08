@@ -56,7 +56,7 @@ class MainActivity : BaseActivity() {
         }
 
         btnShowMore.setVidzyClickListener {
-            homeLists.smoothScrollToPosition(2)
+            homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
         }
 
         // searchBox
@@ -85,18 +85,6 @@ class MainActivity : BaseActivity() {
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
-
-        homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                super.onScrollStateChanged(recyclerView, newState)
-                try {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
-                    }
-                } catch (e: Exception) {
-                }
-            }
-        })
     }
 
     private fun initMainMenu() {
@@ -113,14 +101,6 @@ class MainActivity : BaseActivity() {
             }
         })
         viewModel.getAllSerials()
-    }
-
-    private fun changeShowMoreButtonState(show: Boolean) {
-        if (show) {
-            btnShowMore.show()
-        } else {
-            btnShowMore.hide()
-        }
     }
 
     /**
@@ -209,6 +189,11 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        // subscription
+        viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
+            subscriptionSecondsLeft = seconds
+        }
+
     }
 
     private fun showEditProfileDialog() {
@@ -219,17 +204,18 @@ class MainActivity : BaseActivity() {
             viewModel.getUserAvatar(),
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
-            }, viewModel.subscriptionSecondsLeft, onBuySubscription = {
+            }, subscriptionSecondsLeft, onBuySubscription = {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
                     DialogManager.showBuySubscriptionDialog(
-                        this@MainActivity,
-                        BuildConfig.PAYMENT_REDIRECT_URL
+                        this@MainActivity
                     , goForPayment = { paymentUrl ->
                         openUrlInChromeTab(paymentUrl)
                     } , subscriptionActivated = {
                         viewModel.updateActiveSubscriptionStatus()
+                    }, onDismiss = {
+
                     })
                 }
             }, onLogout = {

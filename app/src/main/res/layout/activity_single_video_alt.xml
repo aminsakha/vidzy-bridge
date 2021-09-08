@@ -17,6 +17,7 @@
         android:id="@+id/btnLock"
         style="@style/SingleVideoButton"
         app:ib_icon="@drawable/ic_lock_button"
+        android:visibility="invisible"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -108,5 +109,16 @@
             android:textSize="@dimen/text_size_xNormal" />
 
     </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBuySubscription"
+        android:layout_width="@dimen/single_video_lock_icon"
+        android:layout_height="@dimen/single_video_lock_icon"
+        app:layout_constraintTop_toTopOf="@+id/playerParent"
+        app:layout_constraintStart_toStartOf="@+id/playerParent"
+        app:layout_constraintEnd_toEndOf="@+id/playerParent"
+        app:layout_constraintBottom_toBottomOf="@+id/playerParent"
+        android:visibility="invisible"
+        app:srcCompat="@drawable/ic_video_locked" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

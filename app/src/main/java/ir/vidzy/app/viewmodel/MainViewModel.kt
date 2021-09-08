@@ -55,7 +55,7 @@ class MainViewModel @ViewModelInject constructor(
     val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
-    var subscriptionSecondsLeft: Long = 0
+    val subscriptionTimeUpdated: MutableLiveData<Long> = MutableLiveData()
 
     init {
         // set initial value
@@ -277,13 +277,11 @@ class MainViewModel @ViewModelInject constructor(
      * update subscription status onResume
      */
 
-    fun isSubscriptionActive(): Boolean = subscriptionSecondsLeft > 0
-
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
             when(val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
                 is Result.Success -> {
-                    subscriptionSecondsLeft = response.data
+                    subscriptionTimeUpdated.value = response.data
                 }
             }
         }

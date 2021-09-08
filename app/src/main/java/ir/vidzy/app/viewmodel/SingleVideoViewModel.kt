@@ -41,6 +41,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
@@ -150,7 +151,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     userToken = result.data
 
-
+                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
+                    addVideosToPlayer(remainedPlaylist)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -168,13 +170,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 setMediaSource(mediaItem)
                 playWhenReady = playWhenIsReady
                 videoIsLoading.value = true
+                needSubscription.value = false
                 prepare()
             }
         }
     }
 
-    private fun addVideosToPlayer() {
-        relativeVideos.value?.let { relatedVideos ->
+    private fun addVideosToPlayer(videos: MutableList<VideoModel>?, clearCurrentPlayList: Boolean = false) {
+        videos?.let { relatedVideos ->
             val mediaSource: MutableList<MediaSource> = mutableListOf()
             relatedVideos.forEach { video ->
                 createMediaItem(video)?.let {
@@ -183,9 +186,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 }
             }
             videoPlayer?.apply {
+                if (clearCurrentPlayList)
+                    clearMediaItems()
                 addMediaSources(mediaSource)
             }
         }
+
+
     }
 
     private fun createMediaItem(videoModel: VideoModel): MediaSource? {
@@ -242,13 +249,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
                 is Result.Success -> {
+                    needSubscription.value = false
                     setVideoHash(result.data)
                 }
                 is Result.Error -> {
                     videoIsLoading.value = false
                     if (result.error is Error.AccessDenied) {
-                        errorEvent.value =
-                            ErrorEvent(textRes = R.string.video_play_access_denied_error)
                         needSubscription.value = true
                     } else {
                         handleError(result.error)
@@ -261,7 +267,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
-    private fun getRelativeVideos() {
+    fun getRelativeVideos() {
         if (!hasMoreRelatedVideo)
             return
 
@@ -271,6 +277,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
 
         viewModelScope.launch {
+            relativeVideosNoData.value = false
             relativeVideosLoading.value = true
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
@@ -278,14 +285,20 @@ class SingleVideoViewModel @ViewModelInject constructor(
             ).also { relativeVideosLoading.value = false }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
-                        addVideosToPlayer()
+                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        addVideosToPlayer(relativeVideos.value)
                         relativeVideosPageNumber++
                     } else {
+                        if (relativeVideosPageNumber == 0)
+                            relativeVideosNoData.value = true
                         hasMoreRelatedVideo = false
                     }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    if (relativeVideosPageNumber == 0)
+                        relativeVideosNoData.value = true
+
+                    handleError(result.error)
+                }
             }
         }
     }

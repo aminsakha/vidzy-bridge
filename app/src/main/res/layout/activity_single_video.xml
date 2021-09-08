@@ -18,6 +18,7 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLock"
         style="@style/SingleVideoButton"
+        android:visibility="invisible"
         app:ib_icon="@drawable/ic_lock_button"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
         app:layout_constraintTop_toTopOf="parent" />
@@ -59,6 +60,15 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/relativeNoData"
+        style="@style/NoData"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
+        app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
+        app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
+        app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
+
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/relativeVideosLoading"
         style="@style/LottieLoadingView"
@@ -72,6 +82,7 @@
         android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
         app:layout_constraintStart_toEndOf="@+id/btnLock"
@@ -113,5 +124,16 @@
             android:textSize="@dimen/text_size_xNormal" />
 
     </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBuySubscription"
+        android:layout_width="@dimen/single_video_lock_icon"
+        android:layout_height="@dimen/single_video_lock_icon"
+        app:layout_constraintTop_toTopOf="@+id/playerParent"
+        app:layout_constraintStart_toStartOf="@+id/playerParent"
+        app:layout_constraintEnd_toEndOf="@+id/playerParent"
+        app:layout_constraintBottom_toBottomOf="@+id/playerParent"
+        android:visibility="invisible"
+        app:srcCompat="@drawable/ic_video_locked" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

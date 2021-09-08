@@ -106,6 +106,7 @@
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
+    <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
 
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک ویدزی</string>

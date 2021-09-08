@@ -73,14 +73,14 @@ object DialogManager {
 
     fun showBuySubscriptionDialog(
         context: Context?,
-        redirectUri: String,
         goForPayment: (String) -> Unit,
-        subscriptionActivated: () -> Unit
+        subscriptionActivated: () -> Unit,
+        onDismiss: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                SubscriptionsDialog().setValues(redirectUri, goForPayment, subscriptionActivated),
+                SubscriptionsDialog().setValues(goForPayment, subscriptionActivated, onDismiss),
                 "SubscriptionsDialogFragment"
             )
         }

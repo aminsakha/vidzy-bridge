@@ -144,9 +144,10 @@
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>
     <dimen name="single_video_play_button">100dp</dimen>
+    <dimen name="single_video_lock_icon">100dp</dimen>
     <dimen name="single_video_relative_videos_height">96dp</dimen>
-    <dimen name="single_video_relative_list_height">90dp</dimen>
-    <dimen name="single_video_relative_videos_width">160dp</dimen>
+    <dimen name="single_video_relative_list_height">80dp</dimen>
+    <dimen name="single_video_relative_videos_width">130dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
 
     <!--Search-->

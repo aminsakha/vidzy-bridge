@@ -15,8 +15,7 @@
         android:alpha="0"
         android:requiresFadingEdge="vertical"
         android:fadingEdgeLength="@dimen/margin_padding_normal"
-        android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"
-        android:paddingTop="@dimen/home_video_list_padding_top"/>
+        android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"/>
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/homeLoading"

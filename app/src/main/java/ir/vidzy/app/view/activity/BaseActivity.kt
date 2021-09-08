@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -17,6 +18,8 @@ open class BaseActivity : AppCompatActivity() {
         // Deep Link Actions
         private const val ACTION_CHARGE_WALLET = "wallet"
     }
+
+    var subscriptionSecondsLeft: Long = 0
 
     private var loadingDialog: DialogFragment? = null
 
@@ -58,12 +61,19 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    fun isSubscriptionActive(): Boolean = subscriptionSecondsLeft > 0
+
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+
+        Logger.d("DeepLink -> $link")
+
         when {
             link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
                 val paid = dataUri?.getQueryParameter("paid")
+                val secondsLeft = dataUri?.getQueryParameter("timeLeft")
                 if (!paid.isNullOrEmpty() && paid == "True") {
                     Toaster.message(this, R.string.subscription_plan_activated)
+                    secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
                 } else {
                     Toaster.message(this, R.string.subscription_plan_not_activated)
                 }

@@ -76,7 +76,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
  */
 
 fun Subscription.toPresentation(): SubscriptionModel {
-    return SubscriptionModel(id, periodType, periodCount, name, price)
+    return SubscriptionModel(id, periodType, periodCount, name, price, seconds)
 }
 
 
