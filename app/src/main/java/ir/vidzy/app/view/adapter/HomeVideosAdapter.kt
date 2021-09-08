@@ -45,7 +45,6 @@ class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (Vi
                 binding.txtListHeader.setPadding(0, binding.txtListHeader.context.resources.getDimensionPixelSize(
                     R.dimen.home_video_list_padding_top), 0, 0)
             }
-
         }
     }
 }

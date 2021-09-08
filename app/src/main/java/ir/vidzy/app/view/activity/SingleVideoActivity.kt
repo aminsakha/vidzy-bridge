@@ -92,7 +92,7 @@ class SingleVideoActivity : BaseActivity() {
             showBuySubscriptionDialog()
         }
 
-        btnBack.setVidzyClickListener { finish() }
+        btnBack.setVidzyClickListener { onBackPressed() }
 
         btnPlayVideo.setVidzyClickListener {
             if (viewModel.isVideoReady()) {
@@ -316,6 +316,10 @@ class SingleVideoActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.releasePlayer()
         super.onDestroy()
+    }
+
+    override fun onBackPressed() {
+        showMainActivity()
     }
 
     /**

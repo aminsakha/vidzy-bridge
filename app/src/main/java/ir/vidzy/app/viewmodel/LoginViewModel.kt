@@ -169,7 +169,7 @@ class LoginViewModel @ViewModelInject constructor(
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
             }
-            !mobileNumber.startsWith("0") -> {
+            !mobileNumber.startsWith("09") -> {
                 errorEvent.value = R.string.login_mobile_error_without_zero.toErrorEvent()
             }
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {

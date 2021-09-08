@@ -70,7 +70,7 @@ class SeasonActivity : BaseActivity() {
 
         title?.let { txtTitle.text = it }
 
-        btnBack.setVidzyClickListener { finish() }
+        btnBack.setVidzyClickListener { onBackPressed() }
     }
 
     private fun initSeasonList(seasons: MutableList<SeasonModel>) {
@@ -116,5 +116,9 @@ class SeasonActivity : BaseActivity() {
                 seasonNoData.fade()
             }
         }
+    }
+
+    override fun onBackPressed() {
+        showMainActivity()
     }
 }

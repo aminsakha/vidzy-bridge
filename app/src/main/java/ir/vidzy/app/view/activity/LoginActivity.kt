@@ -65,7 +65,7 @@ class LoginActivity : BaseActivity() {
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                     Toaster.message(this, R.string.login_successful_page_description)
-                    finish()
+                    showMainActivity()
                 }
             }
 
@@ -142,20 +142,11 @@ class LoginActivity : BaseActivity() {
     private fun handleBackPressed() {
         when {
             viewModel.isEnterPhoneNumState() -> {
-                if (isTaskRoot) {
-                    startActivity(Intent(this, MainActivity::class.java))
-                }
-                finish()
+                showMainActivity()
             } else -> {
                 viewModel.backToTheLastState()
             }
         }
     }
-
-    override fun onStop() {
-        super.onStop()
-//        viewModel.resetLoginProcess()
-    }
-
 
 }

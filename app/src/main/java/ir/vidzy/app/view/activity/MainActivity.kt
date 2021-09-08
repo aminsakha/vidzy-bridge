@@ -11,6 +11,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
@@ -102,6 +103,14 @@ class MainActivity : BaseActivity() {
             }
         })
         viewModel.getAllSerials()
+    }
+
+    private fun changeShowMoreButtonState(show: Boolean) {
+        if (show) {
+            btnShowMore.show()
+        } else {
+            btnShowMore.hide()
+        }
     }
 
     /**

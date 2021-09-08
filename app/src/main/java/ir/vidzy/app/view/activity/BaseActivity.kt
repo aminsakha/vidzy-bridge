@@ -32,6 +32,13 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
+    fun showMainActivity() {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        finish()
+    }
+
 
     fun showLoginActivity(showToast: Boolean = true) {
         lifecycleScope.launch {
