@@ -61,9 +61,16 @@ internal fun SeasonItem.toDomain(): Season {
 }
 
 internal fun VideoItem.toDomain(): Video {
+    val productType = when(cmsProductTypeUniqueId) {
+        "serial" -> ProductType.Serial
+        "season" -> ProductType.Season
+        "episode" -> ProductType.Episode
+        else -> ProductType.Film
+    }
     return Video(
         postId = postId,
         entityId = entityId,
+        type= productType,
         name= name,
         description = description,
         price = price,

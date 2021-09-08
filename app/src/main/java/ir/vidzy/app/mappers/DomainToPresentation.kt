@@ -55,6 +55,7 @@ fun Video.toPresentation(): VideoModel {
     return VideoModel(
         postId = postId,
         entityId = entityId,
+        type = type,
         title = name,
         image = thumbnail,
         videoHash = videoHash,

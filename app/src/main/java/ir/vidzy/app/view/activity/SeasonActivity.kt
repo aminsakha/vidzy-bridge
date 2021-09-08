@@ -9,23 +9,34 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
-import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
 import kotlinx.android.synthetic.main.activity_seeason.*
+import kotlinx.android.synthetic.main.activity_seeason.btnBack
 
 @AndroidEntryPoint
 class SeasonActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_SERIAL_ID = "serial_id_extra"
-        private const val EXTRA_SERIAL_TITLE = "serial_title_extra"
+        private const val EXTRA_SEASON_ID = "season_id_extra"
+        private const val EXTRA_TITLE = "title_extra"
 
-        fun showSeason(context: Context, serialId: Long, serialTitle: String) {
+        fun showSerial(context: Context, serialId: Long, title: String) {
             val intent = Intent(context, SeasonActivity::class.java)
             intent.putExtra(EXTRA_SERIAL_ID, serialId)
-            intent.putExtra(EXTRA_SERIAL_TITLE, serialTitle)
+            intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSeason(context: Context, seasonId: Long, title: String) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            intent.putExtra(EXTRA_TITLE, title)
             context.startActivity(intent)
         }
     }
@@ -43,13 +54,13 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        val serialId = intent.extras?.getLong(EXTRA_SERIAL_ID)
-        title = intent.extras?.getString(EXTRA_SERIAL_TITLE).toString()
-        serialId?.let {
-            viewModel.setSerialIdAndLoadSeasons(it)
-        } ?: kotlin.run {
-            Toaster.error(this, R.string.season_id_failure)
-            finish()
+        title = intent.extras?.getString(EXTRA_TITLE).toString()
+        intent.extras?.let { extras ->
+            if (extras.containsKey(EXTRA_SERIAL_ID)) {
+                viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
+            } else if (extras.containsKey(EXTRA_SEASON_ID)) {
+                viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
+            }
         }
     }
 
@@ -70,7 +81,16 @@ class SeasonActivity : BaseActivity() {
         seasonList.adapter = SerialsSeasonAdapter(seasons, onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
+    }
 
+    private fun initEpisodesList(episodes: MutableList<VideoModel>) {
+        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        seasonList.layoutManager = layoutManager
+        seasonList.itemAnimator = DefaultItemAnimator()
+        seasonList.setHasFixedSize(true)
+        seasonList.adapter = GridVideoListAdapter(episodes, onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
+        })
     }
 
     private fun initObservers() {
@@ -83,6 +103,10 @@ class SeasonActivity : BaseActivity() {
 
         viewModel.seasons.observe(this) { seasons ->
             initSeasonList(seasons)
+        }
+
+        viewModel.episodes.observe(this) { episodes ->
+            initEpisodesList(episodes)
         }
 
         viewModel.noVideosFound.observe(this) {

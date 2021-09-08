@@ -7,7 +7,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.SearchVideoListAdapter
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FavouritesViewModel
 import kotlinx.android.synthetic.main.activity_favourites.*
@@ -34,7 +34,7 @@ class FavouritesActivity : BaseActivity() {
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        favouritesList.adapter = SearchVideoListAdapter(arrayListOf(), onClick = { video ->
+        favouritesList.adapter = GridVideoListAdapter(arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
         favouritesList.addOnScrollListener(object :
@@ -57,7 +57,7 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            favouritesList.adapter?.let { (it as SearchVideoListAdapter).addAll(videos) }
+            favouritesList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
         }
 
         viewModel.noVideosFound.observe(this) {

@@ -7,8 +7,8 @@ import ir.vidzy.app.databinding.RowSearchVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class SearchVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
-    BaseRecyclerAdapter<VideoModel, SearchVideoListAdapter.SearchVideoViewHolder>(objects) {
+class GridVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
+    BaseRecyclerAdapter<VideoModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
