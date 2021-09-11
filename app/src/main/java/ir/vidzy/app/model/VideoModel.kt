@@ -1,6 +1,7 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import ir.vidzy.domain.model.ProductType
 import kotlinx.android.parcel.Parcelize
 
 /**
@@ -8,15 +9,25 @@ import kotlinx.android.parcel.Parcelize
  */
 
 @Parcelize
-data class VideoModel(val entityId: Long, val postId: Long, val title: String, val image: String?, var videoHash: String?, val price: Int, var isFaved: Boolean): Parcelable {
-    fun isLocked() : Boolean = price > 0
+data class VideoModel(
+    val entityId: Long,
+    val postId: Long,
+    val type: ProductType,
+    val title: String,
+    val image: String?,
+    var videoHash: String?,
+    val price: Int,
+    var isFaved: Boolean
+) : Parcelable {
 
-    fun isOkToShowVideo(isLoggedIn: Boolean): Boolean {
-        if (!isLocked())
-            return true
+    fun isLocked(): Boolean = price > 0 && videoHash.isNullOrEmpty()
 
-        return isLoggedIn
-    }
+    fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
+
+    fun isSeason(): Boolean = type == ProductType.Season
+
+    fun isSerial(): Boolean = type == ProductType.Serial
+
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)

@@ -5,6 +5,7 @@ import ir.vidzy.data.source.remote.RemoteSerialDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 class SerialDataSource @Inject constructor(
@@ -20,5 +21,8 @@ class SerialDataSource @Inject constructor(
         return remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(serialId)
     }
 
+    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
+        return remoteSerialDataSource.getEpisodesOfSeason(seasonId)
+    }
 
 }

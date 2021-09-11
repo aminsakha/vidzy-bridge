@@ -10,7 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.SearchVideoListAdapter
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
 import kotlinx.android.synthetic.main.activity_search.*
@@ -38,7 +38,7 @@ class SearchActivity : BaseActivity() {
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
-        searchList.adapter = SearchVideoListAdapter(arrayListOf(), onClick = { video ->
+        searchList.adapter = GridVideoListAdapter(arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
         searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
@@ -72,7 +72,7 @@ class SearchActivity : BaseActivity() {
     private fun searchForTheWord() {
         edtSearchFor.text.toString().let { word ->
             if (!viewModel.isTheSameWord(word))
-                searchList.adapter?.let { (it as SearchVideoListAdapter).clear() }
+                searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
             viewModel.searchTheWord(word)
         }
     }
@@ -83,7 +83,7 @@ class SearchActivity : BaseActivity() {
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            searchList.adapter?.let { (it as SearchVideoListAdapter).addAll(videos) }
+            searchList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
         }
 
         viewModel.noVideosFound.observe(this) {

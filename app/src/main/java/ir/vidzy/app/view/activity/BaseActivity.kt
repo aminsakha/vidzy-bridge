@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -18,6 +19,11 @@ open class BaseActivity : AppCompatActivity() {
         private const val ACTION_CHARGE_WALLET = "wallet"
     }
 
+    var subscriptionSecondsLeft: Long = 0
+
+    /**
+     * Loading dialog
+     */
     private var loadingDialog: DialogFragment? = null
 
     fun showLoadingDialog() {
@@ -27,6 +33,17 @@ open class BaseActivity : AppCompatActivity() {
 
     fun hideLoadingDialog() {
         loadingDialog?.dismiss()
+    }
+
+
+    /**
+     * Show activity
+     */
+    fun showMainActivity() {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        finish()
     }
 
 
@@ -50,6 +67,9 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Handle intent
+     */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         // check for payment or deep link data
@@ -58,10 +78,22 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    fun isSubscriptionActive(): Boolean = subscriptionSecondsLeft > 0
+
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+
+        Logger.d("DeepLink -> $link")
+
         when {
             link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
-                dataUri?.let { Toaster.message(this, R.string.subscription_plan_activated) }
+                val paid = dataUri?.getQueryParameter("paid")
+                val secondsLeft = dataUri?.getQueryParameter("timeLeft")
+                if (!paid.isNullOrEmpty() && paid == "True") {
+                    Toaster.message(this, R.string.subscription_plan_activated)
+                    secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
+                } else {
+                    Toaster.message(this, R.string.subscription_plan_not_activated)
+                }
             }
         }
     }

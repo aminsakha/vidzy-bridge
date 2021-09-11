@@ -3,6 +3,7 @@ package ir.vidzy.data.model.response
 data class SerialItem(
     override val postId: Long,
     override val entityId: Long,
+    override val cmsProductTypeUniqueId: String,
     override val name: String,
     override val description: String,
     override val price: Int,
@@ -12,6 +13,7 @@ data class SerialItem(
 data class SeasonItem(
     override val postId: Long,
     override val entityId: Long,
+    override val cmsProductTypeUniqueId: String,
     override val name: String,
     override val description: String,
     override val price: Int,
@@ -22,6 +24,7 @@ data class SeasonItem(
 data class VideoItem(
     override val postId: Long,
     override val entityId: Long,
+    override val cmsProductTypeUniqueId: String,
     override val name: String,
     override val description: String,
     override val price: Int,

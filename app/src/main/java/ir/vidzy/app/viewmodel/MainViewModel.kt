@@ -29,7 +29,8 @@ class MainViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -47,12 +48,14 @@ class MainViewModel @ViewModelInject constructor(
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
     private val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
-    var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
 
     // edit profile dialog
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+
+    val subscriptionTimeUpdated: MutableLiveData<Long> = MutableLiveData()
 
     init {
         // set initial value
@@ -269,5 +272,19 @@ class MainViewModel @ViewModelInject constructor(
         super.onCleared()
     }
 
+    /**
+     * Subscription
+     * update subscription status onResume
+     */
+
+    fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            when(val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
+                is Result.Success -> {
+                    subscriptionTimeUpdated.value = response.data
+                }
+            }
+        }
+    }
 
 }

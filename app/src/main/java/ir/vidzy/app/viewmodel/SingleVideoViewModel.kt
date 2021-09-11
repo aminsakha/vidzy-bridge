@@ -5,6 +5,11 @@ import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.source.MediaSource
+import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.google.android.exoplayer2.upstream.DataSource
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
+import com.google.android.exoplayer2.upstream.HttpDataSource
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -16,12 +21,15 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
+import java.net.HttpURLConnection
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel() {
+
+    private var userToken: String? = ""
 
     private lateinit var videoModel: VideoModel
 
@@ -33,6 +41,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
@@ -47,6 +56,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
 
+
+    init {
+        userToken = videoRepositoryUseCase.getToken()
+    }
 
     /**
      * Video player
@@ -85,7 +98,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     when (state) {
                         Player.STATE_READY -> videoIsLoading.value = false
                         Player.STATE_BUFFERING -> videoIsLoading.value = true
-                        Player.STATE_ENDED -> playNextVideo()
+                        Player.STATE_ENDED -> videoIsPlaying.value = false
                     }
                 }
 
@@ -96,21 +109,55 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     super.onMediaItemTransition(mediaItem, reason)
-                     mediaItem?.mediaMetadata?.title.toString().let {
-                         newVideoIsPlaying.value = it
+                    mediaItem?.mediaMetadata?.title.toString().let {
+                        newVideoIsPlaying.value = it
                     }
-
                 }
 
                 override fun onPlayerError(error: ExoPlaybackException) {
                     super.onPlayerError(error)
-                    if (error.type == ExoPlaybackException.TYPE_SOURCE) {
-                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_source_error)
-                    } else {
+                    error.cause?.let {
+                        if (it is HttpDataSource.InvalidResponseCodeException) {
+                            when (it.responseCode) {
+                                HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                                    refreshTokenAndSetMediaSource()
+                                }
+                                HttpURLConnection.HTTP_NOT_FOUND -> {
+                                    errorEvent.value =
+                                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
+                                }
+                                HttpURLConnection.HTTP_FORBIDDEN -> {
+                                    errorEvent.value =
+                                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
+                                }
+                                else -> {
+                                    errorEvent.value =
+                                        ErrorEvent(textRes = R.string.video_play_source_error)
+                                }
+                            }
+                        }
+                    } ?: kotlin.run {
                         errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
                     }
                 }
             })
+        }
+    }
+
+    private fun refreshTokenAndSetMediaSource() {
+        viewModelScope.launch {
+            videoIsLoading.value = true
+            when (val result = videoRepositoryUseCase.refreshToken()) {
+                is Result.Success -> {
+                    userToken = result.data
+
+                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
+                    addVideosToPlayer(remainedPlaylist)
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
         }
     }
 
@@ -120,39 +167,50 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
         createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
-                setMediaItem(mediaItem)
+                setMediaSource(mediaItem)
                 playWhenReady = playWhenIsReady
                 videoIsLoading.value = true
+                needSubscription.value = false
                 prepare()
             }
         }
     }
 
-    private fun addVideosToPlayer() {
-        relativeVideos.value?.let { relatedVideos ->
-            val mediaItems: MutableList<MediaItem> = mutableListOf()
+    private fun addVideosToPlayer(videos: MutableList<VideoModel>?, clearCurrentPlayList: Boolean = false) {
+        videos?.let { relatedVideos ->
+            val mediaSource: MutableList<MediaSource> = mutableListOf()
             relatedVideos.forEach { video ->
                 createMediaItem(video)?.let {
                     playlist.add(video)
-                    mediaItems.add(it)
+                    mediaSource.add(it)
                 }
             }
             videoPlayer?.apply {
-                addMediaItems(mediaItems)
+                if (clearCurrentPlayList)
+                    clearMediaItems()
+                addMediaSources(mediaSource)
             }
         }
+
+
     }
 
-    private fun createMediaItem(videoModel: VideoModel): MediaItem? {
+    private fun createMediaItem(videoModel: VideoModel): MediaSource? {
         videoModel.videoHash?.let { hash ->
-            return MediaItem.Builder()
-                .setUri(createVideoUrlFromHash(hash))
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(videoModel.title)
+            val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
+                .setUserAgent("ExoPlayer_Vidzy")
+                .setDefaultRequestProperties(hashMapOf("Authorization" to "Bearer $userToken"))
+            return ProgressiveMediaSource.Factory(dataSourceFactory)
+                .createMediaSource(MediaItem.Builder()
+                        .setUri(createVideoUrlFromHash(hash))
+                        .setMediaMetadata(
+                            MediaMetadata.Builder()
+                                .setTitle(videoModel.title)
+                                .build()
+                        )
                         .build()
                 )
-                .build()
+
         }
 
         return null
@@ -166,12 +224,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun pausePlayer() {
         videoPlayer?.apply { pause() }
-    }
-
-    private fun playNextVideo() {
-//        relativeVideos.value?.let {
-//            setVideo(it[0], true)
-//        }
     }
 
     fun releasePlayer() {
@@ -197,13 +249,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
                 is Result.Success -> {
+                    needSubscription.value = false
                     setVideoHash(result.data)
                 }
                 is Result.Error -> {
                     videoIsLoading.value = false
                     if (result.error is Error.AccessDenied) {
-                        errorEvent.value =
-                            ErrorEvent(textRes = R.string.video_play_access_denied_error)
                         needSubscription.value = true
                     } else {
                         handleError(result.error)
@@ -216,7 +267,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
-    private fun getRelativeVideos() {
+    fun getRelativeVideos() {
         if (!hasMoreRelatedVideo)
             return
 
@@ -226,6 +277,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
 
         viewModelScope.launch {
+            relativeVideosNoData.value = false
             relativeVideosLoading.value = true
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
@@ -233,14 +285,20 @@ class SingleVideoViewModel @ViewModelInject constructor(
             ).also { relativeVideosLoading.value = false }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
-                        addVideosToPlayer()
+                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        addVideosToPlayer(relativeVideos.value)
                         relativeVideosPageNumber++
                     } else {
+                        if (relativeVideosPageNumber == 0)
+                            relativeVideosNoData.value = true
                         hasMoreRelatedVideo = false
                     }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    if (relativeVideosPageNumber == 0)
+                        relativeVideosNoData.value = true
+
+                    handleError(result.error)
+                }
             }
         }
     }

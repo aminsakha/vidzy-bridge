@@ -8,6 +8,15 @@ import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
 class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) : IVideoRepository {
+
+    override fun getToken(): String? {
+        return videoDataSource.getToken()
+    }
+
+    override suspend fun refreshToken(): Result<String> {
+        return videoDataSource.refreshToken()
+    }
+
     override suspend fun saveLastSeenVideo(video: Video) {
         videoDataSource.saveLastSeenVideo(video)
     }

@@ -7,6 +7,17 @@ import javax.inject.Inject
 
 class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository){
 
+    /**
+     * Token
+     */
+    fun getToken(): String? = iVideoRepository.getToken()
+
+    suspend fun refreshToken(): Result<String> = iVideoRepository.refreshToken()
+
+    /**
+     * Video
+     */
+
     suspend fun saveLastSeenVideo(video: Video) = iVideoRepository.saveLastSeenVideo(video)
 
     suspend fun getLastSeenVideo() = iVideoRepository.getLastSeenVideo()

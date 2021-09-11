@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <FrameLayout
+        android:id="@+id/subscriptionContentFrame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/margin_padding_xLarge"
+        android:background="@drawable/bg_dialogs" />
+
+
+    <!--close button-->
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnSubscriptionClose"
+        style="@style/ImageButton"
+        android:layout_alignTop="@+id/subscriptionContentFrame"
+        android:layout_alignRight="@+id/subscriptionContentFrame"
+        android:layout_marginTop="-15dp"
+        android:layout_marginRight="-15dp"
+        app:ib_icon="@drawable/ic_close" />
+
+    <TextView
+        android:id="@+id/btnSubscriptionAction"
+        style="@style/Button.Green"
+        android:layout_alignBottom="@+id/subscriptionContentFrame"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/primary_btn_negative_margin"
+        android:text="@string/subscription_plan_button_title"/>
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_back_button" />
+
+</RelativeLayout>

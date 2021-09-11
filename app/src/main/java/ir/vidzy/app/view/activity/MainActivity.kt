@@ -13,8 +13,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
@@ -56,7 +54,7 @@ class MainActivity : BaseActivity() {
         }
 
         btnShowMore.setVidzyClickListener {
-            homeLists.smoothScrollToPosition(2)
+            homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
         }
 
         // searchBox
@@ -83,18 +81,10 @@ class MainActivity : BaseActivity() {
         homeLists.itemAnimator = DefaultItemAnimator()
         homeLists.setHasFixedSize(true)
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
-            SingleVideoActivity.showVideo(this, video)
-        })
-
-        homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                super.onScrollStateChanged(recyclerView, newState)
-                try {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
-                    }
-                } catch (e: Exception) {
-                }
+            when {
+                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
+                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
         })
     }
@@ -105,7 +95,7 @@ class MainActivity : BaseActivity() {
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
         mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
-            SeasonActivity.showSeason(this, serialId = serial.id, serial.name)
+            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
@@ -209,6 +199,11 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        // subscription
+        viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
+            subscriptionSecondsLeft = seconds
+        }
+
     }
 
     private fun showEditProfileDialog() {
@@ -219,16 +214,11 @@ class MainActivity : BaseActivity() {
             viewModel.getUserAvatar(),
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
-            }, null, onBuySubscription = {
+            }, subscriptionSecondsLeft, onBuySubscription = {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    DialogManager.showBuySubscriptionDialog(
-                        this@MainActivity,
-                        BuildConfig.PAYMENT_REDIRECT_URL
-                    ) { paymentUrl ->
-                        openUrlInChromeTab(paymentUrl)
-                    }
+                    startActivity(Intent(this@MainActivity, SubscriptionActivity::class.java))
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()
@@ -251,8 +241,8 @@ class MainActivity : BaseActivity() {
      *  MainMenu animations
      */
     private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX =
-            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuParent.translationX = resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuVisible = false
     }
 
     private fun animateMainMenu() {
@@ -305,6 +295,7 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeVideos()
         viewModel.checkForUpdate()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onStart() {
@@ -314,7 +305,6 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
         }
         closeMainMenuInstantly()
-
     }
 
     override fun onBackPressed() {

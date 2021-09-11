@@ -7,7 +7,9 @@ data class Subscription(
     val periodCount: Int,
     val name: String,
     val price: Int,
-    val enable: Boolean
+    val tax: Int,
+    val enable: Boolean,
+    val seconds: Long
 )
 
 enum class PeriodType {
@@ -17,5 +19,7 @@ enum class PeriodType {
 data class SubscriptionRequest(
     val plan: Subscription,
     val status: String,
-    val paymentURL: String
-)
+    val paymentURL: String?
+) {
+    fun isConfirmed() : Boolean = status == "SUBSCRIPTION_CONFIRM"
+}

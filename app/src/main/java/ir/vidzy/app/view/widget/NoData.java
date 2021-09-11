@@ -88,5 +88,22 @@ public class NoData extends FrameLayout {
         button.setVisibility(GONE);
         this.buttonClickListener = null;
     }
+
+    /**
+     * @param title               text
+     * @param buttonText               button's text
+     * @param buttonClickListener               Click listener
+     */
+    public void setData(@StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        iconImage.setVisibility(GONE);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
 }
 

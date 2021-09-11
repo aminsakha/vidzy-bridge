@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -16,13 +17,20 @@ class SeasonViewModel @ViewModelInject constructor(
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
+    private var seasonId: Long by initOnce()
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
+    val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
 
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
         getAllSeasonsAndEpisodes()
+    }
+
+    fun setSeasonIdAndLoadSeasons(seasonId: Long) {
+        this.seasonId = seasonId
+        getAllEpisodes()
     }
 
     private fun getAllSeasonsAndEpisodes() {
@@ -37,6 +45,31 @@ class SeasonViewModel @ViewModelInject constructor(
                         noVideosFound.value = true
                     } else {
                         seasons.value = response.data.map { it.toPresentation() }.toMutableList()
+                    }
+                }
+                is Result.Error -> {
+                    when(response.error) {
+                        is Error.NotFound -> noVideosFound.value = true
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+
+    }
+
+    private fun getAllEpisodes() {
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        noVideosFound.value = true
+                    } else {
+                        episodes.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
                 is Result.Error -> {

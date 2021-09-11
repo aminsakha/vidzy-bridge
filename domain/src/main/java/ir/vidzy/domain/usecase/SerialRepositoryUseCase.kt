@@ -9,4 +9,6 @@ class SerialRepositoryUseCase @Inject constructor(private val iSerialRepository:
 
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long) = iSerialRepository.getSeasonsOfSerialWithEpisodes(serialId)
 
+    suspend fun getEpisodesOfSeason(seasonId: Long) = iSerialRepository.getEpisodesOfSeason(seasonId)
+
 }

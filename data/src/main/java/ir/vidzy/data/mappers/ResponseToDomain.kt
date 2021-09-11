@@ -61,9 +61,16 @@ internal fun SeasonItem.toDomain(): Season {
 }
 
 internal fun VideoItem.toDomain(): Video {
+    val productType = when(cmsProductTypeUniqueId) {
+        "serial" -> ProductType.Serial
+        "season" -> ProductType.Season
+        "episode" -> ProductType.Episode
+        else -> ProductType.Film
+    }
     return Video(
         postId = postId,
         entityId = entityId,
+        type= productType,
         name= name,
         description = description,
         price = price,
@@ -107,11 +114,17 @@ internal fun SubscriptionItem.toDomain() :Subscription {
         else-> PeriodType.MONTHLY
     }
 
+    val seconds: Long = periodCount.toLong() * when (periodType) {
+        PeriodType.DAILY -> 24 * 3600
+        PeriodType.MONTHLY -> 30 * 24 * 3600
+        PeriodType.YEARLY -> 365 * 24 * 3600
+    }
+
     return Subscription(
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, price, enable
+        periodCount, name, price / 10,calculateTex(), enable, seconds - 1
     )
 }
 

@@ -10,6 +10,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 class RemoteSerialDataSource @Inject constructor(
@@ -44,7 +45,7 @@ class RemoteSerialDataSource @Inject constructor(
                 val seasons: MutableList<SeasonItem> = mutableListOf()
                 response.body.result?.let {
                     it.forEach { season ->
-                        getEpisodesOfSeason(season.entityId)?.let { episodes ->
+                        getEpisodesOfEachSeason(season.entityId)?.let { episodes ->
                             season.episodes = episodes
                             seasons.add(season)
                         }
@@ -69,7 +70,7 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getEpisodesOfSeason(seasonId: Long): List<VideoItem>? {
+    private suspend fun getEpisodesOfEachSeason(seasonId: Long): List<VideoItem>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 return if (response.body.result.isNullOrEmpty())
@@ -78,6 +79,26 @@ class RemoteSerialDataSource @Inject constructor(
                     response.body.result
             }
             else -> null
+        }
+    }
+
+    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
+        return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    return Result.Success(it.map { item -> item.toDomain() })
+                }
+                Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 

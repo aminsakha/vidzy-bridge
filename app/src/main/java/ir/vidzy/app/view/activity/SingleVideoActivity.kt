@@ -10,7 +10,6 @@ import android.transition.Transition
 import android.transition.TransitionManager
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
@@ -66,7 +65,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        scaleVideoParent()
+        setPLayerRoundCorner()
         videoView.controllerAutoShow = false
         videoView.controllerShowTimeoutMs = 3000
 
@@ -84,16 +83,16 @@ class SingleVideoActivity : BaseActivity() {
 
         // lock
         if (viewModel.isVideoLocked()) {
-            btnLock.show()
+            setLockedState()
         } else {
-            btnLock.hide()
+            setNotLockedState()
         }
 
-        btnLock.setVidzyClickListener {
+        btnBuySubscription.setVidzyClickListener {
             showBuySubscriptionDialog()
         }
 
-        btnBack.setVidzyClickListener { finish() }
+        btnBack.setVidzyClickListener { onBackPressed() }
 
         btnPlayVideo.setVidzyClickListener {
             if (viewModel.isVideoReady()) {
@@ -113,30 +112,36 @@ class SingleVideoActivity : BaseActivity() {
             )
         }
 
+        // relative videos
         initRelativeVideosList()
+        relativeNoData.setData(R.string.video_related_not_found, R.string.retry) {
+            viewModel.getRelativeVideos()
+        }
+
     }
 
-    private fun scaleVideoParent() {
-        // scale the video parent
-        try {
-            playerParent.post {
-                try {
-                    playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
-                    setPLayerRoundCorner()
-                } catch (e: Exception) {
-                }
-            }
-        } catch (e: Exception) {
-        }
+    private fun setLockedState() {
+        btnBuySubscription.show()
+        btnPlayVideo.hide()
+    }
+
+    private fun setNotLockedState() {
+        btnBuySubscription.gone()
+        btnPlayVideo.show()
     }
 
     private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
         video?.let {
-            viewModel.setVideo(it, playWhenReady)
-            relativeVideoList.adapter?.let { adapter ->
-                (adapter as RelativeVideosAdapter).clear()
+            if (playWhenReady && it.isLocked()) {
+                showBuySubscriptionDialog()
+            } else {
+                setNotLockedState()
+                viewModel.setVideo(it, playWhenReady)
+                relativeVideoList.adapter?.let { adapter ->
+                    (adapter as RelativeVideosAdapter).clear()
+                }
+                isFullScreenForFirstTime = false
             }
-            isFullScreenForFirstTime = false
         }
 
     }
@@ -157,12 +162,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        DialogManager.showBuySubscriptionDialog(
-            this,
-            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL
-        ) { paymentUrl ->
-            openUrlInChromeTab(paymentUrl)
-        }
+        startActivity(Intent(this, SubscriptionActivity::class.java))
     }
 
 
@@ -230,12 +230,13 @@ class SingleVideoActivity : BaseActivity() {
             videoLoading.changeState(it)
         }
 
-        viewModel.needSubscription.observe(this) {
-            videoLoading.stop()
-            setNotPlayVideo()
-            lifecycleScope.launch {
-                delay(1000)
-                showBuySubscriptionDialog()
+        viewModel.needSubscription.observe(this) { locked ->
+            if (locked) {
+                videoLoading.stop()
+                setNotPlayVideo()
+                setLockedState()
+            } else {
+                setNotLockedState()
             }
         }
 
@@ -250,7 +251,6 @@ class SingleVideoActivity : BaseActivity() {
 
                     btnPlayVideo.hide()
                 }
-
                 keepScreenOn()
             } else {
                 disableKeepScreenOn()
@@ -258,7 +258,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.newVideoIsPlaying.observe(this) { title ->
-                videoTitle.text = title
+            videoTitle.text = title
         }
 
         // Fav
@@ -278,6 +278,13 @@ class SingleVideoActivity : BaseActivity() {
                 relativeVideosLoading.pauseAnimation()
                 relativeVideosLoading.gone()
             }
+        }
+
+        viewModel.relativeVideosNoData.observe(this) {
+            if (it)
+                relativeNoData.unFade()
+            else
+                relativeNoData.fade()
         }
 
         viewModel.relativeVideos.observe(this) { videos ->
@@ -304,6 +311,10 @@ class SingleVideoActivity : BaseActivity() {
         super.onDestroy()
     }
 
+    override fun onBackPressed() {
+        showMainActivity()
+    }
+
     /**
      * Animations
      */
@@ -314,29 +325,27 @@ class SingleVideoActivity : BaseActivity() {
         val constraint2 = ConstraintSet()
         constraint2.clone(this, R.layout.activity_single_video_alt)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            val transition: Transition = ChangeBounds()
-            transition.addListener(object : Transition.TransitionListener {
-                override fun onTransitionStart(@NonNull transition: Transition?) {}
-                override fun onTransitionEnd(@NonNull transition: Transition?) {
-                    if (isFullScreen) {
-                        isFullScreenForFirstTime = true
-                        playerParent.setBackgroundResource(R.color.black)
-                    } else {
-                        playerParent.postDelayed({ scaleVideoParent() }, 1000)
-                        playerParent.setBackgroundResource(R.color.transparent)
-                    }
+        val transition: Transition = ChangeBounds()
+        transition.addListener(object : Transition.TransitionListener {
+            override fun onTransitionStart(@NonNull transition: Transition?) {}
+            override fun onTransitionEnd(@NonNull transition: Transition?) {
+                if (isFullScreen) {
+                    isFullScreenForFirstTime = true
+                    playerParent.setBackgroundResource(R.color.black)
+                } else {
+                    playerParent.setBackgroundResource(R.color.transparent)
+                    setPLayerRoundCorner()
                 }
+            }
 
-                override fun onTransitionCancel(@NonNull transition: Transition?) {}
-                override fun onTransitionPause(@NonNull transition: Transition?) {}
-                override fun onTransitionResume(@NonNull transition: Transition?) {}
-            })
-            TransitionManager.beginDelayedTransition(root, transition)
-            val constraint = if (isFullScreen) constraint1 else constraint2
-            constraint.applyTo(root)
-            isFullScreen = !isFullScreen
-            videoView.hideController()
-        }
+            override fun onTransitionCancel(@NonNull transition: Transition?) {}
+            override fun onTransitionPause(@NonNull transition: Transition?) {}
+            override fun onTransitionResume(@NonNull transition: Transition?) {}
+        })
+        TransitionManager.beginDelayedTransition(root, transition)
+        val constraint = if (isFullScreen) constraint1 else constraint2
+        constraint.applyTo(root)
+        isFullScreen = !isFullScreen
+        videoView.hideController()
     }
 }

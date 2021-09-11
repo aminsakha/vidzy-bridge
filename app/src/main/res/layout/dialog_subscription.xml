@@ -4,7 +4,7 @@
     android:id="@+id/dialogParent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:alpha="1"
+    android:alpha="0"
     android:background="@color/dialog_back_color">
 
     <androidx.constraintlayout.widget.Guideline
@@ -29,7 +29,7 @@
         android:layout_height="0dp"
         android:layout_centerInParent="true"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:background="@drawable/bg_dialogs"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
@@ -37,10 +37,15 @@
         app:layout_constraintTop_toTopOf="@+id/topGuideline">
 
         <TextView
-            style="@style/Text.White"
-            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            style="@style/Text.White.Bold"
             android:textSize="@dimen/text_size_header"
+            android:layout_marginTop="@dimen/margin_padding_xxLarge"
             android:text="@string/subscription_plan_dialog_title"/>
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.3"/>
 
         <!--subscriptions-->
         <androidx.recyclerview.widget.RecyclerView
@@ -48,20 +53,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fadingEdge="horizontal"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
             android:paddingLeft="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_normal"
             android:layout_gravity="center"
             android:requiresFadingEdge="horizontal" />
 
-        <!-- avatar loading-->
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/subscriptionsLoading"
-            android:layout_gravity="center"
-            style="@style/LottieLoadingView"/>
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
 
     </LinearLayout>
+
+    <!--loading-->
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/subscriptionsLoading"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        style="@style/LottieLoadingView"/>
 
     <!--close button-->
     <FrameLayout

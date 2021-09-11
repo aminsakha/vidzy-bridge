@@ -36,13 +36,13 @@ object DialogManager {
         currentAge: Int = 0,
         currentAvatar: String? = null,
         onNewData: (String, Int, String?) -> Unit,
-        subscriptionDaysLeft: String?,
+        subscriptionSecondsLeft: Long,
         onBuySubscription: () -> Unit,
         onLogout: () -> Unit,
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionDaysLeft, onBuySubscription, onLogout)
+                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionSecondsLeft, onBuySubscription, onLogout)
             showDialogFragment(
                 context,
                 dialog,
@@ -73,13 +73,14 @@ object DialogManager {
 
     fun showBuySubscriptionDialog(
         context: Context?,
-        redirectUri: String,
-        goForPayment: (String) -> Unit
+        goForPayment: (String) -> Unit,
+        subscriptionActivated: () -> Unit,
+        onDismiss: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                SubscriptionsDialog().setValues(redirectUri, goForPayment),
+                SubscriptionsDialog().setValues(goForPayment, subscriptionActivated, onDismiss),
                 "SubscriptionsDialogFragment"
             )
         }

@@ -61,11 +61,16 @@
             android:screenOrientation="landscape" />
 
         <activity
+            android:name=".view.activity.SubscriptionActivity"
+            android:screenOrientation="landscape" />
+
+        <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
 
         <activity
             android:name=".view.activity.SeasonActivity"
+            android:theme="@style/Vidzy.Season"
             android:screenOrientation="landscape" />
 
         <activity
@@ -79,6 +84,7 @@
             android:name=".view.activity.SingleVideoActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"
+            android:theme="@style/Vidzy.Season"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:usesCleartextTraffic="true">
 

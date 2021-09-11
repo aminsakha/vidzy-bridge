@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowHomeVideosBinding
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoGroupModel
@@ -23,14 +24,14 @@ class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (Vi
     }
 
     override fun onBindViewHolder(holder: VideoListViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), position)
     }
 
 
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoGroupModel: VideoGroupModel) {
+        fun bind(videoGroupModel: VideoGroupModel, position: Int) {
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
             binding.videoList.layoutManager = LinearLayoutManager(binding.videoList.context, LinearLayoutManager.HORIZONTAL, false)
@@ -39,6 +40,13 @@ class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (Vi
                 onClick(video)
             }
             binding.videoList.adapter = adapter
+
+            if (position == 0) {
+                binding.txtListHeader.setPadding(0, binding.txtListHeader.context.resources.getDimensionPixelSize(
+                    R.dimen.home_video_list_padding_top), 0, 0)
+            } else {
+                binding.txtListHeader.setPadding(0, 0, 0, 0)
+            }
         }
     }
 }

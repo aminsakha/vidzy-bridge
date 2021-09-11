@@ -55,6 +55,7 @@ fun Video.toPresentation(): VideoModel {
     return VideoModel(
         postId = postId,
         entityId = entityId,
+        type = type,
         title = name,
         image = thumbnail,
         videoHash = videoHash,
@@ -76,7 +77,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
  */
 
 fun Subscription.toPresentation(): SubscriptionModel {
-    return SubscriptionModel(id, periodType, periodCount, name, price)
+    return SubscriptionModel(id, periodType, periodCount, name, price, tax, seconds)
 }
 
 

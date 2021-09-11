@@ -5,6 +5,7 @@ import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -14,13 +15,23 @@ import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
     private val videoApiService: VideoApiService,
+    private val tokenRefresher: TokenRefresher,
     private val vidzyPreferences: VidzyPreferences
 ) {
 
+    fun getToken(): String? = vidzyPreferences.userToken
+
+    suspend fun refreshToken() : Result<String> {
+        val token = tokenRefresher.refreshToken()
+        token?.let {
+            return Result.Success(it)
+        } ?: kotlin.run {
+            return Result.Error(Error.NotLoggedIn)
+        }
+    }
+
     suspend fun saveLastSeenVideo(video: Video) {
         vidzyPreferences.lastSeenVideo = Gson().toJson(video)
-
-
     }
 
     suspend fun getLastSeenVideo(): Video? {

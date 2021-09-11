@@ -9,6 +9,7 @@ import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.VideoDataSource
+import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
@@ -30,6 +31,6 @@ class VideoModule {
     fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) = VideoRepositoryUseCase(videoRepository)
 
     @Provides
-    fun providesVideoDataSource(videoApiService: VideoApiService, vidzyPreferences: VidzyPreferences) = VideoDataSource(videoApiService, vidzyPreferences)
+    fun providesVideoDataSource(videoApiService: VideoApiService, tokenRefresher: TokenRefresher, vidzyPreferences: VidzyPreferences) = VideoDataSource(videoApiService, tokenRefresher, vidzyPreferences)
 
 }

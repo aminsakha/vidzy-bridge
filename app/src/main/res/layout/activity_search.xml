@@ -51,9 +51,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/searchBox"
+        android:clipToPadding="false"
         android:paddingTop="@dimen/margin_padding_normal"
-        android:paddingBottom="@dimen/margin_padding_large"
-        />
+        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        android:scrollbarStyle="outsideOverlay" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/searchLoading"
@@ -63,7 +64,7 @@
 
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/searchNoData"
-        android:layout_centerInParent="true"
-        style="@style/NoData"/>
+        style="@style/NoData"
+        android:layout_centerInParent="true" />
 
 </RelativeLayout>

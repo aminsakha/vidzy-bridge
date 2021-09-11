@@ -45,8 +45,6 @@
                 android:layout_height="@dimen/iconSize_xLarge"
                 android:layout_gravity="center"
                 app:srcCompat="@drawable/ic_video_locked" />
-
-
         </FrameLayout>
 
         <TextView

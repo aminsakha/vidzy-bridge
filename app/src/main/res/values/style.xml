@@ -297,4 +297,27 @@
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
     </style>
 
+    <!--Subscription-->
+    <style name="Button.Voucher">
+        <item name="android:minWidth">10dp</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:background">@drawable/bg_voucher_button</item>
+        <item name="android:text">@string/subscription_voucher_button</item>
+    </style>
+
+    <style name="EditText.Voucher">
+        <item name="android:background">@color/transparent</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:layout_width">@dimen/subscription_voucher_width</item>
+        <item name="android:gravity">right</item>
+        <item name="android:hint">@string/subscription_voucher_title</item>
+    </style>
+
+    <style name="Text.White.Bold.Voucher">
+        <item name="android:textSize">@dimen/text_size_header</item>
+    </style>
+
 </resources>
