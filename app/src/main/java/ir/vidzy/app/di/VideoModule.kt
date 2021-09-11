@@ -9,6 +9,9 @@ import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.VideoDataSource
+import ir.vidzy.data.source.cache.CachedVideoDataSource
+import ir.vidzy.data.source.remote.RemoteVideoDataSource
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -19,7 +22,7 @@ import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 abstract class BindingVideoModule {
 
     @Binds
-    abstract fun bindVideoRepository(videoRepository: VideoRepository) : IVideoRepository
+    abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
 
 }
 
@@ -28,9 +31,24 @@ abstract class BindingVideoModule {
 class VideoModule {
 
     @Provides
-    fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) = VideoRepositoryUseCase(videoRepository)
+    fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) =
+        VideoRepositoryUseCase(videoRepository)
 
     @Provides
-    fun providesVideoDataSource(videoApiService: VideoApiService, tokenRefresher: TokenRefresher, vidzyPreferences: VidzyPreferences) = VideoDataSource(videoApiService, tokenRefresher, vidzyPreferences)
+    fun providesCacheVideoDataSource(cacher: Cacher) = CachedVideoDataSource(cacher)
+
+    @Provides
+    fun providesRemoteVideoDataSource(
+        videoApiService: VideoApiService,
+        tokenRefresher: TokenRefresher,
+        cachedVideoDataSource: CachedVideoDataSource
+    ) = RemoteVideoDataSource(videoApiService, tokenRefresher, cachedVideoDataSource)
+
+    @Provides
+    fun providesVideoDataSource(
+        remoteVideoDataSource: RemoteVideoDataSource,
+        cachedVideoDataSource: CachedVideoDataSource,
+        vidzyPreferences: VidzyPreferences
+    ) = VideoDataSource(remoteVideoDataSource, cachedVideoDataSource, vidzyPreferences)
 
 }

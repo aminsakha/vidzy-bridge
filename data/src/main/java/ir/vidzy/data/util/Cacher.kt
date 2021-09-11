@@ -4,6 +4,7 @@ import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
 import ir.vidzy.domain.model.AvatarCategory
+import ir.vidzy.domain.model.VideoGroup
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -22,6 +23,9 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         private val CACHE_EXPIRE_TIME = CacheManager.ExpiryTimes.ONE_WEEK
 
         // cache keys
+        private const val HOME_QUERY = "HomeQueryListCacheKey"
+        private const val HOME_TAG = "HomeTagListCacheKey"
+
         private const val AVATARS = "AvatarsCacheKey"
     }
 
@@ -42,6 +46,45 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         } catch (e: IOException) {
             e.printStackTrace()
         }
+    }
+
+    /**
+     * Home Cache
+     */
+    fun homeQueryCacheExists(): Boolean = cacheManager.exists(HOME_QUERY)
+
+    fun homeTagCacheExists(): Boolean = cacheManager.exists(HOME_TAG)
+
+    suspend fun saveHomeQuery(videoGroup: List<VideoGroup>) {
+        saveInCache(HOME_QUERY, videoGroup)
+    }
+
+    suspend fun saveHomeTag(videoGroup: List<VideoGroup>) {
+        saveInCache(HOME_TAG, videoGroup)
+    }
+
+    suspend fun getHomeQueryVideo(): List<VideoGroup>? {
+        try {
+            val type = object : TypeToken<List<VideoGroup>>() {}.type
+            val avatars = cacheManager.get(HOME_QUERY, VideoGroup::class.java, type)
+            avatars?.let {
+                return it as List<VideoGroup>
+            }
+        } catch (e: Exception) {
+        }
+        return null
+    }
+
+    suspend fun getHomeTagsVideo(): List<VideoGroup>? {
+        try {
+            val type = object : TypeToken<List<VideoGroup>>() {}.type
+            val avatars = cacheManager.get(HOME_TAG, VideoGroup::class.java, type)
+            avatars?.let {
+                return it as List<VideoGroup>
+            }
+        } catch (e: Exception) {
+        }
+        return null
     }
 
     /**
