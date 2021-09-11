@@ -162,14 +162,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        DialogManager.showBuySubscriptionDialog(
-            this, goForPayment = { paymentUrl ->
-                openUrlInChromeTab(paymentUrl)
-            }, subscriptionActivated = {
-                viewModel.getVideoHash()
-            }, onDismiss = {
-                hideSystemUi()
-            })
+        startActivity(Intent(this, SubscriptionActivity::class.java))
     }
 
 

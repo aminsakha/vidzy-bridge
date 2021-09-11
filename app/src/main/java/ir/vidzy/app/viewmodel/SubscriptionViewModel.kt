@@ -4,7 +4,6 @@ import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.BuildConfig.PAYMENT_REDIRECT_URL
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
@@ -17,14 +16,58 @@ class SubscriptionViewModel @ViewModelInject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
-    private var selectedPlan : SubscriptionModel? = null
+    private var selectedPlan: SubscriptionModel? = null
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
 
+    enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
+
+    var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
+    private var lastState: SubscriptionState? = null
+
     init {
+        showSelectPlanState()
         loadSubscriptionsPlans()
     }
+
+    /**
+     * State
+     */
+
+    fun isSelectPlanState(): Boolean = currentState.value == SubscriptionState.SELECT_PLAN
+
+    private fun showSelectPlanState() {
+        changeState(SubscriptionState.SELECT_PLAN)
+    }
+
+    fun isSetVoucherState(): Boolean = currentState.value == SubscriptionState.SET_VOUCHER
+
+    fun showSetVoucherState() {
+        selectedPlan?.let {
+            changeState(SubscriptionState.SET_VOUCHER)
+        } ?: kotlin.run {
+            errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
+        }
+
+    }
+
+    private fun changeState(newState: SubscriptionState) {
+        lastState = currentState.value
+        currentState.value = newState
+    }
+
+    fun backToTheLastState() {
+        lastState?.let {
+            currentState.value = it
+        }
+    }
+
+    /**
+     * Selected plan
+     */
+
+    fun selectedPlanName(): String? = selectedPlan?.name
 
 
     private fun loadSubscriptionsPlans() {
@@ -34,7 +77,8 @@ class SubscriptionViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
 
-            when(val response = subscriptionRepositoryUseCase.getAllSubscriptionPlans().also { stopLoading() }) {
+            when (val response =
+                subscriptionRepositoryUseCase.getAllSubscriptionPlans().also { stopLoading() }) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
                 }
@@ -47,29 +91,26 @@ class SubscriptionViewModel @ViewModelInject constructor(
         selectedPlan = plan
     }
 
-    private fun createRedirectUrl(secondsLeft: Long) : String {
+    private fun createRedirectUrl(secondsLeft: Long): String {
         return BuildConfig.PAYMENT_REDIRECT_URL + "?timeLeft=$secondsLeft"
     }
 
     fun requestForPaymentUrl() {
-        selectedPlan?.let {
+        if (isLoading())
+            return
 
-            if (isLoading())
-                return
+        viewModelScope.launch {
+            startLoading()
 
-            viewModelScope.launch {
-                startLoading()
-
-                when(val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(it.id, createRedirectUrl(it.seconds)).also { stopLoading() }) {
-                    is Result.Success -> {
-                        paymentUrl.value = response.data.paymentURL
-                    }
-                    is Result.Error -> handleError(response.error)
+            when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
+                selectedPlan!!.id,
+                createRedirectUrl(selectedPlan!!.seconds)
+            ).also { stopLoading() }) {
+                is Result.Success -> {
+                    paymentUrl.value = response.data.paymentURL
                 }
+                is Result.Error -> handleError(response.error)
             }
-
-        } ?: kotlin.run {
-            errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
         }
     }
 

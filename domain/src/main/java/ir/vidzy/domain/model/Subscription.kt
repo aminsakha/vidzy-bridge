@@ -7,6 +7,7 @@ data class Subscription(
     val periodCount: Int,
     val name: String,
     val price: Int,
+    val tax: Int,
     val enable: Boolean,
     val seconds: Long
 )

@@ -218,15 +218,7 @@ class MainActivity : BaseActivity() {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    DialogManager.showBuySubscriptionDialog(
-                        this@MainActivity
-                    , goForPayment = { paymentUrl ->
-                        openUrlInChromeTab(paymentUrl)
-                    } , subscriptionActivated = {
-                        viewModel.updateActiveSubscriptionStatus()
-                    }, onDismiss = {
-
-                    })
+                    startActivity(Intent(this@MainActivity, SubscriptionActivity::class.java))
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()

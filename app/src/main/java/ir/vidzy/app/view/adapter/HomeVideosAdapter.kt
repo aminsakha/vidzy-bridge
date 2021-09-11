@@ -44,6 +44,8 @@ class HomeVideosAdapter (objects: MutableList<VideoGroupModel>, val onClick: (Vi
             if (position == 0) {
                 binding.txtListHeader.setPadding(0, binding.txtListHeader.context.resources.getDimensionPixelSize(
                     R.dimen.home_video_list_padding_top), 0, 0)
+            } else {
+                binding.txtListHeader.setPadding(0, 0, 0, 0)
             }
         }
     }

@@ -11,13 +11,10 @@
         android:id="@+id/homeLists"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fadingEdge="vertical"
         android:alpha="0"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
         android:clipToPadding="false"
         android:scrollbarStyle="outsideOverlay"
-        android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="@dimen/margin_padding_normal"
         android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"/>
 
     <com.airbnb.lottie.LottieAnimationView

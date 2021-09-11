@@ -21,6 +21,9 @@ open class BaseActivity : AppCompatActivity() {
 
     var subscriptionSecondsLeft: Long = 0
 
+    /**
+     * Loading dialog
+     */
     private var loadingDialog: DialogFragment? = null
 
     fun showLoadingDialog() {
@@ -32,6 +35,10 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
+
+    /**
+     * Show activity
+     */
     fun showMainActivity() {
         if (isTaskRoot) {
             startActivity(Intent(this, MainActivity::class.java))
@@ -60,6 +67,9 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Handle intent
+     */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         // check for payment or deep link data

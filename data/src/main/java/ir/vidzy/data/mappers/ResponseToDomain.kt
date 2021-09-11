@@ -124,7 +124,7 @@ internal fun SubscriptionItem.toDomain() :Subscription {
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, price / 10, enable, seconds - 1
+        periodCount, name, price / 10,calculateTex(), enable, seconds - 1
     )
 }
 

@@ -8,5 +8,6 @@ data class SubscriptionModel(
     val periodCount: Int,
     val name: String,
     val price: Int,
+    val tax: Int,
     val seconds: Long
 )
