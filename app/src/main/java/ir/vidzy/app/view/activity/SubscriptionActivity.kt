@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.openUrlInChromeTab
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.*
@@ -28,7 +29,8 @@ class SubscriptionActivity : BaseActivity() {
     private fun initView() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
-                viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
+                //TODO: change this
+                viewModel.isSelectPlanState() -> viewModel.requestForPaymentUrl()
                 viewModel.isSetVoucherState() -> viewModel.requestForPaymentUrl()
             }
         }
@@ -69,6 +71,14 @@ class SubscriptionActivity : BaseActivity() {
                 showLoadingDialog()
             } else {
                 hideLoadingDialog()
+            }
+        }
+
+        viewModel.paymentUrl.observe(this) { url ->
+            url?.let {
+                openUrlInChromeTab(url)
+            } ?: kotlin.run {
+                finish()
             }
         }
     }

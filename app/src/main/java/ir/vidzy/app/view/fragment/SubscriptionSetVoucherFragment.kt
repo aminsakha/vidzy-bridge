@@ -33,14 +33,4 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
 
     }
 
-    private fun initObservers() {
-        viewModel.paymentUrl.observe(viewLifecycleOwner) { url ->
-            url?.let {
-                activity?.openUrlInChromeTab(url)
-            } ?: kotlin.run {
-
-            }
-        }
-    }
-
 }
