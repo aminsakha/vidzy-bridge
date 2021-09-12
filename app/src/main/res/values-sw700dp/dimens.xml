@@ -18,7 +18,6 @@
     <dimen name="text_size_huge">38dp</dimen>
 
 
-
     <!-- Margin & padding -->
     <dimen name="margin_padding_tiny">10dp</dimen>
     <dimen name="margin_padding_xTiny">14dp</dimen>
@@ -56,9 +55,9 @@
 
 
     <!--Image button-->
-    <dimen name="image_button_small_size">100dp</dimen>
-    <dimen name="image_button_size">115dp</dimen>
-    <dimen name="image_button_big_size">130dp</dimen>
+    <dimen name="image_button_small_size">70dp</dimen>
+    <dimen name="image_button_size">85dp</dimen>
+    <dimen name="image_button_big_size">100dp</dimen>
 
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
@@ -76,7 +75,6 @@
     <item name="dialog_large_bottom_guideline_percent" format="float" type="dimen">0.85</item>
     <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.85</item>
-
 
 
     <!--Toaster-->
@@ -120,14 +118,13 @@
     <dimen name="login_star_image_size">150dp</dimen>
 
 
-
     <!--    Home-->
-    <dimen name="home_icons_size">75dp</dimen>
+    <dimen name="home_icons_size">60dp</dimen>
     <dimen name="home_search_box_size">400dp</dimen>
-    <dimen name="home_video_list_height">200dp</dimen>
-    <dimen name="home_video_item_width">336dp</dimen>
+    <dimen name="home_video_list_height">188dp</dimen>
+    <dimen name="home_video_item_width">308dp</dimen>
     <dimen name="home_video_list_padding_top">110dp</dimen>
-    <dimen name="home_video_row_image_corner_radius">16dp</dimen>
+    <dimen name="home_video_row_image_corner_radius">12dp</dimen>
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">200dp</dimen>
     <dimen name="home_main_menu_grid_left_margin">-100dp</dimen>
@@ -146,15 +143,18 @@
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">24dp</dimen>
     <dimen name="single_video_play_button">200dp</dimen>
-    <dimen name="single_video_relative_videos_height">160dp</dimen>
-    <dimen name="single_video_relative_list_height">170dp</dimen>
-    <dimen name="single_video_relative_videos_width">320dp</dimen>
-    <dimen name="single_video_row_image_corner_radius">16dp</dimen>
+    <dimen name="single_video_relative_videos_height">128dp</dimen>
+    <dimen name="single_video_relative_list_height">148dp</dimen>
+    <dimen name="single_video_relative_videos_width">200dp</dimen>
+    <dimen name="single_video_row_image_corner_radius">12dp</dimen>
     <!--Search-->
     <dimen name="search_box_height">70dp</dimen>
     <dimen name="main_menu_icon_padding">60dp</dimen>
     <dimen name="login_frame_margin_padding">160dp</dimen>
     <dimen name="player_frame_margin_padding">16dp</dimen>
     <dimen name="about_us_margin_end">32dp</dimen>
+    <dimen name="search_video_item_width">270dp</dimen>
+    <dimen name="search_video_item_height">170dp</dimen>
+    <dimen name="right_arrow_icon_size">40dp</dimen>
 
 </resources>

@@ -15,24 +15,26 @@
 
     <FrameLayout
         android:id="@+id/parent"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/single_video_relative_videos_width"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_related_video"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:padding="@dimen/margin_padding_tiny">
+        android:padding="@dimen/margin_padding_tiny"
+        >
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/videoPicture"
             cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
             imageUrl="@{video.image}"
-            android:layout_width="@dimen/single_video_relative_videos_width"
+            android:layout_width="match_parent"
             android:layout_height="@dimen/single_video_relative_videos_height"/>
 
         <FrameLayout
             android:id="@+id/videoLockParent"
-            android:layout_width="@dimen/single_video_relative_videos_width"
-            android:layout_height="@dimen/single_video_relative_videos_height"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
             android:background="@drawable/bg_video_locked"
             android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">
 

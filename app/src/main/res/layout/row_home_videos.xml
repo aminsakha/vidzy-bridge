@@ -12,7 +12,8 @@
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_padding_normal">
 
         <TextView
             android:id="@+id/txtListHeader"
@@ -27,8 +28,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/txtListHeader"
-            android:fadingEdge="horizontal"
             android:layout_marginBottom="@dimen/margin_padding_small"
+            android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_small"
             android:requiresFadingEdge="horizontal" />
 
