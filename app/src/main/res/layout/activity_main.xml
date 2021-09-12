@@ -98,10 +98,10 @@
                 android:id="@+id/mainMenuGridParent"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:minWidth="@dimen/home_main_menu_grid_left_padding"
-                android:paddingTop="@dimen/statusbar_height"
                 android:layout_alignParentRight="true"
-                android:background="@color/home_main_menu_bg">
+                android:background="@color/home_main_menu_bg"
+                android:minWidth="@dimen/home_main_menu_grid_left_padding"
+                android:paddingTop="@dimen/statusbar_height">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/mainMenuHeader"
@@ -109,21 +109,21 @@
                     android:layout_height="@dimen/iconSize_xxLarge"
                     android:layout_centerHorizontal="true"
                     android:layout_marginTop="@dimen/margin_padding_small"
-                    app:srcCompat="@drawable/ic_main_menu_header"/>
+                    app:srcCompat="@drawable/ic_main_menu_header" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/mainMenuGrid"
                     android:layout_width="@dimen/home_main_menu_grid_width"
-                    android:paddingRight="@dimen/margin_padding_normal"
+                    android:layout_height="match_parent"
                     android:layout_below="@+id/mainMenuHeader"
                     android:layout_marginTop="@dimen/margin_padding_small"
-                    android:layout_height="match_parent"
-                    android:paddingLeft="@dimen/home_main_menu_grid_left_padding"/>
+                    android:paddingLeft="@dimen/home_main_menu_grid_left_padding"
+                    android:paddingRight="@dimen/margin_padding_normal" />
 
                 <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/mainMenuLoading"
                     style="@style/LottieLoadingView"
-                    android:layout_centerInParent="true"/>
+                    android:layout_centerInParent="true" />
 
             </RelativeLayout>
 
