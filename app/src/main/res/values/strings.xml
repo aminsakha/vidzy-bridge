@@ -16,7 +16,7 @@
     <string name="ok">باشه</string>
 
     <!--errors-->
-    <string name="error_no_network">اتصال به اینترنت را بررسی کنید</string>
+    <string name="error_no_network">اتصال به اینترنت را بررسی کنید و دوباره تلاش کنید</string>
     <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>

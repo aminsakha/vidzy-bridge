@@ -24,9 +24,9 @@ interface IVideoRepository {
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
-    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>>
+    suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>>
 
-    suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>>
+    suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>>
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 

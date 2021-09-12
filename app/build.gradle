@@ -137,6 +137,7 @@ dependencies {
     implementation deps.constraint_layout
     implementation deps.cardview
     implementation deps.recyclerview
+    implementation deps.swipeToRefresh
     implementation deps.viewpager
     implementation deps.browser
     implementation deps.otp_view

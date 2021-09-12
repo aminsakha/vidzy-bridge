@@ -19,6 +19,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -48,6 +49,7 @@ class MainViewModel @ViewModelInject constructor(
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
     private val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
+    // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
 
     // edit profile dialog
@@ -158,6 +160,9 @@ class MainViewModel @ViewModelInject constructor(
      */
 
     fun getAllSerials() {
+        if (!hasConnection())
+            return
+
         serialsLoading.value?.let {
             if (it)
                 return
@@ -188,16 +193,40 @@ class MainViewModel @ViewModelInject constructor(
      * Get home page lists
      */
 
-    fun loadHomeVideos() {
-        if (videoGroups.value.isNullOrEmpty()){
-            getAllQueryVideos()
-            getAllTagsVideos()
+    fun loadHomeData(refresh: Boolean = false) {
+        viewModelScope.launch {
+            if (videoGroups.value.isNullOrEmpty()) {
+                getAllQueryVideos(refresh)
+                delay(1000)
+                getAllTagsVideos(refresh)
+
+            }
+
+            delay(3000)
+            if (serials.value.isNullOrEmpty()) {
+                hasMoreSerials = true
+                serialPageNum = 1
+                getAllSerials()
+            }
         }
     }
 
-    private fun getAllQueryVideos() {
+    fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
+
+    fun refreshHomeData() {
+        newQueryVideos.value?.clear()
+        newTagsVideos.value?.clear()
+        videoGroups.value?.clear()
+        loadHomeData(true)
+    }
+
+    private fun getAllQueryVideos(refresh: Boolean) {
+        if (!hasConnection())
+            return
+
+        noConnectionError.value = false
         viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageQueryVideos()) {
+            when(val result = videoRepositoryUseCase.getMainPageQueryVideos(refresh)) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         val newVideos = result.data.map { it.toPresentation() }.toMutableList()
@@ -205,19 +234,35 @@ class MainViewModel @ViewModelInject constructor(
                         videoGroups.value!!.addAll(0, newVideos)
                     }
                 }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    noConnectionError.value = true
+                    handleError(result.error)
+                }
             }
         }
     }
 
-    private fun getAllTagsVideos() {
-        videosLoading.value = true
-        viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageTagsVideos()) {
-                is Result.Success -> {
+    private fun getAllTagsVideos(refresh: Boolean) {
+        if (!hasConnection())
+            return
 
+        videosLoading.value = true
+        noConnectionError.value = false
+        viewModelScope.launch {
+            when(val result = videoRepositoryUseCase.getMainPageTagsVideos(refresh)) {
+                is Result.Success -> {
+                    if (!result.data.isNullOrEmpty()) {
+                        val tagVideos = result.data.map { it.toPresentation() }.toMutableList()
+                        newTagsVideos.value = tagVideos
+                        videoGroups.value!!.addAll(tagVideos)
+                        videosLoading.value = false
+                    }
                 }
-                is Result.Error -> handleError(result.error)
+                is Result.Error ->{
+                    videosLoading.value = false
+                    noConnectionError.value = true
+                    handleError(result.error)
+                }
             }
         }
     }
@@ -226,6 +271,7 @@ class MainViewModel @ViewModelInject constructor(
     fun onOneTagDataReceived(videoGroup: VideoGroup) {
         if (videosLoading.value == true)
             videosLoading.value = false
+        noConnectionError.value = false
         val tagVideos = videoGroup.toPresentation()
         newTagsVideos.value = mutableListOf(tagVideos)
         videoGroups.value!!.add(tagVideos)

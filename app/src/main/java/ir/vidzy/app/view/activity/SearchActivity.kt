@@ -48,7 +48,7 @@ class SearchActivity : BaseActivity() {
         })
 
         btnBack.setVidzyClickListener {
-            finish()
+            onBackPressed()
         }
 
         // Search actions
@@ -95,4 +95,8 @@ class SearchActivity : BaseActivity() {
         }
     }
 
+
+    override fun onBackPressed() {
+        showMainActivity()
+    }
 }

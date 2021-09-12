@@ -50,7 +50,10 @@ class VideoDataSource @Inject constructor(
      * Get videos of a query
      */
 
-    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>> {
+    suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>> {
+        if (refresh)
+            return remoteVideoDataSource.getMainPageQueryVideos()
+
         return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
             is Result.Success -> {
                 CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageQueryVideos() }
@@ -66,7 +69,10 @@ class VideoDataSource @Inject constructor(
      * Get videos of a tag tree
      */
 
-    suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>> {
+    suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>> {
+        if (refresh)
+            return remoteVideoDataSource.getMainPageTagsVideos()
+
         return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
             is Result.Success -> {
                 CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageTagsVideos(true) }

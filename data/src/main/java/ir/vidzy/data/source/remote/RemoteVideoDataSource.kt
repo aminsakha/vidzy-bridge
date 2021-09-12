@@ -134,7 +134,7 @@ class RemoteVideoDataSource @Inject constructor(
                     }
                 }
                 cachedVideoDataSource.saveHomeTagVideos(videoGroups)
-                Result.Success(videoGroups)
+                Result.Success(arrayListOf())
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))

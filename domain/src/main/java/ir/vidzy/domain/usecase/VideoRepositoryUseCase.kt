@@ -26,9 +26,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getRelatedVideos(videoId: Long, page: Int) = iVideoRepository.getRelatedVideos(videoId, page)
 
-    suspend fun getMainPageQueryVideos() = iVideoRepository.getMainPageQueryVideos()
+    suspend fun getMainPageQueryVideos(refresh: Boolean) = iVideoRepository.getMainPageQueryVideos(refresh)
 
-    suspend fun getMainPageTagsVideos() = iVideoRepository.getMainPageTagsVideos()
+    suspend fun getMainPageTagsVideos(refresh: Boolean) = iVideoRepository.getMainPageTagsVideos(refresh)
 
     suspend fun searchForVideo(page: Int, videoName: String) = iVideoRepository.searchForVideo(page, videoName)
 

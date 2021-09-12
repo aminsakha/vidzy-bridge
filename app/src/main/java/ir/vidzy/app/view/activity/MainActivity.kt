@@ -11,7 +11,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
@@ -24,6 +23,7 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_search.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -47,6 +47,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initView() {
+        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+            homeNoData.hide()
+            viewModel.loadHomeData()
+        }
+
         // main menu
         initMainMenu()
         btnMainMenu.setVidzyClickListener {
@@ -102,7 +107,6 @@ class MainActivity : BaseActivity() {
                 viewModel.getAllSerials()
             }
         })
-        viewModel.getAllSerials()
     }
 
     private fun changeShowMoreButtonState(show: Boolean) {
@@ -134,6 +138,16 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            if (noConnection) {
+                if (!viewModel.isHomeDataLoaded())
+                    homeNoData.show()
+            } else {
+                // hide noData
+                homeNoData.hide()
+            }
+        }
+
         // main menu (serials)
         viewModel.serialsLoading.observe(this) { isLoading ->
             mainMenuLoading.changeState(isLoading)
@@ -153,12 +167,12 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.videosLoading.observe(this) {
+            homeNoData.hide()
             homeLoading.changeState(it)
             btnShowMore.changeFadeState(!it)
-            if (!it)
+            if (!it) {
                 homeLists.unFade()
-
-
+            }
         }
 
         // show update app dialog
@@ -293,7 +307,7 @@ class MainActivity : BaseActivity() {
         super.onResume()
 
         viewModel.getProfile()
-        viewModel.loadHomeVideos()
+        viewModel.loadHomeData()
         viewModel.checkForUpdate()
         viewModel.updateActiveSubscriptionStatus()
     }
