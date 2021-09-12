@@ -4,6 +4,7 @@ import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
 import ir.vidzy.domain.model.AvatarCategory
+import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.VideoGroup
 import java.io.File
 import java.io.IOException
@@ -25,6 +26,8 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         // cache keys
         private const val HOME_QUERY = "HomeQueryListCacheKey"
         private const val HOME_TAG = "HomeTagListCacheKey"
+
+        private const val SERIAL_BASE = "SerialBaseCacheKey"
 
         private const val AVATARS = "AvatarsCacheKey"
     }
@@ -81,6 +84,29 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
             val avatars = cacheManager.get(HOME_TAG, VideoGroup::class.java, type)
             avatars?.let {
                 return it as List<VideoGroup>
+            }
+        } catch (e: Exception) {
+        }
+        return null
+    }
+
+    /**
+     * Serial
+     */
+    private fun generateSerialCacheKey(serialId: Long) : String = SERIAL_BASE + serialId
+
+    fun serialCacheExists(serialId: Long): Boolean = cacheManager.exists(generateSerialCacheKey(serialId))
+
+    suspend fun saveSerial(serialId: Long, seasons: List<Season>) {
+        saveInCache(generateSerialCacheKey(serialId), seasons)
+    }
+
+    suspend fun getSerial(serialId: Long): List<Season>? {
+        try {
+            val type = object : TypeToken<List<Season>>() {}.type
+            val avatars = cacheManager.get(generateSerialCacheKey(serialId), Season::class.java, type)
+            avatars?.let {
+                return it as List<Season>
             }
         } catch (e: Exception) {
         }

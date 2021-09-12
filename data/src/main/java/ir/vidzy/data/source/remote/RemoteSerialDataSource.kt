@@ -39,21 +39,23 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long, justUpdateCache: Boolean = false): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
-                val seasons: MutableList<SeasonItem> = mutableListOf()
+                val seasonItems: MutableList<SeasonItem> = mutableListOf()
                 response.body.result?.let {
                     it.forEach { season ->
                         getEpisodesOfEachSeason(season.entityId)?.let { episodes ->
                             season.episodes = episodes
-                            seasons.add(season)
+                            seasonItems.add(season)
                         }
                     }
                 }
 
-                return if (seasons.isNotEmpty()) {
-                    Result.Success(seasons.map { item -> item.toDomain() })
+                return if (seasonItems.isNotEmpty()) {
+                    val seasons = seasonItems.map { item -> item.toDomain() }
+                    cachedSerialDataSource.saveSerialSeasons(serialId, seasons)
+                    Result.Success(seasons)
                 } else {
                     Result.Error(Error.NotFound)
                 }
