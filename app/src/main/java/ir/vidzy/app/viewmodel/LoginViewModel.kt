@@ -28,7 +28,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
-        private const val USERNAME_MIN_LENGTH = 4
+        private const val USERNAME_MIN_LENGTH = 2
         private const val OTP_CODE_LENGTH = 6
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes

@@ -312,7 +312,12 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        showMainActivity()
+        if (isFullScreen) {
+            animateVideoToFullscreenAndBack()
+        } else {
+            showMainActivity()
+        }
+
     }
 
     /**

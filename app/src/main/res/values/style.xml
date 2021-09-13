@@ -91,9 +91,9 @@
 
     <style name="ListHeader" parent="Text.White.Bold">
         <item name="android:shadowColor">@color/shadow</item>
-        <item name="android:shadowRadius">1</item>
-        <item name="android:shadowDy">3</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:shadowRadius">3</item>
+        <item name="android:shadowDy">4</item>
+        <item name="android:textSize">@dimen/text_size_xHeader</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
     </style>

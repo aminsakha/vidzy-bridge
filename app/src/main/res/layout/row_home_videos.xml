@@ -18,8 +18,8 @@
             android:id="@+id/txtListHeader"
             style="@style/ListHeader"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
-            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
             android:text="@{videoGroup.title}" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/txtListHeader"
             android:fadingEdge="horizontal"
-            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_large"
             android:fadingEdgeLength="@dimen/margin_padding_small"
             android:requiresFadingEdge="horizontal" />
 

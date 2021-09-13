@@ -11,6 +11,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
@@ -90,6 +91,18 @@ class MainActivity : BaseActivity() {
                 video.isVideo() -> SingleVideoActivity.showVideo(this, video)
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
+            }
+        })
+
+        homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                try {
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                        changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
+                    }
+                } catch (e: Exception) {
+                }
             }
         })
     }

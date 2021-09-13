@@ -41,8 +41,8 @@
             android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">
 
             <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="@dimen/iconSize_xLarge"
-                android:layout_height="@dimen/iconSize_xLarge"
+                android:layout_width="@dimen/iconSize_xxLarge"
+                android:layout_height="@dimen/iconSize_xxLarge"
                 android:layout_gravity="center"
                 app:srcCompat="@drawable/ic_video_locked" />
         </FrameLayout>
