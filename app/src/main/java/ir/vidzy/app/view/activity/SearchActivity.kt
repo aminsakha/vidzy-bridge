@@ -39,7 +39,11 @@ class SearchActivity : BaseActivity() {
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
         searchList.adapter = GridVideoListAdapter(arrayListOf(), onClick = { video ->
-            SingleVideoActivity.showVideo(this, video)
+            when {
+                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
+                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
+            }
         })
         searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
