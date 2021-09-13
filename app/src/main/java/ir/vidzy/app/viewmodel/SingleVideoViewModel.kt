@@ -54,6 +54,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
+    fun isVideoFaved(): Boolean = videoModel.isFaved
+
     fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
 
 
@@ -84,8 +86,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
         getRelativeVideos()
     }
 
-    private fun setVideoHash(videoHash: String) {
-        videoModel.videoHash = videoHash
+    private fun updateVideo(videoModel: VideoModel) {
+        this.videoModel = videoModel
+        favedStateSwitched.value = videoModel.isFaved
+
+        newVideoIsPlaying.value = videoModel.title
+
+        videoPlayer?.clearMediaItems()
         addVideoToPlayer(videoModel, true)
     }
 
@@ -173,10 +180,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 setMediaSource(mediaItem)
                 playWhenReady = playWhenIsReady
                 videoIsLoading.value = true
-                needSubscription.value = false
                 prepare()
             }
         }
+
+        // for times that we update video after buy subscription and related videos already exists
+        addVideosToPlayer(relativeVideos.value, false)
     }
 
     private fun addVideosToPlayer(videos: MutableList<VideoModel>?, clearCurrentPlayList: Boolean = false) {
@@ -242,26 +251,20 @@ class SingleVideoViewModel @ViewModelInject constructor(
      * Get video's hash
      */
 
-    fun getVideoHash() {
-        if (!videoModel.videoHash.isNullOrBlank()) {
-            videoIsLoading.value = false
-            return
-        }
-
+    fun getVideo() {
         viewModelScope.launch {
             videoIsLoading.value = true
-            when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
+            when (val result = videoRepositoryUseCase.getVideo(videoModel.entityId)) {
                 is Result.Success -> {
-                    needSubscription.value = false
-                    setVideoHash(result.data)
+                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    favedStateSwitched.value = result.data.isFaved
+
+                    if (videoModel.videoHash.isNullOrBlank())
+                        updateVideo(result.data.toPresentation())
                 }
                 is Result.Error -> {
                     videoIsLoading.value = false
-                    if (result.error is Error.AccessDenied) {
-                        needSubscription.value = true
-                    } else {
-                        handleError(result.error)
-                    }
+                    handleError(result.error)
                 }
             }
         }
@@ -311,7 +314,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
 
     fun switchFavStatus() {
-        if (videoModel.isFaved)
+        if (isVideoFaved())
             removeFromFavourites()
         else
             addToFavourites()

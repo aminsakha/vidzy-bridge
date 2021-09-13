@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
@@ -81,26 +82,7 @@ class SingleVideoActivity : BaseActivity() {
 
         btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
 
-        // lock
-        if (viewModel.isVideoLocked()) {
-            setLockedState()
-        } else {
-            setNotLockedState()
-        }
-
-        btnBuySubscription.setVidzyClickListener {
-            showBuySubscriptionDialog()
-        }
-
         btnBack.setVidzyClickListener { onBackPressed() }
-
-        btnPlayVideo.setVidzyClickListener {
-            if (viewModel.isVideoReady()) {
-                playVideo()
-            } else {
-                viewModel.getVideoHash()
-            }
-        }
 
         // fav
         btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
@@ -120,23 +102,23 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
-    private fun setLockedState() {
-        btnBuySubscription.show()
-        btnPlayVideo.hide()
-    }
-
-    private fun setNotLockedState() {
-        btnBuySubscription.gone()
-        btnPlayVideo.show()
-    }
-
     private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
         video?.let {
             if (playWhenReady && it.isLocked()) {
                 showBuySubscriptionDialog()
             } else {
-                setNotLockedState()
                 viewModel.setVideo(it, playWhenReady)
+
+                // check lock state
+                if (viewModel.isVideoLocked()) {
+                    setLockedState()
+                } else {
+                    setNotLockedState()
+                }
+
+                // check fav state
+                setFavState()
+
                 relativeVideoList.adapter?.let { adapter ->
                     (adapter as RelativeVideosAdapter).clear()
                 }
@@ -144,6 +126,30 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
+    }
+
+    private fun setFavState() {
+        if (viewModel.isVideoFaved()) {
+            btnFav.setIcon(R.drawable.ic_like_button)
+        } else {
+            btnFav.setIcon(R.drawable.ic_not_like)
+        }
+    }
+
+    private fun setLockedState() {
+        videoLoading.stop()
+        btnPlayVideo.setIcon(R.drawable.ic_lock_button)
+        btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+    }
+
+    private fun setNotLockedState() {
+        btnPlayVideo.setIcon(R.drawable.ic_play_button)
+        btnPlayVideo.setVidzyClickListener {
+            if (viewModel.isVideoReady()) {
+                playVideo()
+            } else {
+                viewModel.getVideo()
+            } }
     }
 
     private fun playVideo() {
@@ -227,6 +233,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoIsLoading.observe(this) {
+            Logger.d("Video is Loading")
             videoLoading.changeState(it)
         }
 
@@ -241,6 +248,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
+            Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
                 if (!viewModel.isUserLoggedIn()) {
                     viewModel.pausePlayer()
@@ -253,6 +261,7 @@ class SingleVideoActivity : BaseActivity() {
                 }
                 keepScreenOn()
             } else {
+                btnPlayVideo.show()
                 disableKeepScreenOn()
             }
         }
@@ -298,7 +307,7 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        viewModel.getVideoHash()
+        viewModel.getVideo()
     }
 
     override fun onPause() {

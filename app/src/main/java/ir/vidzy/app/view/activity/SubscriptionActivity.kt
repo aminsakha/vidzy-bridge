@@ -56,7 +56,11 @@ class SubscriptionActivity : BaseActivity() {
             }
 
             if (viewModel.isSelectPlanState()) {
-                setActionButtonText(getString(R.string.subscription_plan_selected, viewModel.selectedPlanName()))
+                viewModel.selectedPlanName()?.let {
+                    setActionButtonText(getString(R.string.subscription_plan_selected, it))
+                } ?: kotlin.run {
+                    setActionButtonText(getString(R.string.subscription_plan_button_title))
+                }
             } else {
                 setActionButtonText(getString(R.string.subscription_voucher_action_button))
             }

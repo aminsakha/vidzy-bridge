@@ -19,7 +19,7 @@
         android:layout_alignBottom="@+id/btnBack"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_toRightOf="@+id/btnBack"
-        android:gravity="center_vertical|left"
+        android:gravity="center"
         android:textSize="@dimen/text_size_header" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -27,10 +27,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@+id/btnBack"
-        android:clipToPadding="false"
-        android:paddingEnd="@dimen/margin_padding_xxNormal"
-        android:paddingBottom="@dimen/margin_padding_xxLarge"
-        android:scrollbarStyle="outsideOverlay" />
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
+        android:fadingEdge="vertical"
+        android:paddingEnd="@dimen/margin_padding_xxNormal" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/seasonLoading"

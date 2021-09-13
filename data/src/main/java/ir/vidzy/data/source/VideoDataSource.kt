@@ -43,7 +43,7 @@ class VideoDataSource @Inject constructor(
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> = remoteVideoDataSource.getRelatedVideos(videoId, page)
 
-    suspend fun getVideoHash(videoId: Long): Result<String> = remoteVideoDataSource.getVideoHash(videoId)
+    suspend fun getVideo(videoId: Long): Result<Video> = remoteVideoDataSource.getVideo(videoId)
 
 
     /**

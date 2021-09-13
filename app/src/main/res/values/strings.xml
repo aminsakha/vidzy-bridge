@@ -109,7 +109,7 @@
     <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
 
     <!--Subscription-->
-    <string name="subscription_plan_dialog_title">خرید اشتراک ویدزی</string>
+    <string name="subscription_plan_dialog_title">انتخاب اشتراک ویدزی</string>
     <string name="subscription_plan_button_title">انتخاب اشتراک ویدزی</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>

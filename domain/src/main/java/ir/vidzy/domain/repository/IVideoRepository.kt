@@ -20,7 +20,7 @@ interface IVideoRepository {
 
     suspend fun getLastSeenVideo(): Video?
 
-    suspend fun getVideoHash(videoId: Long): Result<String>
+    suspend fun getVideo(videoId: Long): Result<Video>
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 

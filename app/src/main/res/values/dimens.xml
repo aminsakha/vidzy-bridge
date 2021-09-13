@@ -81,8 +81,8 @@
     <!--    large dialogs-->
     <item name="dialog_large_top_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="dialog_large_bottom_guideline_percent" format="float" type="dimen">0.9</item>
-    <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.1</item>
-    <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
+    <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.8</item>
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">30dp</dimen>
@@ -147,7 +147,7 @@
     <dimen name="single_video_button_top_margin">10dp</dimen>
     <dimen name="single_video_play_button">100dp</dimen>
     <dimen name="single_video_lock_icon">100dp</dimen>
-    <dimen name="single_video_relative_videos_height">104dp</dimen>
+    <dimen name="single_video_relative_videos_height">100dp</dimen>
     <dimen name="single_video_relative_list_height">112dp</dimen>
     <dimen name="single_video_relative_videos_width">168dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
@@ -158,14 +158,14 @@
     <dimen name="login_frame_margin_padding">40dp</dimen>
     <dimen name="player_frame_margin_padding">8dp</dimen>
     <dimen name="about_us_margin_end">0dp</dimen>
+    <dimen name="search_video_item_width">258dp</dimen>
+    <dimen name="search_video_item_height">150dp</dimen>
 
 
     <!--Subscription-->
     <dimen name="subscription_item_width">180dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">150dp</dimen>
-    <dimen name="search_video_item_width">188dp</dimen>
-    <dimen name="search_video_item_height">116dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
 
 </resources>

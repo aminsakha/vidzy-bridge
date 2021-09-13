@@ -17,7 +17,6 @@
         android:id="@+id/parent"
         android:layout_width="@dimen/search_video_item_width"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/margin_padding_xTiny"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:background="@drawable/bg_video_item"
         android:padding="@dimen/margin_padding_tiny">

@@ -29,5 +29,8 @@ data class VideoItem(
     override val description: String,
     override val price: Int,
     override val imageHash: String?,
+    val userPostInfo: UserPostInfo?,
     val videoHash: String?
 ) : ProductItem()
+
+data class UserPostInfo(val favorite: Boolean)

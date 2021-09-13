@@ -3,7 +3,8 @@ package ir.vidzy.app.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.databinding.RowSearchVideoBinding
+import ir.vidzy.app.R
+import ir.vidzy.app.databinding.RowGridVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
@@ -17,18 +18,18 @@ class GridVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (Vide
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return SearchVideoViewHolder(RowSearchVideoBinding.inflate(inflater, parent, false))
+        return SearchVideoViewHolder(RowGridVideoBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: SearchVideoViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), position)
     }
 
 
-    inner class SearchVideoViewHolder(private val binding: RowSearchVideoBinding) :
+    inner class SearchVideoViewHolder(private val binding: RowGridVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel) {
+        fun bind(video: VideoModel, position: Int) {
             binding.video = video
             binding.executePendingBindings()
             binding.parent.setVidzyClickListener { onClick(video) }

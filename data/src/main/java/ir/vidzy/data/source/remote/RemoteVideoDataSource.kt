@@ -48,13 +48,13 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun getVideoHash(videoId: Long): Result<String> {
+    suspend fun getVideo(videoId: Long): Result<Video> {
         return when (val response = videoApiService.getVideoHash(videoId)) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.videoHash?.let {
-                    return Result.Success(it)
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain())
                 }
-                Result.Error(Error.AccessDenied)
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))

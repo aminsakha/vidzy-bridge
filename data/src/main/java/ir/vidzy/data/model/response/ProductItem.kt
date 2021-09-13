@@ -10,4 +10,3 @@ sealed class ProductItem {
     abstract val price: Int
     abstract val imageHash: String?
 }
-

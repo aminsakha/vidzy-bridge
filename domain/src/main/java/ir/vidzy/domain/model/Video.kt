@@ -9,6 +9,7 @@ data class Video(
     override val description: String,
     override val price: Int,
     override val thumbnail: String?,
+    val isFaved: Boolean,
     val videoHash: String?
 ) : Product()
 
