@@ -5,6 +5,7 @@ import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
 import ir.vidzy.domain.model.AvatarCategory
 import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.VideoGroup
 import java.io.File
 import java.io.IOException
@@ -26,6 +27,7 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         // cache keys
         private const val HOME_QUERY = "HomeQueryListCacheKey"
         private const val HOME_TAG = "HomeTagListCacheKey"
+        private const val HOME_SERIAL = "HomeSerialCacheKey"
 
         private const val SERIAL_BASE = "SerialBaseCacheKey"
 
@@ -84,6 +86,24 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
             val avatars = cacheManager.get(HOME_TAG, VideoGroup::class.java, type)
             avatars?.let {
                 return it as List<VideoGroup>
+            }
+        } catch (e: Exception) {
+        }
+        return null
+    }
+
+    fun homeSerialCacheExists(): Boolean = cacheManager.exists(HOME_SERIAL)
+
+    suspend fun saveHomeSerial(serials: List<Serial>) {
+        saveInCache(HOME_SERIAL, serials)
+    }
+
+    suspend fun getHomeSerialsVideo(): List<Serial>? {
+        try {
+            val type = object : TypeToken<List<Serial>>() {}.type
+            val avatars = cacheManager.get(HOME_SERIAL, Serial::class.java, type)
+            avatars?.let {
+                return it as List<Serial>
             }
         } catch (e: Exception) {
         }

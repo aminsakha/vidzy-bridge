@@ -135,6 +135,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
                                         ErrorEvent(textRes = R.string.video_play_source_error)
                                 }
                             }
+                        } else {
+                            errorEvent.value =
+                                ErrorEvent(textRes = R.string.video_play_source_error)
                         }
                     } ?: kotlin.run {
                         errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
@@ -289,12 +292,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
                         addVideosToPlayer(relativeVideos.value)
                         relativeVideosPageNumber++
                     } else {
-                        if (relativeVideosPageNumber == 0)
+                        if (relativeVideosPageNumber == 1)
                             relativeVideosNoData.value = true
                         hasMoreRelatedVideo = false
                     }
                 is Result.Error -> {
-                    if (relativeVideosPageNumber == 0)
+                    if (relativeVideosPageNumber == 1)
                         relativeVideosNoData.value = true
 
                     handleError(result.error)
