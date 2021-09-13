@@ -143,8 +143,8 @@
                 android:layout_centerVertical="true"
                 android:layout_marginRight="@dimen/home_main_menu_grid_left_margin"
                 android:layout_toLeftOf="@+id/mainMenuGridParent"
-                android:background="@drawable/bg_main_menu_button"
-                android:padding="@dimen/margin_padding_xxNormal">
+                android:padding="@dimen/main_menu_icon_padding"
+                android:background="@drawable/bg_main_menu_button">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="match_parent"

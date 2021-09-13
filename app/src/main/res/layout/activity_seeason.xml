@@ -26,10 +26,11 @@
         android:id="@+id/seasonList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        android:layout_below="@+id/btnBack"
         android:clipToPadding="false"
-        android:scrollbarStyle="outsideOverlay"
-        android:layout_below="@+id/btnBack" />
+        android:paddingEnd="@dimen/margin_padding_xxNormal"
+        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        android:scrollbarStyle="outsideOverlay" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/seasonLoading"
