@@ -172,7 +172,10 @@ class MainActivity : BaseActivity() {
 
         // lists
         viewModel.newQueryVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAllToPosition(0, videoGroups) }
+            homeLists.adapter?.let {
+                (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
+                homeLists.smoothScrollToPosition(0)
+            }
         }
 
         viewModel.newTagsVideos.observe(this) { videoGroups ->

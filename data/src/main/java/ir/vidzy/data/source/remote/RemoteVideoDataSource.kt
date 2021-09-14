@@ -106,7 +106,7 @@ class RemoteVideoDataSource @Inject constructor(
     }
 
     private suspend fun getVideosOfQuery(query: String): List<Video>? {
-        return when (val response = videoApiService.getMainPageListsItems(query)) {
+        return when (val response = videoApiService.getMainPageListsItems(0, 30, query)) {
             is NetworkResponse.Success -> {
                 if (!response.body.result.isNullOrEmpty()) {
                     return response.body.result.map { it.toDomain() }
@@ -149,7 +149,7 @@ class RemoteVideoDataSource @Inject constructor(
     }
 
     private suspend fun getVideosOfTagTree(tagTree: String): List<Video>? {
-        return when (val response = videoApiService.getAllProductsByTagTree(0, 10, tagTree)) {
+        return when (val response = videoApiService.getAllProductsByTagTree(0, 30,true, tagTree)) {
             is NetworkResponse.Success -> {
                 return response.body.result?.map { it.toDomain() }
             }

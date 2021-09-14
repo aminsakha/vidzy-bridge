@@ -36,7 +36,9 @@ interface VideoApiService {
     @NeedAuthentication
     @GET("api/product/getAllProductsByQueryName")
     suspend fun getMainPageListsItems(
-        @Query("listCode") queryName: String
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int,
+        @Query("listCode") queryName: String,
     ) : GenericResponse<VideoItem>
 
     /**
@@ -47,6 +49,7 @@ interface VideoApiService {
     suspend fun getAllProductsByTagTree(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
+        @Query("randomOrder") shuffle: Boolean = false,
         @Query("tags", encoded = true) tagTree: String,
     ) : GenericResponse<VideoItem>
 
@@ -55,7 +58,7 @@ interface VideoApiService {
      * Get video's hash
      */
     @NeedAuthentication
-    @GET("api/product/getVideoHash")
+    @GET("api/product/getProductByEntityId")
     suspend fun getVideoHash(
         @Query("entityId") entityId: Long,
     ) : GenericResponse<VideoItem>

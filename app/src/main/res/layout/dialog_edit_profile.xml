@@ -62,25 +62,31 @@
                 android:id="@+id/subscriptionStatus"
                 style="@style/Text.White.Bold"
                 android:textSize="@dimen/text_size_header"
-                app:layout_constraintTop_toBottomOf="@+id/avatarBg"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"/>
+                app:layout_constraintHorizontal_bias="0.5"
+                android:paddingLeft="@dimen/margin_padding_large"
+                android:paddingRight="@dimen/margin_padding_large"
+                app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
+                app:layout_constraintTop_toBottomOf="@+id/avatarBg" />
 
 
             <TextView
                 android:id="@+id/btnBuySubscription"
                 style="@style/Button.Green"
-                android:minWidth="0dp"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/margin_padding_tiny"
-                android:paddingBottom="@dimen/margin_padding_tiny"
+                android:minWidth="0dp"
                 android:paddingLeft="@dimen/margin_padding_small"
+                android:paddingTop="@dimen/margin_padding_tiny"
                 android:paddingRight="@dimen/margin_padding_small"
-                android:visibility="visible"
+                android:paddingBottom="@dimen/margin_padding_tiny"
                 android:text="@string/dialog_update_buy_subscription"
-                app:layout_constraintTop_toBottomOf="@+id/subscriptionStatus"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"/>
+                android:visibility="visible"
+                app:layout_constraintBottom_toBottomOf="@+id/subscriptionStatus"
+                app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/subscriptionStatus" />
 
 
             <androidx.constraintlayout.widget.Guideline
@@ -95,8 +101,8 @@
             <TextView
                 android:id="@+id/txtNameTitle"
                 style="@style/Text.White"
-                android:text="@string/dialog_update_profile_name_title"
                 android:layout_marginTop="@dimen/margin_padding_normal"
+                android:text="@string/dialog_update_profile_name_title"
                 app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btnBuySubscription" />
@@ -146,8 +152,8 @@
                 android:layout_height="@dimen/iconSize_normal"
                 android:layout_marginRight="@dimen/margin_padding_xSmall"
                 android:rotation="180"
-                app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
                 app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
                 app:layout_constraintTop_toTopOf="@+id/ageRangeList"
                 app:srcCompat="@drawable/ic_edit_profile_arrow" />
 
@@ -157,8 +163,8 @@
                 android:layout_width="@dimen/iconSize_normal"
                 android:layout_height="@dimen/iconSize_normal"
                 android:layout_marginLeft="@dimen/margin_padding_xSmall"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/ageRangeList"
                 app:srcCompat="@drawable/ic_edit_profile_arrow" />
 
@@ -202,25 +208,25 @@
                 android:id="@+id/avatarsPager"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/edit_profile_avatar_list_height"
-                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/avatarPagerTabLayout"/>
+                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
+                app:layout_constraintTop_toBottomOf="@+id/avatarPagerTabLayout" />
 
             <!-- avatar loading-->
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/avatarsLoading"
                 style="@style/LottieLoadingView"
-                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
+                app:layout_constraintBottom_toBottomOf="@+id/avatarsPager"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/avatarPagerTabLayout"
-                app:layout_constraintBottom_toBottomOf="@+id/avatarsPager"/>
+                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
+                app:layout_constraintTop_toTopOf="@+id/avatarPagerTabLayout" />
 
             <ir.vidzy.app.view.widget.ImageButton
-                style="@style/ImageButton"
                 android:id="@+id/btnLogout"
+                style="@style/ImageButton"
+                app:ib_icon="@drawable/ic_logout"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:ib_icon="@drawable/ic_logout"/>
+                app:layout_constraintTop_toTopOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
