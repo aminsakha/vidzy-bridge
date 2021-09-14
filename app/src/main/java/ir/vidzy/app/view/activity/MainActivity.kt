@@ -136,7 +136,7 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.profileUpdated.observe(this) { user ->
-
+            userAvatar.loadAvatar(user.avatar)
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->

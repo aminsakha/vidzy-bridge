@@ -1,15 +1,11 @@
 package ir.vidzy.app.view.dialog
 
-import android.content.Context
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -19,11 +15,8 @@ import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.AvatarPagerAdapter
-import ir.vidzy.app.view.adapter.AvatarsGridAdapter
-import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
 import kotlinx.android.synthetic.main.dialog_edit_profile.*
 import kotlinx.android.synthetic.main.row_avatar_item.view.avatar
-import kotlinx.android.synthetic.main.row_avatar_list.view.*
 import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.*
 
 
@@ -38,7 +31,6 @@ class EditProfileDialog : BaseDialog() {
     private var currentAge = 0
     private var currentName: String? = null
     private var currentAvatar: String? = null
-    private var avatarPagerAdapter: AvatarPagerAdapter? = null
     private var avatarsList: MutableList<AvatarsModel> = arrayListOf()
 
     fun setValues(
@@ -120,27 +112,39 @@ class EditProfileDialog : BaseDialog() {
         stopAvatarLoading()
         if (!avatars.isNullOrEmpty()) {
             avatarsList = avatars
-            avatarPagerAdapter?.addAll(avatarsList)
-            avatarPagerAdapter?.notifyDataSetChanged()
+            avatarsPager?.adapter?.let {
+                (it as AvatarPagerAdapter).addAll(avatarsList)
+                initTabPager()
+            }
+            avatarsPagerBg?.unFade()
         }
     }
 
     private fun initAvatarsList() {
-        avatarPagerAdapter = AvatarPagerAdapter(avatarsList, currentAvatar, getGridNumColumns()) { selectedAvatar ->
-            currentAvatar = selectedAvatar
-            userAvatar.loadAvatar(selectedAvatar)
-            avatarPagerAdapter?.notifyDataSetChanged()
-        }
+        val avatarPagerAdapter =
+            AvatarPagerAdapter(avatarsList, currentAvatar, getGridNumColumns()) { selectedAvatar ->
+                currentAvatar = selectedAvatar
+                userAvatar.loadAvatar(selectedAvatar)
+                avatarsPager?.adapter?.let {
+                    (it as AvatarPagerAdapter).setCurrentAvatar(selectedAvatar)
+                    it.notifyDataSetChanged()
+                }
+            }
         avatarsPager.adapter = avatarPagerAdapter
+        initTabPager()
+        avatarsPagerBg?.unFade()
+        startAvatarLoading()
+    }
 
+    private fun initTabPager() {
         TabLayoutMediator(avatarPagerTabLayout, avatarsPager) { tab, position ->
             val tabView = LayoutInflater.from(activity).inflate(R.layout.row_avatar_pager_tab, null)
             tabView.avatar.loadCircleImage(avatarsList[position].categoryIcon)
             if (position == avatarsPager.currentItem)
                 tabView.selectedTab.unFade()
             else
-            tabView.selectedTab.fade()
-            tabView.avatarTabParent.setVidzyClickListener {
+                tabView.selectedTab.fade()
+            tabView.avatarTabParent.setOnClickListener {
                 avatarsPager.setCurrentItem(
                     position,
                     false
@@ -154,7 +158,7 @@ class EditProfileDialog : BaseDialog() {
                 super.onPageSelected(position)
                 try {
                     for (index in 0 until avatarPagerTabLayout.tabCount) {
-                        if (index == position){
+                        if (index == position) {
                             (avatarPagerTabLayout.getTabAt(index)?.customView as ViewGroup).selectedTab.unFade()
                         } else {
                             (avatarPagerTabLayout.getTabAt(index)?.customView as ViewGroup).selectedTab.fade()
@@ -166,7 +170,6 @@ class EditProfileDialog : BaseDialog() {
         }
 
         avatarsPager.registerOnPageChangeCallback(pagerScrollCallback)
-        startAvatarLoading()
     }
 
     private fun getGridNumColumns(): Int {

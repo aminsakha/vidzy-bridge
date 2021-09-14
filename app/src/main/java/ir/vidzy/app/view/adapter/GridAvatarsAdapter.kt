@@ -11,8 +11,8 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import kotlinx.android.synthetic.main.row_avatar_item.view.*
 
-class AvatarsGridAdapter(private val tabIndex : Int, objects: MutableList<String>, val onClick: (String) -> Unit) :
-    BaseRecyclerAdapter<String, AvatarsGridAdapter.AvatarViewHolder>(objects) {
+class GridAvatarsAdapter(private val tabIndex : Int, objects: MutableList<String>, val onClick: (String) -> Unit) :
+    BaseRecyclerAdapter<String, GridAvatarsAdapter.AvatarViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -44,7 +44,6 @@ class AvatarsGridAdapter(private val tabIndex : Int, objects: MutableList<String
                 view.selectedAvatar.gone()
 
             view.avatarParent.setVidzyClickListener {
-                changeSelectedPosition(position)
                 onClick(avatar)
             }
         }

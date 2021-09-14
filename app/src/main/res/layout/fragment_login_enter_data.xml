@@ -16,7 +16,6 @@
             android:id="@+id/avatarBg"
             style="@style/ShadowLayout.Bottom.Wrap"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -32,7 +31,7 @@
         <TextView
             android:id="@+id/txtAgeTitle"
             style="@style/LoginTitle"
-            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:layout_marginTop="@dimen/margin_padding_small"
             android:text="@string/dialog_update_profile_age_title"
             app:layout_constraintTop_toBottomOf="@+id/avatarBg"
             app:layout_constraintEnd_toEndOf="parent"
@@ -83,8 +82,7 @@
             android:id="@+id/avatarList"
             android:layout_width="@dimen/login_avatar_list_width"
             android:layout_height="@dimen/login_avatar_list_height"
-            android:padding="@dimen/margin_padding_xSmall"
-            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:layout_marginTop="@dimen/margin_padding_small"
             android:fadingEdgeLength="@dimen/margin_padding_normal"
             android:fadingEdge="vertical"
             android:requiresFadingEdge="vertical"

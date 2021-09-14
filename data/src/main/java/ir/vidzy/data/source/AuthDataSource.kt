@@ -7,7 +7,6 @@ import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.ConfirmOTPBody
 import ir.vidzy.data.model.body.RequestOTPBody
-import ir.vidzy.data.model.body.RevokeTokenBody
 import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
@@ -28,14 +27,26 @@ class AuthDataSource @Inject constructor(
 
     suspend fun getSavedUserName(): String? = vidzyPref.loggedInUsername
 
+    suspend fun isUserExists(mobileNumber: String, childName: String): Boolean {
+        return when (val response = authApiService.userExists(mobileNumber, childName)) {
+            is NetworkResponse.Success -> response.body.singleResult!!
+            else -> false
+        }
+    }
+
     /**
      * Request to send a code to user's mobile number
      *
      * @param mobileNumber User's mobile number
      *
      */
-    suspend fun requestOTP(mobileNumber: String,childName:String): Result<Unit> {
-        return when (val response = authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
+    suspend fun requestOTP(mobileNumber: String, childName: String): Result<Unit> {
+        return when (val response = authApiService.requestOTP(
+            RequestOTPBody(
+                mobileNumber = mobileNumber,
+                childName = childName
+            )
+        )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPref.keyId = it.keyId
@@ -67,7 +78,8 @@ class AuthDataSource @Inject constructor(
         mobileNumber: String,
         name: String,
         age: Int,
-        avatar: String?
+        avatar: String?,
+        isUserExists: Boolean
     ): Result<Unit> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
@@ -77,15 +89,17 @@ class AuthDataSource @Inject constructor(
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)
-                    // save user data
-                    saveUserInDatabase(it.toDomain().toEntity())
-                    return Result.Success(Unit)
-//                    return updateProfile(it.toDomain().toEntity(), name, age, avatar)
+                    val userEntity = it.toDomain().toEntity()
+                    return if (isUserExists) {
+                        getProfile(userEntity)
+                    } else {
+                        updateProfile(userEntity, name, age, avatar)
+                    }
                 }
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError( response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Network)
@@ -114,6 +128,25 @@ class AuthDataSource @Inject constructor(
                 userEntity.nickName = newName
                 userEntity.age = newAge
                 userEntity.avatar = newAvatar
+                saveUserInDatabase(userEntity)
+                return Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
+        return when (val response = profileApiService.getUserMetaData()) {
+            is NetworkResponse.Success -> {
+                //override user data with meta data values
+                response.body.singleResult?.let { metaData ->
+                    userEntity.nickName = metaData.nickname
+                    userEntity.age = metaData.age
+                    userEntity.avatar = metaData.avatar
+                }
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
             }

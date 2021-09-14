@@ -11,13 +11,11 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import kotlinx.coroutines.launch
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 
 class LoginViewModel @ViewModelInject constructor(
@@ -49,10 +47,12 @@ class LoginViewModel @ViewModelInject constructor(
     var userAvatar = ""
     var otpCode = ""
 
+    private var isUserExists = false
+
     //timer
     var secondsToSendCodeAgain = 0
-    val timerUpdated : MutableLiveData<Int> = MutableLiveData()
-    val clearOtpView : MutableLiveData<Boolean> = MutableLiveData()
+    val timerUpdated: MutableLiveData<Int> = MutableLiveData()
+    val clearOtpView: MutableLiveData<Boolean> = MutableLiveData()
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
@@ -62,8 +62,8 @@ class LoginViewModel @ViewModelInject constructor(
     var backPressedDisabled = MutableLiveData<Boolean>()
 
     // errors
-    val mobileError : MutableLiveData<Boolean> = MutableLiveData()
-    val usernameError : MutableLiveData<Boolean> = MutableLiveData()
+    val mobileError: MutableLiveData<Boolean> = MutableLiveData()
+    val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         showEnterPhoneNum()
@@ -88,7 +88,7 @@ class LoginViewModel @ViewModelInject constructor(
 
 
     fun resetLoginProcess() {
-        if(currentState.value == LoginState.SUCCESSFUL_LOGIN)
+        if (currentState.value == LoginState.SUCCESSFUL_LOGIN)
             return
 
         mobileNumber = ""
@@ -113,15 +113,15 @@ class LoginViewModel @ViewModelInject constructor(
 
     fun showEnterUserData() {
         secondsToSendCodeAgain = 0
-        if (isUsernameValid() && isMobileNumberValid())
-            changeLoginState(LoginState.ENTER_USER_DATA)
+        if (isUsernameValid() && isMobileNumberValid()) {
+            isUserExists()
+        }
     }
 
     fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
-    private fun showValidateOtp() {
-        if (isUserAgeValid()) {
-            // reset code
+    private fun showValidateOtp(isUserExists: Boolean) {
+        if (isUserExists || isUserAgeValid()) {
             otpCode = ""
             changeLoginState(LoginState.VALIDATE_OTP_CODE)
         }
@@ -240,6 +240,27 @@ class LoginViewModel @ViewModelInject constructor(
     /**
      * Login API
      */
+
+    private fun isUserExists() {
+        if (noConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            isUserExists = authRepositoryUseCase.isUserExists(mobileNumber, username)
+            if (isUserExists) {
+                // user exists, request for otp and go to validate code
+                requestForOtp()
+            } else {
+                stopLoading()
+                changeLoginState(LoginState.ENTER_USER_DATA)
+            }
+        }
+    }
+
     fun sendOtpCode() {
         if (!canSendCodeAgain())
             return
@@ -254,12 +275,16 @@ class LoginViewModel @ViewModelInject constructor(
             return
 
         startLoading()
+        requestForOtp()
+    }
+
+    private fun requestForOtp() {
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {
                 is Result.Success -> {
                     if (!isValidateOtpState()) {
-                        showValidateOtp()
+                        showValidateOtp(isUserExists)
                     }
                     resetAndStartTimer()
                 }
@@ -281,7 +306,14 @@ class LoginViewModel @ViewModelInject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.confirmOTP(otpCode, mobileNumber, username, userAge, userAvatar).also { stopLoading() }) {
+                authRepositoryUseCase.confirmOTP(
+                    otpCode,
+                    mobileNumber,
+                    username,
+                    userAge,
+                    userAvatar,
+                    isUserExists
+                ).also { stopLoading() }) {
                 is Result.Success -> showSuccessLogin()
                 is Result.Error -> errorEvent.value = result.error.toEvent()
             }
@@ -312,7 +344,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val updateSendAgainTimer = Runnable {
         secondsToSendCodeAgain -= 1
         timerUpdated.value = secondsToSendCodeAgain
-        if (secondsToSendCodeAgain>0)
+        if (secondsToSendCodeAgain > 0)
             startSendAgainTimer()
     }
 
@@ -321,7 +353,7 @@ class LoginViewModel @ViewModelInject constructor(
      */
 
     fun isAboutTextEmpty(): Boolean {
-        return if(TextUtils.isEmpty(aboutUsText.value)) {
+        return if (TextUtils.isEmpty(aboutUsText.value)) {
             getAboutUsText()
             true
         } else {

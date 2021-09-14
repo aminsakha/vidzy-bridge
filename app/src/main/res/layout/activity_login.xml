@@ -7,19 +7,19 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Large" />
+        style="@style/GuideLine.Top.Login" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Large" />
+        style="@style/GuideLine.Bottom.Login" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Large" />
+        style="@style/GuideLine.Left.Login" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Large" />
+        style="@style/GuideLine.Right.Login" />
 
     <ScrollView
         android:id="@+id/loginContentFrameParent"
@@ -62,7 +62,7 @@
     <TextView
         android:id="@+id/btnLoginAction"
         style="@style/Button.Primary"
-        android:text="@string/dialog_update_profile_confirm_button"
+        android:text="@string/login_confirm_button"
         android:textColor="@color/black"
         app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
         app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent"

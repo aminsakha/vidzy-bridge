@@ -7,12 +7,22 @@ import ir.vidzy.data.model.body.RevokeTokenBody
 import ir.vidzy.data.model.response.ConfirmOTPResponse
 import ir.vidzy.data.model.response.RequestOTPResponse
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.Body
-import retrofit2.http.Header
-import retrofit2.http.POST
+import retrofit2.http.*
 
 interface AuthApiService {
 
+
+    /**
+     * Check username exists or not
+     * @param mobileNumber  user mobileNumber
+     * @param childName  child's name
+     * @return return keyId, must be sent with confirm otp api
+     */
+    @GET("api/account/isUsernameExists")
+    suspend fun userExists(
+        @Query("mobile") mobileNumber : String,
+        @Query("childName") childName : String
+    ): GenericResponse<Boolean>
 
     /**
      * Request to send an OTP code to entered mobileNumber

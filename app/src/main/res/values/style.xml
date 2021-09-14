@@ -227,6 +227,23 @@
     </style>
 
     <!--Login-->
+    <style name="GuideLine.Top.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
+    </style>
+
+
     <style name="EditText.Mobile">
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>

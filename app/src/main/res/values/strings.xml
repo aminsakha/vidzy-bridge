@@ -50,6 +50,7 @@
     <string name="login_enter_name_hint"> نام با حروف انگلیسی</string>
     <string name="login_mobile_number_hint">۰۹.........</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
+    <string name="login_confirm_button">برو بریم</string>
     <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
@@ -77,7 +78,7 @@
     <string name="dialog_update_profile_name_title">اسمت رو بنویس</string>
     <string name="dialog_update_profile_age_title">چند سالته؟</string>
     <string name="dialog_update_profile_avatar_title">یکی رو انتخاب کن</string>
-    <string name="dialog_update_profile_confirm_button">برو بریم</string>
+    <string name="dialog_update_profile_confirm_button">ذخیره</string>
     <string name="dialog_update_profile_no_name">لطفا نام خود را وارد کنید</string>
     <string name="dialog_update_profile_no_age">لطفا سن خود را وارد کنید</string>
     <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>

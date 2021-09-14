@@ -7,17 +7,16 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterDataBinding
-import ir.vidzy.app.util.extension.getAvatarGridSize
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
-import ir.vidzy.app.view.adapter.AvatarsGridAdapter
+import ir.vidzy.app.view.adapter.GridAvatarsAdapter
+import ir.vidzy.app.view.adapter.HorizontalAvatarsAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList
 import kotlinx.android.synthetic.main.dialog_edit_profile.avatarsLoading
@@ -54,7 +53,7 @@ class LoginEnterDataFragment: BaseFragment() {
         viewModel.avatars.observe(viewLifecycleOwner) { avatars ->
             stopAvatarLoading()
             avatarList.adapter?.let {
-                (it as AvatarsGridAdapter).addAll(avatars)
+                (it as HorizontalAvatarsAdapter).addAll(avatars)
             }
         }
     }
@@ -66,12 +65,15 @@ class LoginEnterDataFragment: BaseFragment() {
         avatarList.layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
         avatarList.itemAnimator = DefaultItemAnimator()
         avatarList.setHasFixedSize(true)
-        val adapter = AvatarsGridAdapter(1, viewModel.getAvatars()) { selectedAvatar ->
+        val adapter = HorizontalAvatarsAdapter(viewModel.getAvatars()) { selectedAvatar ->
             viewModel.userAvatar = selectedAvatar
             userAvatar.loadAvatar(selectedAvatar)
         }
         avatarList.adapter = adapter
-        viewModel.userAvatar.let { adapter.setCurrentAvatar(it) }
+        viewModel.userAvatar.let {
+            adapter.setCurrentAvatar(it)
+            userAvatar.loadAvatar(it)
+        }
         startAvatarLoading()
     }
 

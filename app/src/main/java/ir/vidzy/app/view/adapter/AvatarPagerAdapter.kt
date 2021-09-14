@@ -12,7 +12,7 @@ import kotlinx.android.synthetic.main.row_avatar_list.view.*
 
 class AvatarPagerAdapter(
     objects: MutableList<AvatarsModel>,
-    private val currentAvatar: String?,
+    private var currentAvatar: String?,
     private val columnNum: Int,
     private val onClick: (String) -> Unit
 ) :
@@ -38,9 +38,13 @@ class AvatarPagerAdapter(
             view.avatarList.layoutManager = GridLayoutManager(view.context, columnNum)
             view.avatarList.itemAnimator = DefaultItemAnimator()
             view.avatarList.setHasFixedSize(true)
-            val adapter = AvatarsGridAdapter(position, avatarsModel.categoryAvatars, onClick)
+            val adapter = GridAvatarsAdapter(position, avatarsModel.categoryAvatars, onClick)
             view.avatarList.adapter = adapter
             currentAvatar?.let { adapter.setCurrentAvatar(it) }
         }
+    }
+
+    fun setCurrentAvatar(avatar: String) {
+        currentAvatar = avatar
     }
 }

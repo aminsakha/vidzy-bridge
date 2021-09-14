@@ -173,7 +173,6 @@
                 app:layout_constraintTop_toTopOf="@+id/txtNameTitle" />
 
             <!--Avatars-->
-
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/avatarPagerTabLayout"
                 android:layout_width="0dp"
@@ -185,16 +184,19 @@
                 app:layout_constraintTop_toBottomOf="@+id/txtAvatarTitle"
                 app:tabBackground="@color/transparent"
                 app:tabIndicator="@drawable/bg_avatar_selected_tab"
-                app:tabIndicatorColor="@color/gray300"
+                app:tabIndicatorColor="@color/transparent"
                 app:tabIndicatorFullWidth="false" />
 
             <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/avatarsPager"
-                android:background="@drawable/bg_edit_avatar_list" />
+                android:id="@+id/avatarsPagerBg"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:alpha="0"
+                android:background="@drawable/bg_edit_avatar_list"
+                app:layout_constraintBottom_toBottomOf="@+id/avatarsPager"
+                app:layout_constraintEnd_toEndOf="@+id/avatarsPager"
+                app:layout_constraintStart_toStartOf="@+id/avatarsPager"
+                app:layout_constraintTop_toTopOf="@+id/avatarsPager" />
 
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/avatarsPager"
