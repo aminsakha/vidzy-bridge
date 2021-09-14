@@ -75,8 +75,6 @@ class SearchActivity : BaseActivity() {
 
     private fun searchForTheWord() {
         edtSearchFor.text.toString().let { word ->
-            if (!viewModel.isTheSameWord(word))
-                searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
             viewModel.searchTheWord(word)
         }
     }
@@ -88,6 +86,11 @@ class SearchActivity : BaseActivity() {
 
         viewModel.videosUpdated.observe(this) { videos ->
             searchList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
+        }
+
+        viewModel.clearAdapter.observe(this) { clear ->
+            if (clear)
+                searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
         }
 
         viewModel.noVideosFound.observe(this) {

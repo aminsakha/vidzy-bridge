@@ -257,6 +257,7 @@ class SingleVideoActivity : BaseActivity() {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()
 
+                    videoLoading.stop()
                     btnPlayVideo.hide()
                 }
                 keepScreenOn()

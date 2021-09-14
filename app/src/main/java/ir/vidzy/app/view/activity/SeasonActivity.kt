@@ -15,8 +15,7 @@ import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
-import kotlinx.android.synthetic.main.activity_seeason.*
-import kotlinx.android.synthetic.main.activity_seeason.btnBack
+import kotlinx.android.synthetic.main.activity_season.*
 
 @AndroidEntryPoint
 class SeasonActivity : BaseActivity() {
@@ -46,7 +45,7 @@ class SeasonActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_seeason)
+        setContentView(R.layout.activity_season)
 
         handleIntent()
         initViews()

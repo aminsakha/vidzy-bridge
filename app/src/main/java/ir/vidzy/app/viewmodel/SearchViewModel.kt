@@ -19,9 +19,11 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
     private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val videosUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
+
     private var pageNum = 1
     private var hasMoreVideos = true
-    var searchKeyword: String = ""
+    private var searchKeyword: String = ""
 
     init {
         stopLoading()
@@ -36,19 +38,19 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
             return
         }
 
-        if (isTheSameWord(keyword)) {
-            return
+        if (!isTheSameWord(keyword)) {
+            // it's new keyword
+            clearAdapter.value = true
+            searchKeyword = keyword
+            pageNum = 1
+            videos.value?.clear()
+            noVideosFound.value = false
         }
 
-        // it's new keyword
-        searchKeyword = keyword
-        pageNum = 1
-        videos.value?.clear()
-        noVideosFound.value = false
         searchForVideos()
     }
 
-    fun isTheSameWord(keyword: String) : Boolean = searchKeyword == keyword
+    private fun isTheSameWord(keyword: String) : Boolean = searchKeyword == keyword
 
     fun loadNextPage() {
         searchForVideos()

@@ -89,7 +89,7 @@
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
-    <string name="search_text_empty_error">یه قسمتی از اسم رو وارد کن</string>
+    <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
     <string name="search_not_found_error">ویدیویی پیدا نشده</string>
 
     <!--Season-->
