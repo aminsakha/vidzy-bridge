@@ -7,7 +7,7 @@ data class Subscription(
     val periodCount: Int,
     val name: String,
     val price: Int,
-    val tax: Int,
+    val taxRate: Float,
     val enable: Boolean,
     val seconds: Long
 )
@@ -15,6 +15,13 @@ data class Subscription(
 enum class PeriodType {
     DAILY, MONTHLY, YEARLY
 }
+
+data class Voucher(
+    val active: Boolean,
+    val hash: String,
+    val name: String,
+    val discountPercentage: Int,
+)
 
 data class SubscriptionRequest(
     val plan: Subscription,

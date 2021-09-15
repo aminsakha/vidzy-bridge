@@ -10,7 +10,7 @@ data class SubscriptionItem(
     val taxRate: Float,
     val enable: Boolean
 ) {
-    fun calculateTex(): Int = (price * taxRate).toInt()
+    fun getPriceInToman() : Int = price / 10
 }
 
 data class ActiveSubscriptionItem(
@@ -23,4 +23,11 @@ data class SubscriptionRequestItem(
     val plan: SubscriptionItem,
     val status: String,
     val paymentGatewayURL: String
+)
+
+data class VoucherItem(
+    val active: Boolean,
+    val hash: String,
+    val name: String,
+    val discountPercentage: Int
 )

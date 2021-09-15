@@ -64,8 +64,8 @@
                 android:textSize="@dimen/text_size_header"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
-                android:paddingLeft="@dimen/margin_padding_large"
-                android:paddingRight="@dimen/margin_padding_large"
+                android:paddingLeft="@dimen/margin_padding_xNormal"
+                android:paddingRight="@dimen/margin_padding_xNormal"
                 app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
                 app:layout_constraintTop_toBottomOf="@+id/avatarBg" />
 

@@ -29,8 +29,7 @@ class SubscriptionActivity : BaseActivity() {
     private fun initView() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
-                //TODO: change this
-                viewModel.isSelectPlanState() -> viewModel.requestForPaymentUrl()
+                viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
                 viewModel.isSetVoucherState() -> viewModel.requestForPaymentUrl()
             }
         }

@@ -8,6 +8,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.Voucher
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -57,11 +58,31 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long, redirectUri: String) : Result<SubscriptionRequest> {
+    suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+        return when(val response = subscriptionApiService.checkVoucher(voucherHash)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain())
+                }
+                Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri)) {
+        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())

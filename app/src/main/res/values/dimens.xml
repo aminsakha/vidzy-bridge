@@ -170,7 +170,7 @@
     <!--Subscription-->
     <dimen name="subscription_item_width">180dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
-    <dimen name="subscription_voucher_width">150dp</dimen>
+    <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
 
 </resources>

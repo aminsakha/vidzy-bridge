@@ -1,5 +1,6 @@
 package ir.vidzy.app.viewmodel
 
+import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -7,7 +8,9 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -20,11 +23,16 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
-
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
-
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
+
     private var lastState: SubscriptionState? = null
+    var voucher = ""
+
+    var price = "0"
+    var tax = "0"
+    var total = "0"
+    val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         showSelectPlanState()
@@ -89,10 +97,54 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     fun setSelectedPlan(plan: SubscriptionModel) {
         selectedPlan = plan
+        calculatePrices()
+    }
+
+    private fun calculatePrices(discountPercent: Float = 0F) {
+        selectedPlan?.let {
+            val discount: Int = (it.price * (discountPercent / 100)).toInt()
+            val priceAfterDiscount = (it.price - discount)
+            price = priceAfterDiscount.toString()
+            val taxRate = (priceAfterDiscount * it.taxRate).toInt()
+            tax = taxRate.toString()
+            total = (priceAfterDiscount - discount + taxRate).toString()
+            pricesChanged.value = true
+        }
+    }
+
+    fun checkVoucher(voucherHash: String) {
+        if (TextUtils.isEmpty(voucherHash)) {
+            errorEvent.value = (R.string.subscription_voucher_not_set_error).toErrorEvent()
+            return
+        }
+
+        if (isLoading())
+            return
+
+        voucher = voucherHash
+        viewModelScope.launch {
+            startLoading()
+            when (val response = subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (response.data.active) {
+                        calculatePrices(response.data.discountPercentage.toFloat())
+                    } else {
+                        errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
+                    }
+                }
+                is Result.Error -> {
+                    if (response.error is Error.NotFound) {
+                        errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
+                    } else {
+                        handleError(response.error)
+                    }
+                }
+            }
+        }
     }
 
     private fun createRedirectUrl(secondsLeft: Long): String {
-        return BuildConfig.PAYMENT_REDIRECT_URL + "?timeLeft=$secondsLeft"
+        return BuildConfig.PAYMENT_SINGLE_REDIRECT_URL + "?timeLeft=$secondsLeft"
     }
 
     fun requestForPaymentUrl() {
@@ -104,6 +156,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
             when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
                 selectedPlan!!.id,
+                voucher,
                 createRedirectUrl(selectedPlan!!.seconds)
             ).also { stopLoading() }) {
                 is Result.Success -> {

@@ -125,10 +125,14 @@ internal fun SubscriptionItem.toDomain() :Subscription {
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, price / 10,calculateTex(), enable, seconds - 1
+        periodCount, name, getPriceInToman() ,taxRate, enable, seconds - 1
     )
 }
 
 internal fun SubscriptionRequestItem.toDomain() : SubscriptionRequest {
     return SubscriptionRequest(plan = plan.toDomain(), status, paymentGatewayURL)
+}
+
+internal fun VoucherItem.toDomain() : Voucher {
+    return Voucher(active, hash, name, discountPercentage)
 }

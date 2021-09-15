@@ -126,6 +126,9 @@
     <string name="subscription_voucher_tax_title">مالبات : </string>
     <string name="subscription_voucher_total_title">مبلغ قابل پرداخت : </string>
     <string name="subscription_voucher_action_button">پرداخت</string>
+    <string name="subscription_voucher_not_set_error">کد تخفیف را وارد کنید</string>
+    <string name="subscription_voucher_not_found_error">کد تخفیف درست نیست</string>
+    <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
 
     <!--favourites-->
     <string name="favourites_title">علاقه مندی ها</string>

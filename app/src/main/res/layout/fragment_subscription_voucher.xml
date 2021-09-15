@@ -10,12 +10,12 @@
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
         style="@style/GuideLine.Left"
-        app:layout_constraintGuide_percent="0.23" />
+        app:layout_constraintGuide_percent="0.2" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
         style="@style/GuideLine.Left"
-        app:layout_constraintGuide_percent="0.77" />
+        app:layout_constraintGuide_percent="0.8" />
 
     <TextView
         android:id="@+id/txtSelectedPlanTitle"

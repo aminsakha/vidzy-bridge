@@ -4,6 +4,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.Voucher
 
 interface ISubscriptionRepository {
 
@@ -11,6 +12,8 @@ interface ISubscriptionRepository {
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int) : Result<List<Subscription>>
 
-    suspend fun activeSubscriptionPlan(planId: Long, redirectUri: String) : Result<SubscriptionRequest>
+    suspend fun checkVoucher(voucherHash: String): Result<Voucher>
+
+    suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String) : Result<SubscriptionRequest>
 
 }
