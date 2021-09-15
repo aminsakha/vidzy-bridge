@@ -117,7 +117,8 @@ class MainActivity : BaseActivity() {
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
-                viewModel.getAllSerials()
+                //TODO: unComment this to activate pagination
+//                viewModel.getAllSerials()
             }
         })
     }

@@ -11,6 +11,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Video
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class RemoteSerialDataSource @Inject constructor(
@@ -42,20 +43,22 @@ class RemoteSerialDataSource @Inject constructor(
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long, justUpdateCache: Boolean = false): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
-                val seasonItems: MutableList<SeasonItem> = mutableListOf()
-                response.body.result?.let {
+                val seasons: MutableList<Season> = mutableListOf()
+                val results = response.body.result?.map { it.toDomain() }
+                results?.let {
                     it.forEach { season ->
                         getEpisodesOfEachSeason(season.entityId)?.let { episodes ->
                             season.episodes = episodes
-                            seasonItems.add(season)
+                            if (!justUpdateCache)
+                                EventBus.getDefault().post(season)
+                            seasons.add(season)
                         }
                     }
                 }
 
-                return if (seasonItems.isNotEmpty()) {
-                    val seasons = seasonItems.map { item -> item.toDomain() }
+                return if (seasons.isNotEmpty()) {
                     cachedSerialDataSource.saveSerialSeasons(serialId, seasons)
-                    Result.Success(seasons)
+                    Result.Success(arrayListOf())
                 } else {
                     Result.Error(Error.NotFound)
                 }
@@ -72,13 +75,13 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getEpisodesOfEachSeason(seasonId: Long): List<VideoItem>? {
+    private suspend fun getEpisodesOfEachSeason(seasonId: Long): List<Video>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 return if (response.body.result.isNullOrEmpty())
                     null
                 else
-                    response.body.result
+                    response.body.result.map { it.toDomain() }
             }
             else -> null
         }

@@ -159,7 +159,7 @@ class MainViewModel @ViewModelInject constructor(
      * Get main menu's items
      */
 
-    fun getAllSerials() {
+    private fun getAllSerials() {
         if (!hasConnection())
             return
 
@@ -278,6 +278,21 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     /**
+     * Subscription
+     * update subscription status onResume
+     */
+
+    fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            when(val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
+                is Result.Success -> {
+                    subscriptionTimeUpdated.value = response.data
+                }
+            }
+        }
+    }
+
+    /**
      * Check For Update
      */
 
@@ -316,21 +331,6 @@ class MainViewModel @ViewModelInject constructor(
     override fun onCleared() {
         EventBus.getDefault().unregister(this)
         super.onCleared()
-    }
-
-    /**
-     * Subscription
-     * update subscription status onResume
-     */
-
-    fun updateActiveSubscriptionStatus() {
-        viewModelScope.launch {
-            when(val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
-                is Result.Success -> {
-                    subscriptionTimeUpdated.value = response.data
-                }
-            }
-        }
     }
 
 }

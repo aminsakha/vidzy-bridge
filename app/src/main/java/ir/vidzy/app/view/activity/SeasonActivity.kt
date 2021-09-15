@@ -69,15 +69,17 @@ class SeasonActivity : BaseActivity() {
 
         title?.let { txtTitle.text = it }
 
+        initSeasonList()
+
         btnBack.setVidzyClickListener { onBackPressed() }
     }
 
-    private fun initSeasonList(seasons: MutableList<SeasonModel>) {
+    private fun initSeasonList() {
         val layoutManager = LinearLayoutManager(this)
         seasonList.layoutManager = layoutManager
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
-        seasonList.adapter = SerialsSeasonAdapter(seasons, onClick = { video ->
+        seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
     }
@@ -100,8 +102,16 @@ class SeasonActivity : BaseActivity() {
                 seasonLoading.stop()
         }
 
+        viewModel.newSeasons.observe(this) { season ->
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).add(season)
+            }
+        }
+
         viewModel.seasons.observe(this) { seasons ->
-            initSeasonList(seasons)
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).addAll(seasons)
+            }
         }
 
         viewModel.episodes.observe(this) { episodes ->

@@ -9,8 +9,13 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 class SeasonViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase
@@ -19,9 +24,16 @@ class SeasonViewModel @ViewModelInject constructor(
     private var serialId: Long by initOnce()
     private var seasonId: Long by initOnce()
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
+    val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
 
+
+    init {
+        seasons.value = arrayListOf()
+
+        EventBus.getDefault().register(this)
+    }
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
@@ -42,7 +54,8 @@ class SeasonViewModel @ViewModelInject constructor(
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        noVideosFound.value = true
+                        if (seasons.value.isNullOrEmpty())
+                            noVideosFound.value = true
                     } else {
                         seasons.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
@@ -55,8 +68,18 @@ class SeasonViewModel @ViewModelInject constructor(
                 }
             }
         }
-
     }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onOneSeasonDataReceived(season: Season) {
+        if (isLoading())
+            stopLoading()
+        noConnectionError.value = false
+        val seasonItem = season.toPresentation()
+        newSeasons.value = seasonItem
+        seasons.value?.add(seasonItem)
+    }
+
 
     private fun getAllEpisodes() {
         if (isLoading())
@@ -81,6 +104,11 @@ class SeasonViewModel @ViewModelInject constructor(
             }
         }
 
+    }
+
+    override fun onCleared() {
+        EventBus.getDefault().unregister(this)
+        super.onCleared()
     }
 
 
