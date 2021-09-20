@@ -13,7 +13,6 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -24,11 +23,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -36,12 +32,21 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
+        private const val EXTRA_VIDEO_ID = "video_extra_id"
+
 
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
             context.startActivity(intent)
         }
+
+        fun showVideo(context: Context, videoId: Long) {
+            val intent = Intent(context, SingleVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            context.startActivity(intent)
+        }
+
     }
 
 
@@ -53,16 +58,21 @@ class SingleVideoActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
 
+        handleIntentData()
         initializePlayer()
-
-        handleIntent(intent)
-
         initViews()
         initObservers()
     }
 
-    private fun handleIntent(intent: Intent?) {
-        setVideo(intent?.extras?.getParcelable(EXTRA_VIDEO))
+    private fun handleIntentData() {
+        // get game data from intent
+        intent.extras?.apply {
+            if (containsKey(EXTRA_VIDEO)) {
+                viewModel.setVideo(getParcelable<VideoModel>(EXTRA_VIDEO) as VideoModel)
+            } else if (containsKey(EXTRA_VIDEO_ID)) {
+                viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
+            }
+        }
     }
 
     private fun initViews() {
@@ -90,7 +100,7 @@ class SingleVideoActivity : BaseActivity() {
             sharePost(
                 getString(R.string.video_share_description, viewModel.getVideoTitle())
                         + "\r\n"
-                        + marketUrl
+                        + shareUrl()
             )
         }
 
@@ -99,6 +109,15 @@ class SingleVideoActivity : BaseActivity() {
         relativeNoData.setData(R.string.video_related_not_found, R.string.retry) {
             viewModel.getRelativeVideos()
         }
+
+    }
+
+    private fun shareUrl(): String {
+        return if (BuildConfig.FLAVOR == "bazaar")
+            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
+        else
+            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
+
 
     }
 
@@ -302,13 +321,15 @@ class SingleVideoActivity : BaseActivity() {
                 (it as RelativeVideosAdapter).addAll(videos)
             }
         }
-
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        viewModel.getVideo()
+        if (viewModel.videoModelIsInitialized()) {
+            viewModel.getVideo()
+        }
+
     }
 
     override fun onPause() {

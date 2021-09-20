@@ -16,7 +16,6 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -31,7 +30,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     private var userToken: String? = ""
 
-    private lateinit var videoModel: VideoModel
+    lateinit var videoModel: VideoModel
+    fun videoModelIsInitialized() = ::videoModel.isInitialized
 
     private var videoPlayer: SimpleExoPlayer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -85,6 +85,23 @@ class SingleVideoViewModel @ViewModelInject constructor(
         addVideoToPlayer(videoModel, playWhenIsReady)
         getRelativeVideos()
     }
+
+
+    fun getOneVideo(videoId: Long) {
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getVideo(videoId)) {
+                is Result.Success -> {
+                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    favedStateSwitched.value = result.data.isFaved
+                    setVideo(result.data.toPresentation())
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
 
     private fun updateVideo(videoModel: VideoModel) {
         this.videoModel = videoModel

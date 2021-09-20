@@ -21,6 +21,7 @@ import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -35,6 +36,7 @@ class MainViewModel @ViewModelInject constructor(
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+    val videoModel: MutableLiveData<VideoModel> = MutableLiveData()
 
     //serials
     val serialsLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -94,14 +96,15 @@ class MainViewModel @ViewModelInject constructor(
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
     fun updateProfile(newUserName: String, newAge: Int, newAvatar: String?) {
-        if (!isNameOk(newUserName)){
+        if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
             return
         } else if (newUserName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
             return
         } else if (newUserName.containPhoneNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
+            errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
             return
         } else if (newUserName.containForbiddenNames()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
@@ -121,10 +124,12 @@ class MainViewModel @ViewModelInject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
+            when (val result =
+                profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.profile_updated_successfully)
                     // set new age
                     val currentProfile = profileUpdated.value!!
                     currentProfile.age = newAge
@@ -148,9 +153,10 @@ class MainViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
-                } else -> {
-                avatars.value = arrayListOf()
-            }
+                }
+                else -> {
+                    avatars.value = arrayListOf()
+                }
             }
         }
     }
@@ -173,7 +179,8 @@ class MainViewModel @ViewModelInject constructor(
 
         serialsLoading.value = true
         viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum).also { serialsLoading.value = false }) {
+            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum)
+                .also { serialsLoading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreSerials = false
@@ -211,6 +218,17 @@ class MainViewModel @ViewModelInject constructor(
         }
     }
 
+    /**
+     * handle payment
+     */
+    fun extractionDataFromPaymentUri(paymentUri: Uri) {
+        val args: Set<String> = paymentUri.queryParameterNames
+        if (!args.isNullOrEmpty()) {
+            Logger.d("payment result => $args")
+            messageEvent.value = MessageEvent()
+        }
+    }
+
     fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
 
     fun refreshHomeData() {
@@ -226,7 +244,7 @@ class MainViewModel @ViewModelInject constructor(
 
         noConnectionError.value = false
         viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageQueryVideos(refresh)) {
+            when (val result = videoRepositoryUseCase.getMainPageQueryVideos(refresh)) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         val newVideos = result.data.map { it.toPresentation() }.toMutableList()
@@ -249,7 +267,7 @@ class MainViewModel @ViewModelInject constructor(
         videosLoading.value = true
         noConnectionError.value = false
         viewModelScope.launch {
-            when(val result = videoRepositoryUseCase.getMainPageTagsVideos(refresh)) {
+            when (val result = videoRepositoryUseCase.getMainPageTagsVideos(refresh)) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         val tagVideos = result.data.map { it.toPresentation() }.toMutableList()
@@ -258,7 +276,7 @@ class MainViewModel @ViewModelInject constructor(
                         videosLoading.value = false
                     }
                 }
-                is Result.Error ->{
+                is Result.Error -> {
                     videosLoading.value = false
                     noConnectionError.value = true
                     handleError(result.error)
@@ -284,7 +302,7 @@ class MainViewModel @ViewModelInject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when(val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
+            when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
                 is Result.Success -> {
                     subscriptionTimeUpdated.value = response.data
                 }

@@ -32,10 +32,23 @@ class SeasonActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        fun showSerial(context: Context, serialId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SERIAL_ID, serialId)
+            context.startActivity(intent)
+        }
+
+
         fun showSeason(context: Context, seasonId: Long, title: String) {
             val intent = Intent(context, SeasonActivity::class.java)
             intent.putExtra(EXTRA_SEASON_ID, seasonId)
             intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSeason(context: Context, seasonId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
             context.startActivity(intent)
         }
     }
@@ -53,12 +66,16 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        title = intent.extras?.getString(EXTRA_TITLE).toString()
+        title = intent.extras?.getString(EXTRA_TITLE)
         intent.extras?.let { extras ->
             if (extras.containsKey(EXTRA_SERIAL_ID)) {
                 viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
+                if (title.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
             } else if (extras.containsKey(EXTRA_SEASON_ID)) {
                 viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
+                if (title.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SEASON_ID))
             }
         }
     }
@@ -66,9 +83,9 @@ class SeasonActivity : BaseActivity() {
     private fun initViews() {
         // noData
         seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
-
-        title?.let { txtTitle.text = it }
-
+        if (!title.isNullOrBlank()) {
+            txtTitle.text = title
+        }
         initSeasonList()
 
         btnBack.setVidzyClickListener { onBackPressed() }
@@ -124,6 +141,10 @@ class SeasonActivity : BaseActivity() {
             } else {
                 seasonNoData.fade()
             }
+        }
+
+        viewModel.title.observe(this) {
+            txtTitle.text = it
         }
     }
 
