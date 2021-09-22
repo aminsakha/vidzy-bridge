@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 2
 def versionPatch = 0
-def versionDebug = 6
+def versionDebug = 7
 
 
 android {
@@ -43,6 +43,15 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            storeFile file("../VidzyKeystore")
+            storePassword "5FU9gEAT8ATjXCWP"
+            keyAlias "vidzy"
+            keyPassword "5FU9gEAT8ATjXCWP"
+        }
+    }
+
     buildTypes {
         debug {
             versionNameSuffix ".${versionDebug}.debug"
@@ -64,6 +73,7 @@ android {
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 

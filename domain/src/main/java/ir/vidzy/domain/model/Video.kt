@@ -13,4 +13,4 @@ data class Video(
     val videoHash: String?
 ) : Product()
 
-data class VideoGroup(val title: String, val items: List<Video>)
+data class VideoGroup(val title: String, val tagName: String, val items: List<Video>)

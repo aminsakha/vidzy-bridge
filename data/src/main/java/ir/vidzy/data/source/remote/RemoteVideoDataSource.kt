@@ -81,6 +81,7 @@ class RemoteVideoDataSource @Inject constructor(
                         videoGroups.add(
                             VideoGroup(
                                 item.title,
+                                item.title,
                                 it
                             )
                         )
@@ -126,8 +127,10 @@ class RemoteVideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
-                    getVideosOfTagTree(item.name)?.let {
-                        val videoGroup = VideoGroup(item.name, it)
+                    val videos = getVideosOfTagTree(item.tagName)
+                    if (!videos.isNullOrEmpty()) {
+                        val displayName = item.displayName ?: run { item.tagName }
+                        val videoGroup = VideoGroup(displayName, item.tagName, videos)
                         if (!justUpdateCache)
                             EventBus.getDefault().post(videoGroup)
                         videoGroups.add(videoGroup)
@@ -149,13 +152,14 @@ class RemoteVideoDataSource @Inject constructor(
     }
 
     private suspend fun getVideosOfTagTree(tagTree: String): List<Video>? {
-        return when (val response = videoApiService.getAllProductsByTagTree(0, 30,true, tagTree)) {
+        return when (val response = videoApiService.getAllProductsByTagTree(0, 30, true, tagTree)) {
             is NetworkResponse.Success -> {
                 return response.body.result?.map { it.toDomain() }
             }
             else -> null
         }
     }
+
     /**
      * Search For videos
      */

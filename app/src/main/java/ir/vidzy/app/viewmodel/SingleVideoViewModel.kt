@@ -274,6 +274,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
      * Relative videos
      */
     fun getRelativeVideos() {
+        relativeVideosPageNumber = 1
+
         if (!hasMoreRelatedVideo)
             return
 

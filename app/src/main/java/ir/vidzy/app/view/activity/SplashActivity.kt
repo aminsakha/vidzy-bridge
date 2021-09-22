@@ -12,6 +12,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.viewmodel.SplashViewModel
 import kotlinx.android.synthetic.main.activity_splash.*
 import kotlinx.coroutines.delay
@@ -39,6 +40,8 @@ class SplashActivity : BaseActivity() {
         txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
         lifecycleScope.launch {
+            MusicManager.getInstance().play(this@SplashActivity, R.raw.splash_audio)
+
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 

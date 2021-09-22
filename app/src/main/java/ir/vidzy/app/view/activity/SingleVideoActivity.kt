@@ -168,7 +168,10 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        startActivity(Intent(this, SubscriptionActivity::class.java))
+        if (viewModel.isUserLoggedIn())
+            startActivity(Intent(this, SubscriptionActivity::class.java))
+        else
+            showLoginActivity(true)
     }
 
 
