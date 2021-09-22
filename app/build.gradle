@@ -182,8 +182,6 @@ dependencies {
 
     //video player
     implementation deps.exo_player
-    //scalable video layout
-    implementation deps.video_layout
 
     implementation deps.eventbus
 }
