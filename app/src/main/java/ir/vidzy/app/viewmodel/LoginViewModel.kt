@@ -111,20 +111,17 @@ class LoginViewModel @ViewModelInject constructor(
 
     fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
 
-    fun showEnterUserData() {
+    private fun showEnterUserData() {
+        isUserExists = false
         secondsToSendCodeAgain = 0
-        if (isUsernameValid() && isMobileNumberValid()) {
-            isUserExists()
-        }
+        changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
     fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
-    private fun showValidateOtp(isUserExists: Boolean) {
-        if (isUserExists || isUserAgeValid()) {
-            otpCode = ""
-            changeLoginState(LoginState.VALIDATE_OTP_CODE)
-        }
+    private fun showValidateOtp() {
+        otpCode = ""
+        changeLoginState(LoginState.VALIDATE_OTP_CODE)
     }
 
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
@@ -152,6 +149,7 @@ class LoginViewModel @ViewModelInject constructor(
     }
 
     fun backToTheLastState() {
+        isUserExists = false
         secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
@@ -241,7 +239,10 @@ class LoginViewModel @ViewModelInject constructor(
      * Login API
      */
 
-    private fun isUserExists() {
+    fun isUserExists() {
+        if (!isUsernameValid() || !isMobileNumberValid())
+            return
+
         if (noConnection())
             return
 
@@ -256,7 +257,7 @@ class LoginViewModel @ViewModelInject constructor(
                 requestForOtp()
             } else {
                 stopLoading()
-                changeLoginState(LoginState.ENTER_USER_DATA)
+                showEnterUserData()
             }
         }
     }
@@ -265,7 +266,7 @@ class LoginViewModel @ViewModelInject constructor(
         if (!canSendCodeAgain())
             return
 
-        if (!isMobileNumberValid() || !isUsernameValid())
+        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid())
             return
 
         if (noConnection())
@@ -284,7 +285,7 @@ class LoginViewModel @ViewModelInject constructor(
                 authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {
                 is Result.Success -> {
                     if (!isValidateOtpState()) {
-                        showValidateOtp(isUserExists)
+                        showValidateOtp()
                     }
                     resetAndStartTimer()
                 }

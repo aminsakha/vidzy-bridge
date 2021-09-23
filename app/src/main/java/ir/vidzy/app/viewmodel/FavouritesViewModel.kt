@@ -21,9 +21,19 @@ class FavouritesViewModel @ViewModelInject constructor(private val videoReposito
     private var hasMoreVideos = true
 
     init {
-        videos.value = arrayListOf()
+        resetData()
     }
 
+
+    fun resetData() {
+        videos.value = arrayListOf()
+        videosUpdated.value = arrayListOf()
+        noVideosFound.value = false
+        videosPageNum = 1
+        hasMoreVideos = true
+
+        getFavouritesList()
+    }
 
     fun getFavouritesList() {
         if (isLoading() || !hasMoreVideos)

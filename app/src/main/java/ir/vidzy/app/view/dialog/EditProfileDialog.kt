@@ -139,16 +139,19 @@ class EditProfileDialog : BaseDialog() {
     private fun initTabPager() {
         TabLayoutMediator(avatarPagerTabLayout, avatarsPager) { tab, position ->
             val tabView = LayoutInflater.from(activity).inflate(R.layout.row_avatar_pager_tab, null)
-            tabView.avatar.loadCircleImage(avatarsList[position].categoryIcon)
-            if (position == avatarsPager.currentItem)
-                tabView.selectedTab.unFade()
-            else
-                tabView.selectedTab.fade()
-            tabView.avatarTabParent.setOnClickListener {
-                avatarsPager.setCurrentItem(
-                    position,
-                    false
-                )
+            try {
+                tabView.avatar.loadCircleImage(avatarsList[position].categoryIcon)
+                if (position == avatarsPager.currentItem)
+                    tabView.selectedTab.unFade()
+                else
+                    tabView.selectedTab.fade()
+                tabView.avatarTabParent.setOnClickListener {
+                    avatarsPager.setCurrentItem(
+                        position,
+                        false
+                    )
+                }
+            } catch (e: Exception) {
             }
             tab.customView = tabView
         }.attach()

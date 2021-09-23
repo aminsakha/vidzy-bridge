@@ -48,7 +48,7 @@ fun ImageView.loadImage(hash: String?) {
         .with(context)
         .load(createImageUrlFromHash(hash))
         .centerCrop()
-        .placeholder(R.drawable.ic_image_placeholder)
+        .placeholder(R.drawable.ic_video_placeholder)
         .into(this)
 
 }
@@ -67,7 +67,7 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
         .transforms(
             CenterCrop(),
             RoundedCornersTransformations(context,cornerInPixel,0, RoundedCornersTransformations.CornerType.ALL))
-        .placeholder(R.drawable.ic_image_placeholder)
+        .placeholder(R.drawable.ic_video_placeholder)
         .into(this)
 
 }

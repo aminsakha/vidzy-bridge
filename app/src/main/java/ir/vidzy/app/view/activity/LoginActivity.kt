@@ -32,7 +32,7 @@ class LoginActivity : BaseActivity() {
     private fun initView() {
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.showEnterUserData()
+                viewModel.isEnterPhoneNumState() -> viewModel.isUserExists()
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
                 else -> viewModel.confirmOtpCode()
             }

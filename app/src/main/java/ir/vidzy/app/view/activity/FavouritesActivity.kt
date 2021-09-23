@@ -44,8 +44,6 @@ class FavouritesActivity : BaseActivity() {
             }
         })
 
-        viewModel.getFavouritesList()
-
         btnBack.setVidzyClickListener {
             finish()
         }
@@ -67,5 +65,15 @@ class FavouritesActivity : BaseActivity() {
                 favouritesNoData.fade()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        favouritesList.adapter?.let {
+            (it as GridVideoListAdapter).clear()
+        }
+
+        viewModel.resetData()
     }
 }
