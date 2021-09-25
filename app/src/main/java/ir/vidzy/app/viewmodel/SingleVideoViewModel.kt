@@ -31,6 +31,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var userToken: String? = ""
 
     lateinit var videoModel: VideoModel
+    val video : MutableLiveData<VideoModel> = MutableLiveData()
+
     fun videoModelIsInitialized() = ::videoModel.isInitialized
 
     private var videoPlayer: SimpleExoPlayer? = null
@@ -93,7 +95,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     needSubscription.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
-                    setVideo(result.data.toPresentation())
+                    video.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
                     handleError(result.error)

@@ -58,17 +58,17 @@ class SingleVideoActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
 
-        handleIntentData()
         initializePlayer()
+        handleIntentData()
         initViews()
         initObservers()
     }
 
     private fun handleIntentData() {
         // get game data from intent
-        intent.extras?.apply {
+        intent?.extras?.apply {
             if (containsKey(EXTRA_VIDEO)) {
-                viewModel.setVideo(getParcelable<VideoModel>(EXTRA_VIDEO) as VideoModel)
+                setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
                 viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
             }
@@ -168,7 +168,8 @@ class SingleVideoActivity : BaseActivity() {
                 playVideo()
             } else {
                 viewModel.getVideo()
-            } }
+            }
+        }
     }
 
     private fun playVideo() {
@@ -320,6 +321,9 @@ class SingleVideoActivity : BaseActivity() {
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
             }
+        }
+        viewModel.video.observe(this){
+            setVideo(it)
         }
     }
 
