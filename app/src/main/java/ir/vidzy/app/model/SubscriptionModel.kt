@@ -10,4 +10,6 @@ data class SubscriptionModel(
     val price: Int,
     val taxRate: Float,
     val seconds: Long
-)
+) {
+    fun isFree(): Boolean = price == 0
+}

@@ -53,7 +53,11 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     fun showSetVoucherState() {
         selectedPlan?.let {
-            changeState(SubscriptionState.SET_VOUCHER)
+            if (it.isFree()) {
+                requestForPaymentUrl()
+            } else {
+                changeState(SubscriptionState.SET_VOUCHER)
+            }
         } ?: kotlin.run {
             errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
         }

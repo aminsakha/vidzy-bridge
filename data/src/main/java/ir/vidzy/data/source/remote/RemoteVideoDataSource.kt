@@ -1,29 +1,44 @@
 package ir.vidzy.data.source.remote
 
+import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.cache.CachedVideoDataSource
 import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class RemoteVideoDataSource @Inject constructor(
     private val videoApiService: VideoApiService,
-    private val tokenRefresher: TokenRefresher,
+    private val authApiService: AuthApiService,
     private val cachedVideoDataSource: CachedVideoDataSource
 ) {
 
-    suspend fun refreshToken(): Result<String> {
-        val token = tokenRefresher.refreshToken()
-        token?.let {
-            return Result.Success(it)
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
+    suspend fun refreshToken(vidzyPreferences: VidzyPreferences): Result<String> {
+        if (vidzyPreferences.refreshToken.isNullOrEmpty())
+            Result.Error(Error.Unknown)
+
+        return when (val response = authApiService.refreshToken(vidzyPreferences.refreshToken!!)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    vidzyPreferences.userToken = it.accessToken
+                    vidzyPreferences.refreshToken = it.refreshToken
+                    return Result.Success(it.accessToken)
+                }
+                Result.Error(Error.NotLoggedIn)
+            }
+            else -> {
+                Result.Error(Error.NotLoggedIn)
+            }
         }
     }
 

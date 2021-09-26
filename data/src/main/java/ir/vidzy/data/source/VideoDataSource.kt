@@ -23,7 +23,7 @@ class VideoDataSource @Inject constructor(
 
     fun getToken(): String? = vidzyPreferences.userToken
 
-    suspend fun refreshToken() : Result<String> = remoteVideoDataSource.refreshToken()
+    suspend fun refreshToken() : Result<String> = remoteVideoDataSource.refreshToken(vidzyPreferences)
 
     suspend fun saveLastSeenVideo(video: Video) {
         vidzyPreferences.lastSeenVideo = Gson().toJson(video)

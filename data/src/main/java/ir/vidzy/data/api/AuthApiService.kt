@@ -5,8 +5,11 @@ import ir.vidzy.data.model.body.ConfirmOTPBody
 import ir.vidzy.data.model.body.RequestOTPBody
 import ir.vidzy.data.model.body.RevokeTokenBody
 import ir.vidzy.data.model.response.ConfirmOTPResponse
+import ir.vidzy.data.model.response.RefreshTokenResponse
 import ir.vidzy.data.model.response.RequestOTPResponse
 import ir.vidzy.data.model.response.adapter.GenericResponse
+import ir.vidzy.data.model.response.adapter.Response
+import retrofit2.Call
 import retrofit2.http.*
 
 interface AuthApiService {
@@ -49,5 +52,11 @@ interface AuthApiService {
     @POST("api/account/logout")
     suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<Unit>
 
+
+    /**
+     * Update token for single video page
+     */
+    @POST("api/account/refreshToken")
+    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponse>
 
 }

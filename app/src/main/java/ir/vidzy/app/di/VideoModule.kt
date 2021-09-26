@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.VideoRepository
@@ -40,9 +41,9 @@ class VideoModule {
     @Provides
     fun providesRemoteVideoDataSource(
         videoApiService: VideoApiService,
-        tokenRefresher: TokenRefresher,
+        authApiService: AuthApiService,
         cachedVideoDataSource: CachedVideoDataSource
-    ) = RemoteVideoDataSource(videoApiService, tokenRefresher, cachedVideoDataSource)
+    ) = RemoteVideoDataSource(videoApiService, authApiService, cachedVideoDataSource)
 
     @Provides
     fun providesVideoDataSource(
