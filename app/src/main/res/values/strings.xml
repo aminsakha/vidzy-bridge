@@ -108,6 +108,8 @@
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
     <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
+    <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=kidzyvidzy&amp;redirectUrl=/films/</string>
+
 
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">انتخاب اشتراک ویدزی</string>

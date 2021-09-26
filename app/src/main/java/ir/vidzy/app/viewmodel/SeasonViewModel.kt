@@ -12,13 +12,15 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 class SeasonViewModel @ViewModelInject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase
+    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val videoRepositoryUseCase: VideoRepositoryUseCase
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
@@ -27,7 +29,7 @@ class SeasonViewModel @ViewModelInject constructor(
     val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
-
+    val title : MutableLiveData<String> = MutableLiveData()
 
     init {
         seasons.value = arrayListOf()
@@ -65,6 +67,19 @@ class SeasonViewModel @ViewModelInject constructor(
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
                     }
+                }
+            }
+        }
+    }
+
+    fun getTitle(entityId: Long) {
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getVideo(entityId)) {
+                is Result.Success -> {
+                    title.value = result.data.name
+                }
+                is Result.Error -> {
+                    handleError(result.error)
                 }
             }
         }

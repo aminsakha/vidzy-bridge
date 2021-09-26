@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -32,6 +33,16 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    // Deep Link Actions
+    companion object {
+        private const val ACTION_CHARGE_WALLET = "wallet"
+        private const val ACTION_OPEN_FILM = "films"
+        private const val ACTION_OPEN_SEASON = "episodes"
+        private const val ACTION_OPEN_SERIAL = "seasons"
+        private const val ACTION_EDIT_PROFILE = "profile"
+
+    }
+
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
 
@@ -42,10 +53,17 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
+        handleIntentData(intent)
         initView()
         initObservers()
     }
+
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        handleIntentData(intent)
+    }
+
 
     private fun initView() {
         homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
@@ -234,7 +252,51 @@ class MainActivity : BaseActivity() {
         viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
             subscriptionSecondsLeft = seconds
         }
+    }
 
+    private fun handleIntentData(intent: Intent?) {
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+            }
+            link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                showEditProfileDialog()
+            }
+        }
     }
 
     private fun showEditProfileDialog() {

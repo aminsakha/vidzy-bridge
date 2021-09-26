@@ -21,6 +21,7 @@ import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -121,10 +122,12 @@ class MainViewModel @ViewModelInject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
+            when (val result =
+                profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.profile_updated_successfully)
                     // set new age
                     val currentProfile = profileUpdated.value!!
                     currentProfile.age = newAge
@@ -208,6 +211,17 @@ class MainViewModel @ViewModelInject constructor(
                 serialPageNum = 1
                 getAllSerials()
             }
+        }
+    }
+
+    /**
+     * handle payment
+     */
+    fun extractionDataFromPaymentUri(paymentUri: Uri) {
+        val args: Set<String> = paymentUri.queryParameterNames
+        if (!args.isNullOrEmpty()) {
+            Logger.d("payment result => $args")
+            messageEvent.value = MessageEvent()
         }
     }
 

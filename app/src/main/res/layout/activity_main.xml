@@ -80,10 +80,10 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnShowMore"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/iconSize_large"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:alpha="0"
+        android:alpha="1"
         app:srcCompat="@drawable/ic_home_show_more" />
 
     <ir.vidzy.app.view.widget.NoData
