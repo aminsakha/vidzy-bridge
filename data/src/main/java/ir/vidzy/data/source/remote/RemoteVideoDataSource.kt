@@ -27,7 +27,8 @@ class RemoteVideoDataSource @Inject constructor(
         if (vidzyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
 
-        return when (val response = authApiService.refreshToken(vidzyPreferences.refreshToken!!)) {
+        return when (val response =
+            vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPreferences.userToken = it.accessToken
