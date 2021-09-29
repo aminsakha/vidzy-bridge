@@ -273,6 +273,12 @@ class MainActivity : BaseActivity() {
                     } catch (e: NumberFormatException) {
                         finish()
                     }
+                }?:dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
                 }
             }
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
@@ -282,10 +288,22 @@ class MainActivity : BaseActivity() {
                     } catch (e: NumberFormatException) {
                         finish()
                     }
+                }?:dataUri?.lastPathSegment?.let {
+                    try {
+                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
                 }
             }
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }?:dataUri?.lastPathSegment?.let {
                     try {
                         SeasonActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {

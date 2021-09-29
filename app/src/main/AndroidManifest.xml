@@ -55,6 +55,11 @@
                     android:scheme="https"
                     android:sspPattern="//kidzy.land/deeplink?schema=kidzyvidzy.*" />
 
+                <data
+                    android:scheme="vidzy"
+                    android:host="vidzy.kidzybazy.com"
+                    />
+
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
