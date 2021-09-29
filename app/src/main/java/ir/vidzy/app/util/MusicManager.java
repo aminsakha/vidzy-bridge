@@ -5,14 +5,17 @@ import android.media.MediaPlayer;
 
 import ir.vidzy.app.R;
 
-/** Plays music and one-off sound files while managing the resources efficiently */
+/**
+ * Plays music and one-off sound files while managing the resources efficiently
+ */
 public class MusicManager {
 
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
 
-    private MusicManager() { }
+    private MusicManager() {
+    }
 
     /**
      * Returns the single instance of this class
@@ -30,27 +33,15 @@ public class MusicManager {
     /**
      * Plays the sound with the given resource ID
      *
-     * @param context a valid `Context` reference
+     * @param context         a valid `Context` reference
      * @param soundResourceId the resource ID of the sound (e.g. `R.raw.my_sound`)
      */
-    public synchronized void play(final Context context, final int soundResourceId) {
-        // if there's an existing stream playing already
-        if (mMediaPlayer != null) {
-            // stop the stream in case it's still playing
-            try {
-                mMediaPlayer.stop();
-            }
-            catch (Exception e) { }
-
-            // release the resources
-            mMediaPlayer.release();
-
-            // unset the reference
-            mMediaPlayer = null;
-        }
+    public synchronized void play(final Context context, final int soundResourceId, boolean loop) {
+        stopMusic();
 
         // create a new stream for the sound to play
         mMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+        mMediaPlayer.setLooping(loop);
 
         // if the instance could be created
         if (mMediaPlayer != null) {
@@ -59,20 +50,34 @@ public class MusicManager {
 
                 @Override
                 public void onCompletion(final MediaPlayer mp) {
-                    // if the instance is set
-                    if (mp != null) {
-                        // release the resources
-                        mp.release();
-
-                        // unset the reference
-                        mMediaPlayer = null;
+                    try {
+                        stopMusic();
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
 
             });
-
             // start playback
             mMediaPlayer.start();
+        }
+    }
+
+    public void stopMusic() {
+        // if there's an existing stream playing already
+        if (mMediaPlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                mMediaPlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            mMediaPlayer.release();
+
+            // unset the reference
+            mMediaPlayer = null;
         }
     }
 
