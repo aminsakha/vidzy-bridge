@@ -137,7 +137,7 @@ dependencies {
 
 
     //Crash Reporter && analytics
-    implementation deps.metrix
+//    implementation deps.metrix
     //logger
     implementation project(path: ':logger')
 

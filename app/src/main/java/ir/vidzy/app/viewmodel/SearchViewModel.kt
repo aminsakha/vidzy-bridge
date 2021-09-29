@@ -42,6 +42,7 @@ class SearchViewModel @ViewModelInject constructor(private val videoRepositoryUs
             // it's new keyword
             clearAdapter.value = true
             searchKeyword = keyword
+            hasMoreVideos = true
             pageNum = 1
             videos.value?.clear()
             noVideosFound.value = false
