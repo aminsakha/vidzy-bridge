@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_hovered="true"
+        android:drawable="@drawable/bg_row_video_focused" /> <!-- hovered -->
+
+    <item android:state_focused="true"
+        android:drawable="@drawable/bg_row_video_focused" /> <!-- focused -->
+
+    <item android:state_selected="true"
+        android:drawable="@drawable/bg_row_video_focused" /> <!-- selected -->
+
+
+    <item android:state_pressed="true"
+        android:drawable="@drawable/bg_row_video_pressed" /> <!-- pressed -->
+
+    <item android:drawable="@drawable/bg_row_video_normal" /> <!-- default -->
+
+</selector>

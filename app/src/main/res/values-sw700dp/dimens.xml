@@ -161,4 +161,7 @@
     <dimen name="search_video_item_height">170dp</dimen>
     <dimen name="right_arrow_icon_size">40dp</dimen>
 
+    <!--hovering-->
+    <dimen name="video_hover_bg_width">6dp</dimen>
+
 </resources>

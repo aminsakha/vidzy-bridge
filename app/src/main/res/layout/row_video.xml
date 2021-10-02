@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:background="@drawable/bg_video_item"
+        android:background="@drawable/bg_row_video_hover"
         android:padding="@dimen/margin_padding_tiny">
 
         <ImageView
