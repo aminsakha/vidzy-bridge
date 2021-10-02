@@ -131,8 +131,10 @@ class SingleVideoActivity : BaseActivity() {
                 showBuySubscriptionDialog()
             } else {
                 viewModel.setVideo(it, playWhenReady)
+                viewModel.getVideoImage()?.let {image ->
+                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                }
 
-                videoImage.loadImageWithRoundedCorners(viewModel.getVideoImage(), videoViewCornerSize)
 
                 // check lock state
                 if (viewModel.isVideoLocked()) {

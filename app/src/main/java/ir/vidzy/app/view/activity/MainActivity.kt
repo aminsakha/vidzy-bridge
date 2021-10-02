@@ -426,6 +426,7 @@ class MainActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
+        closeMainMenuInstantly()
         MusicManager.getInstance().stopMusic()
     }
 
