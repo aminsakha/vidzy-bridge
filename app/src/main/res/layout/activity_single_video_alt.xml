@@ -74,6 +74,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <ImageView
+            android:id="@+id/videoImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/videoView"
             style="@style/Player" />

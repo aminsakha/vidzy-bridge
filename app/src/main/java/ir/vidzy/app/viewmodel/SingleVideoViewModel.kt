@@ -57,6 +57,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun getVideoTitle(): String = videoModel.title
 
+    fun getVideoImage(): String? = videoModel.image
+
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
@@ -200,7 +202,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
                 setMediaSource(mediaItem)
-                playWhenReady = playWhenIsReady
+                playWhenReady = true
                 videoIsLoading.value = true
                 prepare()
             }
