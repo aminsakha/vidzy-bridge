@@ -92,6 +92,11 @@
             android:id="@+id/videoView"
             style="@style/Player" />
 
+        <ImageView
+            android:id="@+id/videoImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"
             style="@style/ImageButton.Big"
@@ -109,9 +114,9 @@
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
             style="@style/LottieLoadingView"
+            android:layout_centerInParent="true"
             android:background="@drawable/bg_loading_dialog"
-            android:padding="@dimen/margin_padding_small"
-            android:layout_centerInParent="true" />
+            android:padding="@dimen/margin_padding_small" />
 
         <TextView
             android:id="@+id/videoTitle"

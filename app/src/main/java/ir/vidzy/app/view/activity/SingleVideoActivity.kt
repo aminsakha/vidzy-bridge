@@ -54,9 +54,13 @@ class SingleVideoActivity : BaseActivity() {
     private var isFullScreen = false
     private var isFullScreenForFirstTime = false
 
+    private var videoViewCornerSize = 35
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
+
+        videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
 
         initializePlayer()
         handleIntentData()
@@ -127,6 +131,10 @@ class SingleVideoActivity : BaseActivity() {
                 showBuySubscriptionDialog()
             } else {
                 viewModel.setVideo(it, playWhenReady)
+                viewModel.getVideoImage()?.let {image ->
+                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                }
+
 
                 // check lock state
                 if (viewModel.isVideoLocked()) {
@@ -209,7 +217,7 @@ class SingleVideoActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             videoView.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, 35f)
+                    outline.setRoundRect(0, 0, view.width, view.height, videoViewCornerSize.toFloat())
                 }
             }
             videoView.clipToOutline = true
@@ -280,6 +288,7 @@ class SingleVideoActivity : BaseActivity() {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()
 
+                    videoImage.gone()
                     videoLoading.stop()
                     btnPlayVideo.hide()
                 }
@@ -376,7 +385,7 @@ class SingleVideoActivity : BaseActivity() {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
                 } else {
-                    playerParent.setBackgroundResource(R.color.transparent)
+                    playerParent.setBackgroundResource(R.color.black_transparent_30)
                     setPLayerRoundCorner()
                 }
             }

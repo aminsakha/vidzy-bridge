@@ -212,6 +212,14 @@ class LoginViewModel @ViewModelInject constructor(
         return true
     }
 
+    private fun isUserAvatarValid(): Boolean {
+        if (userAvatar.isNullOrBlank()) {
+            errorEvent.value = R.string.login_user_avatar_error.toErrorEvent()
+            return false
+        }
+        return true
+    }
+
     private fun isOTPCodeValid(): Boolean {
         when {
             TextUtils.isEmpty(otpCode) -> {
@@ -266,7 +274,7 @@ class LoginViewModel @ViewModelInject constructor(
         if (!canSendCodeAgain())
             return
 
-        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid())
+        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
         if (noConnection())

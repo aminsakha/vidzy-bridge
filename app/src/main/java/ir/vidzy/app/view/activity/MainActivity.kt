@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
@@ -131,6 +132,7 @@ class MainActivity : BaseActivity() {
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
         mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
+            closeMainMenuInstantly()
             SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
@@ -416,6 +418,17 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
         }
         closeMainMenuInstantly()
+
+        lifecycleScope.launch {
+            delay(500)
+            MusicManager.getInstance().play(this@MainActivity, R.raw.home_audio, true)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        closeMainMenuInstantly()
+        MusicManager.getInstance().stopMusic()
     }
 
     override fun onBackPressed() {

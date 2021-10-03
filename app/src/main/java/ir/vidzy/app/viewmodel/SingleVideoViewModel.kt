@@ -57,6 +57,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun getVideoTitle(): String = videoModel.title
 
+    fun getVideoImage(): String? = videoModel.image
+
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
@@ -145,6 +147,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onPlayerError(error: ExoPlaybackException) {
                     super.onPlayerError(error)
+                    videoIsLoading.value = false
                     error.cause?.let {
                         if (it is HttpDataSource.InvalidResponseCodeException) {
                             when (it.responseCode) {
@@ -182,9 +185,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
-
-                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
-                    addVideosToPlayer(remainedPlaylist)
+                    addVideoToPlayer(videoModel, true)
+//                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
+//                    addVideosToPlayer(remainedPlaylist)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -200,14 +203,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
         createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
                 setMediaSource(mediaItem)
-                playWhenReady = playWhenIsReady
+                playWhenReady = true
                 videoIsLoading.value = true
                 prepare()
             }
         }
 
         // for times that we update video after buy subscription and related videos already exists
-        addVideosToPlayer(relativeVideos.value, false)
+        addVideosToPlayer(relativeVideos.value, true)
     }
 
     private fun addVideosToPlayer(videos: MutableList<VideoModel>?, clearCurrentPlayList: Boolean = false) {
