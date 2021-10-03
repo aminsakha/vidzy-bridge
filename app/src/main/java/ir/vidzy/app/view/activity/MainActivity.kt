@@ -132,6 +132,7 @@ class MainActivity : BaseActivity() {
         mainMenuGrid.itemAnimator = DefaultItemAnimator()
         mainMenuGrid.setHasFixedSize(true)
         mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
+            closeMainMenuInstantly()
             SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
         })
         mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
