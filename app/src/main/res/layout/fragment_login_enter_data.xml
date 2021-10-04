@@ -44,7 +44,7 @@
             android:layout_height="@dimen/edit_profile_age_list_height"
             android:layout_marginTop="@dimen/margin_padding_tiny"
             android:fadingEdge="horizontal"
-            android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
             android:paddingLeft="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_normal"
             android:layout_marginLeft="@dimen/margin_padding_normal"
