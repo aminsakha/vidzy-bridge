@@ -8,7 +8,8 @@ import ir.vidzy.app.databinding.RowGridVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class GridVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
+class GridVideoListAdapter (
+    val itemWidth: Int, objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
     BaseRecyclerAdapter<VideoModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -22,16 +23,18 @@ class GridVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (Vide
     }
 
     override fun onBindViewHolder(holder: SearchVideoViewHolder, position: Int) {
-        holder.bind(getItem(position), position)
+        holder.bind(getItem(position))
     }
 
 
     inner class SearchVideoViewHolder(private val binding: RowGridVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel, position: Int) {
+        fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
+            binding.parent.layoutParams.width = itemWidth
+            binding.videoPicture.layoutParams.height = ((itemWidth * 3F) / 5F).toInt()
             binding.parent.setVidzyClickListener { onClick(video) }
         }
     }

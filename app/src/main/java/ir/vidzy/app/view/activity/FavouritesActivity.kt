@@ -30,11 +30,13 @@ class FavouritesActivity : BaseActivity() {
         favouritesNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
 
         // search list
-        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        favouritesList.adapter = GridVideoListAdapter(arrayListOf(), onClick = { video ->
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        favouritesList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
         favouritesList.addOnScrollListener(object :

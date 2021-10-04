@@ -271,9 +271,6 @@ class LoginViewModel @ViewModelInject constructor(
     }
 
     fun sendOtpCode() {
-        if (!canSendCodeAgain())
-            return
-
         if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
@@ -287,7 +284,10 @@ class LoginViewModel @ViewModelInject constructor(
         requestForOtp()
     }
 
-    private fun requestForOtp() {
+    fun requestForOtp() {
+        if (!canSendCodeAgain())
+            return
+
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {

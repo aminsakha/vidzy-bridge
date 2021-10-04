@@ -152,6 +152,7 @@
     <dimen name="single_video_button_top_margin">10dp</dimen>
     <dimen name="single_video_play_button">100dp</dimen>
     <dimen name="single_video_lock_icon">100dp</dimen>
+    <dimen name="single_video_loading_size">120dp</dimen>
     <dimen name="single_video_relative_videos_height">96dp</dimen>
     <dimen name="single_video_relative_list_height">112dp</dimen>
     <dimen name="single_video_relative_videos_width">168dp</dimen>

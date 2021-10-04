@@ -34,11 +34,13 @@ class SearchActivity : BaseActivity() {
         searchNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
 
         // search list
-        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
-        searchList.adapter = GridVideoListAdapter(arrayListOf(), onClick = { video ->
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             when {
                 video.isVideo() -> SingleVideoActivity.showVideo(this, video)
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)

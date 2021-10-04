@@ -149,6 +149,11 @@
         <item name="lottie_rawRes">@raw/loading</item>
     </style>
 
+    <style name="LottieLoadingView.Video">
+        <item name="android:layout_width">@dimen/single_video_loading_size</item>
+        <item name="android:layout_height">@dimen/single_video_loading_size</item>
+    </style>
+
     <!--Image Button-->
     <style name="ImageButton">
         <item name="android:layout_height">wrap_content</item>

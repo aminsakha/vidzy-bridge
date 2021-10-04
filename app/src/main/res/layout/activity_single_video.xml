@@ -113,10 +113,8 @@
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView"
-            android:layout_centerInParent="true"
-            android:background="@drawable/bg_loading_dialog"
-            android:padding="@dimen/margin_padding_small" />
+            style="@style/LottieLoadingView.Video"
+            android:layout_centerInParent="true"/>
 
         <TextView
             android:id="@+id/videoTitle"

@@ -102,11 +102,13 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun initEpisodesList(episodes: MutableList<VideoModel>) {
-        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         seasonList.layoutManager = layoutManager
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
-        seasonList.adapter = GridVideoListAdapter(episodes, onClick = { video ->
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
         })
     }

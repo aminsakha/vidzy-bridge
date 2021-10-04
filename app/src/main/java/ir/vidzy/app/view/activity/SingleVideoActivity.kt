@@ -266,6 +266,11 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.videoIsLoading.observe(this) {
             Logger.d("Video is Loading")
             videoLoading.changeState(it)
+            if (it) {
+                btnPlayVideo.hide()
+            } else {
+                btnPlayVideo.show()
+            }
         }
 
         viewModel.needSubscription.observe(this) { locked ->

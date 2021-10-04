@@ -99,7 +99,7 @@
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView"
+            style="@style/LottieLoadingView.Video"
             android:layout_centerInParent="true" />
 
         <TextView
