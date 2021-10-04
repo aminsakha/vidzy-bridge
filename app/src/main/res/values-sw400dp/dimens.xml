@@ -4,24 +4,19 @@
     <dimen name="keyboard_height">200dp</dimen>
 
     <!--NoData-->
-    <dimen name="nodata_icon_size">200dp</dimen>
+    <dimen name="nodata_icon_size">140dp</dimen>
     <dimen name="nodata_side_margin">50dp</dimen>
 
     <!--button-->
     <dimen name="primary_btn_height">60dp</dimen>
+    <dimen name="primary_btn_negative_margin">-25dp</dimen>
     <dimen name="primary_btn_corner_radius">30dp</dimen>
 
-    <!--login-->
-    <item name="login_otp_big_icon_vertical_bias" format="float" type="dimen">0.05</item>
-    <item name="login_success_big_icon_vertical_bias" format="float" type="dimen">0.1</item>
-
-    <!--fav row-->
-    <dimen name="fav_row_image_size">96dp</dimen>
-    <dimen name="fav_row_image_corner_radius">43dp</dimen>
+    <dimen name="edit_text_height">55dp</dimen>
 
 
-    <!--game-single-->
-    <dimen name="game_single_content_top_padding">50dp</dimen>
-    <dimen name="game_single_description_text_size">15dp</dimen>
+    <!--Login-->
+    <dimen name="login_mobile_field_width">340dp</dimen>
+    <dimen name="login_otp_view_size">65dp</dimen>
 
 </resources>

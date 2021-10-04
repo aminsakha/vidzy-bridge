@@ -1,0 +1,97 @@
+package ir.vidzy.app.util;
+
+import android.content.Context;
+import android.media.MediaPlayer;
+
+import ir.vidzy.app.R;
+
+/**
+ * Plays music and one-off sound files while managing the resources efficiently
+ */
+public class MusicManager {
+
+    private static MusicManager mInstance;
+    private MediaPlayer mMediaPlayer;
+    private MediaPlayer clickMediaPlayer;
+
+    private MusicManager() {
+    }
+
+    /**
+     * Returns the single instance of this class
+     *
+     * @return the instance
+     */
+    public static MusicManager getInstance() {
+        if (mInstance == null) {
+            mInstance = new MusicManager();
+        }
+
+        return mInstance;
+    }
+
+    /**
+     * Plays the sound with the given resource ID
+     *
+     * @param context         a valid `Context` reference
+     * @param soundResourceId the resource ID of the sound (e.g. `R.raw.my_sound`)
+     */
+    public synchronized void play(final Context context, final int soundResourceId, boolean loop) {
+        stopMusic();
+
+        // create a new stream for the sound to play
+        mMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+        mMediaPlayer.setLooping(loop);
+
+        // if the instance could be created
+        if (mMediaPlayer != null) {
+            // set a listener that is called when playback has been finished
+            mMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+
+                @Override
+                public void onCompletion(final MediaPlayer mp) {
+                    try {
+                        stopMusic();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+
+            });
+            // start playback
+            mMediaPlayer.start();
+        }
+    }
+
+    public void stopMusic() {
+        // if there's an existing stream playing already
+        if (mMediaPlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                mMediaPlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            mMediaPlayer.release();
+
+            // unset the reference
+            mMediaPlayer = null;
+        }
+    }
+
+    public void playClickSound(final Context context) {
+        try {
+            // if there's an existing stream playing already
+            if (clickMediaPlayer == null) {
+                // create a new stream for the sound to play
+                clickMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.bloop);
+            }
+            clickMediaPlayer.start();
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
+
+}

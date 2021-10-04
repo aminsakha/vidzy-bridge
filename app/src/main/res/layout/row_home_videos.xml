@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+
+        <variable
+            name="videoGroup"
+            type="ir.vidzy.app.model.VideoGroupModel" />
+
+    </data>
+
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/txtListHeader"
+            style="@style/ListHeader"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
+            android:text="@{videoGroup.title}" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/videoList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/txtListHeader"
+            android:fadingEdge="horizontal"
+            android:layout_marginBottom="@dimen/margin_padding_large"
+            android:fadingEdgeLength="@dimen/margin_padding_small"
+            android:requiresFadingEdge="horizontal" />
+
+    </RelativeLayout>
+</layout>

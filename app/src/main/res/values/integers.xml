@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <integer name="mobile_number_length">11</integer>
+    <integer name="username_limit">25</integer>
+    <integer name="otp_code_length">6</integer>
     <integer name="anim_duration_medium">500</integer>
+
+    <!--exo player-->
+    <integer name="rewind_increment">5000</integer>
+    <integer name="fastforward_increment">15000</integer>
+    <integer name="show_timeout">60000</integer>
+
+    <integer-array name="ages">
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+    </integer-array>
 
 </resources>

@@ -1,0 +1,111 @@
+package ir.vidzy.app.view.activity
+
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
+import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.viewmodel.SearchViewModel
+import kotlinx.android.synthetic.main.activity_search.*
+
+@AndroidEntryPoint
+class SearchActivity : BaseActivity() {
+
+    private val viewModel: SearchViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_search)
+
+        initViews()
+        initObservers()
+
+    }
+
+    private fun initViews() {
+        // noData
+        searchNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
+
+        // search list
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
+        searchList.layoutManager = layoutManager
+        searchList.itemAnimator = DefaultItemAnimator()
+        searchList.setHasFixedSize(true)
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
+            when {
+                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
+                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
+            }
+        })
+        searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
+            override fun onLoadMore() {
+                viewModel.loadNextPage()
+            }
+        })
+
+        btnBack.setVidzyClickListener {
+            onBackPressed()
+        }
+
+        // Search actions
+        btnSearch.setVidzyClickListener {
+            hideKeyboard(edtSearchFor)
+            searchForTheWord()
+        }
+
+        edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
+            override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    hideKeyboard(edtSearchFor)
+                    searchForTheWord()
+                    return true
+                }
+                return false
+            }
+        })
+    }
+
+    private fun searchForTheWord() {
+        edtSearchFor.text.toString().let { word ->
+            viewModel.searchTheWord(word)
+        }
+    }
+
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            searchLoading.changeState(isLoading)
+        }
+
+        viewModel.videosUpdated.observe(this) { videos ->
+            searchList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
+        }
+
+        viewModel.clearAdapter.observe(this) { clear ->
+            if (clear)
+                searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
+        }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                searchNoData.unFade()
+            } else {
+                searchNoData.fade()
+            }
+        }
+    }
+
+
+    override fun onBackPressed() {
+        showMainActivity()
+    }
+}

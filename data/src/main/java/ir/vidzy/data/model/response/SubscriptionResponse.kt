@@ -1,0 +1,33 @@
+package ir.vidzy.data.model.response
+
+data class SubscriptionItem(
+    val id: Long,
+    val productId: Long,
+    val periodTypeCode: String,
+    val periodCount: Int,
+    val name: String,
+    val price: Int,
+    val taxRate: Float,
+    val enable: Boolean
+) {
+    fun getPriceInToman() : Int = price / 10
+}
+
+data class ActiveSubscriptionItem(
+    val plan: SubscriptionItem,
+    val status: String,
+    val remained: Long
+)
+
+data class SubscriptionRequestItem(
+    val plan: SubscriptionItem,
+    val status: String,
+    val paymentGatewayURL: String
+)
+
+data class VoucherItem(
+    val active: Boolean,
+    val hash: String,
+    val name: String,
+    val discountPercentage: Int
+)

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Login" />
+
+    <ScrollView
+        android:id="@+id/loginContentFrameParent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        android:background="@drawable/bg_login_page">
+
+        <FrameLayout
+            android:id="@+id/loginContentFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            />
+
+    </ScrollView>
+
+
+    <!--close button-->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@+id/loginContentFrameParent"
+        app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
+        app:layout_constraintStart_toEndOf="@+id/loginContentFrameParent"
+        app:layout_constraintTop_toTopOf="@+id/loginContentFrameParent">
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnLoginClose"
+            style="@style/ImageButton"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            app:ib_icon="@drawable/ic_close" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/btnLoginAction"
+        style="@style/Button.Primary"
+        android:text="@string/login_confirm_button"
+        android:textColor="@color/black"
+        app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent"
+        app:layout_constraintTop_toBottomOf="@+id/loginContentFrameParent"
+        app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
+        />
+
+
+    <TextView
+        android:id="@+id/btnPrivacy"
+        style="@style/Text.White.Bold"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
+        app:layout_constraintTop_toBottomOf="@id/loginContentFrameParent"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:text="@string/login_privacy" />
+
+    <TextView
+        android:id="@+id/btnAbout"
+        style="@style/Text.White.Bold"
+        android:layout_marginLeft="@dimen/margin_padding_large"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:text="@string/login_about_page"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        app:layout_constraintTop_toBottomOf="@id/loginContentFrameParent" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_back_button" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="@dimen/login_star_image_size"
+        android:layout_height="@dimen/login_star_image_size"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:srcCompat="@drawable/ic_login_star" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

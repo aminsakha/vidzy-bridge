@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+    <data>
+        <variable
+            name="viewModel"
+            type="ir.vidzy.app.viewmodel.LoginViewModel" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+        <com.gigamole.library.ShadowLayout
+            android:id="@+id/avatarBg"
+            style="@style/ShadowLayout.Bottom.Wrap"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/userAvatar"
+                android:layout_width="@dimen/edit_profile_avatar_size"
+                android:layout_height="@dimen/edit_profile_avatar_size"
+                android:src="@mipmap/ic_default_avatar" />
+
+        </com.gigamole.library.ShadowLayout>
+
+        <!--age title-->
+        <TextView
+            android:id="@+id/txtAgeTitle"
+            style="@style/LoginTitle"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:text="@string/dialog_update_profile_age_title"
+            app:layout_constraintTop_toBottomOf="@+id/avatarBg"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <!--age range-->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/ageRangeList"
+            android:layout_width="@dimen/login_age_list_width"
+            android:layout_height="@dimen/edit_profile_age_list_height"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
+            android:paddingLeft="@dimen/margin_padding_normal"
+            android:paddingRight="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtAgeTitle" />
+
+        <!--right arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/rightArrow"
+            android:layout_width="@dimen/iconSize_normal"
+            android:layout_height="@dimen/iconSize_normal"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:rotation="180"
+            app:layout_constraintStart_toEndOf="@+id/ageRangeList"
+            app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+            app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!--left arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/leftArrow"
+            android:layout_width="@dimen/iconSize_normal"
+            android:layout_height="@dimen/iconSize_normal"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            app:layout_constraintEnd_toStartOf="@+id/ageRangeList"
+            app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+            app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!--Avatars-->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/avatarList"
+            android:layout_width="@dimen/login_avatar_list_width"
+            android:layout_height="@dimen/login_avatar_list_height"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
+            android:fadingEdge="horizontal"
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintTop_toBottomOf="@+id/ageRangeList"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!--right arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/avatarsRightArrow"
+            android:layout_width="@dimen/iconSize_normal"
+            android:layout_height="@dimen/iconSize_normal"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:rotation="180"
+            app:layout_constraintStart_toEndOf="@+id/avatarList"
+            app:layout_constraintBottom_toBottomOf="@+id/avatarList"
+            app:layout_constraintTop_toTopOf="@+id/avatarList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!--left arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/avatarsLeftArrow"
+            android:layout_width="@dimen/iconSize_normal"
+            android:layout_height="@dimen/iconSize_normal"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            app:layout_constraintEnd_toStartOf="@+id/avatarList"
+            app:layout_constraintBottom_toBottomOf="@+id/avatarList"
+            app:layout_constraintTop_toTopOf="@+id/avatarList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!-- avatar loading-->
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/avatarsLoading"
+            style="@style/LottieLoadingView"
+            app:layout_constraintStart_toStartOf="@id/avatarList"
+            app:layout_constraintEnd_toEndOf="@id/avatarList"
+            app:layout_constraintTop_toTopOf="@+id/avatarList"
+            app:layout_constraintBottom_toBottomOf="@+id/avatarList"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

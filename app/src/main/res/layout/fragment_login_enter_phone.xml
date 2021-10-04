@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+
+    <data>
+
+        <variable
+            name="viewModel"
+            type="ir.vidzy.app.viewmodel.LoginViewModel" />
+    </data>
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <!--username-->
+        <EditText
+            android:id="@+id/edtUsername"
+            style="@style/EditText"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_marginLeft="@dimen/margin_padding_large"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_large"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionNext"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            android:hint="@string/login_enter_name_hint"
+            android:maxLength="@integer/username_limit"
+            android:text="@={viewModel.username}" />
+
+        <!--phone number-->
+        <EditText
+            android:id="@+id/edtLoginMobileNum"
+            style="@style/EditText.Mobile"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:hint="@string/login_mobile_number_hint"
+            android:text="@={viewModel.mobileNumber}" />
+
+    </LinearLayout>
+
+</layout>

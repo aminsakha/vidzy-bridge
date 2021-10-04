@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingTop="@dimen/statusbar_height">
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_back_button" />
+
+    <TextView
+        style="@style/Text.White.Bold"
+        android:layout_width="match_parent"
+        android:layout_alignTop="@+id/btnBack"
+        android:layout_alignBottom="@+id/btnBack"
+        android:textSize="@dimen/text_size_header"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_toRightOf="@+id/btnBack"
+        android:text="@string/favourites_title"
+        android:gravity="center_vertical|left" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/favouritesList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingRight="@dimen/margin_padding_xxNormal"
+        android:paddingLeft="@dimen/margin_padding_xxNormal"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
+        android:paddingEnd="@dimen/margin_padding_xxNormal"
+        android:requiresFadingEdge="vertical"
+        android:layout_below="@+id/btnBack" />
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/favouritesLoading"
+        style="@style/LottieLoadingView"
+        android:layout_centerInParent="true" />
+
+    <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/favouritesNoData"
+        style="@style/NoData"
+        android:layout_centerInParent="true" />
+
+</RelativeLayout>

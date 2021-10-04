@@ -1,0 +1,156 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
+import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.viewmodel.SeasonViewModel
+import kotlinx.android.synthetic.main.activity_season.*
+
+@AndroidEntryPoint
+class SeasonActivity : BaseActivity() {
+
+    companion object {
+        private const val EXTRA_SERIAL_ID = "serial_id_extra"
+        private const val EXTRA_SEASON_ID = "season_id_extra"
+        private const val EXTRA_TITLE = "title_extra"
+
+        fun showSerial(context: Context, serialId: Long, title: String) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SERIAL_ID, serialId)
+            intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSerial(context: Context, serialId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SERIAL_ID, serialId)
+            context.startActivity(intent)
+        }
+
+
+        fun showSeason(context: Context, seasonId: Long, title: String) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSeason(context: Context, seasonId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            context.startActivity(intent)
+        }
+    }
+
+    private val viewModel: SeasonViewModel by viewModels()
+    private var title: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_season)
+
+        handleIntent()
+        initViews()
+        initObservers()
+    }
+
+    private fun handleIntent() {
+        title = intent.extras?.getString(EXTRA_TITLE)
+        intent.extras?.let { extras ->
+            if (extras.containsKey(EXTRA_SERIAL_ID)) {
+                viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
+                if (title.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
+            } else if (extras.containsKey(EXTRA_SEASON_ID)) {
+                viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
+                if (title.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SEASON_ID))
+            }
+        }
+    }
+
+    private fun initViews() {
+        // noData
+        seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
+        if (!title.isNullOrBlank()) {
+            txtTitle.text = title
+        }
+        initSeasonList()
+
+        btnBack.setVidzyClickListener { onBackPressed() }
+    }
+
+    private fun initSeasonList() {
+        val layoutManager = LinearLayoutManager(this)
+        seasonList.layoutManager = layoutManager
+        seasonList.itemAnimator = DefaultItemAnimator()
+        seasonList.setHasFixedSize(true)
+        seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
+        })
+    }
+
+    private fun initEpisodesList(episodes: MutableList<VideoModel>) {
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
+        seasonList.layoutManager = layoutManager
+        seasonList.itemAnimator = DefaultItemAnimator()
+        seasonList.setHasFixedSize(true)
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
+            SingleVideoActivity.showVideo(this, video)
+        })
+    }
+
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading)
+                seasonLoading.start()
+            else
+                seasonLoading.stop()
+        }
+
+        viewModel.newSeasons.observe(this) { season ->
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).add(season)
+            }
+        }
+
+        viewModel.seasons.observe(this) { seasons ->
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).addAll(seasons)
+            }
+        }
+
+        viewModel.episodes.observe(this) { episodes ->
+            initEpisodesList(episodes)
+        }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                seasonNoData.unFade()
+            } else {
+                seasonNoData.fade()
+            }
+        }
+
+        viewModel.title.observe(this) {
+            txtTitle.text = it
+        }
+    }
+
+    override fun onBackPressed() {
+        showMainActivity()
+    }
+}

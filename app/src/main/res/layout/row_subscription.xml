@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="plan"
+            type="ir.vidzy.app.model.SubscriptionModel" />
+    </data>
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/planParent"
+        android:layout_width="@dimen/subscription_item_width"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:background="@drawable/bg_subscription_plan"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/margin_padding_normal"
+        android:paddingTop="@dimen/margin_padding_small"
+        android:paddingRight="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_small">
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/planImage"
+            style="@style/ImageButton.Big"
+            app:ib_icon="@drawable/ic_calendar" />
+
+        <!--name-->
+        <TextView
+            android:id="@+id/planName"
+            style="@style/Text.White"
+            selectable="@{true}"
+            android:layout_width="match_parent"
+            android:alpha="0.8"
+            android:gravity="center"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
+            android:text="@{plan.name}" />
+
+        <!--price-->
+        <TextView
+            android:id="@+id/planPrice"
+            style="@style/Text.White.Bold"
+            selectable="@{true}"
+            android:text="@{String.format(@string/subscription_plan_price, plan.price)}" />
+
+    </LinearLayout>
+
+</layout>

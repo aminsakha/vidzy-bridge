@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Login" />
+
+    <FrameLayout
+        android:id="@+id/subscriptionContentFrame"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_dialogs"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline" />
+
+    <TextView
+        android:id="@+id/btnSubscriptionAction"
+        style="@style/Button.Green"
+        android:layout_alignBottom="@+id/subscriptionContentFrame"
+        android:layout_centerHorizontal="true"
+        android:text="@string/subscription_plan_button_title"
+        app:layout_constraintBottom_toBottomOf="@id/subscriptionContentFrame"
+        app:layout_constraintEnd_toEndOf="@+id/subscriptionContentFrame"
+        app:layout_constraintStart_toStartOf="@+id/subscriptionContentFrame"
+        app:layout_constraintTop_toBottomOf="@+id/subscriptionContentFrame" />
+
+
+    <!--close button-->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@+id/subscriptionContentFrame"
+        app:layout_constraintEnd_toEndOf="@+id/subscriptionContentFrame"
+        app:layout_constraintStart_toEndOf="@+id/subscriptionContentFrame"
+        app:layout_constraintTop_toTopOf="@+id/subscriptionContentFrame">
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnSubscriptionClose"
+            style="@style/ImageButton"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            app:ib_icon="@drawable/ic_close" />
+
+    </FrameLayout>
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        app:ib_icon="@drawable/ic_back_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
