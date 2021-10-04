@@ -174,4 +174,7 @@
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
 
+    <!--hovering-->
+    <dimen name="video_hover_bg_width">0dp</dimen>
+
 </resources>

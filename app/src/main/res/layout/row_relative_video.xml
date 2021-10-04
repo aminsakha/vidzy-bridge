@@ -17,7 +17,7 @@
         android:id="@+id/parent"
         android:layout_width="@dimen/single_video_relative_videos_width"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_related_video"
+        android:background="@drawable/bg_row_video_hover"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:padding="@dimen/margin_padding_tiny"
