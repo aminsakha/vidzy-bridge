@@ -118,9 +118,9 @@
     <item name="login_right_guideline_percent" format="float" type="dimen">0.89</item>
 
     <dimen name="login_mobile_field_width">290dp</dimen>
-    <dimen name="login_age_list_width">280dp</dimen>
+    <dimen name="login_age_list_width">240dp</dimen>
     <dimen name="login_avatar_list_height">55dp</dimen>
-    <dimen name="login_avatar_list_width">360dp</dimen>
+    <dimen name="login_avatar_list_width">320dp</dimen>
     <dimen name="login_otp_view_size">60dp</dimen>
     <dimen name="login_star_image_size">100dp</dimen>
 
@@ -131,7 +131,7 @@
     <dimen name="home_video_list_height">150dp</dimen>
     <dimen name="home_video_item_width">258dp</dimen>
     <dimen name="home_video_list_padding_top">90dp</dimen>
-    <dimen name="home_video_row_image_corner_radius">22dp</dimen>
+    <dimen name="home_video_row_image_corner_radius">18dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">90dp</dimen>
@@ -143,7 +143,7 @@
     <dimen name="home_main_menu_category_image_corner_size">40dp</dimen>
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">70dp</dimen>
-    <dimen name="edit_profile_age_list_height">40dp</dimen>
+    <dimen name="edit_profile_age_list_height">45dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
     <dimen name="edit_profile_avatar_list_item_size">55dp</dimen>
@@ -176,5 +176,7 @@
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
+    <dimen name="row_age_range_padding">0dp</dimen>
+    <dimen name="row_horizontal_avatar_padding">0dp</dimen>
 
 </resources>

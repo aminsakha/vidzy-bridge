@@ -75,6 +75,21 @@ class LoginEnterDataFragment: BaseFragment() {
             userAvatar.loadAvatar(it)
         }
         startAvatarLoading()
+
+        avatarsRightArrow.setOnClickListener {
+            val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount - 1) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+            }
+        }
+        avatarsLeftArrow.setOnClickListener {
+            val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+            }
+        }
     }
 
     private fun startAvatarLoading() {
@@ -106,6 +121,22 @@ class LoginEnterDataFragment: BaseFragment() {
                 ageRangeList.layoutManager?.let {
                     it.scrollToPosition(index)
                 }
+        }
+
+
+        ageRightArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+            }
+        }
+        ageLeftArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+            }
         }
     }
 }
