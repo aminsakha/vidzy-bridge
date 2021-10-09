@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -7,7 +9,9 @@ import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.openUrlInChromeTab
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
+import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.activity_subscription.*
 
@@ -16,6 +20,26 @@ class SubscriptionActivity : BaseActivity() {
 
     private val viewModel: SubscriptionViewModel by viewModels()
 
+    companion object {
+        private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
+
+
+        fun showSubscription(context: Context, redirectUrl: String) {
+            val intent = Intent(context, SubscriptionActivity::class.java)
+            intent.putExtra(EXTRA_REDIRECT_URL, redirectUrl)
+            context.startActivity(intent)
+        }
+
+    }
+
+    private fun handleIntentData() {
+        // get game data from intent
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_REDIRECT_URL)) {
+                viewModel.redirectUrl = getString(EXTRA_REDIRECT_URL)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,6 +47,7 @@ class SubscriptionActivity : BaseActivity() {
         setContentView(R.layout.activity_subscription)
 
         initView()
+        handleIntentData()
         initObserver()
     }
 
@@ -38,7 +63,7 @@ class SubscriptionActivity : BaseActivity() {
             finish()
         }
 
-        btnBack.setVidzyClickListener{
+        btnBack.setVidzyClickListener {
             onBackPressed()
         }
     }
@@ -49,7 +74,7 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initObserver() {
         viewModel.currentState.observe(this) { state ->
-            when(state) {
+            when (state) {
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> showSelectPlanFragment()
                 SubscriptionViewModel.SubscriptionState.SET_VOUCHER -> showSetVoucherFragment()
             }
@@ -80,9 +105,8 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
                 openUrlInChromeTab(url)
-            } ?: kotlin.run {
-                finish()
             }
+            finish()
         }
     }
 
@@ -90,11 +114,11 @@ class SubscriptionActivity : BaseActivity() {
      * Fragments
      */
 
-    private fun showSelectPlanFragment(){
+    private fun showSelectPlanFragment() {
         showFragment(SubscriptionSelectPlanFragment())
     }
 
-    private fun showSetVoucherFragment(){
+    private fun showSetVoucherFragment() {
         showFragment(SubscriptionSetVoucherFragment())
     }
 
@@ -111,9 +135,10 @@ class SubscriptionActivity : BaseActivity() {
         when {
             viewModel.isSelectPlanState() -> {
                 finish()
-            } else -> {
-            viewModel.backToTheLastState()
-        }
+            }
+            else -> {
+                viewModel.backToTheLastState()
+            }
         }
     }
 

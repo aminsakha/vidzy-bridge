@@ -197,7 +197,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showBuySubscriptionDialog() {
         if (viewModel.isUserLoggedIn())
-            startActivity(Intent(this, SubscriptionActivity::class.java))
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
         else
             showLoginActivity(true)
     }

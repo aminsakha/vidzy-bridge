@@ -22,7 +22,7 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         private const val TAG = "Cacher"
         private const val CACHE_SIZE = 8 //Mega Byte
         const val CACHE_DIRECTORY_NAME = "caches"
-        private val CACHE_EXPIRE_TIME = CacheManager.ExpiryTimes.ONE_WEEK
+        private val CACHE_EXPIRE_TIME = 12 * CacheManager.ExpiryTimes.ONE_HOUR.asSeconds()
 
         // cache keys
         private const val HOME_QUERY = "HomeQueryListCacheKey"
@@ -38,7 +38,7 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
      *  General function for saving items in cache
      */
     private fun saveInCache(key: String, item: Any) {
-        cacheManager.put(key, item, CACHE_EXPIRE_TIME.asSeconds(), true)
+        cacheManager.put(key, item, CACHE_EXPIRE_TIME, true)
     }
 
 

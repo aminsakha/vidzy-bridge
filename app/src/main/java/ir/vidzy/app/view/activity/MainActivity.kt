@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.MusicManager
@@ -331,7 +332,7 @@ class MainActivity : BaseActivity() {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    startActivity(Intent(this@MainActivity, SubscriptionActivity::class.java))
+                    SubscriptionActivity.showSubscription(this@MainActivity, BuildConfig.PAYMENT_REDIRECT_URL)
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()
