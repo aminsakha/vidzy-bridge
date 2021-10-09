@@ -16,7 +16,7 @@ open class BaseActivity : AppCompatActivity() {
 
     companion object {
         // Deep Link Actions
-        private const val ACTION_CHARGE_WALLET = "wallet"
+        private const val ACTION_BUY_SUBSCRIPTION = "subscription"
     }
 
     var subscriptionSecondsLeft: Long = 0
@@ -72,28 +72,18 @@ open class BaseActivity : AppCompatActivity() {
      */
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this)
         }
     }
 
-    fun isSubscriptionActive(): Boolean = subscriptionSecondsLeft > 0
-
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-
         Logger.d("DeepLink -> $link")
-
         when {
-            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
-                val paid = dataUri?.getQueryParameter("paid")
+            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 val secondsLeft = dataUri?.getQueryParameter("timeLeft")
-                if (!paid.isNullOrEmpty() && paid == "True") {
-                    Toaster.message(this, R.string.subscription_plan_activated)
-                    secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
-                } else {
-                    Toaster.message(this, R.string.subscription_plan_not_activated)
-                }
+                Toaster.message(this, R.string.subscription_plan_activated)
+                secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
             }
         }
     }
