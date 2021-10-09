@@ -8,6 +8,7 @@
 
     <ImageView
         android:id="@+id/avatar"
+        android:background="@drawable/bg_row_avatar_hover"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
