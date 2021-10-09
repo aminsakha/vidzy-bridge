@@ -64,7 +64,7 @@ class LoginValidateCodeFragment : BaseFragment() {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
-                otpParent.requestFocus()
+                txtViewEnterCode.requestFocus()
             }
             false
         }

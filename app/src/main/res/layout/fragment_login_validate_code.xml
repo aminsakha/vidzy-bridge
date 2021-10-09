@@ -20,7 +20,9 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/txtViewEnterCode"
             style="@style/LoginTitle"
+            android:focusable="true"
             android:text="@string/login_validate_code_description" />
 
         <TextView

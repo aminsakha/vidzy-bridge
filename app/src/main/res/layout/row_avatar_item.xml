@@ -3,12 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/avatarParent"
     android:layout_margin="@dimen/margin_padding_small"
+    android:background="@drawable/bg_row_avatar_hover"
+    android:padding="@dimen/row_horizontal_avatar_padding_margin"
     android:layout_width="@dimen/edit_profile_avatar_list_item_size"
     android:layout_height="@dimen/edit_profile_avatar_list_item_size">
 
     <ImageView
         android:id="@+id/avatar"
-        android:background="@drawable/bg_row_avatar_hover"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
@@ -18,7 +19,7 @@
         android:layout_height="match_parent"
         android:visibility="gone"
         android:background="@drawable/bg_selected_avatar"
-        android:padding="@dimen/margin_padding_normal"
+        android:padding="@dimen/margin_padding_small"
         app:srcCompat="@drawable/ic_check_mark" />
 
 

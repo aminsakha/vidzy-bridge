@@ -2,11 +2,11 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/avatarParent"
-    android:layout_marginLeft="@dimen/margin_padding_small"
-    android:layout_marginRight="@dimen/margin_padding_small"
+    android:layout_marginLeft="@dimen/margin_padding_xTiny"
+    android:layout_marginRight="@dimen/margin_padding_xTiny"
     android:layout_width="@dimen/login_avatar_list_height"
     android:background="@drawable/bg_row_avatar_hover"
-    android:padding="@dimen/row_horizontal_avatar_padding"
+    android:padding="@dimen/row_horizontal_avatar_padding_margin"
     android:layout_height="@dimen/login_avatar_list_height">
 
     <ImageView
@@ -18,10 +18,11 @@
         android:id="@+id/selectedAvatar"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"
+        android:visibility="visible"
         android:background="@drawable/bg_selected_avatar"
-        android:padding="@dimen/margin_padding_normal"
-        app:srcCompat="@drawable/ic_check_mark" />
+        app:srcCompat="@drawable/ic_check_mark"
+        android:padding="@dimen/margin_padding_small"
+        />
 
 
 </FrameLayout>

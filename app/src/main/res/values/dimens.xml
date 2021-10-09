@@ -176,7 +176,7 @@
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
-    <dimen name="row_age_range_padding">0dp</dimen>
-    <dimen name="row_horizontal_avatar_padding">0dp</dimen>
+    <dimen name="row_age_range_padding_margin">0dp</dimen>
+    <dimen name="row_horizontal_avatar_padding_margin">0dp</dimen>
 
 </resources>
