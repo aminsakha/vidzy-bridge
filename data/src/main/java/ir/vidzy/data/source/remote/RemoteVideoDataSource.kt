@@ -43,12 +43,12 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
+    suspend fun getRelatedVideos(hasSubscription: Boolean, videoId: Long, page: Int): Result<List<Video>> {
         return when (val response =
             videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page, 50), 50)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
+                    return Result.Success(it.map { item -> item.toDomain(hasSubscription) })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -64,11 +64,11 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun getVideo(videoId: Long): Result<Video> {
+    suspend fun getVideo(hasSubscription: Boolean, videoId: Long): Result<Video> {
         return when (val response = videoApiService.getVideoHash(videoId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return Result.Success(it.toDomain())
+                    return Result.Success(it.toDomain(hasSubscription))
                 }
                 Result.Error(Error.Unknown)
             }
@@ -88,12 +88,12 @@ class RemoteVideoDataSource @Inject constructor(
      * Get videos of a query
      */
 
-    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>> {
+    suspend fun getMainPageQueryVideos(hasSubscription: Boolean): Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageLists()) {
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
-                    getVideosOfQuery(item.queryName)?.let {
+                    getVideosOfQuery(hasSubscription, item.queryName)?.let {
                         videoGroups.add(
                             VideoGroup(
                                 item.title,
@@ -122,11 +122,11 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getVideosOfQuery(query: String): List<Video>? {
+    private suspend fun getVideosOfQuery(hasSubscription: Boolean, query: String): List<Video>? {
         return when (val response = videoApiService.getMainPageListsItems(0, 30, query)) {
             is NetworkResponse.Success -> {
                 if (!response.body.result.isNullOrEmpty()) {
-                    return response.body.result.map { it.toDomain() }
+                    return response.body.result.map { it.toDomain(hasSubscription) }
                 }
                 return null
             }
@@ -138,12 +138,12 @@ class RemoteVideoDataSource @Inject constructor(
      * Get videos of a tag tree
      */
 
-    suspend fun getMainPageTagsVideos(justUpdateCache: Boolean = false): Result<List<VideoGroup>> {
+    suspend fun getMainPageTagsVideos(hasSubscription: Boolean, justUpdateCache: Boolean = false): Result<List<VideoGroup>> {
         return when (val response = videoApiService.getMainPageTags()) {
             is NetworkResponse.Success -> {
                 val videoGroups: MutableList<VideoGroup> = arrayListOf()
                 response.body.result?.forEach { item ->
-                    val videos = getVideosOfTagTree(item.tagName)
+                    val videos = getVideosOfTagTree(hasSubscription, item.tagName)
                     if (!videos.isNullOrEmpty()) {
                         val displayName = item.displayName ?: run { item.tagName }
                         val videoGroup = VideoGroup(displayName, item.tagName, videos)
@@ -167,10 +167,10 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getVideosOfTagTree(tagTree: String): List<Video>? {
+    private suspend fun getVideosOfTagTree(hasSubscription: Boolean, tagTree: String): List<Video>? {
         return when (val response = videoApiService.getAllProductsByTagTree(0, 30, true, tagTree)) {
             is NetworkResponse.Success -> {
-                return response.body.result?.map { it.toDomain() }
+                return response.body.result?.map { it.toDomain(hasSubscription) }
             }
             else -> null
         }
@@ -180,13 +180,13 @@ class RemoteVideoDataSource @Inject constructor(
      * Search For videos
      */
 
-    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> {
+    suspend fun searchForVideo(hasSubscription: Boolean, page: Int, name: String): Result<List<Video>> {
         return when (val response =
             videoApiService.searchForVideo(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let { item ->
                     if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain() })
+                        return Result.Success(item.map { it.toDomain(hasSubscription) })
                 }
                 Result.Error(Error.NotFound)
             }
@@ -206,13 +206,13 @@ class RemoteVideoDataSource @Inject constructor(
      * Fav & unFave
      */
 
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> {
+    suspend fun getFavouriteVideos(hasSubscription: Boolean, page: Int, pageSize: Int): Result<List<Video>> {
         return when (val response =
             videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     if (it.isNotEmpty())
-                        return Result.Success(it.map { item -> item.toDomain() })
+                        return Result.Success(it.map { item -> item.toDomain(hasSubscription) })
                 }
                 Result.Error(Error.NotFound)
             }

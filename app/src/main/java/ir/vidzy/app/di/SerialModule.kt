@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.SerialApiService
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SerialRepository
 import ir.vidzy.data.source.SerialDataSource
 import ir.vidzy.data.source.cache.CachedSerialDataSource
@@ -44,7 +45,8 @@ class SerialModule {
     @Provides
     fun provideSerialDataSource(
         remoteSerialDataSource: RemoteSerialDataSource,
-        cachedSerialDataSource: CachedSerialDataSource
-    ) = SerialDataSource(remoteSerialDataSource, cachedSerialDataSource)
+        cachedSerialDataSource: CachedSerialDataSource,
+        vidzyPreferences: VidzyPreferences
+    ) = SerialDataSource(remoteSerialDataSource, cachedSerialDataSource, vidzyPreferences)
 }
 

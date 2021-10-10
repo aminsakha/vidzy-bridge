@@ -37,7 +37,7 @@ class MainActivity : BaseActivity() {
 
     // Deep Link Actions
     companion object {
-        private const val ACTION_CHARGE_WALLET = "wallet"
+        private const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_FILM = "films"
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
@@ -251,9 +251,10 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        // subscription
-        viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
-            subscriptionSecondsLeft = seconds
+        viewModel.subscriptionActivated.observe(this) { activated ->
+            if (activated) {
+                homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
+            }
         }
     }
 
@@ -266,7 +267,7 @@ class MainActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
-            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
+            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
@@ -328,7 +329,7 @@ class MainActivity : BaseActivity() {
             viewModel.getUserAvatar(),
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
-            }, subscriptionSecondsLeft, onBuySubscription = {
+            }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)

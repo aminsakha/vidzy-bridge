@@ -19,12 +19,12 @@ class RemoteSerialDataSource @Inject constructor(
     private val cachedSerialDataSource: CachedSerialDataSource
 ) {
 
-    suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Serial>> {
+    suspend fun getAllSerials(hasSubscription: Boolean, page: Int, pageSize: Int): Result<List<Serial>> {
         return when (val response =
             serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { it.toDomain() })
+                    return Result.Success(it.map { it.toDomain(hasSubscription) })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -40,14 +40,14 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long, justUpdateCache: Boolean = false): Result<List<Season>> {
+    suspend fun getSeasonsOfSerialWithEpisodes(hasSubscription: Boolean, serialId: Long, justUpdateCache: Boolean = false): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
                 val seasons: MutableList<Season> = mutableListOf()
-                val results = response.body.result?.map { it.toDomain() }
+                val results = response.body.result?.map { it.toDomain(hasSubscription) }
                 results?.let {
                     it.forEach { season ->
-                        getEpisodesOfEachSeason(season.entityId)?.let { episodes ->
+                        getEpisodesOfEachSeason(hasSubscription, season.entityId)?.let { episodes ->
                             season.episodes = episodes
                             if (!justUpdateCache)
                                 EventBus.getDefault().post(season)
@@ -75,23 +75,23 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getEpisodesOfEachSeason(seasonId: Long): List<Video>? {
+    private suspend fun getEpisodesOfEachSeason(hasSubscription: Boolean, seasonId: Long): List<Video>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 return if (response.body.result.isNullOrEmpty())
                     null
                 else
-                    response.body.result.map { it.toDomain() }
+                    response.body.result.map { it.toDomain(hasSubscription) }
             }
             else -> null
         }
     }
 
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
+    suspend fun getEpisodesOfSeason(hasSubscription: Boolean, seasonId: Long): Result<List<Video>> {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
+                    return Result.Success(it.map { item -> item.toDomain(hasSubscription) })
                 }
                 Result.Error(Error.NotFound)
             }

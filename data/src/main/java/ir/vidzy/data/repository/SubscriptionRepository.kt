@@ -10,6 +10,12 @@ import javax.inject.Inject
 
 class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) : ISubscriptionRepository {
 
+    override fun saveSubscriptionTimeEnds(milliSeconds: Long) {
+        subscriptionDataSource.setSubscriptionTimeLeft(milliSeconds)
+    }
+
+    override fun getSubscriptionTimeEnds(): Long = subscriptionDataSource.getSubscriptionTimeLeft()
+
     override suspend fun getSubscriptionStatus(): Result<Long> {
         return subscriptionDataSource.getActiveSubscriptionPlan()
     }

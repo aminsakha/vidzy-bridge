@@ -37,30 +37,32 @@ internal fun AvatarItem.toDomain(): Avatar {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(): Serial {
+internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
         name= name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash
     )
 }
 
-internal fun SeasonItem.toDomain(): Season {
+internal fun SeasonItem.toDomain(hasSubscription: Boolean): Season {
     return Season(
         postId = postId,
         entityId = entityId,
         name= name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
-        episodes = episodes?.map { it.toDomain() }
+        episodes = episodes?.map { it.toDomain(hasSubscription) }
     )
 }
 
-internal fun VideoItem.toDomain(): Video {
+internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
     val productType = when(cmsProductTypeUniqueId) {
         "serial" -> ProductType.Serial
         "season" -> ProductType.Season
@@ -74,6 +76,7 @@ internal fun VideoItem.toDomain(): Video {
         name= name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash

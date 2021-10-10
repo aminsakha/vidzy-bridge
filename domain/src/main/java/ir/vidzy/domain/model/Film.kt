@@ -7,6 +7,7 @@ data class Film(
     override val name: String,
     override val description: String,
     override val price: Int,
+    override val hasSubscription: Boolean,
     override val thumbnail: String?,
     val isFaved: Boolean,
 ) : Product()

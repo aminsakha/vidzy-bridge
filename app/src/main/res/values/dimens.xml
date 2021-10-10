@@ -131,7 +131,7 @@
     <dimen name="home_video_list_height">150dp</dimen>
     <dimen name="home_video_item_width">258dp</dimen>
     <dimen name="home_video_list_padding_top">90dp</dimen>
-    <dimen name="home_video_row_image_corner_radius">18dp</dimen>
+    <dimen name="home_video_row_image_corner_radius">17dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">90dp</dimen>

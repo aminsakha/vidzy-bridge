@@ -36,13 +36,18 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    fun getSubscriptionTimeLeft() : Long = vidzyPreferences.subscriptionTimeEnds
+
+    fun setSubscriptionTimeLeft(milliSeconds : Long) {
+        vidzyPreferences.subscriptionTimeEnds = milliSeconds
+    }
+
     suspend fun getActiveSubscriptionPlan() : Result<Long> {
         return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    val secondsLeft = it.remained / 1000
-                    vidzyPreferences.subscriptionSecondsLeft = secondsLeft
-                        return Result.Success(secondsLeft)
+                    setSubscriptionTimeLeft(it.remained)
+                    return Result.Success(getSubscriptionTimeLeft())
                 }
                 Result.Error(Error.Unknown)
             }

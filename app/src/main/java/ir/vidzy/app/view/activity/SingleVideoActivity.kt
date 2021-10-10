@@ -268,8 +268,6 @@ class SingleVideoActivity : BaseActivity() {
             videoLoading.changeState(it)
             if (it) {
                 btnPlayVideo.hide()
-            } else {
-                btnPlayVideo.show()
             }
         }
 
@@ -390,7 +388,7 @@ class SingleVideoActivity : BaseActivity() {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
                 } else {
-                    playerParent.setBackgroundResource(R.color.black_transparent_30)
+                    playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
                 }
             }

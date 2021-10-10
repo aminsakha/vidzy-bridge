@@ -24,7 +24,7 @@ class EditProfileDialog : BaseDialog() {
 
     private lateinit var onNewData: (String, Int, String?) -> Unit
 
-    private var subscriptionSecondsLeft: Long = 0
+    private var subscriptionTimeEnds: Long = 0
     private lateinit var onBuySubscription: () -> Unit
     private lateinit var onLogout: () -> Unit
 
@@ -38,7 +38,7 @@ class EditProfileDialog : BaseDialog() {
         currentAge: Int = 0,
         currentAvatar: String? = null,
         onNewData: (String, Int, String?) -> Unit,
-        subscriptionSecondsLeft: Long,
+        subscriptionTimeEnds: Long,
         onBuySubscription: () -> Unit,
         onLogout: () -> Unit,
     ): EditProfileDialog {
@@ -46,7 +46,7 @@ class EditProfileDialog : BaseDialog() {
         this.currentAge = currentAge
         this.currentAvatar = currentAvatar
         this.onNewData = onNewData
-        this.subscriptionSecondsLeft = subscriptionSecondsLeft
+        this.subscriptionTimeEnds = subscriptionTimeEnds
         this.onBuySubscription = onBuySubscription
         this.onLogout = onLogout
         return this
@@ -68,8 +68,10 @@ class EditProfileDialog : BaseDialog() {
             edtUsername.setText(currentName)
         userAvatar.loadAvatar(currentAvatar)
 
-        if (subscriptionSecondsLeft > 0) {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, timeLeft(subscriptionSecondsLeft))
+        if (subscriptionTimeEnds > 0) {
+            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, timeLeft(
+                (subscriptionTimeEnds - System.currentTimeMillis()) / 1000
+            ))
             btnBuySubscription.gone()
         } else {
             subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
@@ -229,7 +231,7 @@ class EditProfileDialog : BaseDialog() {
                 getString(R.string.subscription_time_less_than_day)
             }
             else -> {
-                val daysLeft = subscriptionSecondsLeft / (24 * 60 * 60)
+                val daysLeft = subscriptionTimeEnds / (24 * 60 * 60)
                 getString(R.string.subscription_time_days_left, daysLeft.toString())
             }
         }

@@ -14,11 +14,6 @@ import kotlinx.coroutines.launch
 
 open class BaseActivity : AppCompatActivity() {
 
-    companion object {
-        // Deep Link Actions
-        private const val ACTION_BUY_SUBSCRIPTION = "subscription"
-    }
-
     var subscriptionSecondsLeft: Long = 0
 
     /**
@@ -67,24 +62,4 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Handle intent
-     */
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
-        }
-    }
-
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-        Logger.d("DeepLink -> $link")
-        when {
-            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                val secondsLeft = dataUri?.getQueryParameter("timeLeft")
-                Toaster.message(this, R.string.subscription_plan_activated)
-                secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
-            }
-        }
-    }
 }
