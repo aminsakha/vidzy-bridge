@@ -10,6 +10,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.containForbiddenNames
 import ir.vidzy.app.util.extension.containPhoneNumber
 import ir.vidzy.app.util.extension.onlyContainNumber
@@ -55,12 +56,14 @@ class MainViewModel @ViewModelInject constructor(
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         // set initial value
+        isMute.value = false
         profileUpdated.value = UserModel(0, null, null, 0)
 
         subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
@@ -353,6 +356,35 @@ class MainViewModel @ViewModelInject constructor(
             }
             loading.value = false
         }
+    }
+
+
+    /**
+     * start playing song
+     */
+    fun playMainIntro(context: Context) {
+        viewModelScope.launch {
+            if(MusicManager.getInstance().mediaPlayer == null) {
+                delay(500)
+                MusicManager.getInstance().play(context, R.raw.home_audio, true)
+            }
+        }
+    }
+
+    fun stopMainInto() {
+        MusicManager.getInstance().stopMusic()
+    }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+        }
+        isMute.value = MusicManager.getInstance().isMute
     }
 
     override fun onCleared() {

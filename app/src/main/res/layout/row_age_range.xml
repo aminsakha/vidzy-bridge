@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
 
@@ -9,29 +10,19 @@
 
     </data>
 
-    <FrameLayout xmlns:tools="http://schemas.android.com/tools"
-        android:id="@+id/ageParent"
-        android:layout_height="@dimen/edit_profile_age_list_height"
-        android:layout_width="@dimen/edit_profile_age_list_height"
-        android:layout_marginRight="@dimen/margin_padding_xSmall"
-        android:background="@drawable/bg_row_age_range_hover"
-        android:padding="@dimen/row_age_range_padding"
-        >
 
 
         <androidx.appcompat.widget.AppCompatButton
             style="@style/Text.Bold"
             android:id="@+id/txtAge"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_edit_profile_age"
+            android:layout_height="@dimen/edit_profile_age_list_height"
+            android:layout_width="@dimen/edit_profile_age_list_height"
+            android:background="@drawable/bg_row_age_range_hover"
+            android:layout_marginLeft="@dimen/margin_padding_xTiny"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
             android:gravity="center"
             android:text="@{age.toString()}"
             android:textSize="@dimen/text_size_xxNormal"
             tools:text="۱۰" />
-
-
-    </FrameLayout>
-
 
 </layout>

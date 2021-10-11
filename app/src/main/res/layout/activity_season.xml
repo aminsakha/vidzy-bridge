@@ -29,7 +29,6 @@
         android:layout_below="@+id/btnBack"
         android:fadingEdge="vertical"
         android:fadingEdgeLength="@dimen/margin_padding_normal"
-        android:paddingEnd="@dimen/margin_padding_xxNormal"
         android:requiresFadingEdge="vertical" />
 
     <com.airbnb.lottie.LottieAnimationView

@@ -146,7 +146,7 @@
     <dimen name="edit_profile_age_list_height">45dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
-    <dimen name="edit_profile_avatar_list_item_size">55dp</dimen>
+    <dimen name="edit_profile_avatar_list_item_size">40dp</dimen>
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>
@@ -176,7 +176,8 @@
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
-    <dimen name="row_age_range_padding">0dp</dimen>
-    <dimen name="row_horizontal_avatar_padding">0dp</dimen>
+    <dimen name="row_age_range_padding_margin">0dp</dimen>
+    <dimen name="row_horizontal_avatar_padding_margin">0dp</dimen>
+    <dimen name="ic_play_mute_margin_right">49dp</dimen>
 
 </resources>

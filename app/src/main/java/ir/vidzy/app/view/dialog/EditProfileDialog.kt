@@ -16,6 +16,10 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.AvatarPagerAdapter
 import kotlinx.android.synthetic.main.dialog_edit_profile.*
+import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList
+import kotlinx.android.synthetic.main.dialog_edit_profile.avatarsLoading
+import kotlinx.android.synthetic.main.dialog_edit_profile.userAvatar
+import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 import kotlinx.android.synthetic.main.row_avatar_item.view.avatar
 import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.*
 
@@ -214,6 +218,21 @@ class EditProfileDialog : BaseDialog() {
                 ageRangeList.layoutManager?.let {
                     it.scrollToPosition(index)
                 }
+        }
+
+        rightArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+            }
+        }
+        leftArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+            }
         }
     }
 

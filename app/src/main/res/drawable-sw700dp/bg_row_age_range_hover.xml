@@ -13,6 +13,6 @@
     <item android:state_selected="true"
         android:drawable="@drawable/bg_row_age_range_focused" /> <!-- selected -->
 
-    <item android:drawable="@drawable/bg_row_age_range_normal" /> <!-- default -->
+    <item android:drawable="@drawable/bg_edit_profile_age" /> <!-- default -->
 
 </selector>
