@@ -89,7 +89,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         videoPlayer?.clearMediaItems()
 
-        addVideoToPlayer(videoModel, playWhenIsReady)
+        videoIsLoading.value = true
+
         getRelativeVideos()
     }
 
@@ -141,7 +142,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     super.onMediaItemTransition(mediaItem, reason)
                     mediaItem?.mediaMetadata?.title.toString().let {
-                        newVideoIsPlaying.value = it
+                        if (it.isNotEmpty() && it != "null")
+                            newVideoIsPlaying.value = it
                     }
                 }
 
@@ -315,7 +317,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
                 relativeVideosPageNumber
-            ).also { relativeVideosLoading.value = false }) {
+            ).also {
+                relativeVideosLoading.value = false
+                addVideoToPlayer(videoModel, true)
+            }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()

@@ -71,7 +71,8 @@ class LoginEnterDataFragment: BaseFragment() {
         }
         avatarList.adapter = adapter
         viewModel.userAvatar.let {
-            adapter.setCurrentAvatar(it)
+            val position = adapter.setCurrentAvatar(it)
+            avatarList.scrollToPosition(position)
             userAvatar.loadAvatar(it)
         }
         startAvatarLoading()
@@ -117,10 +118,7 @@ class LoginEnterDataFragment: BaseFragment() {
 
         if (viewModel.userAge > 0) {
             val index = ageRangeAdapter.setCurrentAge(viewModel.userAge)
-            if (index >= 0)
-                ageRangeList.layoutManager?.let {
-                    it.scrollToPosition(index)
-                }
+            ageRangeList.scrollToPosition(index)
         }
 
 

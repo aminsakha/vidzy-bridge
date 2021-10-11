@@ -231,7 +231,7 @@ class EditProfileDialog : BaseDialog() {
                 getString(R.string.subscription_time_less_than_day)
             }
             else -> {
-                val daysLeft = subscriptionTimeEnds / (24 * 60 * 60)
+                val daysLeft = secondsLeft / (24 * 60 * 60)
                 getString(R.string.subscription_time_days_left, daysLeft.toString())
             }
         }

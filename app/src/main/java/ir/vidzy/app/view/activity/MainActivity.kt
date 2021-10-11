@@ -196,12 +196,15 @@ class MainActivity : BaseActivity() {
         viewModel.newQueryVideos.observe(this) { videoGroups ->
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
-                homeLists.smoothScrollToPosition(0)
+                scrollToTheTop()
             }
         }
 
         viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
+            homeLists.adapter?.let {
+                (it as HomeVideosAdapter).addAll(videoGroups)
+                scrollToTheTop()
+            }
         }
 
         viewModel.videosLoading.observe(this) {
@@ -255,6 +258,18 @@ class MainActivity : BaseActivity() {
             if (activated) {
                 homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
             }
+        }
+    }
+
+    private fun scrollToTheTop() {
+        try {
+            homeLists.post {
+                try {
+                    homeLists.scrollTo(0,0)
+                } catch (e: Exception) {
+                }
+            }
+        } catch (e: Exception) {
         }
     }
 

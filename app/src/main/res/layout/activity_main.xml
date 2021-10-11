@@ -13,6 +13,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"
+        android:descendantFocusability="beforeDescendants"
+        android:focusableInTouchMode="true"
         android:alpha="0"
         android:clipToPadding="false"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
