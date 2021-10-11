@@ -15,7 +15,6 @@ import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
-import ir.vidzy.app.view.adapter.GridAvatarsAdapter
 import ir.vidzy.app.view.adapter.HorizontalAvatarsAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList

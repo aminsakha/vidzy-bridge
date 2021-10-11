@@ -1,6 +1,7 @@
 package ir.vidzy.app.util;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 
 import ir.vidzy.app.R;
@@ -13,6 +14,8 @@ public class MusicManager {
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
+    private AudioManager mAudioManager;
+    private boolean isMute = false;
 
     private MusicManager() {
     }
@@ -28,6 +31,14 @@ public class MusicManager {
         }
 
         return mInstance;
+    }
+
+    public boolean isMute() {
+        return isMute;
+    }
+
+    public MediaPlayer getMediaPlayer() {
+        return mMediaPlayer;
     }
 
     /**
@@ -60,6 +71,7 @@ public class MusicManager {
             });
             // start playback
             mMediaPlayer.start();
+            isMute = false;
         }
     }
 
@@ -75,9 +87,35 @@ public class MusicManager {
 
             // release the resources
             mMediaPlayer.release();
-
             // unset the reference
             mMediaPlayer = null;
+            isMute = true;
+        }
+    }
+
+    public void pauseMusic() {
+        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+        }
+    }
+
+    public void resumeMusic() {
+        if (mMediaPlayer != null && !mMediaPlayer.isPlaying() && !isMute) {
+            mMediaPlayer.start();
+        }
+    }
+
+    public void muteMusic() {
+        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+            isMute = true;
+        }
+    }
+
+    public void unMuteMusic() {
+        if (mMediaPlayer != null && !mMediaPlayer.isPlaying()) {
+            mMediaPlayer.start();
+            isMute = false;
         }
     }
 

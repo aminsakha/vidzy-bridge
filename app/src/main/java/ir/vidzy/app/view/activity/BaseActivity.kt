@@ -7,6 +7,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
@@ -35,6 +36,17 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            MusicManager.getInstance().resumeMusic()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        MusicManager.getInstance().pauseMusic()
+    }
 
     /**
      * Show activity

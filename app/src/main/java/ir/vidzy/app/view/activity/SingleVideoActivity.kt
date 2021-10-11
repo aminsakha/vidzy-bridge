@@ -13,6 +13,7 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,10 +22,13 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -131,7 +135,7 @@ class SingleVideoActivity : BaseActivity() {
                 showBuySubscriptionDialog()
             } else {
                 viewModel.setVideo(it, playWhenReady)
-                viewModel.getVideoImage()?.let {image ->
+                viewModel.getVideoImage()?.let { image ->
                     videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 }
 
@@ -217,7 +221,13 @@ class SingleVideoActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             videoView.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, videoViewCornerSize.toFloat())
+                    outline.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        videoViewCornerSize.toFloat()
+                    )
                 }
             }
             videoView.clipToOutline = true
@@ -339,13 +349,14 @@ class SingleVideoActivity : BaseActivity() {
                 (it as RelativeVideosAdapter).addAll(videos)
             }
         }
-        viewModel.video.observe(this){
+        viewModel.video.observe(this) {
             setVideo(it)
         }
     }
 
     override fun onResume() {
         super.onResume()
+        MusicManager.getInstance().pauseMusic()
         hideSystemUi()
         if (viewModel.videoModelIsInitialized()) {
             viewModel.getVideo()
@@ -355,6 +366,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        MusicManager.getInstance().resumeMusic()
         viewModel.pausePlayer()
     }
 

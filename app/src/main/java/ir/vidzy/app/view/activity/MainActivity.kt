@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
@@ -59,7 +58,6 @@ class MainActivity : BaseActivity() {
         initObservers()
     }
 
-
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         handleIntentData(intent)
@@ -87,12 +85,17 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
+        // favourites products
         userFavouritesParent.setVidzyClickListener {
             if (viewModel.isLoggedIn()) {
                 startActivity(Intent(this, FavouritesActivity::class.java))
             } else {
                 showLoginActivity(true)
             }
+        }
+        // toggle bg song
+        playMute.setVidzyClickListener {
+            viewModel.toggleMainIntro()
         }
 
         //home lists
@@ -254,6 +257,13 @@ class MainActivity : BaseActivity() {
         viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
             subscriptionSecondsLeft = seconds
         }
+
+        viewModel.isMute.observe(this, { isMute ->
+            if (isMute)
+                playMute.setImageResource(R.drawable.ic_mute_bg_song)
+            else
+                playMute.setImageResource(R.drawable.ic_play_bg_song)
+        })
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -412,6 +422,7 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onStart() {
+        viewModel.playMainIntro(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)
@@ -419,16 +430,16 @@ class MainActivity : BaseActivity() {
         }
         closeMainMenuInstantly()
 
-        lifecycleScope.launch {
-            delay(500)
-            MusicManager.getInstance().play(this@MainActivity, R.raw.home_audio, true)
-        }
     }
 
     override fun onStop() {
         super.onStop()
         closeMainMenuInstantly()
-        MusicManager.getInstance().stopMusic()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.stopMainInto()
     }
 
     override fun onBackPressed() {
