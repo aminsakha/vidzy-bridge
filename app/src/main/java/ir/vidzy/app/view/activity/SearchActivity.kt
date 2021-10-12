@@ -31,7 +31,7 @@ class SearchActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        searchNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
+        searchNoData.setData(R.drawable.ic_no_video, R.string.search_not_found_error)
 
         // search list
         val rowCount = getListsGridSize()

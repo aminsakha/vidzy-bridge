@@ -354,18 +354,18 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        MusicManager.getInstance().pauseMusic()
         hideSystemUi()
         if (viewModel.videoModelIsInitialized()) {
             viewModel.getVideo()
         }
 
+        MusicManager.getInstance().pauseMusic()
     }
 
     override fun onPause() {
         super.onPause()
-        MusicManager.getInstance().resumeMusic()
         viewModel.pausePlayer()
+        MusicManager.getInstance().resumeMusic()
     }
 
     override fun onDestroy() {

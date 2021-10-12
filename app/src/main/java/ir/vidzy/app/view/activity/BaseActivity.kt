@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.activity
 
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
@@ -13,9 +14,7 @@ import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-open class BaseActivity : AppCompatActivity() {
-
-    var subscriptionSecondsLeft: Long = 0
+open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
     /**
      * Loading dialog
@@ -71,6 +70,15 @@ open class BaseActivity : AppCompatActivity() {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             finish()
+        }
+    }
+
+    override fun onAudioFocusChange(hasFocus: Int) {
+        if (hasFocus <= 0) {
+            // audio focus lost
+            MusicManager.getInstance().pauseMusic()
+        } else {
+            MusicManager.getInstance().resumeMusic()
         }
     }
 

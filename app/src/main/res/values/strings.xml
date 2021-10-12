@@ -131,5 +131,6 @@
 
     <!--favourites-->
     <string name="favourites_title">علاقه مندی ها</string>
+    <string name="favourites_not_found_error">لیست علاقه مندی ها خالیه!</string>
 
 </resources>

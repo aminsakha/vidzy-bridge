@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.openUrlInChromeTab
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
@@ -104,7 +105,7 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
-                openUrlInChromeTab(url)
+                openUrlInBrowser(url)
             }
             finish()
         }

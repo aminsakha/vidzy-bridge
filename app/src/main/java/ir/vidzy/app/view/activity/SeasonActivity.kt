@@ -82,7 +82,7 @@ class SeasonActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
+        seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
         if (!title.isNullOrBlank()) {
             txtTitle.text = title
         }
