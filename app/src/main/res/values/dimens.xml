@@ -103,7 +103,7 @@
     <!--toolbar-->
     <dimen name="statusbar_height">0dp</dimen>
     <dimen name="toolbar_height">60dp</dimen>
-    <dimen name="content_top_padding">55dp</dimen>
+    <dimen name="content_top_padding">10dp</dimen>
     <dimen name="toolbar_plus_statusbar_height">60dp</dimen>
     <dimen name="toolbar_bottom_corner">35dp</dimen>
     <dimen name="toolbar_icon_size">40dp</dimen>
@@ -138,7 +138,7 @@
     <dimen name="home_main_menu_grid_left_margin">-45dp</dimen>
     <dimen name="home_main_menu_grid_width">500dp</dimen>
     <dimen name="home_main_menu_grid_translate_x">460dp</dimen>
-    <dimen name="home_main_menu_grid_left_padding">45dp</dimen>
+    <dimen name="home_main_menu_grid_left_padding">40dp</dimen>
     <dimen name="home_main_menu_category_image_size">80dp</dimen>
     <dimen name="home_main_menu_category_image_corner_size">40dp</dimen>
     <!--    EditProfile-->

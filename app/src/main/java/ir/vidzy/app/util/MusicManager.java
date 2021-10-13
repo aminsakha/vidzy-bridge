@@ -14,7 +14,7 @@ public class MusicManager {
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
-    private AudioManager mAudioManager;
+    private MediaPlayer splashMediaPlayer;
     private boolean isMute = false;
 
     private MusicManager() {
@@ -130,6 +130,24 @@ public class MusicManager {
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
+    }
+
+    public void playSplashSound(final Context context) {
+        try {
+            // if there's an existing stream playing already
+            if (splashMediaPlayer == null) {
+                // create a new stream for the sound to play
+                splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
+            }
+            splashMediaPlayer.start();
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void stopSplashSound() {
+        if (splashMediaPlayer == null)
+            splashMediaPlayer.stop();
     }
 
 }

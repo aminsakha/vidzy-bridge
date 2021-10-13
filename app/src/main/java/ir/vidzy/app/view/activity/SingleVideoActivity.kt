@@ -13,7 +13,6 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -27,8 +26,6 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -129,32 +126,30 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
-    private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
+    private fun setVideo(video: VideoModel?) {
         video?.let {
-            if (playWhenReady && it.isLocked()) {
-                showBuySubscriptionDialog()
-            } else {
-                viewModel.setVideo(it, playWhenReady)
-                viewModel.getVideoImage()?.let { image ->
-                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                }
-
-
-                // check lock state
-                if (viewModel.isVideoLocked()) {
-                    setLockedState()
-                } else {
-                    setNotLockedState()
-                }
-
-                // check fav state
-                setFavState()
-
-                relativeVideoList.adapter?.let { adapter ->
-                    (adapter as RelativeVideosAdapter).clear()
-                }
-                isFullScreenForFirstTime = false
+            viewModel.setVideo(it)
+            viewModel.getVideoImage()?.let { image ->
+                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                videoImage.show()
             }
+
+            videoTitle.text = viewModel.getVideoTitle()
+
+            // check lock state
+            if (viewModel.isVideoLocked()) {
+                setLockedState()
+            } else {
+                setNotLockedState()
+            }
+
+            // check fav state
+            setFavState()
+
+            relativeVideoList.adapter?.let { adapter ->
+                (adapter as RelativeVideosAdapter).clear()
+            }
+            isFullScreenForFirstTime = false
         }
 
     }
@@ -211,8 +206,8 @@ class SingleVideoActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        videoView.hideController()
         viewModel.initialPlayer(this)
+        videoView.hideController()
         videoView.player = viewModel.getPlayer()
         setPLayerRoundCorner()
     }
@@ -252,7 +247,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            setVideo(video, true)
+            setVideo(video)
         })
     }
 
@@ -307,7 +302,8 @@ class SingleVideoActivity : BaseActivity() {
                 }
                 keepScreenOn()
             } else {
-                btnPlayVideo.show()
+                if (!viewModel.isVideoLoading())
+                    btnPlayVideo.show()
                 disableKeepScreenOn()
             }
         }
@@ -345,6 +341,7 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.relativeVideos.observe(this) { videos ->
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
+                relativeNoData.fade()
             }
         }
         viewModel.video.observe(this) {
@@ -402,6 +399,14 @@ class SingleVideoActivity : BaseActivity() {
                 } else {
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
+                    // check relativeVideos list
+                    relativeVideoList.adapter?.let {
+                        if (it.itemCount == 0) {
+                            relativeNoData.unFade()
+                        } else {
+                            relativeNoData.fade()
+                        }
+                    }
                 }
             }
 

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingTop="@dimen/statusbar_height">
+    android:paddingTop="@dimen/content_top_padding">
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"

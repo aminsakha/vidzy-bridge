@@ -5,11 +5,13 @@ import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.upstream.HttpDataSource
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -77,7 +79,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun getPlayer(): SimpleExoPlayer? = videoPlayer
 
-    fun setVideo(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+    fun setVideo(videoModel: VideoModel) {
+        videoPlayer?.apply {
+            clearMediaItems()
+            stop()
+            stopLoading()
+        }
+
         this.videoModel = videoModel
         favedStateSwitched.value = videoModel.isFaved
 
@@ -86,9 +94,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         relativeVideos.value?.clear()
 
         newVideoIsPlaying.value = videoModel.title
-
-        videoPlayer?.clearMediaItems()
-
         videoIsLoading.value = true
 
         getRelativeVideos()
@@ -118,7 +123,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         newVideoIsPlaying.value = videoModel.title
 
         videoPlayer?.clearMediaItems()
-        addVideoToPlayer(videoModel, true)
+        addVideoToPlayer(videoModel)
     }
 
     fun initialPlayer(context: Context) {
@@ -127,6 +132,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
+                    Logger.d("player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> videoIsLoading.value = false
                         Player.STATE_BUFFERING -> videoIsLoading.value = true
@@ -141,8 +147,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     super.onMediaItemTransition(mediaItem, reason)
+                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
                     mediaItem?.mediaMetadata?.title.toString().let {
-                        if (it.isNotEmpty() && it != "null")
+                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
                             newVideoIsPlaying.value = it
                     }
                 }
@@ -187,9 +194,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
-                    addVideoToPlayer(videoModel, true)
-//                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
-//                    addVideosToPlayer(remainedPlaylist)
+                    addVideoToPlayer(videoModel)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -201,7 +206,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private fun createVideoUrlFromHash(videoHash: String): String =
         BuildConfig.VIDEO_BASE_URL + videoHash
 
-    private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+    private fun addVideoToPlayer(videoModel: VideoModel) {
         createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
                 setMediaSource(mediaItem)
@@ -319,12 +324,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 relativeVideosPageNumber
             ).also {
                 relativeVideosLoading.value = false
-                addVideoToPlayer(videoModel, true)
+
+                addVideoToPlayer(videoModel)
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
-                        addVideosToPlayer(relativeVideos.value)
+                        videoPlayer?.let {
+                            if (!it.isPlaying)
+                                addVideosToPlayer(relativeVideos.value)
+                        }
+
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)

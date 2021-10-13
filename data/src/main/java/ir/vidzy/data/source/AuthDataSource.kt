@@ -11,6 +11,7 @@ import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -19,7 +20,8 @@ class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
     private val userDAO: UserDAO,
-    private val vidzyPref: VidzyPreferences
+    private val vidzyPref: VidzyPreferences,
+    private val cacher: Cacher
 ) {
 
 
@@ -166,6 +168,7 @@ class AuthDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 userDAO.removeTable()
                 vidzyPref.clearAll()
+                cacher.clearDiskCache()
                 return Result.Success(Unit)
             }
             is NetworkResponse.ApiError -> {

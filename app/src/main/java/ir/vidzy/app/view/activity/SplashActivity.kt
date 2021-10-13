@@ -37,11 +37,16 @@ class SplashActivity : AppCompatActivity() {
         viewModel.resetUpdateCheckFlag()
     }
 
+    override fun onStop() {
+        super.onStop()
+        MusicManager.getInstance().stopSplashSound()
+    }
+
     private fun initViews() {
         txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
         lifecycleScope.launch {
-            MusicManager.getInstance().play(this@SplashActivity, R.raw.splash_audio, false)
+            MusicManager.getInstance().playSplashSound(this@SplashActivity)
 
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)

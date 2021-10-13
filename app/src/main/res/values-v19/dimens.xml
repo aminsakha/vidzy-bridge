@@ -2,7 +2,7 @@
 <resources>
 
     <dimen name="statusbar_height">24dp</dimen>
-    <dimen name="content_top_padding">80dp</dimen>
+    <dimen name="content_top_padding">34dp</dimen>
     <dimen name="toolbar_plus_statusbar_height">85dp</dimen>
 
 

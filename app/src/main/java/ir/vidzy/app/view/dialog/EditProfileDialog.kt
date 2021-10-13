@@ -73,9 +73,9 @@ class EditProfileDialog : BaseDialog() {
         userAvatar.loadAvatar(currentAvatar)
 
         if (subscriptionTimeEnds > 0) {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_subscription_days_left, timeLeft(
+            subscriptionStatus.text = timeLeft(
                 (subscriptionTimeEnds - System.currentTimeMillis()) / 1000
-            ))
+            )
             btnBuySubscription.gone()
         } else {
             subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
@@ -250,8 +250,8 @@ class EditProfileDialog : BaseDialog() {
                 getString(R.string.subscription_time_less_than_day)
             }
             else -> {
-                val daysLeft = secondsLeft / (24 * 60 * 60)
-                getString(R.string.subscription_time_days_left, daysLeft.toString())
+//                val daysLeft = secondsLeft / (24 * 60 * 60)
+                getString(R.string.subscription_time_left)
             }
         }
 

@@ -11,6 +11,7 @@ import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Singleton
@@ -36,6 +37,7 @@ class AuthModule {
         profileApiService: ProfileApiService,
         userDAO: UserDAO,
         vidzyPref: VidzyPreferences,
-    ) = AuthDataSource(authApiService, profileApiService, userDAO, vidzyPref)
+        cacher: Cacher
+    ) = AuthDataSource(authApiService, profileApiService, userDAO, vidzyPref, cacher)
 
 }

@@ -32,7 +32,7 @@
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
         android:layout_alignParentEnd="true"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/ic_play_mute_margin_right">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -48,7 +48,7 @@
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_small">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -63,7 +63,7 @@
         android:id="@+id/btnShowSearchBoxParent"
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_toRightOf="@+id/userAvatarParent">
 
 
@@ -79,7 +79,7 @@
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_toRightOf="@+id/btnShowSearchBoxParent">
 
@@ -124,7 +124,7 @@
                 android:layout_alignParentRight="true"
                 android:background="@color/home_main_menu_bg"
                 android:minWidth="@dimen/home_main_menu_grid_left_padding"
-                android:paddingTop="@dimen/statusbar_height">
+                android:paddingTop="@dimen/content_top_padding">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/mainMenuHeader"

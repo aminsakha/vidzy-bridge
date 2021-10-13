@@ -126,9 +126,6 @@ class MainViewModel @ViewModelInject constructor(
         if (!hasConnection())
             return
 
-        if (isLoading())
-            return
-
         startLoading()
         viewModelScope.launch {
             when (val result =
