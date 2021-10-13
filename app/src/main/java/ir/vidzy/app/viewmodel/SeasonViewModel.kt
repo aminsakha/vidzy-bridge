@@ -12,6 +12,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
@@ -20,7 +21,8 @@ import org.greenrobot.eventbus.ThreadMode
 
 class SeasonViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
@@ -30,6 +32,9 @@ class SeasonViewModel @ViewModelInject constructor(
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val title : MutableLiveData<String> = MutableLiveData()
+
+    private var subscriptionTimeEnds: Long = 0
+    val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         seasons.value = arrayListOf()
@@ -46,6 +51,18 @@ class SeasonViewModel @ViewModelInject constructor(
         this.seasonId = seasonId
         getAllEpisodes()
     }
+
+    /**
+     * get subscription time ends onResume
+     */
+
+    fun getSubscriptionTimeEnds() {
+        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
+        if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
+            subscriptionActivated.value = true
+    }
+
+    fun isSubscriptionActivated() : Boolean = (subscriptionTimeEnds - System.currentTimeMillis() > 0)
 
     private fun getAllSeasonsAndEpisodes() {
         if (isLoading())

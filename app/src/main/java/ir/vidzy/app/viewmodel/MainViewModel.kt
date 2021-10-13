@@ -66,8 +66,6 @@ class MainViewModel @ViewModelInject constructor(
         isMute.value = false
         profileUpdated.value = UserModel(0, null, null, 0)
 
-        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
-
         serials.value = arrayListOf()
         videoGroups.value = arrayListOf()
         EventBus.getDefault().register(this)
@@ -124,6 +122,9 @@ class MainViewModel @ViewModelInject constructor(
         }
 
         if (!hasConnection())
+            return
+
+        if (isLoading())
             return
 
         startLoading()
@@ -302,13 +303,21 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     /**
-     * Subscription
-     * update subscription status onResume
+     * get subscription time ends onResume
+     */
+
+    fun getSubscriptionTimeEnds() {
+        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
+        if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
+            subscriptionActivated.value = true
+    }
+
+    /**
+     * update subscription status each time main opens
      */
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            delay(5000)
             when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
                 is Result.Success -> {
                     subscriptionTimeEnds = response.data

@@ -67,6 +67,7 @@
 
         <activity
             android:name=".view.activity.SubscriptionActivity"
+            android:windowSoftInputMode="adjustPan|stateHidden"
             android:screenOrientation="landscape" />
 
         <activity

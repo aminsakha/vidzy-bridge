@@ -11,6 +11,7 @@ import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
+import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
@@ -35,9 +36,10 @@ class AuthModule {
     fun provideAuthDataSource(
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
+        subscriptionDataSource: SubscriptionDataSource,
         userDAO: UserDAO,
         vidzyPref: VidzyPreferences,
         cacher: Cacher
-    ) = AuthDataSource(authApiService, profileApiService, userDAO, vidzyPref, cacher)
+    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, userDAO, vidzyPref, cacher)
 
 }

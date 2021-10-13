@@ -54,6 +54,9 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        viewModel.updateActiveSubscriptionStatus()
+
         handleIntentData(intent)
         initView()
         initObservers()
@@ -160,6 +163,17 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { loading ->
+            if (loading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
         viewModel.profileUpdated.observe(this) { user ->
             userAvatar.loadAvatar(user.avatar)
         }
@@ -431,11 +445,10 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
-        viewModel.updateActiveSubscriptionStatus()
+        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onStart() {

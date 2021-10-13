@@ -112,7 +112,7 @@
     <dimen name="dialog_update_list_height">110dp</dimen>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.05</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="login_bottom_guideline_percent" format="float" type="dimen">0.9</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.11</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.89</item>

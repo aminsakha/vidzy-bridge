@@ -56,6 +56,15 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/relativeNoData"
+        style="@style/NoData"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
+        app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
+        app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
+        app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
+
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/relativeVideosLoading"
         style="@style/LottieLoadingView"

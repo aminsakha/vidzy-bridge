@@ -19,6 +19,7 @@ import javax.inject.Inject
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
+    private val subscriptionDataSource: SubscriptionDataSource,
     private val userDAO: UserDAO,
     private val vidzyPref: VidzyPreferences,
     private val cacher: Cacher
@@ -150,13 +151,18 @@ class AuthDataSource @Inject constructor(
                     userEntity.avatar = metaData.avatar
                 }
                 saveUserInDatabase(userEntity)
-                return Result.Success(Unit)
+                return getSubscriptionStatus()
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Network)
             else -> Result.Error(Error.Unknown)
         }
+    }
+
+    private suspend fun getSubscriptionStatus(): Result<Unit> {
+        subscriptionDataSource.getActiveSubscriptionPlan()
+        return Result.Success(Unit)
     }
 
     suspend fun revokeToken(): Result<Unit> {

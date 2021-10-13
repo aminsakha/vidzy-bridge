@@ -21,10 +21,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 
 
@@ -305,6 +302,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
+    private var failedOnfirstTime: Boolean = true
+
     fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
@@ -319,22 +318,29 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             relativeVideosNoData.value = false
             relativeVideosLoading.value = true
+            if (failedOnfirstTime) {
+                delay(5000)
+                failedOnfirstTime = false
+                addVideoToPlayer(videoModel)
+                relativeVideosLoading.value = false
+                if (relativeVideosPageNumber == 1)
+                    relativeVideosNoData.value = true
+                return@launch
+            }
+
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
                 relativeVideosPageNumber
             ).also {
                 relativeVideosLoading.value = false
-
-                addVideoToPlayer(videoModel)
+                videoPlayer?.let {
+                    if (!it.isPlaying && !it.isLoading)
+                        addVideosToPlayer(relativeVideos.value)
+                }
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
-                        videoPlayer?.let {
-                            if (!it.isPlaying)
-                                addVideosToPlayer(relativeVideos.value)
-                        }
-
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
