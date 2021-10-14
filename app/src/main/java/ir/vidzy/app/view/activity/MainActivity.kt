@@ -36,7 +36,7 @@ class MainActivity : BaseActivity() {
 
     // Deep Link Actions
     companion object {
-        private const val ACTION_BUY_SUBSCRIPTION = "subscription"
+        const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_FILM = "films"
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"

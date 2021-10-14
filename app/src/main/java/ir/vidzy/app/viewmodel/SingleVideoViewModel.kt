@@ -1,6 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
+import android.net.Uri
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -20,6 +21,7 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
 import java.net.HttpURLConnection
@@ -27,7 +29,8 @@ import java.net.HttpURLConnection
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
     private var userToken: String? = ""
@@ -302,7 +305,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
-    private var failedOnfirstTime: Boolean = true
+    fun isRelatedVideosLoading() : Boolean = relativeVideosLoading.value == true
 
     fun getRelativeVideos() {
         relativeVideosPageNumber = 1
@@ -318,15 +321,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             relativeVideosNoData.value = false
             relativeVideosLoading.value = true
-            if (failedOnfirstTime) {
-                delay(5000)
-                failedOnfirstTime = false
-                addVideoToPlayer(videoModel)
-                relativeVideosLoading.value = false
-                if (relativeVideosPageNumber == 1)
-                    relativeVideosNoData.value = true
-                return@launch
-            }
 
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
@@ -355,6 +349,18 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * handle payment
+     */
+    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+//        secondsLeft?.let {
+            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
+//        }
+        getVideo()
+        messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
     }
 
     /**

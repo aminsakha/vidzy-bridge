@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Outline
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.transition.ChangeBounds
@@ -76,6 +77,23 @@ class SingleVideoActivity : BaseActivity() {
                 setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
                 viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
         }
     }
@@ -401,7 +419,7 @@ class SingleVideoActivity : BaseActivity() {
                     setPLayerRoundCorner()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
-                        if (it.itemCount == 0) {
+                        if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
                             relativeNoData.unFade()
                         } else {
                             relativeNoData.fade()

@@ -22,6 +22,8 @@ data class ActiveSubscriptionItem(
 data class SubscriptionRequestItem(
     val plan: SubscriptionItem,
     val status: String,
+    val fromDate: Long,
+    val toDate: Long,
     val paymentGatewayURL: String
 )
 

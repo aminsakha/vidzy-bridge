@@ -113,7 +113,7 @@
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
-    <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+    <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
     <string name="subscription_plan_not_activated">خرید طرح اشتراک شما موفقیت آمیز نبود</string>
     <string name="subscription_time_less_than_hour">کمتر از یک ساعت از اشتراکت مونده</string>
     <string name="subscription_time_less_than_day">کمتر از یک روز از اشتراکت مونده</string>

@@ -232,6 +232,7 @@ class MainViewModel @ViewModelInject constructor(
 //            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toLong())
 //            subscriptionTimeEnds = it.toLong()
 //        }
+        subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
         subscriptionActivated.value = true
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
     }

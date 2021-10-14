@@ -171,7 +171,13 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 createRedirectUrl(selectedPlan!!.seconds)
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    paymentUrl.value = response.data.paymentURL
+                    response.data.apply {
+                        if (isActivated) {
+                            paymentUrl.value = createRedirectUrl(seconds)
+                        } else {
+                            paymentUrl.value = response.data.paymentURL
+                        }
+                    }
                 }
                 is Result.Error -> handleError(response.error)
             }
