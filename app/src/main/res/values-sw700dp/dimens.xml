@@ -97,7 +97,7 @@
     <!--toolbar-->
     <dimen name="statusbar_height">24dp</dimen>
     <dimen name="toolbar_height">70dp</dimen>
-    <dimen name="content_top_padding">55dp</dimen>
+    <dimen name="content_top_padding">20dp</dimen>
     <dimen name="toolbar_plus_statusbar_height">60dp</dimen>
     <dimen name="toolbar_bottom_corner">35dp</dimen>
     <dimen name="toolbar_icon_size">60dp</dimen>
@@ -117,7 +117,7 @@
     <dimen name="login_mobile_field_width">400dp</dimen>
     <dimen name="login_otp_view_size">80dp</dimen>
     <dimen name="login_age_list_width">400dp</dimen>
-    <dimen name="login_avatar_list_height">65dp</dimen>
+    <dimen name="login_avatar_list_height">70dp</dimen>
     <dimen name="login_avatar_list_width">480dp</dimen>
     <dimen name="login_star_image_size">150dp</dimen>
 
@@ -128,7 +128,7 @@
     <dimen name="home_video_list_height">188dp</dimen>
     <dimen name="home_video_item_width">308dp</dimen>
     <dimen name="home_video_list_padding_top">110dp</dimen>
-    <dimen name="home_video_row_image_corner_radius">12dp</dimen>
+    <dimen name="home_video_row_image_corner_radius">22dp</dimen>
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">120dp</dimen>
     <dimen name="main_menu_icon_padding">40dp</dimen>
@@ -163,5 +163,8 @@
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">6dp</dimen>
+    <dimen name="row_age_range_padding_margin">4dp</dimen>
+    <dimen name="row_horizontal_avatar_padding_margin">4dp</dimen>
+    <dimen name="ic_play_mute_margin_right">97dp</dimen>
 
 </resources>

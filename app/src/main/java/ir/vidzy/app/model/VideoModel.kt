@@ -17,10 +17,11 @@ data class VideoModel(
     val image: String?,
     var videoHash: String?,
     val price: Int,
+    var hasSubscription: Boolean,
     var isFaved: Boolean
 ) : Parcelable {
 
-    fun isLocked(): Boolean = price > 0 && videoHash.isNullOrEmpty()
+    fun isLocked(): Boolean = price > 0 && videoHash.isNullOrEmpty() && !hasSubscription
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 

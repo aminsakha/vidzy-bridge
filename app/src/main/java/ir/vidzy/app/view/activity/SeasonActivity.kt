@@ -8,10 +8,10 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
@@ -82,7 +82,7 @@ class SeasonActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
+        seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
         if (!title.isNullOrBlank()) {
             txtTitle.text = title
         }
@@ -107,10 +107,11 @@ class SeasonActivity : BaseActivity() {
         seasonList.layoutManager = layoutManager
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
-        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
             SingleVideoActivity.showVideo(this, video)
-        })
+        }, isSubsActivated = viewModel.isSubscriptionActivated())
     }
 
     private fun initObservers() {
@@ -123,7 +124,11 @@ class SeasonActivity : BaseActivity() {
 
         viewModel.newSeasons.observe(this) { season ->
             seasonList.adapter?.let {
-                (it as SerialsSeasonAdapter).add(season)
+                (it as SerialsSeasonAdapter).apply {
+                    add(season)
+                    if (viewModel.isSubscriptionActivated())
+                        updateSubscriptionStatus()
+                }
             }
         }
 
@@ -137,6 +142,18 @@ class SeasonActivity : BaseActivity() {
             initEpisodesList(episodes)
         }
 
+        viewModel.subscriptionActivated.observe(this) { activated ->
+            if (activated) {
+                seasonList.adapter?.let {
+                    if (it is GridVideoListAdapter) {
+                        it.updateSubscriptionStatus()
+                    } else if (it is SerialsSeasonAdapter) {
+                        it.updateSubscriptionStatus()
+                    }
+                }
+            }
+        }
+
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 seasonNoData.unFade()
@@ -148,6 +165,11 @@ class SeasonActivity : BaseActivity() {
         viewModel.title.observe(this) {
             txtTitle.text = it
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onBackPressed() {

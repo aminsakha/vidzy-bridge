@@ -20,7 +20,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
-        private const val PREF_SUBSCRIPTION_LEFT = "Pref_subscription_left"
+        private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -84,9 +84,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
      * Save subscription seconds left
      */
 
-    var subscriptionSecondsLeft: Long
-        get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_LEFT, 0)
-        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_LEFT, value) }
+    var subscriptionTimeEnds: Long
+        get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
+        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value) }
+
+    fun hasSubscription(): Boolean = (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
     /**
@@ -105,9 +107,13 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
     fun clearAll() {
         // because we don't want clear logged in data after logout!
-        sharedPreferences.edit().remove(PREF_KEY_ID).apply()
-        sharedPreferences.edit().remove(PREF_USER_TOKEN).apply()
-        sharedPreferences.edit().remove(PREF_REFRESH_TOKEN).apply()
+        sharedPreferences.edit().apply {
+            remove(PREF_KEY_ID)
+            remove(PREF_USER_TOKEN)
+            remove(PREF_REFRESH_TOKEN)
+            remove(PREF_CHECKED_UPDATE_ONCE)
+            remove(PREF_SUBSCRIPTION_TIME_ENDS)
+        }.apply()
     }
 
 }

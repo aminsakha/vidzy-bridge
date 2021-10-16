@@ -27,7 +27,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        favouritesNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
+        favouritesNoData.setData(R.drawable.ic_no_video, R.string.favourites_not_found_error)
 
         // search list
         val rowCount = getListsGridSize()

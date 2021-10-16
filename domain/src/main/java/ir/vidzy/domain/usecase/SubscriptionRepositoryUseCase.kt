@@ -1,11 +1,13 @@
 package ir.vidzy.domain.usecase
 
-import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
 class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptionRepository: ISubscriptionRepository) {
+
+    fun saveSubscriptionTimeEnds(milliSeconds: Long) = iSubscriptionRepository.saveSubscriptionTimeEnds(milliSeconds)
+
+    fun getSubscriptionTimeEnds(): Long = iSubscriptionRepository.getSubscriptionTimeEnds()
 
     suspend fun getSubscriptionStatus() = iSubscriptionRepository.getSubscriptionStatus()
 

@@ -3,19 +3,22 @@ package ir.vidzy.app.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowGridVideoBinding
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class GridVideoListAdapter (
-    val itemWidth: Int, objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
+class GridVideoListAdapter(
+    val itemWidth: Int, objects: MutableList<VideoModel>,
+    val onClick: (VideoModel) -> Unit,
+    private var isSubsActivated: Boolean = false
+) :
     BaseRecyclerAdapter<VideoModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchVideoViewHolder {
-        if (!::inflater.isInitialized){
+        if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
 
@@ -33,10 +36,19 @@ class GridVideoListAdapter (
         fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
+
+            if (isSubsActivated) {
+                binding.videoLockParent.gone()
+            }
+
             binding.parent.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 3F) / 5F).toInt()
             binding.parent.setVidzyClickListener { onClick(video) }
         }
     }
 
+    fun updateSubscriptionStatus() {
+        isSubsActivated = true
+        notifyItemRangeChanged(0, itemCount)
+    }
 }

@@ -14,9 +14,9 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
@@ -36,7 +36,7 @@ class MainActivity : BaseActivity() {
 
     // Deep Link Actions
     companion object {
-        private const val ACTION_CHARGE_WALLET = "wallet"
+        const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_FILM = "films"
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
@@ -54,11 +54,13 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        viewModel.updateActiveSubscriptionStatus()
+
         handleIntentData(intent)
         initView()
         initObservers()
     }
-
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
@@ -87,12 +89,17 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SearchActivity::class.java))
         }
 
+        // favourites products
         userFavouritesParent.setVidzyClickListener {
             if (viewModel.isLoggedIn()) {
                 startActivity(Intent(this, FavouritesActivity::class.java))
             } else {
                 showLoginActivity(true)
             }
+        }
+        // toggle bg song
+        playMute.setVidzyClickListener {
+            viewModel.toggleMainIntro()
         }
 
         //home lists
@@ -156,6 +163,17 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { loading ->
+            if (loading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
         viewModel.profileUpdated.observe(this) { user ->
             userAvatar.loadAvatar(user.avatar)
         }
@@ -195,12 +213,15 @@ class MainActivity : BaseActivity() {
         viewModel.newQueryVideos.observe(this) { videoGroups ->
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
-                homeLists.smoothScrollToPosition(0)
+                scrollToTheTop()
             }
         }
 
         viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let { (it as HomeVideosAdapter).addAll(videoGroups) }
+            homeLists.adapter?.let {
+                (it as HomeVideosAdapter).addAll(videoGroups)
+                scrollToTheTop()
+            }
         }
 
         viewModel.videosLoading.observe(this) {
@@ -250,10 +271,30 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        // subscription
-        viewModel.subscriptionTimeUpdated.observe(this) { seconds ->
-            subscriptionSecondsLeft = seconds
+        viewModel.subscriptionActivated.observe(this) { activated ->
+            if (activated) {
+                homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
+            }
         }
+    }
+
+    private fun scrollToTheTop() {
+        try {
+            homeLists.post {
+                try {
+                    homeLists.scrollTo(0,0)
+                } catch (e: Exception) {
+                }
+            }
+        } catch (e: Exception) {
+        }
+
+        viewModel.isMute.observe(this, { isMute ->
+            if (isMute)
+                playMute.setImageResource(R.drawable.ic_mute_bg_song)
+            else
+                playMute.setImageResource(R.drawable.ic_play_bg_song)
+        })
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -265,7 +306,7 @@ class MainActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
-            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
+            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
@@ -327,11 +368,11 @@ class MainActivity : BaseActivity() {
             viewModel.getUserAvatar(),
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
-            }, subscriptionSecondsLeft, onBuySubscription = {
+            }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    startActivity(Intent(this@MainActivity, SubscriptionActivity::class.java))
+                    SubscriptionActivity.showSubscription(this@MainActivity, BuildConfig.PAYMENT_REDIRECT_URL)
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()
@@ -404,14 +445,14 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
-        viewModel.updateActiveSubscriptionStatus()
+        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onStart() {
+        viewModel.playMainIntro(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)
@@ -419,16 +460,16 @@ class MainActivity : BaseActivity() {
         }
         closeMainMenuInstantly()
 
-        lifecycleScope.launch {
-            delay(500)
-            MusicManager.getInstance().play(this@MainActivity, R.raw.home_audio, true)
-        }
     }
 
     override fun onStop() {
         super.onStop()
         closeMainMenuInstantly()
-        MusicManager.getInstance().stopMusic()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.stopMainInto()
     }
 
     override fun onBackPressed() {

@@ -60,6 +60,7 @@ fun Video.toPresentation(): VideoModel {
         image = thumbnail,
         videoHash = videoHash,
         price = price,
+        hasSubscription = hasSubscription,
         isFaved = isFaved
 
     )

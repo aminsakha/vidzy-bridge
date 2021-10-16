@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Outline
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.transition.ChangeBounds
@@ -21,6 +22,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
@@ -79,6 +81,23 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+            }
+        }
+    }
+
     private fun initViews() {
         setPLayerRoundCorner()
         videoView.controllerAutoShow = false
@@ -125,32 +144,30 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
-    private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
+    private fun setVideo(video: VideoModel?) {
         video?.let {
-            if (playWhenReady && it.isLocked()) {
-                showBuySubscriptionDialog()
-            } else {
-                viewModel.setVideo(it, playWhenReady)
-                viewModel.getVideoImage()?.let {image ->
-                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                }
-
-
-                // check lock state
-                if (viewModel.isVideoLocked()) {
-                    setLockedState()
-                } else {
-                    setNotLockedState()
-                }
-
-                // check fav state
-                setFavState()
-
-                relativeVideoList.adapter?.let { adapter ->
-                    (adapter as RelativeVideosAdapter).clear()
-                }
-                isFullScreenForFirstTime = false
+            viewModel.setVideo(it)
+            viewModel.getVideoImage()?.let { image ->
+                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                videoImage.show()
             }
+
+            videoTitle.text = viewModel.getVideoTitle()
+
+            // check lock state
+            if (viewModel.isVideoLocked()) {
+                setLockedState()
+            } else {
+                setNotLockedState()
+            }
+
+            // check fav state
+            setFavState()
+
+            relativeVideoList.adapter?.let { adapter ->
+                (adapter as RelativeVideosAdapter).clear()
+            }
+            isFullScreenForFirstTime = false
         }
 
     }
@@ -197,7 +214,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showBuySubscriptionDialog() {
         if (viewModel.isUserLoggedIn())
-            startActivity(Intent(this, SubscriptionActivity::class.java))
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
         else
             showLoginActivity(true)
     }
@@ -207,8 +224,8 @@ class SingleVideoActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        videoView.hideController()
         viewModel.initialPlayer(this)
+        videoView.hideController()
         videoView.player = viewModel.getPlayer()
         setPLayerRoundCorner()
     }
@@ -217,7 +234,13 @@ class SingleVideoActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             videoView.outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, videoViewCornerSize.toFloat())
+                    outline.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        videoViewCornerSize.toFloat()
+                    )
                 }
             }
             videoView.clipToOutline = true
@@ -242,7 +265,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            setVideo(video, true)
+            setVideo(video)
         })
     }
 
@@ -268,8 +291,6 @@ class SingleVideoActivity : BaseActivity() {
             videoLoading.changeState(it)
             if (it) {
                 btnPlayVideo.hide()
-            } else {
-                btnPlayVideo.show()
             }
         }
 
@@ -299,7 +320,8 @@ class SingleVideoActivity : BaseActivity() {
                 }
                 keepScreenOn()
             } else {
-                btnPlayVideo.show()
+                if (!viewModel.isVideoLoading())
+                    btnPlayVideo.show()
                 disableKeepScreenOn()
             }
         }
@@ -337,9 +359,10 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.relativeVideos.observe(this) { videos ->
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
+                relativeNoData.fade()
             }
         }
-        viewModel.video.observe(this){
+        viewModel.video.observe(this) {
             setVideo(it)
         }
     }
@@ -351,11 +374,13 @@ class SingleVideoActivity : BaseActivity() {
             viewModel.getVideo()
         }
 
+        MusicManager.getInstance().pauseMusic()
     }
 
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
+        MusicManager.getInstance().resumeMusic()
     }
 
     override fun onDestroy() {
@@ -390,8 +415,16 @@ class SingleVideoActivity : BaseActivity() {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
                 } else {
-                    playerParent.setBackgroundResource(R.color.black_transparent_30)
+                    playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
+                    // check relativeVideos list
+                    relativeVideoList.adapter?.let {
+                        if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
+                            relativeNoData.unFade()
+                        } else {
+                            relativeNoData.fade()
+                        }
+                    }
                 }
             }
 

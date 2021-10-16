@@ -15,7 +15,6 @@ import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
-import ir.vidzy.app.view.adapter.GridAvatarsAdapter
 import ir.vidzy.app.view.adapter.HorizontalAvatarsAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList
@@ -71,10 +70,26 @@ class LoginEnterDataFragment: BaseFragment() {
         }
         avatarList.adapter = adapter
         viewModel.userAvatar.let {
-            adapter.setCurrentAvatar(it)
+            val position = adapter.setCurrentAvatar(it)
+            avatarList.scrollToPosition(position)
             userAvatar.loadAvatar(it)
         }
         startAvatarLoading()
+
+        avatarsRightArrow.setOnClickListener {
+            val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount - 1) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+            }
+        }
+        avatarsLeftArrow.setOnClickListener {
+            val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+            }
+        }
     }
 
     private fun startAvatarLoading() {
@@ -102,10 +117,23 @@ class LoginEnterDataFragment: BaseFragment() {
 
         if (viewModel.userAge > 0) {
             val index = ageRangeAdapter.setCurrentAge(viewModel.userAge)
-            if (index >= 0)
-                ageRangeList.layoutManager?.let {
-                    it.scrollToPosition(index)
-                }
+            ageRangeList.scrollToPosition(index)
+        }
+
+
+        ageRightArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+            }
+        }
+        ageLeftArrow.setOnClickListener {
+            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+            }
         }
     }
 }

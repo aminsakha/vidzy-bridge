@@ -26,6 +26,8 @@ class SubscriptionViewModel @ViewModelInject constructor(
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
 
+    var redirectUrl: String? = null
+
     private var lastState: SubscriptionState? = null
     var voucher = ""
 
@@ -148,7 +150,12 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
     private fun createRedirectUrl(secondsLeft: Long): String {
-        return BuildConfig.PAYMENT_SINGLE_REDIRECT_URL + "?timeLeft=$secondsLeft"
+        redirectUrl?.let {
+            return "$it?timeLeft=$secondsLeft"
+        } ?: kotlin.run {
+            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft"
+        }
+
     }
 
     fun requestForPaymentUrl() {
@@ -164,7 +171,13 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 createRedirectUrl(selectedPlan!!.seconds)
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    paymentUrl.value = response.data.paymentURL
+                    response.data.apply {
+                        if (isActivated) {
+                            paymentUrl.value = createRedirectUrl(seconds)
+                        } else {
+                            paymentUrl.value = response.data.paymentURL
+                        }
+                    }
                 }
                 is Result.Error -> handleError(response.error)
             }

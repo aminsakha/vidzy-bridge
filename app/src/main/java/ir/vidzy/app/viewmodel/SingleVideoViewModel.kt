@@ -1,15 +1,18 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
+import android.net.Uri
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.upstream.HttpDataSource
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -18,17 +21,16 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel() {
 
     private var userToken: String? = ""
@@ -77,7 +79,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun getPlayer(): SimpleExoPlayer? = videoPlayer
 
-    fun setVideo(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+    fun setVideo(videoModel: VideoModel) {
+        videoPlayer?.apply {
+            clearMediaItems()
+            stop()
+            stopLoading()
+        }
+
         this.videoModel = videoModel
         favedStateSwitched.value = videoModel.isFaved
 
@@ -86,10 +94,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
         relativeVideos.value?.clear()
 
         newVideoIsPlaying.value = videoModel.title
+        videoIsLoading.value = true
 
-        videoPlayer?.clearMediaItems()
-
-        addVideoToPlayer(videoModel, playWhenIsReady)
         getRelativeVideos()
     }
 
@@ -117,7 +123,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         newVideoIsPlaying.value = videoModel.title
 
         videoPlayer?.clearMediaItems()
-        addVideoToPlayer(videoModel, true)
+        addVideoToPlayer(videoModel)
     }
 
     fun initialPlayer(context: Context) {
@@ -126,6 +132,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             videoPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
+                    Logger.d("player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> videoIsLoading.value = false
                         Player.STATE_BUFFERING -> videoIsLoading.value = true
@@ -140,8 +147,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     super.onMediaItemTransition(mediaItem, reason)
+                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
                     mediaItem?.mediaMetadata?.title.toString().let {
-                        newVideoIsPlaying.value = it
+                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
+                            newVideoIsPlaying.value = it
                     }
                 }
 
@@ -185,9 +194,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
-                    addVideoToPlayer(videoModel, true)
-//                    val remainedPlaylist = playlist.subList(videoPlayer!!.currentPosition.toInt(), playlist.lastIndex)
-//                    addVideosToPlayer(remainedPlaylist)
+                    addVideoToPlayer(videoModel)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -199,7 +206,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private fun createVideoUrlFromHash(videoHash: String): String =
         BuildConfig.VIDEO_BASE_URL + videoHash
 
-    private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
+    private fun addVideoToPlayer(videoModel: VideoModel) {
         createMediaItem(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
                 setMediaSource(mediaItem)
@@ -298,6 +305,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
+    fun isRelatedVideosLoading() : Boolean = relativeVideosLoading.value == true
+
     fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
@@ -312,14 +321,20 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             relativeVideosNoData.value = false
             relativeVideosLoading.value = true
+
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
                 relativeVideosPageNumber
-            ).also { relativeVideosLoading.value = false }) {
+            ).also {
+                relativeVideosLoading.value = false
+                videoPlayer?.let {
+                    if (!it.isPlaying && !it.isLoading)
+                        addVideosToPlayer(relativeVideos.value)
+                }
+            }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
-                        addVideosToPlayer(relativeVideos.value)
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
@@ -334,6 +349,18 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * handle payment
+     */
+    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+//        secondsLeft?.let {
+            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
+//        }
+        getVideo()
+        messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
     }
 
     /**

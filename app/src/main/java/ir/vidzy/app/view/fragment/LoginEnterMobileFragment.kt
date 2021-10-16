@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
@@ -16,6 +17,9 @@ import ir.vidzy.app.databinding.FragmentLoginEnterPhoneBinding
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.viewmodel.LoginViewModel
+import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.android.synthetic.main.activity_single_video.root
+import kotlinx.android.synthetic.main.activity_single_video_alt.*
 import kotlinx.android.synthetic.main.fragment_login_enter_phone.*
 
 class LoginEnterMobileFragment: BaseFragment() {
@@ -56,6 +60,14 @@ class LoginEnterMobileFragment: BaseFragment() {
         viewModel.usernameError.observe(viewLifecycleOwner) { hasError ->
             if (hasError)
                 YoYo.with(Techniques.Shake).playOn(edtUsername)
+        }
+        edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                activity?.hideKeyboard(requireView())
+                v.clearFocus()
+                parent.requestFocus()
+            }
+            false
         }
     }
 

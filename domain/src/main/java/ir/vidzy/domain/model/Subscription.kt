@@ -26,6 +26,8 @@ data class Voucher(
 data class SubscriptionRequest(
     val plan: Subscription,
     val status: String,
+    val isActivated: Boolean,
+    val seconds: Long,
     val paymentURL: String?
 ) {
     fun isConfirmed() : Boolean = status == "SUBSCRIPTION_CONFIRM"

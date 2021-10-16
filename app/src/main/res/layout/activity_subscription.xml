@@ -64,7 +64,7 @@
         android:id="@+id/btnBack"
         style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginTop="@dimen/content_top_padding"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

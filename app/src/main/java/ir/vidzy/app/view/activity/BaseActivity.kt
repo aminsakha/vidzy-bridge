@@ -1,25 +1,20 @@
 package ir.vidzy.app.view.activity
 
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-open class BaseActivity : AppCompatActivity() {
-
-    companion object {
-        // Deep Link Actions
-        private const val ACTION_CHARGE_WALLET = "wallet"
-    }
-
-    var subscriptionSecondsLeft: Long = 0
+open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
     /**
      * Loading dialog
@@ -35,6 +30,17 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            MusicManager.getInstance().resumeMusic()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        MusicManager.getInstance().pauseMusic()
+    }
 
     /**
      * Show activity
@@ -67,34 +73,13 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Handle intent
-     */
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        // check for payment or deep link data
-        intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
+    override fun onAudioFocusChange(hasFocus: Int) {
+        if (hasFocus <= 0) {
+            // audio focus lost
+            MusicManager.getInstance().pauseMusic()
+        } else {
+            MusicManager.getInstance().resumeMusic()
         }
     }
 
-    fun isSubscriptionActive(): Boolean = subscriptionSecondsLeft > 0
-
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-
-        Logger.d("DeepLink -> $link")
-
-        when {
-            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
-                val paid = dataUri?.getQueryParameter("paid")
-                val secondsLeft = dataUri?.getQueryParameter("timeLeft")
-                if (!paid.isNullOrEmpty() && paid == "True") {
-                    Toaster.message(this, R.string.subscription_plan_activated)
-                    secondsLeft?.let { subscriptionSecondsLeft = it.toLong() }
-                } else {
-                    Toaster.message(this, R.string.subscription_plan_not_activated)
-                }
-            }
-        }
-    }
 }

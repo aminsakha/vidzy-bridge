@@ -25,7 +25,10 @@ internal fun ConfirmOTPResponse.toDomain(): User {
  */
 
 internal fun AvatarCat.toDomain(): AvatarCategory {
-    return AvatarCategory(name = packageName, imageHash = avatars[0].picture, avatars = avatars.map { it.toDomain() })
+    return AvatarCategory(
+        name = packageName,
+        imageHash = avatars[0].picture,
+        avatars = avatars.map { it.toDomain() })
 }
 
 internal fun AvatarItem.toDomain(): Avatar {
@@ -37,31 +40,33 @@ internal fun AvatarItem.toDomain(): Avatar {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(): Serial {
+internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
-        name= name,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash
     )
 }
 
-internal fun SeasonItem.toDomain(): Season {
+internal fun SeasonItem.toDomain(hasSubscription: Boolean): Season {
     return Season(
         postId = postId,
         entityId = entityId,
-        name= name,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
-        episodes = episodes?.map { it.toDomain() }
+        episodes = episodes?.map { it.toDomain(hasSubscription) }
     )
 }
 
-internal fun VideoItem.toDomain(): Video {
-    val productType = when(cmsProductTypeUniqueId) {
+internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
+    val productType = when (cmsProductTypeUniqueId) {
         "serial" -> ProductType.Serial
         "season" -> ProductType.Season
         "episode" -> ProductType.Episode
@@ -70,10 +75,11 @@ internal fun VideoItem.toDomain(): Video {
     return Video(
         postId = postId,
         entityId = entityId,
-        type= productType,
-        name= name,
+        type = productType,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash
@@ -107,12 +113,12 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
  * Subscription
  */
 
-internal fun SubscriptionItem.toDomain() :Subscription {
+internal fun SubscriptionItem.toDomain(): Subscription {
 
-    val periodType: PeriodType = when(periodTypeCode) {
+    val periodType: PeriodType = when (periodTypeCode) {
         "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> PeriodType.DAILY
         "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> PeriodType.YEARLY
-        else-> PeriodType.MONTHLY
+        else -> PeriodType.MONTHLY
     }
 
     val seconds: Long = periodCount.toLong() * when (periodType) {
@@ -125,14 +131,22 @@ internal fun SubscriptionItem.toDomain() :Subscription {
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, getPriceInToman() ,taxRate, enable, seconds - 1
+        periodCount, name, getPriceInToman(), taxRate, enable, seconds - 1
     )
 }
 
-internal fun SubscriptionRequestItem.toDomain() : SubscriptionRequest {
-    return SubscriptionRequest(plan = plan.toDomain(), status, paymentGatewayURL)
+internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
+    val isActivated = status == "SUBSCRIPTION_CONFIRM"
+    val seconds = (toDate - fromDate) / 1000
+    return SubscriptionRequest(
+        plan = plan.toDomain(),
+        status,
+        isActivated,
+        seconds,
+        paymentGatewayURL
+    )
 }
 
-internal fun VoucherItem.toDomain() : Voucher {
+internal fun VoucherItem.toDomain(): Voucher {
     return Voucher(active, hash, name, discountPercentage)
 }

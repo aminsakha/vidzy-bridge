@@ -11,6 +11,7 @@ import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -18,8 +19,10 @@ import javax.inject.Inject
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
+    private val subscriptionDataSource: SubscriptionDataSource,
     private val userDAO: UserDAO,
-    private val vidzyPref: VidzyPreferences
+    private val vidzyPref: VidzyPreferences,
+    private val cacher: Cacher
 ) {
 
 
@@ -148,13 +151,18 @@ class AuthDataSource @Inject constructor(
                     userEntity.avatar = metaData.avatar
                 }
                 saveUserInDatabase(userEntity)
-                return Result.Success(Unit)
+                return getSubscriptionStatus()
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Network)
             else -> Result.Error(Error.Unknown)
         }
+    }
+
+    private suspend fun getSubscriptionStatus(): Result<Unit> {
+        subscriptionDataSource.getActiveSubscriptionPlan()
+        return Result.Success(Unit)
     }
 
     suspend fun revokeToken(): Result<Unit> {
@@ -166,6 +174,7 @@ class AuthDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 userDAO.removeTable()
                 vidzyPref.clearAll()
+                cacher.clearDiskCache()
                 return Result.Success(Unit)
             }
             is NetworkResponse.ApiError -> {

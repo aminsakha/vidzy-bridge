@@ -1,10 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Vidzy</string>
 
-    <string name="deep_link_schema" translatable="false">vdz</string>
-    <string name="deep_link_host" translatable="false">www.vidzy.com</string>
-    <string name="deep_link_host_single" translatable="false">www.vidzys.com</string>
-
     <!--General-->
     <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
     <string name="share_menu_title">ارسال به ...</string>
@@ -87,7 +83,6 @@
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
     <string name="profile_updated_successfully">اطلاعات کاربری شما تغییر کرد</string>
-    <string name="dialog_update_profile_subscription_days_left" formatted="false">%s از اشتراکت مونده</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
@@ -118,11 +113,12 @@
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
-    <string name="subscription_plan_activated">طرح اشتراک شما فعال شد</string>
+    <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
     <string name="subscription_plan_not_activated">خرید طرح اشتراک شما موفقیت آمیز نبود</string>
-    <string name="subscription_time_less_than_hour">کمتر از یک ساعت</string>
-    <string name="subscription_time_less_than_day">کمتر از یک روز</string>
-    <string name="subscription_time_days_left" formatted="false">%s روز مانده</string>
+    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از اشتراکت مونده</string>
+    <string name="subscription_time_less_than_day">کمتر از یک روز از اشتراکت مونده</string>
+    <string name="subscription_time_days_left" formatted="false">%s روز </string>
+    <string name="subscription_time_left">اشتراک داری :)</string>
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
@@ -135,5 +131,6 @@
 
     <!--favourites-->
     <string name="favourites_title">علاقه مندی ها</string>
+    <string name="favourites_not_found_error">لیست علاقه مندی ها خالیه!</string>
 
 </resources>

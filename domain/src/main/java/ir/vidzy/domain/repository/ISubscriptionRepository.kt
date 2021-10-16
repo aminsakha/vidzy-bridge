@@ -8,6 +8,10 @@ import ir.vidzy.domain.model.Voucher
 
 interface ISubscriptionRepository {
 
+    fun saveSubscriptionTimeEnds(milliSeconds: Long)
+
+    fun getSubscriptionTimeEnds(): Long
+
     suspend fun getSubscriptionStatus(): Result<Long>
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int) : Result<List<Subscription>>

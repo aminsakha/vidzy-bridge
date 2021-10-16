@@ -13,6 +13,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginRight="@dimen/home_main_menu_grid_left_padding"
+        android:descendantFocusability="beforeDescendants"
+        android:focusableInTouchMode="true"
         android:alpha="0"
         android:clipToPadding="false"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
@@ -24,13 +26,29 @@
         style="@style/LottieLoadingView"
         android:layout_centerInParent="true" />
 
+    <!--play and mute bg song-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/playMuteParent"
+        style="@style/ShadowLayout.Bottom"
+        android:layout_width="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/ic_play_mute_margin_right">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/playMute"
+            style="@style/ImageButton.Home"
+            app:srcCompat="@drawable/ic_play_bg_song" />
+
+    </com.gigamole.library.ShadowLayout>
+
     <!--Avatar-->
     <com.gigamole.library.ShadowLayout
         android:id="@+id/userAvatarParent"
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_small">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -42,21 +60,17 @@
 
     <!--Search-->
     <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnShowSearchBox"
+        android:id="@+id/btnShowSearchBoxParent"
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_toRightOf="@+id/userAvatarParent">
 
-        <FrameLayout
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_home_search_box">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                style="@style/ImageButton"
-                android:layout_gravity="center"
-                app:srcCompat="@drawable/ic_search" />
-        </FrameLayout>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnShowSearchBox"
+            style="@style/ImageButton.Home"
+            app:srcCompat="@drawable/ic_search" />
 
     </com.gigamole.library.ShadowLayout>
 
@@ -65,9 +79,9 @@
         style="@style/ShadowLayout.Bottom"
         android:layout_width="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/statusbar_height"
+        android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:layout_toRightOf="@+id/btnShowSearchBox">
+        android:layout_toRightOf="@+id/btnShowSearchBoxParent">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/userFavourites"
@@ -89,9 +103,9 @@
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/homeNoData"
         style="@style/NoData"
+        android:layout_centerInParent="true"
         android:alpha="1"
-        android:visibility="invisible"
-        android:layout_centerInParent="true" />
+        android:visibility="invisible" />
 
     <!--MainMenu-->
     <com.gigamole.library.ShadowLayout style="@style/ShadowLayout.Left">
@@ -110,7 +124,7 @@
                 android:layout_alignParentRight="true"
                 android:background="@color/home_main_menu_bg"
                 android:minWidth="@dimen/home_main_menu_grid_left_padding"
-                android:paddingTop="@dimen/statusbar_height">
+                android:paddingTop="@dimen/content_top_padding">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/mainMenuHeader"
