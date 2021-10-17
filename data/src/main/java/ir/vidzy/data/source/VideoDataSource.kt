@@ -51,18 +51,18 @@ class VideoDataSource @Inject constructor(
      */
 
     suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>> {
-        if (refresh)
+//        if (refresh)
             return remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
 
-        return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
-            is Result.Success -> {
-                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription()) }
-                cacheResult
-            }
-            else -> {
-                remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
-            }
-        }
+//        return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
+//            is Result.Success -> {
+//                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription()) }
+//                cacheResult
+//            }
+//            else -> {
+//                remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
+//            }
+//        }
     }
 
     /**
@@ -70,18 +70,18 @@ class VideoDataSource @Inject constructor(
      */
 
     suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>> {
-        if (refresh)
+//        if (refresh)
             return remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
 
-        return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
-            is Result.Success -> {
-                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription(), true) }
-                cacheResult
-            }
-            else -> {
-                remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
-            }
-        }
+//        return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
+//            is Result.Success -> {
+//                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription(), true) }
+//                cacheResult
+//            }
+//            else -> {
+//                remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
+//            }
+//        }
     }
 
     /**

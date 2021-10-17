@@ -97,7 +97,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
-        android:alpha="1"
+        android:alpha="0"
         app:srcCompat="@drawable/ic_home_show_more" />
 
     <ir.vidzy.app.view.widget.NoData
