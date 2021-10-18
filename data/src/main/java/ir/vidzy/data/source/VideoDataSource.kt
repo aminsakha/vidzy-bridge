@@ -1,7 +1,6 @@
 package ir.vidzy.data.source
 
 import com.google.gson.Gson
-import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.cache.CachedVideoDataSource
 import ir.vidzy.data.source.remote.RemoteVideoDataSource
@@ -12,7 +11,6 @@ import ir.vidzy.domain.model.VideoGroup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
@@ -23,7 +21,8 @@ class VideoDataSource @Inject constructor(
 
     fun getToken(): String? = vidzyPreferences.userToken
 
-    suspend fun refreshToken() : Result<String> = remoteVideoDataSource.refreshToken(vidzyPreferences)
+    suspend fun refreshToken(): Result<String> =
+        remoteVideoDataSource.refreshToken(vidzyPreferences)
 
     suspend fun saveLastSeenVideo(video: Video) {
         vidzyPreferences.lastSeenVideo = Gson().toJson(video)
@@ -41,9 +40,11 @@ class VideoDataSource @Inject constructor(
         return null
     }
 
-    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> = remoteVideoDataSource.getRelatedVideos(vidzyPreferences.hasSubscription(), videoId, page)
+    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
+        remoteVideoDataSource.getRelatedVideos(vidzyPreferences.hasSubscription(), videoId, page)
 
-    suspend fun getVideo(videoId: Long): Result<Video> = remoteVideoDataSource.getVideo(vidzyPreferences.hasSubscription(), videoId)
+    suspend fun getVideo(videoId: Long): Result<Video> =
+        remoteVideoDataSource.getVideo(vidzyPreferences.hasSubscription(), videoId)
 
 
     /**
@@ -51,18 +52,22 @@ class VideoDataSource @Inject constructor(
      */
 
     suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>> {
-//        if (refresh)
+        if (refresh)
             return remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
 
-//        return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
-//            is Result.Success -> {
-//                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription()) }
-//                cacheResult
-//            }
-//            else -> {
-//                remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
-//            }
-//        }
+        return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch {
+                    remoteVideoDataSource.getMainPageQueryVideos(
+                        vidzyPreferences.hasSubscription()
+                    )
+                }
+                cacheResult
+            }
+            else -> {
+                remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
+            }
+        }
     }
 
     /**
@@ -70,31 +75,38 @@ class VideoDataSource @Inject constructor(
      */
 
     suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>> {
-//        if (refresh)
+        if (refresh)
             return remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
 
-//        return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
-//            is Result.Success -> {
-//                CoroutineScope(Dispatchers.IO).launch { remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription(), true) }
-//                cacheResult
-//            }
-//            else -> {
-//                remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
-//            }
-//        }
+        return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch {
+                    remoteVideoDataSource.getMainPageTagsVideos(
+                        vidzyPreferences.hasSubscription(),
+                        true
+                    )
+                }
+                cacheResult
+            }
+            else -> {
+                remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
+            }
+        }
     }
 
     /**
      * Search For videos
      */
 
-    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> = remoteVideoDataSource.searchForVideo(vidzyPreferences.hasSubscription(), page, name)
+    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> =
+        remoteVideoDataSource.searchForVideo(vidzyPreferences.hasSubscription(), page, name)
 
     /**
      * Fav & unFave
      */
 
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> = remoteVideoDataSource.getFavouriteVideos(vidzyPreferences.hasSubscription(), page, pageSize)
+    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> =
+        remoteVideoDataSource.getFavouriteVideos(vidzyPreferences.hasSubscription(), page, pageSize)
 
     suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
         if (!vidzyPreferences.isUserLoggedIn())
@@ -109,8 +121,6 @@ class VideoDataSource @Inject constructor(
 
         return remoteVideoDataSource.removeFromFavourites(entityId, postId)
     }
-
-
 
 
 }

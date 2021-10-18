@@ -102,6 +102,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
     fun setSelectedPlan(plan: SubscriptionModel) {
+        voucher = ""
         selectedPlan = plan
         calculatePrices()
     }

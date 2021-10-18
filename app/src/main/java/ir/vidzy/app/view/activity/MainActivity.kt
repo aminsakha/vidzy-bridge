@@ -109,9 +109,13 @@ class MainActivity : BaseActivity() {
 
     private fun initHomeList() {
         val layoutManager = LinearLayoutManager(this)
+
         homeLists.layoutManager = layoutManager
         homeLists.itemAnimator = DefaultItemAnimator()
         homeLists.setHasFixedSize(true)
+        homeLists.itemAnimator = null
+        homeLists.itemAnimator?.changeDuration = 0
+
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
             when {
                 video.isVideo() -> SingleVideoActivity.showVideo(this, video)
