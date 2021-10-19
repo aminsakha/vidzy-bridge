@@ -7,9 +7,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Video
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class SerialDataSource @Inject constructor(
@@ -27,24 +24,24 @@ class SerialDataSource @Inject constructor(
     }
 
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
-        return when (val cacheResult = cachedSerialDataSource.getSerialSeasons(serialId)) {
-            is Result.Success -> {
-                CoroutineScope(Dispatchers.IO).launch {
-                    remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
-                        vidzyPreferences.hasSubscription(),
-                        serialId,
-                        true
-                    )
-                }
-                cacheResult
-            }
-            else -> {
-                return remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
-                    vidzyPreferences.hasSubscription(),
-                    serialId
-                )
-            }
-        }
+//        return when (val cacheResult = cachedSerialDataSource.getSerialSeasons(serialId)) {
+//            is Result.Success -> {
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
+//                        vidzyPreferences.hasSubscription(),
+//                        serialId,
+//                        true
+//                    )
+//                }
+//                cacheResult
+//            }
+//            else -> {
+        return remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
+            vidzyPreferences.hasSubscription(),
+            serialId
+        )
+//            }
+//        }
     }
 
     suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {

@@ -163,7 +163,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     }
                 }
 
-                override fun onPlayerError(error: ExoPlaybackException) {
+                override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
                     videoIsLoading.value = false
                     error.cause?.let { it ->
@@ -175,9 +175,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
                                 HttpURLConnection.HTTP_NOT_FOUND -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.video_play_source_error_not_found)
-                                    videoPlayer?.let{ player ->
-                                        player.retry()
-                                    }
                                 }
                                 HttpURLConnection.HTTP_FORBIDDEN -> {
                                     errorEvent.value =
@@ -186,11 +183,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
                                 else -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.video_play_source_error)
+                                    videoPlayer?.let{ player ->
+                                        player.retry()
+                                    }
                                 }
                             }
                         } else {
                             errorEvent.value =
                                 ErrorEvent(textRes = R.string.video_play_source_error)
+                            videoPlayer?.let{ player ->
+                                player.retry()
+                            }
                         }
                     } ?: kotlin.run {
                         errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
@@ -371,9 +374,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-//        secondsLeft?.let {
-            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
-//        }
+        secondsLeft?.let {
+            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+        }
         setVideo(videoModel)
         getVideo()
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
