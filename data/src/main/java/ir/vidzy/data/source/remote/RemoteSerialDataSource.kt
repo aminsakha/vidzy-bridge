@@ -111,7 +111,7 @@ class RemoteSerialDataSource @Inject constructor(
         return if (page - 1 == 0) {
             0
         } else {
-            (page - 1) * pageSize + 1
+            (page - 1) * pageSize
         }
     }
 }
