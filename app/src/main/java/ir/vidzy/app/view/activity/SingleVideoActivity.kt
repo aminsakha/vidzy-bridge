@@ -163,13 +163,16 @@ class SingleVideoActivity : BaseActivity() {
 
             // check fav state
             setFavState()
-
-            relativeVideoList.adapter?.let { adapter ->
-                (adapter as RelativeVideosAdapter).clear()
-            }
+            clearRelativeAdapter()
             isFullScreenForFirstTime = false
         }
 
+    }
+
+    private fun clearRelativeAdapter() {
+        relativeVideoList.adapter?.let { adapter ->
+            (adapter as RelativeVideosAdapter).clear()
+        }
     }
 
     private fun setFavState() {
@@ -343,6 +346,8 @@ class SingleVideoActivity : BaseActivity() {
             if (loading) {
                 relativeVideosLoading.playAnimation()
                 relativeVideosLoading.show()
+                if (viewModel.isRelatedFirstPage())
+                    clearRelativeAdapter()
             } else {
                 relativeVideosLoading.pauseAnimation()
                 relativeVideosLoading.gone()

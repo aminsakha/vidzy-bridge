@@ -228,11 +228,10 @@ class MainViewModel @ViewModelInject constructor(
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-//        secondsLeft?.let {
-//            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toLong())
-//            subscriptionTimeEnds = it.toLong()
-//        }
-        subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
+        secondsLeft?.let {
+            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+            subscriptionTimeEnds = it.toLong()
+        }
         subscriptionActivated.value = true
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
     }

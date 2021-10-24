@@ -25,6 +25,14 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
 import java.net.HttpURLConnection
+import com.google.android.exoplayer2.upstream.DefaultAllocator
+
+import com.google.android.exoplayer2.DefaultLoadControl
+
+import com.google.android.exoplayer2.LoadControl
+
+
+
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
@@ -93,6 +101,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         hasMoreRelatedVideo = true
         relativeVideos.value?.clear()
 
+
         newVideoIsPlaying.value = videoModel.title
         videoIsLoading.value = true
 
@@ -154,10 +163,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     }
                 }
 
-                override fun onPlayerError(error: ExoPlaybackException) {
+                override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
                     videoIsLoading.value = false
-                    error.cause?.let {
+                    error.cause?.let { it ->
                         if (it is HttpDataSource.InvalidResponseCodeException) {
                             when (it.responseCode) {
                                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
@@ -174,11 +183,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
                                 else -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.video_play_source_error)
+                                    videoPlayer?.let{ player ->
+                                        player.retry()
+                                    }
                                 }
                             }
                         } else {
                             errorEvent.value =
                                 ErrorEvent(textRes = R.string.video_play_source_error)
+                            videoPlayer?.let{ player ->
+                                player.retry()
+                            }
                         }
                     } ?: kotlin.run {
                         errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
@@ -207,8 +222,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
         BuildConfig.VIDEO_BASE_URL + videoHash
 
     private fun addVideoToPlayer(videoModel: VideoModel) {
-        createMediaItem(videoModel)?.let { mediaItem ->
+        createMediaSource(videoModel)?.let { mediaItem ->
             videoPlayer?.apply {
+                clearMediaItems()
+                stop(true)
                 setMediaSource(mediaItem)
                 playWhenReady = true
                 videoIsLoading.value = true
@@ -217,21 +234,19 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
 
         // for times that we update video after buy subscription and related videos already exists
-        addVideosToPlayer(relativeVideos.value, true)
+        addVideosToPlayer(relativeVideos.value)
     }
 
-    private fun addVideosToPlayer(videos: MutableList<VideoModel>?, clearCurrentPlayList: Boolean = false) {
+    private fun addVideosToPlayer(videos: MutableList<VideoModel>?) {
         videos?.let { relatedVideos ->
             val mediaSource: MutableList<MediaSource> = mutableListOf()
             relatedVideos.forEach { video ->
-                createMediaItem(video)?.let {
+                createMediaSource(video)?.let {
                     playlist.add(video)
                     mediaSource.add(it)
                 }
             }
             videoPlayer?.apply {
-                if (clearCurrentPlayList)
-                    clearMediaItems()
                 addMediaSources(mediaSource)
             }
         }
@@ -239,7 +254,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     }
 
-    private fun createMediaItem(videoModel: VideoModel): MediaSource? {
+    private fun createMediaSource(videoModel: VideoModel): MediaSource? {
         videoModel.videoHash?.let { hash ->
             val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
                 .setUserAgent("ExoPlayer_Vidzy")
@@ -306,6 +321,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
      * Relative videos
      */
     fun isRelatedVideosLoading() : Boolean = relativeVideosLoading.value == true
+    fun isRelatedFirstPage() : Boolean = relativeVideosPageNumber == 1
 
     fun getRelativeVideos() {
         relativeVideosPageNumber = 1
@@ -327,10 +343,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 relativeVideosPageNumber
             ).also {
                 relativeVideosLoading.value = false
-                videoPlayer?.let {
-                    if (!it.isPlaying && !it.isLoading)
-                        addVideosToPlayer(relativeVideos.value)
-                }
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
@@ -348,6 +360,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     handleError(result.error)
                 }
             }
+
+            // Add video to the player
+            videoPlayer?.let {
+                if (!it.isPlaying && !it.isLoading)
+                    addVideoToPlayer(videoModel)
+            }
         }
     }
 
@@ -356,9 +374,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-//        secondsLeft?.let {
-            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(60*60*1000L)
-//        }
+        secondsLeft?.let {
+            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+        }
+        setVideo(videoModel)
         getVideo()
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
     }

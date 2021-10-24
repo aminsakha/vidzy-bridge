@@ -27,7 +27,7 @@ class UpdateDataSource @Inject constructor(
         return when (val response = updateApiService.checkForUpdate()) {
             is NetworkResponse.Success -> {
                 vidzyPreferences.updateCheckedOnce = true
-                val item = response.body.singleResult
+                val item = response.body.result?.get(0)
                 item?.let {
                     return Result.Success(it.toDomain(currentVersionCode))
                 }
