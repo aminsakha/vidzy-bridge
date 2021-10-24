@@ -22,6 +22,7 @@
             style="@style/Text.Secondary"
             android:id="@+id/txt_new_features"
             android:gravity="right"
+            android:textSize="@dimen/text_size_small"
             android:text="@{feature}"
             tools:text="تست" />
 

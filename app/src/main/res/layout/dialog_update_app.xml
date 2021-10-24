@@ -8,6 +8,14 @@
     android:alpha="0">
 
     <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
         style="@style/GuideLine.Left.Dialog" />
 
@@ -27,17 +35,17 @@
     <LinearLayout
         android:id="@+id/fieldsParent"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_centerInParent="true"
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_normal"
         android:paddingTop="@dimen/margin_padding_xNormal"
         android:paddingRight="@dimen/margin_padding_normal"
         android:paddingBottom="@dimen/dialog_content_bottom_padding"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
 
         <TextView
             android:id="@+id/updateTitle"
@@ -54,6 +62,7 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:gravity="right"
+            android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_app_default_description"
             android:textSize="@dimen/text_size_normal" />
 
@@ -61,10 +70,11 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/updateFeatureList"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/dialog_update_list_height"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:clipToPadding="false"
             android:fadingEdge="vertical"
-            android:fadingEdgeLength="@dimen/margin_padding_small"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
             android:requiresFadingEdge="vertical"
             android:scrollbars="none" />
 
