@@ -24,6 +24,9 @@ android {
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // apk, aab name
+        setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
+
         // default app config
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
         buildConfigField "String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL
@@ -74,6 +77,10 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
+
+            ndk {
+                debugSymbolLevel 'SYMBOL_TABLE'
+            }
         }
     }
 
@@ -194,12 +201,4 @@ dependencies {
     implementation deps.exo_player
 
     implementation deps.eventbus
-}
-
-// set apk name for different variants
-android.applicationVariants.all { variant ->
-    variant.outputs.all { output ->
-        def versionName = variant.versionName
-        outputFileName = "Vidzy_${versionName}.apk"
-    }
 }
