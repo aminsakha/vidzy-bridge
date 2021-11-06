@@ -102,7 +102,7 @@
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
-    <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
+    <string name="video_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
     <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
 
@@ -112,13 +112,13 @@
     <string name="subscription_plan_button_title">خرید بلیت</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
-    <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
-    <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
-    <string name="subscription_plan_not_activated">خرید طرح اشتراک شما موفقیت آمیز نبود</string>
-    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از اشتراکت مونده</string>
-    <string name="subscription_time_less_than_day">کمتر از یک روز از اشتراکت مونده</string>
+    <string name="subscription_plan_not_selected_error">ابتدا یک بلیت انتخاب کنید</string>
+    <string name="subscription_plan_activated">خرید بلیت موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
+    <string name="subscription_plan_not_activated">خرید بلیت شما موفقیت آمیز نبود</string>
+    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از زمان بلیتت مونده</string>
+    <string name="subscription_time_less_than_day">کمتر از یک روز از زمان بلیتت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
-    <string name="subscription_time_left">اشتراک داری :)</string>
+    <string name="subscription_time_left">بلیت داری :)</string>
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
