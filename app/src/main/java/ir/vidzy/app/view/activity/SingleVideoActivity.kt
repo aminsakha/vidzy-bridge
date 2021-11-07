@@ -24,6 +24,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
@@ -216,9 +217,10 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        if (viewModel.isUserLoggedIn())
+        if (viewModel.isUserLoggedIn()) {
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-        else
+            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
+        } else
             showLoginActivity(true)
     }
 

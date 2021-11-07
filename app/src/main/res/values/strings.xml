@@ -71,8 +71,8 @@
     <!--Home-->
 
     <!--edit profile-->
-    <string name="dialog_update_buy_subscription">میتونی بخری</string>
-    <string name="dialog_update_profile_name_title">اسمت رو بنویس</string>
+    <string name="dialog_update_buy_subscription">خرید بلیت</string>
+    <string name="dialog_update_profile_name_title">اسمت چیه؟</string>
     <string name="dialog_update_profile_age_title">چند سالته؟</string>
     <string name="dialog_update_profile_avatar_title">یکی رو انتخاب کن</string>
     <string name="dialog_update_profile_confirm_button">ذخیره</string>
@@ -81,13 +81,13 @@
     <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
-    <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
+    <string name="dialog_update_profile_no_subscription">بلیت نداری :(</string>
     <string name="profile_updated_successfully">اطلاعات کاربری شما تغییر کرد</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
-    <string name="search_not_found_error">ویدیویی پیدا نشده</string>
+    <string name="search_not_found_error">درست نوشتی؟ هیچی پیدا نشد!</string>
 
     <!--Season-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
@@ -95,30 +95,30 @@
 
 
     <!--Single Video-->
-    <string name="video_added_to_favourite">ویدیو به لیست علاقه مندی ها اضافه شد</string>
-    <string name="video_remove_from_favourite">ویدیو از لیست علاقه مندی ها حذف شد</string>
-    <string name="video_share_description" formatted="false">ویدزی رو نصب کن و از %s لذت ببر</string>
+    <string name="video_added_to_favourite">رفت تو لیست کارتونایی که دوست داری</string>
+    <string name="video_remove_from_favourite">از لیست کارتونایی که دوست داری حذف شد</string>
+    <string name="video_share_description" formatted="false">سلام. من دارم یه کارتون می‌بینم که خیلی باحاله. اسمش اینه: %s. تو هم ویدزی رو نصب کن و بیا با هم ببینیم. تازه کلی کارتون دیگه هم اینجا هست.زودی بیاااا.</string>
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
-    <string name="video_play_access_denied_error">برای مشاهده این ویدیو باید اشتراک خریداری کنید</string>
+    <string name="video_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
     <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
 
 
     <!--Subscription-->
-    <string name="subscription_plan_dialog_title">انتخاب اشتراک ویدزی</string>
-    <string name="subscription_plan_button_title">انتخاب اشتراک ویدزی</string>
+    <string name="subscription_plan_dialog_title">خرید بلیت</string>
+    <string name="subscription_plan_button_title">خرید بلیت</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
-    <string name="subscription_plan_not_selected_error">ابتدا یک طرح اشتراک انتخاب کنید</string>
-    <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
-    <string name="subscription_plan_not_activated">خرید طرح اشتراک شما موفقیت آمیز نبود</string>
-    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از اشتراکت مونده</string>
-    <string name="subscription_time_less_than_day">کمتر از یک روز از اشتراکت مونده</string>
+    <string name="subscription_plan_not_selected_error">ابتدا یک بلیت انتخاب کنید</string>
+    <string name="subscription_plan_activated">خرید بلیت موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
+    <string name="subscription_plan_not_activated">خرید بلیت شما موفقیت آمیز نبود</string>
+    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از زمان بلیتت مونده</string>
+    <string name="subscription_time_less_than_day">کمتر از یک روز از زمان بلیتت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
-    <string name="subscription_time_left">اشتراک داری :)</string>
+    <string name="subscription_time_left">بلیت داری :)</string>
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
@@ -130,7 +130,7 @@
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
 
     <!--favourites-->
-    <string name="favourites_title">علاقه مندی ها</string>
-    <string name="favourites_not_found_error">لیست علاقه مندی ها خالیه!</string>
+    <string name="favourites_title">کارتونایی که دوست داری</string>
+    <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
 
 </resources>
