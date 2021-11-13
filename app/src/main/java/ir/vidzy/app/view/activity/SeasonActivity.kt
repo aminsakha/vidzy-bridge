@@ -54,7 +54,6 @@ class SeasonActivity : BaseActivity() {
     }
 
     private val viewModel: SeasonViewModel by viewModels()
-    private var title: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,15 +65,15 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        title = intent.extras?.getString(EXTRA_TITLE)
+        viewModel.title.value = intent.extras?.getString(EXTRA_TITLE)
         intent.extras?.let { extras ->
             if (extras.containsKey(EXTRA_SERIAL_ID)) {
                 viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
-                if (title.isNullOrBlank())
+                if (viewModel.title.value.isNullOrBlank())
                     viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
             } else if (extras.containsKey(EXTRA_SEASON_ID)) {
                 viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
-                if (title.isNullOrBlank())
+                if (viewModel.title.value.isNullOrBlank())
                     viewModel.getTitle(extras.getLong(EXTRA_SEASON_ID))
             }
         }
@@ -83,8 +82,8 @@ class SeasonActivity : BaseActivity() {
     private fun initViews() {
         // noData
         seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
-        if (!title.isNullOrBlank()) {
-            txtTitle.text = title
+        if (!viewModel.title.value.isNullOrBlank()) {
+            txtTitle.text = viewModel.title.value
         }
         initSeasonList()
 

@@ -30,21 +30,20 @@ import com.google.android.exoplayer2.upstream.DefaultAllocator
 import com.google.android.exoplayer2.DefaultLoadControl
 
 import com.google.android.exoplayer2.LoadControl
-
-
-
+import ir.vidzy.data.firebase.FirebaseEvent
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
 
     private var userToken: String? = ""
 
     lateinit var videoModel: VideoModel
-    val video : MutableLiveData<VideoModel> = MutableLiveData()
+    val video: MutableLiveData<VideoModel> = MutableLiveData()
 
     fun videoModelIsInitialized() = ::videoModel.isInitialized
 
@@ -59,6 +58,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
+    private var readyForFirstTime = true
 
 
     private val playlist: MutableList<VideoModel> = mutableListOf()
@@ -104,6 +104,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         newVideoIsPlaying.value = videoModel.title
         videoIsLoading.value = true
+        readyForFirstTime = true
 
         getRelativeVideos()
     }
@@ -143,7 +144,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     super.onPlaybackStateChanged(state)
                     Logger.d("player state changed to : $state")
                     when (state) {
-                        Player.STATE_READY -> videoIsLoading.value = false
+                        Player.STATE_READY -> {
+                            if (readyForFirstTime) {
+                                sendPlayVideoEvent(getVideoTitle())
+                            }
+                            videoIsLoading.value = false
+                        }
                         Player.STATE_BUFFERING -> videoIsLoading.value = true
                         Player.STATE_ENDED -> videoIsPlaying.value = false
                     }
@@ -165,6 +171,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
+                    sendNotLoadingVideoEvent(getVideoTitle())
                     videoIsLoading.value = false
                     error.cause?.let { it ->
                         if (it is HttpDataSource.InvalidResponseCodeException) {
@@ -299,6 +306,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
 
     fun getVideo() {
+       // readyForFirstTime = true
         viewModelScope.launch {
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.getVideo(videoModel.entityId)) {
@@ -346,7 +354,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
@@ -380,6 +389,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         setVideo(videoModel)
         getVideo()
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        sendOpenSubscriptionFromSinglePageBuy()
     }
 
     /**
@@ -430,6 +440,31 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Error -> handleError(result.error)
             }
         }
+    }
+
+    /**
+     * send firebase events
+     */
+
+    private fun sendPlayVideoEvent(title: String) {
+        Logger.d("firebase sendPlayVideoEvent : videoTitle = ${getVideoTitle()}")
+        firebaseEvent.playVideoEvent(title)
+        readyForFirstTime = false
+    }
+
+    private fun sendNotLoadingVideoEvent(title: String) {
+        Logger.d("firebase sendNotLoadingVideoEvent : video title is = ${getVideoTitle()}")
+        firebaseEvent.notLoadingVideoEvent(title)
+    }
+
+    private fun sendOpenSubscriptionFromSinglePageBuy() {
+        Logger.d("firebase sendOpenSubscriptionFromSinglePageBuy")
+        firebaseEvent.openSubscriptionFromSinglePageBuy()
+    }
+
+    fun sendOpenSubscriptionFromSinglePage() {
+        Logger.d("firebase sendOpenSubscriptionFromSinglePage")
+        firebaseEvent.openSubscriptionFromSinglePage()
     }
 
 

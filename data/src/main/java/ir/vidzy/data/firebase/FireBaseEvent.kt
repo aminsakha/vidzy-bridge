@@ -9,7 +9,6 @@ import javax.inject.Inject
 class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
         private const val LOGIN_MAIN_USER_EVENT = "login_main_user_event"
-        private const val OPEN_APP_EVENT = "open_app_event"
         private const val OPEN_APP_LOGIN_MODE_EVENT = "open_app_login_mode_event"
         private const val LOGIN_DEPENDENT_USER_EVENT = "login_dependent_user_event"
         private const val SIGNUP_DEPENDENT_USER_EVENT = "signup_dependent_user_event"
@@ -18,6 +17,7 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
         private const val OPEN_COLLECTION_EVENT = "open_collection_event"
         private const val NOT_LOADING_COLLECTION_SEASONS_EVENT =
             "not_loading_collection_seasons_event"
+        private const val OPEN_SEASON_EVENT = "open_season_event"
         private const val NOT_LOADING_SEASON_EPISODES_EVENT = "not_loading_season_episodes_event"
         private const val NOT_LOADING_HOME_PAGE_LISTS_EVENT = "not_loading_home_page_lists_event"
         private const val OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_EVENT =
@@ -31,53 +31,52 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
 
     }
 
-    fun openAppEvent() {
-        val bundle = Bundle()
-        sentEvent(OPEN_APP_EVENT, bundle)
-    }
 
     fun loginAsMainUser() {
-        val bundle = Bundle()
-        sentEvent(LOGIN_MAIN_USER_EVENT, bundle)
+        sentEvent(LOGIN_MAIN_USER_EVENT)
     }
 
     fun loginAsDependentUser() {
-        val bundle = Bundle()
-        sentEvent(LOGIN_DEPENDENT_USER_EVENT, bundle)
+        sentEvent(LOGIN_DEPENDENT_USER_EVENT)
     }
 
     fun signupAsDependentUser() {
-        val bundle = Bundle()
-        sentEvent(SIGNUP_DEPENDENT_USER_EVENT, bundle)
+        sentEvent(SIGNUP_DEPENDENT_USER_EVENT)
     }
 
-    fun playVideoEvent(videoId: Int) {
+    fun playVideoEvent(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, videoId.toString())
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(PLAY_VIDEO_EVENT, bundle)
     }
 
-    fun notLoadingVideoEvent(videoId: Int) {
+    fun notLoadingVideoEvent(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, videoId.toString())
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(NOT_LOADING_VIDEO_EVENT, bundle)
     }
 
-    fun openCollectionEvent(serialId: Int) {
+    fun openCollectionEvent(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, serialId.toString())
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(OPEN_COLLECTION_EVENT, bundle)
     }
 
-    fun notLoadingCollectionSeasonsEvent(serialId: Int) {
+    fun notLoadingCollectionSeasonsEvent(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, serialId.toString())
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(NOT_LOADING_COLLECTION_SEASONS_EVENT, bundle)
     }
 
-    fun notLoadingSeasonEpisodesEvent(seasonId: Int) {
+    fun openSeasonEvent(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, seasonId.toString())
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        sentEvent(OPEN_SEASON_EVENT, bundle)
+    }
+
+    fun notLoadingSeasonEpisodesEvent(title: String) {
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(NOT_LOADING_SEASON_EPISODES_EVENT, bundle)
     }
 
@@ -87,23 +86,19 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
     }
 
     fun openSubscriptionFromProfilePage() {
-        val bundle = Bundle()
-        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_EVENT, bundle)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_EVENT)
     }
 
     fun openSubscriptionFromSinglePage() {
-        val bundle = Bundle()
-        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_EVENT, bundle)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_EVENT)
     }
 
     fun openSubscriptionFromProfilePageBuy() {
-        val bundle = Bundle()
-        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_BUY_EVENT, bundle)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_BUY_EVENT)
     }
 
     fun openSubscriptionFromSinglePageBuy() {
-        val bundle = Bundle()
-        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_BUY_EVENT, bundle)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_BUY_EVENT)
     }
 
 
@@ -114,7 +109,7 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
     }
 
 
-    private fun sentEvent(key: String, bundle: Bundle) {
+    private fun sentEvent(key: String, bundle: Bundle? = null) {
         if (!BuildConfig.DEBUG) {
             firebaseAnalytics.logEvent(key, bundle)
         }
