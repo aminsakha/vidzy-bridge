@@ -8,11 +8,10 @@ import javax.inject.Inject
 
 class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
-        private const val LOGIN_MAIN_USER_EVENT = "login_main_user_event"
         private const val OPEN_APP_LOGIN_MODE_EVENT = "open_app_login_mode_event"
         private const val LOGIN_DEPENDENT_USER_EVENT = "login_dependent_user_event"
         private const val SIGNUP_DEPENDENT_USER_EVENT = "signup_dependent_user_event"
-        private const val PLAY_VIDEO_EVENT = "play_video_event"
+        private const val PLAY_VIDEO_EVENT = "PlayVideo"
         private const val NOT_LOADING_VIDEO_EVENT = "not_loading_video_event"
         private const val OPEN_COLLECTION_EVENT = "open_collection_event"
         private const val NOT_LOADING_COLLECTION_SEASONS_EVENT =
@@ -28,13 +27,14 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
             "open_subscription_from_profile_page_buy_event"
         private const val OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_BUY_EVENT =
             "open_subscription_from_single_page_buy_event"
+        private const val CLICK_ON_ABOUT_US =
+            "ClickOnAboutUsButton"
+        private const val CLICK_ON_PRIVACY =
+            "ClickOnPrivacyPolicyButton"
 
     }
 
 
-    fun loginAsMainUser() {
-        sentEvent(LOGIN_MAIN_USER_EVENT)
-    }
 
     fun loginAsDependentUser() {
         sentEvent(LOGIN_DEPENDENT_USER_EVENT)
@@ -43,6 +43,15 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
     fun signupAsDependentUser() {
         sentEvent(SIGNUP_DEPENDENT_USER_EVENT)
     }
+
+    fun clickOnAboutUs() {
+        sentEvent(CLICK_ON_ABOUT_US)
+    }
+
+    fun clickOnAboutUsOnPrivacy() {
+        sentEvent(CLICK_ON_PRIVACY)
+    }
+
 
     fun playVideoEvent(title: String) {
         val bundle = Bundle()

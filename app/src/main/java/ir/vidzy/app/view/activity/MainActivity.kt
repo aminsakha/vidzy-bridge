@@ -374,6 +374,7 @@ class MainActivity : BaseActivity() {
                 viewModel.updateProfile(name, age, avatar)
             }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
                 viewModel.sendOpenSubscriptionFromProfilePage()
+                viewModel.sendMetrixOpenSubscriptionFromProfilePage()
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)

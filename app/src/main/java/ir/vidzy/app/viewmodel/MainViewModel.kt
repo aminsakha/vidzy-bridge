@@ -18,6 +18,7 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
@@ -34,7 +35,8 @@ class MainViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -238,6 +240,7 @@ class MainViewModel @ViewModelInject constructor(
         subscriptionActivated.value = true
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
         sendOpenSubscriptionFromProfilePageBuy()
+        sendMetrixOpenSubscriptionFromProfilePageBuy()
     }
 
     fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
@@ -423,6 +426,29 @@ class MainViewModel @ViewModelInject constructor(
     private fun sendOpenSubscriptionFromProfilePageBuy (){
         Logger.d("firebase sendOpenSubscriptionFromProfilePageBuy")
         firebaseEvent.openSubscriptionFromProfilePageBuy()
+    }
+
+    /**
+     * Metrix send events methods
+     */
+
+    private fun sendMetrixOpenAppLoginModeEvent(id: Long) {
+        Logger.d("Metrix sendOpenAppLoginModeEvent")
+        metricsEvent.openAppLoginMode(id = id)
+    }
+
+    private fun sendMetrixNotLoadingHomePageListsEvent(){
+        Logger.d("Metrix sendNotLoadingHomePageListsEvent")
+        metricsEvent.notLoadingHomePageListsEvent()
+    }
+
+    fun sendMetrixOpenSubscriptionFromProfilePage (){
+        Logger.d("Metrix sendOpenSubscriptionFromProfilePage")
+        metricsEvent.openSubscriptionFromProfilePage()
+    }
+    private fun sendMetrixOpenSubscriptionFromProfilePageBuy (){
+        Logger.d("Metrix sendOpenSubscriptionFromProfilePageBuy")
+        metricsEvent.openSubscriptionFromProfilePageBuy()
     }
 
 }

@@ -114,7 +114,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
             price = priceAfterDiscount.toString()
             val taxRate = (priceAfterDiscount * it.taxRate).toInt()
             tax = taxRate.toString()
-            total = (priceAfterDiscount - discount + taxRate).toString()
+            total = (priceAfterDiscount + taxRate).toString()
             pricesChanged.value = true
         }
     }

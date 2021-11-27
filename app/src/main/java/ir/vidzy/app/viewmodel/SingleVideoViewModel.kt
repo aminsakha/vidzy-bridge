@@ -31,13 +31,15 @@ import com.google.android.exoplayer2.DefaultLoadControl
 
 import com.google.android.exoplayer2.LoadControl
 import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
 
     private var userToken: String? = ""
@@ -147,6 +149,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                         Player.STATE_READY -> {
                             if (readyForFirstTime) {
                                 sendPlayVideoEvent(getVideoTitle())
+                                sendMetrixPlayVideoEvent(getVideoTitle())
                             }
                             videoIsLoading.value = false
                         }
@@ -172,6 +175,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
                     sendNotLoadingVideoEvent(getVideoTitle())
+                    sendMetrixNotLoadingVideoEvent(getVideoTitle())
                     videoIsLoading.value = false
                     error.cause?.let { it ->
                         if (it is HttpDataSource.InvalidResponseCodeException) {
@@ -390,6 +394,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         getVideo()
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
         sendOpenSubscriptionFromSinglePageBuy()
+        sendMetrixOpenSubscriptionFromSinglePageBuy()
     }
 
     /**
@@ -465,6 +470,32 @@ class SingleVideoViewModel @ViewModelInject constructor(
     fun sendOpenSubscriptionFromSinglePage() {
         Logger.d("firebase sendOpenSubscriptionFromSinglePage")
         firebaseEvent.openSubscriptionFromSinglePage()
+    }
+
+
+    /**
+     * send metrix events
+     */
+
+    private fun sendMetrixPlayVideoEvent(title: String) {
+        Logger.d("firebase sendPlayVideoEvent : videoTitle = ${getVideoTitle()}")
+        metricsEvent.playVideoEvent(title)
+        readyForFirstTime = false
+    }
+
+    private fun sendMetrixNotLoadingVideoEvent(title: String) {
+        Logger.d("firebase sendNotLoadingVideoEvent : video title is = ${getVideoTitle()}")
+        metricsEvent.notLoadingVideoEvent(title)
+    }
+
+    private fun sendMetrixOpenSubscriptionFromSinglePageBuy() {
+        Logger.d("firebase sendOpenSubscriptionFromSinglePageBuy")
+        metricsEvent.openSubscriptionFromSinglePageBuy()
+    }
+
+    fun sendMetrixOpenSubscriptionFromSinglePage() {
+        Logger.d("firebase sendOpenSubscriptionFromSinglePage")
+        metricsEvent.openSubscriptionFromSinglePage()
     }
 
 

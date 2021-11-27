@@ -119,6 +119,11 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
+        <!-- Metrix -->
+        <meta-data
+            android:name="metrix_appId"
+            android:value="sshkqjmemvsnluw" />
+
     </application>
 
 </manifest>
