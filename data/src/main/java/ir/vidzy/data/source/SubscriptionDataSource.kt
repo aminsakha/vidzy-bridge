@@ -106,6 +106,52 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    suspend fun getCreditWithSign() : Result<Long> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when(val response = subscriptionApiService.getCreditWithSign()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it)
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun payInvoiceByCreditWithSign(invoiceId : Long) : Result<Boolean> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when(val response = subscriptionApiService.payInvoiceByCreditWithSign(invoiceId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it)
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 
 
 }

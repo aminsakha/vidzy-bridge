@@ -140,10 +140,11 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
     val seconds = (toDate - fromDate) / 1000
     return SubscriptionRequest(
         plan = plan.toDomain(),
-        status,
-        isActivated,
-        seconds,
-        paymentGatewayURL
+        status = status,
+        isActivated = isActivated,
+        invoiceId = invoiceId,
+        seconds = seconds,
+        paymentURL = paymentGatewayURL
     )
 }
 

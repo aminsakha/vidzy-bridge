@@ -24,6 +24,7 @@ data class SubscriptionRequestItem(
     val status: String,
     val fromDate: Long,
     val toDate: Long,
+    val invoiceId : Long,
     val paymentGatewayURL: String
 )
 

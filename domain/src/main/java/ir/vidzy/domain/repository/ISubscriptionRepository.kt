@@ -20,4 +20,8 @@ interface ISubscriptionRepository {
 
     suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String) : Result<SubscriptionRequest>
 
+    suspend fun getCreditWithSign () : Result<Long>
+
+    suspend fun payInvoiceByCreditWithSign (invoiceId : Long) : Result<Boolean>
+
 }

@@ -56,7 +56,7 @@ class SubscriptionActivity : BaseActivity() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
                 viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
-                viewModel.isSetVoucherState() -> viewModel.requestForPaymentUrl()
+                viewModel.isSetVoucherState() -> viewModel.payInvoiceByCreditWithSign()
             }
         }
 
@@ -103,12 +103,12 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        viewModel.paymentUrl.observe(this) { url ->
-            url?.let {
-                openUrlInBrowser(url)
-            }
-            finish()
-        }
+        /*  viewModel.paymentUrl.observe(this) { url ->
+              url?.let {
+                  openUrlInBrowser(url)
+              }
+              finish()
+          }*/
     }
 
     /**

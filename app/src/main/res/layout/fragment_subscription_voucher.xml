@@ -5,8 +5,7 @@
     android:layout_width="match_parent"
     android:fitsSystemWindows="true"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:gravity="center">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
@@ -21,12 +20,31 @@
     <TextView
         android:id="@+id/txtSelectedPlanTitle"
         style="@style/Text.White.Bold"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
         android:text="@string/subscription_plan_dialog_title"
         android:textSize="@dimen/text_size_xHeader"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
+    <TextView
+        android:id="@+id/txtWalletCredit"
+        style="@style/Text.White.Bold"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:text="@string/subscription_plan_wallet_credit"
+        android:textSize="@dimen/text_size_header"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtSelectedPlanTitle" />
+
+    <TextView
+        android:id="@+id/walletCredit"
+        style="@style/Text.White.Bold.Voucher"
+        android:textSize="@dimen/text_size_large"
+        app:layout_constraintBottom_toBottomOf="@+id/txtWalletCredit"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtWalletCredit"
+        tools:text="50,000" />
 
     <!--    voucher-->
     <TextView
@@ -40,12 +58,12 @@
         android:id="@+id/voucherParent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_padding_large"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         android:background="@drawable/bg_voucher_parent"
         android:orientation="horizontal"
         android:padding="1dp"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintTop_toBottomOf="@+id/txtSelectedPlanTitle">
+        app:layout_constraintTop_toBottomOf="@+id/walletCredit">
 
         <TextView
             android:id="@+id/btnSetVoucher"
@@ -68,7 +86,7 @@
     <TextView
         android:id="@+id/txtSubscriptionPrice"
         style="@style/Text.White.Bold.Voucher"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/margin_padding_small"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
         app:layout_constraintTop_toBottomOf="@+id/voucherParent"
         tools:text="50,000" />

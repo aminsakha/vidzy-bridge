@@ -32,4 +32,12 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
     override suspend fun activeSubscriptionPlan(planId: Long, voucherHash: String?, redirectUri: String): Result<SubscriptionRequest> {
         return subscriptionDataSource.requestPlans(planId, voucherHash, redirectUri)
     }
+
+    override suspend fun getCreditWithSign(): Result<Long> {
+        return subscriptionDataSource.getCreditWithSign()
+    }
+
+    override suspend fun payInvoiceByCreditWithSign(invoiceId: Long): Result<Boolean> {
+        return subscriptionDataSource.payInvoiceByCreditWithSign(invoiceId)
+    }
 }

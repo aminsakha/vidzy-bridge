@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/dialogParent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -58,12 +59,32 @@
 
             </com.gigamole.library.ShadowLayout>
 
+
+            <TextView
+                android:id="@+id/txtWalletCredit"
+                style="@style/Text.White.Bold"
+                android:text="@string/subscription_plan_wallet_credit"
+                android:textSize="@dimen/text_size_xNormal"
+                android:layout_marginEnd="@dimen/margin_padding_large"
+                app:layout_constraintEnd_toEndOf="@id/centerGuideline"
+                app:layout_constraintTop_toTopOf="@+id/subscriptionStatus"
+                />
+
+            <TextView
+                android:id="@+id/walletCredit"
+                style="@style/Text.White.Bold.Voucher"
+                android:layout_marginEnd="@dimen/margin_padding_normal"
+                android:textSize="@dimen/text_size_xNormal"
+                app:layout_constraintBottom_toBottomOf="@+id/txtWalletCredit"
+                app:layout_constraintEnd_toStartOf="@+id/txtWalletCredit"
+                app:layout_constraintTop_toTopOf="@+id/txtWalletCredit"
+                tools:text="50,000" />
+
             <TextView
                 android:id="@+id/subscriptionStatus"
                 style="@style/Text.White.Bold"
-                android:textSize="@dimen/text_size_header"
+                android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.5"
                 android:paddingLeft="@dimen/margin_padding_xNormal"
                 android:paddingRight="@dimen/margin_padding_xNormal"
                 app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
@@ -85,7 +106,7 @@
                 app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toStartOf="@+id/centerGuideline"
                 app:layout_constraintTop_toTopOf="@+id/subscriptionStatus" />
 
 
