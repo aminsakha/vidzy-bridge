@@ -84,7 +84,7 @@ versions.coroutines_test = "1.4.1"
 versions.hamcrest = "2.2.0"
 
 def build_versions = [:]
-build_versions.min_sdk = 19
+build_versions.min_sdk = 21
 build_versions.compile_sdk = 30
 build_versions.target_sdk = 30
 build_versions.build_tools = "30.0.2"
@@ -218,6 +218,14 @@ static def addRepos(RepositoryHandler handler) {
     handler.maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
     // cache manager
     handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
+
+    handler.maven {
+        url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
+        credentials {
+            username = '29752412'
+            password = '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'
+        }
+    }
 }
 
 ext.addRepos = this.&addRepos

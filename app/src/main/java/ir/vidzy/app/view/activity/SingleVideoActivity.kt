@@ -101,18 +101,18 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
         setPLayerRoundCorner()
-        videoView.controllerAutoShow = false
-        videoView.controllerShowTimeoutMs = 3000
+//        videoView.controllerAutoShow = false
+//        videoView.controllerShowTimeoutMs = 3000
 
-        videoView.setControllerVisibilityListener { visibility ->
-            if (visibility == View.VISIBLE) {
-                videoTitle.unFade()
-                btnFullScreenToggle.unFade()
-            } else {
-                videoTitle.fade()
-                btnFullScreenToggle.fade()
-            }
-        }
+//        videoView.setControllerVisibilityListener { visibility ->
+//            if (visibility == View.VISIBLE) {
+//                videoTitle.unFade()
+//                btnFullScreenToggle.unFade()
+//            } else {
+//                videoTitle.fade()
+//                btnFullScreenToggle.fade()
+//            }
+//        }
 
         btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
 
@@ -148,10 +148,10 @@ class SingleVideoActivity : BaseActivity() {
     private fun setVideo(video: VideoModel?) {
         video?.let {
             viewModel.setVideo(it)
-            viewModel.getVideoImage()?.let { image ->
-                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                videoImage.show()
-            }
+//            viewModel.getVideoImage()?.let { image ->
+//                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+//                videoImage.show()
+//            }
 
             videoTitle.text = viewModel.getVideoTitle()
 
@@ -229,9 +229,9 @@ class SingleVideoActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        viewModel.initialPlayer(this)
-        videoView.hideController()
-        videoView.player = viewModel.getPlayer()
+        viewModel.initialPlayer(videoView)
+//        videoView.hideController()
+//        videoView.player = viewModel.getPlayer()
         setPLayerRoundCorner()
     }
 
@@ -318,8 +318,8 @@ class SingleVideoActivity : BaseActivity() {
                 } else {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()
-
-                    videoImage.gone()
+//
+//                    videoImage.gone()
                     videoLoading.stop()
                     btnPlayVideo.hide()
                 }
@@ -443,6 +443,6 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
-        videoView.hideController()
+//        videoView.hideController()
     }
 }

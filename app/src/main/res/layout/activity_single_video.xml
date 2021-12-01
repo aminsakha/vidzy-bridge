@@ -88,14 +88,14 @@
         app:layout_constraintStart_toEndOf="@+id/btnLock"
         app:layout_constraintTop_toTopOf="@+id/btnLock">
 
-        <com.google.android.exoplayer2.ui.PlayerView
+        <WebView
             android:id="@+id/videoView"
             style="@style/Player" />
 
-        <ImageView
-            android:id="@+id/videoImage"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+<!--        <ImageView-->
+<!--            android:id="@+id/videoImage"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="match_parent"/>-->
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"

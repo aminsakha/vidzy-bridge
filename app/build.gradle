@@ -200,5 +200,7 @@ dependencies {
     //video player
     implementation deps.exo_player
 
+    implementation "com.github.FanapSoft:offlinestreamsdk-beta:0.0.3"
+
     implementation deps.eventbus
 }

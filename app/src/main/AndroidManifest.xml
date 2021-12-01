@@ -17,6 +17,7 @@
         android:supportsRtl="false"
         android:testOnly="false"
         android:theme="@style/Vidzy"
+        android:resizeableActivity="false"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon">
 
