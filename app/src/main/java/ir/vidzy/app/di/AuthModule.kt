@@ -8,6 +8,8 @@ import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
@@ -39,7 +41,9 @@ class AuthModule {
         subscriptionDataSource: SubscriptionDataSource,
         userDAO: UserDAO,
         vidzyPref: VidzyPreferences,
-        cacher: Cacher
-    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, userDAO, vidzyPref, cacher)
+        cacher: Cacher,
+        firebaseEvent: FirebaseEvent,
+        metricsEvent: MetricsEvent
+    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, userDAO, vidzyPref, cacher, firebaseEvent, metricsEvent)
 
 }

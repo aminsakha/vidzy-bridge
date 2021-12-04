@@ -8,40 +8,38 @@ import javax.inject.Inject
 
 class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
-        private const val OPEN_APP_LOGIN_MODE_EVENT = "open_app_login_mode_event"
-        private const val LOGIN_DEPENDENT_USER_EVENT = "login_dependent_user_event"
-        private const val SIGNUP_DEPENDENT_USER_EVENT = "signup_dependent_user_event"
-        private const val PLAY_VIDEO_EVENT = "PlayVideo"
-        private const val NOT_LOADING_VIDEO_EVENT = "not_loading_video_event"
-        private const val OPEN_COLLECTION_EVENT = "open_collection_event"
-        private const val NOT_LOADING_COLLECTION_SEASONS_EVENT =
-            "not_loading_collection_seasons_event"
-        private const val OPEN_SEASON_EVENT = "open_season_event"
-        private const val NOT_LOADING_SEASON_EPISODES_EVENT = "not_loading_season_episodes_event"
-        private const val NOT_LOADING_HOME_PAGE_LISTS_EVENT = "not_loading_home_page_lists_event"
-        private const val OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_EVENT =
-            "open_subscription_from_profile_page_event"
-        private const val OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_EVENT =
-            "open_subscription_from_single_page_event"
-        private const val OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_BUY_EVENT =
-            "open_subscription_from_profile_page_buy_event"
-        private const val OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_BUY_EVENT =
-            "open_subscription_from_single_page_buy_event"
-        private const val CLICK_ON_ABOUT_US =
-            "ClickOnAboutUsButton"
-        private const val CLICK_ON_PRIVACY =
-            "ClickOnPrivacyPolicyButton"
+        private const val OPEN_APP_LOGIN_MODE = "click_on_login_button"
+        private const val LOGIN_DEPENDENT_USER = "login_dependent_user"
+        private const val SIGNUP_DEPENDENT_USER = "signup_dependent_user"
+        private const val PLAY_VIDEO = "play_video"
+        private const val OPEN_COLLECTION = "open_collection"
+        private const val OPEN_SEASON = "open_season"
+        private const val OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE = "open_subscription_from_profile_page"
+        private const val OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE = "open_subscription_from_single_page"
+        private const val CLICK_ON_ABOUT_US = "click_on_about_us_button"
+        private const val CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
+        private const val CLICK_ON_FAVE = "click_on_fave_button"
+        private const val CLICK_ON_SHARE = "click_on_share_button"
+        private const val CLICK_ON_VIDEO = "click_on_video"
+        private const val SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
+        private const val FAILED_PAYMENTS = "failed_payments"
+        private const val SUCCESSFUL_PAYMENTS = "successful_payments"
+        private const val CLICK_ON_PAY_BY_CREDIT = "click_on_pay_by_credit"
+        private const val CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "click_on_buy_subscription_button"
 
+        private const val SEND_MOBILE_NUMBER = "send_mobile_number"
+        private const val SELECT_USER_FROM_LIST = "select_user_from_list"
+        private const val SEND_USER_INFO = "send_user_info"
+        private const val SEND_OTP_CODE = "send_OTP_code"
+        private const val GET_TOKEN = "get_token"
     }
 
-
-
     fun loginAsDependentUser() {
-        sentEvent(LOGIN_DEPENDENT_USER_EVENT)
+        sentEvent(LOGIN_DEPENDENT_USER)
     }
 
     fun signupAsDependentUser() {
-        sentEvent(SIGNUP_DEPENDENT_USER_EVENT)
+        sentEvent(SIGNUP_DEPENDENT_USER)
     }
 
     fun clickOnAboutUs() {
@@ -52,71 +50,94 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
         sentEvent(CLICK_ON_PRIVACY)
     }
 
-
     fun playVideoEvent(title: String) {
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(PLAY_VIDEO_EVENT, bundle)
-    }
-
-    fun notLoadingVideoEvent(title: String) {
-        val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(NOT_LOADING_VIDEO_EVENT, bundle)
+        sentEvent(PLAY_VIDEO, bundle)
     }
 
     fun openCollectionEvent(title: String) {
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(OPEN_COLLECTION_EVENT, bundle)
-    }
-
-    fun notLoadingCollectionSeasonsEvent(title: String) {
-        val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(NOT_LOADING_COLLECTION_SEASONS_EVENT, bundle)
+        sentEvent(OPEN_COLLECTION, bundle)
     }
 
     fun openSeasonEvent(title: String) {
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(OPEN_SEASON_EVENT, bundle)
+        sentEvent(OPEN_SEASON, bundle)
     }
 
-    fun notLoadingSeasonEpisodesEvent(title: String) {
-        val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        sentEvent(NOT_LOADING_SEASON_EPISODES_EVENT, bundle)
-    }
-
-    fun notLoadingHomePageListsEvent() {
-        val bundle = Bundle()
-        sentEvent(NOT_LOADING_HOME_PAGE_LISTS_EVENT, bundle)
-    }
 
     fun openSubscriptionFromProfilePage() {
-        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_EVENT)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
     }
 
     fun openSubscriptionFromSinglePage() {
-        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_EVENT)
+        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
     }
 
-    fun openSubscriptionFromProfilePageBuy() {
-        sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE_BUY_EVENT)
+    fun openAppLoginMode() {
+        sentEvent(OPEN_APP_LOGIN_MODE)
     }
 
-    fun openSubscriptionFromSinglePageBuy() {
-        sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE_BUY_EVENT)
-    }
-
-
-    fun openAppLoginMode(id: Long) {
+    fun clickOnFave(title: String) {
         val bundle = Bundle()
-        bundle.putString(FirebaseAnalytics.Param.ITEM_ID, id.toString())
-        sentEvent(OPEN_APP_LOGIN_MODE_EVENT, bundle)
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        sentEvent(CLICK_ON_FAVE, bundle)
     }
 
+    fun clickOnShare(title: String) {
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        sentEvent(CLICK_ON_SHARE, bundle)
+    }
+
+    fun clickOnVideo(title: String) {
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        sentEvent(CLICK_ON_VIDEO, bundle)
+    }
+
+    fun selectSubscriptionToBuy() {
+        sentEvent(SELECT_SUBSCRIPTION_TO_BUY)
+    }
+
+    fun failedPayments() {
+        sentEvent(FAILED_PAYMENTS)
+    }
+
+    fun successfulPayments() {
+        sentEvent(SUCCESSFUL_PAYMENTS)
+    }
+
+    fun clickOnPayByCredit() {
+        sentEvent(CLICK_ON_PAY_BY_CREDIT)
+    }
+
+    fun clickOnBuySubscriptionButton() {
+        sentEvent(CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
+    }
+
+    fun sendMobileNumber() {
+        sentEvent(SEND_MOBILE_NUMBER)
+    }
+
+    fun selectUserFromList() {
+        sentEvent(SELECT_USER_FROM_LIST)
+    }
+
+    fun sendUserInfo() {
+        sentEvent(SEND_USER_INFO)
+    }
+
+    fun sendOtpCode() {
+        sentEvent(SEND_OTP_CODE)
+    }
+
+    fun getToken() {
+        sentEvent(GET_TOKEN)
+    }
 
     private fun sentEvent(key: String, bundle: Bundle? = null) {
         if (!BuildConfig.DEBUG) {

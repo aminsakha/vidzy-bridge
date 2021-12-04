@@ -47,6 +47,12 @@ class SeasonViewModel @ViewModelInject constructor(
         EventBus.getDefault().register(this)
     }
 
+    fun sendClickOnVideo(title: String) {
+        firebaseEvent.clickOnVideo(title)
+        metricsEvent.clickOnVideo(title)
+    }
+
+
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
         getAllSeasonsAndEpisodes()
@@ -89,11 +95,6 @@ class SeasonViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    title.value?.let {
-                        sendNotLoadingCollectionSeasonsEvent(title = it)
-                        sendMetrixNotLoadingCollectionSeasonsEvent(title = it)
-                    }
-
                     when(response.error) {
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
@@ -146,10 +147,6 @@ class SeasonViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    title.value?.let {
-                        sendNotLoadingSeasonEpisodesEvent(title = it)
-                        sendMetrixNotLoadingSeasonEpisodesEvent(title = it)
-                    }
                     when(response.error) {
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
@@ -173,19 +170,9 @@ class SeasonViewModel @ViewModelInject constructor(
         firebaseEvent.openCollectionEvent(title)
     }
 
-    private fun sendNotLoadingCollectionSeasonsEvent (title : String){
-        Logger.d("firebase sendNotLoadingCollectionSeasonsEvent : collectionTitle = $title")
-        firebaseEvent.notLoadingCollectionSeasonsEvent(title)
-    }
-
     private fun sendOpenSeasonEpisodesEvent (title : String){
         Logger.d("firebase sendOpenSeasonEpisodesEvent : seasonTitle = $title")
         firebaseEvent.openSeasonEvent(title)
-    }
-
-    private fun sendNotLoadingSeasonEpisodesEvent (title : String){
-        Logger.d("firebase sendNotLoadingSeasonEpisodesEvent : seasonTitle = $title")
-        firebaseEvent.notLoadingSeasonEpisodesEvent(title)
     }
 
     /**
@@ -196,20 +183,12 @@ class SeasonViewModel @ViewModelInject constructor(
         metricsEvent.openCollectionEvent(title)
     }
 
-    private fun sendMetrixNotLoadingCollectionSeasonsEvent (title : String){
-        Logger.d("Metrix sendNotLoadingCollectionSeasonsEvent : collectionTitle = $title")
-        metricsEvent.notLoadingCollectionSeasonsEvent(title)
-    }
 
     private fun sendMetrixOpenSeasonEpisodesEvent (title : String){
         Logger.d("Metrix sendOpenSeasonEpisodesEvent : seasonTitle = $title")
         metricsEvent.openSeasonEvent(title)
     }
 
-    private fun sendMetrixNotLoadingSeasonEpisodesEvent (title : String){
-        Logger.d("Metrix sendNotLoadingSeasonEpisodesEvent : seasonTitle = $title")
-        metricsEvent.notLoadingSeasonEpisodesEvent(title)
-    }
 
 
 

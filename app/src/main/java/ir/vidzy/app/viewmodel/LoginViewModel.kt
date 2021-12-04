@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.onlyContainNumber
@@ -430,6 +431,24 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
+
+    /**
+     * Firebase send events methods
+     */
+
+    fun sendOpenAppLoginModeEvent() {
+        Logger.d("firebase sendOpenAppLoginModeEvent")
+        firebaseEvent.openAppLoginMode()
+    }
+
+    /**
+     * Metrix send events methods
+     */
+
+    fun sendMetrixOpenAppLoginModeEvent() {
+        Logger.d("Metrix sendOpenAppLoginModeEvent")
+        metricsEvent.openAppLoginMode()
+    }
 
 
 }

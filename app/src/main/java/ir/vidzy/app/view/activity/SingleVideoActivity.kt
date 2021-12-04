@@ -121,6 +121,7 @@ class SingleVideoActivity : BaseActivity() {
         // fav
         btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
         btnShare.setVidzyClickListener {
+            viewModel.sendClickOnShare()
             sharePost(
                 getString(R.string.video_share_description, viewModel.getVideoTitle())
                         + "\r\n"
@@ -272,6 +273,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
+            viewModel.sendClickOnVideo(video.title)
             setVideo(video)
         })
     }

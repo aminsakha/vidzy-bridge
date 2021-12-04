@@ -10,20 +10,26 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class SubscriptionViewModel @ViewModelInject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
 
     private var selectedPlan: SubscriptionModel? = null
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
+
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
+
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
 
     var redirectUrl: String? = null
@@ -55,6 +61,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     fun showSetVoucherState() {
         selectedPlan?.let {
+            sendSelectSubscriptionToBuy()
             if (it.isFree()) {
                 requestForPaymentUrl()
             } else {
@@ -131,17 +138,20 @@ class SubscriptionViewModel @ViewModelInject constructor(
         voucher = voucherHash
         viewModelScope.launch {
             startLoading()
-            when (val response = subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
+            when (val response =
+                subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
                         calculatePrices(response.data.discountPercentage.toFloat())
                     } else {
-                        errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
+                        errorEvent.value =
+                            (R.string.subscription_voucher_not_active_error).toErrorEvent()
                     }
                 }
                 is Result.Error -> {
                     if (response.error is Error.NotFound) {
-                        errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
+                        errorEvent.value =
+                            (R.string.subscription_voucher_not_found_error).toErrorEvent()
                     } else {
                         handleError(response.error)
                     }
@@ -160,6 +170,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
     fun requestForPaymentUrl() {
+        sendClickOnBuySubscriptionButton()
         if (isLoading())
             return
 
@@ -172,6 +183,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 createRedirectUrl(selectedPlan!!.seconds)
             ).also { stopLoading() }) {
                 is Result.Success -> {
+                    sendSuccessfulPayments()
                     response.data.apply {
                         if (isActivated) {
                             paymentUrl.value = createRedirectUrl(seconds)
@@ -180,9 +192,38 @@ class SubscriptionViewModel @ViewModelInject constructor(
                         }
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> {
+                    sendFailedPayments()
+                    handleError(response.error)
+                }
             }
         }
     }
+
+    private fun sendSelectSubscriptionToBuy() {
+        firebaseEvent.selectSubscriptionToBuy()
+        metricsEvent.selectSubscriptionToBuy()
+    }
+
+    private fun sendFailedPayments() {
+        firebaseEvent.failedPayments()
+        metricsEvent.failedPayments()
+    }
+
+    private fun sendSuccessfulPayments() {
+        firebaseEvent.successfulPayments()
+        metricsEvent.successfulPayments()
+    }
+
+    private fun sendClickOnBuySubscriptionButton() {
+        firebaseEvent.clickOnBuySubscriptionButton()
+        metricsEvent.clickOnBuySubscriptionButton()
+    }
+
+    private fun sendClickOnPayByCredit() {
+        firebaseEvent.clickOnPayByCredit()
+        metricsEvent.clickOnPayByCredit()
+    }
+
 
 }

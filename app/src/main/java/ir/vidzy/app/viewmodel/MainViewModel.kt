@@ -239,8 +239,6 @@ class MainViewModel @ViewModelInject constructor(
         }
         subscriptionActivated.value = true
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-        sendOpenSubscriptionFromProfilePageBuy()
-        sendMetrixOpenSubscriptionFromProfilePageBuy()
     }
 
     fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
@@ -409,46 +407,36 @@ class MainViewModel @ViewModelInject constructor(
      * Firebase send events methods
      */
 
-    private fun sendOpenAppLoginModeEvent(id: Long) {
+    private fun sendOpenAppLoginModeEvent() {
         Logger.d("firebase sendOpenAppLoginModeEvent")
-        firebaseEvent.openAppLoginMode(id = id)
+        firebaseEvent.openAppLoginMode()
     }
 
-    private fun sendNotLoadingHomePageListsEvent(){
-        Logger.d("firebase sendNotLoadingHomePageListsEvent")
-        firebaseEvent.notLoadingHomePageListsEvent()
-    }
 
     fun sendOpenSubscriptionFromProfilePage (){
         Logger.d("firebase sendOpenSubscriptionFromProfilePage")
         firebaseEvent.openSubscriptionFromProfilePage()
-    }
-    private fun sendOpenSubscriptionFromProfilePageBuy (){
-        Logger.d("firebase sendOpenSubscriptionFromProfilePageBuy")
-        firebaseEvent.openSubscriptionFromProfilePageBuy()
     }
 
     /**
      * Metrix send events methods
      */
 
-    private fun sendMetrixOpenAppLoginModeEvent(id: Long) {
+    private fun sendMetrixOpenAppLoginModeEvent() {
         Logger.d("Metrix sendOpenAppLoginModeEvent")
-        metricsEvent.openAppLoginMode(id = id)
-    }
-
-    private fun sendMetrixNotLoadingHomePageListsEvent(){
-        Logger.d("Metrix sendNotLoadingHomePageListsEvent")
-        metricsEvent.notLoadingHomePageListsEvent()
+        metricsEvent.openAppLoginMode()
     }
 
     fun sendMetrixOpenSubscriptionFromProfilePage (){
         Logger.d("Metrix sendOpenSubscriptionFromProfilePage")
         metricsEvent.openSubscriptionFromProfilePage()
     }
-    private fun sendMetrixOpenSubscriptionFromProfilePageBuy (){
-        Logger.d("Metrix sendOpenSubscriptionFromProfilePageBuy")
-        metricsEvent.openSubscriptionFromProfilePageBuy()
+
+
+    fun sendClickOnVideo(title : String) {
+        firebaseEvent.clickOnVideo(title)
+        metricsEvent.clickOnVideo(title)
     }
+
 
 }
