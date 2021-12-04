@@ -37,6 +37,8 @@ android {
 dependencies {
 
     api project(':domain')
+    implementation project(path: ':logger')
+
 
     //kotlin
     implementation deps.kotlin

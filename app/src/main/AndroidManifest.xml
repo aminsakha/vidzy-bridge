@@ -119,6 +119,16 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
+        <!--firebase-->
+        <service
+            android:name="ir.vidzy.app.notification.FirebaseMessagingService"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <!-- Metrix -->
         <meta-data
             android:name="metrix_appId"

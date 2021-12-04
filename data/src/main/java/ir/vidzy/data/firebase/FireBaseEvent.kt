@@ -3,11 +3,13 @@ package ir.vidzy.data.firebase
 
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
 class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
+        private const val ANALYTICS_EVENTS = "firebase event"
         private const val OPEN_APP_LOGIN_MODE = "click_on_login_button"
         private const val LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val SIGNUP_DEPENDENT_USER = "signup_dependent_user"
@@ -35,34 +37,41 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
     }
 
     fun loginAsDependentUser() {
+        Logger.d(ANALYTICS_EVENTS," :loginAsDependentUser()")
         sentEvent(LOGIN_DEPENDENT_USER)
     }
 
     fun signupAsDependentUser() {
+        Logger.d(ANALYTICS_EVENTS," :registerAsDependentUser()")
         sentEvent(SIGNUP_DEPENDENT_USER)
     }
 
     fun clickOnAboutUs() {
+        Logger.d(ANALYTICS_EVENTS," :clickOnAboutUs()")
         sentEvent(CLICK_ON_ABOUT_US)
     }
 
     fun clickOnAboutUsOnPrivacy() {
+        Logger.d(ANALYTICS_EVENTS," :clickOnAboutUsOnPrivacy()")
         sentEvent(CLICK_ON_PRIVACY)
     }
 
     fun playVideoEvent(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :playVideoEvent(), title :$title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(PLAY_VIDEO, bundle)
     }
 
     fun openCollectionEvent(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :openCollectionEvent(), title :$title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(OPEN_COLLECTION, bundle)
     }
 
     fun openSeasonEvent(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :openSeasonEvent(), title :$title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(OPEN_SEASON, bundle)
@@ -70,72 +79,88 @@ class FirebaseEvent @Inject constructor(private val firebaseAnalytics: FirebaseA
 
 
     fun openSubscriptionFromProfilePage() {
+        Logger.d(ANALYTICS_EVENTS," :openSubscriptionFromProfilePage()")
         sentEvent(OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
     }
 
     fun openSubscriptionFromSinglePage() {
+        Logger.d(ANALYTICS_EVENTS," :openSubscriptionFromSinglePage()")
         sentEvent(OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
     }
 
     fun openAppLoginMode() {
+        Logger.d(ANALYTICS_EVENTS," :openAppLoginMode()")
         sentEvent(OPEN_APP_LOGIN_MODE)
     }
 
     fun clickOnFave(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :clickOnFave(), title : $title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(CLICK_ON_FAVE, bundle)
     }
 
     fun clickOnShare(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :clickOnShare(), title : $title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(CLICK_ON_SHARE, bundle)
     }
 
     fun clickOnVideo(title: String) {
+        Logger.d(ANALYTICS_EVENTS," :clickOnVideo(), title : $title")
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         sentEvent(CLICK_ON_VIDEO, bundle)
     }
 
     fun selectSubscriptionToBuy() {
+        Logger.d(ANALYTICS_EVENTS," :selectSubscriptionToBuy()")
         sentEvent(SELECT_SUBSCRIPTION_TO_BUY)
     }
 
     fun failedPayments() {
+        Logger.d(ANALYTICS_EVENTS," :failedPayments()")
         sentEvent(FAILED_PAYMENTS)
     }
 
     fun successfulPayments() {
+        Logger.d(ANALYTICS_EVENTS," :successfulPayments()")
         sentEvent(SUCCESSFUL_PAYMENTS)
     }
 
     fun clickOnPayByCredit() {
+        Logger.d(ANALYTICS_EVENTS," :clickOnPayByCredit()")
         sentEvent(CLICK_ON_PAY_BY_CREDIT)
     }
 
     fun clickOnBuySubscriptionButton() {
+        Logger.d(ANALYTICS_EVENTS," :clickOnBuySubscriptionButton()")
         sentEvent(CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
     }
 
     fun sendMobileNumber() {
+        Logger.d(ANALYTICS_EVENTS," :sendMobileNumber()")
         sentEvent(SEND_MOBILE_NUMBER)
     }
 
     fun selectUserFromList() {
+        Logger.d(ANALYTICS_EVENTS," :selectUserFromList()")
         sentEvent(SELECT_USER_FROM_LIST)
     }
 
     fun sendUserInfo() {
+        Logger.d(ANALYTICS_EVENTS," :sendUserInfo()")
         sentEvent(SEND_USER_INFO)
     }
 
     fun sendOtpCode() {
+        Logger.d(ANALYTICS_EVENTS," :sendOtpCode()")
         sentEvent(SEND_OTP_CODE)
     }
 
     fun getToken() {
+        Logger.d(ANALYTICS_EVENTS," :getToken()")
         sentEvent(GET_TOKEN)
     }
 
