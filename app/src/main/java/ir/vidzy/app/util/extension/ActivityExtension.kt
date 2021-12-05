@@ -26,6 +26,7 @@ import ir.vidzy.app.view.fragment.BaseFragment
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
+const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
 
 /**
@@ -73,30 +74,27 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
  * Market staff
  */
 
-const val marketUrl = "https://market.android.com/search?q=pname:${BuildConfig.APPLICATION_ID}"
-
-fun Activity.openAppPageInMarket() {
-    val marketUrl = BuildConfig.MARKET_RATE_PAGE
-
-    if (TextUtils.isEmpty(marketUrl)) {
-        Logger.d("market url is empty, returning ...")
-        return
-    }
-
+fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "") {
     try {
-        if (isBazaarVersion) {
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.data = Uri.parse(marketUrl)
-            intent.setPackage(BuildConfig.BAZAAR_PACKAGE)
-            startActivity(intent)
-        } else {
-            openUrlInBrowser(marketUrl)
+        when {
+            isPodBoxVersion -> {
+                openUrlInBrowser(podBoxLink)
+            }
+            isDirectVersion -> {
+                openUrlInBrowser(directLink)
+            }
+            else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
-        if (isBazaarVersion)
-            openUrlInBrowser("http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}")
-        else
-            openUrlInBrowser("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}")
+        val marketUrl = when {
+            isBazaarVersion -> {
+                "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
+            }
+            else -> {
+                "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+            }
+        }
+        openUrlInBrowser(marketUrl)
     }
 }
 

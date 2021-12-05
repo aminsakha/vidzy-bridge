@@ -86,5 +86,5 @@ fun Subscription.toPresentation(): SubscriptionModel {
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures)
+    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink)
 }

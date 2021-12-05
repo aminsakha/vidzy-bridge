@@ -13,20 +13,27 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.WalletRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class SubscriptionViewModel @ViewModelInject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val walletRepositoryUseCase: WalletRepositoryUseCase
 ) : BaseViewModel() {
 
     private var selectedPlan: SubscriptionModel? = null
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
+    val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
+    val walletCredit: MutableLiveData<Int> = MutableLiveData()
+
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
+
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
 
     var redirectUrl: String? = null
+
 
     private var lastState: SubscriptionState? = null
     var voucher = ""
@@ -37,6 +44,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
+        walletCredit.value = 0
+        paymentIsSuccessful.value = false
+        getCredit()
         showSelectPlanState()
         loadSubscriptionsPlans()
     }
@@ -92,9 +102,22 @@ class SubscriptionViewModel @ViewModelInject constructor(
             startLoading()
 
             when (val response =
-                subscriptionRepositoryUseCase.getAllSubscriptionPlans().also { stopLoading() }) {
+                subscriptionRepositoryUseCase.getAllSubscriptionPlans()) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
+                }
+                is Result.Error -> handleError(response.error)
+            }
+        }
+    }
+
+
+    private fun getCredit() {
+        viewModelScope.launch {
+            when (val response =
+                walletRepositoryUseCase.updateWallet().also { stopLoading() }) {
+                is Result.Success -> {
+                    walletCredit.value = response.data
                 }
                 is Result.Error -> handleError(response.error)
             }
@@ -131,17 +154,20 @@ class SubscriptionViewModel @ViewModelInject constructor(
         voucher = voucherHash
         viewModelScope.launch {
             startLoading()
-            when (val response = subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
+            when (val response =
+                subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
                         calculatePrices(response.data.discountPercentage.toFloat())
                     } else {
-                        errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
+                        errorEvent.value =
+                            (R.string.subscription_voucher_not_active_error).toErrorEvent()
                     }
                 }
                 is Result.Error -> {
                     if (response.error is Error.NotFound) {
-                        errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
+                        errorEvent.value =
+                            (R.string.subscription_voucher_not_found_error).toErrorEvent()
                     } else {
                         handleError(response.error)
                     }
@@ -158,6 +184,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
         }
 
     }
+
 
     fun requestForPaymentUrl() {
         if (isLoading())
@@ -184,5 +211,43 @@ class SubscriptionViewModel @ViewModelInject constructor(
             }
         }
     }
+
+
+
+    fun payInvoiceByWallet() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+
+            when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
+                selectedPlan!!.id,
+                voucher,
+                createRedirectUrl(selectedPlan!!.seconds)
+            )) {
+                is Result.Success -> {
+                    response.data.apply {
+                        payInvoiceByCreditWithWallet(invoiceId)
+                    }
+                }
+                is Result.Error -> handleError(response.error)
+            }
+        }
+    }
+
+    private fun payInvoiceByCreditWithWallet(invoiceId: Long) {
+        viewModelScope.launch {
+            when (val response = walletRepositoryUseCase.purchaseByWallet(
+                invoiceId = invoiceId
+            ).also { stopLoading() }) {
+                is Result.Success -> {
+                    paymentIsSuccessful.value = response.data
+                }
+                is Result.Error -> handleError(response.error)
+            }
+        }
+    }
+
 
 }

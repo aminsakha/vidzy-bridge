@@ -6,13 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.openUrlInChromeTab
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
 
-class SubscriptionSetVoucherFragment  : BaseFragment() {
+class SubscriptionSetVoucherFragment : BaseFragment() {
 
     override fun fragmentTag(): String = " SetVoucherFragment"
 
@@ -23,7 +21,7 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        viewModel =  ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
         return inflater.inflate(R.layout.fragment_subscription_voucher, container, false)
     }
 
@@ -37,6 +35,17 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
     private fun initView() {
         setPrices()
         btnSetVoucher.setVidzyClickListener { viewModel.checkVoucher(edtVoucher.text.toString()) }
+
+        activity?.apply {
+            if (isBazaarVersion) {
+                walletCredit.text = viewModel.walletCredit.value.toString()
+                walletCredit.show()
+                txtWalletCredit.show()
+            } else {
+                walletCredit.gone()
+                txtWalletCredit.gone()
+            }
+        }
     }
 
     private fun setPrices() {
@@ -51,8 +60,15 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
                 setPrices()
             }
         }
-    }
 
+        viewModel.paymentIsSuccessful.observe(viewLifecycleOwner) {
+            if (it) {
+                walletCredit.text =
+                    viewModel.walletCredit.value?.minus(viewModel.total.toLong()).toString()
+                activity?.finish()
+            }
+        }
+    }
 
 
 }

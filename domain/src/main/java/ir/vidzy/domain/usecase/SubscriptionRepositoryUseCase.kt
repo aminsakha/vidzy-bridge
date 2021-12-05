@@ -1,5 +1,6 @@
 package ir.vidzy.domain.usecase
 
+import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 

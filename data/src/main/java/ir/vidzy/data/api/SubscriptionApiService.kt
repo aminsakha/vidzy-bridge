@@ -35,4 +35,5 @@ interface SubscriptionApiService {
         @Query("frontEndRedirectURI") redirectUri: String,
         @Query("vouchers") voucher: String?,
     ) : GenericResponse<SubscriptionRequestItem>
+
 }

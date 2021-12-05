@@ -132,5 +132,6 @@
     <!--favourites-->
     <string name="favourites_title">کارتونایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
+    <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
 
 </resources>

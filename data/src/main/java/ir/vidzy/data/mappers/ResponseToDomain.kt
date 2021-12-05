@@ -105,7 +105,7 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title, description, link, newFeatures
+        title, description, link, newFeatures, podBoxLink
     )
 }
 
@@ -140,10 +140,11 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
     val seconds = (toDate - fromDate) / 1000
     return SubscriptionRequest(
         plan = plan.toDomain(),
-        status,
-        isActivated,
-        seconds,
-        paymentGatewayURL
+        status = status,
+        isActivated = isActivated,
+        invoiceId = invoiceId,
+        seconds = seconds,
+        paymentURL = paymentGatewayURL
     )
 }
 

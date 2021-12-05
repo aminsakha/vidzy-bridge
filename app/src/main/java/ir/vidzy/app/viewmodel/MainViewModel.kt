@@ -6,6 +6,7 @@ import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -16,6 +17,7 @@ import ir.vidzy.app.util.extension.containPhoneNumber
 import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
@@ -31,7 +33,8 @@ class MainViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -98,7 +101,7 @@ class MainViewModel @ViewModelInject constructor(
 
     fun hasActiveSubscription(): Boolean = subscriptionTimeEnds > 0
 
-    fun getSubscriptionTimeLeft() : Long = subscriptionTimeEnds
+    fun getSubscriptionTimeLeft(): Long = subscriptionTimeEnds
 
     fun updateProfile(newUserName: String, newAge: Int, newAvatar: String?) {
         if (!isNameOk(newUserName)) {
@@ -234,6 +237,7 @@ class MainViewModel @ViewModelInject constructor(
         }
         subscriptionActivated.value = true
         messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        sendOpenSubscriptionFromProfilePageBuy()
     }
 
     fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
@@ -370,7 +374,7 @@ class MainViewModel @ViewModelInject constructor(
      */
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
-            if(MusicManager.getInstance().mediaPlayer == null) {
+            if (MusicManager.getInstance().mediaPlayer == null) {
                 delay(500)
                 MusicManager.getInstance().play(context, R.raw.home_audio, true)
             }
@@ -396,6 +400,30 @@ class MainViewModel @ViewModelInject constructor(
     override fun onCleared() {
         EventBus.getDefault().unregister(this)
         super.onCleared()
+    }
+
+    /**
+     * Firebase send events methods
+     */
+
+    private fun sendOpenAppLoginModeEvent(id: Long) {
+        Logger.d("firebase sendOpenAppLoginModeEvent")
+        firebaseEvent.openAppLoginMode(id = id)
+    }
+
+    private fun sendNotLoadingHomePageListsEvent() {
+        Logger.d("firebase sendNotLoadingHomePageListsEvent")
+        firebaseEvent.notLoadingHomePageListsEvent()
+    }
+
+    fun sendOpenSubscriptionFromProfilePage() {
+        Logger.d("firebase sendOpenSubscriptionFromProfilePage")
+        firebaseEvent.openSubscriptionFromProfilePage()
+    }
+
+    private fun sendOpenSubscriptionFromProfilePageBuy() {
+        Logger.d("firebase sendOpenSubscriptionFromProfilePageBuy")
+        firebaseEvent.openSubscriptionFromProfilePageBuy()
     }
 
 }
