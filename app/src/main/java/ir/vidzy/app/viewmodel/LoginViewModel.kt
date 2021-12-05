@@ -8,9 +8,8 @@ import androidx.lifecycle.viewModelScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.util.extension.onlyContainNumber
-import ir.vidzy.app.util.extension.toErrorEvent
-import ir.vidzy.app.util.extension.toEvent
+import ir.vidzy.app.model.DependentUserModel
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
@@ -38,7 +37,7 @@ class LoginViewModel @ViewModelInject constructor(
     }
 
 
-    enum class LoginState { ENTER_PHONE_NUM, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
+    enum class LoginState { ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
 
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
@@ -46,9 +45,13 @@ class LoginViewModel @ViewModelInject constructor(
 
     private val handler = Handler()
 
+    val dependentUsers: MutableLiveData<MutableList<DependentUserModel>> = MutableLiveData()
+    var isNewUser: Boolean = true
+
+
     var mobileNumber = ""
     var username = ""
-    var userAge = 0
+    var userAge = 1
     var userAvatar = ""
     var otpCode = ""
 
@@ -106,6 +109,9 @@ class LoginViewModel @ViewModelInject constructor(
 
 
     // navigation through fragments
+    private fun showDependentUsersLogin() {
+        changeLoginState(LoginState.DEPENDENT_USERS_LOGIN)
+    }
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
 
@@ -116,7 +122,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
 
-    private fun showEnterUserData() {
+    fun showEnterUserData() {
         isUserExists = false
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_USER_DATA)
@@ -279,28 +285,93 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
-    fun sendOtpCode() {
-        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
+
+    fun getDependentUsers() {
+        if (!isMobileNumberValid())
             return
 
-        if (noConnection())
+        if (!hasConnection())
             return
 
         if (isLoading())
             return
 
         startLoading()
+        viewModelScope.launch {
+            when (val result = mobileNumber.let {
+                authRepositoryUseCase.getDependentUsers(mobileNumber = it)
+            }.also { stopLoading() }) {
+                is Result.Success -> {
+                    sendMobileNumberEvent()
+                    if (result.data.isNullOrEmpty()) {
+                        showEnterUserData()
+                    } else {
+                        dependentUsers.value = result.data.map { dependentUser ->
+                            dependentUser.toPresentation()
+                        }.toMutableList()
+
+                        showDependentUsersLogin()
+                    }
+                }
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                }
+            }
+        }
+    }
+
+    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
+
+
+    fun sendOtpCode() {
+        val newName = username
+        if (!isNameOk(newName)) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            return
+        } else if (newName.onlyContainNumber()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
+            return
+        } else if (newName.containPhoneNumber()) {
+            errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
+            return
+        } else if (newName.containForbiddenNames()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
+            return
+        }
+
+        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
+            return
+
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        sendUserInfoEvent()
         requestForOtp()
     }
 
     fun requestForOtp() {
         if (!canSendCodeAgain())
             return
-
+        val childUserName = when (isNewUser) {
+            true -> {
+                ""
+            }
+            else -> {
+                username
+            }
+        }
+        Logger.d("requestForOtp : childUserName $childUserName")
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOTP(mobileNumber, username).also { stopLoading() }) {
+                authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
+                    .also { stopLoading() }) {
                 is Result.Success -> {
+                    sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -330,9 +401,10 @@ class LoginViewModel @ViewModelInject constructor(
                     username,
                     userAge,
                     userAvatar,
-                    isUserExists
+                    isNewUser
                 ).also { stopLoading() }) {
                 is Result.Success -> {
+                    getTokenEvent()
                     showSuccessLogin()
                 }
                 is Result.Error -> errorEvent.value = result.error.toEvent()
@@ -433,22 +505,37 @@ class LoginViewModel @ViewModelInject constructor(
 
 
     /**
-     * Firebase send events methods
+     *  send events methods
      */
 
     fun sendOpenAppLoginModeEvent() {
-        Logger.d("firebase sendOpenAppLoginModeEvent")
         firebaseEvent.openAppLoginMode()
-    }
-
-    /**
-     * Metrix send events methods
-     */
-
-    fun sendMetrixOpenAppLoginModeEvent() {
-        Logger.d("Metrix sendOpenAppLoginModeEvent")
         metricsEvent.openAppLoginMode()
     }
 
+    private fun sendMobileNumberEvent() {
+        firebaseEvent.sendMobileNumber()
+        metricsEvent.sendMobileNumber()
+    }
+
+    fun selectUserFromList() {
+        firebaseEvent.selectUserFromList()
+        metricsEvent.selectUserFromList()
+    }
+
+    private fun sendOtpCodeEvent() {
+        firebaseEvent.sendOtpCode()
+        metricsEvent.sendOtpCode()
+    }
+
+    private fun getTokenEvent() {
+        firebaseEvent.getToken()
+        metricsEvent.getToken()
+    }
+
+    private fun sendUserInfoEvent() {
+        firebaseEvent.sendUserInfo()
+        metricsEvent.sendUserInfo()
+    }
 
 }

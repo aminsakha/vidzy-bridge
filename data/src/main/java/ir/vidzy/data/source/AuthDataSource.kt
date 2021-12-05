@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
@@ -16,6 +17,7 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.DependentUser
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
@@ -38,6 +40,66 @@ class AuthDataSource @Inject constructor(
         return when (val response = authApiService.userExists(mobileNumber, childName)) {
             is NetworkResponse.Success -> response.body.singleResult!!
             else -> false
+        }
+    }
+
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { dependentUsers ->
+                    return Result.Success(dependentUsers.map { item -> item.toDomain() })
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getDependentUsersMetaData(
+        ssoId: Long,
+        username: String,
+        active: Boolean
+    ): Result<DependentUser> {
+        return when (val response = authApiService.getUserInfoBySSOId(ssoId = ssoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { metaData ->
+                    return Result.Success(
+                        DependentUser(
+                            ssoId = ssoId,
+                            username = username,
+                            active = active,
+                            avatar = metaData.avatar,
+                            nickname = metaData.nickname,
+                            privateInfo = metaData.privateInfo,
+                            userId = metaData.userId
+                        )
+                    )
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 
@@ -86,18 +148,19 @@ class AuthDataSource @Inject constructor(
         name: String,
         age: Int,
         avatar: String?,
-        isUserExists: Boolean
+        isNewUser: Boolean
     ): Result<Unit> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
         return when (val response =
             authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
             is NetworkResponse.Success -> {
+                Logger.d("confirmOTP : isNewUser =  $isNewUser")
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
-                    return if (isUserExists) {
+                    return if (!isNewUser) {
                         firebaseEvent.loginAsDependentUser()
                         metricsEvent.loginAsDependentUser()
                         getProfile(userEntity)

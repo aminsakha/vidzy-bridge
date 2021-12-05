@@ -185,6 +185,10 @@ class MainActivity : BaseActivity() {
             userAvatar.loadAvatar(user.avatar)
         }
 
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
                 userAvatarParent.setVidzyClickListener {

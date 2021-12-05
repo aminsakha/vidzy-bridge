@@ -43,7 +43,7 @@
     <string name="login_otp_page_title">ورود با شماره موبایل</string>
     <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
-    <string name="login_enter_name_hint"> نام با حروف انگلیسی</string>
+    <string name="login_enter_name_hint">اسمت چیه</string>
     <string name="login_mobile_number_hint">۰۹.........</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">برو بریم</string>
@@ -55,6 +55,12 @@
     <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
+    <string name="login_choose_parent_my_dad">بابام</string>
+    <string name="login_choose_parent_my_mom">مامانم</string>
+    <string name="login_lets_go_next_step">برو بریم</string>
+    <string name="login_choose_dependent_user">با چه اسمی وارد شدی؟</string>
+    <string name="login_are_you_new_user">دوست من تازه وارد شدی تو ویدزی؟</string>
+    <string name="login_im_new_user">تازه واردم</string>
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
@@ -132,5 +138,9 @@
     <!--favourites-->
     <string name="favourites_title">کارتونایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
+    <string name="login_enter_mobile_title">شمارتو وارد کن</string>
+    <string name="login_username_field_title">اسمتو اینجا بنویس</string>
+    <string name="login_avatar_list_title">یه عکس قشنگ برای خودت بذار</string>
+
 
 </resources>

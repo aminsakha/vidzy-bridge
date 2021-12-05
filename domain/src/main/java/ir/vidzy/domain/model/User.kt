@@ -8,7 +8,7 @@ data class User(
     val firstName: String? = null,
     val lastName: String? = null,
     var avatar: String? = null,
-    var age: Int = 0
+    var age: Int = 1
 ) {
     fun getDisplayName(): String? {
         return if (!nickName.isNullOrBlank()) {

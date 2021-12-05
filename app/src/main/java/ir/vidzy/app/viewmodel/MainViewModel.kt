@@ -69,7 +69,7 @@ class MainViewModel @ViewModelInject constructor(
     init {
         // set initial value
         isMute.value = false
-        profileUpdated.value = UserModel(0, null, null, 0)
+        profileUpdated.value = UserModel(0, null, null, 1)
 
         serials.value = arrayListOf()
         videoGroups.value = arrayListOf()

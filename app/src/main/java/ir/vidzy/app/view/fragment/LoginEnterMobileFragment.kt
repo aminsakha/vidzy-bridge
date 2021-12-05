@@ -57,10 +57,6 @@ class LoginEnterMobileFragment: BaseFragment() {
                 YoYo.with(Techniques.Shake).playOn(edtLoginMobileNum)
         }
 
-        viewModel.usernameError.observe(viewLifecycleOwner) { hasError ->
-            if (hasError)
-                YoYo.with(Techniques.Shake).playOn(edtUsername)
-        }
         edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 activity?.hideKeyboard(requireView())

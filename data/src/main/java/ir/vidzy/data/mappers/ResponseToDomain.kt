@@ -16,7 +16,19 @@ internal fun ConfirmOTPResponse.toDomain(): User {
         firstName = null,
         lastName = null,
         avatar = null,
-        age = 0
+        age = 1
+    )
+}
+
+internal fun DependentUsersResponse.toDomain(): DependentUser {
+    return DependentUser(
+        ssoId = ssoId,
+        username = username,
+        active = active,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        userId = userId
     )
 }
 

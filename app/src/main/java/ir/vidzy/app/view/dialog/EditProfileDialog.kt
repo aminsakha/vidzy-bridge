@@ -205,11 +205,13 @@ class EditProfileDialog : BaseDialog() {
      * Age range
      */
     private fun initAgeRange() {
-        ageRangeList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
+        ageRangeList.layoutManager =
+            LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         ageRangeList.itemAnimator = null
-        val ageRangeAdapter = AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
-            currentAge = newAge
-        }
+        val ageRangeAdapter =
+            AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
+                currentAge = newAge
+            }
         ageRangeList.adapter = ageRangeAdapter
 
         if (currentAge > 0) {
@@ -224,14 +226,16 @@ class EditProfileDialog : BaseDialog() {
             val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
                 linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
+                )
             }
         }
         leftArrow.setOnClickListener {
             val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
                 linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
+                )
             }
         }
     }
