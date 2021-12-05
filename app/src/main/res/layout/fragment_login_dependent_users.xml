@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="loginViewModel"
+            type="ir.vidzy.app.viewmodel.LoginViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        >
+
+
+        <TextView
+            android:id="@+id/pageTitle"
+            style="@style/LoginTitle"
+            android:layout_width="wrap_content"
+            android:text="@string/login_choose_dependent_user"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+
+            />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dependentUsersList"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/login_dependent_users_list_height"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginStart="@dimen/margin_padding_huge"
+            android:layout_marginEnd="@dimen/margin_padding_huge"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
+            android:fadingEdge="horizontal"
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pageTitle"
+            tools:listitem="@layout/row_dependent_user"
+            />
+
+        <!--right arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/dependentUsersRightArrow"
+            android:layout_width="@dimen/iconSize_xLarge"
+            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:rotation="180"
+            app:layout_constraintStart_toEndOf="@+id/dependentUsersList"
+            app:layout_constraintBottom_toBottomOf="@+id/dependentUsersList"
+            app:layout_constraintTop_toTopOf="@+id/dependentUsersList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!--left arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/dependentUsersLeftArrow"
+            android:layout_width="@dimen/iconSize_xLarge"
+            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            app:layout_constraintEnd_toStartOf="@+id/dependentUsersList"
+            app:layout_constraintBottom_toBottomOf="@+id/dependentUsersList"
+            app:layout_constraintTop_toTopOf="@+id/dependentUsersList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/btnRegister"
+            style="@style/LoginTitle"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:textSize="@dimen/text_size_normal"
+            android:text="@string/login_are_you_new_user"
+            app:layout_constraintEnd_toEndOf="@+id/dependentUsersList"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dependentUsersList" />
+
+
+        <TextView
+            android:id="@+id/btnNewUser"
+            style="@style/Button.Voucher"
+            android:layout_centerHorizontal="true"
+            android:text="@string/login_im_new_user"
+            android:textSize="@dimen/text_size_normal"
+            android:layout_marginEnd="@dimen/margin_padding_xNormal"
+            app:layout_constraintBottom_toBottomOf="@+id/btnRegister"
+            app:layout_constraintEnd_toStartOf="@+id/btnRegister"
+            app:layout_constraintTop_toTopOf="@+id/btnRegister" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
+</layout>

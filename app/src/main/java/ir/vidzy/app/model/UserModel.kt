@@ -8,7 +8,7 @@ data class UserModel(
     val userId: Long,
     var fullName: String?,
     var avatar: String?,
-    var age: Int = 0
+    var age: Int = 1
 ) {
     fun isGuest(): Boolean = userId == 0L
 

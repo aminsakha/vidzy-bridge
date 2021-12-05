@@ -12,7 +12,7 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
         return when(val response = baseApiService.getAboutUs()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.last().description)
+                    return Result.Success(it.last().description.toString())
                 }
                 Result.Error(Error.Unknown)
             }
@@ -30,7 +30,7 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
         return when(val response = baseApiService.getPrivacyPolicy()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.last().description)
+                    return Result.Success(it.last().description.toString())
                 }
                 Result.Error(Error.Unknown)
             }

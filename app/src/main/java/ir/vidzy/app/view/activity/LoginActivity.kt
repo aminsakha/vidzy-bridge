@@ -25,7 +25,6 @@ class LoginActivity : BaseActivity() {
 
         setContentView(R.layout.activity_login)
         viewModel.sendOpenAppLoginModeEvent()
-        viewModel.sendMetrixOpenAppLoginModeEvent()
         initView()
         initObserver()
     }
@@ -33,7 +32,7 @@ class LoginActivity : BaseActivity() {
     private fun initView() {
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.isUserExists()
+                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
                 else -> viewModel.confirmOtpCode()
             }
@@ -60,6 +59,7 @@ class LoginActivity : BaseActivity() {
         viewModel.currentState.observe(this) { loginState ->
             when(loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
                 LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
                 LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
@@ -111,6 +111,10 @@ class LoginActivity : BaseActivity() {
 
     private fun showEnterMobileFragment(){
         showFragment(LoginEnterMobileFragment())
+    }
+
+    private fun showDependentUsersLoginFragment() {
+        showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment(){

@@ -15,6 +15,18 @@ fun User.toPresentation(): UserModel {
     )
 }
 
+fun DependentUser.toPresentation(): DependentUserModel {
+    return DependentUserModel(
+        ssoId = ssoId,
+        username = username,
+        active = active,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        userId = userId
+    )
+}
+
 /**
  * Avatars
  */
