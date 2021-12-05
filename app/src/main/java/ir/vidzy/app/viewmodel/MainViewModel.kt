@@ -57,7 +57,6 @@ class MainViewModel @ViewModelInject constructor(
 
     // edit profile dialog
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val walletCredit: MutableLiveData<Long> = MutableLiveData()
     val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
@@ -86,18 +85,6 @@ class MainViewModel @ViewModelInject constructor(
                 is Result.Error -> {
                     notLoggedIn.value = true
                 }
-            }
-        }
-    }
-
-    fun getCreditWithSign() {
-        viewModelScope.launch {
-            when (val response =
-                subscriptionRepositoryUseCase.getCreditWithSign().also { stopLoading() }) {
-                is Result.Success -> {
-                    walletCredit.value = response.data
-                }
-                is Result.Error -> handleError(response.error)
             }
         }
     }

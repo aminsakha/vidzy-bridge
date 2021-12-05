@@ -35,7 +35,6 @@ object DialogManager {
         currentName: String?,
         currentAge: Int = 0,
         currentAvatar: String? = null,
-        currentCredit : Long = 0,
         onNewData: (String, Int, String?) -> Unit,
         subscriptionSecondsLeft: Long,
         onBuySubscription: () -> Unit,
@@ -43,7 +42,7 @@ object DialogManager {
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, currentCredit, onNewData, subscriptionSecondsLeft, onBuySubscription, onLogout)
+                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionSecondsLeft, onBuySubscription, onLogout)
             showDialogFragment(
                 context,
                 dialog,

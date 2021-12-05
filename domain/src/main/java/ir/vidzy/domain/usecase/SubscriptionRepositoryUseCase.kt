@@ -18,7 +18,4 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun activeSubscriptionPlan(planId: Long, voucher: String, redirectUri: String) = iSubscriptionRepository.activeSubscriptionPlan(planId,voucher, redirectUri)
 
-    suspend fun getCreditWithSign () = iSubscriptionRepository.getCreditWithSign()
-
-    suspend fun payInvoiceByCreditWithSign (invoiceId : Long) = iSubscriptionRepository.payInvoiceByCreditWithSign(invoiceId)
 }

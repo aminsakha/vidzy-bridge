@@ -35,14 +35,12 @@ class EditProfileDialog : BaseDialog() {
     private var currentAge = 0
     private var currentName: String? = null
     private var currentAvatar: String? = null
-    private var currentCredit : Long = 0
     private var avatarsList: MutableList<AvatarsModel> = arrayListOf()
 
     fun setValues(
         currentName: String?,
         currentAge: Int = 0,
         currentAvatar: String? = null,
-        currentCredit : Long = 0,
         onNewData: (String, Int, String?) -> Unit,
         subscriptionTimeEnds: Long,
         onBuySubscription: () -> Unit,
@@ -51,7 +49,6 @@ class EditProfileDialog : BaseDialog() {
         this.currentName = currentName
         this.currentAge = currentAge
         this.currentAvatar = currentAvatar
-        this.currentCredit = currentCredit
         this.onNewData = onNewData
         this.subscriptionTimeEnds = subscriptionTimeEnds
         this.onBuySubscription = onBuySubscription
@@ -70,7 +67,6 @@ class EditProfileDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        walletCredit.text = currentCredit.toString()
         // set current name and avatar
         if (!TextUtils.isEmpty(currentName))
             edtUsername.setText(currentName)

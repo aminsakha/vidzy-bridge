@@ -6,9 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.openUrlInChromeTab
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
 
@@ -37,7 +35,17 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     private fun initView() {
         setPrices()
         btnSetVoucher.setVidzyClickListener { viewModel.checkVoucher(edtVoucher.text.toString()) }
-        walletCredit.text = viewModel.walletCredit.value.toString()
+
+        activity?.apply {
+            if (isBazaarVersion) {
+                walletCredit.text = viewModel.walletCredit.value.toString()
+                walletCredit.show()
+                txtWalletCredit.show()
+            } else {
+                walletCredit.gone()
+                txtWalletCredit.gone()
+            }
+        }
     }
 
     private fun setPrices() {

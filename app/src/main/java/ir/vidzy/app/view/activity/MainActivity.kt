@@ -370,7 +370,6 @@ class MainActivity : BaseActivity() {
             viewModel.getUserName(this),
             viewModel.getUserAge(),
             viewModel.getUserAvatar(),
-            viewModel.walletCredit.value!!,
             onNewData = { name, age, avatar ->
                 viewModel.updateProfile(name, age, avatar)
             }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
@@ -452,7 +451,6 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.getCreditWithSign()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
         viewModel.getSubscriptionTimeEnds()

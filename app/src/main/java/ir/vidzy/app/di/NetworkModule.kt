@@ -125,4 +125,10 @@ object NetworkModule {
         return retrofit.create(SubscriptionApiService::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun provideWalletApiService(retrofit: Retrofit): WalletApiService {
+        return retrofit.create(WalletApiService::class.java)
+    }
+
 }

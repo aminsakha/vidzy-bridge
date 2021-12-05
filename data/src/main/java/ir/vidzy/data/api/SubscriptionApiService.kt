@@ -36,14 +36,4 @@ interface SubscriptionApiService {
         @Query("vouchers") voucher: String?,
     ) : GenericResponse<SubscriptionRequestItem>
 
-    @NeedAuthentication
-    @GET("api/wallet/getCreditWithSign")
-    suspend fun getCreditWithSign(
-    ) : GenericResponse<Long>
-
-    @NeedAuthentication
-    @GET("api/wallet/payInvoiceByCreditWithSign")
-    suspend fun payInvoiceByCreditWithSign(
-        @Query("invoiceId") invoiceId: Long,
-    ) : GenericResponse<Boolean>
 }

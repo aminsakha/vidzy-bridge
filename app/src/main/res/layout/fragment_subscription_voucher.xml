@@ -33,6 +33,7 @@
         android:layout_marginTop="@dimen/margin_padding_small"
         android:text="@string/subscription_plan_wallet_credit"
         android:textSize="@dimen/text_size_header"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtSelectedPlanTitle" />
@@ -41,8 +42,10 @@
         android:id="@+id/walletCredit"
         style="@style/Text.White.Bold.Voucher"
         android:textSize="@dimen/text_size_large"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/txtWalletCredit"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintTop_toTopOf="@+id/txtWalletCredit"
         tools:text="50,000" />
 

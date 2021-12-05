@@ -13,10 +13,12 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.WalletRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class SubscriptionViewModel @ViewModelInject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val walletRepositoryUseCase: WalletRepositoryUseCase
 ) : BaseViewModel() {
 
     private var selectedPlan: SubscriptionModel? = null
@@ -24,7 +26,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
-    val walletCredit: MutableLiveData<Long> = MutableLiveData()
+    val walletCredit: MutableLiveData<Int> = MutableLiveData()
 
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
 
@@ -44,9 +46,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
     init {
         walletCredit.value = 0
         paymentIsSuccessful.value = false
+        getCredit()
         showSelectPlanState()
         loadSubscriptionsPlans()
-        getCreditWithSign()
     }
 
     /**
@@ -110,10 +112,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
 
-    private fun getCreditWithSign() {
+    private fun getCredit() {
         viewModelScope.launch {
             when (val response =
-                subscriptionRepositoryUseCase.getCreditWithSign().also { stopLoading() }) {
+                walletRepositoryUseCase.updateWallet().also { stopLoading() }) {
                 is Result.Success -> {
                     walletCredit.value = response.data
                 }
@@ -183,6 +185,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     }
 
+
     fun requestForPaymentUrl() {
         if (isLoading())
             return
@@ -209,7 +212,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
         }
     }
 
-    fun payInvoiceByCreditWithSign() {
+
+
+    fun payInvoiceByWallet() {
         if (isLoading())
             return
 
@@ -223,7 +228,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
             )) {
                 is Result.Success -> {
                     response.data.apply {
-                        payInvoiceByCreditWithSign(invoiceId)
+                        payInvoiceByCreditWithWallet(invoiceId)
                     }
                 }
                 is Result.Error -> handleError(response.error)
@@ -231,9 +236,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun payInvoiceByCreditWithSign(invoiceId: Long) {
+    private fun payInvoiceByCreditWithWallet(invoiceId: Long) {
         viewModelScope.launch {
-            when (val response = subscriptionRepositoryUseCase.payInvoiceByCreditWithSign(
+            when (val response = walletRepositoryUseCase.purchaseByWallet(
                 invoiceId = invoiceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
