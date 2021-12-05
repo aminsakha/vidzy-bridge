@@ -82,17 +82,22 @@ android {
         bazaar {
             dimension "version"
             versionNameSuffix ".bazaar"
-            buildConfigField "String", "MARKET_RATE_PAGE", '"bazaar://details?id=ir.vidzy.app"'
+            buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.vidzy.app"'
         }
         podbox {
             dimension "version"
             versionNameSuffix ".podbox"
-            buildConfigField "String", "MARKET_RATE_PAGE", 'null'
+            buildConfigField "String", "MARKET_PAGE", 'null'
         }
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
-            buildConfigField "String", "MARKET_RATE_PAGE", '"market://details?id=ir.vidzy.app"'
+            buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.vidzy.app"'
+        }
+        direct {
+            dimension "version"
+            versionNameSuffix ".direct"
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/T91ssDDTQJIY1CKETG"'
         }
     }
 

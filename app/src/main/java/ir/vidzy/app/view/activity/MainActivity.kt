@@ -246,7 +246,7 @@ class MainActivity : BaseActivity() {
                     updateModel.description,
                     updateModel.newFeatures,
                     onPositive = {
-                        openAppPageInMarket()
+                        openAppPageInMarket(directLink = updateModel.link, podBoxLink = updateModel.podBoxLink)
                     },
                     onDismiss = {
                         if (updateModel.isForceUpdate)

@@ -105,7 +105,7 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title, description, link, newFeatures
+        title, description, link, newFeatures, podBoxLink
     )
 }
 
