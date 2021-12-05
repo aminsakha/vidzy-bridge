@@ -68,7 +68,7 @@ versions.crash_reporter = "1.1.0"
 // Logger
 versions.logger = "2.2.0"
 //Metrix
-versions.metrix ="1.0.5"
+versions.metrix ="1.1.5"
 
 versions.multidex = "2.0.1"
 

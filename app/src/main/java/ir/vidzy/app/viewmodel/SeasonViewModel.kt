@@ -9,6 +9,7 @@ import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
 import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
@@ -25,7 +26,8 @@ class SeasonViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
@@ -44,6 +46,12 @@ class SeasonViewModel @ViewModelInject constructor(
 
         EventBus.getDefault().register(this)
     }
+
+    fun sendClickOnVideo(title: String) {
+        firebaseEvent.clickOnVideo(title)
+        metricsEvent.clickOnVideo(title)
+    }
+
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
@@ -75,7 +83,10 @@ class SeasonViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
-                    title.value?.let { sendOpenCollectionEvent(title = it) }
+                    title.value?.let {
+                        sendOpenCollectionEvent(title = it)
+                        sendMetrixOpenCollectionEvent(title = it)
+                    }
                     if (response.data.isNullOrEmpty()) {
                         if (seasons.value.isNullOrEmpty())
                             noVideosFound.value = true
@@ -84,7 +95,6 @@ class SeasonViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    title.value?.let { sendNotLoadingCollectionSeasonsEvent(title = it) }
                     when(response.error) {
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
@@ -126,7 +136,10 @@ class SeasonViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
                 is Result.Success -> {
-                    title.value?.let { sendOpenSeasonEpisodesEvent(title = it) }
+                    title.value?.let {
+                        sendOpenSeasonEpisodesEvent(title = it)
+                        sendMetrixOpenSeasonEpisodesEvent(title = it)
+                    }
                     if (response.data.isNullOrEmpty()) {
                         noVideosFound.value = true
                     } else {
@@ -134,7 +147,6 @@ class SeasonViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    title.value?.let { sendNotLoadingSeasonEpisodesEvent(title = it) }
                     when(response.error) {
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
@@ -158,20 +170,25 @@ class SeasonViewModel @ViewModelInject constructor(
         firebaseEvent.openCollectionEvent(title)
     }
 
-    private fun sendNotLoadingCollectionSeasonsEvent (title : String){
-        Logger.d("firebase sendNotLoadingCollectionSeasonsEvent : collectionTitle = $title")
-        firebaseEvent.notLoadingCollectionSeasonsEvent(title)
-    }
-
     private fun sendOpenSeasonEpisodesEvent (title : String){
         Logger.d("firebase sendOpenSeasonEpisodesEvent : seasonTitle = $title")
         firebaseEvent.openSeasonEvent(title)
     }
 
-    private fun sendNotLoadingSeasonEpisodesEvent (title : String){
-        Logger.d("firebase sendNotLoadingSeasonEpisodesEvent : seasonTitle = $title")
-        firebaseEvent.notLoadingSeasonEpisodesEvent(title)
+    /**
+     * send metrix events
+     */
+    private fun sendMetrixOpenCollectionEvent (title : String){
+        Logger.d("Metrix sendOpenCollectionEvent : collectionTitle = $title")
+        metricsEvent.openCollectionEvent(title)
     }
+
+
+    private fun sendMetrixOpenSeasonEpisodesEvent (title : String){
+        Logger.d("Metrix sendOpenSeasonEpisodesEvent : seasonTitle = $title")
+        metricsEvent.openSeasonEvent(title)
+    }
+
 
 
 

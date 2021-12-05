@@ -118,7 +118,10 @@ class MainActivity : BaseActivity() {
 
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
             when {
-                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isVideo() -> {
+                    viewModel.sendClickOnVideo(video.title)
+                    SingleVideoActivity.showVideo(this, video)
+                }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -374,6 +377,7 @@ class MainActivity : BaseActivity() {
                 viewModel.updateProfile(name, age, avatar)
             }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
                 viewModel.sendOpenSubscriptionFromProfilePage()
+                viewModel.sendMetrixOpenSubscriptionFromProfilePage()
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)

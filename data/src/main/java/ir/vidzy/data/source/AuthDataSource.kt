@@ -3,6 +3,8 @@ package ir.vidzy.data.source
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.ConfirmOTPBody
@@ -22,7 +24,9 @@ class AuthDataSource @Inject constructor(
     private val subscriptionDataSource: SubscriptionDataSource,
     private val userDAO: UserDAO,
     private val vidzyPref: VidzyPreferences,
-    private val cacher: Cacher
+    private val cacher: Cacher,
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
 ) {
 
 
@@ -94,8 +98,12 @@ class AuthDataSource @Inject constructor(
                     saveUserAccessToken(it.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
                     return if (isUserExists) {
+                        firebaseEvent.loginAsDependentUser()
+                        metricsEvent.loginAsDependentUser()
                         getProfile(userEntity)
                     } else {
+                        firebaseEvent.signupAsDependentUser()
+                        metricsEvent.signupAsDependentUser()
                         updateProfile(userEntity, name, age, avatar)
                     }
                 }

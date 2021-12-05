@@ -8,6 +8,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.metrix.Metrix
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.util.extension.createImageUrlFromHash
@@ -139,6 +140,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(newToken: String) {
         Logger.d("New Firebase token : $newToken")
+        Metrix.setPushToken(newToken)
     }
 
 }

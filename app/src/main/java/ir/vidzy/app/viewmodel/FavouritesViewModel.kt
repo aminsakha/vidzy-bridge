@@ -5,13 +5,18 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
-class FavouritesViewModel @ViewModelInject constructor(private val videoRepositoryUseCase: VideoRepositoryUseCase) :
-    BaseViewModel() {
+class FavouritesViewModel @ViewModelInject constructor(
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val firebaseEvent: FirebaseEvent,
+    private val metricsEvent: MetricsEvent
+) : BaseViewModel() {
 
 
     private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -41,7 +46,8 @@ class FavouritesViewModel @ViewModelInject constructor(private val videoReposito
 
         startLoading()
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFavourites(pageNum = videosPageNum).also { stopLoading() }) {
+            when (val response = videoRepositoryUseCase.getFavourites(pageNum = videosPageNum)
+                .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
@@ -53,7 +59,7 @@ class FavouritesViewModel @ViewModelInject constructor(private val videoReposito
                     }
                 }
                 is Result.Error -> {
-                    when(response.error) {
+                    when (response.error) {
                         is Error.NotFound -> {
                             // show noData
                             if (videosPageNum == 1)
@@ -61,10 +67,17 @@ class FavouritesViewModel @ViewModelInject constructor(private val videoReposito
                             else
                                 hasMoreVideos = false
 
-                        } else -> handleError(response.error)
+                        }
+                        else -> handleError(response.error)
                     }
                 }
             }
         }
+    }
+
+
+    fun sendClickOnVideo(title : String) {
+        firebaseEvent.clickOnVideo(title)
+        metricsEvent.clickOnVideo(title)
     }
 }

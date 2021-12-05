@@ -24,7 +24,8 @@ class LoginActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_login)
-
+        viewModel.sendOpenAppLoginModeEvent()
+        viewModel.sendMetrixOpenAppLoginModeEvent()
         initView()
         initObserver()
     }

@@ -13,6 +13,7 @@ import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
@@ -24,6 +25,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val metricsEvent: MetricsEvent,
     private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
 
@@ -130,12 +132,16 @@ class LoginViewModel @ViewModelInject constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
+        metricsEvent.clickOnAboutUs()
+        firebaseEvent.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
+        metricsEvent.clickOnAboutUsOnPrivacy()
+        firebaseEvent.clickOnAboutUsOnPrivacy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 
@@ -327,7 +333,6 @@ class LoginViewModel @ViewModelInject constructor(
                     isUserExists
                 ).also { stopLoading() }) {
                 is Result.Success -> {
-                    sendLoginMainUserEvent()
                     showSuccessLogin()
                 }
                 is Result.Error -> errorEvent.value = result.error.toEvent()
@@ -426,12 +431,23 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
+
     /**
-     * send firebase events
+     * Firebase send events methods
      */
-    private fun sendLoginMainUserEvent() {
-        Logger.d("firebase sendLoginMainUserEvent")
-        firebaseEvent.loginAsMainUser()
+
+    fun sendOpenAppLoginModeEvent() {
+        Logger.d("firebase sendOpenAppLoginModeEvent")
+        firebaseEvent.openAppLoginMode()
+    }
+
+    /**
+     * Metrix send events methods
+     */
+
+    fun sendMetrixOpenAppLoginModeEvent() {
+        Logger.d("Metrix sendOpenAppLoginModeEvent")
+        metricsEvent.openAppLoginMode()
     }
 
 
