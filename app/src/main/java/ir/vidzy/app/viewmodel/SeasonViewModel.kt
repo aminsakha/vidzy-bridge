@@ -85,7 +85,6 @@ class SeasonViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     title.value?.let {
                         sendOpenCollectionEvent(title = it)
-                        sendMetrixOpenCollectionEvent(title = it)
                     }
                     if (response.data.isNullOrEmpty()) {
                         if (seasons.value.isNullOrEmpty())
@@ -138,7 +137,6 @@ class SeasonViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     title.value?.let {
                         sendOpenSeasonEpisodesEvent(title = it)
-                        sendMetrixOpenSeasonEpisodesEvent(title = it)
                     }
                     if (response.data.isNullOrEmpty()) {
                         noVideosFound.value = true
@@ -166,26 +164,13 @@ class SeasonViewModel @ViewModelInject constructor(
      * send firebase events
      */
     private fun sendOpenCollectionEvent (title : String){
-        Logger.d("firebase sendOpenCollectionEvent : collectionTitle = $title")
         firebaseEvent.openCollectionEvent(title)
+        metricsEvent.openCollectionEvent(title)
+
     }
 
     private fun sendOpenSeasonEpisodesEvent (title : String){
-        Logger.d("firebase sendOpenSeasonEpisodesEvent : seasonTitle = $title")
         firebaseEvent.openSeasonEvent(title)
-    }
-
-    /**
-     * send metrix events
-     */
-    private fun sendMetrixOpenCollectionEvent (title : String){
-        Logger.d("Metrix sendOpenCollectionEvent : collectionTitle = $title")
-        metricsEvent.openCollectionEvent(title)
-    }
-
-
-    private fun sendMetrixOpenSeasonEpisodesEvent (title : String){
-        Logger.d("Metrix sendOpenSeasonEpisodesEvent : seasonTitle = $title")
         metricsEvent.openSeasonEvent(title)
     }
 

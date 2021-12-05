@@ -220,7 +220,6 @@ class SingleVideoActivity : BaseActivity() {
     private fun showBuySubscriptionDialog() {
         if (viewModel.isUserLoggedIn()) {
             viewModel.sendOpenSubscriptionFromSinglePage()
-            viewModel.sendMetrixOpenSubscriptionFromSinglePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
             MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
         } else

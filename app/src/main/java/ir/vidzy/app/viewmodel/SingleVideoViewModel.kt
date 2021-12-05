@@ -144,7 +144,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
                         Player.STATE_READY -> {
                             if (readyForFirstTime) {
                                 sendPlayVideoEvent(getVideoTitle())
-                                sendMetrixPlayVideoEvent(getVideoTitle())
                             }
                             videoIsLoading.value = false
                         }
@@ -446,23 +445,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     private fun sendPlayVideoEvent(title: String) {
         firebaseEvent.playVideoEvent(title)
-        readyForFirstTime = false
-    }
-
-    fun sendOpenSubscriptionFromSinglePage() {
-        Logger.d("firebase sendOpenSubscriptionFromSinglePage")
-        firebaseEvent.openSubscriptionFromSinglePage()
-    }
-
-    private fun sendMetrixPlayVideoEvent(title: String) {
-        Logger.d("firebase sendPlayVideoEvent : videoTitle = ${getVideoTitle()}")
         metricsEvent.playVideoEvent(title)
         readyForFirstTime = false
     }
 
-    fun sendMetrixOpenSubscriptionFromSinglePage() {
-        Logger.d("firebase sendOpenSubscriptionFromSinglePage")
+    fun sendOpenSubscriptionFromSinglePage() {
+        firebaseEvent.openSubscriptionFromSinglePage()
         metricsEvent.openSubscriptionFromSinglePage()
+
     }
 
     private fun sendClickOnFave(title: String) {

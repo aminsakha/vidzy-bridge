@@ -18,6 +18,7 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
@@ -407,13 +408,11 @@ class MainViewModel @ViewModelInject constructor(
      */
 
     private fun sendOpenAppLoginModeEvent() {
-        Logger.d("firebase sendOpenAppLoginModeEvent")
         firebaseEvent.openAppLoginMode()
     }
 
 
     fun sendOpenSubscriptionFromProfilePage (){
-        Logger.d("firebase sendOpenSubscriptionFromProfilePage")
         firebaseEvent.openSubscriptionFromProfilePage()
     }
 
@@ -422,12 +421,10 @@ class MainViewModel @ViewModelInject constructor(
      */
 
     private fun sendMetrixOpenAppLoginModeEvent() {
-        Logger.d("Metrix sendOpenAppLoginModeEvent")
         metricsEvent.openAppLoginMode()
     }
 
     fun sendMetrixOpenSubscriptionFromProfilePage (){
-        Logger.d("Metrix sendOpenSubscriptionFromProfilePage")
         metricsEvent.openSubscriptionFromProfilePage()
     }
 

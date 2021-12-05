@@ -102,6 +102,16 @@ class MainActivity : BaseActivity() {
             viewModel.toggleMainIntro()
         }
 
+        showPooya.setVidzyClickListener {
+            /*if (viewModel.isLoggedIn()) {
+                startActivity(Intent(this, PooyaLiveShowActivity::class.java))
+            } else {
+                showLoginActivity(true)
+            }*/
+            startActivity(Intent(this, PooyaLiveShowActivity::class.java))
+
+        }
+
         //home lists
         initHomeList()
 
@@ -253,7 +263,10 @@ class MainActivity : BaseActivity() {
                     updateModel.description,
                     updateModel.newFeatures,
                     onPositive = {
-                        openAppPageInMarket(directLink = updateModel.link, podBoxLink = updateModel.podBoxLink)
+                        openAppPageInMarket(
+                            directLink = updateModel.link,
+                            podBoxLink = updateModel.podBoxLink
+                        )
                     },
                     onDismiss = {
                         if (updateModel.isForceUpdate)
@@ -293,7 +306,7 @@ class MainActivity : BaseActivity() {
         try {
             homeLists.post {
                 try {
-                    homeLists.scrollTo(0,0)
+                    homeLists.scrollTo(0, 0)
                 } catch (e: Exception) {
                 }
             }
@@ -327,7 +340,7 @@ class MainActivity : BaseActivity() {
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SingleVideoActivity.showVideo(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -342,7 +355,7 @@ class MainActivity : BaseActivity() {
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SeasonActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
@@ -357,7 +370,7 @@ class MainActivity : BaseActivity() {
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SeasonActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
@@ -385,7 +398,10 @@ class MainActivity : BaseActivity() {
                 lifecycleScope.launch {
                     editProfileDialog?.dismiss()
                     delay(1000)
-                    SubscriptionActivity.showSubscription(this@MainActivity, BuildConfig.PAYMENT_REDIRECT_URL)
+                    SubscriptionActivity.showSubscription(
+                        this@MainActivity,
+                        BuildConfig.PAYMENT_REDIRECT_URL
+                    )
                 }
             }, onLogout = {
                 showConfirmLogoutDialog()
@@ -408,7 +424,8 @@ class MainActivity : BaseActivity() {
      *  MainMenu animations
      */
     private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX = resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuParent.translationX =
+            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
         mainMenuVisible = false
     }
 

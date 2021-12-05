@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name="ir.vidzy.app.VidzyApp"
+        android:name=".VidzyApp"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
@@ -19,8 +19,10 @@
         android:theme="@style/Vidzy"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon">
-
-        <!--support very long phone-->
+        <activity
+            android:name=".view.activity.PooyaLiveShowActivity"
+            android:exported="true" />
+        <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />
@@ -29,63 +31,53 @@
             android:name=".view.activity.SplashActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Splash">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
-
         <activity
             android:name=".view.activity.MainActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape">
-
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <!-- data for user deeplink https scheme-->
+                <!-- data for user deeplink https scheme -->
                 <data
                     android:scheme="https"
                     android:sspPattern="//kidzy.land/deeplink?schema=vidzy.*" />
 
-                <!-- data for pod pox and router deeplink vidzy scheme-->
+                <!-- data for pod pox and router deeplink vidzy scheme -->
                 <data
                     android:host="web.vidzy.ir"
                     android:scheme="vidzy" />
-
             </intent-filter>
         </activity>
-
         <activity
             android:name=".view.activity.SearchActivity"
             android:screenOrientation="landscape" />
-
         <activity
             android:name=".view.activity.SubscriptionActivity"
-            android:windowSoftInputMode="adjustPan|stateHidden"
-            android:screenOrientation="landscape" />
-
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
-
         <activity
             android:name=".view.activity.SeasonActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Season" />
-
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Login"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-
         <activity
             android:name=".view.activity.SingleVideoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
@@ -93,9 +85,7 @@
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Season"
             android:usesCleartextTraffic="true">
-
             <intent-filter android:label="@string/app_name">
-
                 <data
                     android:host="web.vidzy-single.ir"
                     android:scheme="vidzy" />
@@ -104,11 +94,8 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-
             </intent-filter>
-        </activity>
-
-        <!--file provider-->
+        </activity> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -117,23 +104,18 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
-        </provider>
-
-        <!--firebase-->
+        </provider> <!-- firebase -->
         <service
-            android:name="ir.vidzy.app.notification.FirebaseMessagingService"
+            android:name=".notification.FirebaseMessagingService"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service>
-
-        <!-- Metrix -->
+        </service> <!-- Metrix -->
         <meta-data
             android:name="metrix_appId"
             android:value="sshkqjmemvsnluw" />
-
     </application>
 
 </manifest>
