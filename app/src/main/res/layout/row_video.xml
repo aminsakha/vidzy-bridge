@@ -58,7 +58,7 @@
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:ellipsize="marquee"
-            android:gravity="right"
+            android:gravity="center"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{video.title}"

@@ -1,5 +1,6 @@
 package ir.vidzy.data.repository
 
+import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -56,4 +57,29 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
         return videoDataSource.removeFromFavourites(entityId, postId)
     }
+
+    override suspend fun insertFav(postId: Long) {
+        videoDataSource.insertFav(postId)
+    }
+
+    override suspend fun insertAllFav(postIds: List<Long>) {
+        videoDataSource.insertAllFav(postIds)
+    }
+
+    override suspend fun deleteFav(postId: Long) {
+        videoDataSource.deleteFav(postId)
+    }
+
+    override suspend fun getAllFavFromDb(): List<Long>? {
+        return videoDataSource.getAllFavFromDb()
+    }
+
+    override suspend fun isFav (postId: Long): Boolean{
+        return videoDataSource.isFav(postId)
+    }
+
+    override suspend fun deleteAllFav() {
+        videoDataSource.deleteAll()
+    }
+
 }

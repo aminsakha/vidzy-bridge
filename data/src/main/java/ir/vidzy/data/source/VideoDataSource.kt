@@ -1,6 +1,8 @@
 package ir.vidzy.data.source
 
 import com.google.gson.Gson
+import ir.vidzy.data.db.dao.FavDAO
+import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.cache.CachedVideoDataSource
 import ir.vidzy.data.source.remote.RemoteVideoDataSource
@@ -16,7 +18,8 @@ import javax.inject.Inject
 class VideoDataSource @Inject constructor(
     private val remoteVideoDataSource: RemoteVideoDataSource,
     private val cachedVideoDataSource: CachedVideoDataSource,
-    private val vidzyPreferences: VidzyPreferences
+    private val vidzyPreferences: VidzyPreferences,
+    private val favDAO: FavDAO
 ) {
 
     fun getToken(): String? = vidzyPreferences.userToken
@@ -120,6 +123,32 @@ class VideoDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         return remoteVideoDataSource.removeFromFavourites(entityId, postId)
+    }
+    /**
+     * Favourite dao function implementation
+     */
+    suspend fun insertFav(postId: Long) {
+        favDAO.insert(FavEntity(postId))
+    }
+
+    suspend fun insertAllFav(postIds: List<Long>) {
+        favDAO.insertAll(postIds.map { FavEntity(it) })
+    }
+
+    suspend fun deleteFav(postId: Long) {
+        favDAO.remove(postId)
+    }
+
+    suspend fun getAllFavFromDb(): List<Long>? {
+        return favDAO.getAll()?.map { it.postId }
+    }
+
+    suspend fun isFav (postId: Long) : Boolean {
+        return favDAO.isFav(postId)
+    }
+
+    suspend fun deleteAll() {
+        favDAO.removeAll()
     }
 
 

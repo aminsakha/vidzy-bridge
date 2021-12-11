@@ -368,6 +368,7 @@ class MainViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.revokeToken()) {
                 is Result.Success -> {
+                    videoRepositoryUseCase.deleteAllFav()
                     userLoggedOut.value = true
                 }
                 is Result.Error -> handleError(result.error)

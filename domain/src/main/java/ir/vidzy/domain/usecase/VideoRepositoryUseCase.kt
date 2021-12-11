@@ -3,6 +3,7 @@ package ir.vidzy.domain.usecase
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import javax.inject.Inject
 
 class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository){
@@ -41,4 +42,22 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun addToFavourites(entityId: Long, postId: Long) = iVideoRepository.addToFavourites(entityId, postId)
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long) = iVideoRepository.removeFromFavourites(entityId, postId)
+
+    /**
+     * Room database
+     */
+
+    suspend fun insertFav(postId: Long) = iVideoRepository.insertFav(postId)
+
+    suspend fun deleteFav(postId: Long) = iVideoRepository.deleteFav(postId)
+
+    suspend fun insertAllFav(postIds: List<Long>) = iVideoRepository.insertAllFav(postIds)
+
+    suspend fun getAllFavFromDb() = iVideoRepository.getAllFavFromDb()
+
+    suspend fun isFav (postId: Long) = iVideoRepository.isFav(postId)
+
+    suspend fun deleteAllFav() = iVideoRepository.deleteAllFav()
+
+
 }

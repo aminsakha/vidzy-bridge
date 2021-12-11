@@ -17,6 +17,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
 
@@ -24,6 +25,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val metricsEvent: MetricsEvent,
     private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
@@ -86,7 +88,7 @@ class LoginViewModel @ViewModelInject constructor(
         getAvatarsFromServer()
     }
 
-    fun canCreateNewUser () = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
+    fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
@@ -406,9 +408,10 @@ class LoginViewModel @ViewModelInject constructor(
                     userAge,
                     userAvatar,
                     isNewUser
-                ).also { stopLoading() }) {
+                )) {
                 is Result.Success -> {
                     getTokenEvent()
+                    getFavouritesFromServerAndSaveInDb()
                     showSuccessLogin()
                 }
                 is Result.Error -> errorEvent.value = result.error.toEvent()
@@ -503,6 +506,21 @@ class LoginViewModel @ViewModelInject constructor(
                 else -> {
                     avatars.value = arrayListOf()
                 }
+            }
+        }
+    }
+
+    fun getFavouritesFromServerAndSaveInDb() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            when (val response = videoRepositoryUseCase.getFavourites(pageNum = 1, pageSize = 100)
+                .also { stopLoading() }) {
+                is Result.Success -> {
+                    videoRepositoryUseCase.insertAllFav(response.data.map { it.postId })
+                }
+                is Result.Error -> handleError(response.error)
             }
         }
     }

@@ -92,7 +92,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
 
         this.videoModel = videoModel
-        favedStateSwitched.value = videoModel.isFaved
+        getFavFromDb()
 
         relativeVideosPageNumber = 1
         hasMoreRelatedVideo = true
@@ -125,7 +125,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     private fun updateVideo(videoModel: VideoModel) {
         this.videoModel = videoModel
-        favedStateSwitched.value = videoModel.isFaved
+        getFavFromDb()
 
         newVideoIsPlaying.value = videoModel.title
 
@@ -309,7 +309,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.getVideo(videoModel.entityId)) {
                 is Result.Success -> {
                     needSubscription.value = result.data.videoHash.isNullOrEmpty()
-                    favedStateSwitched.value = result.data.isFaved
 
                     if (videoModel.videoHash.isNullOrBlank())
                         updateVideo(result.data.toPresentation())
@@ -409,12 +408,29 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
                     .also { stopLoading() }) {
                 is Result.Success -> {
+                    videoRepositoryUseCase.insertFav(videoModel.postId)
                     sendClickOnFave(title = getVideoTitle())
                     messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
                 is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    private fun getFavFromDb() {
+        viewModelScope.launch {
+            when (videoRepositoryUseCase.isFav(videoModel.postId)) {
+                true -> {
+                    videoModel.isFaved = true
+                    favedStateSwitched.value = true
+                }
+                false -> {
+                    videoModel.isFaved = false
+                    favedStateSwitched.value = false
+
+                }
             }
         }
     }
@@ -429,6 +445,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
                     .also { stopLoading() }) {
                 is Result.Success -> {
+                    videoRepositoryUseCase.deleteFav(videoModel.postId)
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_remove_from_favourite)
                     videoModel.isFaved = false
@@ -469,8 +486,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         firebaseEvent.clickOnVideo(title)
         metricsEvent.clickOnVideo(title)
     }
-
-
 
 
 }
