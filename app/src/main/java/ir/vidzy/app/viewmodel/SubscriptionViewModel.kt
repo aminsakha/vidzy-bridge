@@ -198,13 +198,14 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             startLoading()
-
+            sendClickOnBuySubscriptionButton()
             when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
                 selectedPlan!!.id,
                 voucher,
                 createRedirectUrl(selectedPlan!!.seconds)
             ).also { stopLoading() }) {
                 is Result.Success -> {
+                    sendSuccessfulPayments()
                     response.data.apply {
                         if (isActivated) {
                             paymentUrl.value = createRedirectUrl(seconds)
@@ -213,7 +214,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
                         }
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> {
+                    sendFailedPayments()
+                    handleError(response.error)
+                }
             }
         }
     }
@@ -252,7 +256,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
         viewModelScope.launch {
             startLoading()
-
+            sendClickOnPayByCredit()
             when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
                 selectedPlan!!.id,
                 voucher,
@@ -274,9 +278,13 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 invoiceId = invoiceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
+                    sendSuccessfulPayments()
                     paymentIsSuccessful.value = response.data
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> {
+                    sendFailedPayments()
+                    handleError(response.error)
+                }
             }
         }
     }
