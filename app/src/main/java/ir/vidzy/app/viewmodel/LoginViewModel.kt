@@ -32,6 +32,7 @@ class LoginViewModel @ViewModelInject constructor(
         private const val MOBILE_NUMBER_LENGTH = 11
         private const val USERNAME_MIN_LENGTH = 3
         private const val OTP_CODE_LENGTH = 6
+        private const val MAX_DEPENDENT_USERS_COUNT = 5
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
     }
@@ -74,6 +75,7 @@ class LoginViewModel @ViewModelInject constructor(
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
+        dependentUsers.value = arrayListOf()
         showEnterPhoneNum()
         getSavedLoggedInData()
 
@@ -83,6 +85,8 @@ class LoginViewModel @ViewModelInject constructor(
         avatars.value = arrayListOf()
         getAvatarsFromServer()
     }
+
+    fun canCreateNewUser () = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {

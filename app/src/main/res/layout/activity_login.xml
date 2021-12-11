@@ -29,6 +29,8 @@
         app:layout_constraintTop_toTopOf="@id/topGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_normal"
         android:background="@drawable/bg_login_page">
 
         <FrameLayout
@@ -105,8 +107,8 @@
         android:layout_height="@dimen/login_star_image_size"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginBottom="@dimen/margin_padding_xTiny"
         app:srcCompat="@drawable/ic_login_star" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

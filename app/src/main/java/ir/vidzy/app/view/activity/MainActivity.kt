@@ -103,13 +103,11 @@ class MainActivity : BaseActivity() {
         }
 
         showPooya.setVidzyClickListener {
-            /*if (viewModel.isLoggedIn()) {
+            if (viewModel.isLoggedIn()) {
                 startActivity(Intent(this, PooyaLiveShowActivity::class.java))
             } else {
                 showLoginActivity(true)
-            }*/
-            startActivity(Intent(this, PooyaLiveShowActivity::class.java))
-
+            }
         }
 
         //home lists

@@ -39,6 +39,10 @@ class MainViewModel @ViewModelInject constructor(
     private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
 
+    companion object {
+        private const val USERNAME_MIN_LENGTH = 3
+    }
+
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     //serials
@@ -108,6 +112,9 @@ class MainViewModel @ViewModelInject constructor(
     fun updateProfile(newUserName: String, newAge: Int, newAvatar: String?) {
         if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            return
+        } else if (newUserName.length < USERNAME_MIN_LENGTH) {
+            errorEvent.value = ErrorEvent(textRes = R.string.login_username_error_short)
             return
         } else if (newUserName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -412,7 +419,7 @@ class MainViewModel @ViewModelInject constructor(
     }
 
 
-    fun sendOpenSubscriptionFromProfilePage (){
+    fun sendOpenSubscriptionFromProfilePage() {
         firebaseEvent.openSubscriptionFromProfilePage()
     }
 
@@ -424,12 +431,12 @@ class MainViewModel @ViewModelInject constructor(
         metricsEvent.openAppLoginMode()
     }
 
-    fun sendMetrixOpenSubscriptionFromProfilePage (){
+    fun sendMetrixOpenSubscriptionFromProfilePage() {
         metricsEvent.openSubscriptionFromProfilePage()
     }
 
 
-    fun sendClickOnVideo(title : String) {
+    fun sendClickOnVideo(title: String) {
         firebaseEvent.clickOnVideo(title)
         metricsEvent.clickOnVideo(title)
     }

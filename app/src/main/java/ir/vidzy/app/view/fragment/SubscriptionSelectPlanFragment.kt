@@ -8,10 +8,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SubscriptionModel
-import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
+import kotlinx.android.synthetic.main.fragment_login_dependent_users.*
 import kotlinx.android.synthetic.main.fragment_subscription_choose.*
 
 class SubscriptionSelectPlanFragment : BaseFragment() {
@@ -46,6 +46,24 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
             }
         }
         subscriptionsList.adapter = adapter
+
+        subscriptionsListRightArrow.setOnClickListener {
+            val linearLayoutManager = (subscriptionsList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount.minus(1)
+            ) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
+                )
+            }
+        }
+        subscriptionsListLeftArrow.setOnClickListener {
+            val linearLayoutManager = (subscriptionsList.layoutManager as LinearLayoutManager)
+            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
+                linearLayoutManager.scrollToPosition(
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
+                )
+            }
+        }
     }
 
     private fun initObservers() {

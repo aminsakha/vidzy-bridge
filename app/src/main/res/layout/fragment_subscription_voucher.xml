@@ -34,6 +34,7 @@
         android:text="@string/subscription_plan_wallet_credit"
         android:textSize="@dimen/text_size_header"
         android:visibility="gone"
+        tools:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtSelectedPlanTitle" />
@@ -45,9 +46,9 @@
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/txtWalletCredit"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintTop_toTopOf="@+id/txtWalletCredit"
-        tools:text="50,000" />
+        tools:text="50,000"
+        tools:visibility="visible" />
 
     <!--    voucher-->
     <TextView
@@ -74,7 +75,9 @@
 
         <EditText
             android:id="@+id/edtVoucher"
-            style="@style/EditText.Voucher" />
+            style="@style/EditText.Voucher"
+            android:maxLength="20"
+            />
     </LinearLayout>
 
 

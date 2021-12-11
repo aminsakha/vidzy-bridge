@@ -61,6 +61,11 @@
     <string name="login_choose_dependent_user">با چه اسمی وارد شدی؟</string>
     <string name="login_are_you_new_user">دوست من تازه وارد شدی تو ویدزی؟</string>
     <string name="login_im_new_user">تازه واردم</string>
+    <string name="max_dependent_user_count">بیشتر از 5 تا حساب نمی تونی داشته باشی :( </string>
+    <string name="login_enter_mobile_title">شمارتو وارد کن</string>
+    <string name="login_username_field_title">اسمتو اینجا بنویس</string>
+    <string name="login_avatar_list_title">یه عکس قشنگ برای خودت بذار</string>
+
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
@@ -128,7 +133,7 @@
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
-    <string name="subscription_voucher_tax_title">مالبات : </string>
+    <string name="subscription_voucher_tax_title">مالیات : </string>
     <string name="subscription_voucher_total_title">مبلغ قابل پرداخت : </string>
     <string name="subscription_voucher_action_button">پرداخت</string>
     <string name="subscription_voucher_not_set_error">کد تخفیف را وارد کنید</string>
@@ -138,10 +143,6 @@
     <!--favourites-->
     <string name="favourites_title">کارتونایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
-    <string name="login_enter_mobile_title">شمارتو وارد کن</string>
-    <string name="login_username_field_title">اسمتو اینجا بنویس</string>
-    <string name="login_avatar_list_title">یه عکس قشنگ برای خودت بذار</string>
-
     <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
 
 </resources>

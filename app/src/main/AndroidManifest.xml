@@ -21,7 +21,9 @@
         tools:replace="android:supportsRtl,android:icon">
         <activity
             android:name=".view.activity.PooyaLiveShowActivity"
-            android:exported="true" />
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize"
+            />
         <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
