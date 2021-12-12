@@ -33,7 +33,7 @@ interface SubscriptionApiService {
     suspend fun requestSubscriptionPlans(
         @Query("subscriptionPlanId") planId: Long,
         @Query("frontEndRedirectURI") redirectUri: String,
-        @Query("vouchers") voucher: String?,
+        @Query("vouchers") vouchers: Array<String?>,
     ) : GenericResponse<SubscriptionRequestItem>
 
 }

@@ -106,12 +106,12 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        /*  viewModel.paymentUrl.observe(this) { url ->
+          viewModel.paymentUrl.observe(this) { url ->
               url?.let {
                   openUrlInBrowser(url)
               }
               finish()
-          }*/
+          }
     }
 
     /**

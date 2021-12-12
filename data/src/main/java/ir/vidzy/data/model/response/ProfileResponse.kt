@@ -16,11 +16,11 @@ data class Profile(
     val phoneNumber: String?,
     private val birthDate: String?
 ) {
-    val age: Int = 0
+    val age: Int = 1
 }
 
 data class MetaDataResponse(
-    val age: Int = 0,
+    val age: Int = 1,
     val avatar: String?,
     val nickname: String?,
     val gender: String?

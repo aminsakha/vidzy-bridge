@@ -4,6 +4,7 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.UpdateMetaDataBody
+import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.AvatarItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -13,6 +14,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Avatar
 import ir.vidzy.domain.model.AvatarCategory
 import ir.vidzy.domain.model.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(

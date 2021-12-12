@@ -8,8 +8,8 @@ data class RequestOTPBody(
     val uid: String = UUID.randomUUID().toString(),
     @SerializedName("mobileNumber")
     val mobileNumber: String,
-    @SerializedName("childName")
-    val childName: String
+    @SerializedName("username")
+    val userName: String
 )
 
 data class ConfirmOTPBody(

@@ -379,12 +379,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        secondsLeft?.let {
-            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
-        }
-        setVideo(videoModel)
-        getVideo()
-        messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        val paid = paymentUri?.getQueryParameter("paid")
+        if (!paid.isNullOrEmpty() && paid == "True") {
+            secondsLeft?.let {
+                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+            }
+            setVideo(videoModel)
+            getVideo()
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        } else
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+
     }
 
     /**

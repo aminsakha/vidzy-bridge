@@ -113,7 +113,7 @@ class AuthDataSource @Inject constructor(
         return when (val response = authApiService.requestOTP(
             RequestOTPBody(
                 mobileNumber = mobileNumber,
-                childName = childName
+                userName = childName
             )
         )) {
             is NetworkResponse.Success -> {
@@ -161,12 +161,8 @@ class AuthDataSource @Inject constructor(
                     saveUserAccessToken(it.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
                     return if (!isNewUser) {
-                        firebaseEvent.loginAsDependentUser()
-                        metricsEvent.loginAsDependentUser()
                         getProfile(userEntity)
                     } else {
-                        firebaseEvent.signupAsDependentUser()
-                        metricsEvent.signupAsDependentUser()
                         updateProfile(userEntity, name, age, avatar)
                     }
                 }
@@ -198,6 +194,8 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
+                firebaseEvent.signupAsDependentUser()
+                metricsEvent.signupAsDependentUser()
                 //override user data with meta data values
                 userEntity.nickName = newName
                 userEntity.age = newAge
@@ -215,6 +213,8 @@ class AuthDataSource @Inject constructor(
     private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
+                firebaseEvent.loginAsDependentUser()
+                metricsEvent.loginAsDependentUser()
                 //override user data with meta data values
                 response.body.singleResult?.let { metaData ->
                     userEntity.nickName = metaData.nickname

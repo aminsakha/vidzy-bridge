@@ -16,7 +16,7 @@ interface AuthApiService {
     @GET("api/account/getDependentUserListByMobileNumber")
     suspend fun getDependentUsers(
         @Query("offset") offset: Int = 0,
-        @Query("size") pageSize: Int = 15,
+        @Query("size") pageSize: Int = 50,
         @Query("mobile") mobileNumber: String
     ): GenericResponse<DependentUsersResponse>
 

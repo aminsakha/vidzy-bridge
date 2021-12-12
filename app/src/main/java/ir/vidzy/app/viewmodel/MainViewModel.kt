@@ -6,7 +6,6 @@ import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -240,12 +239,16 @@ class MainViewModel @ViewModelInject constructor(
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        secondsLeft?.let {
-            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
-            subscriptionTimeEnds = it.toLong()
-        }
-        subscriptionActivated.value = true
-        messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        val paid = paymentUri?.getQueryParameter("paid")
+        if (!paid.isNullOrEmpty() && paid == "True") {
+            secondsLeft?.let { seconds ->
+                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
+                subscriptionTimeEnds = seconds.toLong()
+            }
+            subscriptionActivated.value = true
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        } else
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
     }
 
     fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
