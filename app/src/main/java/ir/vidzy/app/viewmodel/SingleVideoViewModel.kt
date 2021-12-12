@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.net.Uri
 import android.webkit.WebView
 import androidx.hilt.lifecycle.ViewModelInject
@@ -9,33 +8,20 @@ import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
-import com.google.android.exoplayer2.upstream.HttpDataSource
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
-import java.net.HttpURLConnection
-import com.google.android.exoplayer2.upstream.DefaultAllocator
-
-import com.google.android.exoplayer2.DefaultLoadControl
-
-import com.google.android.exoplayer2.LoadControl
-
-
-
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
@@ -47,7 +33,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var userToken: String? = ""
 
     lateinit var videoModel: VideoModel
-    val video : MutableLiveData<VideoModel> = MutableLiveData()
+    val video: MutableLiveData<VideoModel> = MutableLiveData()
 
     fun videoModelIsInitialized() = ::videoModel.isInitialized
 
@@ -232,12 +218,15 @@ class SingleVideoViewModel @ViewModelInject constructor(
         BuildConfig.VIDEO_BASE_URL + videoHash
 
     private fun addVideoToPlayer(videoModel: VideoModel) {
+        videoModel.videoHash?.let {
             podStreamer?.apply {
                 videoIsLoading.value = true
-                prepareStreaming("YG8EMHGABCGZG48U", "main-server", "360")
+                prepareStreaming(it, "main-server", "360")
             }
-        // for times that we update video after buy subscription and related videos already exists
-        addVideosToPlayer(relativeVideos.value)
+            // for times that we update video after buy subscription and related videos already exists
+//            addVideosToPlayer(relativeVideos.value)
+        }
+
     }
 
     private fun addVideosToPlayer(videos: MutableList<VideoModel>?) {
@@ -263,7 +252,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 .setUserAgent("ExoPlayer_Vidzy")
                 .setDefaultRequestProperties(hashMapOf("Authorization" to "Bearer $userToken"))
             return ProgressiveMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(MediaItem.Builder()
+                .createMediaSource(
+                    MediaItem.Builder()
                         .setUri(createVideoUrlFromHash(hash))
                         .setMediaMetadata(
                             MediaMetadata.Builder()
@@ -320,8 +310,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     /**
      * Relative videos
      */
-    fun isRelatedVideosLoading() : Boolean = relativeVideosLoading.value == true
-    fun isRelatedFirstPage() : Boolean = relativeVideosPageNumber == 1
+    fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
+    fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
 
     fun getRelativeVideos() {
         relativeVideosPageNumber = 1
@@ -346,7 +336,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
@@ -362,9 +353,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }
 
             // Add video to the player
-            podStreamer?.let {
-                addVideoToPlayer(videoModel)
-            }
+            addVideoToPlayer(videoModel)
         }
     }
 
