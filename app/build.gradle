@@ -202,10 +202,8 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
-    //video player
-    implementation deps.exo_player
-
-    implementation "com.github.FanapSoft:offlinestreamsdk-beta:0.0.3"
+    //Stream
+    implementation deps.pod_stream
 
     implementation deps.eventbus
 }

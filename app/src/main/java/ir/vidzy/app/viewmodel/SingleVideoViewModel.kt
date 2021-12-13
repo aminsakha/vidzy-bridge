@@ -126,7 +126,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         newVideoIsPlaying.value = videoModel.title
 
-//        videoPlayer?.clearMediaItems()
         addVideoToPlayer(videoModel)
     }
 
@@ -142,68 +141,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 }
 
             })
-//            videoPlayer?.addListener(object : Player.Listener {
-//                override fun onPlaybackStateChanged(state: Int) {
-//                    super.onPlaybackStateChanged(state)
-//                    Logger.d("player state changed to : $state")
-//                    when (state) {
-//                        Player.STATE_READY -> videoIsLoading.value = false
-//                        Player.STATE_BUFFERING -> videoIsLoading.value = true
-//                        Player.STATE_ENDED -> videoIsPlaying.value = false
-//                    }
-//                }
-//
-//                override fun onIsPlayingChanged(isPlaying: Boolean) {
-//                    super.onIsPlayingChanged(isPlaying)
-//                    videoIsPlaying.value = isPlaying
-//                }
-//
-//                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-//                    super.onMediaItemTransition(mediaItem, reason)
-//                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
-//                    mediaItem?.mediaMetadata?.title.toString().let {
-//                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
-//                            newVideoIsPlaying.value = it
-//                    }
-//                }
-//
-//                override fun onPlayerError(error: PlaybackException) {
-//                    super.onPlayerError(error)
-//                    videoIsLoading.value = false
-//                    error.cause?.let { it ->
-//                        if (it is HttpDataSource.InvalidResponseCodeException) {
-//                            when (it.responseCode) {
-//                                HttpURLConnection.HTTP_UNAUTHORIZED -> {
-//                                    refreshTokenAndSetMediaSource()
-//                                }
-//                                HttpURLConnection.HTTP_NOT_FOUND -> {
-//                                    errorEvent.value =
-//                                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
-//                                }
-//                                HttpURLConnection.HTTP_FORBIDDEN -> {
-//                                    errorEvent.value =
-//                                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
-//                                }
-//                                else -> {
-//                                    errorEvent.value =
-//                                        ErrorEvent(textRes = R.string.video_play_source_error)
-//                                    videoPlayer?.let{ player ->
-//                                        player.retry()
-//                                    }
-//                                }
-//                            }
-//                        } else {
-//                            errorEvent.value =
-//                                ErrorEvent(textRes = R.string.video_play_source_error)
-//                            videoPlayer?.let{ player ->
-//                                player.retry()
-//                            }
-//                        }
-//                    } ?: kotlin.run {
-//                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
-//                    }
-//                }
-//            })
         }
     }
 
