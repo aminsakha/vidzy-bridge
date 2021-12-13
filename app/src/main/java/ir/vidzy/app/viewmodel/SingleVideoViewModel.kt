@@ -1,23 +1,21 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.net.Uri
+import android.webkit.WebView
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.fanap.podstream.listeners.EventListener
+import com.fanap.podstream.streamer.PodStreamer
 import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
-import com.google.android.exoplayer2.upstream.HttpDataSource
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
@@ -27,6 +25,7 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
+import kotlinx.coroutines.*
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
@@ -44,7 +43,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun videoModelIsInitialized() = ::videoModel.isInitialized
 
-    private var videoPlayer: SimpleExoPlayer? = null
+    private var podStreamer: PodStreamer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val newVideoIsPlaying: MutableLiveData<String> = MutableLiveData()
@@ -82,12 +81,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
     fun isVideoReady(): Boolean = !videoModel.videoHash.isNullOrBlank()
 
-    fun getPlayer(): SimpleExoPlayer? = videoPlayer
+    fun getPlayer(): PodStreamer? = podStreamer
 
     fun setVideo(videoModel: VideoModel) {
-        videoPlayer?.apply {
-            clearMediaItems()
-            stop()
+        podStreamer?.apply {
             stopLoading()
         }
 
@@ -129,80 +126,84 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
         newVideoIsPlaying.value = videoModel.title
 
-        videoPlayer?.clearMediaItems()
+//        videoPlayer?.clearMediaItems()
         addVideoToPlayer(videoModel)
     }
 
-    fun initialPlayer(context: Context) {
-        if (videoPlayer == null) {
-            videoPlayer = SimpleExoPlayer.Builder(context).build()
-            videoPlayer?.addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(state: Int) {
-                    super.onPlaybackStateChanged(state)
-                    Logger.d("player state changed to : $state")
-                    when (state) {
-                        Player.STATE_READY -> {
-                            if (readyForFirstTime) {
-                                sendPlayVideoEvent(getVideoTitle())
-                            }
-                            videoIsLoading.value = false
-                        }
-                        Player.STATE_BUFFERING -> videoIsLoading.value = true
-                        Player.STATE_ENDED -> videoIsPlaying.value = false
-                    }
-                }
-
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    super.onIsPlayingChanged(isPlaying)
-                    videoIsPlaying.value = isPlaying
-                }
-
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                    super.onMediaItemTransition(mediaItem, reason)
-                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
-                    mediaItem?.mediaMetadata?.title.toString().let {
-                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
-                            newVideoIsPlaying.value = it
-                    }
-                }
-
-                override fun onPlayerError(error: PlaybackException) {
-                    super.onPlayerError(error)
+    fun initialPlayer(videoWebView: WebView) {
+        if (podStreamer == null) {
+            podStreamer = PodStreamer(userToken!!, videoWebView, object : EventListener {
+                override fun onStartStream() {
                     videoIsLoading.value = false
-                    error.cause?.let { it ->
-                        if (it is HttpDataSource.InvalidResponseCodeException) {
-                            when (it.responseCode) {
-                                HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                                    refreshTokenAndSetMediaSource()
-                                }
-                                HttpURLConnection.HTTP_NOT_FOUND -> {
-                                    errorEvent.value =
-                                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
-                                }
-                                HttpURLConnection.HTTP_FORBIDDEN -> {
-                                    errorEvent.value =
-                                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
-                                }
-                                else -> {
-                                    errorEvent.value =
-                                        ErrorEvent(textRes = R.string.video_play_source_error)
-                                    videoPlayer?.let { player ->
-                                        player.retry()
-                                    }
-                                }
-                            }
-                        } else {
-                            errorEvent.value =
-                                ErrorEvent(textRes = R.string.video_play_source_error)
-                            videoPlayer?.let { player ->
-                                player.retry()
-                            }
-                        }
-                    } ?: kotlin.run {
-                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
-                    }
                 }
+
+                override fun onStopStream() {
+                    videoIsLoading.value = false
+                }
+
             })
+//            videoPlayer?.addListener(object : Player.Listener {
+//                override fun onPlaybackStateChanged(state: Int) {
+//                    super.onPlaybackStateChanged(state)
+//                    Logger.d("player state changed to : $state")
+//                    when (state) {
+//                        Player.STATE_READY -> videoIsLoading.value = false
+//                        Player.STATE_BUFFERING -> videoIsLoading.value = true
+//                        Player.STATE_ENDED -> videoIsPlaying.value = false
+//                    }
+//                }
+//
+//                override fun onIsPlayingChanged(isPlaying: Boolean) {
+//                    super.onIsPlayingChanged(isPlaying)
+//                    videoIsPlaying.value = isPlaying
+//                }
+//
+//                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+//                    super.onMediaItemTransition(mediaItem, reason)
+//                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
+//                    mediaItem?.mediaMetadata?.title.toString().let {
+//                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
+//                            newVideoIsPlaying.value = it
+//                    }
+//                }
+//
+//                override fun onPlayerError(error: PlaybackException) {
+//                    super.onPlayerError(error)
+//                    videoIsLoading.value = false
+//                    error.cause?.let { it ->
+//                        if (it is HttpDataSource.InvalidResponseCodeException) {
+//                            when (it.responseCode) {
+//                                HttpURLConnection.HTTP_UNAUTHORIZED -> {
+//                                    refreshTokenAndSetMediaSource()
+//                                }
+//                                HttpURLConnection.HTTP_NOT_FOUND -> {
+//                                    errorEvent.value =
+//                                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
+//                                }
+//                                HttpURLConnection.HTTP_FORBIDDEN -> {
+//                                    errorEvent.value =
+//                                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
+//                                }
+//                                else -> {
+//                                    errorEvent.value =
+//                                        ErrorEvent(textRes = R.string.video_play_source_error)
+//                                    videoPlayer?.let{ player ->
+//                                        player.retry()
+//                                    }
+//                                }
+//                            }
+//                        } else {
+//                            errorEvent.value =
+//                                ErrorEvent(textRes = R.string.video_play_source_error)
+//                            videoPlayer?.let{ player ->
+//                                player.retry()
+//                            }
+//                        }
+//                    } ?: kotlin.run {
+//                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
+//                    }
+//                }
+//            })
         }
     }
 
@@ -225,34 +226,30 @@ class SingleVideoViewModel @ViewModelInject constructor(
         BuildConfig.VIDEO_BASE_URL + videoHash
 
     private fun addVideoToPlayer(videoModel: VideoModel) {
-        createMediaSource(videoModel)?.let { mediaItem ->
-            videoPlayer?.apply {
-                clearMediaItems()
-                stop(true)
-                setMediaSource(mediaItem)
-                playWhenReady = true
+        videoModel.videoHash?.let {
+            podStreamer?.apply {
                 videoIsLoading.value = true
-                prepare()
+                prepareStreaming(it, "main-server", "360")
             }
+            // for times that we update video after buy subscription and related videos already exists
+//            addVideosToPlayer(relativeVideos.value)
         }
 
-        // for times that we update video after buy subscription and related videos already exists
-        addVideosToPlayer(relativeVideos.value)
     }
 
     private fun addVideosToPlayer(videos: MutableList<VideoModel>?) {
-        videos?.let { relatedVideos ->
-            val mediaSource: MutableList<MediaSource> = mutableListOf()
-            relatedVideos.forEach { video ->
-                createMediaSource(video)?.let {
-                    playlist.add(video)
-                    mediaSource.add(it)
-                }
-            }
-            videoPlayer?.apply {
-                addMediaSources(mediaSource)
-            }
-        }
+//        videos?.let { relatedVideos ->
+//            val mediaSource: MutableList<MediaSource> = mutableListOf()
+//            relatedVideos.forEach { video ->
+//                createMediaSource(video)?.let {
+//                    playlist.add(video)
+//                    mediaSource.add(it)
+//                }
+//            }
+//            videoPlayer?.apply {
+//                addMediaSources(mediaSource)
+//            }
+//        }
 
 
     }
@@ -280,20 +277,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
     }
 
     fun playVideo() {
-        videoPlayer?.apply {
-            play()
-        }
+//        videoPlayer?.apply {
+//            play()
+//        }
     }
 
     fun pausePlayer() {
-        videoPlayer?.apply { pause() }
+//        videoPlayer?.apply { pause() }
     }
 
     fun releasePlayer() {
-        videoPlayer?.apply {
-            release()
-            videoPlayer = null
-        }
+//       podStreamer
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
@@ -367,10 +361,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }
 
             // Add video to the player
-            videoPlayer?.let {
-                if (!it.isPlaying && !it.isLoading)
-                    addVideoToPlayer(videoModel)
-            }
+            addVideoToPlayer(videoModel)
         }
     }
 

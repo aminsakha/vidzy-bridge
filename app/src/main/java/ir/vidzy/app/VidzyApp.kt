@@ -1,6 +1,6 @@
 package ir.vidzy.app
 
-import androidx.multidex.MultiDexApplication
+import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.extension.ImageSize
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.onEach
 import ru.beryukhov.reactivenetwork.ReactiveNetwork
 
 @HiltAndroidApp
-class VidzyApp : MultiDexApplication() {
+class VidzyApp : Application() {
 
     companion object {
         var isApplicationUp = false
