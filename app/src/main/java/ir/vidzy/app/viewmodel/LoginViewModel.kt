@@ -414,7 +414,6 @@ class LoginViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     getTokenEvent()
                     getFavouritesFromServerAndSaveInDb()
-                    showSuccessLogin()
                 }
                 is Result.Error -> {
                     stopLoading()
@@ -517,13 +516,17 @@ class LoginViewModel @ViewModelInject constructor(
 
     private fun getFavouritesFromServerAndSaveInDb() {
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFavourites(pageNum = 1, pageSize = 100)
-                .also { stopLoading() }) {
+            when (val response = videoRepositoryUseCase.getFavourites(pageNum = 1, pageSize = 100)) {
                 is Result.Success -> {
-                    videoRepositoryUseCase.insertAllFav(response.data.map { it.postId })
+                    val faves = response.data.map {
+                        it.postId
+                    }
+                    videoRepositoryUseCase.insertAllFav(faves)
                 }
                 is Result.Error -> handleError(response.error)
             }
+            stopLoading()
+            showSuccessLogin()
         }
     }
 
