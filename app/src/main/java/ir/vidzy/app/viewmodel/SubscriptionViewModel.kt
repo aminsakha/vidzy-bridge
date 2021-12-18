@@ -47,6 +47,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     var tax = "0"
     var total = "0"
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
+    var isFree : Boolean = false
 
     init {
         walletCredit.value = 0
@@ -72,8 +73,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
             if (it.isFree()) {
+                isFree = true
                 requestForPaymentUrl()
             } else {
+                isFree = false
                 changeState(SubscriptionState.SET_VOUCHER)
             }
         } ?: kotlin.run {
@@ -157,13 +160,13 @@ class SubscriptionViewModel @ViewModelInject constructor(
         if (isLoading())
             return
 
-        voucher = voucherHash
         viewModelScope.launch {
             startLoading()
             when (val response =
-                subscriptionRepositoryUseCase.checkVoucher(voucher).also { stopLoading() }) {
+                subscriptionRepositoryUseCase.checkVoucher(voucherHash).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
+                        voucher = voucherHash
                         calculatePrices(response.data.discountPercentage.toFloat())
                     } else {
                         errorEvent.value =
@@ -184,9 +187,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     private fun createRedirectUrl(secondsLeft: Long): String {
         redirectUrl?.let {
-            return "$it?timeLeft=$secondsLeft"
+            return "$it?timeLeft=$secondsLeft&isFree=$isFree"
         } ?: kotlin.run {
-            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft"
+            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree"
         }
 
     }

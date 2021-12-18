@@ -93,7 +93,7 @@
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">بلیت نداری :(</string>
-    <string name="profile_updated_successfully">اطلاعات کاربری شما تغییر کرد</string>
+    <string name="profile_updated_successfully">اطلاعات کاربری شما به روزرسانی شد</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>

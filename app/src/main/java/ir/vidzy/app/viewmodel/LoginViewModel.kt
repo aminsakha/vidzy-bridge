@@ -126,6 +126,8 @@ class LoginViewModel @ViewModelInject constructor(
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
 
+    fun isDependentUsersState(): Boolean = currentState.value == LoginState.DEPENDENT_USERS_LOGIN
+
     fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
 
     fun showEnterUserData() {
@@ -414,7 +416,10 @@ class LoginViewModel @ViewModelInject constructor(
                     getFavouritesFromServerAndSaveInDb()
                     showSuccessLogin()
                 }
-                is Result.Error -> errorEvent.value = result.error.toEvent()
+                is Result.Error -> {
+                    stopLoading()
+                    errorEvent.value = result.error.toEvent()
+                }
             }
         }
     }
@@ -510,10 +515,7 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
-    fun getFavouritesFromServerAndSaveInDb() {
-        if (isLoading())
-            return
-
+    private fun getFavouritesFromServerAndSaveInDb() {
         viewModelScope.launch {
             when (val response = videoRepositoryUseCase.getFavourites(pageNum = 1, pageSize = 100)
                 .also { stopLoading() }) {

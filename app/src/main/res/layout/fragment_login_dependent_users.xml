@@ -71,24 +71,12 @@
             android:id="@+id/btnRegister"
             style="@style/LoginTitle"
             android:layout_marginTop="@dimen/margin_padding_xNormal"
-            android:textSize="@dimen/text_size_normal"
+            android:textSize="@dimen/text_size_xNormal"
             android:text="@string/login_are_you_new_user"
-            app:layout_constraintEnd_toEndOf="@+id/dependentUsersList"
-            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/dependentUsersList" />
 
-
-        <TextView
-            android:id="@+id/btnNewUser"
-            style="@style/Button.Voucher"
-            android:layout_centerHorizontal="true"
-            android:text="@string/login_im_new_user"
-            android:textSize="@dimen/text_size_normal"
-            android:layout_marginEnd="@dimen/margin_padding_xNormal"
-            app:layout_constraintBottom_toBottomOf="@+id/btnRegister"
-            app:layout_constraintEnd_toStartOf="@+id/btnRegister"
-            app:layout_constraintTop_toTopOf="@+id/btnRegister" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

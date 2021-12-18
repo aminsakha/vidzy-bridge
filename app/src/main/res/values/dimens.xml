@@ -89,6 +89,7 @@
     <!--Toaster-->
     <dimen name="toaster_icon_size">30dp</dimen>
     <dimen name="toaster_text_max_width">250dp</dimen>
+    <dimen name="toaster_left_margin">0dp</dimen>
 
     <!--NoData-->
     <dimen name="nodata_icon_size">120dp</dimen>

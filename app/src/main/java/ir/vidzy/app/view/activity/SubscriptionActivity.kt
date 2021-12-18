@@ -110,7 +110,6 @@ class SubscriptionActivity : BaseActivity() {
               url?.let {
                   openUrlInBrowser(url)
               }
-              finish()
           }
     }
 

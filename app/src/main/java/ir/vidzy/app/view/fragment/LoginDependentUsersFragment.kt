@@ -48,14 +48,6 @@ class LoginDependentUsersFragment : BaseFragment() {
     }
 
     private fun initView() {
-        btnNewUser.setOnClickListener {
-            if(viewModel.canCreateNewUser()) {
-                viewModel.isNewUser = true
-                viewModel.showEnterUserData()
-            }
-            else
-                showToast(textRes = R.string.max_dependent_user_count)
-        }
 
     }
 

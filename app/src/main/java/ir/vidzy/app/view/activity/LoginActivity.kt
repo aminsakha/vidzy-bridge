@@ -5,10 +5,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -34,6 +31,14 @@ class LoginActivity : BaseActivity() {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                viewModel.isDependentUsersState() -> {
+                    if(viewModel.canCreateNewUser()) {
+                        viewModel.isNewUser = true
+                        viewModel.showEnterUserData()
+                    }
+                    else
+                        this.message(message = R.string.max_dependent_user_count)
+                }
                 else -> viewModel.confirmOtpCode()
             }
         }
@@ -110,18 +115,22 @@ class LoginActivity : BaseActivity() {
      */
 
     private fun showEnterMobileFragment(){
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
+        btnLoginAction.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment(){
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment(){
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 

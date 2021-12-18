@@ -131,16 +131,21 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     fun initialPlayer(videoWebView: WebView) {
         if (podStreamer == null) {
-            podStreamer = PodStreamer(userToken!!, videoWebView, object : EventListener {
-                override fun onStartStream() {
-                    videoIsLoading.value = false
-                }
+            if(userToken == null){
+                notLoggedIn.value = true
+            }
+            podStreamer = userToken?.let {
+                PodStreamer(it, videoWebView, object : EventListener {
+                    override fun onStartStream() {
+                        videoIsLoading.value = false
+                    }
 
-                override fun onStopStream() {
-                    videoIsLoading.value = false
-                }
+                    override fun onStopStream() {
+                        videoIsLoading.value = false
+                    }
 
-            })
+                })
+            }
         }
     }
 
@@ -308,7 +313,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
-        if (!paid.isNullOrEmpty() && paid == "True") {
+        val isFree = paymentUri?.getQueryParameter("isFree")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean()) {
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
