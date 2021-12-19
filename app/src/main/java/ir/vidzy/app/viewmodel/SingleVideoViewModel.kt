@@ -12,6 +12,7 @@ import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -57,7 +58,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private var readyForFirstTime = true
 
 
-    private val playlist: MutableList<VideoModel> = mutableListOf()
+    private val playlistHash: MutableList<String> = mutableListOf()
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -132,6 +133,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
     fun initialPlayer(videoWebView: WebView) {
         if (podStreamer == null) {
             podStreamer = PodStreamer(userToken!!, videoWebView, object : EventListener {
+                override fun onRegister() {
+                    Logger.d("video registered ")
+                }
+
                 override fun onStartStream() {
                     videoIsLoading.value = false
                 }
@@ -166,7 +171,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         videoModel.videoHash?.let {
             podStreamer?.apply {
                 videoIsLoading.value = true
-                prepareStreaming(it, "main-server", "360")
+                prepareStreaming(it, "main-server", "360", playlistHash)
             }
             // for times that we update video after buy subscription and related videos already exists
 //            addVideosToPlayer(relativeVideos.value)
@@ -281,8 +286,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        playlistHash.addAll(relativeVideos.value!!.map { it.videoHash?.let { hash -> return@map hash } ?: kotlin.run { "" } })
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
