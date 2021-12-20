@@ -123,10 +123,9 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:layout_toRightOf="@+id/btnFullScreenToggle"
             android:alpha="0"
-            android:gravity="left"
-            android:textSize="@dimen/text_size_xNormal" />
+            android:gravity="center"
+            android:textSize="@dimen/text_size_normal" />
 
     </RelativeLayout>
 

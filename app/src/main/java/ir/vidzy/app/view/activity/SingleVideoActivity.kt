@@ -80,6 +80,11 @@ class SingleVideoActivity : BaseActivity() {
                 viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
             }
         }
+
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -167,6 +172,7 @@ class SingleVideoActivity : BaseActivity() {
             setFavState()
             clearRelativeAdapter()
             isFullScreenForFirstTime = false
+            videoTitle.unFade()
         }
 
     }
@@ -273,7 +279,10 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
-            setVideo(video)
+            if (video.isLocked())
+                showBuySubscriptionDialog()
+            else
+                setVideo(video)
         })
     }
 
@@ -390,7 +399,6 @@ class SingleVideoActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
-        MusicManager.getInstance().resumeMusic()
     }
 
     override fun onDestroy() {
@@ -424,7 +432,9 @@ class SingleVideoActivity : BaseActivity() {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
+                    videoTitle.fade()
                 } else {
+                    videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
                     // check relativeVideos list

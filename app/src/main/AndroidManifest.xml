@@ -92,13 +92,14 @@
             android:name=".view.activity.SingleVideoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:screenOrientation="landscape"
+            android:launchMode="singleTop"
             android:theme="@style/Vidzy.Season"
             android:usesCleartextTraffic="true">
             <intent-filter android:label="@string/app_name">
 
                 <!-- data for redirect from charge wallet -->
                 <data
-                    android:host="vdz.vidzy-single.com"
+                    android:host="vdz.single.com"
                     android:scheme="vdz" />
 
                 <action android:name="android.intent.action.VIEW" />

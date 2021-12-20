@@ -98,6 +98,10 @@ class SearchActivity : BaseActivity() {
                 searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
         }
 
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 searchNoData.unFade()

@@ -312,11 +312,15 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.isMute.observe(this, { isMute ->
-            if (isMute)
-                playMute.setImageResource(R.drawable.ic_mute_bg_song)
-            else
-                playMute.setImageResource(R.drawable.ic_play_bg_song)
+            changeStateOfBgSongImage(isMute)
         })
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            playMute.setImageResource(R.drawable.ic_mute_bg_song)
+        else
+            playMute.setImageResource(R.drawable.ic_play_bg_song)
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -473,6 +477,9 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.isMute.value?.let {
+            changeStateOfBgSongImage(it)
+        }
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()

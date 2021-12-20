@@ -27,7 +27,7 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        viewModel.getCredit()
         initView()
         initObservers()
     }
@@ -38,7 +38,9 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
         activity?.apply {
             if (isBazaarVersion) {
-                walletCredit.text = viewModel.walletCredit.value.toString()
+                walletCredit.text = getString(
+                    R.string.subscription_credit_wallet, viewModel.walletCredit.toString()
+                )
                 walletCredit.show()
                 txtWalletCredit.show()
             } else {
@@ -63,9 +65,11 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
         viewModel.paymentIsSuccessful.observe(viewLifecycleOwner) {
             if (it) {
-                walletCredit.text =
-                    viewModel.walletCredit.value?.minus(viewModel.total.toLong()).toString()
-                activity?.finish()
+                val newCredit =
+                    viewModel.walletCredit.minus(viewModel.total.toLong()).toString()
+                walletCredit.text = getString(
+                    R.string.subscription_credit_wallet, newCredit
+                )
             }
         }
     }

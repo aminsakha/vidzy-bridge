@@ -241,7 +241,8 @@ class MainViewModel @ViewModelInject constructor(
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean()) {
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
                 subscriptionTimeEnds = seconds.toLong()

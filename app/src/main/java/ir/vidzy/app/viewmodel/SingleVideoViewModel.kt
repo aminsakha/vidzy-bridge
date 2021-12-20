@@ -131,6 +131,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
     }
 
     fun initialPlayer(videoWebView: WebView) {
+        if (!isUserLoggedIn()) {
+            notLoggedIn.value = true
+            return
+        }
         if (podStreamer == null) {
             podStreamer = PodStreamer(userToken!!, videoWebView, object : EventListener {
                 override fun onRegister() {
@@ -139,6 +143,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
                 override fun onStartStream() {
                     videoIsLoading.value = false
+                    if (readyForFirstTime)
+                        sendPlayVideoEvent(getVideoTitle())
                 }
 
                 override fun onStopStream() {
@@ -239,7 +245,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
 
     fun getVideo() {
-        // readyForFirstTime = true
+        readyForFirstTime = true
         viewModelScope.launch {
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.getVideo(videoModel.entityId)) {
@@ -250,10 +256,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
                         updateVideo(result.data.toPresentation())
                 }
                 is Result.Error -> {
-                    videoIsLoading.value = false
                     handleError(result.error)
                 }
             }
+            videoIsLoading.value = false
         }
     }
 
@@ -286,8 +292,14 @@ class SingleVideoViewModel @ViewModelInject constructor(
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
-                        playlistHash.addAll(relativeVideos.value!!.map { it.videoHash?.let { hash -> return@map hash } ?: kotlin.run { "" } })
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
+                        playlistHash.addAll(relativeVideos.value!!.map {
+                            it.videoHash?.let {
+                                    hash -> return@map hash
+                            }
+                                ?: kotlin.run { "" }
+                        })
                         relativeVideosPageNumber++
                     } else {
                         if (relativeVideosPageNumber == 1)
@@ -314,7 +326,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean()) {
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }

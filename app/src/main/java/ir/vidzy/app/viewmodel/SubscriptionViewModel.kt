@@ -14,6 +14,7 @@ import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.WalletRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -30,7 +31,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
-    val walletCredit: MutableLiveData<Int> = MutableLiveData()
+    var walletCredit: Int = 0
 
 
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
@@ -47,10 +48,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
     var tax = "0"
     var total = "0"
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
-    var isFree : Boolean = false
+    var isFree: Boolean = false
+    var paidByWallet: Boolean = false
 
     init {
-        walletCredit.value = 0
         paymentIsSuccessful.value = false
         getCredit()
         showSelectPlanState()
@@ -121,12 +122,12 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
 
-    private fun getCredit() {
+    fun getCredit() {
         viewModelScope.launch {
             when (val response =
                 walletRepositoryUseCase.updateWallet().also { stopLoading() }) {
                 is Result.Success -> {
-                    walletCredit.value = response.data
+                    walletCredit = response.data
                 }
                 is Result.Error -> handleError(response.error)
             }
@@ -186,12 +187,14 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
     private fun createRedirectUrl(secondsLeft: Long): String {
-        redirectUrl?.let {
-            return "$it?timeLeft=$secondsLeft&isFree=$isFree"
-        } ?: kotlin.run {
-            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree"
-        }
-
+        if (paidByWallet) {
+            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+        } else
+            redirectUrl?.let {
+                return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+            } ?: kotlin.run {
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+            }
     }
 
 
@@ -199,6 +202,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
         if (isLoading())
             return
 
+        paidByWallet = false
         viewModelScope.launch {
             startLoading()
             sendClickOnBuySubscriptionButton()
@@ -251,12 +255,11 @@ class SubscriptionViewModel @ViewModelInject constructor(
     }
 
 
-
-
     fun payInvoiceByWallet() {
         if (isLoading())
             return
 
+        paidByWallet = true
         viewModelScope.launch {
             startLoading()
             sendClickOnPayByCredit()
@@ -266,23 +269,22 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 createRedirectUrl(selectedPlan!!.seconds)
             )) {
                 is Result.Success -> {
-                    response.data.apply {
-                        payInvoiceByCreditWithWallet(invoiceId)
-                    }
+                    payInvoiceByCreditWithWallet(response.data)
                 }
                 is Result.Error -> handleError(response.error)
             }
         }
     }
 
-    private fun payInvoiceByCreditWithWallet(invoiceId: Long) {
+    private fun payInvoiceByCreditWithWallet(subscriptionRequest: SubscriptionRequest) {
         viewModelScope.launch {
             when (val response = walletRepositoryUseCase.purchaseByWallet(
-                invoiceId = invoiceId
+                invoiceId = subscriptionRequest.invoiceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
                     sendSuccessfulPayments()
                     paymentIsSuccessful.value = response.data
+                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds)
                 }
                 is Result.Error -> {
                     sendFailedPayments()

@@ -44,6 +44,8 @@ class SearchViewModel @ViewModelInject constructor(
 
     fun searchTheWord(keyword: String) {
         if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            clearAdapter.value = true
             errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
             return
         }
@@ -64,6 +66,9 @@ class SearchViewModel @ViewModelInject constructor(
     private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
 
     fun loadNextPage() {
+        if (TextUtils.isEmpty(searchKeyword)) {
+            return
+        }
         searchForVideos()
     }
 
