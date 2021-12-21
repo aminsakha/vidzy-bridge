@@ -18,7 +18,6 @@ import ir.vidzy.app.util.extension.changeTextColor
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.dialog_edit_profile.*
 import kotlinx.android.synthetic.main.dialog_subscription.*
 import kotlinx.android.synthetic.main.dialog_subscription.btnCloseDialog
 import kotlinx.android.synthetic.main.dialog_subscription.dialogParent

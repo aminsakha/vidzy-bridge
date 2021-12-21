@@ -30,19 +30,14 @@ object DialogManager {
         }
     }
 
-    fun showEditProfileDialog(
+    fun showAvatarsDialog(
         context: Context?,
-        currentName: String?,
-        currentAge: Int = 0,
         currentAvatar: String? = null,
-        onNewData: (String, Int, String?) -> Unit,
-        subscriptionSecondsLeft: Long,
-        onBuySubscription: () -> Unit,
-        onLogout: () -> Unit,
+        onNewAvatar: (String?) -> Unit
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionSecondsLeft, onBuySubscription, onLogout)
+                AvatarsDialog().setValues(currentAvatar, onNewAvatar)
             showDialogFragment(
                 context,
                 dialog,

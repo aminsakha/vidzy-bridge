@@ -38,6 +38,8 @@
     <color name="edit_profile_age_selected">#FFC738</color>
     <color name="edit_profile_divider">#9B38FF</color>
 
+    <color name="avatars_dialog_pager_bg">#5047B8</color>
+
     <!--    SearchBox-->
     <color name="search_box_bg">#3893FF</color>
 

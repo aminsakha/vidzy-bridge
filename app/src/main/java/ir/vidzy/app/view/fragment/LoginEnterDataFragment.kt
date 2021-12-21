@@ -17,7 +17,6 @@ import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.view.adapter.HorizontalAvatarsAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.dialog_edit_profile.avatarsLoading
 import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
 class LoginEnterDataFragment : BaseFragment() {

@@ -29,7 +29,6 @@ import org.greenrobot.eventbus.ThreadMode
 
 class MainViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
@@ -37,10 +36,6 @@ class MainViewModel @ViewModelInject constructor(
     private val firebaseEvent: FirebaseEvent,
     private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
-
-    companion object {
-        private const val USERNAME_MIN_LENGTH = 3
-    }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
@@ -60,20 +55,15 @@ class MainViewModel @ViewModelInject constructor(
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
 
-    // edit profile dialog
-    val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
-    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
-    val isMute: MutableLiveData<Boolean> = MutableLiveData()
-
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
 
     init {
         // set initial value
         isMute.value = false
-        profileUpdated.value = UserModel(0, null, null, 1)
-
         serials.value = arrayListOf()
         videoGroups.value = arrayListOf()
         EventBus.getDefault().register(this)
@@ -94,88 +84,7 @@ class MainViewModel @ViewModelInject constructor(
         }
     }
 
-    fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)
-
-    fun getUserAge(): Int = profileUpdated.value?.age ?: kotlin.run { 0 }
-
     fun getUserAvatar(): String? = profileUpdated.value?.avatar
-
-    private fun isAgeOk(age: Int): Boolean = age > 0
-
-    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
-
-    fun hasActiveSubscription(): Boolean = subscriptionTimeEnds > 0
-
-    fun getSubscriptionTimeLeft(): Long = subscriptionTimeEnds
-
-    fun updateProfile(newUserName: String, newAge: Int, newAvatar: String?) {
-        if (!isNameOk(newUserName)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            return
-        } else if (newUserName.length < USERNAME_MIN_LENGTH) {
-            errorEvent.value = ErrorEvent(textRes = R.string.login_username_error_short)
-            return
-        } else if (newUserName.onlyContainNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            return
-        } else if (newUserName.containPhoneNumber()) {
-            errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            return
-        } else if (newUserName.containForbiddenNames()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-            return
-        }
-
-        if (!isAgeOk(newAge)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
-            return
-        }
-
-        if (!hasConnection())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result =
-                profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.profile_updated_successfully)
-                    // set new age
-                    val currentProfile = profileUpdated.value!!
-                    currentProfile.age = newAge
-                    currentProfile.fullName = newUserName
-                    currentProfile.avatar = newAvatar
-
-                    profileUpdated.value = currentProfile
-                }
-                is Result.Error -> handleError(result.error)
-            }
-            dismissEditProfilePopup.value = true
-            stopLoading()
-        }
-    }
-
-    fun getAvatars() {
-        if (!hasConnection())
-            return
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars()) {
-                is Result.Success -> {
-                    val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarCats
-                }
-                else -> {
-                    avatars.value = arrayListOf()
-                }
-            }
-        }
-    }
 
     /**
      * Get main menu's items
@@ -358,30 +267,6 @@ class MainViewModel @ViewModelInject constructor(
             }
         }
     }
-
-    /**
-     * Log out
-     */
-    fun logout() {
-        if (!hasConnection())
-            return
-
-        if (isLoading())
-            return
-
-        loading.value = true
-        viewModelScope.launch {
-            when (val result = authRepositoryUseCase.revokeToken()) {
-                is Result.Success -> {
-                    videoRepositoryUseCase.deleteAllFav()
-                    userLoggedOut.value = true
-                }
-                is Result.Error -> handleError(result.error)
-            }
-            loading.value = false
-        }
-    }
-
 
     /**
      * start playing song

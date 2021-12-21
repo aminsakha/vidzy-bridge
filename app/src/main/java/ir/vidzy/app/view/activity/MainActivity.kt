@@ -8,27 +8,21 @@ import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
-import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.dialog.EditProfileDialog
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_search.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -48,8 +42,6 @@ class MainActivity : BaseActivity() {
     private var backedOnce = false
 
     private var mainMenuVisible = false
-
-    private var editProfileDialog: DialogFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -204,7 +196,7 @@ class MainActivity : BaseActivity() {
                 }
             } else {
                 userAvatarParent.setVidzyClickListener {
-                    showEditProfileDialog()
+                    ProfileActivity.showProfile(this)
                 }
             }
         }
@@ -272,25 +264,6 @@ class MainActivity : BaseActivity() {
                     }
                 )
 
-        }
-
-        // edit profile
-        viewModel.dismissEditProfilePopup.observe(this) { dismiss ->
-            if (dismiss) {
-                editProfileDialog?.dismiss()
-            }
-        }
-
-        viewModel.avatars.observe(this) { avatars ->
-            editProfileDialog?.let {
-                (it as EditProfileDialog).setAvatars(avatars)
-            }
-        }
-
-        viewModel.userLoggedOut.observe(this) { loggedOut ->
-            if (loggedOut) {
-                resetApp()
-            }
         }
 
         viewModel.subscriptionActivated.observe(this) { activated ->
@@ -381,46 +354,10 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                showEditProfileDialog()
+                ProfileActivity.showProfile(this)
             }
         }
     }
-
-    private fun showEditProfileDialog() {
-        editProfileDialog = DialogManager.showEditProfileDialog(
-            this,
-            viewModel.getUserName(this),
-            viewModel.getUserAge(),
-            viewModel.getUserAvatar(),
-            onNewData = { name, age, avatar ->
-                viewModel.updateProfile(name, age, avatar)
-            }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
-                viewModel.sendOpenSubscriptionFromProfilePage()
-                viewModel.sendMetrixOpenSubscriptionFromProfilePage()
-                lifecycleScope.launch {
-                    editProfileDialog?.dismiss()
-                    delay(1000)
-                    SubscriptionActivity.showSubscription(
-                        this@MainActivity,
-                        BuildConfig.PAYMENT_REDIRECT_URL
-                    )
-                }
-            }, onLogout = {
-                showConfirmLogoutDialog()
-            })
-        viewModel.getAvatars()
-    }
-
-    private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialog(this,
-            getString(R.string.dialog_logout_message),
-            onPositive = {
-                viewModel.logout()
-            }, onNegative = {
-                // just dismiss dialog, do nothing
-            })
-    }
-
 
     /**
      *  MainMenu animations

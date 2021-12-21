@@ -142,6 +142,7 @@
     <dimen name="home_main_menu_category_image_corner_size">80dp</dimen>
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">80dp</dimen>
+    <dimen name="edit_profile_avatar_bg_corner_radios">38dp</dimen>
     <dimen name="edit_profile_age_list_height">65dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">60dp</dimen>
     <dimen name="edit_profile_avatar_list_height">180dp</dimen>

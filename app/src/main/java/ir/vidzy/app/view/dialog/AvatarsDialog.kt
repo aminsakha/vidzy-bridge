@@ -1,11 +1,9 @@
 package ir.vidzy.app.view.dialog
 
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -13,46 +11,27 @@ import com.google.android.material.tabs.TabLayoutMediator
 import ir.vidzy.app.R
 import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.AvatarPagerAdapter
-import kotlinx.android.synthetic.main.dialog_edit_profile.*
-import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList
-import kotlinx.android.synthetic.main.dialog_edit_profile.avatarsLoading
-import kotlinx.android.synthetic.main.dialog_edit_profile.userAvatar
-import kotlinx.android.synthetic.main.fragment_login_enter_data.*
+import kotlinx.android.synthetic.main.dialog_avatars.*
+import kotlinx.android.synthetic.main.fragment_login_enter_data.avatarsLoading
 import kotlinx.android.synthetic.main.row_avatar_item.view.avatar
 import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.*
 
 
-class EditProfileDialog : BaseDialog() {
+class AvatarsDialog : BaseDialog() {
 
-    private lateinit var onNewData: (String, Int, String?) -> Unit
+    private lateinit var onNewAvatar: (String?) -> Unit
 
-    private var subscriptionTimeEnds: Long = 0
-    private lateinit var onBuySubscription: () -> Unit
-    private lateinit var onLogout: () -> Unit
 
-    private var currentAge = 0
-    private var currentName: String? = null
     private var currentAvatar: String? = null
     private var avatarsList: MutableList<AvatarsModel> = arrayListOf()
 
     fun setValues(
-        currentName: String?,
-        currentAge: Int = 0,
         currentAvatar: String? = null,
-        onNewData: (String, Int, String?) -> Unit,
-        subscriptionTimeEnds: Long,
-        onBuySubscription: () -> Unit,
-        onLogout: () -> Unit,
-    ): EditProfileDialog {
-        this.currentName = currentName
-        this.currentAge = currentAge
+        onNewAvatar: (String?) -> Unit
+    ): AvatarsDialog {
         this.currentAvatar = currentAvatar
-        this.onNewData = onNewData
-        this.subscriptionTimeEnds = subscriptionTimeEnds
-        this.onBuySubscription = onBuySubscription
-        this.onLogout = onLogout
+        this.onNewAvatar = onNewAvatar
         return this
     }
 
@@ -61,31 +40,14 @@ class EditProfileDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_edit_profile, container)
+        return inflater.inflate(R.layout.dialog_avatars, container)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // set current name and avatar
-        if (!TextUtils.isEmpty(currentName))
-            edtUsername.setText(currentName)
         userAvatar.loadAvatar(currentAvatar)
 
-        if (subscriptionTimeEnds > 0) {
-            subscriptionStatus.text = timeLeft(
-                (subscriptionTimeEnds - System.currentTimeMillis()) / 1000
-            )
-            btnBuySubscription.gone()
-        } else {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
-            btnBuySubscription.show()
-        }
-
-        btnBuySubscription.setVidzyClickListener { onBuySubscription() }
-
-        // set age range list
-        initAgeRange()
         // set avatars list
         initAvatarsList()
 
@@ -96,14 +58,8 @@ class EditProfileDialog : BaseDialog() {
             }
         }, 500)
 
-        //click listeners
         btnUpdateProfile.setVidzyClickListener {
-            onNewData(edtUsername.text.toString(), currentAge, currentAvatar)
-        }
-
-        btnLogout.setVidzyClickListener {
-            onLogout()
-            dismiss()
+            onNewAvatar(currentAvatar)
         }
 
         btnCloseDialog.setVidzyClickListener {
@@ -121,8 +77,8 @@ class EditProfileDialog : BaseDialog() {
             avatarsPager?.adapter?.let {
                 (it as AvatarPagerAdapter).addAll(avatarsList)
                 initTabPager()
+                avatarsPager.show()
             }
-            avatarsPagerBg?.unFade()
         }
     }
 
@@ -138,7 +94,9 @@ class EditProfileDialog : BaseDialog() {
             }
         avatarsPager.adapter = avatarPagerAdapter
         initTabPager()
-        avatarsPagerBg?.unFade()
+        if (!avatarsList.isNullOrEmpty())
+            avatarsPager.show()
+
         startAvatarLoading()
     }
 
@@ -201,63 +159,6 @@ class EditProfileDialog : BaseDialog() {
         }
     }
 
-    /**
-     * Age range
-     */
-    private fun initAgeRange() {
-        ageRangeList.layoutManager =
-            LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
-        ageRangeList.itemAnimator = null
-        val ageRangeAdapter =
-            AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
-                currentAge = newAge
-            }
-        ageRangeList.adapter = ageRangeAdapter
-
-        if (currentAge > 0) {
-            val index = ageRangeAdapter.setCurrentAge(currentAge)
-            if (index >= 0)
-                ageRangeList.layoutManager?.let {
-                    it.scrollToPosition(index)
-                }
-        }
-
-        rightArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
-                )
-            }
-        }
-        leftArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
-                )
-            }
-        }
-    }
-
-    /**
-     * Subscription days left
-     */
-    private fun timeLeft(secondsLeft: Long): String =
-        when {
-            secondsLeft < 60 * 60 -> {
-                //less than one hour
-                getString(R.string.subscription_time_less_than_hour)
-            }
-            secondsLeft < 24 * 60 * 60 -> {
-                //less than one day
-                getString(R.string.subscription_time_less_than_day)
-            }
-            else -> {
-//                val daysLeft = secondsLeft / (24 * 60 * 60)
-                getString(R.string.subscription_time_left)
-            }
-        }
 
 }
 

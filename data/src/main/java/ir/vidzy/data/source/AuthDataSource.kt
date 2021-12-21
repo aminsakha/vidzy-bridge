@@ -3,6 +3,7 @@ package ir.vidzy.data.source
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
@@ -25,6 +26,7 @@ class AuthDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
     private val subscriptionDataSource: SubscriptionDataSource,
     private val userDAO: UserDAO,
+    private val favDAO: FavDAO,
     private val vidzyPref: VidzyPreferences,
     private val cacher: Cacher,
     private val firebaseEvent: FirebaseEvent,
@@ -244,6 +246,7 @@ class AuthDataSource @Inject constructor(
             authApiService.revokeToken(vidzyPref.refreshToken!!)) {
             is NetworkResponse.Success -> {
                 userDAO.removeTable()
+                favDAO.removeAll()
                 vidzyPref.clearAll()
                 cacher.clearDiskCache()
                 return Result.Success(Unit)
