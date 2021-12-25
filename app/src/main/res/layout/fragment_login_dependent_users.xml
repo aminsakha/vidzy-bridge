@@ -19,12 +19,14 @@
         <TextView
             android:id="@+id/pageTitle"
             style="@style/LoginTitle"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
             android:layout_width="wrap_content"
             android:text="@string/login_choose_dependent_user"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginTop="@dimen/margin_padding_xNormal"
 
             />
 
@@ -70,8 +72,10 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnRegister"
             style="@style/LoginTitle"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
             android:layout_marginTop="@dimen/margin_padding_xNormal"
-            android:textSize="@dimen/text_size_xNormal"
             android:text="@string/login_are_you_new_user"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
