@@ -175,7 +175,7 @@ class ProfileViewModel @ViewModelInject constructor(
 
 
     /**
-     * get subscription time ends onResume
+     * get subscription time ends onCreate
      */
 
     fun getSubscriptionTimeEnds() {

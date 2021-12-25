@@ -40,7 +40,7 @@ class ProfileActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
-
+        viewModel.getSubscriptionTimeEnds()
         initViews()
         initObservers()
     }
@@ -213,7 +213,6 @@ class ProfileActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.getSubscriptionTimeEnds()
     }
 
 }

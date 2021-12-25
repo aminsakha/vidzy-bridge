@@ -65,6 +65,7 @@ class LoginValidateCodeFragment : BaseFragment() {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
                 txtViewEnterCode.requestFocus()
+                viewModel.confirmOtpCode()
             }
             false
         }

@@ -62,6 +62,7 @@ class LoginEnterMobileFragment: BaseFragment() {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
                 parent.requestFocus()
+                viewModel.getDependentUsers()
             }
             false
         }
