@@ -60,6 +60,7 @@ android {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
+
 //            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
 //            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
 //            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
@@ -201,6 +202,11 @@ dependencies {
     //Image Loading
     implementation deps.glide.runtime
     kapt deps.glide.compiler
+
+    //Exo player
+    implementation deps.exo_player
+    implementation deps.exo_player_hls
+
 
     //Stream
     implementation deps.pod_stream

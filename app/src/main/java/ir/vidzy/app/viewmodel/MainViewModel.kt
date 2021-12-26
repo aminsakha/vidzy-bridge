@@ -290,10 +290,11 @@ class MainViewModel @ViewModelInject constructor(
     fun toggleMainIntro() {
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
+            isMute.value = true
         } else {
             MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
         }
-        isMute.value = MusicManager.getInstance().isMute
     }
 
     override fun onCleared() {
@@ -304,28 +305,6 @@ class MainViewModel @ViewModelInject constructor(
     /**
      * Firebase send events methods
      */
-
-    private fun sendOpenAppLoginModeEvent() {
-        firebaseEvent.openAppLoginMode()
-    }
-
-
-    fun sendOpenSubscriptionFromProfilePage() {
-        firebaseEvent.openSubscriptionFromProfilePage()
-    }
-
-    /**
-     * Metrix send events methods
-     */
-
-    private fun sendMetrixOpenAppLoginModeEvent() {
-        metricsEvent.openAppLoginMode()
-    }
-
-    fun sendMetrixOpenSubscriptionFromProfilePage() {
-        metricsEvent.openSubscriptionFromProfilePage()
-    }
-
 
     fun sendClickOnVideo(title: String) {
         firebaseEvent.clickOnVideo(title)

@@ -150,7 +150,7 @@
     <dimen name="edit_profile_age_list_height">45dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
-    <dimen name="edit_profile_avatar_list_item_size">40dp</dimen>
+    <dimen name="edit_profile_avatar_list_item_size">65dp</dimen>
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>

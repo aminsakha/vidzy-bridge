@@ -146,7 +146,7 @@
     <dimen name="edit_profile_age_list_height">65dp</dimen>
     <dimen name="edit_profile_avatar_tab_height">60dp</dimen>
     <dimen name="edit_profile_avatar_list_height">180dp</dimen>
-    <dimen name="edit_profile_avatar_list_item_size">65dp</dimen>
+    <dimen name="edit_profile_avatar_list_item_size">70dp</dimen>
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">24dp</dimen>

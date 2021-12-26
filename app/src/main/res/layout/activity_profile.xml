@@ -1,161 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:paddingTop="@dimen/content_top_padding">
 
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnBack"
-        style="@style/ImageButton"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        app:ib_icon="@drawable/ic_close" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
 
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnLogout"
-        style="@style/ImageButton"
-        app:ib_icon="@drawable/ic_logout"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <ScrollView
+            android:id="@+id/profileScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-<!--    Avatar-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/userAvatarParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/userAvatar"
-            android:layout_width="@dimen/edit_profile_avatar_size"
-            android:layout_height="@dimen/edit_profile_avatar_size"
-            android:layout_margin="@dimen/margin_padding_xTiny"
-            android:src="@mipmap/ic_default_avatar" />
-
-    </com.gigamole.library.ShadowLayout>
-
-<!--    Subscription-->
-    <TextView
-        android:id="@+id/subscriptionStatus"
-        style="@style/Text.White.Bold"
-        android:textSize="@dimen/text_size_xxNormal"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="@dimen/margin_padding_normal"
-        android:paddingLeft="@dimen/margin_padding_xNormal"
-        android:paddingRight="@dimen/margin_padding_xNormal"
-        app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
-        app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
 
-    <TextView
-        android:id="@+id/btnBuySubscription"
-        style="@style/Button.Green"
-        android:layout_height="wrap_content"
-        android:minWidth="0dp"
-        android:paddingLeft="@dimen/margin_padding_small"
-        android:paddingTop="@dimen/margin_padding_tiny"
-        android:paddingRight="@dimen/margin_padding_small"
-        android:paddingBottom="@dimen/margin_padding_tiny"
-        android:text="@string/dialog_update_buy_subscription"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="@+id/subscriptionStatus"
-        app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/subscriptionStatus" />
+                <ir.vidzy.app.view.widget.ImageButton
+                    android:id="@+id/btnBack"
+                    style="@style/ImageButton"
+                    android:layout_marginRight="@dimen/margin_padding_small"
+                    app:ib_icon="@drawable/ic_close"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/centerGuideline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.5" />
+                <ir.vidzy.app.view.widget.ImageButton
+                    android:id="@+id/btnLogout"
+                    style="@style/ImageButton"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    app:ib_icon="@drawable/ic_logout"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <!--    Avatar-->
+                <com.gigamole.library.ShadowLayout
+                    android:id="@+id/userAvatarParent"
+                    style="@style/ShadowLayout.Bottom.Wrap"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:id="@+id/userAvatar"
+                        android:layout_width="@dimen/edit_profile_avatar_size"
+                        android:layout_height="@dimen/edit_profile_avatar_size"
+                        android:layout_margin="@dimen/margin_padding_xTiny"
+                        android:src="@mipmap/ic_default_avatar" />
+
+                </com.gigamole.library.ShadowLayout>
+
+                <!--    Subscription-->
+                <TextView
+                    android:id="@+id/subscriptionStatus"
+                    style="@style/Text.White.Bold"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
+                    android:paddingLeft="@dimen/margin_padding_xNormal"
+                    android:paddingRight="@dimen/margin_padding_xNormal"
+                    android:textSize="@dimen/text_size_xxNormal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
+                    app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
 
 
-    <!--name title-->
-    <TextView
-        android:id="@+id/txtNameTitle"
-        style="@style/Text.White"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
-        android:text="@string/dialog_update_profile_name_title"
-        app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnBuySubscription" />
+                <TextView
+                    android:id="@+id/btnBuySubscription"
+                    style="@style/Button.Green"
+                    android:layout_height="wrap_content"
+                    android:minWidth="0dp"
+                    android:paddingLeft="@dimen/margin_padding_small"
+                    android:paddingTop="@dimen/margin_padding_tiny"
+                    android:paddingRight="@dimen/margin_padding_small"
+                    android:paddingBottom="@dimen/margin_padding_tiny"
+                    android:text="@string/dialog_update_buy_subscription"
+                    android:visibility="visible"
+                    app:layout_constraintBottom_toBottomOf="@+id/subscriptionStatus"
+                    app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/subscriptionStatus" />
 
-    <!--username-->
-    <EditText
-        android:id="@+id/edtUsername"
-        style="@style/EditText"
-        android:layout_width="0dp"
-        android:layout_marginLeft="@dimen/margin_padding_large"
-        android:layout_marginTop="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_large"
-        android:maxLength="25"
-        app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtNameTitle" />
+                <androidx.constraintlayout.widget.Guideline
+                    android:id="@+id/centerGuideline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:layout_constraintGuide_percent="0.5" />
 
-    <!--age title-->
-    <TextView
-        android:id="@+id/txtAgeTitle"
-        style="@style/Text.White"
-        android:text="@string/dialog_update_profile_age_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/centerGuideline"
-        app:layout_constraintTop_toTopOf="@+id/txtNameTitle" />
 
-    <!--age range-->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/ageRangeList"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/edit_profile_age_list_height"
-        android:layout_marginTop="@dimen/margin_padding_small"
-        android:fadingEdge="horizontal"
-        android:fadingEdgeLength="@dimen/margin_padding_normal"
-        android:paddingLeft="@dimen/margin_padding_tiny"
-        android:paddingRight="@dimen/margin_padding_tiny"
-        android:requiresFadingEdge="horizontal"
-        app:layout_constraintEnd_toStartOf="@+id/rightArrow"
-        app:layout_constraintStart_toEndOf="@+id/leftArrow"
-        app:layout_constraintTop_toBottomOf="@+id/txtAgeTitle" />
+                <!--name title-->
+                <TextView
+                    android:id="@+id/txtNameTitle"
+                    style="@style/Text.White"
+                    android:layout_marginTop="@dimen/margin_padding_xNormal"
+                    android:text="@string/dialog_update_profile_name_title"
+                    app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/btnBuySubscription" />
 
-    <!--right arrow-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/rightArrow"
-        android:layout_width="@dimen/iconSize_normal"
-        android:layout_height="@dimen/iconSize_normal"
-        android:layout_marginRight="@dimen/margin_padding_xSmall"
-        android:rotation="180"
-        app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/ageRangeList"
-        app:srcCompat="@drawable/ic_edit_profile_arrow" />
+                <!--username-->
+                <EditText
+                    android:id="@+id/edtUsername"
+                    style="@style/EditText"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="@dimen/margin_padding_large"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:layout_marginRight="@dimen/margin_padding_large"
+                    android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                    android:maxLength="25"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/txtNameTitle" />
 
-    <!--left arrow-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/leftArrow"
-        android:layout_width="@dimen/iconSize_normal"
-        android:layout_height="@dimen/iconSize_normal"
-        android:layout_marginLeft="@dimen/margin_padding_xSmall"
-        app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
-        app:layout_constraintStart_toStartOf="@+id/centerGuideline"
-        app:layout_constraintTop_toTopOf="@+id/ageRangeList"
-        app:srcCompat="@drawable/ic_edit_profile_arrow" />
+                <!--age title-->
+                <TextView
+                    android:id="@+id/txtAgeTitle"
+                    style="@style/Text.White"
+                    android:text="@string/dialog_update_profile_age_title"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="@+id/centerGuideline"
+                    app:layout_constraintTop_toTopOf="@+id/txtNameTitle" />
+
+                <!--age range-->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/ageRangeList"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/edit_profile_age_list_height"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:fadingEdge="horizontal"
+                    android:fadingEdgeLength="@dimen/margin_padding_normal"
+                    android:paddingLeft="@dimen/margin_padding_tiny"
+                    android:paddingRight="@dimen/margin_padding_tiny"
+                    android:requiresFadingEdge="horizontal"
+                    app:layout_constraintEnd_toStartOf="@+id/rightArrow"
+                    app:layout_constraintStart_toEndOf="@+id/leftArrow"
+                    app:layout_constraintTop_toBottomOf="@+id/txtAgeTitle" />
+
+                <!--right arrow-->
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/rightArrow"
+                    android:layout_width="@dimen/iconSize_normal"
+                    android:layout_height="@dimen/iconSize_normal"
+                    android:layout_marginRight="@dimen/margin_padding_xSmall"
+                    android:rotation="180"
+                    app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+                    app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+                <!--left arrow-->
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/leftArrow"
+                    android:layout_width="@dimen/iconSize_normal"
+                    android:layout_height="@dimen/iconSize_normal"
+                    android:layout_marginLeft="@dimen/margin_padding_xSmall"
+                    app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                    app:layout_constraintStart_toStartOf="@+id/centerGuideline"
+                    app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+                    app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </ScrollView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
     <TextView
         android:id="@+id/btnUpdateProfile"
         style="@style/Button.Primary"
         android:layout_gravity="center_horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:text="@string/dialog_update_profile_confirm_button" />
+        android:text="@string/dialog_update_profile_confirm_button"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -77,7 +77,10 @@ class ProfileActivity : BaseActivity() {
 
         userAvatarParent.setVidzyClickListener { showAvatarsDialog() }
 
-        btnBuySubscription.setVidzyClickListener { SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL) }
+        btnBuySubscription.setVidzyClickListener {
+            viewModel.sendOpenSubscriptionFromProfilePage()
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
+        }
 
         btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
