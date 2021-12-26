@@ -136,19 +136,40 @@ class SingleVideoViewModel @ViewModelInject constructor(
             return
         }
         if (podStreamer == null) {
-            podStreamer = PodStreamer(userToken!!, videoWebView, object : EventListener {
+            podStreamer = PodStreamer(userToken!!, videoWebView,  object : EventListener {
+                override fun onStartRegister() {
+                    videoIsLoading.value = true
+                }
+
                 override fun onRegister() {
                     Logger.d("video registered ")
                 }
 
                 override fun onStartStream() {
+                    Logger.d("stream started ...")
                     videoIsLoading.value = false
-                    if (readyForFirstTime)
-                        sendPlayVideoEvent(getVideoTitle())
                 }
 
                 override fun onStopStream() {
                     videoIsLoading.value = false
+                    Logger.d("stream stopped")
+                }
+
+                override fun onNextVideo() {
+                    Logger.d("next video played")
+                }
+
+                override fun onEndVideo() {
+                    Logger.d("video ended")
+                }
+
+                override fun onVideoPlaying() {
+                    Logger.d("Video is playing")
+                }
+
+                override fun onError(content: String?) {
+                    super.onError(content)
+                    Logger.d("Stream Error : $content")
                 }
 
             })
