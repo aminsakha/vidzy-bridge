@@ -202,6 +202,11 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
+    //Exo player
+    implementation deps.exo_player
+    implementation deps.exo_player_hls
+
+
     //Stream
     implementation deps.pod_stream
 

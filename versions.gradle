@@ -133,6 +133,7 @@ deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
 deps.additive_animation = "at.wirecube:additive_animations:${versions.additive_animation}"
 
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
+deps.exo_player_hls = "com.google.android.exoplayer:exoplayer-hls:$versions.exo_player"
 deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layout"
 
 deps.pod_stream = "com.github.FanapSoft:offlinestreamsdk-beta:$versions.pod_stream"
