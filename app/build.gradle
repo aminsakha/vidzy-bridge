@@ -10,7 +10,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 5
-def versionPatch = 4
+def versionPatch = 5
 def versionDebug = 1
 
 
@@ -60,6 +60,7 @@ android {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
+
 //            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
 //            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
 //            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL

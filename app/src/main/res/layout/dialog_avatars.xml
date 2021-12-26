@@ -57,15 +57,15 @@
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/avatarsPager"
             android:layout_width="match_parent"
-            android:background="@drawable/bg_edit_avatar_list"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/avatarPagerTabLayout"
             android:layout_marginTop="-1dp"
             android:layout_marginBottom="-4dp"
-            android:paddingBottom="@dimen/margin_padding_large"
+            android:background="@drawable/bg_edit_avatar_list"
             android:paddingLeft="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_normal"
-            android:layout_height="match_parent"
-            android:visibility="invisible"
-            android:layout_below="@+id/avatarPagerTabLayout"/>
+            android:paddingBottom="@dimen/margin_padding_large"
+            android:visibility="invisible" />
 
         <!--Avatars-->
         <com.google.android.material.tabs.TabLayout

@@ -14,6 +14,8 @@ import ir.vidzy.app.util.extension.containPhoneNumber
 import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.firebase.FirebaseEvent
+import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -23,7 +25,9 @@ import kotlinx.coroutines.launch
 class ProfileViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val metricsEvent: MetricsEvent,
+    private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
 
     companion object {
@@ -181,5 +185,13 @@ class ProfileViewModel @ViewModelInject constructor(
     fun getSubscriptionTimeEnds() {
         subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
+
+
+    fun sendOpenSubscriptionFromProfilePage() {
+        firebaseEvent.openSubscriptionFromProfilePage()
+        metricsEvent.openSubscriptionFromProfilePage()
+    }
+
+
 
 }

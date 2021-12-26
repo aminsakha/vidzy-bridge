@@ -159,7 +159,6 @@ class SingleVideoActivity : BaseActivity() {
 //                videoImage.show()
 //            }
 
-            videoTitle.text = viewModel.getVideoTitle()
 
             // check lock state
             if (viewModel.isVideoLocked()) {
