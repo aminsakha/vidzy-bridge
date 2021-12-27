@@ -74,6 +74,18 @@ class ProfileViewModel @ViewModelInject constructor(
         }
     }
 
+    fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
+                is Result.Success -> {
+                    subscriptionTimeEnds = response.data
+                    // nothing to do just update subscription remained time in pref
+                }
+            }
+        }
+    }
+
+
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
 
     fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 0 }

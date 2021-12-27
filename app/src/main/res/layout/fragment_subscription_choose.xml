@@ -10,32 +10,21 @@
         android:gravity="center"
         >
 
-        <TextView
-            android:id="@+id/subscriptionsListTitle"
-            style="@style/Text.White.Bold"
-            android:layout_marginTop="@dimen/margin_padding_xNormal"
-            android:text="@string/subscription_plan_dialog_title"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:textSize="@dimen/text_size_xHeader" />
-
-
         <!--subscriptions-->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/subscriptionsList"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toEndOf="@id/subscriptionsListLeftArrow"
-            app:layout_constraintEnd_toStartOf="@id/subscriptionsListRightArrow"
             android:layout_gravity="center"
             android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
             android:paddingLeft="@dimen/margin_padding_xTiny"
             android:paddingRight="@dimen/margin_padding_xTiny"
-            app:layout_constraintTop_toBottomOf="@id/subscriptionsListTitle"
-            android:layout_marginTop="@dimen/margin_padding_xxNormal"
-            android:requiresFadingEdge="horizontal" />
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/subscriptionsListRightArrow"
+            app:layout_constraintStart_toEndOf="@id/subscriptionsListLeftArrow"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!--right arrow-->
         <androidx.appcompat.widget.AppCompatImageView

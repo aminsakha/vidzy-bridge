@@ -32,6 +32,17 @@
         app:layout_constraintTop_toTopOf="@id/topGuideline" />
 
     <TextView
+        android:id="@+id/txtSelectedPlanTitle"
+        style="@style/Text.White.Bold"
+        android:text="@string/subscription_plan_dialog_title"
+        android:textSize="@dimen/text_size_xHeader"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/subscriptionContentFrame"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        />
+
+    <TextView
         android:id="@+id/btnSubscriptionAction"
         style="@style/Button.Green"
         android:layout_alignBottom="@+id/subscriptionContentFrame"

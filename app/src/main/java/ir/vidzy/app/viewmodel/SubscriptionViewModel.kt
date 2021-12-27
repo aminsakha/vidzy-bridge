@@ -10,6 +10,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
@@ -169,6 +170,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
                     if (response.data.active) {
                         voucher = voucherHash
                         calculatePrices(response.data.discountPercentage.toFloat())
+                        messageEvent.value = MessageEvent(textRes = R.string.subscription_voucher_applied)
                     } else {
                         errorEvent.value =
                             (R.string.subscription_voucher_not_active_error).toErrorEvent()

@@ -9,15 +9,19 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
+import com.google.android.exoplayer2.ui.PlayerControlView
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.exoplayer2.util.Util
 import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.show
 import kotlinx.android.synthetic.main.activity_pooya_live_show_ativity.*
 
 
-class PooyaLiveShowActivity : AppCompatActivity() {
+class PooyaLiveShowActivity : BaseActivity() {
 
 
     private var playerView: PlayerView? = null
@@ -33,6 +37,16 @@ class PooyaLiveShowActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         urlStream = "https://aio.arvanlive.com/hls/pooya/pooya.m3u8"
         playerView = pooyaExoPlayer
+
+        playerView?.setControllerVisibilityListener { visibility ->
+            if (visibility == View.VISIBLE) {
+                btnBackPooya.show()
+            } else {
+                btnBackPooya.gone()
+            }
+        }
+
+        btnBackPooya.setOnClickListener { onBackPressed() }
     }
 
     override fun onPause() {
@@ -72,7 +86,9 @@ class PooyaLiveShowActivity : AppCompatActivity() {
         if (Util.SDK_INT < 24 || player == null) {
             initializePlayer()
         }
+        MusicManager.getInstance().pauseMusic()
     }
+
 
     @SuppressLint("InlinedApi")
     private fun hideSystemUi() {

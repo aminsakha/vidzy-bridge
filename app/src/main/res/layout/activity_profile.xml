@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingTop="@dimen/content_top_padding">
@@ -53,7 +54,18 @@
 
                 </com.gigamole.library.ShadowLayout>
 
+
                 <!--    Subscription-->
+                <ir.vidzy.app.view.widget.ImageButton
+                    android:id="@+id/editAvatar"
+                    style="@style/ImageButton"
+                    app:ib_icon="@drawable/ic_edit_avatar"
+                    app:ib_size="SMALL"
+                    app:layout_constraintBottom_toBottomOf="@+id/userAvatarParent"
+                    app:layout_constraintEnd_toEndOf="@+id/userAvatarParent"
+                    app:layout_constraintHorizontal_bias="1.0"
+                    app:layout_constraintStart_toStartOf="@+id/userAvatarParent" />
+
                 <TextView
                     android:id="@+id/subscriptionStatus"
                     style="@style/Text.White.Bold"
