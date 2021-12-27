@@ -143,7 +143,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun shareUrl(): String {
-        return if (BuildConfig.FLAVOR == "bazaar")
+        return if (isBazaarVersion)
             getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
         else
             getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
@@ -154,10 +154,10 @@ class SingleVideoActivity : BaseActivity() {
     private fun setVideo(video: VideoModel?) {
         video?.let {
             viewModel.setVideo(it)
-//            viewModel.getVideoImage()?.let { image ->
-//                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-//                videoImage.show()
-//            }
+            viewModel.getVideoImage()?.let { image ->
+                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                videoImage.show()
+            }
 
 
             // check lock state
@@ -329,8 +329,7 @@ class SingleVideoActivity : BaseActivity() {
                 } else {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()
-//
-//                    videoImage.gone()
+                    videoImage.gone()
                     videoLoading.stop()
                     btnPlayVideo.hide()
                 }

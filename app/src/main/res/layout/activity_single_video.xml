@@ -92,10 +92,10 @@
             android:id="@+id/videoView"
             style="@style/Player" />
 
-<!--        <ImageView-->
-<!--            android:id="@+id/videoImage"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="match_parent"/>-->
+        <ImageView
+            android:id="@+id/videoImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"

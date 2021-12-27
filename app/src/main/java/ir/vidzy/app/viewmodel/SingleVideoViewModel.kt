@@ -17,6 +17,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
@@ -35,7 +36,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val firebaseEvent: FirebaseEvent,
     private val metricsEvent: MetricsEvent
-) : BaseViewModel() {
+) : BaseViewModel(), EventListener{
 
     private var userToken: String? = ""
 
@@ -136,45 +137,54 @@ class SingleVideoViewModel @ViewModelInject constructor(
             return
         }
         if (podStreamer == null) {
-            podStreamer = PodStreamer(userToken!!, videoWebView,  object : EventListener {
-                override fun onStartRegister() {
-                    videoIsLoading.value = true
-                }
-
-                override fun onRegister() {
-                    Logger.d("video registered ")
-                }
-
-                override fun onStartStream() {
-                    Logger.d("stream started ...")
-                    videoIsLoading.value = false
-                }
-
-                override fun onStopStream() {
-                    videoIsLoading.value = false
-                    Logger.d("stream stopped")
-                }
-
-                override fun onNextVideo() {
-                    Logger.d("next video played")
-                }
-
-                override fun onEndVideo() {
-                    Logger.d("video ended")
-                }
-
-                override fun onVideoPlaying() {
-                    Logger.d("Video is playing")
-                }
-
-                override fun onError(content: String?) {
-                    super.onError(content)
-                    Logger.d("Stream Error : $content")
-                }
-
-            })
+            podStreamer = PodStreamer(userToken!!, videoWebView, this)
         }
     }
+
+    override fun onRegister() {
+        Logger.d("on video registered")
+        sendPlayVideoEvent(getVideoTitle())
+        videoIsLoading.postValue(false)
+    }
+
+    override fun onStartRegister() {
+        Logger.d("on start register")
+        videoIsLoading.postValue(true)
+    }
+
+    override fun onStartStream() {
+        Logger.d("on start stream")
+//        videoIsLoading.value = true
+    }
+
+    override fun onStopStream() {
+        Logger.d("on stop stream")
+    }
+
+    override fun onVideoPlaying() {
+        Logger.d("on video playing")
+        videoIsLoading.postValue(false)
+        videoIsPlaying.postValue(true)
+    }
+
+    override fun onEndVideo() {
+        Logger.d("video End")
+        videoIsPlaying.postValue(false)
+    }
+
+    override fun onNextVideo() {
+        Logger.d("on next video")
+        newVideoIsPlaying.postValue("")
+    }
+
+    override fun onError(content: String?) {
+        super.onError(content)
+        Logger.d("on Error : $content")
+        errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+        videoIsLoading.postValue(false)
+        videoIsPlaying.postValue(false)
+    }
+
 
     private fun refreshTokenAndSetMediaSource() {
         viewModelScope.launch {
@@ -197,7 +207,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private fun addVideoToPlayer(videoModel: VideoModel) {
         videoModel.videoHash?.let {
             podStreamer?.apply {
-                videoIsLoading.value = true
+                videoIsLoading.value = false
                 prepareStreaming(it, "main-server", "360", playlistHash)
             }
             // for times that we update video after buy subscription and related videos already exists
