@@ -39,8 +39,7 @@ class ProfileViewModel @ViewModelInject constructor(
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
 
-    var subscriptionTimeEnds: Long = 0
-        private set
+    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
     fun setNewName(newName : String) {
@@ -78,7 +77,7 @@ class ProfileViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
                 is Result.Success -> {
-                    subscriptionTimeEnds = response.data
+                    subscriptionTimeEnds.value = response.data
                     // nothing to do just update subscription remained time in pref
                 }
             }
@@ -195,7 +194,7 @@ class ProfileViewModel @ViewModelInject constructor(
      */
 
     fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
+        subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
 

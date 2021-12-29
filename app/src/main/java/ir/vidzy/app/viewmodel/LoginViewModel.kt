@@ -14,10 +14,10 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 
@@ -25,7 +25,6 @@ class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val metricsEvent: MetricsEvent,
     private val firebaseEvent: FirebaseEvent
 ) : BaseViewModel() {
@@ -34,7 +33,7 @@ class LoginViewModel @ViewModelInject constructor(
         private const val MOBILE_NUMBER_LENGTH = 11
         private const val USERNAME_MIN_LENGTH = 3
         private const val OTP_CODE_LENGTH = 6
-        private const val MAX_DEPENDENT_USERS_COUNT = 5
+        private const val MAX_DEPENDENT_USERS_COUNT = 2
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
     }
@@ -96,7 +95,9 @@ class LoginViewModel @ViewModelInject constructor(
                 mobileNumber = it
             }
 
-            authRepositoryUseCase.getSavesUserName()?.let { username = it }
+            authRepositoryUseCase.getSavesUserName()?.let {
+                username = it
+            }
         }
     }
 
@@ -413,13 +414,13 @@ class LoginViewModel @ViewModelInject constructor(
                 )) {
                 is Result.Success -> {
                     getTokenEvent()
-                    getFavouritesFromServerAndSaveInDb()
+                    showSuccessLogin()
                 }
                 is Result.Error -> {
-                    stopLoading()
                     errorEvent.value = result.error.toEvent()
                 }
             }
+            stopLoading()
         }
     }
 
@@ -514,21 +515,6 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun getFavouritesFromServerAndSaveInDb() {
-        viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFavourites(pageNum = 1, pageSize = 100)) {
-                is Result.Success -> {
-                    val faves = response.data.map {
-                        it.postId
-                    }
-                    videoRepositoryUseCase.insertAllFav(faves)
-                }
-                is Result.Error -> handleError(response.error)
-            }
-            stopLoading()
-            showSuccessLogin()
-        }
-    }
 
 
     /**

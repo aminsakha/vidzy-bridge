@@ -18,8 +18,7 @@ import javax.inject.Inject
 class VideoDataSource @Inject constructor(
     private val remoteVideoDataSource: RemoteVideoDataSource,
     private val cachedVideoDataSource: CachedVideoDataSource,
-    private val vidzyPreferences: VidzyPreferences,
-    private val favDAO: FavDAO
+    private val vidzyPreferences: VidzyPreferences
 ) {
 
     fun getToken(): String? = vidzyPreferences.userToken
@@ -103,53 +102,6 @@ class VideoDataSource @Inject constructor(
 
     suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> =
         remoteVideoDataSource.searchForVideo(vidzyPreferences.hasSubscription(), page, name)
-
-    /**
-     * Fav & unFave
-     */
-
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> =
-        remoteVideoDataSource.getFavouriteVideos(vidzyPreferences.hasSubscription(), page, pageSize)
-
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return remoteVideoDataSource.addToFavourites(entityId, postId)
-    }
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return remoteVideoDataSource.removeFromFavourites(entityId, postId)
-    }
-    /**
-     * Favourite dao function implementation
-     */
-    suspend fun insertFav(postId: Long) {
-        favDAO.insert(FavEntity(postId))
-    }
-
-    suspend fun insertAllFav(postIds: List<Long>) {
-        favDAO.insertAll(postIds.map { FavEntity(it) })
-    }
-
-    suspend fun deleteFav(postId: Long) {
-        favDAO.remove(postId)
-    }
-
-    suspend fun getAllFavFromDb(): List<Long>? {
-        return favDAO.getAll()?.map { it.postId }
-    }
-
-    suspend fun isFav (postId: Long) : Boolean {
-        return favDAO.isFav(postId)
-    }
-
-    suspend fun deleteAll() {
-        favDAO.removeAll()
-    }
 
 
 }

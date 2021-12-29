@@ -14,6 +14,7 @@ import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
+import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IAuthRepository
@@ -40,12 +41,13 @@ class AuthModule {
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
         subscriptionDataSource: SubscriptionDataSource,
+        favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         favDAO: FavDAO,
         vidzyPref: VidzyPreferences,
         cacher: Cacher,
         firebaseEvent: FirebaseEvent,
         metricsEvent: MetricsEvent
-    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, userDAO, favDAO, vidzyPref, cacher, firebaseEvent, metricsEvent)
+    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, favouriteDataSource, userDAO, favDAO, vidzyPref, cacher, firebaseEvent, metricsEvent)
 
 }

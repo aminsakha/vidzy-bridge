@@ -24,6 +24,7 @@
     <dimen name="margin_padding_normal">15dp</dimen>
     <dimen name="margin_padding_xNormal">20dp</dimen>
     <dimen name="margin_padding_xxNormal">25dp</dimen>
+    <dimen name="margin_padding_xxxNormal">28dp</dimen>
     <dimen name="margin_padding_large">30dp</dimen>
     <dimen name="margin_padding_xLarge">40dp</dimen>
     <dimen name="margin_padding_xxLarge">50dp</dimen>
@@ -115,7 +116,7 @@
     <dimen name="dialog_update_list_height">110dp</dimen>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.12</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.08</item>
     <item name="login_bottom_guideline_percent" format="float" type="dimen">0.88</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.9</item>
@@ -148,7 +149,7 @@
     <dimen name="edit_profile_avatar_size">70dp</dimen>
     <dimen name="edit_profile_avatar_bg_corner_radios">27dp</dimen>
     <dimen name="edit_profile_age_list_height">45dp</dimen>
-    <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
+    <dimen name="edit_profile_avatar_tab_height">50dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
     <dimen name="edit_profile_avatar_list_item_size">65dp</dimen>
 

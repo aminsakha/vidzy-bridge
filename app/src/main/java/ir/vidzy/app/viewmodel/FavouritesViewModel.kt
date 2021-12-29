@@ -9,11 +9,12 @@ import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class FavouritesViewModel @ViewModelInject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val firebaseEvent: FirebaseEvent,
     private val metricsEvent: MetricsEvent
 ) : BaseViewModel() {
@@ -46,7 +47,7 @@ class FavouritesViewModel @ViewModelInject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFavourites(pageNum = videosPageNum)
+            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum)
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {

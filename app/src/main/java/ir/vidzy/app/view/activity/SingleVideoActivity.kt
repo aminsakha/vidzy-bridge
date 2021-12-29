@@ -295,11 +295,15 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
+            // set isFullScreen flag true because os can't
+            // detect it and toast bot show in middle of screen
+            errorEvent.showToast(this, isFullScreen = true)
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
+            // set isFullScreen flag true because os can't
+            // detect it and toast bot show in middle of screen
+            messageEvent.showToast(this, isFullScreen = true)
         }
 
         viewModel.videoIsLoading.observe(this) {
@@ -336,7 +340,7 @@ class SingleVideoActivity : BaseActivity() {
                 keepScreenOn()
             } else {
                 if (!viewModel.isVideoLoading())
-                    btnPlayVideo.show()
+                    //btnPlayVideo.show()
                 disableKeepScreenOn()
             }
         }

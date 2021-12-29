@@ -25,6 +25,7 @@ class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
     private val subscriptionDataSource: SubscriptionDataSource,
+    private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
     private val vidzyPref: VidzyPreferences,
@@ -157,12 +158,14 @@ class AuthDataSource @Inject constructor(
         return when (val response =
             authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
             is NetworkResponse.Success -> {
+                vidzyPref.loggedInMobileNumber = mobileNumber
                 Logger.d("confirmOTP : isNewUser =  $isNewUser")
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
                     return if (!isNewUser) {
+                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                         getProfile(userEntity)
                     } else {
                         updateProfile(userEntity, name, age, avatar)

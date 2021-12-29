@@ -143,7 +143,7 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun showFragment(fragment: BaseFragment) {
-        showFragment(fragment, R.id.loginContentFrame)
+        showFragment(fragment, R.id.loginContentFrame, false)
     }
 
 

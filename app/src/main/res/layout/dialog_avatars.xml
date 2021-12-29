@@ -72,12 +72,14 @@
             android:id="@+id/avatarPagerTabLayout"
             android:layout_width="match_parent"
             android:layout_height="@dimen/edit_profile_avatar_tab_height"
+            android:layout_below="@+id/avatarBg"
+            android:layout_toLeftOf="@+id/avatarBg"
+            android:layout_marginEnd="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:background="@color/transparent"
             app:tabBackground="@color/transparent"
-            android:layout_below="@+id/avatarBg"
-            app:tabIndicatorColor="@color/transparent"
             app:tabIndicator="@drawable/bg_avatar_selected_tab"
+            app:tabIndicatorColor="@color/transparent"
             app:tabIndicatorFullWidth="false" />
 
     </RelativeLayout>
