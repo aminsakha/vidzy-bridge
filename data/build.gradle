@@ -17,6 +17,12 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // default config
+        buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
+        buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
+        buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
+        buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
     }
 
     buildTypes {

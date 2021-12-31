@@ -1,8 +1,8 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.model.response.RefreshTokenResponse
+import ir.vidzy.data.model.response.adapter.GenericResponse
 import ir.vidzy.data.model.response.adapter.Response
-
 import retrofit2.Call
 import retrofit2.http.Header
 import retrofit2.http.POST

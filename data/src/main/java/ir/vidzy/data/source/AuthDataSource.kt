@@ -1,6 +1,7 @@
 package ir.vidzy.data.source
 
 import ir.kidzy.logger.Logger
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
@@ -46,6 +47,32 @@ class AuthDataSource @Inject constructor(
     }
 
     suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        // Check for tester mobile number
+        if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+            // get user access token
+            when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
+                is NetworkResponse.Success -> {
+                    response.body.singleResult?.let { tokenResponse ->
+                        saveUserAccessToken(tokenResponse.accessToken, BuildConfig.TESTER_REFRESH_TOKEN)
+                        val userEntity = UserEntity(
+                            BuildConfig.TESTER_USER_ID.toLong(),
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_USERNAME,
+                            null,
+                            null,
+                            null,
+                            null,
+                            0
+                        )
+                        getProfile(userEntity)
+                        return Result.Error(Error.TestUser)
+                    }
+                }
+            }
+            Result.Error(Error.Unknown)
+        }
+
+
         return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let { dependentUsers ->

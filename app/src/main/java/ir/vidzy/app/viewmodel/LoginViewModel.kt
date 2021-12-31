@@ -13,6 +13,7 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
@@ -322,7 +323,13 @@ class LoginViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    if (result.error is Error.TestUser) {
+                        // show successful login
+                        stopLoading()
+                        showSuccessLogin()
+                    } else {
+                        errorEvent.value = result.error.toEvent()
+                    }
                 }
             }
         }

@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.firebase.FirebaseEvent
@@ -16,6 +17,7 @@ import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.data.util.Cacher
+import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Singleton

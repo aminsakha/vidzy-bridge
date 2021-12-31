@@ -19,4 +19,6 @@ sealed class Error {
     object NoCache : Error()
 
     object Unknown : Error()
+
+    object TestUser : Error()
 }
