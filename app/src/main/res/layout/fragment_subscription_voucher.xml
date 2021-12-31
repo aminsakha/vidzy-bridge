@@ -4,8 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:fitsSystemWindows="true"
-    android:layout_height="match_parent"
-    android:gravity="center">
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    >
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
@@ -17,15 +18,6 @@
         style="@style/GuideLine.Left"
         app:layout_constraintGuide_percent="0.85" />
 
-    <TextView
-        android:id="@+id/txtSelectedPlanTitle"
-        style="@style/Text.White.Bold"
-        android:text="@string/subscription_plan_dialog_title"
-        android:textSize="@dimen/text_size_xHeader"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
 
     <TextView
         android:id="@+id/txtWalletCredit"
@@ -36,7 +28,8 @@
         android:visibility="gone"
         tools:visibility="visible"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintTop_toBottomOf="@+id/txtSelectedPlanTitle" />
+        app:layout_constraintTop_toTopOf="parent"
+        />
 
     <TextView
         android:id="@+id/walletCredit"

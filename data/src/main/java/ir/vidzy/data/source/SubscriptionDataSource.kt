@@ -47,9 +47,8 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
-                    return Result.Success(getSubscriptionTimeLeft())
                 }
-                Result.Error(Error.Unknown)
+                Result.Success(getSubscriptionTimeLeft())
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getErrorMessage()))

@@ -16,10 +16,12 @@ enum class ImageSize {ACTUAL, LARGE, MEDIUM, SMALL}
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     val density: Float = context.resources.displayMetrics.density
-    return if (density == 0.75f) {
-        ImageSize.SMALL
+    return if (BuildConfig.FLAVOR == "podbox") {
+        ImageSize.ACTUAL
+    } else if (density == 0.75f) {
+        ImageSize.MEDIUM
     } else if (density >= 1.0f && density < 1.5f) {
-        ImageSize.SMALL
+        ImageSize.MEDIUM
     } else if (density == 1.5f) {
         ImageSize.MEDIUM
     } else if (density > 1.5f && density <= 2.0f) {

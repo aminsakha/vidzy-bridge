@@ -40,6 +40,7 @@ class ProfileActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
+        viewModel.updateActiveSubscriptionStatus()
         viewModel.getSubscriptionTimeEnds()
         initViews()
         initObservers()
@@ -75,7 +76,7 @@ class ProfileActivity : BaseActivity() {
             viewModel.updateProfile()
         }
 
-        userAvatarParent.setVidzyClickListener { showAvatarsDialog() }
+        editAvatar.setVidzyClickListener { showAvatarsDialog() }
 
         btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()

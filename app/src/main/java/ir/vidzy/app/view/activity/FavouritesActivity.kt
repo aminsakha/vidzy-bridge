@@ -35,7 +35,7 @@ class FavouritesActivity : BaseActivity() {
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         favouritesList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
             SingleVideoActivity.showVideo(this, video)

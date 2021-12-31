@@ -24,9 +24,8 @@
         android:id="@+id/favouritesList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fadingEdge="vertical"
-        android:fadingEdgeLength="@dimen/margin_padding_normal"
-        android:requiresFadingEdge="vertical"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/margin_padding_large"
         android:layout_below="@+id/btnBack" />
 
     <com.airbnb.lottie.LottieAnimationView
