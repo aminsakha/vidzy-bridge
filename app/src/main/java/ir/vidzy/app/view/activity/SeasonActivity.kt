@@ -163,6 +163,10 @@ class SeasonActivity : BaseActivity() {
             }
         }
 
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
         viewModel.title.observe(this) {
             txtTitle.text = it
         }

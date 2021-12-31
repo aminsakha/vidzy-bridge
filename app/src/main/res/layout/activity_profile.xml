@@ -8,8 +8,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fitsSystemWindows="true"
-        >
+        android:fitsSystemWindows="true">
 
         <ScrollView
             android:id="@+id/profileScrollView"
@@ -24,19 +23,19 @@
                 <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnBack"
                     style="@style/ImageButton"
-                    android:layout_marginRight="@dimen/margin_padding_small"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
-                    app:ib_icon="@drawable/ic_close_blue"
-                    app:layout_constraintEnd_toEndOf="parent"
+                    app:ib_icon="@drawable/ic_back_button"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnLogout"
                     style="@style/ImageButton"
-                    android:layout_marginLeft="@dimen/margin_padding_small"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
+                    android:layout_marginRight="@dimen/margin_padding_small"
                     app:ib_icon="@drawable/ic_logout"
-                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <!--    Avatar-->
@@ -85,12 +84,12 @@
                     style="@style/Button.Green"
                     android:layout_height="wrap_content"
                     android:minWidth="0dp"
-                    android:textSize="@dimen/text_size_xNormal"
                     android:paddingLeft="@dimen/margin_padding_small"
                     android:paddingTop="@dimen/margin_padding_tiny"
                     android:paddingRight="@dimen/margin_padding_small"
                     android:paddingBottom="@dimen/margin_padding_tiny"
                     android:text="@string/dialog_update_buy_subscription"
+                    android:textSize="@dimen/text_size_xNormal"
                     android:visibility="visible"
                     app:layout_constraintBottom_toBottomOf="@+id/subscriptionStatus"
                     app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"

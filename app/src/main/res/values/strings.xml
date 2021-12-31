@@ -18,6 +18,8 @@
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
     <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
     <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
+    <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
+
 
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">‏%s دقیقه قبل</string>
