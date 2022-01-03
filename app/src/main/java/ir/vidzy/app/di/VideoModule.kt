@@ -9,13 +9,15 @@ import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
+import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.data.source.cache.CachedVideoDataSource
 import ir.vidzy.data.source.remote.RemoteVideoDataSource
 import ir.vidzy.data.util.Cacher
-import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.repository.IVideoRepository
+import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
 
@@ -50,8 +52,21 @@ class VideoModule {
     fun providesVideoDataSource(
         remoteVideoDataSource: RemoteVideoDataSource,
         cachedVideoDataSource: CachedVideoDataSource,
-        vidzyPreferences: VidzyPreferences,
-        favDAO: FavDAO
-    ) = VideoDataSource(remoteVideoDataSource, cachedVideoDataSource, vidzyPreferences, favDAO)
+        vidzyPreferences: VidzyPreferences
+    ) = VideoDataSource(remoteVideoDataSource, cachedVideoDataSource, vidzyPreferences)
+
+
+
+    @Provides
+    fun provideFavouriteRepositoryUseCase(favouriteRepository: FavouriteRepository) =
+        FavouriteRepositoryUseCase(favouriteRepository)
+
+
+    @Provides
+    fun providesFavouriteDataSource(
+        videoApiService: VideoApiService,
+        favDAO: FavDAO,
+        vidzyPreferences: VidzyPreferences
+    ) = FavouriteDataSource(videoApiService, favDAO, vidzyPreferences)
 
 }

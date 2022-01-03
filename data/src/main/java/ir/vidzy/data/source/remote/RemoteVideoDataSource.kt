@@ -201,46 +201,6 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
-    /**
-     * Fav & unFave
-     */
-
-    suspend fun getFavouriteVideos(hasSubscription: Boolean, page: Int, pageSize: Int): Result<List<Video>> {
-        return when (val response =
-            videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    if (it.isNotEmpty())
-                        return Result.Success(it.map { item -> item.toDomain(hasSubscription) })
-                }
-                Result.Error(Error.NotFound)
-            }
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
-            }
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return when (videoApiService.addToFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> Result.Success(Unit)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return when (videoApiService.removeFromFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> Result.Success(Unit)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
-
 
     private fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
         return if (page - 1 == 0) {

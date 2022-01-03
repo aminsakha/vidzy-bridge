@@ -32,11 +32,12 @@ const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 /**
  * Show fragment in a container
  */
-fun FragmentActivity.showFragment(fragment: BaseFragment, @IdRes containerViewId: Int) {
+fun FragmentActivity.showFragment(fragment: BaseFragment, @IdRes containerViewId: Int, hasAnim: Boolean = true) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
     //in & out transitions
-    fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    if (hasAnim)
+        fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
     fragmentTransition.replace(
         containerViewId,
         fragment,

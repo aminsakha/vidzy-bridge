@@ -9,6 +9,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -47,6 +48,8 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
+                }?:kotlin.run {
+                    setSubscriptionTimeLeft(0)
                 }
                 Result.Success(getSubscriptionTimeLeft())
             }

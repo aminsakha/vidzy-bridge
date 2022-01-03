@@ -40,24 +40,14 @@ class ProfileActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
-        viewModel.updateActiveSubscriptionStatus()
         viewModel.getSubscriptionTimeEnds()
+        viewModel.updateActiveSubscriptionStatus()
         initViews()
         initObservers()
     }
 
     private fun initViews() {
         initAgeRange()
-
-        if (viewModel.subscriptionTimeEnds > 0) {
-            subscriptionStatus.text = timeLeft(
-                (viewModel.subscriptionTimeEnds - System.currentTimeMillis()) / 1000
-            )
-            btnBuySubscription.gone()
-        } else {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
-            btnBuySubscription.show()
-        }
 
         edtUsername.addTextChangedListener(object : TextWatcher {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
@@ -86,6 +76,18 @@ class ProfileActivity : BaseActivity() {
         btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
         btnBack.setVidzyClickListener { onBackPressed() }
+    }
+
+    private fun changeSubscriptionStatus(timeEnd : Long) {
+        if (timeEnd - System.currentTimeMillis() > 0) {
+            subscriptionStatus.text = timeLeft(
+                (timeEnd - System.currentTimeMillis()) / 1000
+            )
+            btnBuySubscription.gone()
+        } else {
+            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
+            btnBuySubscription.show()
+        }
     }
 
     private fun setUserData() {
@@ -174,6 +176,11 @@ class ProfileActivity : BaseActivity() {
 
 
     private fun initObservers() {
+
+        viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
+            changeSubscriptionStatus(timeEnd)
+        }
+
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }

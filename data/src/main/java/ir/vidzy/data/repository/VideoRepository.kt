@@ -46,40 +46,4 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.searchForVideo(page, videoName)
     }
 
-    override suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<Video>> {
-        return videoDataSource.getFavouriteVideos(pageNum, pageSize)
-    }
-
-    override suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return videoDataSource.addToFavourites(entityId, postId)
-    }
-
-    override suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return videoDataSource.removeFromFavourites(entityId, postId)
-    }
-
-    override suspend fun insertFav(postId: Long) {
-        videoDataSource.insertFav(postId)
-    }
-
-    override suspend fun insertAllFav(postIds: List<Long>) {
-        videoDataSource.insertAllFav(postIds)
-    }
-
-    override suspend fun deleteFav(postId: Long) {
-        videoDataSource.deleteFav(postId)
-    }
-
-    override suspend fun getAllFavFromDb(): List<Long>? {
-        return videoDataSource.getAllFavFromDb()
-    }
-
-    override suspend fun isFav (postId: Long): Boolean{
-        return videoDataSource.isFav(postId)
-    }
-
-    override suspend fun deleteAllFav() {
-        videoDataSource.deleteAll()
-    }
-
 }

@@ -24,6 +24,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.FirebaseEvent
 import ir.vidzy.data.firebase.MetricsEvent
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -34,6 +35,7 @@ import kotlinx.coroutines.*
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val firebaseEvent: FirebaseEvent,
@@ -375,10 +377,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    videoRepositoryUseCase.insertFav(videoModel.postId)
+                    favouriteRepositoryUseCase.insertFav(videoModel.postId)
                     sendClickOnFave(title = getVideoTitle())
                     messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
                     videoModel.isFaved = true
@@ -391,7 +393,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     private fun getFavFromDb() {
         viewModelScope.launch {
-            when (videoRepositoryUseCase.isFav(videoModel.postId)) {
+            when (favouriteRepositoryUseCase.isFav(videoModel.postId)) {
                 true -> {
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
@@ -412,10 +414,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    videoRepositoryUseCase.deleteFav(videoModel.postId)
+                    favouriteRepositoryUseCase.deleteFav(videoModel.postId)
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_remove_from_favourite)
                     videoModel.isFaved = false

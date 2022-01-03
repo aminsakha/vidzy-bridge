@@ -26,11 +26,12 @@
     <dimen name="margin_padding_normal">24dp</dimen>
     <dimen name="margin_padding_xNormal">28dp</dimen>
     <dimen name="margin_padding_xxNormal">34dp</dimen>
+    <dimen name="margin_padding_xxxNormal">36dp</dimen>
     <dimen name="margin_padding_large">38dp</dimen>
     <dimen name="margin_padding_xLarge">50dp</dimen>
     <dimen name="margin_padding_xxLarge">60dp</dimen>
     <dimen name="margin_padding_xxxLarge">80dp</dimen>
-    <dimen name="margin_padding_huge">120dp</dimen>
+    <dimen name="margin_padding_huge">150dp</dimen>
 
 
 
@@ -144,7 +145,7 @@
     <dimen name="edit_profile_avatar_size">80dp</dimen>
     <dimen name="edit_profile_avatar_bg_corner_radios">38dp</dimen>
     <dimen name="edit_profile_age_list_height">65dp</dimen>
-    <dimen name="edit_profile_avatar_tab_height">60dp</dimen>
+    <dimen name="edit_profile_avatar_tab_height">70dp</dimen>
     <dimen name="edit_profile_avatar_list_height">180dp</dimen>
     <dimen name="edit_profile_avatar_list_item_size">70dp</dimen>
 

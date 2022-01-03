@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.Guideline
@@ -76,7 +77,7 @@
         android:id="@+id/btnBack"
         style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

@@ -32,6 +32,8 @@ class SeasonViewModel @ViewModelInject constructor(
 
     private var serialId: Long by initOnce()
     private var seasonId: Long by initOnce()
+    private var isSerial : Boolean = false
+    private var isSeason : Boolean = false
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
     val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -40,6 +42,8 @@ class SeasonViewModel @ViewModelInject constructor(
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+    fun isSeasonDataLoaded () = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
 
     init {
         seasons.value = arrayListOf()
@@ -55,12 +59,25 @@ class SeasonViewModel @ViewModelInject constructor(
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
+        this.isSerial = true
+        this.isSeason = false
         getAllSeasonsAndEpisodes()
     }
 
     fun setSeasonIdAndLoadSeasons(seasonId: Long) {
         this.seasonId = seasonId
+        this.isSeason = true
+        this.isSerial = false
         getAllEpisodes()
+    }
+
+    fun reloadData (){
+        if(isSerial){
+            getAllSeasonsAndEpisodes()
+        }
+        else{
+            getAllEpisodes()
+        }
     }
 
     /**
@@ -80,6 +97,7 @@ class SeasonViewModel @ViewModelInject constructor(
             return
 
         startLoading()
+        noConnectionError.value = false
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
@@ -95,6 +113,9 @@ class SeasonViewModel @ViewModelInject constructor(
                 }
                 is Result.Error -> {
                     when(response.error) {
+                        is Error.Network -> {
+                            noConnectionError.value = true
+                        }
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
                     }
@@ -132,6 +153,7 @@ class SeasonViewModel @ViewModelInject constructor(
             return
 
         startLoading()
+        noConnectionError.value = false
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
                 is Result.Success -> {
@@ -146,6 +168,7 @@ class SeasonViewModel @ViewModelInject constructor(
                 }
                 is Result.Error -> {
                     when(response.error) {
+                        is Error.Network -> noConnectionError.value = true
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
                     }

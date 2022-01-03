@@ -7,11 +7,11 @@ import ir.vidzy.app.view.widget.Toaster
 
 class MessageEvent(text: String = "", @StringRes textRes: Int = 0) : PopupEvent(text, textRes) {
 
-    override fun showToast(context: Context) {
+    override fun showToast(context: Context, isFullScreen : Boolean) {
         if (!TextUtils.isEmpty(text))
-            Toaster.message(context, text)
+            Toaster.message(context, text, isFullScreen = isFullScreen)
         else if (textRes > 0)
-            Toaster.message(context, textRes)
+            Toaster.message(context, textRes,isFullScreen = isFullScreen)
     }
 
 }

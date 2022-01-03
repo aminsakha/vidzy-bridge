@@ -31,29 +31,4 @@ interface IVideoRepository {
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
-    /**
-     * Fav and unFav
-     */
-
-    suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<Video>>
-
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit>
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit>
-
-    /**
-     * Room database
-     */
-
-    suspend fun insertFav(postId: Long)
-
-    suspend fun deleteFav(postId: Long)
-
-    suspend fun insertAllFav(postIds: List<Long>)
-
-    suspend fun getAllFavFromDb(): List<Long>?
-
-    suspend fun isFav (postId: Long) : Boolean
-
-    suspend fun deleteAllFav()
 }

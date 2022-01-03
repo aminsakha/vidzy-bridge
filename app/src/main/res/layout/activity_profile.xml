@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:paddingTop="@dimen/content_top_padding">
+    android:layout_height="match_parent">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -24,17 +23,19 @@
                 <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnBack"
                     style="@style/ImageButton"
-                    android:layout_marginRight="@dimen/margin_padding_small"
-                    app:ib_icon="@drawable/ic_close"
-                    app:layout_constraintEnd_toEndOf="parent"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    android:layout_marginTop="@dimen/margin_padding_xSmall"
+                    app:ib_icon="@drawable/ic_back_button"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnLogout"
                     style="@style/ImageButton"
-                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    android:layout_marginTop="@dimen/margin_padding_xSmall"
+                    android:layout_marginRight="@dimen/margin_padding_small"
                     app:ib_icon="@drawable/ic_logout"
-                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <!--    Avatar-->
@@ -72,7 +73,7 @@
                     android:layout_marginTop="@dimen/margin_padding_normal"
                     android:paddingLeft="@dimen/margin_padding_xNormal"
                     android:paddingRight="@dimen/margin_padding_xNormal"
-                    android:textSize="@dimen/text_size_xxNormal"
+                    android:textSize="@dimen/text_size_xNormal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
                     app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
@@ -88,6 +89,7 @@
                     android:paddingRight="@dimen/margin_padding_small"
                     android:paddingBottom="@dimen/margin_padding_tiny"
                     android:text="@string/dialog_update_buy_subscription"
+                    android:textSize="@dimen/text_size_xNormal"
                     android:visibility="visible"
                     app:layout_constraintBottom_toBottomOf="@+id/subscriptionStatus"
                     app:layout_constraintEnd_toStartOf="@+id/subscriptionStatus"
@@ -107,9 +109,10 @@
                 <!--name title-->
                 <TextView
                     android:id="@+id/txtNameTitle"
-                    style="@style/Text.White"
+                    style="@style/Text.White.Bold"
                     android:layout_marginTop="@dimen/margin_padding_xNormal"
                     android:text="@string/dialog_update_profile_name_title"
+                    android:textSize="@dimen/text_size_xxNormal"
                     app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/btnBuySubscription" />
@@ -132,8 +135,9 @@
                 <!--age title-->
                 <TextView
                     android:id="@+id/txtAgeTitle"
-                    style="@style/Text.White"
+                    style="@style/Text.White.Bold"
                     android:text="@string/dialog_update_profile_age_title"
+                    android:textSize="@dimen/text_size_xxNormal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="@+id/centerGuideline"
                     app:layout_constraintTop_toTopOf="@+id/txtNameTitle" />
@@ -158,7 +162,7 @@
                     android:id="@+id/rightArrow"
                     android:layout_width="@dimen/iconSize_normal"
                     android:layout_height="@dimen/iconSize_normal"
-                    android:layout_marginRight="@dimen/margin_padding_xSmall"
+                    android:layout_marginRight="@dimen/margin_padding_large"
                     android:rotation="180"
                     app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
                     app:layout_constraintEnd_toEndOf="parent"
