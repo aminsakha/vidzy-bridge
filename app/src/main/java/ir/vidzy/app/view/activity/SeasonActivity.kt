@@ -6,15 +6,17 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
-import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
+import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_season.*
 
 @AndroidEntryPoint
@@ -157,9 +159,19 @@ class SeasonActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                seasonNoData.unFade()
+                showNoDataView()
             } else {
                 seasonNoData.fade()
+            }
+        }
+
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            if (noConnection) {
+                if (!viewModel.isSeasonDataLoaded())
+                    showNoConnectionView()
+            } else {
+                // hide noData
+                seasonNoData.hide()
             }
         }
 
@@ -169,6 +181,31 @@ class SeasonActivity : BaseActivity() {
 
         viewModel.title.observe(this) {
             txtTitle.text = it
+        }
+    }
+
+    private fun showNoConnectionView() {
+        if (seasonNoData.isFade()) {
+            seasonNoData.show()
+            seasonNoData.setData(
+                R.drawable.ic_no_connection,
+                R.string.error_no_network_try_again,
+                R.string.retry
+            ) {
+                seasonNoData.fade()
+                viewModel.reloadData()
+            }
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(seasonNoData)
+        }
+    }
+
+    private fun showNoDataView() {
+        if (seasonNoData.isFade()) {
+            seasonNoData.show()
+            seasonNoData.setData(
+                R.drawable.ic_no_video,
+                R.string.season_not_found_error
+            )
         }
     }
 
