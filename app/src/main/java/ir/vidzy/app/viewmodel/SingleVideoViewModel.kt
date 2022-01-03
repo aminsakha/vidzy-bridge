@@ -12,10 +12,12 @@ import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
+import com.google.gson.Gson
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -37,6 +39,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val firebaseEvent: FirebaseEvent,
     private val metricsEvent: MetricsEvent
 ) : BaseViewModel(), EventListener{
+
+    companion object {
+        private const val DEFAULT_VIDEO_QUALITY = "360"
+    }
 
     private var userToken: String? = ""
 
@@ -141,25 +147,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    override fun onRegister() {
-        Logger.d("on video registered")
-        sendPlayVideoEvent(getVideoTitle())
-        videoIsLoading.postValue(false)
-    }
-
-    override fun onStartRegister() {
-        Logger.d("on start register")
-        videoIsLoading.postValue(true)
-    }
-
-    override fun onStartStream() {
-        Logger.d("on start stream")
-//        videoIsLoading.value = true
-    }
-
-    override fun onStopStream() {
-        Logger.d("on stop stream")
-    }
 
     override fun onVideoPlaying() {
         Logger.d("on video playing")
@@ -167,22 +154,61 @@ class SingleVideoViewModel @ViewModelInject constructor(
         videoIsPlaying.postValue(true)
     }
 
-    override fun onEndVideo() {
-        Logger.d("video End")
+    override fun onEndVideo(content: String) {
+        Logger.d("video End, content is: $content")
         videoIsPlaying.postValue(false)
-    }
-
-    override fun onNextVideo() {
-        Logger.d("on next video")
-        newVideoIsPlaying.postValue("")
     }
 
     override fun onError(content: String?) {
-        super.onError(content)
         Logger.d("on Error : $content")
-        errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+        content?.let {
+            val videoErrorModel : VideoErrorModel = Gson().fromJson(it,VideoErrorModel::class.java)
+            when(videoErrorModel.errorCode) {
+                HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                    refreshTokenAndSetMediaSource()
+                }
+                HttpURLConnection.HTTP_NOT_FOUND -> {
+                    errorEvent.value =
+                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
+                }
+                HttpURLConnection.HTTP_FORBIDDEN -> {
+                    errorEvent.value =
+                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
+                }
+                else -> {
+                    errorEvent.value =
+                        ErrorEvent(textRes = R.string.video_play_source_error)
+                }
+            }
+        }?: run {
+            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+        }
+    }
+
+    override fun onNextVideo(videoHash: String) {
+        Logger.d("on next video, videoHash is : $videoHash")
+        newVideoIsPlaying.postValue(findVideoHashInRelatedVideos(videoHash))
+    }
+
+    private fun findVideoHashInRelatedVideos(videoHash: String) : String {
+        relativeVideos.value?.forEach { video ->
+            video.videoHash?.let {
+                if (it == videoHash)
+                    return video.title
+            }
+        }
+        return ""
+    }
+
+    override fun onRegister(content: String) {
+        Logger.d("on video registered")
+        sendPlayVideoEvent(getVideoTitle())
         videoIsLoading.postValue(false)
-        videoIsPlaying.postValue(false)
+    }
+
+    override fun onStartRegister(content: String) {
+        Logger.d("on start register")
+        videoIsLoading.postValue(true)
     }
 
 
@@ -192,6 +218,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
+                    // TODO : set new token to the SDK
                     addVideoToPlayer(videoModel)
                 }
                 is Result.Error -> {
@@ -201,58 +228,18 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun createVideoUrlFromHash(videoHash: String): String =
-        BuildConfig.VIDEO_BASE_URL + videoHash
-
     private fun addVideoToPlayer(videoModel: VideoModel) {
         videoModel.videoHash?.let {
+            podStreamer
             podStreamer?.apply {
                 videoIsLoading.value = false
-                prepareStreaming(it, "main-server", "360", playlistHash)
+                playlistHash.add(0, it)
+                prepareStreaming(DEFAULT_VIDEO_QUALITY, playlistHash)
             }
             // for times that we update video after buy subscription and related videos already exists
 //            addVideosToPlayer(relativeVideos.value)
         }
 
-    }
-
-    private fun addVideosToPlayer(videos: MutableList<VideoModel>?) {
-//        videos?.let { relatedVideos ->
-//            val mediaSource: MutableList<MediaSource> = mutableListOf()
-//            relatedVideos.forEach { video ->
-//                createMediaSource(video)?.let {
-//                    playlist.add(video)
-//                    mediaSource.add(it)
-//                }
-//            }
-//            videoPlayer?.apply {
-//                addMediaSources(mediaSource)
-//            }
-//        }
-
-
-    }
-
-    private fun createMediaSource(videoModel: VideoModel): MediaSource? {
-        videoModel.videoHash?.let { hash ->
-            val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
-                .setUserAgent("ExoPlayer_Vidzy")
-                .setDefaultRequestProperties(hashMapOf("Authorization" to "Bearer $userToken"))
-            return ProgressiveMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(
-                    MediaItem.Builder()
-                        .setUri(createVideoUrlFromHash(hash))
-                        .setMediaMetadata(
-                            MediaMetadata.Builder()
-                                .setTitle(videoModel.title)
-                                .build()
-                        )
-                        .build()
-                )
-
-        }
-
-        return null
     }
 
     fun playVideo() {

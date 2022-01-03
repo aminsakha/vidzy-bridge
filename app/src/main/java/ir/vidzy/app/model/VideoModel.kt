@@ -32,3 +32,5 @@ data class VideoModel(
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
+
+class VideoErrorModel(val errorMessage: String, val errorCode: Int)
