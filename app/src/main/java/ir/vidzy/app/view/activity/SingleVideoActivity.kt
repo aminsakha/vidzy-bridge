@@ -347,6 +347,7 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.newVideoIsPlaying.observe(this) { title ->
             videoTitle.text = title
+
         }
 
         // Fav

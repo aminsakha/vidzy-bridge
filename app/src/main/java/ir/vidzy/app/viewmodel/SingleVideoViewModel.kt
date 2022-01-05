@@ -130,13 +130,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
     }
 
 
-    private fun updateVideo(videoModel: VideoModel) {
+    private fun updateVideo(videoModel: VideoModel, addToPlayer: Boolean = true) {
+        Logger.d("update video model, title is: ${videoModel.title} and add to player : $addToPlayer")
         this.videoModel = videoModel
         getFavFromDb()
-
-        newVideoIsPlaying.value = videoModel.title
-
-        addVideoToPlayer(videoModel)
+        newVideoIsPlaying.postValue(videoModel.title)
+        if (addToPlayer)
+            addVideoToPlayer(videoModel)
     }
 
     fun initialPlayer(videoWebView: WebView) {
@@ -156,9 +156,40 @@ class SingleVideoViewModel @ViewModelInject constructor(
         videoIsPlaying.postValue(true)
     }
 
-    override fun onEndVideo(content: String) {
-        Logger.d("video End, content is: $content")
+    override fun onEndVideo(videoHash: String) {
+        Logger.d("video End, videoHash is: $videoHash")
         videoIsPlaying.postValue(false)
+        // play next video
+        relativeVideos.value?.let { playList ->
+            val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoHash)
+            val nextVideo = if (currentlyPlayedVideo>=0) {
+                if (currentlyPlayedVideo > playList.lastIndex)
+                    null
+                else
+                    playList[currentlyPlayedVideo + 1]
+            } else {
+                // play first related video
+                playList[0]
+            }
+
+            nextVideo?.let { podStreamer?.apply { nextVideo.videoHash?.let { it1 ->
+                Logger.d("playing next media ....")
+                nextMedia(userToken!!,
+                    it1, DEFAULT_VIDEO_QUALITY
+                )
+                updateVideo(nextVideo, false)
+            } } }
+        }
+    }
+
+    private fun findVideoHashInRelatedVideos(videoHash: String) : Int {
+        relativeVideos.value?.forEachIndexed { index, video ->
+            video.videoHash?.let {
+                if (it == videoHash)
+                    return index
+            }
+        }
+        return -1
     }
 
     override fun onError(content: String?) {
@@ -187,21 +218,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
-    override fun onNextVideo(videoHash: String) {
-        Logger.d("on next video, videoHash is : $videoHash")
-        newVideoIsPlaying.postValue(findVideoHashInRelatedVideos(videoHash))
-    }
-
-    private fun findVideoHashInRelatedVideos(videoHash: String) : String {
-        relativeVideos.value?.forEach { video ->
-            video.videoHash?.let {
-                if (it == videoHash)
-                    return video.title
-            }
-        }
-        return ""
-    }
-
     override fun onRegister(content: String) {
         Logger.d("on video registered")
         sendPlayVideoEvent(getVideoTitle())
@@ -220,8 +236,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
-                    // TODO : set new token to the SDK
-                    addVideoToPlayer(videoModel)
+                    podStreamer?.apply {
+                        videoModel.videoHash?.let { nextMedia(userToken!!, it, DEFAULT_VIDEO_QUALITY) }
+                    }
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -235,8 +252,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             podStreamer
             podStreamer?.apply {
                 videoIsLoading.value = false
-                playlistHash.add(0, it)
-                prepareStreaming(DEFAULT_VIDEO_QUALITY, playlistHash)
+                prepareStreaming(DEFAULT_VIDEO_QUALITY, it)
             }
             // for times that we update video after buy subscription and related videos already exists
 //            addVideosToPlayer(relativeVideos.value)
