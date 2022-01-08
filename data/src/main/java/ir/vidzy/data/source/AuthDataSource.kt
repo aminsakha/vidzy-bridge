@@ -272,13 +272,16 @@ class AuthDataSource @Inject constructor(
         if (!vidzyPref.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
+        // DO NOT REVOKE TESTER REFRESH TOKEN
+        if (vidzyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN){
+            afterLogOutWorks()
+            return Result.Success(Unit)
+        }
+
         return when (val response =
             authApiService.revokeToken(vidzyPref.refreshToken!!)) {
             is NetworkResponse.Success -> {
-                userDAO.removeTable()
-                favDAO.removeAll()
-                vidzyPref.clearAll()
-                cacher.clearDiskCache()
+                afterLogOutWorks()
                 return Result.Success(Unit)
             }
             is NetworkResponse.ApiError -> {
@@ -294,6 +297,13 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    private suspend fun afterLogOutWorks() {
+        userDAO.removeTable()
+        favDAO.removeAll()
+        vidzyPref.clearAll()
+        cacher.clearDiskCache()
     }
 
 
