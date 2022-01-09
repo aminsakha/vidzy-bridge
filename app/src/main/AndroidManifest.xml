@@ -155,6 +155,11 @@
         <meta-data
             android:name="metrix_appId"
             android:value="sshkqjmemvsnluw" />
+
+        <meta-data
+            android:name="metrix_deviceId_collection_enabled"
+            android:value="false" />
+
     </application>
 
 </manifest>
