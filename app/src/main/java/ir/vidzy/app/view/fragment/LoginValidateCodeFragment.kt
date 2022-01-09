@@ -60,6 +60,11 @@ class LoginValidateCodeFragment : BaseFragment() {
             if (it)
                 otpCodeView.setText("")
         }
+
+        viewModel.retrivedOtpCode.observe(viewLifecycleOwner) { code ->
+            otpCodeView.setText(code)
+        }
+
         otpCodeView.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 activity?.hideKeyboard(requireView())

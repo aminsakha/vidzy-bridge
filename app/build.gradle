@@ -148,6 +148,10 @@ dependencies {
     implementation deps.firebase_analytics
     implementation deps.firebase_messaging
 
+    //Auto read otp code
+    implementation deps.playservice_auth
+    implementation deps.playservice_phone
+
     //Crash Reporter && analytics
     implementation deps.metrix
 

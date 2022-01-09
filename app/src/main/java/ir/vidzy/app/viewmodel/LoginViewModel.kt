@@ -72,6 +72,9 @@ class LoginViewModel @ViewModelInject constructor(
 
     var backPressedDisabled = MutableLiveData<Boolean>()
 
+    val startListeningForOtp : MutableLiveData<Boolean> = MutableLiveData()
+    val retrivedOtpCode : MutableLiveData<String> = MutableLiveData()
+
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
@@ -381,7 +384,10 @@ class LoginViewModel @ViewModelInject constructor(
                 username
             }
         }
+
         Logger.d("requestForOtp : childUserName $childUserName")
+        startListeningForOtp.value = true
+
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
@@ -396,6 +402,10 @@ class LoginViewModel @ViewModelInject constructor(
                 is Result.Error -> errorEvent.value = result.error.toEvent()
             }
         }
+    }
+
+    fun setRetivedOtpCode(code: String) {
+        retrivedOtpCode.value = code
     }
 
     fun confirmOtpCode() {
