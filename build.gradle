@@ -1,18 +1,61 @@
 buildscript {
     apply from: 'versions.gradle'
 
-    addRepos(repositories)
+    repositories {
+        google()
+        jcenter()
+        mavenCentral()
+
+        maven { url "https://jitpack.io" }
+
+        // Reactive network library
+        maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
+        // pod chat
+        maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
+        // cache manager
+        maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
+
+        maven {
+            url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
+            credentials {
+                username = '29752412'
+                password = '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'
+            }
+        }
+    }
 
     dependencies {
         classpath deps.android_gradle_plugin
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.5.21"
+        classpath deps.kotlin_gradle_plugin
         classpath deps.playservice_gradle_plugin
         classpath deps.hilt_plugin
+        classpath deps.sonar
     }
 }
 
 allprojects {
-    addRepos(repositories)
+    repositories {
+        google()
+        jcenter()
+        mavenCentral()
+
+        maven { url "https://jitpack.io" }
+
+        // Reactive network library
+        maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
+        // pod chat
+        maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
+        // cache manager
+        maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
+
+        maven {
+            url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
+            credentials {
+                username = '29752412'
+                password = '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'
+            }
+        }
+    }
 }
 
 task clean(type: Delete) {
