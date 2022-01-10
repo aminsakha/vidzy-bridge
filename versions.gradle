@@ -9,7 +9,7 @@ def versions = [:]
 versions.android_gradle_plugin = '4.2.2'
 versions.annotations = "1.2.0"
 //kotlin
-versions.kotlin = "1.5.0"
+versions.kotlin = "1.5.21"
 versions.core_ktx = "1.5.0"
 versions.activity_ktx = "1.2.3"
 versions.fragment_ktx = "1.3.4"
@@ -19,6 +19,9 @@ versions.playservice_auth = "17.0.0"
 versions.playservice_phone = "17.4.0"
 versions.firebase = "28.0.1"
 versions.crashlytics_gradle_plugin = "2.4.1"
+// SonarQube
+versions.sonar = "3.3"
+
 //App Metrica
 versions.metrica  = "3.16.2"
 //UI
@@ -109,6 +112,8 @@ deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
 deps.crashlytics_gradle_plugin = "com.google.firebase:firebase-crashlytics-gradle:$versions.crashlytics_gradle_plugin"
 deps.firebase_crashlytics = "com.google.firebase:firebase-crashlytics"
+
+deps.sonar = "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:$versions.sonar"
 
 //Metrix
 deps.metrix = "ir.metrix:metrix:$versions.metrix"
