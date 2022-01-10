@@ -6,7 +6,7 @@ ext.deps = [:]
 ext.versions = [:]
 
 def versions = [:]
-versions.android_gradle_plugin = '4.2.1'
+versions.android_gradle_plugin = '4.2.2'
 versions.annotations = "1.2.0"
 //kotlin
 versions.kotlin = "1.5.0"
@@ -57,7 +57,7 @@ versions.retrofit = "2.6.4"
 versions.logging_interceptor = "3.10.0"
 versions.gson = "2.8.6"
 //Network connectivity
-versions.network_connection = "1.0.2"
+versions.network_connection = "1.0.4"
 //Database
 versions.room = "2.3.0"
 //Cache
@@ -221,21 +221,18 @@ static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.jcenter()
     handler.mavenCentral()
-    handler.maven { url "https://jitpack.io" }
-    // Reactive network library
-    handler.maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
-    // pod chat
-    handler.maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
-    // cache manager
-    handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
 
     handler.maven {
         url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
         credentials {
             username = '29752412'
-            password = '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'
+            password = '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'
         }
     }
+
+    handler.maven { url "https://jitpack.io" }
+    // cache manager
+    handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
 }
 
 ext.addRepos = this.&addRepos
