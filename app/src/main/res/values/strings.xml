@@ -38,6 +38,8 @@
 
     <string name="dialog_logout_message">به همین زودی میخوای بری؟</string>
 
+    <string name="exception_catch_detail">خطایی در اجرای برنامه رخ داده است، ما این مشکل رو بررسی می کنیم و سعی می کنیم در کوتاه ترین زمان ممکن برطرف کنیم. می‌خواهید مجدد ویدزی را اجرا کنید؟ </string>
+
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
 

@@ -3,16 +3,19 @@ package ir.vidzy.app.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
@@ -29,6 +32,40 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     fun hideLoadingDialog() {
         loadingDialog?.dismiss()
     }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if (!BuildConfig.DEBUG)
+            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                try {
+                    startActivity(
+                        CrashActivity.createIntent(
+                            this@BaseActivity,
+                            throwable.toString(),
+                            getStackTrace(throwable)
+                        )
+                    )
+                    exitProcess(0)
+                } catch (e: Exception) {
+                    exitProcess(0)
+                }
+            }
+    }
+
+    /**
+     * Create stack trace from Throwable
+     */
+    private fun getStackTrace(throwable: Throwable): String {
+        val stack = throwable.stackTrace
+        val report = StringBuffer()
+        for (item in stack) {
+            report.append(item.toString())
+            report.append("\r\n")
+        }
+        return report.toString()
+    }
+
 
     override fun onResume() {
         super.onResume()
