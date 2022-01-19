@@ -6,8 +6,7 @@ import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.ConfirmOTPBody
@@ -31,8 +30,7 @@ class AuthDataSource @Inject constructor(
     private val favDAO: FavDAO,
     private val vidzyPref: VidzyPreferences,
     private val cacher: Cacher,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager,
 ) {
 
 
@@ -226,8 +224,7 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
-                firebaseEvent.signupAsDependentUser()
-                metricsEvent.signupAsDependentUser()
+                eventManager.signupAsDependentUser()
                 //override user data with meta data values
                 userEntity.nickName = newName
                 userEntity.age = newAge
@@ -245,8 +242,7 @@ class AuthDataSource @Inject constructor(
     private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
-                firebaseEvent.loginAsDependentUser()
-                metricsEvent.loginAsDependentUser()
+                eventManager.loginAsDependentUser()
                 //override user data with meta data values
                 response.body.singleResult?.let { metaData ->
                     userEntity.nickName = metaData.nickname

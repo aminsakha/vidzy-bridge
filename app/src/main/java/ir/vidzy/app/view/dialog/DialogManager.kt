@@ -66,21 +66,6 @@ object DialogManager {
         }
     }
 
-    fun showBuySubscriptionDialog(
-        context: Context?,
-        goForPayment: (String) -> Unit,
-        subscriptionActivated: () -> Unit,
-        onDismiss: () -> Unit
-    ) {
-        context?.let {
-            showDialogFragment(
-                context,
-                SubscriptionsDialog().setValues(goForPayment, subscriptionActivated, onDismiss),
-                "SubscriptionsDialogFragment"
-            )
-        }
-    }
-
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)

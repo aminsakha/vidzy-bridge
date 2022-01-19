@@ -8,8 +8,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -17,8 +16,7 @@ import kotlinx.coroutines.launch
 
 class SearchViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager
 ) :
     BaseViewModel() {
 
@@ -38,8 +36,7 @@ class SearchViewModel @ViewModelInject constructor(
     }
 
     fun sendClickOnVideo(title: String) {
-        firebaseEvent.clickOnVideo(title)
-        metricsEvent.clickOnVideo(title)
+        eventManager.clickOnVideo(title)
     }
 
     fun searchTheWord(keyword: String) {

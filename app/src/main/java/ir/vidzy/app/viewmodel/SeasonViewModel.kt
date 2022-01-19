@@ -3,17 +3,14 @@ package ir.vidzy.app.viewmodel
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -26,8 +23,7 @@ class SeasonViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
@@ -50,12 +46,6 @@ class SeasonViewModel @ViewModelInject constructor(
 
         EventBus.getDefault().register(this)
     }
-
-    fun sendClickOnVideo(title: String) {
-        firebaseEvent.clickOnVideo(title)
-        metricsEvent.clickOnVideo(title)
-    }
-
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
@@ -186,15 +176,16 @@ class SeasonViewModel @ViewModelInject constructor(
     /**
      * send firebase events
      */
-    private fun sendOpenCollectionEvent (title : String){
-        firebaseEvent.openCollectionEvent(title)
-        metricsEvent.openCollectionEvent(title)
+    fun sendClickOnVideo(title: String) {
+        eventManager.clickOnVideo(title)
+    }
 
+    private fun sendOpenCollectionEvent (title : String){
+        eventManager.openCollectionEvent(title)
     }
 
     private fun sendOpenSeasonEpisodesEvent (title : String){
-        firebaseEvent.openSeasonEvent(title)
-        metricsEvent.openSeasonEvent(title)
+        eventManager.openSeasonEvent(title)
     }
 
 

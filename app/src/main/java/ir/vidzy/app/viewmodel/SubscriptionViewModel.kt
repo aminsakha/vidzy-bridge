@@ -11,8 +11,7 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
@@ -22,8 +21,7 @@ import kotlinx.coroutines.launch
 
 class SubscriptionViewModel @ViewModelInject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent,
+    private val eventManager: EventManager,
     private val walletRepositoryUseCase: WalletRepositoryUseCase
 ) : BaseViewModel() {
 
@@ -249,29 +247,23 @@ class SubscriptionViewModel @ViewModelInject constructor(
      */
 
     private fun sendSelectSubscriptionToBuy() {
-        firebaseEvent.selectSubscriptionToBuy()
-        metricsEvent.selectSubscriptionToBuy()
+        eventManager.selectSubscriptionToBuy()
     }
 
     private fun sendFailedPayments() {
-        firebaseEvent.failedPayments()
-        metricsEvent.failedPayments()
+        eventManager.failedPayments()
     }
 
     private fun sendSuccessfulPayments() {
-        firebaseEvent.successfulPayments()
-        metricsEvent.successfulPayments()
+        eventManager.successfulPayments()
     }
 
     private fun sendClickOnBuySubscriptionButton() {
-        firebaseEvent.clickOnBuySubscriptionButton()
-        metricsEvent.clickOnBuySubscriptionButton()
+        eventManager.clickOnBuySubscriptionButton()
     }
 
     private fun sendClickOnPayByCredit() {
-        firebaseEvent.clickOnPayByCredit()
-        metricsEvent.clickOnPayByCredit()
+        eventManager.clickOnPayByCredit()
     }
-
 
 }

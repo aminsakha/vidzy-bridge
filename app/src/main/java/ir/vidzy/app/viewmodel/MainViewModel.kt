@@ -2,7 +2,6 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -11,13 +10,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.containForbiddenNames
-import ir.vidzy.app.util.extension.containPhoneNumber
-import ir.vidzy.app.util.extension.onlyContainNumber
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
@@ -33,8 +27,7 @@ class MainViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -307,8 +300,7 @@ class MainViewModel @ViewModelInject constructor(
      */
 
     fun sendClickOnVideo(title: String) {
-        firebaseEvent.clickOnVideo(title)
-        metricsEvent.clickOnVideo(title)
+        eventManager.clickOnVideo(title)
     }
 
 

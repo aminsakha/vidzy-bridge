@@ -8,21 +8,15 @@ import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.gson.Gson
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -38,8 +32,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager
 ) : BaseViewModel(), EventListener{
 
     companion object {
@@ -449,30 +442,25 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
 
     private fun sendPlayVideoEvent(title: String) {
-        firebaseEvent.playVideoEvent(title)
-        metricsEvent.playVideoEvent(title)
+        eventManager.playVideoEvent(title)
         readyForFirstTime = false
     }
 
     fun sendOpenSubscriptionFromSinglePage() {
-        firebaseEvent.openSubscriptionFromSinglePage()
-        metricsEvent.openSubscriptionFromSinglePage()
+        eventManager.openSubscriptionFromSinglePage()
 
     }
 
     private fun sendClickOnFave(title: String) {
-        firebaseEvent.clickOnFave(title)
-        metricsEvent.clickOnFave(title)
+        eventManager.clickOnFave(title)
     }
 
     fun sendClickOnShare() {
-        firebaseEvent.clickOnShare(getVideoTitle())
-        metricsEvent.clickOnShare(getVideoTitle())
+        eventManager.clickOnShare(getVideoTitle())
     }
 
     fun sendClickOnVideo(title: String) {
-        firebaseEvent.clickOnVideo(title)
-        metricsEvent.clickOnVideo(title)
+        eventManager.clickOnVideo(title)
     }
 
 

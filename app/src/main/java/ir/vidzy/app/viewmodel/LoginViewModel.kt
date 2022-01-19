@@ -11,14 +11,10 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 
@@ -26,8 +22,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val metricsEvent: MetricsEvent,
-    private val firebaseEvent: FirebaseEvent
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     companion object {
@@ -151,16 +146,14 @@ class LoginViewModel @ViewModelInject constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
-        metricsEvent.clickOnAboutUs()
-        firebaseEvent.clickOnAboutUs()
+        eventManager.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        metricsEvent.clickOnAboutUsOnPrivacy()
-        firebaseEvent.clickOnAboutUsOnPrivacy()
+        eventManager.clickOnAboutUsOnPrivacy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 
@@ -539,33 +532,27 @@ class LoginViewModel @ViewModelInject constructor(
      */
 
     fun sendOpenAppLoginModeEvent() {
-        firebaseEvent.openAppLoginMode()
-        metricsEvent.openAppLoginMode()
+        eventManager.openAppLoginMode()
     }
 
     private fun sendMobileNumberEvent() {
-        firebaseEvent.sendMobileNumber()
-        metricsEvent.sendMobileNumber()
+        eventManager.sendMobileNumber()
     }
 
     fun selectUserFromList() {
-        firebaseEvent.selectUserFromList()
-        metricsEvent.selectUserFromList()
+        eventManager.selectUserFromList()
     }
 
     private fun sendOtpCodeEvent() {
-        firebaseEvent.sendOtpCode()
-        metricsEvent.sendOtpCode()
+        eventManager.sendOtpCode()
     }
 
     private fun getTokenEvent() {
-        firebaseEvent.getToken()
-        metricsEvent.getToken()
+        eventManager.getToken()
     }
 
     private fun sendUserInfoEvent() {
-        firebaseEvent.sendUserInfo()
-        metricsEvent.sendUserInfo()
+        eventManager.sendUserInfo()
     }
 
 }

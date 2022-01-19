@@ -5,18 +5,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.data.firebase.FirebaseEvent
-import ir.vidzy.data.firebase.MetricsEvent
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 
 class FavouritesViewModel @ViewModelInject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val firebaseEvent: FirebaseEvent,
-    private val metricsEvent: MetricsEvent
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
 
@@ -78,7 +75,6 @@ class FavouritesViewModel @ViewModelInject constructor(
 
 
     fun sendClickOnVideo(title : String) {
-        firebaseEvent.clickOnVideo(title)
-        metricsEvent.clickOnVideo(title)
+        eventManager.clickOnVideo(title)
     }
 }
