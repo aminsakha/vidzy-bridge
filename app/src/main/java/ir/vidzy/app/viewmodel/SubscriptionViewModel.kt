@@ -32,13 +32,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
-    var walletCredit: Int = 0
-
 
     enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
 
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
-
     var redirectUrl: String? = null
 
 
@@ -49,12 +46,9 @@ class SubscriptionViewModel @ViewModelInject constructor(
     var tax = "0"
     var total = "0"
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
-    var isFree: Boolean = false
-    var paidByWallet: Boolean = false
 
     init {
         paymentIsSuccessful.value = false
-        getCredit()
         showSelectPlanState()
         loadSubscriptionsPlans()
     }
@@ -75,10 +69,8 @@ class SubscriptionViewModel @ViewModelInject constructor(
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
             if (it.isFree()) {
-                isFree = true
-                requestForPaymentUrl()
+                payThePrice()
             } else {
-                isFree = false
                 changeState(SubscriptionState.SET_VOUCHER)
             }
         } ?: kotlin.run {
@@ -116,19 +108,6 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 subscriptionRepositoryUseCase.getAllSubscriptionPlans()) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
-                }
-                is Result.Error -> handleError(response.error)
-            }
-        }
-    }
-
-
-    fun getCredit() {
-        viewModelScope.launch {
-            when (val response =
-                walletRepositoryUseCase.updateWallet().also { stopLoading() }) {
-                is Result.Success -> {
-                    walletCredit = response.data
                 }
                 is Result.Error -> handleError(response.error)
             }
@@ -188,7 +167,15 @@ class SubscriptionViewModel @ViewModelInject constructor(
         }
     }
 
-    private fun createRedirectUrl(secondsLeft: Long): String {
+    /**
+     * Payment process
+     * first check with wallet, if it's not successful then in Bazaar version, send an sms with payment url to the parent
+     * and in the other versions open payment url in the browser
+     */
+
+    private var paidByWallet = false
+
+    private fun createRedirectUrl(secondsLeft: Long, isFree: Boolean): String {
         if (paidByWallet) {
             return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
         } else
@@ -199,11 +186,11 @@ class SubscriptionViewModel @ViewModelInject constructor(
             }
     }
 
-
-    fun requestForPaymentUrl() {
+    fun payThePrice() {
         if (isLoading())
             return
 
+        // first request for payment
         paidByWallet = false
         viewModelScope.launch {
             startLoading()
@@ -211,25 +198,55 @@ class SubscriptionViewModel @ViewModelInject constructor(
             when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
                 selectedPlan!!.id,
                 voucher,
-                createRedirectUrl(selectedPlan!!.seconds)
-            ).also { stopLoading() }) {
+                createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree())
+            )) {
                 is Result.Success -> {
-                    sendSuccessfulPayments()
                     response.data.apply {
                         if (isActivated) {
-                            paymentUrl.value = createRedirectUrl(seconds)
+                            // it is a free plan, so activated
+                            sendSuccessfulPayments()
+                            paymentUrl.value = createRedirectUrl(seconds, true)
+                            stopLoading()
                         } else {
-                            paymentUrl.value = response.data.paymentURL
+                            // try with wallet
+                            payWithWallet(this)
                         }
                     }
                 }
                 is Result.Error -> {
+                    stopLoading()
                     sendFailedPayments()
                     handleError(response.error)
                 }
             }
         }
+
     }
+
+    private fun payWithWallet(subscriptionRequest: SubscriptionRequest) {
+        viewModelScope.launch {
+            when (val response = walletRepositoryUseCase.purchaseByWallet(
+                invoiceId = subscriptionRequest.invoiceId
+            ).also { stopLoading() }) {
+                is Result.Success -> {
+                    sendSuccessfulPayments()
+                    sendClickOnPayByCredit()
+                    // paid with wallet
+                    paidByWallet = true
+                    paymentIsSuccessful.value = response.data
+                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds, false)
+                }
+                is Result.Error -> {
+                    // try direct payment
+                    paymentUrl.value = subscriptionRequest.paymentURL
+                }
+            }
+        }
+    }
+
+    /**
+     * Events
+     */
 
     private fun sendSelectSubscriptionToBuy() {
         firebaseEvent.selectSubscriptionToBuy()
@@ -254,46 +271,6 @@ class SubscriptionViewModel @ViewModelInject constructor(
     private fun sendClickOnPayByCredit() {
         firebaseEvent.clickOnPayByCredit()
         metricsEvent.clickOnPayByCredit()
-    }
-
-
-    fun payInvoiceByWallet() {
-        if (isLoading())
-            return
-
-        paidByWallet = true
-        viewModelScope.launch {
-            startLoading()
-            sendClickOnPayByCredit()
-            when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
-                selectedPlan!!.id,
-                voucher,
-                createRedirectUrl(selectedPlan!!.seconds)
-            )) {
-                is Result.Success -> {
-                    payInvoiceByCreditWithWallet(response.data)
-                }
-                is Result.Error -> handleError(response.error)
-            }
-        }
-    }
-
-    private fun payInvoiceByCreditWithWallet(subscriptionRequest: SubscriptionRequest) {
-        viewModelScope.launch {
-            when (val response = walletRepositoryUseCase.purchaseByWallet(
-                invoiceId = subscriptionRequest.invoiceId
-            ).also { stopLoading() }) {
-                is Result.Success -> {
-                    sendSuccessfulPayments()
-                    paymentIsSuccessful.value = response.data
-                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds)
-                }
-                is Result.Error -> {
-                    sendFailedPayments()
-                    handleError(response.error)
-                }
-            }
-        }
     }
 
 

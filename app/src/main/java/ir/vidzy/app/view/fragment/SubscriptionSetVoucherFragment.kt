@@ -27,7 +27,6 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.getCredit()
         initView()
         initObservers()
     }
@@ -35,19 +34,6 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     private fun initView() {
         setPrices()
         btnSetVoucher.setVidzyClickListener { viewModel.checkVoucher(edtVoucher.text.toString()) }
-
-        activity?.apply {
-            if (isBazaarVersion) {
-                walletCredit.text = getString(
-                    R.string.subscription_credit_wallet, viewModel.walletCredit.toString()
-                )
-                walletCredit.show()
-                txtWalletCredit.show()
-            } else {
-                walletCredit.gone()
-                txtWalletCredit.gone()
-            }
-        }
     }
 
     private fun setPrices() {
@@ -60,16 +46,6 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
         viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
             if (hasChanged) {
                 setPrices()
-            }
-        }
-
-        viewModel.paymentIsSuccessful.observe(viewLifecycleOwner) {
-            if (it) {
-                val newCredit =
-                    viewModel.walletCredit.minus(viewModel.total.toLong()).toString()
-                walletCredit.text = getString(
-                    R.string.subscription_credit_wallet, newCredit
-                )
             }
         }
     }

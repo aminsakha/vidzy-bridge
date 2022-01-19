@@ -53,13 +53,7 @@ class SubscriptionActivity : BaseActivity() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
                 viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
-                viewModel.isSetVoucherState() -> {
-                    if (isBazaarVersion) {
-                        viewModel.payInvoiceByWallet()
-                    } else {
-                        viewModel.requestForPaymentUrl()
-                    }
-                }
+                viewModel.isSetVoucherState() -> viewModel.payThePrice()
             }
         }
 
@@ -112,7 +106,8 @@ class SubscriptionActivity : BaseActivity() {
 
           viewModel.paymentUrl.observe(this) { url ->
               url?.let {
-                  openUrlInBrowser(url)
+                  if (!isBazaarVersion)
+                    openUrlInBrowser(url)
               }
           }
     }
