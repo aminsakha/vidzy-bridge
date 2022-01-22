@@ -16,6 +16,7 @@ interface SubscriptionApiService {
     suspend fun getAllSubscriptionPlans(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
+        @Query("enable") enable: Boolean = true,
     ) : GenericResponse<SubscriptionItem>
 
 
@@ -33,6 +34,7 @@ interface SubscriptionApiService {
     suspend fun requestSubscriptionPlans(
         @Query("subscriptionPlanId") planId: Long,
         @Query("frontEndRedirectURI") redirectUri: String,
+        @Query("sendPaymentLinkToParentMobile") sendLikeToParent: Boolean,
         @Query("vouchers") vouchers: Array<String?>,
     ) : GenericResponse<SubscriptionRequestItem>
 

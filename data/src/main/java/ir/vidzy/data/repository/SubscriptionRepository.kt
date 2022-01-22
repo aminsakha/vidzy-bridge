@@ -29,7 +29,7 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override suspend fun checkVoucher(voucherHash: String): Result<Voucher> = subscriptionDataSource.checkVoucher(voucherHash)
 
-    override suspend fun activeSubscriptionPlan(planId: Long, voucherHash: String?, redirectUri: String): Result<SubscriptionRequest> {
-        return subscriptionDataSource.requestPlans(planId, voucherHash, redirectUri)
+    override suspend fun activeSubscriptionPlan(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean): Result<SubscriptionRequest> {
+        return subscriptionDataSource.requestPlans(planId, voucherHash, redirectUri, sendLinkToParent)
     }
 }

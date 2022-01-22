@@ -10,6 +10,6 @@ interface CrashApiService {
     /**
      * Send crash report data to the server
      */
-    @POST("/api/crashReport/create")
+    @POST("api/content/crashReport/save")
     suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 }

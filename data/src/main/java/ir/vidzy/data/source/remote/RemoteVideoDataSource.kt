@@ -83,6 +83,10 @@ class RemoteVideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun createPlayedEvent(entityId: Long, postId: Long) {
+        videoApiService.createPlayEvent(entityId, postId)
+    }
+
     /**
      * Get videos of a query
      */

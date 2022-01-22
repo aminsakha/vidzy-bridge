@@ -5,7 +5,7 @@ data class SerialItem(
     override val entityId: Long,
     override val cmsProductTypeUniqueId: String,
     override val name: String,
-    override val description: String,
+    override val description: String?,
     override val price: Int,
     override val imageHash: String?
 ) : ProductItem()
@@ -15,7 +15,7 @@ data class SeasonItem(
     override val entityId: Long,
     override val cmsProductTypeUniqueId: String,
     override val name: String,
-    override val description: String,
+    override val description: String?,
     override val price: Int,
     override val imageHash: String?,
     var episodes: List<VideoItem>?
@@ -26,7 +26,7 @@ data class VideoItem(
     override val entityId: Long,
     override val cmsProductTypeUniqueId: String,
     override val name: String,
-    override val description: String,
+    override val description: String?,
     override val price: Int,
     override val imageHash: String?,
     val userPostInfo: UserPostInfo?,

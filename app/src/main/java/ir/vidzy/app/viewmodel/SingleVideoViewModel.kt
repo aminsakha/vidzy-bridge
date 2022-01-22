@@ -444,6 +444,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         readyForFirstTime = false
+        viewModelScope.launch {
+            videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
+        }
     }
 
     fun sendOpenSubscriptionFromSinglePage() {

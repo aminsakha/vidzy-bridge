@@ -18,6 +18,6 @@ interface ISubscriptionRepository {
 
     suspend fun checkVoucher(voucherHash: String): Result<Voucher>
 
-    suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String) : Result<SubscriptionRequest>
+    suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest>
 
 }

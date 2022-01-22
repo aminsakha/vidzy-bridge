@@ -85,12 +85,12 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String) : Result<SubscriptionRequest> {
+    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
         val voucher = arrayOf(voucherHash)
 
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, voucher)) {
+        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, sendLinkToParent, voucher)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())

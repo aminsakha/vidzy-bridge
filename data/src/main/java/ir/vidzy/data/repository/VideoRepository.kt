@@ -1,6 +1,5 @@
 package ir.vidzy.data.repository
 
-import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -28,6 +27,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun getVideo(videoId: Long): Result<Video> {
         return videoDataSource.getVideo(videoId)
+    }
+
+    override suspend fun createPlayEvent(entityId: Long, postId: Long) {
+        videoDataSource.createPlayedEvent(entityId, postId)
     }
 
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {

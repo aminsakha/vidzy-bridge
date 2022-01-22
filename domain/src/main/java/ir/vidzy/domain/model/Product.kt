@@ -5,7 +5,7 @@ sealed class Product {
     abstract val entityId: Long
     abstract val type: ProductType
     abstract val name: String
-    abstract val description: String
+    abstract val description: String?
     abstract val price: Int
     abstract val hasSubscription: Boolean
     abstract val thumbnail: String?

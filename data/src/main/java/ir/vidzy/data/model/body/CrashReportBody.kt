@@ -3,29 +3,24 @@ package ir.vidzy.data.model.body
 import com.google.gson.annotations.SerializedName
 
 data class CrashReportBody (
-    @SerializedName("CrashTitle")
+    @SerializedName("crashTitle")
     val title: String,
-    @SerializedName("CrashStackTrace")
+    @SerializedName("crashStackTrace")
     val stacktrace: String,
-    @SerializedName("PODUserID")
+    @SerializedName("podUserID")
     val userID: Long?,
-    @SerializedName("AppVersion")
     val appVersion: String?,
-    @SerializedName("OSVersion")
+    @SerializedName("osVersion")
     val androidVersion: String?,
-    @SerializedName("DeviceModel")
     val deviceModel: String?,
-    @SerializedName("DeviceBrand")
     val deviceBrand: String?,
-    @SerializedName("OSOrientation")
+    @SerializedName("osOrientation")
     val orientation: String? = null,
-    @SerializedName("DeviceOrientation")
+    @SerializedName("deviceOrientation")
     val deviceOrientation: String? = null,
-    @SerializedName("RamFree")
     val ramFree: String? = null,
-    @SerializedName("DiskFree")
     val diskFree: String? = null,
-    @SerializedName("OSRooted")
+    @SerializedName("osRooted")
     val rooted: Boolean = false
 ) {
 }

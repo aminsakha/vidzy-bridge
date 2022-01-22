@@ -129,6 +129,7 @@
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">ابتدا یک بلیت انتخاب کنید</string>
     <string name="subscription_plan_activated">خرید بلیت موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
+    <string name="subscription_payment_link_send_to_parent">لینک پرداخت به شماره پدر یا مادرت پیامک شد</string>
     <string name="subscription_plan_canceled">خرید بلیت موفقیت آمیز نبود :(</string>
     <string name="subscription_voucher_applied">کدتخفیف اعمال شد</string>
     <string name="subscription_plan_not_activated">خرید بلیت شما موفقیت آمیز نبود</string>

@@ -16,6 +16,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun checkVoucher(voucherHash: String) = iSubscriptionRepository.checkVoucher(voucherHash)
 
-    suspend fun activeSubscriptionPlan(planId: Long, voucher: String, redirectUri: String) = iSubscriptionRepository.activeSubscriptionPlan(planId,voucher, redirectUri)
+    suspend fun activeSubscriptionPlan(planId: Long, voucher: String, redirectUri: String, sendLinkToParent: Boolean) = iSubscriptionRepository.activeSubscriptionPlan(planId,voucher, redirectUri, sendLinkToParent)
 
 }

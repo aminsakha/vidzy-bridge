@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Outline
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.Transition
@@ -243,20 +242,18 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setPLayerRoundCorner() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            videoView.outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(
-                        0,
-                        0,
-                        view.width,
-                        view.height,
-                        videoViewCornerSize.toFloat()
-                    )
-                }
+        videoView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(
+                    0,
+                    0,
+                    view.width,
+                    view.height,
+                    videoViewCornerSize.toFloat()
+                )
             }
-            videoView.clipToOutline = true
         }
+        videoView.clipToOutline = true
     }
 
     private fun hideSystemUi() {
@@ -340,8 +337,8 @@ class SingleVideoActivity : BaseActivity() {
                 keepScreenOn()
             } else {
                 if (!viewModel.isVideoLoading())
-                    //btnPlayVideo.show()
-                disableKeepScreenOn()
+                //btnPlayVideo.show()
+                    disableKeepScreenOn()
             }
         }
 

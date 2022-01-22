@@ -9,6 +9,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
+import ir.vidzy.app.util.extension.toMessageEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
@@ -67,7 +68,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
             if (it.isFree()) {
-                payThePrice()
+                payThePrice(false)
             } else {
                 changeState(SubscriptionState.SET_VOUCHER)
             }
@@ -103,7 +104,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
             startLoading()
 
             when (val response =
-                subscriptionRepositoryUseCase.getAllSubscriptionPlans()) {
+                subscriptionRepositoryUseCase.getAllSubscriptionPlans().also { stopLoading() }) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
                 }
@@ -173,18 +174,25 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     private var paidByWallet = false
 
-    private fun createRedirectUrl(secondsLeft: Long, isFree: Boolean): String {
-        if (paidByWallet) {
-            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
-        } else
-            redirectUrl?.let {
-                return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
-            } ?: kotlin.run {
+    private fun createRedirectUrl(secondsLeft: Long, isFree: Boolean, sendLinkToParent: Boolean): String {
+        when {
+            paidByWallet -> {
                 return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
             }
+            sendLinkToParent -> {
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+            }
+            else -> {
+                redirectUrl?.let {
+                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                } ?: kotlin.run {
+                    return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                }
+            }
+        }
     }
 
-    fun payThePrice() {
+    fun payThePrice(sendLikToParent: Boolean) {
         if (isLoading())
             return
 
@@ -196,18 +204,27 @@ class SubscriptionViewModel @ViewModelInject constructor(
             when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
                 selectedPlan!!.id,
                 voucher,
-                createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree())
+                createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree(), sendLikToParent),
+                sendLikToParent
             )) {
                 is Result.Success -> {
                     response.data.apply {
-                        if (isActivated) {
-                            // it is a free plan, so activated
-                            sendSuccessfulPayments()
-                            paymentUrl.value = createRedirectUrl(seconds, true)
-                            stopLoading()
-                        } else {
-                            // try with wallet
-                            payWithWallet(this)
+                        when {
+                            sendLikToParent -> {
+                                stopLoading()
+                                messageEvent.value = R.string.subscription_payment_link_send_to_parent.toMessageEvent()
+                                paymentIsSuccessful.value = true
+                            }
+                            isActivated -> {
+                                // it is a free plan, so activated
+                                sendSuccessfulPayments()
+                                paymentUrl.value = createRedirectUrl(seconds, true, sendLikToParent)
+                                stopLoading()
+                            }
+                            else -> {
+                                // try with wallet
+                                payWithWallet(this)
+                            }
                         }
                     }
                 }
@@ -231,8 +248,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
                     sendClickOnPayByCredit()
                     // paid with wallet
                     paidByWallet = true
-                    paymentIsSuccessful.value = response.data
-                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds, false)
+                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds,
+                        isFree = false,
+                        sendLinkToParent = false
+                    )
                 }
                 is Result.Error -> {
                     // try direct payment

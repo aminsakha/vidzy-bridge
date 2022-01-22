@@ -48,6 +48,8 @@ class VideoDataSource @Inject constructor(
     suspend fun getVideo(videoId: Long): Result<Video> =
         remoteVideoDataSource.getVideo(vidzyPreferences.hasSubscription(), videoId)
 
+    suspend fun createPlayedEvent(entityId: Long, postId: Long) = remoteVideoDataSource.createPlayedEvent(entityId, postId)
+
 
     /**
      * Get videos of a query

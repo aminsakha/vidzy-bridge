@@ -6,7 +6,10 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.isBazaarVersion
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
@@ -53,7 +56,7 @@ class SubscriptionActivity : BaseActivity() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
                 viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
-                viewModel.isSetVoucherState() -> viewModel.payThePrice()
+                viewModel.isSetVoucherState() -> viewModel.payThePrice(false)
             }
         }
 
@@ -104,12 +107,20 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-          viewModel.paymentUrl.observe(this) { url ->
-              url?.let {
-                  if (!isBazaarVersion)
+        viewModel.paymentUrl.observe(this) { url ->
+            url?.let {
+                if (!isBazaarVersion)
                     openUrlInBrowser(url)
-              }
-          }
+                else
+                    viewModel.payThePrice(true) // send payment link to the parent's phone
+            }
+        }
+
+        viewModel.paymentIsSuccessful.observe(this) { isSuccessfull ->
+            if (isSuccessfull)
+                finish()
+        }
+
     }
 
     /**

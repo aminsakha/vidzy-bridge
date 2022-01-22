@@ -6,6 +6,7 @@ import ir.vidzy.data.model.response.TagTreeResponse
 import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface VideoApiService {
@@ -16,6 +17,7 @@ interface VideoApiService {
         @Query("entityId") videoId: Long,
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
+        @Query("enableAI") enableAI: Boolean = false,
     ) : GenericResponse<VideoItem>
 
     /**
@@ -62,6 +64,16 @@ interface VideoApiService {
     suspend fun getVideoHash(
         @Query("entityId") entityId: Long,
     ) : GenericResponse<VideoItem>
+
+    /**
+     * Create video played event
+     */
+    @NeedAuthentication
+    @POST("api/product/publishViewEvent")
+    suspend fun createPlayEvent(
+        @Query("entityId") entityId: Long,
+        @Query("postId") postId: Long,
+    ) : GenericResponse<Unit>
 
     /**
      * Search for videos by a name
