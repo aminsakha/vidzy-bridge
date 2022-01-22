@@ -1,15 +1,17 @@
 package ir.vidzy.app.view.activity
 
-import android.content.*
-import android.os.Build
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import com.google.android.gms.common.api.CommonStatusCodes
-import com.google.android.gms.common.api.Status
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.helper.AppSignatureHashHelper
+import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
@@ -18,10 +20,10 @@ import kotlinx.android.synthetic.main.activity_login.*
 
 
 @AndroidEntryPoint
-class LoginActivity : BaseActivity() {
+class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private val viewModel: LoginViewModel by viewModels()
-
+    private var smsReceiver: SMSReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +32,10 @@ class LoginActivity : BaseActivity() {
         viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
+
+        // just need to be called once!
+        val appSign = AppSignatureHashHelper(this)
+        Logger.e("App hash is : ${appSign.appSignatures[0]}")
     }
 
     private fun initView() {
@@ -125,126 +131,107 @@ class LoginActivity : BaseActivity() {
      * Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
     private fun listenForOtpCode() {
-        registerSMSRetrieverBroadCast()
-        val task = SmsRetriever.getClient(this).startSmsUserConsent(null)
-        task.addOnCompleteListener {
-            Logger.d("Listening for otp ... ")
+        try {
+            smsReceiver = SMSReceiver()
+            smsReceiver?.setOTPListener(this)
+            val intentFilter = IntentFilter()
+            intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
+            this.registerReceiver(smsReceiver, intentFilter)
+            val client = SmsRetriever.getClient(this)
+            val task: Task<Void> = client.startSmsRetriever()
+            task.addOnSuccessListener(OnSuccessListener<Void?> {
+                Logger.d("SmsRetriever start successfully")
+            })
+            task.addOnFailureListener(OnFailureListener {
+                Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+            })
+        } catch (e: java.lang.Exception) {
+            e.printStackTrace()
         }
     }
 
-    private fun registerSMSRetrieverBroadCast() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val intentFilter = IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION)
-            registerReceiver(smsVerificationReceiver, intentFilter)
+    override fun onOTPReceived(otp: String?) {
+        Logger.d("otp received, $otp")
+
+        otp?.let {
+            val otpCodeString = it.substring(0, 6)
+            val otpCode = otpCodeString.toIntOrNull()
+            otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+        }
+
+        smsReceiver?.let {
+            unregisterReceiver(it)
+            smsReceiver = null
         }
     }
 
-    private val SMS_CONSENT_REQUEST = 2892  // Set to an unused request code
-    private val smsVerificationReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) {
-                val extras = intent.extras
-                val smsRetrieverStatus = extras?.get(SmsRetriever.EXTRA_STATUS) as Status
+        override fun onOTPTimeOut() {
+            Logger.d("Otp retirver timeout")
+        }
 
-                when (smsRetrieverStatus.statusCode) {
-                    CommonStatusCodes.SUCCESS -> {
-                        // Get consent intent
-                        val consentIntent =
-                            extras.getParcelable<Intent>(SmsRetriever.EXTRA_CONSENT_INTENT)
-                        try {
-                            // Start activity to show consent dialog to user, activity must be started in
-                            // 5 minutes, otherwise you'll receive another TIMEOUT intent
-                            startActivityForResult(consentIntent, SMS_CONSENT_REQUEST)
-                        } catch (e: ActivityNotFoundException) {
-                            // Handle the exception ...
-                        }
-                    }
-                    CommonStatusCodes.TIMEOUT -> {
-                        // Time out occurred, handle the error.
-                    }
+        override fun onOTPReceivedError(error: String?) {
+            Logger.d("Otp retirver has an error, $error")
+        }
+
+        /**
+         * Fragments
+         */
+
+        private fun showEnterMobileFragment() {
+            btnLoginAction.text = getString(R.string.login_confirm_button)
+            showFragment(LoginEnterMobileFragment())
+        }
+
+        private fun showDependentUsersLoginFragment() {
+            btnLoginAction.text = getString(R.string.login_im_new_user)
+            showFragment(LoginDependentUsersFragment())
+        }
+
+        private fun showEnterUserDataFragment() {
+            btnLoginAction.text = getString(R.string.login_confirm_button)
+            showFragment(LoginEnterDataFragment())
+        }
+
+        private fun showValidateCodeFragment() {
+            btnLoginAction.text = getString(R.string.login_confirm_button)
+            showFragment(LoginValidateCodeFragment())
+        }
+
+        private fun showAboutFragment() {
+            showFragment(LoginAboutFragment())
+        }
+
+        private fun showPrivacyFragment() {
+            showFragment(LoginPrivacyFragment())
+        }
+
+        private fun showFragment(fragment: BaseFragment) {
+            showFragment(fragment, R.id.loginContentFrame, false)
+        }
+
+
+        override fun onBackPressed() {
+            if (!viewModel.isBackPressedDisabled()) {
+                handleBackPressed()
+            }
+        }
+
+        override fun onDestroy() {
+            super.onDestroy()
+
+            // Don't know if the broadcast receiver is registered yet. So, try-catch
+            smsReceiver?.let { unregisterReceiver(it) }
+        }
+
+        private fun handleBackPressed() {
+            when {
+                viewModel.isEnterPhoneNumState() -> {
+                    showMainActivity()
+                }
+                else -> {
+                    viewModel.backToTheLastState()
                 }
             }
         }
+
     }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == SMS_CONSENT_REQUEST && resultCode == RESULT_OK) {
-            // Get SMS message content
-            val message = data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)
-            // Extract one-time code from the message and complete verification
-            // `sms` contains the entire text of the SMS message, so you will need
-            message?.let {
-                 val otpCodeString = it.substring(it.lastIndex-5, it.length)
-                val otpCode = otpCodeString.toIntOrNull()
-                otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
-            }
-        }
-    }
-
-    /**
-     * Fragments
-     */
-
-    private fun showEnterMobileFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        showFragment(LoginEnterMobileFragment())
-    }
-
-    private fun showDependentUsersLoginFragment() {
-        btnLoginAction.text = getString(R.string.login_im_new_user)
-        showFragment(LoginDependentUsersFragment())
-    }
-
-    private fun showEnterUserDataFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        showFragment(LoginEnterDataFragment())
-    }
-
-    private fun showValidateCodeFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        showFragment(LoginValidateCodeFragment())
-    }
-
-    private fun showAboutFragment() {
-        showFragment(LoginAboutFragment())
-    }
-
-    private fun showPrivacyFragment() {
-        showFragment(LoginPrivacyFragment())
-    }
-
-    private fun showFragment(fragment: BaseFragment) {
-        showFragment(fragment, R.id.loginContentFrame, false)
-    }
-
-
-    override fun onBackPressed() {
-        if (!viewModel.isBackPressedDisabled()) {
-            handleBackPressed()
-        }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-
-        // Don't know if the broadcast receiver is registered yet. So, try-catch
-        try {
-            unregisterReceiver(smsVerificationReceiver) // making SMS User Consent API disable
-        } catch (ex: Exception) {
-            ex.printStackTrace()
-        }
-    }
-
-    private fun handleBackPressed() {
-        when {
-            viewModel.isEnterPhoneNumState() -> {
-                showMainActivity()
-            }
-            else -> {
-                viewModel.backToTheLastState()
-            }
-        }
-    }
-
-}
