@@ -1,0 +1,67 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+
+    <string name="app_name">Parande</string>
+
+    <!--General-->
+    <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="not_available">این امکان فعلا در دسترس نیست</string>
+    <string name="login">ورود به حساب کاربری</string>
+    <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="ok">باشه</string>
+
+    <!--errors-->
+    <string name="error_no_network">اتصال به اینترنت را بررسی کنید</string>
+    <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
+    <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
+    <string name="error_token_expired">توکن شما منقضی شده</string>
+    <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
+    <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
+    <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
+
+    <!--dialogs-->
+    <string name="be_patient">لطفا چند لحظه صبر کنید ...</string>
+    <string name="exception_catch_detail">خطایی در اجرای برنامه رخ داده است، ما این مشکل رو بررسی می کنیم و سعی می کنیم در کوتاه ترین زمان ممکن برطرف کنیم. می‌خواهید مجدد باکیدز را اجرا کنید؟ </string>
+
+    <!--dialog update app-->
+    <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_app_default_description">نسخه جدید باکیدز با ویژگی های زیر آماده ست</string>
+
+    <!--Date-->
+    <string name="some_minutes_ago" formatted="false">%s دقیقه قبل</string>
+    <string name="some_hours_ago" formatted="false">%s ساعت قبل</string>
+    <string name="some_days_ago" formatted="false">%s روز قبل</string>
+    <string name="right_now">همین الان</string>
+    <string name="yesterday">دیروز</string>
+
+
+    <!--Splash-->
+    <string name="splash_version" formatted="false">Version : %s</string>
+
+    <!--Login-->
+    <string name="login_otp_page_description">لطفا شماره خود را تایید کنید</string>
+    <string name="login_mobile_number_hint">۰۹.........</string>
+    <string name="login_btn_send_otp_code">دریافت کد</string>
+    <string name="login_btn_validate_otp_code">ارسال</string>
+    <string name="login_otp_page_title">ثبت نام</string>
+    <string name="login_support_page_title">پشتیبانی</string>
+    <string name="login_validate_code_page_title">ورود کد تایید</string>
+    <string name="login_validate_code_page_description">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_validate_code_page_description2" formatted="false">شماره تلفن همراه %s</string>
+    <string name="login_about_page_title">درباره ما</string>
+    <string name="login_privacy_title">حریم خصوصی</string>
+    <string name="login_set_phone_action">تایید</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">زمان باقی مانده  %s</string>
+    <string name="login_validate_send_code_again">پیامکی دریافت نکردید؟</string>
+
+    <!--login errors-->
+    <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
+    <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
+    <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
+    <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با ۰۹ وارد کنید</string>
+    <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
+    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+
+</resources>
