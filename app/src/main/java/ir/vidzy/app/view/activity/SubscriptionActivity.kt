@@ -10,6 +10,7 @@ import ir.vidzy.app.util.extension.isBazaarVersion
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
@@ -116,9 +117,12 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        viewModel.paymentIsSuccessful.observe(this) { isSuccessfull ->
-            if (isSuccessfull)
-                finish()
+        viewModel.paymentIsSuccessful.observe(this) { isSuccessful ->
+            if (isSuccessful){
+                DialogManager.showInformationDialog(this, getString(R.string.subscription_payment_link_send_to_parent)) {
+                    finish()
+                }
+            }
         }
 
     }

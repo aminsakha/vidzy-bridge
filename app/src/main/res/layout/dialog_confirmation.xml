@@ -16,6 +16,14 @@
         android:id="@+id/rightGuideline"
         style="@style/GuideLine.Right.Dialog" />
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog" />
+
     <include
         layout="@layout/dialog_base"
         android:layout_width="0dp"
@@ -37,11 +45,11 @@
         android:paddingTop="@dimen/margin_padding_large"
         android:paddingRight="@dimen/margin_padding_large"
         android:paddingBottom="@dimen/dialog_content_bottom_padding"
-        android:textSize="@dimen/text_size_xxNormal"
+        android:textSize="@dimen/text_size_xNormal"
         tools:text="به همین زودی می خوای بری ؟"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

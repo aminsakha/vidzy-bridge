@@ -61,7 +61,7 @@ interface AuthApiService {
      */
     @NeedAuthentication
     @POST("api/account/logout")
-    suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<Unit>
+    suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<String>
 
 
     /**

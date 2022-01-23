@@ -212,7 +212,6 @@ class SubscriptionViewModel @ViewModelInject constructor(
                         when {
                             sendLikToParent -> {
                                 stopLoading()
-                                messageEvent.value = R.string.subscription_payment_link_send_to_parent.toMessageEvent()
                                 paymentIsSuccessful.value = true
                             }
                             isActivated -> {

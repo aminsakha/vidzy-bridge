@@ -30,6 +30,18 @@ object DialogManager {
         }
     }
 
+    fun showInformationDialog(
+        context: Context?, message: String, onPositive: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                InformationDialog().setValues(message, onPositive),
+                "InformationDialogFragment"
+            )
+        }
+    }
+
     fun showAvatarsDialog(
         context: Context?,
         currentAvatar: String? = null,
