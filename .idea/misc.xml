@@ -3,12 +3,15 @@
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
       <map>
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_secondary.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_page_story.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_crash.xml" value="0.25416666666666665" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_main.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_main.xml" value="0.16" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_base.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_confirmation.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_loading.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_intro.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_small_story.xml" value="0.536" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_toaster.xml" value="0.25416666666666665" />
       </map>
     </option>

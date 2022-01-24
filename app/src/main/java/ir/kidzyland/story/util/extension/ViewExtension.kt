@@ -47,6 +47,11 @@ fun View.dpToPx(dip: Int): Int =
     TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dip.toFloat(), resources.displayMetrics)
         .toInt()
 
+fun View.pxToDp(px: Int): Int =
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_PX, px.toFloat(), resources.displayMetrics)
+        .toInt()
+
+
 /**
  * Change background color of a shape set as view's background
  */
