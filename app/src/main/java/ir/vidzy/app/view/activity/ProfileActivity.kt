@@ -41,7 +41,6 @@ class ProfileActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
         viewModel.getSubscriptionTimeEnds()
-        viewModel.updateActiveSubscriptionStatus()
         initViews()
         initObservers()
     }

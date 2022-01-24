@@ -172,7 +172,8 @@ class SubscriptionViewModel @ViewModelInject constructor(
      * and in the other versions open payment url in the browser
      */
 
-    private var paidByWallet = false
+    var paidByWallet = false
+        private set
 
     private fun createRedirectUrl(secondsLeft: Long, isFree: Boolean, sendLinkToParent: Boolean): String {
         when {
@@ -243,14 +244,18 @@ class SubscriptionViewModel @ViewModelInject constructor(
                 invoiceId = subscriptionRequest.invoiceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    sendSuccessfulPayments()
-                    sendClickOnPayByCredit()
-                    // paid with wallet
-                    paidByWallet = true
-                    paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds,
-                        isFree = false,
-                        sendLinkToParent = false
-                    )
+                    if (response.data) {
+                        sendSuccessfulPayments()
+                        sendClickOnPayByCredit()
+                        // paid with wallet
+                        paidByWallet = true
+                        paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds,
+                            isFree = false,
+                            sendLinkToParent = false
+                        )
+                    } else {
+                        paymentUrl.value = subscriptionRequest.paymentURL
+                    }
                 }
                 is Result.Error -> {
                     // try direct payment

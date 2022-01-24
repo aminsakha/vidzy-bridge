@@ -256,6 +256,7 @@ class MainViewModel @ViewModelInject constructor(
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
+                    updateActiveSubscriptionStatus()
                 }
             }
         }
