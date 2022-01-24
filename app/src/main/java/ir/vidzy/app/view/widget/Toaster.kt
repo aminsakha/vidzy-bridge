@@ -91,8 +91,16 @@ object Toaster {
     }
 
 
+    /**
+     * Custom messages
+     */
+
     fun exitMessage(context: Context) {
         show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_exit)
+    }
+
+    fun mustLoginMessage(context: Context) {
+        show(context, context.getString(R.string.error_not_login), iconRes = R.drawable.ic_toast_login)
     }
 
 }
