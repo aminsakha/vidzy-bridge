@@ -31,10 +31,6 @@ class MainActivity : BaseActivity() {
                 initView()
                 positioningStories()
             }
-
-            private fun initView() {
-
-            }
         })
 
     }
@@ -151,6 +147,12 @@ class MainActivity : BaseActivity() {
         binding.story35.translationY = 96f * yRatio
 
     }
+
+
+    private fun initView() {
+
+    }
+
 
 
 }

@@ -54,6 +54,10 @@ dependencies {
     implementation deps.retrofit.moshi_converter
     implementation deps.okhttp_logging_interceptor
 
+    // Event
+    implementation deps.eventbus
+
+
     //Database
     implementation deps.room.runtime
     kapt deps.room.compiler

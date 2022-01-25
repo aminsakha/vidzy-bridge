@@ -1,0 +1,135 @@
+package ir.kidzyland.data.source
+
+import ir.kidzyland.data.db.dao.UserDAO
+import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.cache.CachedProfileDataSource
+import ir.kidzyland.data.source.remote.RemoteProfileDataSource
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Avatar
+import ir.kidzyland.domain.models.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+class ProfileDataSource @Inject constructor(
+    private val storyPreferences: StoryPreferences,
+    private val userDAO: UserDAO,
+    private val remoteProfileDataSource: RemoteProfileDataSource,
+    private val cachedProfileDataSource: CachedProfileDataSource,
+    private val authDataSource: AuthDataSource
+) {
+
+    fun isLoggedIn(): Boolean {
+        return storyPreferences.isUserLoggedIn()
+    }
+
+    suspend fun isMe(userId: Long): Boolean {
+        val user = userDAO.getUser()
+        user?.let {
+            return it.id == userId
+        } ?: kotlin.run {
+            return false
+        }
+    }
+
+    /**
+     * Profile
+     */
+    suspend fun getProfile(updateFromServer: Boolean): Result<User> {
+        if (!storyPreferences.isUserLoggedIn()) {
+            userDAO.removeTable()
+            return Result.Error(Error.NotLoggedIn)
+        }
+
+        val user = userDAO.getUser()
+        user?.let {
+            // first update profile
+            if (updateFromServer)
+                CoroutineScope(Dispatchers.IO).launch {
+                    remoteProfileDataSource.getUserProfile(
+                        storyPreferences.userToken!!,
+                        userDAO
+                    )
+                }
+            return Result.Success(it.toDomain())
+        } ?: kotlin.run {
+            return remoteProfileDataSource.getUserProfile(storyPreferences.userToken!!, userDAO)
+        }
+    }
+
+
+    suspend fun updateProfile(): Result<Unit> {
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return remoteProfileDataSource.updateProfile(userDAO)
+    }
+
+    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit> {
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return remoteProfileDataSource.updateProfile(newName, newAge, newAvatar, userDAO)
+    }
+
+
+    /**
+     * Avatars
+     */
+/*    suspend fun getAvatars(): Result<List<AvatarCategory>> {
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
+                cacheResult
+            }
+            else -> {
+                remoteProfileDataSource.getAvatars()
+            }
+        }
+    }*/
+
+    suspend fun getAvatarsListForGuest(): Result<List<Avatar>> {
+        return remoteProfileDataSource.getAvatarsListForGuest()
+    }
+
+
+    /**
+     * Logout
+     */
+    suspend fun logout(): Result<Unit> {
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        val response = authDataSource.revokeToken(storyPreferences.refreshToken!!)
+        if (response is Result.Success) {
+            removeUserData()
+        }
+        return response
+    }
+
+    /**
+     * save user in database after successful login
+     */
+    private suspend fun saveUserInDatabase(userEntity: UserEntity) {
+        //first remove old user data then save new user
+        userDAO.removeTable()
+        userDAO.saveUser(userEntity)
+    }
+
+    /**
+     * remove user data after loagout
+     */
+    private suspend fun removeUserData() {
+        storyPreferences.clearAll()
+        userDAO.removeTable()
+    }
+
+
+}

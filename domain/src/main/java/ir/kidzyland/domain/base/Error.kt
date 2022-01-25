@@ -2,22 +2,27 @@ package ir.kidzyland.domain.base
 
 sealed class Error {
 
-    // server
-    object Internet : Error() // no connection
+    data class ServerError(val message: String) : Error()
 
-    data class ServerError(val message: String) : Error() // 500
+    object Network : Error()
 
-    object TokenExpired : Error() // 401
+    object NotFound : Error()
 
-    object NotFound : Error() // 404
+    object TokenExpired : Error()
 
-    object NotLoggedIn : Error() // refresh token is empty
+    object NotLoggedIn : Error()
 
-    object AccessDenied : Error() // 403
+    object AccessDenied : Error()
 
-    // local
+    object ServiceUnavailable : Error()
+
+    object ChatDisconnected : Error()
 
     object NoCache : Error()
+
+    object CheckedOnce : Error()
+
+    object Unknown : Error()
 
     data class ValidationError(val message: String) : Error() // fields validation error
 
