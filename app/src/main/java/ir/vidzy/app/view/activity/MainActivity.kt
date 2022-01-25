@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -186,7 +187,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
+            messageEvent.showToast(this, duration = Toast.LENGTH_LONG)
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
