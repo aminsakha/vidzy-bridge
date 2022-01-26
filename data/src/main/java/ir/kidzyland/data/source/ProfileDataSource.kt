@@ -9,6 +9,7 @@ import ir.kidzyland.data.source.remote.RemoteProfileDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
+import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,20 +81,23 @@ class ProfileDataSource @Inject constructor(
     /**
      * Avatars
      */
-/*    suspend fun getAvatars(): Result<List<AvatarCategory>> {
+    suspend fun getAvatars(): Result<List<AvatarCategory>> {
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
-            is Result.Success -> {
-                CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
-                cacheResult
-            }
-            else -> {
-                remoteProfileDataSource.getAvatars()
-            }
-        }
-    }*/
+
+        return remoteProfileDataSource.getAvatars()
+
+        /*       return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
+                   is Result.Success -> {
+                       CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
+                       cacheResult
+                   }
+                   else -> {
+                       remoteProfileDataSource.getAvatars()
+                   }
+               }*/
+    }
 
     suspend fun getAvatarsListForGuest(): Result<List<Avatar>> {
         return remoteProfileDataSource.getAvatarsListForGuest()

@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzygame.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.body.ConfirmOTPBody
 import ir.kidzyland.data.models.body.RequestOTPBody

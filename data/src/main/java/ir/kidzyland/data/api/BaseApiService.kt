@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzygame.data.api.middleware.Version11
+import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.response.BaseInfoResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET

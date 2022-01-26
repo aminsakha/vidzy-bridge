@@ -25,10 +25,4 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
     suspend fun revokeAccessToken(refreshToken: String) =
         authRepository.revokeAccessToken(refreshToken)
 
-    suspend fun getDependentUsers(mobileNumber: String) =
-        authRepository.getDependentUsers(mobileNumber = mobileNumber)
-
-
-    suspend fun isUserExists(userName: String) =
-        authRepository.isUserExists(userName)
 }

@@ -36,9 +36,9 @@ class MainActivity : BaseActivity() {
     }
 
     private fun positioningStories() {
-       // val xRatio = binding.bgImage.width / 3600
+        val xRatio = binding.bgImage.width / 3600
         val yRatio = binding.bgImage.height / 360
-        val xRatio = 2.6f
+        //val xRatio = 2.6f
 
 
         binding.story1.translationX = 178f * xRatio
@@ -152,7 +152,6 @@ class MainActivity : BaseActivity() {
     private fun initView() {
 
     }
-
 
 
 }

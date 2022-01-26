@@ -7,16 +7,18 @@ import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
-import ir.kidzyland.data.models.body.*
+import ir.kidzyland.data.models.body.ConfirmOTPBody
+import ir.kidzyland.data.models.body.RequestOTPBody
+import ir.kidzyland.data.models.body.RevokeTokenBody
+import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.DependentUser
-
 import kotlinx.coroutines.delay
 import javax.inject.Inject
+
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,

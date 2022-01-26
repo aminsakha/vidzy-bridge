@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -38,6 +37,8 @@
     <style name="Text.White.Bold">
         <item name="android:textStyle">bold</item>
     </style>
+
+
 
 
     <style name="Text.Title">
@@ -83,7 +84,6 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:visibility">visible</item>
-        <item name="android:scaleType">centerInside</item>
         <item name="lottie_autoPlay">true</item>
         <item name="lottie_loop">true</item>
     </style>
@@ -140,6 +140,39 @@
         <item name="android:orientation">vertical</item>
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
     </style>
+
+    <style name="GuideLine.Top.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Top.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
+    </style>
+
 
 
     <!--Image Button-->
@@ -217,6 +250,26 @@
     </style>
 
     <!--Login-->
+
+    <!--Login-->
+    <style name="GuideLine.Top.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
+    </style>
+
+
+
     <style name="LoginTitle" parent="Text.Bold">
         <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>

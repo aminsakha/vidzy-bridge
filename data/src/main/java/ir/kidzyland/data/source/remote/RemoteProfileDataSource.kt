@@ -46,36 +46,6 @@ class RemoteProfileDataSource @Inject constructor(
 
 
     /**
-     * make login user profile private
-     */
-    suspend fun makePrivate(): Result<Unit> {
-        return when (val response = profileApiService.makePrivate()) {
-            is NetworkResponse.Success -> {
-                return Result.Success(Unit)
-            }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
-            is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
-        }
-    }
-
-    /**
-     * make login user profile public
-     */
-    suspend fun makePublic(): Result<Unit> {
-        return when (val response = profileApiService.makePublic()) {
-            is NetworkResponse.Success -> {
-                return Result.Success(Unit)
-            }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
-            is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
-        }
-    }
-
-    /**
      * Send accessToken to the api and get user meta data
      *
      * @param userEntity
@@ -187,7 +157,7 @@ class RemoteProfileDataSource @Inject constructor(
                 val avatars = response.body.entities
                 avatars?.let {
                     val avatarList = it.map { avatarCat -> avatarCat.toDomain() }
-                    cachedProfileDataSource.saveAvatars(avatarList)
+                    //cachedProfileDataSource.saveAvatars(avatarList)
                     return Result.Success(avatarList)
                 } ?: kotlin.run {
                     return Result.Success(arrayListOf())

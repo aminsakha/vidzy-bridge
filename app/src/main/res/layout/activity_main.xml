@@ -16,16 +16,21 @@
             android:id="@+id/bgImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitXY"
+            android:adjustViewBounds="true"
             android:src="@drawable/bg_no_motions"
-            android:visibility="visible"
+            android:visibility="invisible"
             tools:visibility="visible" />
+
 
         <com.airbnb.lottie.LottieAnimationView
             style="@style/Lottie"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="fitXY"
+            android:adjustViewBounds="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:lottie_rawRes="@raw/full_anim" />
 
 

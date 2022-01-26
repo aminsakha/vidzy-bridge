@@ -1,7 +1,7 @@
-package ir.kidzygame.data.api.middleware
+package ir.kidzyland.data.api.middleware
 
 import android.text.TextUtils
-import ir.kidzygame.data.preferences.KidzyPreferences
+import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
@@ -16,13 +16,13 @@ annotation class Version11
 /**
  * Add user token in the request's header if needed
  */
-class TokenInterceptor constructor(private val kidzyPreferences: KidzyPreferences) : Interceptor {
+class TokenInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
 
         val original = chain.request()
-        val originalHttpUrl = original.url()
+        val originalHttpUrl = original.url
         val requestBuilder = original.newBuilder()
             .addHeader("Content-Type", "application/json")
             .addHeader("Accept-Language", "fa")
@@ -41,8 +41,8 @@ class TokenInterceptor constructor(private val kidzyPreferences: KidzyPreference
             ?: return chain.proceed(requestBuilder.build())
 
         // if token is null or empty, returning
-        val accessToken = kidzyPreferences.userToken
-        val refreshToken = kidzyPreferences.refreshToken
+        val accessToken = storyPreferences.userToken
+        val refreshToken = storyPreferences.refreshToken
 
         // if both access token and refresh token are empty, cant do anything
         if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(refreshToken))

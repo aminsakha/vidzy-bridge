@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzygame.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.body.DeviceTokenBody
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.Body

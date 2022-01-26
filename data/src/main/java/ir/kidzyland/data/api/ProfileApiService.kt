@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzygame.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.response.AnotherUserMetadata
 import ir.kidzyland.data.models.response.AvatarResponse
