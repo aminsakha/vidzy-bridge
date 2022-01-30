@@ -33,6 +33,7 @@ android {
 dependencies {
     api project(':domain')
     implementation project(path: ':logger')
+    //implementation project(path: ':objectcache')
 
     //kotlin
     implementation deps.kotlin
@@ -62,5 +63,9 @@ dependencies {
     implementation deps.room.runtime
     kapt deps.room.compiler
     implementation deps.room.ktx
+
+    // cache
+    implementation deps.cache
+
 
 }

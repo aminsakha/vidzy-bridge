@@ -85,18 +85,15 @@ class ProfileDataSource @Inject constructor(
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-
-        return remoteProfileDataSource.getAvatars()
-
-        /*       return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
-                   is Result.Success -> {
-                       CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
-                       cacheResult
-                   }
-                   else -> {
-                       remoteProfileDataSource.getAvatars()
-                   }
-               }*/
+        return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
+                cacheResult
+            }
+            else -> {
+                remoteProfileDataSource.getAvatars()
+            }
+        }
     }
 
     suspend fun getAvatarsListForGuest(): Result<List<Avatar>> {

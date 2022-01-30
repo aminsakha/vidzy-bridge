@@ -51,11 +51,13 @@ versions.chat = "0.9.13.0-light"
 versions.eventbus = "3.3.1"
 // permissions
 versions.dexter = "6.2.3"
+//Cache
+versions.cache = "0.0.18-SNAPSHOT"
 
 // Logger
 versions.logger = "2.2.0"
 //Metrix
-versions.metrix ="1.1.5"
+versions.metrix = "1.1.5"
 
 versions.multidex = "2.0.1"
 
@@ -148,6 +150,10 @@ glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
 glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
 deps.glide = glide
 
+
+//cache
+deps.cache = "com.iainconnor:objectcache:$versions.cache"
+
 deps.dexter = "com.karumi:dexter:$versions.dexter"
 
 deps.logger = "com.orhanobut:logger:$versions.logger"
@@ -160,8 +166,11 @@ static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
     handler.maven { url "https://jitpack.io" }
+    handler.maven {
+        url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
+    }
 
-    // POD's chat
+    // POD's stream
     handler.maven {
         url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
         credentials {

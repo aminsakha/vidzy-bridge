@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
-import ir.kidzyland.story.util.extension.toErrorEvent
-import ir.kidzyland.story.util.extension.toEvent
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
 
 open class BaseViewModel : ViewModel() {
 

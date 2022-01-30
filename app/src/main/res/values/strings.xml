@@ -51,21 +51,51 @@
     <string name="app_intro_back_button">قبلی</string>
     <string name="app_intro_done_button">شروع</string>
 
+    <!--update age-->
+    <string name="dialog_update_age_description">آخر نگفتی چند سالته؟! سن وسالت رو وارد کن!</string>
+    <string name="dialog_update_age_hint">چند سالته؟</string>
+    <!--edit profile-->
+    <string name="dialog_update_profile_name_title">اسمت چیه؟</string>
+    <string name="dialog_update_profile_age_title">چند سالته؟</string>
+    <string name="dialog_update_profile_avatar_title">یه عکس رو انتخاب کن</string>
+    <string name="dialog_update_profile_confirm_button">تایید</string>
+    <string name="dialog_update_profile_no_name">یادت رفت اسمت رو وارد کنی!</string>
+    <string name="dialog_update_profile_no_age">لطفا سن خود را وارد کنید</string>
+    <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
+    <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
+    <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
+
+
     <!--Login-->
-    <string name="login_otp_page_description">لطفا شماره خود را تایید کنید</string>
+    <string name="login_otp_page_title">ورود با شماره موبایل</string>
+    <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
+    <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
+    <string name="login_enter_name_hint">اسمت چیه</string>
     <string name="login_mobile_number_hint">۰۹.........</string>
-    <string name="login_btn_send_otp_code">دریافت کد</string>
-    <string name="login_btn_validate_otp_code">ارسال</string>
-    <string name="login_otp_page_title">ثبت نام</string>
-    <string name="login_support_page_title">پشتیبانی</string>
-    <string name="login_validate_code_page_title">ورود کد تایید</string>
-    <string name="login_validate_code_page_description">لطفا کد دریافتی را وارد کنید</string>
-    <string name="login_validate_code_page_description2" formatted="false">شماره تلفن همراه %s</string>
-    <string name="login_about_page_title">درباره ما</string>
-    <string name="login_privacy_title">حریم خصوصی</string>
-    <string name="login_set_phone_action">تایید</string>
-    <string name="login_validate_send_code_again_timer" formatted="false">زمان باقی مانده  %s</string>
-    <string name="login_validate_send_code_again">پیامکی دریافت نکردید؟</string>
+    <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
+    <string name="login_confirm_button">برو بریم</string>
+    <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
+    <string name="login_validate_send_code_again">ارسال مجدد</string>
+    <string name="login_successful_page_title">ورود موفقیت آمیز</string>
+    <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
+    <string name="login_about_page">درباره ما</string>
+    <string name="login_privacy">حریم خصوصی</string>
+    <string name="login_choose_parent_my_dad">بابام</string>
+    <string name="login_choose_parent_my_mom">مامانم</string>
+    <string name="login_lets_go_next_step">برو بریم</string>
+    <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
+    <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
+    <string name="login_im_new_user">ثبت نام</string>
+    <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
+    <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
+    <string name="login_username_field_title">نام فرزند خود را وارد نمایید</string>
+    <string name="login_avatar_list_title">تصویر مورد علاقه کودک را انتخاب نمایید</string>
+    <string name="login_username_error_empty">لطفا نام دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_short">اسمت باید بیشتر از دو حرف داشته باشه!</string>
+    <string name="login_user_age_error">لطفا سن را وارد کنید</string>
+    <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
 
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>

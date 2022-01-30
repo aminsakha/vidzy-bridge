@@ -1,4 +1,4 @@
-package ir.kidzyland.story.util.extension
+package ir.kidzyland.story.view.utils.extension
 
 import android.os.Build
 import android.text.Html
@@ -11,8 +11,6 @@ fun String.onlyContainNumber(): Boolean {
 fun String.containPhoneNumber(): Boolean {
     return contains(Regex("[\\u06F0-\\u06F90-9]{11}")) || contains(Regex("[\\u06F0-\\u06F90-9]{10}"))
 }
-
-
 
 fun String.containForbiddenNames(): Boolean {
     return equals("ادمین")

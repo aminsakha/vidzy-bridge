@@ -157,7 +157,7 @@ class RemoteProfileDataSource @Inject constructor(
                 val avatars = response.body.entities
                 avatars?.let {
                     val avatarList = it.map { avatarCat -> avatarCat.toDomain() }
-                    //cachedProfileDataSource.saveAvatars(avatarList)
+                    cachedProfileDataSource.saveAvatars(avatarList)
                     return Result.Success(avatarList)
                 } ?: kotlin.run {
                     return Result.Success(arrayListOf())

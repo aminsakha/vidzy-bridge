@@ -8,7 +8,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.databinding.DialogBaseBinding
 import ir.kidzyland.story.databinding.DialogConfirmationBinding
-import ir.kidzyland.story.util.extension.gone
+import ir.kidzyland.story.view.utils.extension.gone
 
 class InformationDialog : BaseDialog() {
 

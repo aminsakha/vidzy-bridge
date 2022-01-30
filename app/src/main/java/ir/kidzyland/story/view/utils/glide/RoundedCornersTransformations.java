@@ -22,7 +22,7 @@ import com.bumptech.glide.load.resource.bitmap.BitmapResource;
 
 import java.security.MessageDigest;
 
-public class RoundCornersTransform implements Transformation<Bitmap> {
+public class RoundedCornersTransformations implements Transformation<Bitmap> {
 
     @NonNull
     @Override
@@ -64,20 +64,20 @@ public class RoundCornersTransform implements Transformation<Bitmap> {
     private int mMargin;
     private CornerType mCornerType;
 
-    public RoundCornersTransform(Context context, int radius, int margin) {
+    public RoundedCornersTransformations(Context context, int radius, int margin) {
         this(context, radius, margin, CornerType.ALL);
     }
 
-    public RoundCornersTransform(BitmapPool pool, int radius, int margin) {
+    public RoundedCornersTransformations(BitmapPool pool, int radius, int margin) {
         this(pool, radius, margin, CornerType.ALL);
     }
 
-    public RoundCornersTransform(Context context, int radius, int margin,
+    public RoundedCornersTransformations(Context context, int radius, int margin,
                                  CornerType cornerType) {
         this(Glide.get(context).getBitmapPool(), radius, margin, cornerType);
     }
 
-    public RoundCornersTransform(BitmapPool pool, int radius, int margin,
+    public RoundedCornersTransformations(BitmapPool pool, int radius, int margin,
                                  CornerType cornerType) {
         mBitmapPool = pool;
         mRadius = radius;

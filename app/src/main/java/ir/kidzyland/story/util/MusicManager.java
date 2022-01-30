@@ -3,6 +3,9 @@ package ir.kidzyland.story.util;
 import android.content.Context;
 import android.media.MediaPlayer;
 
+import ir.kidzyland.story.R;
+
+
 /**
  * Plays music and one-off sound files while managing the resources efficiently
  */
@@ -11,6 +14,8 @@ public class MusicManager {
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
+    private MediaPlayer splashMediaPlayer;
+    private boolean isMute = false;
 
     private MusicManager() {
     }
@@ -28,30 +33,26 @@ public class MusicManager {
         return mInstance;
     }
 
+    public boolean isMute() {
+        return isMute;
+    }
+
+    public MediaPlayer getMediaPlayer() {
+        return mMediaPlayer;
+    }
+
     /**
      * Plays the sound with the given resource ID
      *
      * @param context         a valid `Context` reference
      * @param soundResourceId the resource ID of the sound (e.g. `R.raw.my_sound`)
      */
-    public synchronized void play(final Context context, final int soundResourceId) {
-        // if there's an existing stream playing already
-        if (mMediaPlayer != null) {
-            // stop the stream in case it's still playing
-            try {
-                mMediaPlayer.stop();
-            } catch (Exception e) {
-            }
-
-            // release the resources
-            mMediaPlayer.release();
-
-            // unset the reference
-            mMediaPlayer = null;
-        }
+    public synchronized void play(final Context context, final int soundResourceId, boolean loop) {
+        stopMusic();
 
         // create a new stream for the sound to play
         mMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+        mMediaPlayer.setLooping(loop);
 
         // if the instance could be created
         if (mMediaPlayer != null) {
@@ -60,30 +61,93 @@ public class MusicManager {
 
                 @Override
                 public void onCompletion(final MediaPlayer mp) {
-                    // if the instance is set
-                    if (mp != null) {
-                        // release the resources
-                        mp.release();
-
-                        // unset the reference
-                        mMediaPlayer = null;
+                    try {
+                        stopMusic();
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
 
             });
-
             // start playback
             mMediaPlayer.start();
+            isMute = false;
         }
     }
 
     public void stopMusic() {
-        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+        // if there's an existing stream playing already
+        if (mMediaPlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                mMediaPlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
             // release the resources
             mMediaPlayer.release();
             // unset the reference
             mMediaPlayer = null;
+            isMute = true;
         }
+    }
+
+    public void pauseMusic() {
+        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+        }
+    }
+
+    public void resumeMusic() {
+        if (mMediaPlayer != null && !mMediaPlayer.isPlaying() && !isMute) {
+            mMediaPlayer.start();
+        }
+    }
+
+    public void muteMusic() {
+        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+            isMute = true;
+        }
+    }
+
+    public void unMuteMusic() {
+        if (mMediaPlayer != null && !mMediaPlayer.isPlaying()) {
+            mMediaPlayer.start();
+            isMute = false;
+        }
+    }
+
+    public void playClickSound(final Context context) {
+        try {
+            // if there's an existing stream playing already
+            if (clickMediaPlayer == null) {
+                // create a new stream for the sound to play
+                clickMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.bloop);
+            }
+            clickMediaPlayer.start();
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void playSplashSound(final Context context) {
+        try {
+            // if there's an existing stream playing already
+            if (splashMediaPlayer == null) {
+                // create a new stream for the sound to play
+                //splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
+            }
+            splashMediaPlayer.start();
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void stopSplashSound() {
+        if (splashMediaPlayer != null)
+            splashMediaPlayer.stop();
     }
 
 }

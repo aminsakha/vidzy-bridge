@@ -21,6 +21,9 @@ interface IAuthRepository {
         isNewUser: Boolean
     ): Result<Unit>
 
+
+    suspend fun getDependentUsers (mobileNumber: String) : Result<List<DependentUser>>
+
     suspend fun revokeAccessToken(refreshToken: String): Result<Unit>
 
 }

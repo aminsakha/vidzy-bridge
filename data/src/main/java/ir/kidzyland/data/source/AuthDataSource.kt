@@ -16,6 +16,7 @@ import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.DependentUser
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -29,6 +30,31 @@ class AuthDataSource @Inject constructor(
     suspend fun getSavedMobileNumber(): String? = storyPref.loggedInMobileNumber
 
     suspend fun getSavedUserName(): String? = storyPref.loggedInUsername
+
+
+
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
+            is NetworkResponse.Success -> {
+                val dependentUsers = response.body.entities
+                val dependentUsersItems = dependentUsers.map { it.toDomain() }
+                return Result.Success(dependentUsersItems)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Network)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     /**
      * Request to send a code to user's mobile number

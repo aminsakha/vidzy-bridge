@@ -24,12 +24,12 @@
     <color name="toaster_divider_color">#FFFFFF</color>
 
     <!--dialogs-->
-    <color name="dialog_bg_color">@color/black_transparent_20</color>
-    <color name="dialog_stroke_color">#ffad24</color>
+    <color name="dialog_bg_color">@color/white_transparent_10</color>
+    <color name="dialog_stroke_color">#ffffff</color>
     <color name="dialog_stroke_dark_color">@color/primary_color_dark</color>
 
     <!--buttons-->
-    <color name="button_primary_color">#4051E7</color>
+    <color name="button_primary_color">#FF29B4</color>
     <color name="button_secondary_color">#F5A623</color>
     <color name="button_white_color">#ffffff</color>
 

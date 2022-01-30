@@ -1,8 +1,9 @@
-package ir.kidzyland.story.util.extension
+package ir.kidzyland.story.view.utils.extension
 
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import ir.kidzyland.domain.base.Error
+import ir.kidzyland.story.util.messageHandler.MessageEvent
 
 fun Error.toEvent(): ErrorEvent {
     return when (this) {
@@ -18,4 +19,8 @@ fun Error.toEvent(): ErrorEvent {
 
 fun Int.toErrorEvent(): ErrorEvent {
     return ErrorEvent(textRes = this)
+}
+
+fun Int.toMessageEvent(): MessageEvent {
+    return MessageEvent(textRes = this)
 }

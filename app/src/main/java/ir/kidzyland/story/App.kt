@@ -3,6 +3,8 @@ package ir.kidzyland.story
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.extension.ImageSize
+import ir.kidzyland.story.view.utils.extension.getImageSizeBaseOnDensity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
@@ -15,11 +17,14 @@ class App : Application() {
     companion object {
         var isApplicationUp = false
         var hasInternetConnection = true
+        var imageSize = ImageSize.ACTUAL
 
     }
 
     override fun onCreate() {
         super.onCreate()
+
+        imageSize = getImageSizeBaseOnDensity(this)
 
         //observe network connectivity
         ReactiveNetwork().observeNetworkConnectivity(this).onEach { connection ->

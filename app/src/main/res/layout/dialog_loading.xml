@@ -16,7 +16,7 @@
         android:padding="@dimen/margin_padding_normal">
 
         <com.airbnb.lottie.LottieAnimationView
-            style="@style/Lottie.Loading"
+            style="@style/LottieLoadingView"
             android:visibility="visible"/>
 
         <TextView

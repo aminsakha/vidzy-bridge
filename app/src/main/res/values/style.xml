@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -39,8 +40,6 @@
     </style>
 
 
-
-
     <style name="Text.Title">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -77,31 +76,13 @@
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
 
-
-    <!--Loading view-->
-
-    <style name="Lottie">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:visibility">visible</item>
-        <item name="lottie_autoPlay">true</item>
-        <item name="lottie_loop">true</item>
+    <style name="EditText.Mobile">
+        <item name="android:textStyle">bold</item>
+        <item name="android:inputType">numberDecimal</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:maxLength">@integer/mobile_number_max_length</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
     </style>
-
-    <style name="Lottie.Loading">
-        <item name="android:layout_width">@dimen/lottie_progress_size</item>
-        <item name="android:layout_height">@dimen/lottie_progress_size</item>
-        <item name="android:visibility">gone</item>
-        <item name="lottie_rawRes">@raw/loading</item>
-    </style>
-
-    <style name="Lottie.Loading.Horizontal">
-        <item name="android:layout_width">@dimen/lottie_horizontal_progress_width</item>
-        <item name="android:layout_height">@dimen/lottie_horizontal_progress_height</item>
-        <item name="android:visibility">gone</item>
-        <item name="lottie_rawRes">@raw/horizontal_loading</item>
-    </style>
-
 
 
     <!--Guidelines-->
@@ -162,17 +143,19 @@
     </style>
 
     <style name="GuideLine.Bottom.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Right.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Left.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent
+        </item>
     </style>
-
 
 
     <!--Image Button-->
@@ -203,6 +186,13 @@
         <item name="android:layout_width">@dimen/iconSize_xNormal</item>
     </style>
 
+    <!--Home-->
+    <style name="ImageButton.Home">
+        <item name="android:layout_height">@dimen/home_icons_size</item>
+        <item name="android:layout_width">@dimen/home_icons_size</item>
+        <item name="background">@drawable/bg_icon</item>
+    </style>
+
 
     <!--Button-->
     <style name="Button">
@@ -230,6 +220,26 @@
 
     <style name="Button.White">
         <item name="android:background">@drawable/bg_button_white</item>
+    </style>
+
+    <!--Loading view-->
+    <style name="Lottie">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:visibility">visible</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+    </style>
+
+    <style name="LottieLoadingView">
+        <item name="android:layout_width">@dimen/lottie_progress_size</item>
+        <item name="android:layout_height">@dimen/lottie_progress_size</item>
+        <item name="android:visibility">invisible</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+        <item name="lottie_rawRes">@raw/loading</item>
     </style>
 
 
@@ -269,15 +279,14 @@
     </style>
 
 
-
     <style name="LoginTitle" parent="Text.Bold">
         <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
     <style name="LoginFieldEditText">
-<!--        <item name="android:layout_height">@dimen/login_field_height</item>-->
-<!--        <item name="android:layout_width">@dimen/login_field_width</item>-->
-<!--        <item name="android:background">@drawable/bg_login_edit_text</item>-->
+        <!--        <item name="android:layout_height">@dimen/login_field_height</item>-->
+        <!--        <item name="android:layout_width">@dimen/login_field_width</item>-->
+        <!--        <item name="android:background">@drawable/bg_login_edit_text</item>-->
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:singleLine">true</item>
@@ -306,12 +315,12 @@
 
         <item name="android:fontFamily">@font/yekan_bakh</item>
         <item name="android:textStyle">bold</item>
-<!--        <item name="android:textColor">@color/login_otp_code_color</item>-->
+        <!--        <item name="android:textColor">@color/login_otp_code_color</item>-->
         <item name="android:textSize">@dimen/text_size_large</item>
         <item name="android:imeOptions">actionDone</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>
         <item name="OtpItemSpacing">@dimen/otp_view_item_spacing</item>
-<!--        <item name="OtpItemWidth">@dimen/login_otp_view_width</item>-->
+        <!--        <item name="OtpItemWidth">@dimen/login_otp_view_width</item>-->
         <item name="OtpLineColor">@color/primary_color</item>
         <item name="OtpLineWidth">2dp</item>
         <item name="OtpViewType">line</item>

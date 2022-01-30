@@ -2,10 +2,12 @@ package ir.kidzyland.story.view.activity
 
 import android.os.Bundle
 import android.view.ViewTreeObserver
+import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.story.databinding.ActivityMainBinding
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.viewmodel.MainViewModel
 
 
@@ -23,7 +25,7 @@ class MainActivity : BaseActivity() {
 
 
         binding.bgImage.viewTreeObserver.addOnGlobalLayoutListener(object :
-            ViewTreeObserver.OnGlobalLayoutListener {
+            OnGlobalLayoutListener {
             override fun onGlobalLayout() {
                 binding.bgImage.viewTreeObserver.removeOnGlobalLayoutListener(this)
                 Logger.d("MainActivity", "width = ${binding.bgImage.width}")
@@ -32,6 +34,10 @@ class MainActivity : BaseActivity() {
                 positioningStories()
             }
         })
+
+        binding.profileButton.setStoryClickListener {
+            showLoginActivity(true)
+        }
 
     }
 

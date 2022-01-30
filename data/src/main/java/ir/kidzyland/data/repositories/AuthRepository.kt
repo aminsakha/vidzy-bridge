@@ -2,6 +2,7 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.AuthDataSource
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.DependentUser
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
@@ -26,6 +27,12 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     ): Result<Unit> {
         return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, deviceId, isNewUser)
     }
+
+
+    override suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        return authDataSource.getDependentUsers(mobileNumber = mobileNumber)
+    }
+
 
     override suspend fun revokeAccessToken(refreshToken: String): Result<Unit> {
         return authDataSource.revokeToken(refreshToken)

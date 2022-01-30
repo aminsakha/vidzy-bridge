@@ -1,15 +1,17 @@
-package ir.kidzyland.story.util.extension
+package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.DisplayMetrics
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -31,7 +33,7 @@ const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 fun FragmentActivity.showFragment(
     fragment: BaseFragment,
     @IdRes containerViewId: Int,
-    hasAnim: Boolean
+    hasAnim: Boolean = true
 ) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
@@ -99,17 +101,17 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
     }
 }
 
-
-fun Activity.openWhatsAppSupport(number: String) {
-    val url = "https://api.whatsapp.com/send?phone=$number"
-    val intent = Intent(Intent.ACTION_VIEW)
-    intent.data = Uri.parse(url)
-    this.startActivity(intent)
-}
-
 fun Activity.openUrlInBrowser(url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(intent)
+}
+
+fun Activity.openUrlInChromeTab(url: String) {
+    val builder = CustomTabsIntent.Builder()
+    builder.setUrlBarHidingEnabled(false)
+    builder.setToolbarColor(ContextCompat.getColor(this, R.color.primary_color))
+    val customTabsIntent = builder.build()
+    customTabsIntent.launchUrl(this, Uri.parse(url))
 }
 
 /**
@@ -129,32 +131,33 @@ fun Activity.hideKeyboard(view: View) {
 }
 
 /**
- * View Utils
- ***/
+ * Avatars Grid size
+ **/
 
-enum class DeviceSize { TABLET, LARGE, MEDIUM, SMALL }
-
-fun Activity.getDeviceSizeCategory(): DeviceSize {
-    val dm = DisplayMetrics()
-    this.windowManager.defaultDisplay.getMetrics(dm)
-    val scaleDensity = dm.scaledDensity
-    val x = Math.pow((dm.widthPixels / dm.xdpi).toDouble(), 2.0)
-    val y = Math.pow((dm.heightPixels / dm.ydpi).toDouble(), 2.0)
-    val displayinInch = Math.sqrt(x + y)
-
-    return if (displayinInch > 6.3)
-        DeviceSize.TABLET
-    else if (displayinInch > 4.9 && scaleDensity > 2)
-        DeviceSize.LARGE
-    else if (displayinInch > 4.0 && scaleDensity > 1.5)
-        DeviceSize.MEDIUM
-    else
-        DeviceSize.SMALL
+fun Activity.getAvatarGridSize(): Int {
+    return when (getDeviceSizeCategory()) {
+        DeviceSize.TABLET -> 5
+        DeviceSize.PHONE_SMALL -> 3
+        else -> 4
+    }
 }
 
-fun Activity.isTablet(): Boolean = this.getDeviceSizeCategory() == DeviceSize.TABLET
+fun Activity.getListsGridSize(): Int {
+    return when (getDeviceSizeCategory()) {
+        DeviceSize.TABLET -> 4
+        DeviceSize.PHONE_SMALL -> 2
+        else -> 3
+    }
+}
 
-fun Activity.isSmallPhone(): Boolean = this.getDeviceSizeCategory() == DeviceSize.SMALL
+/**
+ * Screen on / off
+ **/
 
-fun Activity.getSmallestWidth() =
-    resources.configuration.smallestScreenWidthDp
+fun Activity.keepScreenOn() {
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+fun Activity.disableKeepScreenOn() {
+    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}

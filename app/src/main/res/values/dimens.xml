@@ -67,7 +67,7 @@
     <dimen name="primary_btn_corner_radius">30dp</dimen>
 
     <!--dialog-->
-    <dimen name="dialog_corner_radius">45dp</dimen>
+    <dimen name="dialog_corner_radius">20dp</dimen>
     <dimen name="dialog_stroke_width">4dp</dimen>
     <dimen name="dialog_content_bottom_padding">80dp</dimen>
 
@@ -95,10 +95,23 @@
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.08</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.88</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.8</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.9</item>
+
+    <dimen name="login_mobile_field_width">290dp</dimen>
+    <dimen name="login_age_list_width">240dp</dimen>
+    <dimen name="login_avatar_list_height">55dp</dimen>
+    <dimen name="login_avatar_list_width">320dp</dimen>
+    <dimen name="login_otp_view_size">60dp</dimen>
+    <dimen name="login_star_image_size">80dp</dimen>
+    <dimen name="login_dependent_users_list_height">100dp</dimen>
+    <dimen name="dependent_users_avatar_width">60dp</dimen>
+
+    <dimen name="row_age_range_padding_margin">0dp</dimen>
+    <dimen name="row_horizontal_avatar_padding_margin">0dp</dimen>
+
 
 
     <!--Toaster-->
@@ -107,6 +120,23 @@
 
     <!--Toolbar-->
     <dimen name="toolbar_icon_size">40dp</dimen>
+
+    <!--    Home-->
+    <dimen name="home_icons_size">50dp</dimen>
+    <dimen name="home_search_box_size">300dp</dimen>
+    <dimen name="home_story_list_height">150dp</dimen>
+    <dimen name="home_story_item_width">258dp</dimen>
+    <dimen name="home_story_list_padding_top">90dp</dimen>
+    <dimen name="home_story_row_image_corner_radius">17dp</dimen>
+    <dimen name="home_story_row_bg_corner_radius">24dp</dimen>
+
+    <!--    EditProfile-->
+    <dimen name="edit_profile_avatar_size">70dp</dimen>
+    <dimen name="edit_profile_avatar_bg_corner_radios">27dp</dimen>
+    <dimen name="edit_profile_age_list_height">45dp</dimen>
+    <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
+    <dimen name="edit_profile_avatar_list_height">160dp</dimen>
+    <dimen name="edit_profile_avatar_list_item_size">50dp</dimen>
 
 
 

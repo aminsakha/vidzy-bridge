@@ -6,6 +6,7 @@
       <module name="Story.data" target="11" />
       <module name="Story.keyboardvisibility" target="11" />
       <module name="Story.logger" target="11" />
+      <module name="Story.objectcache" target="11" />
     </bytecodeTargetLevel>
   </component>
 </project>

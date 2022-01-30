@@ -1,4 +1,4 @@
-package ir.kidzyland.story.util.extension
+package ir.kidzyland.story.view.utils.extension
 
 import android.content.Context
 import android.widget.ImageView
@@ -7,9 +7,10 @@ import androidx.databinding.BindingAdapter
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
+import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.view.utils.glide.RoundCornersTransform
+import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
@@ -17,7 +18,11 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     val density: Float = context.resources.displayMetrics.density
     return if (BuildConfig.FLAVOR == "podbox") {
         ImageSize.ACTUAL
-    } else if (density <= 1.5f) {
+    } else if (density == 0.75f) {
+        ImageSize.MEDIUM
+    } else if (density >= 1.0f && density < 1.5f) {
+        ImageSize.MEDIUM
+    } else if (density == 1.5f) {
         ImageSize.MEDIUM
     } else if (density > 1.5f && density <= 2.0f) {
         ImageSize.MEDIUM
@@ -28,14 +33,11 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     }
 }
 
+
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=${App.imageSize}"
 }
 
-
-fun ImageView.hasImage(): Boolean {
-    return drawable != null
-}
 
 /**
  * Load image from url
@@ -48,6 +50,7 @@ fun ImageView.loadImage(hash: String?) {
         .with(context)
         .load(createImageUrlFromHash(hash))
         .centerCrop()
+        //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 
 }
@@ -65,14 +68,14 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
         .load(createImageUrlFromHash(hash))
         .transforms(
             CenterCrop(),
-            RoundCornersTransform(
+            RoundedCornersTransformations(
                 context,
                 cornerInPixel,
                 0,
-                RoundCornersTransform.CornerType.ALL
+                RoundedCornersTransformations.CornerType.ALL
             )
         )
-        .placeholder(R.drawable.ic_image_placeholder)
+        //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 
 }
@@ -96,7 +99,6 @@ fun ImageView.loadCircleImage(
 
 }
 
-
 fun ImageView.loadAvatar(hash: String?) {
     this.loadCircleImage(hash = hash, placeholder = R.mipmap.ic_default_avatar)
 }
@@ -113,16 +115,15 @@ fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
         .load(createImageUrlFromHash(hash))
         .transforms(
             FitCenter(),
-            RoundCornersTransform(
+            RoundedCornersTransformations(
                 context,
                 cornerInPixel,
                 0,
-                RoundCornersTransform.CornerType.ALL
+                RoundedCornersTransformations.CornerType.ALL
             )
         )
         .into(this)
 }
-
 
 /**
  * Create a binding adapter to load image from xml

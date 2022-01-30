@@ -6,11 +6,21 @@ import ir.kidzyland.data.models.body.ConfirmOTPBody
 import ir.kidzyland.data.models.body.RequestOTPBody
 import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
+import ir.kidzyland.data.models.response.DependentUsersResponse
 import ir.kidzyland.data.models.response.RequestOTPResponse
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface AuthApiService {
+
+
+    @GET("api/Account/GetDependentUsers")
+    suspend fun getDependentUsers(
+        @Query("mobileNumber") mobileNumber: String
+    ): GenericResponse<DependentUsersResponse>
+
 
 
     /**

@@ -1,12 +1,14 @@
-package ir.kidzyland.story.util.extension
+package ir.kidzyland.story.view.utils.extension
 
+import android.app.Activity
 import android.content.Context
+import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.CalendarTool
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.BuildConfig
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -27,6 +29,34 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 }
 
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
+
+/**
+ * View Utils
+ ***/
+
+enum class DeviceSize { TABLET, PHONE, PHONE_SMALL }
+
+fun Activity.getDeviceSizeCategory(): DeviceSize {
+    val dm = DisplayMetrics()
+    this.windowManager.defaultDisplay.getMetrics(dm)
+    val scaleDensity = dm.scaledDensity
+    val x = Math.pow((dm.widthPixels / dm.xdpi).toDouble(), 2.0)
+    val y = Math.pow((dm.heightPixels / dm.ydpi).toDouble(), 2.0)
+    val displayinInch = Math.sqrt(x + y)
+
+    return if (displayinInch > 6.3)
+        DeviceSize.TABLET
+    else if (displayinInch > 4.9 && scaleDensity > 2)
+        DeviceSize.PHONE
+    else if (displayinInch > 4.0 && scaleDensity > 1.5)
+        DeviceSize.PHONE
+    else
+        DeviceSize.PHONE_SMALL
+}
+
+fun Activity.isTablet(): Boolean = this.getDeviceSizeCategory() == DeviceSize.TABLET
+
+fun Activity.isSmallPhone(): Boolean = this.getDeviceSizeCategory() == DeviceSize.PHONE_SMALL
 
 
 /**
@@ -55,8 +85,13 @@ fun Context.relativeDate(timeStamp: Long): String {
 private fun getDateString(timeStamp: Long): String {
     val date = Date(timeStamp)
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US) // the format of your date
-    sdf.timeZone = TimeZone.getTimeZone("GMT+4:30") // give a timezone reference for formating (see comment at the bottom
+    sdf.timeZone =
+        TimeZone.getTimeZone("GMT+4:30") // give a timezone reference for formating (see comment at the bottom
     val formattedDate = sdf.format(date)
-    val cal = CalendarTool(Integer.valueOf(formattedDate.substring(0, 4)), Integer.valueOf(formattedDate.substring(5, 7)), Integer.valueOf(formattedDate.substring(8, 10)))
+    val cal = CalendarTool(
+        Integer.valueOf(formattedDate.substring(0, 4)),
+        Integer.valueOf(formattedDate.substring(5, 7)),
+        Integer.valueOf(formattedDate.substring(8, 10))
+    )
     return cal.iranianDate
 }

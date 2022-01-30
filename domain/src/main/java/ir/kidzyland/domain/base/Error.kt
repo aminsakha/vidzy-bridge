@@ -24,6 +24,8 @@ sealed class Error {
 
     object Unknown : Error()
 
+    object TestUser : Error()
+
     data class ValidationError(val message: String) : Error() // fields validation error
 
 }

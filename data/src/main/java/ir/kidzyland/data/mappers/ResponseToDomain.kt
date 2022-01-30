@@ -1,10 +1,7 @@
 package ir.kidzyland.data.mappers
 
 import ir.kidzyland.data.models.response.*
-import ir.kidzyland.domain.models.Avatar
-import ir.kidzyland.domain.models.AvatarCategory
-import ir.kidzyland.domain.models.UpdateInfo
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.*
 
 
 internal fun ConfirmOTPResponse.toDomain(): User {
@@ -19,6 +16,22 @@ internal fun ConfirmOTPResponse.toDomain(): User {
         age = 0
     )
 }
+
+
+/**
+ *  DependentUser
+ */
+internal fun DependentUserItem.toDomain(): DependentUser {
+    return DependentUser(
+        userId = userId,
+        ssoId = ssoId,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        username = username
+    )
+}
+
 
 
 /**
