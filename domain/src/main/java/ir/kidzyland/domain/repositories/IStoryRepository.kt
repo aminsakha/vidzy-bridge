@@ -6,7 +6,12 @@ import ir.kidzyland.domain.base.Result
 interface IStoryRepository {
 
 
-    suspend fun getAllAudioStories(page : Int, query : String, tags : List<String>): Result<List<Story>>
+    suspend fun getAllAudioStories(
+        page: Int,
+        pageSize: Int,
+        query: String?,
+        tags: List<String>?
+    ): Result<List<Story>>
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
@@ -14,10 +19,9 @@ interface IStoryRepository {
 
     suspend fun favStory(storyId: Int): Result<Unit>
 
+    suspend fun getMyFavoriteStories(): Result<List<Story>>
+
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
-
-
-
 
 
 }

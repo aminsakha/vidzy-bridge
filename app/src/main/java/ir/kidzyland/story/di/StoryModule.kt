@@ -1,0 +1,44 @@
+package ir.kidzyland.story.di
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ActivityRetainedComponent
+import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.repositories.StoryRepository
+import ir.kidzyland.data.source.StoryDataSource
+import ir.kidzyland.data.source.cache.CachedStoryDataSource
+import ir.kidzyland.data.source.remote.RemoteStoryDataSource
+import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+
+@Module
+@InstallIn(ActivityRetainedComponent::class)
+class StoryModule {
+
+    @Provides
+    fun provideStoryRepositoryUseCase(
+        storyRepository: StoryRepository
+    ): StoryRepositoryUseCase =
+        StoryRepositoryUseCase(storyRepository)
+
+    @Provides
+    fun provideStoryDataSource(
+        storyPreferences: StoryPreferences,
+        remoteStoryDataSource: RemoteStoryDataSource
+    ): StoryDataSource =
+        StoryDataSource(storyPreferences, remoteStoryDataSource)
+
+    @Provides
+    fun provideRemoteStoryDataSource(
+        storyApiService: StoryApiService
+    ): RemoteStoryDataSource =
+        RemoteStoryDataSource(storyApiService)
+
+    @Provides
+    fun provideCachedStoryDataSource(
+        cacher: Cacher
+    ): CachedStoryDataSource =
+        CachedStoryDataSource(cacher)
+}

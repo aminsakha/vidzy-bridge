@@ -8,11 +8,9 @@ data class Story(
     val numOfFavorites: Int,
     val numOfLikes: Int,
     val numOfShare: Int,
-    val rate: Rate,
     val storyCollectionId: Int,
     val tags: List<String>,
     val timelineId: Int,
-    val userPostInfo: UserPostInfo,
     val storyInfo: StoryInfo
     )
 

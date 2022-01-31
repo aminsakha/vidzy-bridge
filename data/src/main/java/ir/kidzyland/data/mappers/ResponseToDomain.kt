@@ -99,3 +99,41 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     )
 }
 
+internal fun StoryItem.toDomain(): Story {
+    return Story(
+        id = id,
+        imageGalleryIds = imageGalleryIds,
+        numOfComments = numOfComments,
+        numOfDisLikes = numOfDisLikes,
+        numOfFavorites = numOfFavorites,
+        numOfLikes = numOfLikes,
+        numOfShare = numOfShare,
+        storyCollectionId = storyCollectionId,
+        tags = tags,
+        timelineId = timelineId,
+        storyInfo = fields.toDomain()
+    )
+}
+
+internal fun StoryInfoItem.toDomain(): StoryInfo {
+    return StoryInfo(
+        ageRange = ageRange?.value,
+        audioFile = audioFile?.value,
+        availableCount = availableCount?.value,
+        characterName = characterName?.value,
+        childDescription = childDescription?.value,
+        collectionPersianName = collectionPersianName?.value,
+        coverImage = coverImage?.value,
+        displayMode = displayMode?.value,
+        englishName = englishName?.value,
+        narrators = narrators?.value,
+        parentsDescription = parentsDescription?.value,
+        persianName = persianName?.value,
+        previewImage = previewImage?.value,
+        price = price?.value,
+        studio = studio?.value,
+        summaryFile = summaryFile?.value,
+        text = text?.value
+    )
+}
+

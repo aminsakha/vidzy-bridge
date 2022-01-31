@@ -4,13 +4,13 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.data.api.*
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.api.middleware.TokenInterceptor
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.TokenRefresher
+import ir.kidzyland.story.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -105,6 +105,12 @@ object NetworkModule {
     @Singleton
     fun provideProfileApiService(retrofit: Retrofit): ProfileApiService {
         return retrofit.create(ProfileApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideStoryApiService(retrofit: Retrofit): StoryApiService {
+        return retrofit.create(StoryApiService::class.java)
     }
 
     @Provides

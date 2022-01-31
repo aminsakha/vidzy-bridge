@@ -1,6 +1,5 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.response.BaseInfoResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
@@ -11,7 +10,6 @@ interface BaseApiService {
     /**
      * get about us content
      */
-    @Version11
     @GET("/api/AboutUs/GetAll")
     suspend fun getAboutContent(
         @Query("page") page: Int = 1,
@@ -21,7 +19,6 @@ interface BaseApiService {
     /**
      * get privacy policy content
      */
-    @Version11
     @GET("/api/PrivacyPolicy/GetAll")
     suspend fun getPrivacyContent(
         @Query("page") page: Int = 1,

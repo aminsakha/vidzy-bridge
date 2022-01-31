@@ -1,10 +1,7 @@
 package ir.kidzyland.story.mappers
 
 import ir.kidzyland.domain.models.*
-import ir.kidzyland.story.model.AvatarsModel
-import ir.kidzyland.story.model.DependentUserModel
-import ir.kidzyland.story.model.UpdateInfoModel
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.*
 
 
 /**
@@ -63,5 +60,43 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         newFeatures,
         podBoxLink,
         adminMobileNumber
+    )
+}
+
+internal fun StoryInfo.toPresentation(): StoryInfoModel {
+    return StoryInfoModel(
+        ageRange,
+        audioFile,
+        availableCount,
+        characterName,
+        childDescription,
+        collectionPersianName,
+        coverImage,
+        displayMode,
+        englishName,
+        narrators,
+        parentsDescription,
+        persianName,
+        previewImage,
+        price,
+        studio,
+        summaryFile,
+        text
+    )
+}
+
+internal fun Story.toPresentation(): StoryModel {
+    return StoryModel(
+        id,
+        imageGalleryIds,
+        numOfComments,
+        numOfDisLikes,
+        numOfFavorites,
+        numOfLikes,
+        numOfShare,
+        storyCollectionId,
+        tags,
+        timelineId,
+        storyInfo = storyInfo.toPresentation()
     )
 }

@@ -14,6 +14,7 @@
 
 
         <RelativeLayout
+            android:id="@+id/storiesParent"
             android:layout_width="wrap_content"
             android:layout_height="match_parent">
 
@@ -24,7 +25,7 @@
                 android:layout_height="match_parent"
                 android:adjustViewBounds="true"
                 android:src="@drawable/bg_no_motions"
-                android:visibility="invisible"
+                android:visibility="visible"
                 tools:visibility="visible" />
 
 
@@ -33,6 +34,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:adjustViewBounds="true"
+                android:visibility="invisible"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -42,288 +44,288 @@
                 app:lottie_rawRes="@raw/full_anim" />
 
 
-            <ImageView
-                android:id="@+id/story1"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+            <!--            <ImageView
+                            android:id="@+id/story1"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story2"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story2"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story3"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story3"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story4"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:paddingBottom="@dimen/margin_padding_normal"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story4"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:paddingBottom="@dimen/margin_padding_normal"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story5"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story5"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story6"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:paddingBottom="@dimen/margin_padding_normal"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story6"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:paddingBottom="@dimen/margin_padding_normal"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story7"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story7"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story8"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story8"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story9"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story9"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story10"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story10"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story11"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story11"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story12"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:paddingBottom="@dimen/margin_padding_normal"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story12"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:paddingBottom="@dimen/margin_padding_normal"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story13"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story13"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story14"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story14"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story15"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story15"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story16"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story16"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story17"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story17"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story18"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story18"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story19"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story19"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story20"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story20"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story21"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story21"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story22"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story22"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story23"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story23"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story24"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story24"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story25"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story25"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story26"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story26"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story27"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story27"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story28"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story28"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story29"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story29"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story30"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story30"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story31"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story31"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story32"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story32"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story33"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story33"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story34"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story34"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />
 
-            <ImageView
-                android:id="@+id/story35"
-                android:layout_width="@dimen/main_page_small_story_size"
-                android:layout_height="@dimen/main_page_small_story_size"
-                android:background="@drawable/bg_main_page_story"
-                android:scaleType="centerInside"
-                android:src="@mipmap/test_image" />
+                        <ImageView
+                            android:id="@+id/story35"
+                            android:layout_width="@dimen/main_page_small_story_size"
+                            android:layout_height="@dimen/main_page_small_story_size"
+                            android:background="@drawable/bg_main_page_story"
+                            android:scaleType="centerInside"
+                            android:src="@mipmap/test_image" />-->
 
 
         </RelativeLayout>

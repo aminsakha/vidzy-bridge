@@ -151,5 +151,6 @@
     <dimen name="main_page_small_story_size">80dp</dimen>
     <dimen name="story_list_item_width">120dp</dimen>
     <dimen name="story_list_item_height">160dp</dimen>
+    <dimen name="story_main_corner_size">12dp</dimen>
 
 </resources>
