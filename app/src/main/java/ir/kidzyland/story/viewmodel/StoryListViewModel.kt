@@ -1,0 +1,66 @@
+package ir.kidzyland.story.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.StoryModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase: StoryRepositoryUseCase) :
+    BaseViewModel() {
+
+    private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    private var pageNum = 1
+    private var hasMoreStories = true
+
+    init {
+        stories.value = arrayListOf()
+    }
+
+    fun getListOfStories() {
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val response =
+                storyRepositoryUseCase.getAllAudioStories(page = pageNum, query = null, tags = null)
+                    .also { stopLoading() }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreStories = false
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        stories.value?.addAll(result)
+                        storiesUpdated.value = result.toMutableList()
+                        pageNum += 1
+                    }
+                }
+                is Result.Error -> {
+                    when (response.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            if (pageNum == 1)
+                                noVideosFound.value = true
+                            else
+                                hasMoreStories = false
+
+                        }
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+    }
+
+}

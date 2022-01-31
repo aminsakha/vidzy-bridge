@@ -17,7 +17,7 @@ import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ActivityComponent::class)
 abstract class AuthBindingModule {
     @Singleton
     @Binds

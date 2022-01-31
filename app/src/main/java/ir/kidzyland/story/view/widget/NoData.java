@@ -1,0 +1,109 @@
+package ir.kidzyland.story.view.widget;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.appcompat.widget.AppCompatImageView;
+
+import ir.kidzyland.story.R;
+
+public class NoData extends FrameLayout {
+
+    private AppCompatImageView iconImage;
+    private TextView txtTitle;
+    private TextView button;
+
+    private OnClickListener buttonClickListener;
+
+    public NoData(Context context) {
+        super(context);
+        if (!isInEditMode())
+            init();
+    }
+
+    public NoData(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        if (!isInEditMode())
+            init();
+    }
+
+    public NoData(Context context, AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        if (!isInEditMode())
+            init();
+    }
+
+    private void init() {
+        View rootLayout = inflate(getContext(), R.layout.widget_no_data, null);
+        iconImage = rootLayout.findViewById(R.id.icon);
+        txtTitle = rootLayout.findViewById(R.id.title);
+        button = rootLayout.findViewById(R.id.btnNoDataAction);
+
+        button.setOnClickListener(view -> {
+            if (buttonClickListener != null)
+                buttonClickListener.onClick(view);
+        });
+
+        addView(rootLayout);
+    }
+
+    /**
+     * Initialize NoData Component
+     *
+     * @param icon                txtIcon from material txtIcon font
+     * @param title               text
+     * @param buttonText          button text
+     * @param buttonClickListener button click listener
+     */
+    public void setData(@DrawableRes int icon, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        iconImage.setVisibility(VISIBLE);
+        iconImage.setImageResource(icon);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
+
+
+    /**
+     * @param icon  txtIcon from material txtIcon font
+     * @param title text
+     */
+    public void setData(@DrawableRes int icon, @StringRes int title) {
+        iconImage.setVisibility(VISIBLE);
+        iconImage.setImageResource(icon);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setVisibility(GONE);
+        this.buttonClickListener = null;
+    }
+
+    /**
+     * @param title               text
+     * @param buttonText          button's text
+     * @param buttonClickListener Click listener
+     */
+    public void setData(@StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        iconImage.setVisibility(GONE);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
+}
+

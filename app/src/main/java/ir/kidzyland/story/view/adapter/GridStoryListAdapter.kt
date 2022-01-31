@@ -1,0 +1,54 @@
+package ir.kidzyland.story.view.adapter
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import ir.kidzyland.story.databinding.RowGridStoryBinding
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+
+class GridStoryListAdapter(
+    val itemWidth: Int,
+    objects: MutableList<StoryModel>,
+    val onClick: (StoryModel) -> Unit,
+    private var isSubsActivated: Boolean = false
+) :
+    BaseRecyclerAdapter<StoryModel, GridStoryListAdapter.SearchVideoViewHolder>(objects) {
+
+    private lateinit var inflater: LayoutInflater
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchVideoViewHolder {
+        if (!::inflater.isInitialized) {
+            inflater = LayoutInflater.from(parent.context)
+        }
+
+        return SearchVideoViewHolder(RowGridStoryBinding.inflate(inflater, parent, false))
+    }
+
+    override fun onBindViewHolder(holder: SearchVideoViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+
+    inner class SearchVideoViewHolder(private val binding: RowGridStoryBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(story: StoryModel) {
+            binding.story = story
+            binding.executePendingBindings()
+
+            /* if (isSubsActivated) {
+                 binding.videoLockParent.gone()
+             }*/
+
+            binding.parent.layoutParams.width = itemWidth
+            binding.storyPicture.layoutParams.height = itemWidth
+            binding.parent.setStoryClickListener { onClick(story) }
+        }
+    }
+
+    fun updateSubscriptionStatus() {
+        isSubsActivated = true
+        notifyItemRangeChanged(0, itemCount)
+    }
+}

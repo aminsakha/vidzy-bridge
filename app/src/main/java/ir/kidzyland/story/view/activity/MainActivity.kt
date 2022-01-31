@@ -1,11 +1,15 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.view.utils.extension.isFade
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.viewmodel.MainViewModel
@@ -27,6 +31,21 @@ class MainActivity : BaseActivity() {
 
     }
 
+    private fun initView() {
+        binding.btnStoryList.setStoryClickListener {
+            startActivity(Intent(this, StoryListActivity::class.java))
+        }
+
+        binding.btnFavList.setStoryClickListener {
+            //TODO
+        }
+
+        binding.btnBgSong.setStoryClickListener {
+            //TODO
+        }
+    }
+
+
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
@@ -43,6 +62,9 @@ class MainActivity : BaseActivity() {
                     params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE)
                     binding.storiesParent.addView(storyItem, params)
                 }
+
+                if (binding.storiesParent.isFade())
+                    YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
             }
         }
 
@@ -64,11 +86,11 @@ class MainActivity : BaseActivity() {
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
-                binding.profileButton.setStoryClickListener {
+                binding.btnProfile.setStoryClickListener {
                     showLoginActivity(true)
                 }
             } else {
-                binding.profileButton.setStoryClickListener {
+                binding.btnProfile.setStoryClickListener {
                     //TODO
                     //ProfileActivity.showProfile(this)
                 }
@@ -126,12 +148,6 @@ class MainActivity : BaseActivity() {
         viewModel.positions.add(StoryPosition(3336f * xRatio, 166f * yRatio))
         viewModel.positions.add(StoryPosition(3425f * xRatio, 90f * yRatio))
         viewModel.positions.add(StoryPosition(3592f * xRatio, 96f * yRatio))
-    }
-
-    private fun initView() {
-        binding.profileButton.setStoryClickListener {
-            showLoginActivity(true)
-        }
     }
 
 

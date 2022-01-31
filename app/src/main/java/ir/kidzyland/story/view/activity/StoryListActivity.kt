@@ -1,12 +1,110 @@
 package ir.kidzyland.story.view.activity
 
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityStoryListBinding
+import ir.kidzyland.story.view.adapter.GridStoryListAdapter
+import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.viewmodel.StoryListViewModel
 
-class StoryListActivity : AppCompatActivity() {
+@AndroidEntryPoint
+class StoryListActivity : BaseActivity() {
+
+    private lateinit var binding: ActivityStoryListBinding
+    private val viewModel: StoryListViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_story_list)
+        binding = ActivityStoryListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initViews()
+        initObservers()
+
     }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getListOfStories()
+    }
+
+
+    private fun initViews() {
+        // noData
+        //TODO
+        //binding.storyListNoData.setData(R.drawable.ic_no_story, R.string.story_not_found_error)
+
+        // story list
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
+        binding.storyList.layoutManager = layoutManager
+        binding.storyList.itemAnimator = DefaultItemAnimator()
+        binding.storyList.setHasFixedSize(true)
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal) - 2 * resources.getDimensionPixelOffset(
+                R.dimen.margin_padding_xxxLarge
+            )) / rowCount
+        binding.storyList.adapter =
+            GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                //viewModel.sendClickOnStory(story.title)
+                //TODO
+                //SingleStoryActivity.showStory(this, story)
+
+            })
+        binding.storyList.addOnScrollListener(object :
+            EndlessRecyclerViewScrollListener(layoutManager) {
+            override fun onLoadMore() {
+                viewModel.getListOfStories()
+            }
+        })
+
+        binding.btnHome.setStoryClickListener {
+            onBackPressed()
+        }
+
+        binding.btnProfile.setStoryClickListener {
+            //TODO
+        }
+
+        binding.btnScrollDown.setStoryClickListener {
+            //TODO
+        }
+
+
+    }
+
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            binding.ListLoading.changeState(isLoading)
+        }
+
+        viewModel.storiesUpdated.observe(this) { stories ->
+            binding.storyList.adapter?.let {
+                (it as GridStoryListAdapter).addAll(stories)
+            }
+        }
+
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                binding.storyListNoData.unFade()
+            } else {
+                binding.storyListNoData.fade()
+            }
+        }
+    }
+
+    override fun onBackPressed() {
+        showMainActivity()
+    }
+
 }

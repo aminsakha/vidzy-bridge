@@ -14,7 +14,7 @@ import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ActivityComponent::class)
 abstract class BindingBaseModule {
 
     @Binds

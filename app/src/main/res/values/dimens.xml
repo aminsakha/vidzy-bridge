@@ -118,6 +118,12 @@
     <dimen name="toaster_icon_size">35dp</dimen>
     <dimen name="toaster_text_max_width">300dp</dimen>
 
+    <!--NoData-->
+    <dimen name="nodata_icon_size">120dp</dimen>
+    <dimen name="nodata_button_height">40dp</dimen>
+    <dimen name="nodata_side_margin">40dp</dimen>
+
+
     <!--Toolbar-->
     <dimen name="toolbar_icon_size">40dp</dimen>
 
@@ -127,7 +133,7 @@
     <dimen name="home_story_list_height">150dp</dimen>
     <dimen name="home_story_item_width">258dp</dimen>
     <dimen name="home_story_list_padding_top">90dp</dimen>
-    <dimen name="home_story_row_image_corner_radius">17dp</dimen>
+    <dimen name="home_story_row_image_corner_radius">4dp</dimen>
     <dimen name="home_story_row_bg_corner_radius">24dp</dimen>
 
     <!--    EditProfile-->
@@ -150,7 +156,7 @@
     <dimen name="home_nav_bar_corner_radius">40dp</dimen>
     <dimen name="main_page_small_story_size">80dp</dimen>
     <dimen name="story_list_item_width">120dp</dimen>
-    <dimen name="story_list_item_height">160dp</dimen>
-    <dimen name="story_main_corner_size">12dp</dimen>
+    <dimen name="story_list_item_height">100dp</dimen>
+    <dimen name="story_main_corner_size">8dp</dimen>
 
 </resources>
