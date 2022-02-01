@@ -1,6 +1,7 @@
 package ir.vidzy.app.util.extension
 
 import android.content.Context
+import android.util.Log
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.databinding.BindingAdapter
@@ -11,6 +12,18 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import com.bumptech.glide.GlideBuilder
+import com.bumptech.glide.annotation.GlideModule
+
+import com.bumptech.glide.module.AppGlideModule
+
+
+@GlideModule
+class VidzyGlideModule : AppGlideModule() {
+    override fun applyOptions(context: Context, builder: GlideBuilder) {
+        builder.setLogLevel(Log.ERROR)
+    }
+}
 
 enum class ImageSize {ACTUAL, LARGE, MEDIUM, SMALL}
 

@@ -163,6 +163,7 @@
 }
 #If you're targeting any API level less than Android API 27, also include:
 -dontwarn com.bumptech.glide.load.resource.bitmap.VideoDecoder
+-keep class com.bumptech.glide.GeneratedAppGlideModuleImpl
 
 
 #material rey

@@ -198,6 +198,7 @@ deps.eventbus = "org.greenrobot:eventbus:$versions.eventbus"
 def glide = [:]
 glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
 glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
+glide.annotation = "com.github.bumptech.glide:annotations:$versions.glide"
 deps.glide = glide
 
 deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_reporter"
