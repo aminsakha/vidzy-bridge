@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel target="1.8">
+      <module name="Story.app" target="11" />
+      <module name="Story.data" target="11" />
+      <module name="Story.keyboardvisibility" target="11" />
+      <module name="Story.logger" target="11" />
+      <module name="Story.objectcache" target="11" />
+    </bytecodeTargetLevel>
+  </component>
+</project>

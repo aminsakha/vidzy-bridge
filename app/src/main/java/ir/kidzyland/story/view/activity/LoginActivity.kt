@@ -1,0 +1,225 @@
+package ir.kidzyland.story.view.activity
+
+import android.os.Bundle
+import androidx.activity.viewModels
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityLoginBinding
+import ir.kidzyland.story.view.fragment.*
+import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.LoginViewModel
+
+
+@AndroidEntryPoint
+class LoginActivity : BaseActivity() {
+
+    private val viewModel: LoginViewModel by viewModels()
+    private lateinit var binding: ActivityLoginBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        //viewModel.sendOpenAppLoginModeEvent()
+        initView()
+        initObserver()
+
+        // just need to be called once!
+        /*val appSign = AppSignatureHashHelper(this)
+        Logger.e("App hash is : ${appSign.appSignatures[0]}")*/
+    }
+
+    private fun initView() {
+        binding.btnLoginAction.setStoryClickListener {
+            when {
+                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
+                viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                viewModel.isDependentUsersState() -> {
+                    if (viewModel.canCreateNewUser()) {
+                        viewModel.isNewUser = true
+                        viewModel.showEnterUserData()
+                    } else
+                        this.message(message = R.string.max_dependent_user_count)
+                }
+                else -> viewModel.confirmOtpCode()
+            }
+        }
+
+        binding.btnAbout.setStoryClickListener {
+            viewModel.showAboutUs()
+        }
+
+        binding.btnPrivacy.setStoryClickListener {
+            viewModel.showPrivacyPolicy()
+        }
+
+        binding.btnBack.setStoryClickListener {
+            onBackPressed()
+        }
+    }
+
+    private fun initObserver() {
+        viewModel.currentState.observe(this) { loginState ->
+            when (loginState) {
+                LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
+                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
+                LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
+                LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                    Toaster.message(this, R.string.login_successful_page_description)
+                    showMainActivity()
+                }
+            }
+
+            if (viewModel.isEnterPhoneNumState()) {
+                binding.btnAbout.show()
+                binding.btnPrivacy.show()
+            } else {
+                binding.btnAbout.hide()
+                binding.btnPrivacy.hide()
+            }
+
+            if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
+                binding.btnLoginAction.hide()
+            } else {
+                binding.btnLoginAction.show()
+            }
+        }
+
+/*        viewModel.backPressedDisabled.observe(this) { disabled ->
+            if (disabled)
+                binding.btnLoginClose.hide()
+            else
+                binding.btnLoginClose.show()
+        }*/
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+        viewModel.startListeningForOtp.observe(this) { startListeneing ->
+            // if (startListeneing)
+            //listenForOtpCode()
+        }
+    }
+
+    /**
+     * Read Otp code from sms
+     * Start listening for SMS User Consent broadcasts from senderPhoneNumber
+     */
+    /*  private fun listenForOtpCode() {
+          try {
+              smsReceiver = SMSReceiver()
+              smsReceiver?.setOTPListener(this)
+              val intentFilter = IntentFilter()
+              intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
+              this.registerReceiver(smsReceiver, intentFilter)
+              val client = SmsRetriever.getClient(this)
+              val task: Task<Void> = client.startSmsRetriever()
+              task.addOnSuccessListener(OnSuccessListener<Void?> {
+                  Logger.d("SmsRetriever start successfully")
+              })
+              task.addOnFailureListener(OnFailureListener {
+                  Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+              })
+          } catch (e: java.lang.Exception) {
+              e.printStackTrace()
+          }
+      }
+
+      override fun onOTPReceived(otp: String?) {
+          Logger.d("otp received, $otp")
+
+          otp?.let {
+              val otpCodeString = it.substring(0, 6)
+              val otpCode = otpCodeString.toIntOrNull()
+              otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+          }
+
+          smsReceiver?.let {
+              unregisterReceiver(it)
+              smsReceiver = null
+          }
+      }
+
+      override fun onOTPTimeOut() {
+          Logger.d("Otp retirver timeout")
+      }
+
+      override fun onOTPReceivedError(error: String?) {
+          Logger.d("Otp retirver has an error, $error")
+      }*/
+
+    /**
+     * Fragments
+     */
+
+    private fun showEnterMobileFragment() {
+        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        showFragment(LoginEnterMobileFragment())
+    }
+
+    private fun showDependentUsersLoginFragment() {
+        binding.btnLoginAction.text = getString(R.string.login_im_new_user)
+        showFragment(LoginDependentUsersFragment())
+    }
+
+    private fun showEnterUserDataFragment() {
+        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        showFragment(LoginEnterDataFragment())
+    }
+
+    private fun showValidateCodeFragment() {
+        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        showFragment(LoginValidateCodeFragment())
+    }
+
+    private fun showAboutFragment() {
+        showFragment(LoginAboutFragment())
+    }
+
+    private fun showPrivacyFragment() {
+        showFragment(LoginPrivacyFragment())
+    }
+
+    private fun showFragment(fragment: BaseFragment) {
+        showFragment(fragment, R.id.loginContentFrame, false)
+    }
+
+
+    override fun onBackPressed() {
+        if (!viewModel.isBackPressedDisabled()) {
+            handleBackPressed()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        // Don't know if the broadcast receiver is registered yet. So, try-catch
+        //smsReceiver?.let { unregisterReceiver(it) }
+    }
+
+    private fun handleBackPressed() {
+        when {
+            viewModel.isEnterPhoneNumState() -> {
+                showMainActivity()
+            }
+            else -> {
+                viewModel.backToTheLastState()
+            }
+        }
+    }
+
+}

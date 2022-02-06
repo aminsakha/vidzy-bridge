@@ -1,0 +1,52 @@
+package ir.kidzyland.data.api
+
+import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.models.response.StoryItem
+import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.adapter.GenericResponse
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface StoryApiService {
+
+    @NeedAuthentication
+    @GET("/api/Story/GetAllAudioStories")
+    suspend fun getAllAudioStories(
+        @Query("name") query: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null
+    ): GenericResponse<StoryListResponse>
+
+
+    @GET("/api/Story/GetAllAudioStoriesForGuest")
+    suspend fun getAllAudioStoriesForGuest(
+        @Query("name") query: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null
+    ): GenericResponse<StoryListResponse>
+
+
+    @NeedAuthentication
+    @GET("/api/Story/GetSingleStory")
+    suspend fun getSingleStory(
+        @Query("id") storyId: Int
+    ): GenericResponse<StoryItem>
+
+
+    @GET("/api/Story/GetSingleStoryForGuest")
+    suspend fun getSingleStoryForGuest(
+        @Query("id") storyId: Int
+    ): GenericResponse<StoryItem>
+
+
+    @NeedAuthentication
+    @GET("/api/Story/GetMyFavoriteStories")
+    suspend fun getMyFavoriteStories(
+        @Query("page") page: Int,
+        @Query("pageSize") pageSize: Int,
+    ): GenericResponse<StoryListResponse>
+
+
+}
