@@ -141,7 +141,8 @@ class AuthDataSource @Inject constructor(
         return when (val response = authApiService.requestOTP(
             RequestOTPBody(
                 mobileNumber = mobileNumber,
-                userName = childName
+                userName = childName,
+                keyId = vidzyPref.keyId
             )
         )) {
             is NetworkResponse.Success -> {

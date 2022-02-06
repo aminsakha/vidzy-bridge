@@ -4,12 +4,10 @@ import com.google.gson.annotations.SerializedName
 import java.util.*
 
 data class RequestOTPBody(
-    @SerializedName("deviceUid")
-    val uid: String = UUID.randomUUID().toString(),
-    @SerializedName("mobileNumber")
     val mobileNumber: String,
     @SerializedName("username")
-    val userName: String
+    val userName: String,
+    val keyId: String?
 )
 
 data class ConfirmOTPBody(

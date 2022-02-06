@@ -25,13 +25,12 @@ class CrashDataSource @Inject constructor(
         deviceBrand: String?
     ): Result<Unit> {
 
-        val userId: Long? = userDAO.getUser()?.id
+//        val userId: Long? = userDAO.getUser()?.id
 
         return when (crashApiService.reportCrash(
             CrashReportBody(
                 title = title,
                 stacktrace = stacktrace,
-                userID = userId,
                 appVersion = appVersion,
                 androidVersion = androidVersion,
                 deviceModel = deviceModel,

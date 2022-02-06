@@ -8,18 +8,18 @@ data class CrashReportBody (
     @SerializedName("crashStackTrace")
     val stacktrace: String,
     @SerializedName("podUserID")
-    val userID: Long?,
-    val appVersion: String?,
+    val userID: String? = "unknown",
+    val appVersion: String? = "unknown",
     @SerializedName("osVersion")
-    val androidVersion: String?,
-    val deviceModel: String?,
-    val deviceBrand: String?,
+    val androidVersion: String? = "unknown",
+    val deviceModel: String? = "unknown",
+    val deviceBrand: String?= "unknown",
     @SerializedName("osOrientation")
-    val orientation: String? = null,
+    val orientation: String? = "unknown",
     @SerializedName("deviceOrientation")
-    val deviceOrientation: String? = null,
-    val ramFree: String? = null,
-    val diskFree: String? = null,
+    val deviceOrientation: String? = "unknown",
+    val ramFree: String? = "unknown",
+    val diskFree: String? = "unknown",
     @SerializedName("osRooted")
     val rooted: Boolean = false
 ) {

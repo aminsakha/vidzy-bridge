@@ -76,7 +76,6 @@
 
         <activity
             android:name=".view.activity.CrashActivity"
-            android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Transparent"/>
 
         <activity

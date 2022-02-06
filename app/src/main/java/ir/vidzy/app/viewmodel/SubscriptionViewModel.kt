@@ -218,6 +218,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
                             isActivated -> {
                                 // it is a free plan, so activated
                                 sendSuccessfulPayments()
+                                paidByWallet = true
                                 paymentUrl.value = createRedirectUrl(seconds, true, sendLikToParent)
                                 stopLoading()
                             }

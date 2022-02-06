@@ -34,21 +34,20 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (!BuildConfig.DEBUG)
-            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-                try {
-                    startActivity(
-                        CrashActivity.createIntent(
-                            this@BaseActivity,
-                            throwable.toString(),
-                            getStackTrace(throwable)
-                        )
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                 startActivity(
+                    CrashActivity.createIntent(
+                        this@BaseActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable)
                     )
-                    exitProcess(0)
-                } catch (e: Exception) {
-                    exitProcess(0)
-                }
+                )
+                exitProcess(0)
+            } catch (e: Exception) {
+                exitProcess(0)
             }
+        }
     }
 
     /**
