@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Login" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Login" />
+
+    <ScrollView
+        android:id="@+id/loginContentFrameParent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_normal"
+        android:background="@drawable/bg_login_page">
+
+        <FrameLayout
+            android:id="@+id/loginContentFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            />
+
+    </ScrollView>
+
+
+
+    <TextView
+        android:id="@+id/btnLoginAction"
+        style="@style/Button.Primary"
+        android:text="@string/login_confirm_button"
+        app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent"
+        app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        />
+
+
+    <TextView
+        android:id="@+id/btnPrivacy"
+        style="@style/Text.White.Bold"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:text="@string/login_privacy"
+        app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
+        app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
+        app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
+
+    <TextView
+        android:id="@+id/btnAbout"
+        style="@style/Text.White.Bold"
+        android:layout_marginLeft="@dimen/margin_padding_large"
+        android:text="@string/login_about_page"
+        app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        app:layout_constraintTop_toTopOf="@id/loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:src="@drawable/ic_back"
+        />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <integer name="anim_duration_medium">500</integer>
+
+    <integer name="mobile_number_max_length">11</integer>
+    <integer name="username_limit">25</integer>
+    <integer name="otp_code_length">6</integer>
+
+</resources>

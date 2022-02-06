@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_primary.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_secondary.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_login_page.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_page_story.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_row_avatar_hover.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_selected_avatar.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_back.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_check_mark.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_un_mute.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_crash.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_login.xml" value="0.2" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_main.xml" value="0.11944531988654271" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_list.xml" value="0.4" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_base.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_confirmation.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_loading.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_intro.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_about.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_dependent_users.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_phone.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_validate_code.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_avatar_item.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_dependent_user.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_horizontal_avatar.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_story_list.xml" value="0.264" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_small_story.xml" value="0.536" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_toaster.xml" value="0.25416666666666665" />
+      </map>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_1_8" project-jdk-name="Android Studio default JDK" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>

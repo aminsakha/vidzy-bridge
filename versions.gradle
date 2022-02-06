@@ -1,0 +1,183 @@
+/**
+ * Shared file between modules so that they can all use the same dependencies.
+ **/
+
+ext.deps = [:]
+ext.versions = [:]
+
+def versions = [:]
+versions.android_gradle_plugin = '7.0.4'
+versions.annotations = "1.2.0"
+//kotlin
+versions.kotlin = "1.6.10"
+versions.core_ktx = "1.7.0"
+versions.activity_ktx = "1.4.0"
+versions.fragment_ktx = "1.4.0"
+//Google & Firebase
+versions.playservice_gradle_plugin = "4.3.8"
+versions.firebase = "28.0.1"
+//UI
+versions.appcompat = "1.4.1"
+versions.material = "1.5.0"
+versions.vector = "1.1.0"
+versions.browser = "1.3.0"
+versions.cardview = "1.0.0"
+versions.recyclerview = "1.2.1"
+versions.viewpager = "1.0.0"
+versions.constraint_layout = "2.1.2"
+versions.otp_view = "2.1.2"
+versions.lottie = "4.2.2"
+//Animation
+versions.yoyo = "2.4"
+//DI
+versions.hilt = "2.38.1"
+versions.hilt_androidx = "1.0.0"
+//Architecture Component
+versions.lifecycle = "2.4.0"
+versions.combine_livedata = "2.0.0"
+//HTTP Requests
+versions.retrofit = "2.9.0"
+versions.logging_interceptor = "4.9.3"
+//Network connectivity
+versions.network_connection = "1.0.4"
+//Database
+versions.room = "2.4.1"
+//Async
+versions.coroutines = "1.6.0"
+//Image Loading
+versions.glide = "4.12.0"
+// POD chat
+versions.chat = "0.9.13.0-light"
+versions.eventbus = "3.3.1"
+// permissions
+versions.dexter = "6.2.3"
+//Cache
+versions.cache = "0.0.18-SNAPSHOT"
+
+// Logger
+versions.logger = "2.2.0"
+//Metrix
+versions.metrix = "1.1.5"
+
+versions.multidex = "2.0.1"
+
+def build_versions = [:]
+build_versions.min_sdk = 21
+build_versions.compile_sdk = 31
+build_versions.target_sdk = 31
+ext.build_versions = build_versions
+
+
+def deps = [:]
+deps.android_gradle_plugin = "com.android.tools.build:gradle:$versions.android_gradle_plugin"
+deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions.kotlin"
+
+//PlayService & Firebase
+deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
+deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
+deps.firebase_analytics = "com.google.firebase:firebase-analytics"
+deps.firebase_messaging = "com.google.firebase:firebase-messaging"
+
+//Metrix
+deps.metrix = "ir.metrix:metrix:$versions.metrix"
+
+deps.annotations = "androidx.annotation:annotation:$versions.annotations"
+deps.app_compat = "androidx.appcompat:appcompat:$versions.appcompat"
+
+deps.cardview = "androidx.cardview:cardview:$versions.cardview"
+deps.constraint_layout = "androidx.constraintlayout:constraintlayout:$versions.constraint_layout"
+deps.recyclerview = "androidx.recyclerview:recyclerview:$versions.recyclerview"
+deps.viewpager = "androidx.viewpager2:viewpager2:$versions.viewpager"
+deps.material = "com.google.android.material:material:$versions.material"
+deps.browser = "androidx.browser:browser:$versions.browser"
+deps.vector = "androidx.vectordrawable:vectordrawable:$versions.vector"
+deps.otp_view = "com.github.mukeshsolanki:android-otpview-pinview:$versions.otp_view"
+deps.lottie = "com.airbnb.android:lottie:$versions.lottie"
+
+deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
+deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
+
+deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
+deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"
+deps.activity_ktx = "androidx.activity:activity-ktx:$versions.activity_ktx"
+deps.fragment_ktx = "androidx.fragment:fragment-ktx:$versions.fragment_ktx"
+
+def hilt = [:]
+hilt.runtime = "com.google.dagger:hilt-android:$versions.hilt"
+hilt.core = "com.google.dagger:hilt-core:$versions.hilt"
+hilt.compiler = "com.google.dagger:hilt-android-compiler:$versions.hilt"
+hilt.androidx_compiler = "androidx.hilt:hilt-compiler:$versions.hilt_androidx"
+deps.hilt = hilt
+
+deps.hilt_plugin = "com.google.dagger:hilt-android-gradle-plugin:$versions.hilt"
+
+def lifecycle = [:]
+lifecycle.runtime = "androidx.lifecycle:lifecycle-runtime:$versions.lifecycle"
+lifecycle.java8 = "androidx.lifecycle:lifecycle-common-java8:$versions.lifecycle"
+lifecycle.compiler = "androidx.lifecycle:lifecycle-compiler:$versions.lifecycle"
+lifecycle.viewmodel_ktx = "androidx.lifecycle:lifecycle-viewmodel-ktx:$versions.lifecycle"
+lifecycle.livedata_ktx = "androidx.lifecycle:lifecycle-livedata-ktx:$versions.lifecycle"
+lifecycle.combine_livedata = "com.github.Zhuinden:livedata-combinetuple-kt:$versions.combine_livedata"
+deps.lifecycle = lifecycle
+
+def retrofit = [:]
+retrofit.runtime = "com.squareup.retrofit2:retrofit:$versions.retrofit"
+retrofit.moshi_converter = "com.squareup.retrofit2:converter-moshi:$versions.retrofit"
+deps.retrofit = retrofit
+
+deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
+
+deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
+
+// chat
+deps.chat = "com.github.FanapSoft:podchat:$versions.chat"
+deps.eventbus = "org.greenrobot:eventbus:$versions.eventbus"
+
+def room = [:]
+room.runtime = "androidx.room:room-runtime:$versions.room"
+room.compiler = "androidx.room:room-compiler:$versions.room"
+room.ktx = "androidx.room:room-ktx:$versions.room"
+room.testing = "androidx.room:room-testing:$versions.room"
+deps.room = room
+
+def coroutines = [:]
+coroutines.core = "org.jetbrains.kotlinx:kotlinx-coroutines-core:$versions.coroutines"
+coroutines.android = "org.jetbrains.kotlinx:kotlinx-coroutines-android:$versions.coroutines"
+deps.coroutines = coroutines
+
+def glide = [:]
+glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
+glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
+deps.glide = glide
+
+
+//cache
+deps.cache = "com.iainconnor:objectcache:$versions.cache"
+
+deps.dexter = "com.karumi:dexter:$versions.dexter"
+
+deps.logger = "com.orhanobut:logger:$versions.logger"
+
+ext.deps = deps
+ext.versions = versions
+
+//Repositories
+static def addRepos(RepositoryHandler handler) {
+    handler.google()
+    handler.mavenCentral()
+    handler.maven { url "https://jitpack.io" }
+    handler.maven {
+        url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
+    }
+
+    // POD's stream
+    handler.maven {
+        url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
+        credentials {
+            username = '29752412'
+            password = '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'
+        }
+    }
+}
+
+ext.addRepos = this.&addRepos

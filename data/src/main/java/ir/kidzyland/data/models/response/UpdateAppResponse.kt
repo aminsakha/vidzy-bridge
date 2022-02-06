@@ -1,0 +1,23 @@
+package ir.kidzyland.data.models.response
+
+import com.squareup.moshi.Json
+
+
+data class UpdateResponse(val entity: UpdateFieldsItem?)
+
+data class UpdateFieldsItem(
+    val fields: UpdateItem?
+)
+
+data class UpdateItem(
+    @Json(name = "last-version")
+    val lastVersion: FieldValue,
+    @Json(name = "least-version")
+    val leastVersion: FieldValue,
+    val title: FieldValue,
+    val description: FieldValue,
+    val link: FieldValue,
+    val newFeatures: FieldValue?,
+    val podBoxLink: FieldValue?,
+    val adminMobileNumber: FieldValue
+)

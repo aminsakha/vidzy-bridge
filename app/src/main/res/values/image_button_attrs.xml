@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="ImageButton">
+        <!--icon-->
+        <attr name="ib_size" format="enum">
+            <enum name="SMALL" value="0" />
+            <enum name="NORMAL" value="1" />
+            <enum name="BIG" value="2" />
+        </attr>
+        <attr name="ib_icon" format="reference" />
+
+    </declare-styleable>
+
+</resources>

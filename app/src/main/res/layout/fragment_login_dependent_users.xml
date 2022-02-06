@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="loginViewModel"
+            type="ir.kidzyland.story.viewmodel.LoginViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        >
+
+
+        <TextView
+            android:id="@+id/pageTitle"
+            style="@style/LoginTitle"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
+            android:layout_width="wrap_content"
+            android:text="@string/login_choose_dependent_user"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+
+            />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dependentUsersList"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/login_dependent_users_list_height"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginStart="@dimen/margin_padding_huge"
+            android:layout_marginEnd="@dimen/margin_padding_huge"
+            android:fadingEdgeLength="@dimen/margin_padding_normal"
+            android:fadingEdge="horizontal"
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pageTitle"
+            tools:listitem="@layout/row_dependent_user"
+            />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/btnRegister"
+            style="@style/LoginTitle"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
+            android:layout_marginTop="@dimen/margin_padding_large"
+            android:text="@string/login_are_you_new_user"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dependentUsersList" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
+</layout>

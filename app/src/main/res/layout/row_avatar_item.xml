@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/avatarParent"
+    android:layout_margin="@dimen/margin_padding_small"
+    android:background="@drawable/bg_row_avatar"
+    android:padding="@dimen/row_horizontal_avatar_padding_margin"
+    android:layout_width="@dimen/edit_profile_avatar_list_item_size"
+    android:layout_height="@dimen/edit_profile_avatar_list_item_size">
+
+    <ImageView
+        android:id="@+id/avatar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/selectedAvatar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:background="@drawable/bg_selected_avatar"
+        android:padding="@dimen/margin_padding_small"
+        app:srcCompat="@drawable/ic_check_mark" />
+
+
+</FrameLayout>

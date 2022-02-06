@@ -1,0 +1,163 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+    id 'kotlin-kapt'
+//    id 'com.google.gms.google-services'
+    id 'dagger.hilt.android.plugin'
+}
+
+//app versioning
+def versionMajor = 0
+def versionMinor = 1
+def versionPatch = 0
+def versionDebug = 0
+
+android {
+    compileSdkVersion build_versions.compile_sdk
+
+    defaultConfig {
+        applicationId "ir.kidzyland.story"
+        minSdkVersion build_versions.min_sdk
+        targetSdkVersion build_versions.target_sdk
+        versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
+        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // apk, aab name
+        setProperty("archivesBaseName", "Story_" + versionName + "_" + versionCode)
+
+        // svg support
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        debug {
+            versionNameSuffix ".${versionDebug}.debug"
+            applicationIdSuffix ".debug"
+            resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
+
+            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+
+            minifyEnabled false
+            debuggable true
+        }
+
+        release {
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    flavorDimensions "version"
+    productFlavors {
+        bazaar {
+            dimension "version"
+            versionNameSuffix ".bazaar"
+            buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.kidzyland.story"'
+        }
+        podbox {
+            dimension "version"
+            versionNameSuffix ".podbox"
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/nzh/drive/downloadFile?hash=P8YUN9RN52PY9LRE"'
+        }
+        playstore {
+            dimension "version"
+            versionNameSuffix ".playstore"
+            buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
+        }
+        direct {
+            dimension "version"
+            versionNameSuffix ".direct"
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/T91DDTQJIY1CKETG"'
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+        dataBinding true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+
+    implementation project(path: ':data')
+
+    //kotlin
+    implementation deps.kotlin
+    implementation deps.core_ktx
+    implementation deps.activity_ktx
+    implementation deps.fragment_ktx
+
+    //Firebase
+//    implementation platform(deps.firebase)
+//    implementation deps.firebase_analytics
+//    implementation deps.firebase_messaging
+
+    //Crash Reporter && analytics
+//    implementation deps.metrix
+    implementation project(path: ':logger')
+
+    //UI
+    implementation deps.app_compat
+    implementation deps.material
+    implementation deps.constraint_layout
+    implementation deps.cardview
+    implementation deps.recyclerview
+    implementation deps.viewpager
+    implementation deps.browser
+    implementation deps.otp_view
+//    implementation project(path: ':shadowLayout')
+    implementation project(path: ':keyboardvisibility')
+    implementation deps.lottie
+
+    //Animation
+    implementation deps.yoyo
+    implementation deps.yoyo_easing
+
+    //Architecture components
+    implementation deps.lifecycle.runtime
+    kapt deps.lifecycle.compiler
+    //combined LiveData
+    implementation deps.lifecycle.combine_livedata
+
+    //DI
+    implementation deps.hilt.runtime
+    kapt deps.hilt.compiler
+    kapt deps.hilt.androidx_compiler
+
+    //Async
+    implementation deps.coroutines.core
+    implementation deps.coroutines.android
+
+    //HTTP
+    implementation deps.retrofit.runtime
+    implementation deps.retrofit.moshi_converter
+    implementation deps.okhttp_logging_interceptor
+    implementation deps.network_connection
+
+    //Database
+    implementation deps.room.runtime
+    kapt deps.room.compiler
+
+    //Image Loading
+    implementation deps.glide.runtime
+    kapt deps.glide.compiler
+
+    //permissions
+    implementation deps.dexter
+
+}
