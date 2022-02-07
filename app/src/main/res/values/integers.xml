@@ -7,4 +7,9 @@
     <integer name="username_limit">25</integer>
     <integer name="otp_code_length">6</integer>
 
+    <!--exo player-->
+    <integer name="rewind_increment">5000</integer>
+    <integer name="fastforward_increment">15000</integer>
+    <integer name="show_timeout">60000</integer>
+
 </resources>

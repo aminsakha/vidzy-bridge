@@ -102,7 +102,8 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
 internal fun StoryItem.toDomain(): Story {
     return Story(
         id = id,
-        imageGalleryIds = imageGalleryIds,
+        entityId = entityId,
+        imagesGallery = imagesGallery,
         numOfComments = numOfComments,
         numOfDisLikes = numOfDisLikes,
         numOfFavorites = numOfFavorites,
@@ -119,6 +120,7 @@ internal fun StoryInfoItem.toDomain(): StoryInfo {
     return StoryInfo(
         ageRange = ageRange?.value,
         audioFile = audioFile?.value,
+        audioTitle = audioTitle?.value,
         availableCount = availableCount?.value,
         characterName = characterName?.value,
         childDescription = childDescription?.value,

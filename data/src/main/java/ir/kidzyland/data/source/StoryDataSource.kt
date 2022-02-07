@@ -12,6 +12,12 @@ class StoryDataSource @Inject constructor(
     private val remoteStoryDataSource: RemoteStoryDataSource
 ) {
 
+    fun getToken(): String? = storyPreferences.userToken
+
+    suspend fun refreshToken(): Result<String> =
+        remoteStoryDataSource.refreshToken(storyPreferences)
+
+
     /**
      * Get Stories list page by page
      * @param page page number
@@ -24,12 +30,18 @@ class StoryDataSource @Inject constructor(
     ): Result<List<Story>> {
         return remoteStoryDataSource.getStories(
             storyPreferences.isUserLoggedIn(),
-            pageSize = pageSize,
             page = page,
+            pageSize = pageSize,
             query = query,
             tags = tags
         )
     }
+
+
+    suspend fun getStory(storyId: Int): Result<Story> =
+        remoteStoryDataSource.getStory(
+            storyPreferences.isUserLoggedIn(), true, storyId
+        )
 
 
 }

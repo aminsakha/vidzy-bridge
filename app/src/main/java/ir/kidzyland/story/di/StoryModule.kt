@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ActivityRetainedComponent
+import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
@@ -18,7 +19,7 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ActivityRetainedComponent::class)
 abstract class BindingStoryModule {
 
     @Binds
@@ -45,9 +46,10 @@ class StoryModule {
 
     @Provides
     fun provideRemoteStoryDataSource(
-        storyApiService: StoryApiService
+        storyApiService: StoryApiService,
+        authApiService: AuthApiService
     ): RemoteStoryDataSource =
-        RemoteStoryDataSource(storyApiService)
+        RemoteStoryDataSource(storyApiService, authApiService)
 
     @Provides
     fun provideCachedStoryDataSource(

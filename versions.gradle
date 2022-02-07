@@ -27,6 +27,7 @@ versions.viewpager = "1.0.0"
 versions.constraint_layout = "2.1.2"
 versions.otp_view = "2.1.2"
 versions.lottie = "4.2.2"
+versions.shadow_layout = "1.0.1"
 //Animation
 versions.yoyo = "2.4"
 //DI
@@ -93,6 +94,10 @@ deps.browser = "androidx.browser:browser:$versions.browser"
 deps.vector = "androidx.vectordrawable:vectordrawable:$versions.vector"
 deps.otp_view = "com.github.mukeshsolanki:android-otpview-pinview:$versions.otp_view"
 deps.lottie = "com.airbnb.android:lottie:$versions.lottie"
+deps.shadow_layout = "net.orandja.shadowlayout:shadowlayout:$versions.shadow_layout"
+
+//Exo PLayer
+versions.exo_player = "2.15.1"
 
 deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
 deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
@@ -149,6 +154,8 @@ def glide = [:]
 glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
 glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
 deps.glide = glide
+
+deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 
 //cache

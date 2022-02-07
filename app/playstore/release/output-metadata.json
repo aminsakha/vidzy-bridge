@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.kidzyland.story",
+  "variantName": "playstoreRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 100,
+      "versionName": "0.1.0.playstore",
+      "outputFile": "Story_0.1.0_100-playstore-release.apk"
+    }
+  ],
+  "elementType": "File"
+}

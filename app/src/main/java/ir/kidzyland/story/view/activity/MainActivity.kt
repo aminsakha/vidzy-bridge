@@ -1,22 +1,35 @@
 package ir.kidzyland.story.view.activity
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.view.utils.extension.isFade
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
 
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
+
+    // Deep Link Actions
+    companion object {
+        const val ACTION_BUY_SUBSCRIPTION = "subscription"
+        private const val ACTION_OPEN_STORY = "stories"
+        private const val ACTION_EDIT_PROFILE = "profile"
+
+    }
+
 
     private lateinit var binding: ActivityMainBinding
 
@@ -26,12 +39,89 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        Logger.d("MainActivity", "RAM in Long = ${this.getDeviceRamSize()}")
+
+/*        if (this.getDeviceRamSize() <= MIN_RAM_REQUIRED && this.isTablet()) {
+            binding.bgAnim.stop()
+            binding.bgAnim.gone()
+        }*/
+
+        binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
+        handleIntentData(intent)
+
         initView()
         initObservers()
 
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        handleIntentData(intent)
+    }
+
+    private fun handleIntentData(intent: Intent?) {
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+/*        when {
+            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+            }
+            link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SingleStoryActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleStoryActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                ProfileActivity.showProfile(this)
+            }
+        }*/
+    }
+
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.playMainIntro(this)
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.isMute.value?.let {
+            changeStateOfBgSongImage(it)
+        }
+    }
+
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.stopMainInto()
+    }
+
+
     private fun initView() {
+        // toggle bg song
+        binding.playMute.setStoryClickListener {
+            viewModel.toggleMainIntro()
+        }
+
+
         binding.btnStoryList.setStoryClickListener {
             startActivity(Intent(this, StoryListActivity::class.java))
         }
@@ -40,20 +130,20 @@ class MainActivity : BaseActivity() {
             //TODO
         }
 
-        binding.btnBgSong.setStoryClickListener {
-            //TODO
-        }
-    }
 
+    }
 
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
+                Logger.d("MainActivity", "width = ${binding.bgParent.width}")
+                Logger.d("MainActivity", "height = ${binding.bgParent.height}")
                 definePositions()
                 stories.forEachIndexed { index, story ->
-                    val storyItem = StoryImageView(this, story, viewModel.positions[index]) {
-                        //TODO open dialog
-                    }
+                    val storyItem =
+                        StoryImageView(this, story, viewModel.positions[index]) { story ->
+                            DialogManager.showStoryDetailsDialog(this, story)
+                        }
                     val params = RelativeLayout.LayoutParams(
                         RelativeLayout.LayoutParams.WRAP_CONTENT,
                         RelativeLayout.LayoutParams.WRAP_CONTENT
@@ -108,11 +198,15 @@ class MainActivity : BaseActivity() {
              }*/
 
 
+        viewModel.isMute.observe(this, { isMute ->
+            changeStateOfBgSongImage(isMute)
+        })
+
     }
 
     private fun definePositions() {
-        val xRatio = binding.bgImage.width / 3600
-        val yRatio = binding.bgImage.height / 360
+        val xRatio = (binding.bgParent.width.toFloat() / 3700)
+        val yRatio = binding.bgParent.height.toFloat() / 360
         viewModel.positions.add(StoryPosition(178f * xRatio, 97f * yRatio))
         viewModel.positions.add(StoryPosition(286f * xRatio, 36f * yRatio))
         viewModel.positions.add(StoryPosition(277f * xRatio, 214f * yRatio))
@@ -150,5 +244,11 @@ class MainActivity : BaseActivity() {
         viewModel.positions.add(StoryPosition(3592f * xRatio, 96f * yRatio))
     }
 
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setImageResource(R.drawable.ic_play_music)
+    }
 
 }

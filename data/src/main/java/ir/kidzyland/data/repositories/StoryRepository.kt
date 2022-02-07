@@ -9,6 +9,13 @@ import javax.inject.Inject
 class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
     IStoryRepository {
 
+    override fun getToken(): String? {
+        return storyDataSource.getToken()
+    }
+
+    override suspend fun refreshToken(): Result<String> {
+        return storyDataSource.refreshToken()
+    }
 
     override suspend fun getAllAudioStories(
         page: Int,
@@ -19,7 +26,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         storyDataSource.getStories(page = page, pageSize = pageSize, query = query, tags = tags)
 
     override suspend fun getSingleStory(storyId: Int): Result<Story> {
-        TODO("Not yet implemented")
+        return storyDataSource.getStory(storyId)
     }
 
     override suspend fun favStory(storyId: Int): Result<Unit> {

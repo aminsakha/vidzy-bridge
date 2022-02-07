@@ -10,22 +10,23 @@ data class StoryItem(
     val entityId: Int,
     val fields: StoryInfoItem,
     val id: Int,
-    val imageGalleryIds: List<Int>,
-    val numOfComments: Int,
-    val numOfDisLikes: Int,
-    val numOfFavorites: Int,
-    val numOfLikes: Int,
-    val numOfShare: Int,
-    val rate: RateItem,
-    val storyCollectionId: Int,
-    val tags: List<String>,
+    val imagesGallery: List<String>?,
+    val numOfComments: Int?,
+    val numOfDisLikes: Int?,
+    val numOfFavorites: Int?,
+    val numOfLikes: Int?,
+    val numOfShare: Int?,
+    val rate: RateItem?,
+    val storyCollectionId: Int?,
+    val tags: List<String>?,
     val timelineId: Int,
-    val userPostInfo: UserPostInfoItem
+    val userPostInfo: UserPostInfoItem?
 )
 
 data class StoryInfoItem(
     val ageRange: FieldValue?,
     val audioFile: FieldValue?,
+    val audioTitle : FieldValue?,
     val availableCount: FieldValue?,
     val characterName: FieldValue?,
     val childDescription: FieldValue?,

@@ -67,6 +67,7 @@ internal fun StoryInfo.toPresentation(): StoryInfoModel {
     return StoryInfoModel(
         ageRange,
         audioFile,
+        audioTitle,
         availableCount,
         characterName,
         childDescription,
@@ -88,7 +89,8 @@ internal fun StoryInfo.toPresentation(): StoryInfoModel {
 internal fun Story.toPresentation(): StoryModel {
     return StoryModel(
         id,
-        imageGalleryIds,
+        entityId,
+        imagesGallery,
         numOfComments,
         numOfDisLikes,
         numOfFavorites,
@@ -97,6 +99,6 @@ internal fun Story.toPresentation(): StoryModel {
         storyCollectionId,
         tags,
         timelineId,
-        storyInfo = storyInfo.toPresentation()
+        storyInfo = storyInfo?.toPresentation()
     )
 }

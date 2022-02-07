@@ -106,4 +106,18 @@
     <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
 
+
+    <!--Single story-->
+    <string name="story_added_to_favourite">رفت تو لیست قصه هایی که دوست داری</string>
+    <string name="story_remove_from_favourite">از لیست قصه هایی که دوست داری حذف شد</string>
+    <string name="story_share_description" formatted="false">سلام. من دارم یه قصه گوش میدم که خیلی باحاله. اسمش اینه: %s. تو هم پرنده رو نصب کن و بیا با هم گوش کنیم. تازه کلی قصه دیگه هم اینجا هست.زودی بیاااا.</string>
+    <string name="story_play_source_error">مشکلی در دریافت قصه بوجود آمد</string>
+    <string name="story_play_source_error_not_found">قصه پیدا نشد !</string>
+    <string name="story_play_source_error_forbidden">شما دسترسی به این قصه ندارید!</string>
+    <string name="story_play_unknown_error">مشکلی در پخش قصه بوجود آمد</string>
+    <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
+    <string name="story_related_not_found">مشکلی در دریافت قصه های مرتبط بوجود آمد، مجدد تلاش کنید</string>
+    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=story&amp;redirectUrl=/stories/</string>
+
+
 </resources>

@@ -34,7 +34,7 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
         startLoading()
         viewModelScope.launch {
             when (val response =
-                storyRepositoryUseCase.getAllAudioStories(page = pageNum, query = null, tags = null)
+                storyRepositoryUseCase.getAllAudioStories(page = pageNum, pageSize = 9, query = null, tags = null)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {

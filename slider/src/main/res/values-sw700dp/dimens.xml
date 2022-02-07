@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <item name="pager_off_rate_ratio" format="float" type="dimen">0</item>
+    <dimen name="pager_margin">8dp</dimen>
+    <dimen name="side_padding">300dp</dimen>
+    <dimen name="bottom_padding">20dp</dimen>
+
+</resources>

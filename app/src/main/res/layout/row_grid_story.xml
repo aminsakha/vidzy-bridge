@@ -29,6 +29,7 @@
             android:id="@+id/storyPicture"
             cornerRadius="@{@dimen/home_story_row_image_corner_radius}"
             imageUrl="@{story.storyInfo.previewImage}"
+            android:scaleType="fitXY"
             android:layout_width="match_parent"
             android:layout_height="@dimen/story_list_item_height"
 

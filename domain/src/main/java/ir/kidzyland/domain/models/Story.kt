@@ -2,16 +2,17 @@ package ir.kidzyland.domain.models
 
 data class Story(
     val id: Int,
-    val imageGalleryIds: List<Int>,
-    val numOfComments: Int,
-    val numOfDisLikes: Int,
-    val numOfFavorites: Int,
-    val numOfLikes: Int,
-    val numOfShare: Int,
-    val storyCollectionId: Int,
-    val tags: List<String>,
-    val timelineId: Int,
-    val storyInfo: StoryInfo
+    val entityId : Int,
+    val imagesGallery: List<String>?,
+    val numOfComments: Int?,
+    val numOfDisLikes: Int?,
+    val numOfFavorites: Int?,
+    val numOfLikes: Int?,
+    val numOfShare: Int?,
+    val storyCollectionId: Int?,
+    val tags: List<String>?,
+    val timelineId: Int?,
+    val storyInfo: StoryInfo?
     )
 
 

@@ -12,22 +12,58 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent">
 
-            <ImageView
-                android:id="@+id/bgImage"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:adjustViewBounds="true"
-                android:src="@drawable/bg_no_motions"
-                android:visibility="visible"
-                tools:visibility="visible" />
 
+            <LinearLayout
+                android:id="@+id/bgParent"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/bgImage1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:visibility="visible"
+                    app:srcCompat="@drawable/bg_main_no_anim_1"
+                    tools:visibility="visible" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/bgImage2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:visibility="visible"
+                    app:srcCompat="@drawable/bg_main_no_anim_2"
+                    tools:visibility="visible" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/bgImage3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:visibility="visible"
+                    app:srcCompat="@drawable/bg_main_no_anim_3"
+                    tools:visibility="visible" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/bgImage4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:visibility="visible"
+                    app:srcCompat="@drawable/bg_main_no_anim_4"
+                    tools:visibility="visible" />
+
+
+            </LinearLayout>
 
             <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/bgAnim"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:adjustViewBounds="true"
@@ -37,8 +73,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:lottie_autoPlay="true"
                 app:lottie_loop="true"
-                app:lottie_rawRes="@raw/full_anim" />
-
+                app:lottie_rawRes="@raw/just_motion" />
 
             <RelativeLayout
                 android:id="@+id/storiesParent"
@@ -48,6 +83,7 @@
 
 
         </FrameLayout>
+
 
     </HorizontalScrollView>
 
@@ -84,7 +120,7 @@
 
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnBgSong"
+        android:id="@+id/playMute"
         style="@style/ImageButton.Home"
         android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginRight="@dimen/margin_padding_xSmall"

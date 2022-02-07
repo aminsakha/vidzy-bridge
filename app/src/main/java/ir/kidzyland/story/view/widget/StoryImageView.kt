@@ -10,6 +10,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 @SuppressLint("ViewConstructor")
 class StoryImageView(
@@ -41,10 +42,10 @@ class StoryImageView(
 
         storyModel.let { story ->
             storyImage.loadImageWithRoundedCorners(
-                story.storyInfo.coverImage,
+                story.storyInfo?.coverImage,
                 context.resources.getDimensionPixelOffset(R.dimen.story_main_corner_size)
             )
-            this.setOnClickListener {
+            this.setStoryClickListener {
                 onStoryClicked(story)
             }
         }

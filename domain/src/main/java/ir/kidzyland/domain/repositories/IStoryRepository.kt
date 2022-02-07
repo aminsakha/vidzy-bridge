@@ -5,6 +5,13 @@ import ir.kidzyland.domain.base.Result
 
 interface IStoryRepository {
 
+    /**
+     * Token
+     */
+    fun getToken(): String?
+
+    suspend fun refreshToken(): Result<String>
+
 
     suspend fun getAllAudioStories(
         page: Int,

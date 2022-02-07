@@ -138,6 +138,27 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
     </style>
 
+
+    <style name="GuideLine.Top.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_bottom_guideline_percent
+        </item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_right_guideline_percent
+        </item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_left_guideline_percent
+        </item>
+    </style>
+
+
     <style name="GuideLine.Top.Dialog.Large">
         <item name="layout_constraintGuide_percent">@dimen/dialog_large_top_guideline_percent</item>
     </style>
@@ -190,6 +211,7 @@
     <style name="ImageButton.Home">
         <item name="android:layout_height">@dimen/home_icons_size</item>
         <item name="android:layout_width">@dimen/home_icons_size</item>
+        <item name="android:padding">10dp</item>
     </style>
 
 
@@ -224,6 +246,18 @@
 
     <style name="Button.White">
         <item name="android:background">@drawable/bg_button_white</item>
+    </style>
+
+    <style name="Player">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <!--        <item name="fastforward_increment">@integer/fastforward_increment</item>-->
+        <!--        <item name="rewind_increment">@integer/rewind_increment</item>-->
+        <item name="show_timeout">@integer/show_timeout</item>
+        <item name="surface_type">surface_view</item>
+        <item name="use_artwork">true</item>
+        <item name="controller_layout_id">@layout/player_control_view</item>
+        <item name="android:background">@color/black_transparent_10</item>
     </style>
 
     <!--Loading view-->

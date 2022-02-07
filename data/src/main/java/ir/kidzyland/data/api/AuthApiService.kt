@@ -7,11 +7,9 @@ import ir.kidzyland.data.models.body.RequestOTPBody
 import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
 import ir.kidzyland.data.models.response.DependentUsersResponse
+import ir.kidzyland.data.models.response.RefreshTokenResponse
 import ir.kidzyland.data.models.response.RequestOTPResponse
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface AuthApiService {
 
@@ -47,6 +45,14 @@ interface AuthApiService {
     @NeedAuthentication
     @POST("/api/Account/RevokeToken")
     suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
+
+
+    /**
+     * Update token for single story page
+     */
+    @POST("api/account/refreshToken")
+    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponse>
+
 
 
 }

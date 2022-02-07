@@ -1,18 +1,28 @@
 package ir.kidzyland.story.model
 
+import android.os.Parcelable
+import ir.kidzyland.data.models.entity.UserEntity
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class StoryModel(
     val id: Int,
-    val imageGalleryIds: List<Int>,
-    val numOfComments: Int,
-    val numOfDisLikes: Int,
-    val numOfFavorites: Int,
-    val numOfLikes: Int,
-    val numOfShare: Int,
-    val storyCollectionId: Int,
-    val tags: List<String>,
-    val timelineId: Int,
-    val storyInfo: StoryInfoModel
-)
+    val entityId : Int,
+    val imagesGallery: List<String>?,
+    val numOfComments: Int?,
+    val numOfDisLikes: Int?,
+    val numOfFavorites: Int?,
+    val numOfLikes: Int?,
+    val numOfShare: Int?,
+    val storyCollectionId: Int?,
+    val tags: List<String>?,
+    val timelineId: Int?,
+    val storyInfo: StoryInfoModel?
+) : Parcelable{
+
+    //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
+
+}
 
 
 data class Rate(

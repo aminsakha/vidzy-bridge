@@ -3,6 +3,7 @@ package ir.kidzyland.domain.models
 data class StoryInfo(
     val ageRange: String?,
     val audioFile: String?,
+    val audioTitle : String?,
     val availableCount: String?,
     val characterName: String?,
     val childDescription: String?,

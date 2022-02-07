@@ -42,7 +42,6 @@ class GridStoryListAdapter(
              }*/
 
             binding.parent.layoutParams.width = itemWidth
-            binding.storyPicture.layoutParams.height = itemWidth
             binding.parent.setStoryClickListener { onClick(story) }
         }
     }

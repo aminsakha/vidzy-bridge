@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
+    id 'kotlin-android-extensions'
     id 'kotlin-kapt'
 //    id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
@@ -32,14 +33,30 @@ android {
         multiDexEnabled true
     }
 
+    signingConfigs {
+        release {
+            storeFile file("../StoryKeystore")
+            storePassword "j5Myg#2DU+56wzV*"
+            keyAlias "story"
+            keyPassword "j5Myg#2DU+56wzV*"
+        }
+    }
+
+
     buildTypes {
         debug {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
+//            buildConfigField "String", "BASE_URL", BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+
 
             minifyEnabled false
             debuggable true
@@ -48,6 +65,7 @@ android {
         release {
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -95,6 +113,7 @@ android {
 dependencies {
 
     implementation project(path: ':data')
+    implementation project(path: ':slider')
 
     //kotlin
     implementation deps.kotlin
@@ -123,6 +142,7 @@ dependencies {
 //    implementation project(path: ':shadowLayout')
     implementation project(path: ':keyboardvisibility')
     implementation deps.lottie
+    implementation deps.shadow_layout
 
     //Animation
     implementation deps.yoyo
@@ -152,6 +172,8 @@ dependencies {
     //Database
     implementation deps.room.runtime
     kapt deps.room.compiler
+
+    implementation deps.exo_player
 
     //Image Loading
     implementation deps.glide.runtime

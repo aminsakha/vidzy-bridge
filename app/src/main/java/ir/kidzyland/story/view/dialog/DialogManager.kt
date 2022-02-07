@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import ir.kidzyland.story.model.StoryModel
 
 
 object DialogManager {
@@ -41,6 +42,19 @@ object DialogManager {
             )
         }
     }
+
+    fun showStoryDetailsDialog(
+        context: Context?, storyModel: StoryModel
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                StoryDetailsDialog().setValues(storyModel),
+                "StoryDetailsDialogFragment"
+            )
+        }
+    }
+
 
 
 

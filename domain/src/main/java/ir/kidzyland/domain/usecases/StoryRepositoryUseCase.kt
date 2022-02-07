@@ -5,8 +5,17 @@ import javax.inject.Inject
 
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
 
-    suspend fun getAllAudioStories(page: Int,pageSize : Int = 9, query: String?, tags: List<String>?) =
-        iStoryRepository.getAllAudioStories(page,pageSize, query, tags)
+
+    /**
+     * Token
+     */
+    fun getToken(): String? = iStoryRepository.getToken()
+
+    suspend fun refreshToken() = iStoryRepository.refreshToken()
+
+
+    suspend fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
+        iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
