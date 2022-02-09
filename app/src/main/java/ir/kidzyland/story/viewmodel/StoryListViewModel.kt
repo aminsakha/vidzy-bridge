@@ -8,6 +8,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,7 +22,11 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
     private var pageNum = 1
     private var hasMoreStories = true
 
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
+
     init {
+        isMute.value = MusicManager.getInstance().isMute
         stories.value = arrayListOf()
     }
 
@@ -60,6 +65,19 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
         }
     }
 

@@ -1,8 +1,12 @@
 package ir.kidzyland.story.util;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 
+import java.io.IOException;
+
+import ir.kidzyland.story.BuildConfig;
 import ir.kidzyland.story.R;
 
 
@@ -14,6 +18,7 @@ public class MusicManager {
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
+    private MediaPlayer audioTitlePlayer;
     private MediaPlayer splashMediaPlayer;
     private boolean isMute = false;
 
@@ -72,6 +77,34 @@ public class MusicManager {
             // start playback
             mMediaPlayer.start();
             isMute = false;
+        }
+    }
+
+    private String createStoryUrlFromHash(String storyHash) {
+        return BuildConfig.STORY_BASE_URL + storyHash;
+    }
+
+    public void playStoryTitle(String storyTitleHash) {
+        String audioUrl = createStoryUrlFromHash(storyTitleHash);
+
+        // initializing media player
+        audioTitlePlayer = new MediaPlayer();
+
+        // below line is use to set the audio
+        // stream type for our media player.
+        audioTitlePlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
+
+        // below line is use to set our
+        // url to our media player.
+        try {
+            audioTitlePlayer.setDataSource(audioUrl);
+            // below line is use to prepare
+            // and start our media player.
+            audioTitlePlayer.prepare();
+            audioTitlePlayer.start();
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 

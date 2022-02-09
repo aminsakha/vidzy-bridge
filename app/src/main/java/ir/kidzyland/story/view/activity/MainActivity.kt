@@ -13,6 +13,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
@@ -104,10 +105,8 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.isMute.value = MusicManager.getInstance().isMute
         viewModel.getProfile()
-        viewModel.isMute.value?.let {
-            changeStateOfBgSongImage(it)
-        }
     }
 
 

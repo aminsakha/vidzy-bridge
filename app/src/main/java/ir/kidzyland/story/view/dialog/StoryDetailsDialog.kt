@@ -4,16 +4,19 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
+import kotlinx.coroutines.delay
 
 class StoryDetailsDialog : BaseDialog() {
 
@@ -74,6 +77,14 @@ class StoryDetailsDialog : BaseDialog() {
         }, 500)
 
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launchWhenCreated {
+            delay(500)
+            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+        }
     }
 
     private fun shareUrl(): String {

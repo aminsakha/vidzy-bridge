@@ -4,15 +4,18 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+import kotlinx.coroutines.delay
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -41,6 +44,15 @@ class StoryDetailsActivity : BaseActivity() {
         initObservers()
 
     }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launchWhenCreated {
+            delay(500)
+            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
+        }
+    }
+
 
     private fun initObservers() {
         viewModel.story.observe(this) { story ->

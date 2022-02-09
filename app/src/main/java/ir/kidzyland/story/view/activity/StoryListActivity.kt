@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
@@ -31,6 +32,8 @@ class StoryListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.isMute.value = MusicManager.getInstance().isMute
+
         viewModel.getListOfStories()
     }
 
@@ -77,6 +80,11 @@ class StoryListActivity : BaseActivity() {
             )
         }
 
+        // toggle bg song
+        binding.playMute.setStoryClickListener {
+            viewModel.toggleMainIntro()
+        }
+
     }
 
     private fun initObservers() {
@@ -102,6 +110,18 @@ class StoryListActivity : BaseActivity() {
                 binding.storyListNoData.fade()
             }
         }
+
+        viewModel.isMute.observe(this, { isMute ->
+            changeStateOfBgSongImage(isMute)
+        })
+
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setImageResource(R.drawable.ic_play_music)
     }
 
     override fun onBackPressed() {
