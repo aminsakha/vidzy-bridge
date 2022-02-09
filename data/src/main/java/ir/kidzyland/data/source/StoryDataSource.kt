@@ -2,9 +2,9 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
-import ir.kidzyland.domain.models.Story
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.SingleStory
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
@@ -27,7 +27,7 @@ class StoryDataSource @Inject constructor(
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>> {
+    ): Result<List<SingleStory>> {
         return remoteStoryDataSource.getStories(
             storyPreferences.isUserLoggedIn(),
             page = page,
@@ -38,10 +38,9 @@ class StoryDataSource @Inject constructor(
     }
 
 
-    suspend fun getStory(storyId: Int): Result<Story> =
+    suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(
-            storyPreferences.isUserLoggedIn(), true, storyId
-        )
+            storyPreferences.isUserLoggedIn(), true, entityId)
 
 
 }

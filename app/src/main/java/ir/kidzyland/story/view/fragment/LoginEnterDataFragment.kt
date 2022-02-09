@@ -34,7 +34,7 @@ class LoginEnterDataFragment : BaseFragment() {
 
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_login_enter_data, container, false)
-        binding.viewModel = viewModel
+        binding.loginViewModel = viewModel
         return binding.root
     }
 

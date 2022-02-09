@@ -3,20 +3,20 @@
     <dimen name="default_indicator_size">7dp</dimen>
     <dimen name="default_indicator_margins">5dp</dimen>
     <dimen name="max_slider_indicator_size">16dp</dimen>
-    <dimen name="slider_translate_x_offset">180dp</dimen>
+    <dimen name="slider_translate_x_offset">0dp</dimen>
 
     <!--layout shadow-->
     <dimen name="shadow_default_radius">5dp</dimen>
     <dimen name="shadow_default_distance">5dp</dimen>
     <dimen name="shadow_default_negative_margin">-10dp</dimen>
 
-    <dimen name="image_corners_background">23dp</dimen>
-    <dimen name="image_corners">20dp</dimen>
-    <dimen name="image_margin">2dp</dimen>
+    <dimen name="image_corners_background">0dp</dimen>
+    <dimen name="image_corners">0dp</dimen>
+    <dimen name="image_margin">0dp</dimen>
 
-    <item name="pager_off_rate_ratio" format="float" type="dimen">0.12</item>
-    <dimen name="pager_margin">15dp</dimen>
-    <dimen name="side_padding">40dp</dimen>
-    <dimen name="bottom_padding">20dp</dimen>
+    <item name="pager_off_rate_ratio" format="float" type="dimen">0</item>
+    <dimen name="pager_margin">0dp</dimen>
+    <dimen name="side_padding">0dp</dimen>
+    <dimen name="bottom_padding">0dp</dimen>
 
 </resources>

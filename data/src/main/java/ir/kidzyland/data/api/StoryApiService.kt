@@ -1,7 +1,7 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.response.StoryItem
+import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
@@ -31,14 +31,14 @@ interface StoryApiService {
     @NeedAuthentication
     @GET("/api/Story/GetSingleStory")
     suspend fun getSingleStory(
-        @Query("id") storyId: Int
-    ): GenericResponse<StoryItem>
+        @Query("id") entityId: Long
+    ): GenericResponse<SingleStoryItem>
 
 
     @GET("/api/Story/GetSingleStoryForGuest")
     suspend fun getSingleStoryForGuest(
-        @Query("id") storyId: Int
-    ): GenericResponse<StoryItem>
+        @Query("id") entityId: Long
+    ): GenericResponse<SingleStoryItem>
 
 
     @NeedAuthentication

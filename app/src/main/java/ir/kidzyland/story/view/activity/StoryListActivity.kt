@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -46,14 +47,13 @@ class StoryListActivity : BaseActivity() {
         binding.storyList.itemAnimator = DefaultItemAnimator()
         binding.storyList.setHasFixedSize(true)
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal) - 2 * resources.getDimensionPixelOffset(
+            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small) - 2 * resources.getDimensionPixelOffset(
                 R.dimen.margin_padding_xxxLarge
             )) / rowCount
         binding.storyList.adapter =
             GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                 //viewModel.sendClickOnStory(story.title)
-                //TODO
-                //SingleStoryActivity.showStory(this, story)
+                StoryDetailsActivity.showStory(this, story)
 
             })
         binding.storyList.addOnScrollListener(object :
@@ -72,9 +72,10 @@ class StoryListActivity : BaseActivity() {
         }
 
         binding.btnScrollDown.setStoryClickListener {
-            //TODO
+            binding.storyList.smoothScrollToPosition(
+                (binding.storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+            )
         }
-
 
     }
 

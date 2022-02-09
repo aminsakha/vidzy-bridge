@@ -184,5 +184,8 @@
     <color name="default_dot_color">#E2E2E2</color>
     <color name="social_delete_friend">#FE3E0E</color>
 
+    <color name="single_story_page_player_buffer">#6D2258</color>
+    <color name="single_story_page_player_played">#FF00A8</color>
+
 
 </resources>

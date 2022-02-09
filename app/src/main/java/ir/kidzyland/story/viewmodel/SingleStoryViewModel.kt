@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 
 @HiltViewModel
-class SingleVideoViewModel @Inject constructor(
+class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel() {
@@ -36,12 +36,11 @@ class SingleVideoViewModel @Inject constructor(
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
 
-    fun videoModelIsInitialized() = ::storyModel.isInitialized
+    fun storyModelIsInitialized() = ::storyModel.isInitialized
 
     private var storyPlayer: SimpleExoPlayer? = null
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
-    val newStoryIsPlaying: MutableLiveData<String> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
 
@@ -51,13 +50,15 @@ class SingleVideoViewModel @Inject constructor(
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
-    fun getStoryTitle(): String = storyModel.storyInfo?.persianName.toString()
+    fun getStoryTitle(): String = storyModel.persianName.toString()
 
-    fun getStoryImage(): String? = storyModel.storyInfo?.previewImage
+    fun getStoryImage(): String? = storyModel.coverImage
 
-    fun getStorySliders() : List<String>? = storyModel.imagesGallery
+    fun getStorySliders(): List<String>? = storyModel.imagesGallery
 
-    fun isStoryLocked(): Boolean = storyModel.storyInfo?.audioFile.isNullOrBlank()
+    fun getStoryText(): String? = storyModel.text
+
+    fun isStoryLocked(): Boolean = storyModel.audioFile.isNullOrBlank()
 
     //fun isVStoryFaved(): Boolean = storyModel.isFaved
 
@@ -65,13 +66,13 @@ class SingleVideoViewModel @Inject constructor(
 
 
     init {
-        //userToken = videoRepositoryUseCase.getToken()
+        userToken = storyRepositoryUseCase.getToken()
     }
 
     /**
-     * Video player
+     * Story player
      */
-    fun isStoryReady(): Boolean = !storyModel.storyInfo?.audioFile.isNullOrBlank()
+    fun isStoryReady(): Boolean = !storyModel.audioFile.isNullOrBlank()
 
     fun getPlayer(): SimpleExoPlayer? = storyPlayer
 
@@ -84,18 +85,17 @@ class SingleVideoViewModel @Inject constructor(
 
         this.storyModel = storyModel
 
-        newStoryIsPlaying.value = storyModel.storyInfo?.persianName
         storyIsLoading.value = true
         readyForFirstTime = true
 
     }
 
 
-    fun getOneStory(storyId: Int) {
+    fun getOneStory(entityId: Long) {
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSingleStory(storyId)) {
+            when (val result = storyRepositoryUseCase.getSingleStory(entityId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.storyInfo?.audioFile.isNullOrEmpty()
+                    needSubscription.value = result.data.audioFile.isNullOrEmpty()
                     //favedStateSwitched.value = result.data.isFaved
                     story.value = result.data.toPresentation()
                 }
@@ -107,13 +107,11 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-    private fun updateStory(storyModel: StoryModel) {
+    fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
 
-        newStoryIsPlaying.value = storyModel.storyInfo?.audioFile
-
         storyPlayer?.clearMediaItems()
-        addVideoToPlayer(storyModel)
+        addStoryToPlayer(storyModel)
     }
 
     fun initialPlayer(context: Context) {
@@ -135,15 +133,6 @@ class SingleVideoViewModel @Inject constructor(
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
                     storyIsPlaying.value = isPlaying
-                }
-
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                    super.onMediaItemTransition(mediaItem, reason)
-                    Logger.d("onMedia item transition ${mediaItem?.mediaMetadata?.title} , reason : $reason")
-                    mediaItem?.mediaMetadata?.title.toString().let {
-                        if (it.isNotEmpty() && it != "null" && reason != MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
-                            newStoryIsPlaying.value = it
-                    }
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
@@ -192,7 +181,7 @@ class SingleVideoViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     userToken = result.data
-                    addVideoToPlayer(storyModel)
+                    addStoryToPlayer(storyModel)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -204,7 +193,7 @@ class SingleVideoViewModel @Inject constructor(
     private fun createStoryUrlFromHash(storyHash: String): String =
         BuildConfig.STORY_BASE_URL + storyHash
 
-    private fun addVideoToPlayer(storyModel: StoryModel) {
+    private fun addStoryToPlayer(storyModel: StoryModel) {
         createMediaSource(storyModel)?.let { mediaItem ->
             storyPlayer?.apply {
                 clearMediaItems()
@@ -219,7 +208,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     private fun createMediaSource(storyModel: StoryModel): MediaSource? {
-        storyModel.storyInfo?.audioFile?.let { hash ->
+        storyModel.audioFile?.let { hash ->
             val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
                 .setUserAgent("ExoPlayer_Story")
                 .setDefaultRequestProperties(hashMapOf("Authorization" to "Bearer $userToken"))
@@ -229,7 +218,7 @@ class SingleVideoViewModel @Inject constructor(
                         .setUri(createStoryUrlFromHash(hash))
                         .setMediaMetadata(
                             MediaMetadata.Builder()
-                                .setTitle(storyModel.storyInfo.persianName)
+                                .setTitle(storyModel.persianName)
                                 .build()
                         )
                         .build()
@@ -257,22 +246,22 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun isVideoLoading(): Boolean = storyIsLoading.value == true
+    fun isStoryLoading(): Boolean = storyIsLoading.value == true
 
     /**
-     * Get video's hash
+     * Get story's hash
      */
 
     fun getStory() {
         viewModelScope.launch {
             storyIsLoading.value = true
-            Logger.d("SingleVideoViewModel" , "entityId = ${storyModel.entityId}")
+            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.storyInfo?.audioFile.isNullOrEmpty()
+                    needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
-                    if (storyModel.storyInfo?.audioFile.isNullOrBlank())
-                        updateStory(result.data.toPresentation())
+                    if (!storyModel.audioFile.isNullOrBlank())
+                        story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
                     storyIsLoading.value = false

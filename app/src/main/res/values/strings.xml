@@ -87,6 +87,7 @@
     <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
     <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
+    <string name="default_username">کاربر جدید</string>
     <string name="login_im_new_user">ثبت نام</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
@@ -119,5 +120,7 @@
     <string name="story_related_not_found">مشکلی در دریافت قصه های مرتبط بوجود آمد، مجدد تلاش کنید</string>
     <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=story&amp;redirectUrl=/stories/</string>
 
+
+    <string name="text_story_text">از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد</string>
 
 </resources>

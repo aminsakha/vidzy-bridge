@@ -10,10 +10,8 @@ data class UpdateFieldsItem(
 )
 
 data class UpdateItem(
-    @Json(name = "last-version")
-    val lastVersion: FieldValue,
-    @Json(name = "least-version")
-    val leastVersion: FieldValue,
+    @field:Json(name = "last-version") val lastVersion: FieldValue,
+    @field:Json(name = "least-version") val leastVersion: FieldValue,
     val title: FieldValue,
     val description: FieldValue,
     val link: FieldValue,

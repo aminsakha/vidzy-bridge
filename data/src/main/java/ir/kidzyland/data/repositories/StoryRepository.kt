@@ -2,7 +2,7 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Story
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
@@ -22,18 +22,18 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>> =
+    ): Result<List<SingleStory>> =
         storyDataSource.getStories(page = page, pageSize = pageSize, query = query, tags = tags)
 
-    override suspend fun getSingleStory(storyId: Int): Result<Story> {
-        return storyDataSource.getStory(storyId)
+    override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
+        return storyDataSource.getStory(entityId)
     }
 
     override suspend fun favStory(storyId: Int): Result<Unit> {
         TODO("Not yet implemented")
     }
 
-    override suspend fun getMyFavoriteStories(): Result<List<Story>> {
+    override suspend fun getMyFavoriteStories(): Result<List<SingleStory>> {
         TODO("Not yet implemented")
     }
 

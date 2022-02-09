@@ -2,13 +2,14 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Outline
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
+import android.text.method.ScrollingMovementMethod
 import android.view.View
-import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
@@ -17,7 +18,7 @@ import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
-import ir.kidzyland.story.viewmodel.SingleVideoViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 
 
 @AndroidEntryPoint
@@ -36,16 +37,16 @@ class SingleStoryActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
-        fun playStory(context: Context, storyId: Int) {
+        fun playStory(context: Context, entityId: Long) {
             val intent = Intent(context, SingleStoryActivity::class.java)
-            intent.putExtra(EXTRA_STORY_ID, storyId)
+            intent.putExtra(EXTRA_STORY_ID, entityId)
             context.startActivity(intent)
         }
 
     }
 
 
-    private val viewModel: SingleVideoViewModel by viewModels()
+    private val viewModel: SingleStoryViewModel by viewModels()
     private var isFullScreenForFirstTime = false
 
 
@@ -66,7 +67,7 @@ class SingleStoryActivity : BaseActivity() {
             if (containsKey(EXTRA_STORY)) {
                 setStory(getParcelable(EXTRA_STORY))
             } else if (containsKey(EXTRA_STORY_ID)) {
-                viewModel.getOneStory(getInt(EXTRA_STORY_ID))
+                viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
         }
     }
@@ -89,40 +90,66 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        binding.StoryView.controllerAutoShow = false
-        binding.StoryView.controllerShowTimeoutMs = 3000
 
-        binding.StoryView.setControllerVisibilityListener { visibility ->
-            if (visibility == View.VISIBLE) {
-                binding.videoTitle.unFade()
-            } else {
-                binding.videoTitle.fade()
-            }
+        binding.btnStoryText.setStoryClickListener {
+            animateStoryTextParent()
+        }
+        binding.storyText.movementMethod = ScrollingMovementMethod()
+
+        binding.btnPrevPic.setStoryClickListener {
+            //TODO
+        }
+        binding.btnNextPic.setStoryClickListener {
+            //TODO
         }
 
 
     }
 
+    private fun animateStoryTextParent() {
+        if (binding.storyTextParent.isFade()) {
+            binding.storyTextParent.show()
+            binding.btnMuteUnMute.gone()
+            YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
+        } else {
+            binding.storyTextParent.gone()
+            binding.btnMuteUnMute.show()
+            YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
+        }
+    }
+
 
     private fun setStory(story: StoryModel?) {
         story?.let {
-            viewModel.setStory(it)
+            //viewModel.setStory(it)
+            viewModel.updateStory(it)
+
+            if (!TextUtils.isEmpty(viewModel.getStoryText())) {
+                viewModel.getStoryText()?.let { text ->
+                    binding.storyText.text = text.htmlToString()
+                }
+            }
 
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
-                        Slide(createImageUrlFromHash(imageHash))
+                        val hash = imageHash.trim().subSequence(5, 21).toString()
+                        Slide(createImageUrlFromHash(hash))
                     })
+                    binding.storyImage.gone()
                     binding.storiesSlider.show()
+                    binding.btnPrevPic.show()
+                    binding.btnNextPic.show()
                 }
             else
                 viewModel.getStoryImage()?.let { image ->
                     binding.storyImage.loadImage(image)
+                    binding.storiesSlider.gone()
                     binding.storyImage.show()
+                    binding.btnPrevPic.gone()
+                    binding.btnNextPic.gone()
                 }
 
-
-            binding.videoTitle.text = viewModel.getStoryTitle()
 
             // check lock state
             /*     if (viewModel.isVideoLocked()) {
@@ -144,29 +171,20 @@ class SingleStoryActivity : BaseActivity() {
     }*/
 
     private fun setNotLockedState() {
-        binding.btnPlayVideo.setImageResource(R.drawable.ic_play_button)
-        binding.btnPlayVideo.setStoryClickListener {
-            if (viewModel.isStoryReady()) {
-                playStory()
-            } else {
-                viewModel.getStory()
-            }
-        }
+
     }
 
     private fun playStory() {
         if (viewModel.isUserLoggedIn()) {
             viewModel.playStory()
-            binding.btnPlayVideo.hide()
-            binding.StoryView.setBackgroundResource(R.color.transparent)
+            binding.storyView.setBackgroundResource(R.color.transparent)
         } else {
             showLoginActivity(true)
         }
     }
 
     private fun setNotPlayVideo() {
-        binding.btnPlayVideo.show()
-        binding.StoryView.setBackgroundResource(R.color.black_transparent_40)
+        binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
 
 /*    private fun showBuySubscriptionDialog() {
@@ -184,14 +202,13 @@ class SingleStoryActivity : BaseActivity() {
      */
     private fun initializePlayer() {
         viewModel.initialPlayer(this)
-        binding.StoryView.hideController()
-        binding.StoryView.player = viewModel.getPlayer()
+        binding.storyView.player = viewModel.getPlayer()
 
     }
 
 
     private fun hideSystemUi() {
-        binding.StoryView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -218,11 +235,8 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsLoading.observe(this) {
-            Logger.d("Video is Loading")
+            Logger.d("Story is Loading")
             binding.videoLoading.changeState(it)
-            if (it) {
-                binding.btnPlayVideo.hide()
-            }
         }
 
         viewModel.needSubscription.observe(this) { locked ->
@@ -236,26 +250,18 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
-            Logger.d("Video is Playing : $isPlaying")
+            Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
                 if (!viewModel.isUserLoggedIn()) {
                     viewModel.pausePlayer()
                     showLoginActivity(true)
                 } else {
-                    binding.videoImage.gone()
                     binding.videoLoading.stop()
-                    binding.btnPlayVideo.hide()
                 }
                 keepScreenOn()
             } else {
-                if (!viewModel.isVideoLoading())
-                    binding.btnPlayVideo.show()
                 disableKeepScreenOn()
             }
-        }
-
-        viewModel.newStoryIsPlaying.observe(this) { title ->
-            binding.videoTitle.text = title
         }
 
 
@@ -267,7 +273,7 @@ class SingleStoryActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        if (viewModel.videoModelIsInitialized()) {
+        if (viewModel.storyModelIsInitialized()) {
             viewModel.getStory()
         }
 

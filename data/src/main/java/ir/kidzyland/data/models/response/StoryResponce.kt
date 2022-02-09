@@ -1,54 +1,34 @@
 package ir.kidzyland.data.models.response
 
 data class StoryListResponse(
-    val entities: List<StoryItem>?,
-    val totalCount: Int,
-    val page: Int
+    val entities: List<StoryItem>
 )
 
 data class StoryItem(
-    val entityId: Int,
-    val fields: StoryInfoItem,
-    val id: Int,
-    val imagesGallery: List<String>?,
-    val numOfComments: Int?,
-    val numOfDisLikes: Int?,
-    val numOfFavorites: Int?,
-    val numOfLikes: Int?,
-    val numOfShare: Int?,
-    val rate: RateItem?,
-    val storyCollectionId: Int?,
+    val entityId: Long,
+    val fields: Fields,
+    val id: Long,
+    val imagesGallery: List<String>,
     val tags: List<String>?,
-    val timelineId: Int,
-    val userPostInfo: UserPostInfoItem?
+    val timelineId: Long,
+    val userPostInfo: UserPostInfoItem?,
+    val isFaved: Boolean
 )
 
-data class StoryInfoItem(
-    val ageRange: FieldValue?,
+data class Fields(
     val audioFile: FieldValue?,
-    val audioTitle : FieldValue?,
-    val availableCount: FieldValue?,
-    val characterName: FieldValue?,
-    val childDescription: FieldValue?,
+    val audioTitle: FieldValue?,
     val collectionPersianName: FieldValue?,
     val coverImage: FieldValue?,
     val displayMode: FieldValue?,
-    val durationTime: FieldValue?,
     val englishName: FieldValue?,
     val narrators: FieldValue?,
-    val studio: FieldValue?,
-    val parentsDescription: FieldValue?,
     val persianName: FieldValue?,
     val previewImage: FieldValue?,
     val price: FieldValue?,
+    val studio: FieldValue?,
     val summaryFile: FieldValue?,
-    val text: FieldValue?
-)
-
-data class RateItem(
-    val myRate: Int,
-    val rateCount: Int,
-    val rate_: Int
+    val text: FieldValue?,
 )
 
 data class UserPostInfoItem(

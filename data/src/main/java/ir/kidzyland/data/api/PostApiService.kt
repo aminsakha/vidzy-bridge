@@ -13,7 +13,7 @@ interface PostApiService {
      * @param body post id
      */
     @NeedAuthentication
-    @POST("api/Post/Favorite")
+    @POST("/api/Post/Favorite")
     suspend fun favPost(@Body body: FavPostBody): GenericResponse<Unit>
 
 

@@ -42,7 +42,7 @@ class StoryImageView(
 
         storyModel.let { story ->
             storyImage.loadImageWithRoundedCorners(
-                story.storyInfo?.coverImage,
+                story.coverImage,
                 context.resources.getDimensionPixelOffset(R.dimen.story_main_corner_size)
             )
             this.setStoryClickListener {

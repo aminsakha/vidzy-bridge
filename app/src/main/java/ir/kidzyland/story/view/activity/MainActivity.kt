@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -103,6 +104,7 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.getProfile()
         viewModel.isMute.value?.let {
             changeStateOfBgSongImage(it)
         }

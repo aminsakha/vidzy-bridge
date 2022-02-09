@@ -28,10 +28,10 @@
         <ImageView
             android:id="@+id/storyPicture"
             cornerRadius="@{@dimen/home_story_row_image_corner_radius}"
-            imageUrl="@{story.storyInfo.previewImage}"
-            android:scaleType="fitXY"
+            imageUrl="@{story.previewImage}"
             android:layout_width="match_parent"
             android:layout_height="@dimen/story_list_item_height"
+            android:scaleType="centerInside"
 
             />
 
@@ -62,14 +62,14 @@
             android:layout_width="match_parent"
             android:layout_below="@+id/storyPicture"
             android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:ellipsize="marquee"
             android:gravity="center"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
-            android:text="@{story.storyInfo.persianName}"
+            android:text="@{story.persianName}"
             tools:text="خوک صورتی" />
 
     </RelativeLayout>

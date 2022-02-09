@@ -3,14 +3,14 @@ package ir.kidzyland.data.source.remote
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.response.StoryItem
+import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Story
+import ir.kidzyland.domain.models.SingleStory
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
@@ -50,7 +50,7 @@ class RemoteStoryDataSource @Inject constructor(
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>> {
+    ): Result<List<SingleStory>> {
         return when (val response =
             getStoriesResponseByAuthStatus(
                 isLoggedIn,
@@ -85,12 +85,12 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getStory(
         isLoggedIn: Boolean,
         hasSubscription: Boolean,
-        storyId: Int
-    ): Result<Story> {
-        return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, storyId)) {
+        entityId: Long
+    ): Result<SingleStory> {
+        return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
             is NetworkResponse.Success -> {
                 response.body.let {
-                    return Result.Success(it.toDomain())
+                    return Result.Success(it.entity.toDomain())
                 }
             }
             is NetworkResponse.ApiError -> {
@@ -131,12 +131,12 @@ class RemoteStoryDataSource @Inject constructor(
 
     private suspend fun getSingleStoryResponseByAuthStatus(
         isLoggedIn: Boolean,
-        storyId: Int
-    ): GenericResponse<StoryItem> {
+        entityId: Long
+    ): GenericResponse<SingleStoryItem> {
         return if (isLoggedIn)
-            storyApiService.getSingleStory(storyId)
+            storyApiService.getSingleStory(entityId)
         else
-            storyApiService.getSingleStoryForGuest(storyId)
+            storyApiService.getSingleStoryForGuest(entityId)
     }
 
 }

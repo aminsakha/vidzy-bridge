@@ -23,13 +23,21 @@
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon">
         <activity
-            android:name=".view.activity.ProfileActivity"
-            android:exported="false" />
-        <activity
-            android:name=".view.activity.SingleStoryActivity"
+            android:name=".view.activity.StoryDetailsActivity"
+            android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
-            android:exported="false" /> <!-- support very long phone -->
+            android:theme="@style/Story.StoryDetails" />
+        <activity
+            android:name=".view.activity.ProfileActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape" />
+        <activity
+            android:name=".view.activity.SingleStoryActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape" /> <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />

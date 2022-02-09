@@ -55,7 +55,7 @@ android {
 
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+           buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false

@@ -4,7 +4,7 @@ import com.squareup.moshi.Json
 
 
 data class BaseInfoResponse(
-    @Json(name = "entities")
+    @field:Json(name = "entities")
     val contents: MutableList<ContentItem>
 )
 

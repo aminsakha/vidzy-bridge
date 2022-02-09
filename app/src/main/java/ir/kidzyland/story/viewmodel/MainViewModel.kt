@@ -6,24 +6,30 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val storyRepositoryUseCase: StoryRepositoryUseCase) :
+class MainViewModel @Inject constructor(
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+) :
     BaseViewModel() {
 
-    companion object{
+    companion object {
         const val MIN_RAM_REQUIRED = 1100
     }
 
+    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
     val positions: MutableList<StoryPosition> = mutableListOf()
@@ -39,13 +45,33 @@ class MainViewModel @Inject constructor(private val storyRepositoryUseCase: Stor
 
     }
 
+    fun getProfile() {
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getProfile()) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    notLoggedIn.value = true
+                }
+            }
+        }
+    }
+
+    fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)
+
+    fun getUserAge(): Int = profileUpdated.value?.age ?: kotlin.run { 0 }
+
+    fun getUserAvatar(): String? = profileUpdated.value?.avatar
+
 
     private fun getAllAudioStoriesOfMainPage() {
         if (!hasConnection())
             return
         if (isLoading())
             return
-        
+
         val tags = listOf("Homepage")
         startLoading()
         viewModelScope.launch {
@@ -84,7 +110,6 @@ class MainViewModel @Inject constructor(private val storyRepositoryUseCase: Stor
     }*/
 
 
-
     /**
      * start playing song
      */
@@ -113,9 +138,6 @@ class MainViewModel @Inject constructor(private val storyRepositoryUseCase: Stor
             isMute.value = false
         }
     }
-
-
-
 
 
 }

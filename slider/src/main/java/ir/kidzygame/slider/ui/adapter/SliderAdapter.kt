@@ -37,10 +37,7 @@ class SliderAdapter(
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
         val view = layoutInflater.inflate(R.layout.row_slider, container, false)
         val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
-        if (items[position].fileType.equals("gif")) {
-            loadGif(sliderImage, items[position].imageUrl)
-        } else
-            loadImage(sliderImage, items[position].imageUrl)
+        loadImage(sliderImage, items[position].imageUrl)
         val parent = view.findViewById(R.id.parent) as View
         parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         container.addView(view)

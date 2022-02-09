@@ -140,8 +140,8 @@ class AuthDataSource @Inject constructor(
                 //override user data with meta data values
                 response.body.let { metaData ->
                     userEntity.nickName = metaData.entity?.nickname
-                    userEntity.age = metaData.entity?.age!!
-                    userEntity.picture = metaData.entity.avatar
+                    userEntity.age = metaData.entity?.age?:0
+                    userEntity.picture = metaData.entity?.avatar
                 }
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
@@ -226,6 +226,5 @@ class AuthDataSource @Inject constructor(
     private fun saveUserAccessToken(accessToken: String, refreshToken: String) {
         storyPref.userToken = accessToken
         storyPref.refreshToken = refreshToken
-//        kidzyPref.tokenExpireTime = expireIn.toLong()
     }
 }

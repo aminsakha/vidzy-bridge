@@ -356,11 +356,12 @@ class LoginViewModel @Inject constructor(
         }
 
         Logger.d("requestForOtp : childUserName $childUserName")
+        Logger.d("requestForOtp : mobileNumber $mobileNumber")
         startListeningForOtp.value = true
 
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
+                authRepositoryUseCase.requestOTP(childUserName, mobileNumber)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     //sendOtpCodeEvent()

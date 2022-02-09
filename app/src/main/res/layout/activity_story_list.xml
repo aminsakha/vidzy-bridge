@@ -35,9 +35,11 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:clipToPadding="false"
+        android:paddingLeft="@dimen/margin_padding_xxxLarge"
         android:paddingTop="@dimen/margin_padding_huge"
-        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        android:paddingRight="@dimen/margin_padding_xxxLarge"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
         tools:listitem="@layout/row_grid_story" />
 
@@ -51,14 +53,13 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnHome"
         style="@style/ImageButton.Home"
-        android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginLeft="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:background="@drawable/bg_icon"
+        android:padding="@dimen/margin_padding_small"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/bg_icon"
-        app:srcCompat="@drawable/ic_home"
-        android:padding="@dimen/margin_padding_small"
-        />
+        app:srcCompat="@drawable/ic_home" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -66,23 +67,22 @@
         style="@style/ImageButton.Home"
         android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginRight="@dimen/margin_padding_xLarge"
+        android:background="@drawable/bg_icon"
+        android:padding="@dimen/margin_padding_small"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/bg_icon"
-        app:srcCompat="@drawable/ic_profile"
-        android:padding="@dimen/margin_padding_small"
-        />
+        app:srcCompat="@drawable/ic_profile" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnScrollDown"
         style="@style/ImageButton.Home"
+        android:padding="0dp"
         android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginRight="@dimen/margin_padding_xLarge"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        app:srcCompat="@drawable/ic_scroll_down"
-        />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:srcCompat="@drawable/ic_scroll_down" />
 
 
     <com.airbnb.lottie.LottieAnimationView

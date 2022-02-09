@@ -2,7 +2,7 @@
 <layout>
     <data>
         <variable
-            name="viewModel"
+            name="loginViewModel"
             type="ir.kidzyland.story.viewmodel.LoginViewModel" />
 
     </data>
@@ -42,7 +42,7 @@
             android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
             android:hint="@string/login_enter_name_hint"
             android:maxLength="@integer/username_limit"
-            android:text="@={viewModel.username}" />
+            android:text="@={loginViewModel.username}" />
 
         <!--age title-->
         <TextView

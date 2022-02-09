@@ -14,7 +14,7 @@ import retrofit2.http.*
 interface AuthApiService {
 
 
-    @GET("api/Account/GetDependentUsers")
+    @GET("/api/Account/GetDependentUsers")
     suspend fun getDependentUsers(
         @Query("mobileNumber") mobileNumber: String
     ): GenericResponse<DependentUsersResponse>
@@ -35,7 +35,7 @@ interface AuthApiService {
      * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
      * @return user data
      */
-    @POST("api/Account/AuthenticateHandShake")
+    @POST("/api/Account/AuthenticateHandShake")
     suspend fun confirmOTP(@Body confirmOTPBody: ConfirmOTPBody): GenericResponse<ConfirmOTPResponse>
 
     /**
@@ -50,7 +50,7 @@ interface AuthApiService {
     /**
      * Update token for single story page
      */
-    @POST("api/account/refreshToken")
+    @POST("/api/Account/RefreshToken")
     suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponse>
 
 

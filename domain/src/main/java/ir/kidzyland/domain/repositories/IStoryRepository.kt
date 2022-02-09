@@ -1,7 +1,7 @@
 package ir.kidzyland.domain.repositories
 
-import ir.kidzyland.domain.models.Story
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.SingleStory
 
 interface IStoryRepository {
 
@@ -18,15 +18,15 @@ interface IStoryRepository {
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>>
+    ): Result<List<SingleStory>>
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
-    suspend fun getSingleStory(storyId: Int): Result<Story>
+    suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
     suspend fun favStory(storyId: Int): Result<Unit>
 
-    suspend fun getMyFavoriteStories(): Result<List<Story>>
+    suspend fun getMyFavoriteStories(): Result<List<SingleStory>>
 
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 

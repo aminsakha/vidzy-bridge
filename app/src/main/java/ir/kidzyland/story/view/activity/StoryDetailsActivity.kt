@@ -1,0 +1,99 @@
+package ir.kidzyland.story.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.viewModels
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+
+@AndroidEntryPoint
+class StoryDetailsActivity : BaseActivity() {
+
+    private lateinit var binding: ActivityStoryDetailsBinding
+    private val viewModel: StoryDetailsViewModel by viewModels()
+
+    companion object {
+        private const val EXTRA_STORY = "extra_story"
+        fun showStory(context: Context, story: StoryModel) {
+            val intent = Intent(context, StoryDetailsActivity::class.java)
+            intent.putExtra(EXTRA_STORY, story)
+            context.startActivity(intent)
+        }
+
+    }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityStoryDetailsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        handleIntent()
+        initView()
+        initObservers()
+
+    }
+
+    private fun initObservers() {
+        viewModel.story.observe(this) { story ->
+
+        }
+    }
+
+    private fun initView() {
+        binding.storyTitle.text = viewModel.story.value?.persianName
+        binding.storyImage.loadImageWithRoundedCorners(
+            viewModel.story.value?.coverImage,
+            resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+        )
+
+        binding.btnOpenStory.setStoryClickListener {
+            viewModel.story.value?.let { story ->
+                SingleStoryActivity.playStory(context = this, story)
+            }
+        }
+
+        binding.btnFavStory.setStoryClickListener {
+
+        }
+
+        binding.btnShareStory.setStoryClickListener {
+            binding.btnShareStory.setStoryClickListener {
+                sharePost(
+                    getString(R.string.story_share_description, viewModel.story.value?.persianName)
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
+        }
+
+
+        binding.btnCloseDialog.setStoryClickListener {
+            finish()
+        }
+
+
+    }
+
+    private fun handleIntent() {
+        viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+    }
+
+
+    private fun shareUrl(): String {
+        return if (BuildConfig.FLAVOR == "bazaar")
+            getString(R.string.story_deep_link_url) + viewModel.story.value?.id
+        else
+            getString(R.string.story_deep_link_url) + viewModel.story.value?.id
+
+    }
+
+}

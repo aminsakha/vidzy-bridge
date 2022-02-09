@@ -13,6 +13,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
 
 class StoryDetailsDialog : BaseDialog() {
 
@@ -36,9 +37,9 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.storyTitle.text = storyModel?.storyInfo?.persianName
+        binding.storyTitle.text = storyModel?.persianName
         binding.storyImage.loadImageWithRoundedCorners(
-            storyModel?.storyInfo?.coverImage,
+            storyModel?.coverImage,
             requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
         )
 
@@ -53,7 +54,11 @@ class StoryDetailsDialog : BaseDialog() {
         }
 
         binding.btnShareStory.setStoryClickListener {
-            shareUrl()
+            activity?.sharePost(
+                getString(R.string.story_share_description, storyModel?.persianName)
+                        + "\r\n"
+                        + shareUrl()
+            )
         }
 
 

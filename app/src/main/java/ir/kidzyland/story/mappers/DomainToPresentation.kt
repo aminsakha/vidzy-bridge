@@ -10,7 +10,7 @@ import ir.kidzyland.story.model.*
 fun User.toPresentation(): UserModel {
     return UserModel(
         userId = userId,
-        fullName = getFullname(),
+        fullName = getFullName(),
         avatar = picture,
         age = age
     )
@@ -63,42 +63,29 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
     )
 }
 
-internal fun StoryInfo.toPresentation(): StoryInfoModel {
-    return StoryInfoModel(
-        ageRange,
-        audioFile,
-        audioTitle,
-        availableCount,
-        characterName,
-        childDescription,
-        collectionPersianName,
-        coverImage,
-        displayMode,
-        englishName,
-        narrators,
-        parentsDescription,
-        persianName,
-        previewImage,
-        price,
-        studio,
-        summaryFile,
-        text
-    )
-}
 
-internal fun Story.toPresentation(): StoryModel {
+internal fun SingleStory.toPresentation(): StoryModel {
     return StoryModel(
-        id,
-        entityId,
-        imagesGallery,
-        numOfComments,
-        numOfDisLikes,
-        numOfFavorites,
-        numOfLikes,
-        numOfShare,
-        storyCollectionId,
-        tags,
-        timelineId,
-        storyInfo = storyInfo?.toPresentation()
+        id = id,
+        entityId = entityId,
+        imagesGallery = imagesGallery,
+        storyCollectionId = storyCollectionId,
+        tags = tags,
+        timelineId = timelineId,
+        hasSubscription = true,
+        audioFile = audioFile,
+        audioTitle = audioTitle,
+        collectionPersianName = collectionPersianName,
+        coverImage = coverImage,
+        displayMode = displayMode,
+        englishName = englishName,
+        narrators = narrators,
+        persianName = persianName,
+        previewImage = previewImage,
+        price = price,
+        studio = studio,
+        summaryFile = summaryFile,
+        text = text,
+        isFaved = isFaved
     )
 }
