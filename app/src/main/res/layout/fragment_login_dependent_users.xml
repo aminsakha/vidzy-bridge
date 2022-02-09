@@ -52,7 +52,7 @@
             android:shadowDy="5"
             android:shadowRadius="2"
             android:shadowColor="@color/shadow"
-            android:layout_marginTop="@dimen/margin_padding_large"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:text="@string/login_are_you_new_user"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

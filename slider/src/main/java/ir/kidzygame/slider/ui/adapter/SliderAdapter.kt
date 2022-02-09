@@ -34,6 +34,8 @@ class SliderAdapter(
         return view === `object`
     }
 
+
+
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
         val view = layoutInflater.inflate(R.layout.row_slider, container, false)
         val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
@@ -67,7 +69,6 @@ class SliderAdapter(
                 .with(imageView.context)
                 .load(url)
                 .transforms(
-                    CenterCrop(),
                     RoundedCornersTransformations(
                         imageView.context,
                         imageCorner,

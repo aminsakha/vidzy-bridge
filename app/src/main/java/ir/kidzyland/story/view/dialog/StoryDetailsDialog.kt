@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.dialog
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,19 +13,24 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.activity.LoginActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class StoryDetailsDialog : BaseDialog() {
 
     private var storyModel: StoryModel? = null
+    private var isLogin: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
 
-    fun setValues(storyModel: StoryModel): StoryDetailsDialog {
+    fun setValues(storyModel: StoryModel, isLogin: Boolean): StoryDetailsDialog {
         this.storyModel = storyModel
+        this.isLogin = isLogin
         return this
     }
 
@@ -39,6 +45,14 @@ class StoryDetailsDialog : BaseDialog() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        initView()
+    }
+
+    private fun initView() {
+        lifecycleScope.launchWhenCreated {
+            delay(500)
+            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+        }
 
         binding.storyTitle.text = storyModel?.persianName
         binding.storyImage.loadImageWithRoundedCorners(
@@ -48,7 +62,11 @@ class StoryDetailsDialog : BaseDialog() {
 
         binding.btnOpenStory.setStoryClickListener {
             storyModel?.let { story ->
-                SingleStoryActivity.playStory(requireContext(), story)
+                if (isLogin)
+                    SingleStoryActivity.playStory(requireContext(), story)
+                else
+                    showLoginActivity(true, finish = true)
+
             }
         }
 
@@ -75,16 +93,11 @@ class StoryDetailsDialog : BaseDialog() {
             } catch (e: Exception) {
             }
         }, 500)
-
-
     }
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launchWhenCreated {
-            delay(500)
-            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
-        }
+
     }
 
     private fun shareUrl(): String {
@@ -93,6 +106,18 @@ class StoryDetailsDialog : BaseDialog() {
         else
             getString(R.string.story_deep_link_url) + storyModel?.id
 
+    }
+
+    private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {
+        lifecycleScope.launch {
+            if (showToast) {
+                Toaster.message(requireContext(), R.string.error_not_login)
+                delay(1500)
+            }
+            startActivity(Intent(requireContext(), LoginActivity::class.java))
+            if (finish)
+                dismiss()
+        }
     }
 
 }

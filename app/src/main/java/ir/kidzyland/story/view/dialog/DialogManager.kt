@@ -44,18 +44,16 @@ object DialogManager {
     }
 
     fun showStoryDetailsDialog(
-        context: Context?, storyModel: StoryModel
+        context: Context?, storyModel: StoryModel, isLogin: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                StoryDetailsDialog().setValues(storyModel),
+                StoryDetailsDialog().setValues(storyModel, isLogin = isLogin),
                 "StoryDetailsDialogFragment"
             )
         }
     }
-
-
 
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {

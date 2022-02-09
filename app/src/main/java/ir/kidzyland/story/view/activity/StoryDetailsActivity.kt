@@ -47,10 +47,6 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launchWhenCreated {
-            delay(500)
-            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
-        }
     }
 
 
@@ -61,6 +57,11 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initView() {
+        lifecycleScope.launchWhenCreated {
+            delay(500)
+            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
+        }
+
         binding.storyTitle.text = viewModel.story.value?.persianName
         binding.storyImage.loadImageWithRoundedCorners(
             viewModel.story.value?.coverImage,
@@ -68,9 +69,12 @@ class StoryDetailsActivity : BaseActivity() {
         )
 
         binding.btnOpenStory.setStoryClickListener {
-            viewModel.story.value?.let { story ->
-                SingleStoryActivity.playStory(context = this, story)
-            }
+            if (viewModel.isLoggedIn())
+                viewModel.story.value?.let { story ->
+                    SingleStoryActivity.playStory(context = this, story)
+                }
+            else
+                showLoginActivity(true)
         }
 
         binding.btnFavStory.setStoryClickListener {

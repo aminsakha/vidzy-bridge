@@ -97,10 +97,10 @@ class SingleStoryActivity : BaseActivity() {
         binding.storyText.movementMethod = ScrollingMovementMethod()
 
         binding.btnPrevPic.setStoryClickListener {
-            //TODO
+            binding.storiesSlider.slideToPrevPage()
         }
         binding.btnNextPic.setStoryClickListener {
-            //TODO
+            binding.storiesSlider.slideToNextPage()
         }
 
 

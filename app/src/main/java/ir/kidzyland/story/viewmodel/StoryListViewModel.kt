@@ -5,15 +5,20 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase: StoryRepositoryUseCase) :
+class StoryListViewModel @Inject constructor(
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+) :
     BaseViewModel() {
 
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
@@ -23,6 +28,8 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
     private var hasMoreStories = true
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+
 
 
     init {
@@ -39,7 +46,12 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
         startLoading()
         viewModelScope.launch {
             when (val response =
-                storyRepositoryUseCase.getAllAudioStories(page = pageNum, pageSize = 9, query = null, tags = null)
+                storyRepositoryUseCase.getAllAudioStories(
+                    page = pageNum,
+                    pageSize = 9,
+                    query = null,
+                    tags = null
+                )
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
@@ -63,6 +75,20 @@ class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase:
                         }
                         else -> handleError(response.error)
                     }
+                }
+            }
+        }
+    }
+
+    fun getProfile() {
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getProfile()) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    notLoggedIn.value = true
                 }
             }
         }

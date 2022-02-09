@@ -7,22 +7,31 @@
     android:layout_height="match_parent"
     android:animateLayoutChanges="true">
 
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/storyImage"
+    <!--Player Image-->
+    <RelativeLayout
+        android:id="@+id/playerParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone" />
+        app:layout_constraintDimensionRatio="16:9">
 
-    <ir.kidzygame.slider.ui.Slider
-        android:id="@+id/storiesSlider"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone"
-        app:animateIndicators="true"
-        app:hideIndicators="true"
-        app:intervalSecond="5"
-        app:loopSlides="false" />
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/storyImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <ir.kidzygame.slider.ui.Slider
+            android:id="@+id/storiesSlider"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:animateIndicators="true"
+            app:hideIndicators="true"
+            app:intervalSecond="5"
+            app:loopSlides="false" />
+
+    </RelativeLayout>
+
 
     <!--Player-->
     <com.google.android.exoplayer2.ui.PlayerControlView

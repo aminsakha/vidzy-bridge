@@ -15,54 +15,60 @@
 
     <RelativeLayout
         android:id="@+id/parent"
-        android:layout_width="@dimen/story_list_item_width"
+        android:layout_width="120dp"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_normal"
-        android:background="@drawable/bg_row_story"
-        android:paddingLeft="@dimen/margin_padding_small"
-        android:paddingTop="@dimen/margin_padding_xTiny"
-        android:paddingRight="@dimen/margin_padding_xTiny">
+        android:paddingRight="@dimen/story_list_item_margin_padding"
+        android:paddingLeft="@dimen/story_list_item_margin_padding"
+        android:background="@drawable/bg_row_story">
 
-        <ImageView
-            android:id="@+id/storyPicture"
-            cornerRadius="@{@dimen/home_story_row_image_corner_radius}"
-            imageUrl="@{story.previewImage}"
+        <FrameLayout
+            android:id="@+id/storyPictureParent"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/story_list_item_height"
-            android:scaleType="centerInside"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/story_list_item_margin_padding"
+            android:paddingBottom="@dimen/story_list_item_margin_padding"
+            >
 
-            />
+            <ImageView
+                android:id="@+id/storyPicture"
+                cornerRadius="@{@dimen/home_story_row_image_corner_radius}"
+                imageUrl="@{story.previewImage}"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                tools:background="@mipmap/test_image" />
+        </FrameLayout>
 
-<!--
-                <FrameLayout
-                    android:id="@+id/storyLockParent"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_alignLeft="@+id/videoPicture"
-                    android:layout_alignTop="@+id/videoPicture"
-                    android:layout_alignRight="@+id/videoPicture"
-                    android:layout_alignBottom="@+id/videoPicture"
-                    android:background="@drawable/bg_story_locked"
-                    >
+        <!--
+                        <FrameLayout
+                            android:id="@+id/storyLockParent"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_alignLeft="@+id/videoPicture"
+                            android:layout_alignTop="@+id/videoPicture"
+                            android:layout_alignRight="@+id/videoPicture"
+                            android:layout_alignBottom="@+id/videoPicture"
+                            android:background="@drawable/bg_story_locked"
+                            >
 
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:layout_width="@dimen/iconSize_xxLarge"
-                        android:layout_height="@dimen/iconSize_xxLarge"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/ic_story_locked" />
-                </FrameLayout>
--->
+                            <androidx.appcompat.widget.AppCompatImageView
+                                android:layout_width="@dimen/iconSize_xxLarge"
+                                android:layout_height="@dimen/iconSize_xxLarge"
+                                android:layout_gravity="center"
+                                app:srcCompat="@drawable/ic_story_locked" />
+                        </FrameLayout>
+        -->
 
         <TextView
             android:id="@+id/txtTitle"
             style="@style/Text.White.Bold"
             selectable="@{true}"
             android:layout_width="match_parent"
-            android:layout_below="@+id/storyPicture"
+            android:layout_below="@+id/storyPictureParent"
             android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:ellipsize="marquee"

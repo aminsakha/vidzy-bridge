@@ -156,7 +156,7 @@
     <dimen name="home_nav_bar_corner_radius">40dp</dimen>
     <dimen name="main_page_small_story_size">120dp</dimen>
     <dimen name="story_list_item_width">120dp</dimen>
-    <dimen name="story_list_item_height">100dp</dimen>
+    <dimen name="story_list_item_height">120dp</dimen>
     <dimen name="story_main_corner_size">8dp</dimen>
 
 </resources>

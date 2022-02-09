@@ -143,7 +143,7 @@ class MainActivity : BaseActivity() {
                 stories.forEachIndexed { index, story ->
                     val storyItem =
                         StoryImageView(this, story, viewModel.positions[index]) { story ->
-                            DialogManager.showStoryDetailsDialog(this, story)
+                            DialogManager.showStoryDetailsDialog(this, story, viewModel.isLoggedIn())
                         }
                     val params = RelativeLayout.LayoutParams(
                         RelativeLayout.LayoutParams.WRAP_CONTENT,

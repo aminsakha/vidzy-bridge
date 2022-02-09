@@ -33,8 +33,9 @@ class StoryListActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-
         viewModel.getListOfStories()
+        viewModel.getProfile()
+
     }
 
 
@@ -108,6 +109,19 @@ class StoryListActivity : BaseActivity() {
                 binding.storyListNoData.unFade()
             } else {
                 binding.storyListNoData.fade()
+            }
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.btnProfile.setStoryClickListener {
+                    showLoginActivity(true)
+                }
+            } else {
+                binding.btnProfile.setStoryClickListener {
+                    //TODO
+                    //ProfileActivity.showProfile(this)
+                }
             }
         }
 

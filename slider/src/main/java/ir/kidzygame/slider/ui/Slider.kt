@@ -80,7 +80,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.id = viewPagerId
 
         val pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
-        val viewPagerParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        val viewPagerParams =
+            LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         viewPagerParams.addRule(ABOVE, indicatorId)
 
         viewPager.layoutParams = viewPagerParams
@@ -164,7 +165,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 1
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
-            handler.postDelayed(this, slideShowInterval)
         } catch (e: Exception) {
         }
     }
@@ -172,6 +172,27 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     // setters
     fun setItemClickListener(itemClickListener: AdapterView.OnItemClickListener?) {
         this.itemClickListener = itemClickListener
+    }
+
+    fun slideToNextPage() {
+        try {
+            if (currentPageNumber < slideCount) currentPageNumber += 1 else currentPageNumber =
+                1
+            viewPager.setCurrentItem(currentPageNumber - 1, true)
+            handler.removeCallbacksAndMessages(null)
+            handler.postDelayed(this, slideShowInterval)
+        } catch (e: Exception) {
+        }    }
+
+    fun slideToPrevPage(){
+        try {
+            if (currentPageNumber > 1) currentPageNumber -= 1 else currentPageNumber =
+                1
+            viewPager.setCurrentItem(currentPageNumber - 1, true)
+            handler.removeCallbacksAndMessages(null)
+            handler.postDelayed(this, slideShowInterval)
+        } catch (e: Exception) {
+        }
     }
 
     fun setHideIndicators(hideIndicators: Boolean) {
@@ -184,7 +205,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         }
     }
 
-    private fun generateId() : Int {
+    private fun generateId(): Int {
         return Math.abs(Random().nextInt(5000 - 1000 + 1) + 1000)
     }
 
