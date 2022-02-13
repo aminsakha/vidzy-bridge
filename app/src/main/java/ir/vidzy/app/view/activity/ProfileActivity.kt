@@ -12,10 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
@@ -34,7 +31,7 @@ class ProfileActivity : BaseActivity() {
 
     }
 
-    private val viewModel : ProfileViewModel by viewModels()
+    private val viewModel: ProfileViewModel by viewModels()
     private var avatarsDialog: DialogFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,7 +59,12 @@ class ProfileActivity : BaseActivity() {
 
         //click listeners
         btnUpdateProfile.setVidzyClickListener {
-            viewModel.updateProfile()
+            viewModel.updateProfile(
+                getString(
+                    R.string.profile_updated_successfully,
+                    viewModel.getUserName(this)
+                )
+            )
         }
 
         editAvatar.setVidzyClickListener { showAvatarsDialog() }
@@ -77,7 +79,7 @@ class ProfileActivity : BaseActivity() {
         btnBack.setVidzyClickListener { onBackPressed() }
     }
 
-    private fun changeSubscriptionStatus(timeEnd : Long) {
+    private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
             subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
@@ -105,10 +107,16 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showAvatarsDialog() {
-        avatarsDialog = DialogManager.showAvatarsDialog(this, viewModel.getUserAvatar()) { newAvatar ->
-            viewModel.setNewAvatar(newAvatar)
-            viewModel.updateProfile()
-        }
+        avatarsDialog =
+            DialogManager.showAvatarsDialog(this, viewModel.getUserAvatar()) { newAvatar ->
+                viewModel.setNewAvatar(newAvatar)
+                viewModel.updateProfile(
+                    getString(
+                        R.string.profile_updated_successfully,
+                        viewModel.getUserName(this)
+                    )
+                )
+            }
 
         viewModel.getAvatars()
     }
@@ -128,7 +136,8 @@ class ProfileActivity : BaseActivity() {
      * Age range
      */
     private fun initAgeRange() {
-        ageRangeList.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        ageRangeList.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         ageRangeList.itemAnimator = null
         val ageRangeAdapter =
             AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
@@ -158,20 +167,9 @@ class ProfileActivity : BaseActivity() {
      * Subscription days left
      */
     private fun timeLeft(secondsLeft: Long): String =
-        when {
-            secondsLeft < 60 * 60 -> {
-                //less than one hour
-                getString(R.string.subscription_time_less_than_hour)
-            }
-            secondsLeft < 24 * 60 * 60 -> {
-                //less than one day
-                getString(R.string.subscription_time_less_than_day)
-            }
-            else -> {
-//                val daysLeft = secondsLeft / (24 * 60 * 60)
-                getString(R.string.subscription_time_left)
-            }
-        }
+        getString(
+            R.string.subscription_time_left, this.relativeDateSubscription(secondsLeft)
+        )
 
 
     private fun initObservers() {

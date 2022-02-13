@@ -67,8 +67,8 @@ class LoginViewModel @ViewModelInject constructor(
 
     var backPressedDisabled = MutableLiveData<Boolean>()
 
-    val startListeningForOtp : MutableLiveData<Boolean> = MutableLiveData()
-    val retrivedOtpCode : MutableLiveData<String> = MutableLiveData()
+    val startListeningForOtp: MutableLiveData<Boolean> = MutableLiveData()
+    val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
@@ -524,7 +524,6 @@ class LoginViewModel @ViewModelInject constructor(
             }
         }
     }
-
 
 
     /**

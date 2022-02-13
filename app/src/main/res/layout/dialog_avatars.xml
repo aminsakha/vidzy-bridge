@@ -121,7 +121,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-            android:text="@string/dialog_update_profile_confirm_button" />
+            android:text="@string/dialog_update_avatar_confirm_button" />
 
     </FrameLayout>
 

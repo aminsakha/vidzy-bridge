@@ -82,11 +82,38 @@ fun Context.relativeDate(timeStamp: Long): String {
     }
 }
 
+fun Context.relativeDateSubscription(timeStamp: Long): String {
+    var answer = ""
+    var time = timeStamp
+
+    if (timeStamp > 24 * 60 * 60 * 30) {
+        val month = time / (24 * 60 * 60 * 30)
+        answer += getString(R.string.some_month_later, (month).toString())
+        time -= month * (24 * 60 * 60 * 30)
+    }
+    if (timeStamp > 24 * 60 * 60) {
+        val day = time / (60 * 60 * 24)
+        answer += getString(R.string.some_days_later, (day).toString())
+        time -= day * (24 * 60 * 60)
+    }
+    if (timeStamp > 60 * 60) {
+        val hour = time / (60 * 60)
+        answer += getString(R.string.some_hours_later, (hour).toString())
+        time -= hour * (60 * 60)
+    }
+    return answer
+}
+
 private fun getDateString(timeStamp: Long): String {
     val date = Date(timeStamp)
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US) // the format of your date
-    sdf.timeZone = TimeZone.getTimeZone("GMT+4:30") // give a timezone reference for formating (see comment at the bottom
+    sdf.timeZone =
+        TimeZone.getTimeZone("GMT+4:30") // give a timezone reference for formating (see comment at the bottom
     val formattedDate = sdf.format(date)
-    val cal = CalendarTool(Integer.valueOf(formattedDate.substring(0, 4)), Integer.valueOf(formattedDate.substring(5, 7)), Integer.valueOf(formattedDate.substring(8, 10)))
+    val cal = CalendarTool(
+        Integer.valueOf(formattedDate.substring(0, 4)),
+        Integer.valueOf(formattedDate.substring(5, 7)),
+        Integer.valueOf(formattedDate.substring(8, 10))
+    )
     return cal.iranianDate
 }

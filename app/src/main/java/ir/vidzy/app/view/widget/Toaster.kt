@@ -99,8 +99,14 @@ object Toaster {
         show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_exit)
     }
 
-    fun mustLoginMessage(context: Context) {
-        show(context, context.getString(R.string.error_not_login), iconRes = R.drawable.ic_toast_login)
+    fun mustLoginMessage(
+        context: Context, notLoginTxt: String = context.getString(R.string.error_not_login)
+    ) {
+        show(
+            context,
+            notLoginTxt,
+            iconRes = R.drawable.ic_toast_login
+        )
     }
 
 }
