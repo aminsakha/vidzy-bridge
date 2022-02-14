@@ -12,6 +12,7 @@ import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
+// FIXME : remove story model from constructor and setClickListener on StoryImageView
 @SuppressLint("ViewConstructor")
 class StoryImageView(
     context: Context,
