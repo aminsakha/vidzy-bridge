@@ -15,6 +15,7 @@ import javax.inject.Inject
 class StoryListViewModel @Inject constructor(private val storyRepositoryUseCase: StoryRepositoryUseCase) :
     BaseViewModel() {
 
+    // FIXME : Use ListAdapter and diffUtil
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()

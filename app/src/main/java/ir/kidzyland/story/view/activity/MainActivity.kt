@@ -146,10 +146,12 @@ class MainActivity : BaseActivity() {
                         StoryImageView(this, story, viewModel.positions[index]) { story ->
                             DialogManager.showStoryDetailsDialog(this, story)
                         }
+                    // FIXME : define layout params once, outside foreach loop
                     val params = RelativeLayout.LayoutParams(
                         RelativeLayout.LayoutParams.WRAP_CONTENT,
                         RelativeLayout.LayoutParams.WRAP_CONTENT
                     )
+                    // FIXME : each story view has its own position, is it really necessary ??
                     params.addRule(RelativeLayout.ALIGN_PARENT_LEFT, RelativeLayout.TRUE)
                     params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE)
                     binding.storiesParent.addView(storyItem, params)
@@ -200,12 +202,13 @@ class MainActivity : BaseActivity() {
              }*/
 
 
-        viewModel.isMute.observe(this, { isMute ->
+        viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
-        })
+        }
 
     }
 
+    // FIXME : create static function in the SToryPosition class and return List<StoryPosition>
     private fun definePositions() {
         val xRatio = (binding.bgParent.width.toFloat() / 3700)
         val yRatio = binding.bgParent.height.toFloat() / 360

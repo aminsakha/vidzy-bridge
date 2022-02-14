@@ -7,6 +7,7 @@ import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
+// FIXME : Use ListAdapter and diffUtil
 class GridStoryListAdapter(
     val itemWidth: Int,
     objects: MutableList<StoryModel>,

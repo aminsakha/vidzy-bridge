@@ -2,6 +2,8 @@ package ir.kidzyland.domain.base
 
 sealed class Error {
 
+    //FIXME : define validation error and only show error message for 4xx response codes
+
     data class ServerError(val message: String) : Error()
 
     object Network : Error()

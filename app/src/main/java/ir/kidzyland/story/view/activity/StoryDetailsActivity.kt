@@ -49,6 +49,11 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initView() {
+        //FIXME : could use binding.apply {
+        //  storyTitle.text = viewModel.story.value?.persianName
+        // .
+        // .
+        // }
         binding.storyTitle.text = viewModel.story.value?.persianName
         binding.storyImage.loadImageWithRoundedCorners(
             viewModel.story.value?.coverImage,
@@ -88,6 +93,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
 
+    // FIXME : both links are the same, no need to separate
     private fun shareUrl(): String {
         return if (BuildConfig.FLAVOR == "bazaar")
             getString(R.string.story_deep_link_url) + viewModel.story.value?.id
