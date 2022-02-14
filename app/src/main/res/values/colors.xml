@@ -36,6 +36,9 @@
     <!--NoData-->
     <color name="nodata_action_button_color">#27AE60</color>
 
+    <!-- story details-->
+    <color name="story_details_icon_bg_color">#D1D1D1</color>
+
     <!--*** Default material pallet ****-->
 
     <!--Black Transparent-->

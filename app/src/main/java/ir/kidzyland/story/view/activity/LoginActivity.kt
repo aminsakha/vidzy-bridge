@@ -1,10 +1,17 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.viewModels
+import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
+import ir.kidzyland.story.helper.SMSReceiver
 import ir.kidzyland.story.view.fragment.*
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
@@ -12,8 +19,9 @@ import ir.kidzyland.story.viewmodel.LoginViewModel
 
 
 @AndroidEntryPoint
-class LoginActivity : BaseActivity() {
+class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
 
+    private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
@@ -109,8 +117,8 @@ class LoginActivity : BaseActivity() {
         }
 
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
-            // if (startListeneing)
-            //listenForOtpCode()
+             if (startListeneing)
+            listenForOtpCode()
         }
     }
 
@@ -118,7 +126,7 @@ class LoginActivity : BaseActivity() {
      * Read Otp code from sms
      * Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
-    /*  private fun listenForOtpCode() {
+      private fun listenForOtpCode() {
           try {
               smsReceiver = SMSReceiver()
               smsReceiver?.setOTPListener(this)
@@ -159,7 +167,7 @@ class LoginActivity : BaseActivity() {
 
       override fun onOTPReceivedError(error: String?) {
           Logger.d("Otp retirver has an error, $error")
-      }*/
+      }
 
     /**
      * Fragments
@@ -208,7 +216,7 @@ class LoginActivity : BaseActivity() {
         super.onDestroy()
 
         // Don't know if the broadcast receiver is registered yet. So, try-catch
-        //smsReceiver?.let { unregisterReceiver(it) }
+        smsReceiver?.let { unregisterReceiver(it) }
     }
 
     private fun handleBackPressed() {

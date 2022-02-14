@@ -85,7 +85,6 @@
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/margin_padding_small"
             android:background="@drawable/bg_icon"
-            android:padding="@dimen/margin_padding_xSmall"
             android:scaleType="centerInside"
             android:src="@drawable/ic_share"
             android:text="@string/dialog_update_profile_confirm_button"
@@ -113,7 +112,7 @@
         android:layout_width="@dimen/story_details_dialog_open_story"
         android:layout_height="@dimen/story_details_dialog_open_story"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:background="@drawable/bg_open_story_button"
+        android:background="@drawable/bg_open_story_button_white"
         android:padding="@dimen/margin_padding_xSmall"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/dialogContent"
@@ -121,13 +120,12 @@
 
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/btnOpenStory"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/ImageButton.Home"
             android:layout_gravity="center"
+            android:padding="12dp"
             android:background="@drawable/bg_icon"
-            android:padding="@dimen/margin_padding_xSmall"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_log_in" />
+            android:src="@drawable/ic_play_story" />
 
 
     </FrameLayout>

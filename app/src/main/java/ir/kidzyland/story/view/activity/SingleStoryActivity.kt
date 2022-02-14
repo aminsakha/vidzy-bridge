@@ -112,9 +112,9 @@ class SingleStoryActivity : BaseActivity() {
             binding.btnMuteUnMute.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
-            binding.storyTextParent.gone()
             binding.btnMuteUnMute.show()
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
+            binding.storyTextParent.gone()
         }
     }
 
@@ -292,7 +292,10 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        showMainActivity()
+        if (binding.storyTextParent.isVisible())
+            animateStoryTextParent()
+        else
+            showMainActivity()
     }
 
 

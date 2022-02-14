@@ -3,7 +3,7 @@ plugins {
     id 'kotlin-android'
     id 'kotlin-android-extensions'
     id 'kotlin-kapt'
-//    id 'com.google.gms.google-services'
+    id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
 }
 
@@ -55,7 +55,7 @@ android {
 
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-           buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
@@ -150,6 +150,7 @@ dependencies {
 
     //Architecture components
     implementation deps.lifecycle.runtime
+    implementation 'com.google.android.gms:play-services-auth-api-phone:17.5.1'
     kapt deps.lifecycle.compiler
     //combined LiveData
     implementation deps.lifecycle.combine_livedata

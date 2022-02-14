@@ -16,6 +16,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -57,8 +58,9 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initView() {
-        lifecycleScope.launchWhenCreated {
-            delay(500)
+        initOpenStoryButton()
+
+        lifecycleScope.launch {
             MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
         }
 
@@ -97,6 +99,16 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
 
+    }
+
+    private fun initOpenStoryButton() {
+        if (viewModel.isLoggedIn()) {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+        } else {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+        }
     }
 
     private fun handleIntent() {

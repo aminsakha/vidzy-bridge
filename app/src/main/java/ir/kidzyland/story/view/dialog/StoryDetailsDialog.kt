@@ -49,8 +49,9 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun initView() {
-        lifecycleScope.launchWhenCreated {
-            delay(500)
+        initOpenStoryButton()
+
+        lifecycleScope.launch {
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
 
@@ -93,6 +94,16 @@ class StoryDetailsDialog : BaseDialog() {
             } catch (e: Exception) {
             }
         }, 500)
+    }
+
+    private fun initOpenStoryButton() {
+        if (isLogin) {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+        } else {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+        }
     }
 
     override fun onResume() {
