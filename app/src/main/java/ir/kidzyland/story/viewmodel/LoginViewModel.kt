@@ -52,7 +52,7 @@ class LoginViewModel @Inject constructor(
 
     var mobileNumber = ""
     var username = ""
-    var userAge = 1
+    var userAge = 0
     var userAvatar = ""
     var otpCode = ""
 

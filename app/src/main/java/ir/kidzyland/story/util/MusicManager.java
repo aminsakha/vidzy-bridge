@@ -108,6 +108,23 @@ public class MusicManager {
         }
     }
 
+    public void stopStoryTitleSound() {
+        // if there's an existing stream playing already
+        if (audioTitlePlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                audioTitlePlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            audioTitlePlayer.release();
+            // unset the reference
+            audioTitlePlayer = null;
+        }
+    }
+
     public void stopMusic() {
         // if there's an existing stream playing already
         if (mMediaPlayer != null) {

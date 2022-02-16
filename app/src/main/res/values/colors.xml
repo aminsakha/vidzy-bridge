@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="primary_color">#4051E7</color>
-    <color name="primary_color_dark">#0C1880</color>
-    <color name="color_accent">#FFAE27</color>
+    <color name="primary_color">#00BBFA</color>
+    <color name="primary_color_dark">#297EDF</color>
+    <color name="color_accent">#FF089C</color>
     <color name="ripple_color">@color/black_transparent_20</color>
     <color name="app_background_color">#F3F3F3</color>
 
@@ -38,6 +38,9 @@
 
     <!-- story details-->
     <color name="story_details_icon_bg_color">#D1D1D1</color>
+
+    <!-- single story-->
+    <color name="single_story_page_story_text_color">#232323</color>
 
     <!--*** Default material pallet ****-->
 

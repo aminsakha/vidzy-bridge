@@ -19,6 +19,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import kotlinx.android.synthetic.main.player_control_view.view.*
 
 
 @AndroidEntryPoint
@@ -65,7 +66,7 @@ class SingleStoryActivity : BaseActivity() {
         // get game data from intent
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
-                setStory(getParcelable(EXTRA_STORY))
+                viewModel.setStory(getParcelable(EXTRA_STORY)!!)
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
@@ -103,6 +104,13 @@ class SingleStoryActivity : BaseActivity() {
             binding.storiesSlider.slideToNextPage()
         }
 
+        binding.btnback.setStoryClickListener {
+            onBackPressed()
+        }
+
+        binding.btnMuteUnMute.setStoryClickListener {
+            viewModel.toggleStorySound()
+        }
 
     }
 
@@ -204,6 +212,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.initialPlayer(this)
         binding.storyView.player = viewModel.getPlayer()
 
+        binding.storyView.exo_stop.setOnClickListener {
+            viewModel.stopPlayer()
+        }
+
     }
 
 
@@ -264,10 +276,21 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
+        viewModel.isMute.observe(this) { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+
 
         viewModel.story.observe(this) {
             setStory(it)
         }
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.btnMuteUnMute.setImageResource(R.drawable.ic_mute_story)
+        else
+            binding.btnMuteUnMute.setImageResource(R.drawable.ic_un_mute)
     }
 
     override fun onResume() {

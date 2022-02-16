@@ -67,7 +67,7 @@ class StoryDetailsDialog : BaseDialog() {
                     SingleStoryActivity.playStory(requireContext(), story)
                 else
                     showLoginActivity(true, finish = true)
-
+                MusicManager.getInstance().stopStoryTitleSound()
             }
         }
 

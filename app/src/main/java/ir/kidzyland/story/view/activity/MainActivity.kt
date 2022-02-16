@@ -140,22 +140,17 @@ class MainActivity : BaseActivity() {
                 Logger.d("MainActivity", "width = ${binding.bgParent.width}")
                 Logger.d("MainActivity", "height = ${binding.bgParent.height}")
                 definePositions()
+                val params = RelativeLayout.LayoutParams(
+                    RelativeLayout.LayoutParams.WRAP_CONTENT,
+                    RelativeLayout.LayoutParams.WRAP_CONTENT
+                )
                 stories.forEachIndexed { index, story ->
                     val storyItem =
-                        StoryImageView(this, story, viewModel.positions[index]) { story ->
-                            DialogManager.showStoryDetailsDialog(this, story, viewModel.isLoggedIn())
+                        StoryImageView(this, story, viewModel.positions[index]) { storyModel ->
+                            DialogManager.showStoryDetailsDialog(this, storyModel, viewModel.isLoggedIn())
                         }
-                    // FIXME : define layout params once, outside foreach loop
-                    val params = RelativeLayout.LayoutParams(
-                        RelativeLayout.LayoutParams.WRAP_CONTENT,
-                        RelativeLayout.LayoutParams.WRAP_CONTENT
-                    )
-                    // FIXME : each story view has its own position, is it really necessary ??
-                    params.addRule(RelativeLayout.ALIGN_PARENT_LEFT, RelativeLayout.TRUE)
-                    params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE)
                     binding.storiesParent.addView(storyItem, params)
                 }
-
                 if (binding.storiesParent.isFade())
                     YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
             }
@@ -207,45 +202,10 @@ class MainActivity : BaseActivity() {
 
     }
 
-    // FIXME : create static function in the SToryPosition class and return List<StoryPosition>
     private fun definePositions() {
         val xRatio = (binding.bgParent.width.toFloat() / 3700)
         val yRatio = binding.bgParent.height.toFloat() / 360
-        viewModel.positions.add(StoryPosition(184f * xRatio, 81f * yRatio))
-        viewModel.positions.add(StoryPosition(276f * xRatio, 255f * yRatio))
-        viewModel.positions.add(StoryPosition(354f * xRatio, 142f * yRatio))
-        viewModel.positions.add(StoryPosition(423f * xRatio, 263f * yRatio))
-        viewModel.positions.add(StoryPosition(493f * xRatio, 168f * yRatio))
-        viewModel.positions.add(StoryPosition(632f * xRatio, 74f * yRatio))
-        viewModel.positions.add(StoryPosition(735f * xRatio, 122f * yRatio))
-        viewModel.positions.add(StoryPosition(860f * xRatio, 152f * yRatio))
-        viewModel.positions.add(StoryPosition(991f * xRatio, 266f * yRatio))
-        viewModel.positions.add(StoryPosition(1120f * xRatio, 203f * yRatio))
-        viewModel.positions.add(StoryPosition(1158f * xRatio, 75f * yRatio))
-        viewModel.positions.add(StoryPosition(1410f * xRatio, 67f * yRatio))
-        viewModel.positions.add(StoryPosition(1455f * xRatio, 170f * yRatio))
-        viewModel.positions.add(StoryPosition(1589f * xRatio, 173f * yRatio))
-        viewModel.positions.add(StoryPosition(1648f * xRatio, 74f * yRatio))
-        viewModel.positions.add(StoryPosition(1711f * xRatio, 263f * yRatio))
-        viewModel.positions.add(StoryPosition(1865f * xRatio, 257f * yRatio))
-        viewModel.positions.add(StoryPosition(1925f * xRatio, 82f * yRatio))
-        viewModel.positions.add(StoryPosition(1964f * xRatio, 193f * yRatio))
-        viewModel.positions.add(StoryPosition(2072f * xRatio, 100f * yRatio))
-        viewModel.positions.add(StoryPosition(2157f * xRatio, 267f * yRatio))
-        viewModel.positions.add(StoryPosition(2202f * xRatio, 166f * yRatio))
-        viewModel.positions.add(StoryPosition(2324f * xRatio, 95f * yRatio))
-        viewModel.positions.add(StoryPosition(2535f * xRatio, 137f * yRatio))
-        viewModel.positions.add(StoryPosition(2558f * xRatio, 244f * yRatio))
-        viewModel.positions.add(StoryPosition(2700f * xRatio, 180f * yRatio))
-        viewModel.positions.add(StoryPosition(2825f * xRatio, 190f * yRatio))
-        viewModel.positions.add(StoryPosition(2856f * xRatio, 81f * yRatio))
-        viewModel.positions.add(StoryPosition(2978f * xRatio, 71f * yRatio))
-        viewModel.positions.add(StoryPosition(3070f * xRatio, 204f * yRatio))
-        viewModel.positions.add(StoryPosition(3280f * xRatio, 275f * yRatio))
-        viewModel.positions.add(StoryPosition(3315f * xRatio, 75f * yRatio))
-        viewModel.positions.add(StoryPosition(3331f * xRatio, 181f * yRatio))
-        viewModel.positions.add(StoryPosition(3469f * xRatio, 76f * yRatio))
-        viewModel.positions.add(StoryPosition(3591f * xRatio, 95f * yRatio))
+        viewModel.positions.addAll(StoryPosition.getHomeStoriesPosition(xRatio, yRatio))
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

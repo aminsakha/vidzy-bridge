@@ -1,14 +1,8 @@
 package ir.kidzyland.story.view.activity
 
-import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.viewModels
-import com.google.android.gms.auth.api.phone.SmsRetriever
-import com.google.android.gms.tasks.OnFailureListener
-import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.SMSReceiver
@@ -19,9 +13,9 @@ import ir.kidzyland.story.viewmodel.LoginViewModel
 
 
 @AndroidEntryPoint
-class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
+class LoginActivity : BaseActivity()/*, SMSReceiver.OTPReceiveListener */ {
 
-    private var smsReceiver: SMSReceiver? = null
+    //private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
@@ -34,7 +28,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
         initObserver()
 
         // just need to be called once!
-        /*val appSign = AppSignatureHashHelper(this)
+/*        val appSign = AppSignatureHashHelper(this)
         Logger.e("App hash is : ${appSign.appSignatures[0]}")*/
     }
 
@@ -117,8 +111,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
         }
 
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
-             if (startListeneing)
-            listenForOtpCode()
+            /*if (startListeneing)
+           listenForOtpCode()*/
         }
     }
 
@@ -126,48 +120,48 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
      * Read Otp code from sms
      * Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
-      private fun listenForOtpCode() {
-          try {
-              smsReceiver = SMSReceiver()
-              smsReceiver?.setOTPListener(this)
-              val intentFilter = IntentFilter()
-              intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
-              this.registerReceiver(smsReceiver, intentFilter)
-              val client = SmsRetriever.getClient(this)
-              val task: Task<Void> = client.startSmsRetriever()
-              task.addOnSuccessListener(OnSuccessListener<Void?> {
-                  Logger.d("SmsRetriever start successfully")
-              })
-              task.addOnFailureListener(OnFailureListener {
-                  Logger.d("SmsRetriever start has error, ${it.stackTrace}")
-              })
-          } catch (e: java.lang.Exception) {
-              e.printStackTrace()
-          }
-      }
+    /*   private fun listenForOtpCode() {
+           try {
+               smsReceiver = SMSReceiver()
+               smsReceiver?.setOTPListener(this)
+               val intentFilter = IntentFilter()
+               intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
+               this.registerReceiver(smsReceiver, intentFilter)
+               val client = SmsRetriever.getClient(this)
+               val task: Task<Void> = client.startSmsRetriever()
+               task.addOnSuccessListener(OnSuccessListener<Void?> {
+                   Logger.d("SmsRetriever start successfully")
+               })
+               task.addOnFailureListener(OnFailureListener {
+                   Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+               })
+           } catch (e: java.lang.Exception) {
+               e.printStackTrace()
+           }
+       }
 
-      override fun onOTPReceived(otp: String?) {
-          Logger.d("otp received, $otp")
+       override fun onOTPReceived(otp: String?) {
+           Logger.d("otp received, $otp")
 
-          otp?.let {
-              val otpCodeString = it.substring(0, 6)
-              val otpCode = otpCodeString.toIntOrNull()
-              otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
-          }
+           otp?.let {
+               val otpCodeString = it.substring(0, 6)
+               val otpCode = otpCodeString.toIntOrNull()
+               otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+           }
 
-          smsReceiver?.let {
-              unregisterReceiver(it)
-              smsReceiver = null
-          }
-      }
+           smsReceiver?.let {
+               unregisterReceiver(it)
+               smsReceiver = null
+           }
+       }
 
-      override fun onOTPTimeOut() {
-          Logger.d("Otp retirver timeout")
-      }
+       override fun onOTPTimeOut() {
+           Logger.d("Otp retirver timeout")
+       }
 
-      override fun onOTPReceivedError(error: String?) {
-          Logger.d("Otp retirver has an error, $error")
-      }
+       override fun onOTPReceivedError(error: String?) {
+           Logger.d("Otp retirver has an error, $error")
+       }*/
 
     /**
      * Fragments
@@ -216,7 +210,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener  {
         super.onDestroy()
 
         // Don't know if the broadcast receiver is registered yet. So, try-catch
-        smsReceiver?.let { unregisterReceiver(it) }
+        //smsReceiver?.let { unregisterReceiver(it) }
     }
 
     private fun handleBackPressed() {

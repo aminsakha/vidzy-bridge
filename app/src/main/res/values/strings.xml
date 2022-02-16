@@ -70,8 +70,8 @@
     <string name="login_otp_page_title">ورود با شماره موبایل</string>
     <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
-    <string name="login_enter_name_hint">اسمت چیه</string>
-    <string name="login_mobile_number_hint">۰۹.........</string>
+    <string name="login_enter_name_hint">اسم---------------</string>
+    <string name="login_mobile_number_hint">۰۹-----------</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">برو بریم</string>
     <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
@@ -90,8 +90,8 @@
     <string name="default_username">کاربر جدید</string>
     <string name="login_im_new_user">ثبت نام</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
-    <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
-    <string name="login_username_field_title">نام فرزند خود را وارد نمایید</string>
+    <string name="login_enter_mobile_title">والد گرامی شماره خود را وارد کنید</string>
+    <string name="login_username_field_title">اسم و سن کودک خود را وارد کنید</string>
     <string name="login_avatar_list_title">تصویر مورد علاقه کودک را انتخاب نمایید</string>
     <string name="login_username_error_empty">لطفا نام دلخواه خود را وارد کنید</string>
     <string name="login_username_error_short">اسمت باید بیشتر از دو حرف داشته باشه!</string>

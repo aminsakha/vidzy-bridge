@@ -4,8 +4,8 @@
     android:id="@+id/avatarParent"
     android:layout_width="@dimen/login_avatar_list_height"
     android:layout_height="@dimen/login_avatar_list_height"
-    android:layout_marginLeft="@dimen/margin_padding_xTiny"
-    android:layout_marginRight="@dimen/margin_padding_xTiny"
+    android:layout_marginLeft="@dimen/margin_padding_small"
+    android:layout_marginRight="@dimen/margin_padding_small"
     android:background="@drawable/bg_row_avatar"
     android:padding="@dimen/row_horizontal_avatar_padding_margin">
 

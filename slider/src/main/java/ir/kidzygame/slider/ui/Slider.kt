@@ -180,7 +180,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 1
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
-            handler.postDelayed(this, slideShowInterval)
+            //handler.postDelayed(this, slideShowInterval)
         } catch (e: Exception) {
         }    }
 
@@ -190,7 +190,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 1
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
-            handler.postDelayed(this, slideShowInterval)
+            //handler.postDelayed(this, slideShowInterval)
         } catch (e: Exception) {
         }
     }

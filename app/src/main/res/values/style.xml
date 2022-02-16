@@ -79,7 +79,7 @@
     <style name="EditText.Mobile">
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>
-        <item name="android:textColor">@color/black</item>
+        <item name="android:textColor">@color/white</item>
         <item name="android:maxLength">@integer/mobile_number_max_length</item>
         <item name="android:textSize">@dimen/text_size_header</item>
     </style>
@@ -251,10 +251,9 @@
     <style name="Player">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <!--        <item name="fastforward_increment">@integer/fastforward_increment</item>-->
-        <!--        <item name="rewind_increment">@integer/rewind_increment</item>-->
-        <item name="show_timeout">@integer/show_timeout</item>
         <item name="surface_type">surface_view</item>
+        <item name="show_timeout">0</item>
+        <item name="hide_on_touch">false</item>
         <item name="use_artwork">true</item>
         <item name="controller_layout_id">@layout/player_control_view</item>
         <item name="android:background">@color/transparent</item>
@@ -318,7 +317,8 @@
 
 
     <style name="LoginTitle" parent="Text.Bold">
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
     </style>
 
     <style name="LoginFieldEditText">
@@ -359,7 +359,9 @@
         <item name="OtpItemCount">@integer/otp_code_length</item>
         <item name="OtpItemSpacing">@dimen/otp_view_item_spacing</item>
         <!--        <item name="OtpItemWidth">@dimen/login_otp_view_width</item>-->
-        <item name="OtpLineColor">@color/primary_color</item>
+        <item name="OtpLineColor">@color/white</item>
+        <item name="OtpState_filled">true</item>
+        <item name="itemFillColor">@color/primary_color_dark</item>
         <item name="OtpLineWidth">2dp</item>
         <item name="OtpViewType">line</item>
         <item name="android:focusableInTouchMode">true</item>

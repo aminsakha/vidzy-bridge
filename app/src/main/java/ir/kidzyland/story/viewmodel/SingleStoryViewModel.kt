@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
@@ -42,6 +41,7 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
 
 
@@ -67,6 +67,7 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         userToken = storyRepositoryUseCase.getToken()
+        isMute.value = false
     }
 
     /**
@@ -75,6 +76,14 @@ class SingleStoryViewModel @Inject constructor(
     fun isStoryReady(): Boolean = !storyModel.audioFile.isNullOrBlank()
 
     fun getPlayer(): SimpleExoPlayer? = storyPlayer
+
+    fun stopPlayer() {
+        storyPlayer?.apply {
+            playWhenReady = false
+            stop()
+            seekTo(0)
+        }
+    }
 
     fun setStory(storyModel: StoryModel) {
         storyPlayer?.apply {
@@ -89,7 +98,6 @@ class SingleStoryViewModel @Inject constructor(
         readyForFirstTime = true
 
     }
-
 
     fun getOneStory(entityId: Long) {
         viewModelScope.launch {
@@ -197,7 +205,8 @@ class SingleStoryViewModel @Inject constructor(
         createMediaSource(storyModel)?.let { mediaItem ->
             storyPlayer?.apply {
                 clearMediaItems()
-                stop(true)
+                stop()
+                seekTo(0)
                 setMediaSource(mediaItem)
                 playWhenReady = true
                 storyIsLoading.value = true
@@ -267,6 +276,21 @@ class SingleStoryViewModel @Inject constructor(
                     storyIsLoading.value = false
                     handleError(result.error)
                 }
+            }
+        }
+    }
+
+    /**
+     * toggle story sound mute-unMute
+     */
+    fun toggleStorySound() {
+        storyPlayer?.apply {
+            if (isMute.value == false) {
+                storyPlayer?.volume = 0f
+                isMute.value = true
+            } else {
+                storyPlayer?.volume = 1.0f
+                isMute.value = false
             }
         }
     }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:layout_marginTop="@dimen/margin_padding_xTiny"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_margin="@dimen/margin_padding_small"
+    >
+
+    <TextView
+        android:id="@+id/txtAge"
+        style="@style/Text.Bold"
+        android:background="@drawable/bg_age_range"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        tools:text="3"
+        android:textColor="@color/color_accent"
+        android:textSize="@dimen/text_size_xxLarge"
+        />
+
+</FrameLayout>

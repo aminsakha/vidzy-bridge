@@ -82,6 +82,7 @@ class StoryDetailsActivity : BaseActivity() {
                 }
             else
                 showLoginActivity(true)
+            MusicManager.getInstance().stopStoryTitleSound()
         }
 
         binding.btnFavStory.setStoryClickListener {
