@@ -22,6 +22,7 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import kotlinx.coroutines.*
@@ -194,21 +195,19 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     refreshTokenAndSetMediaSource()
                 }
                 HttpURLConnection.HTTP_NOT_FOUND -> {
-                    errorEvent.value =
-                        ErrorEvent(textRes = R.string.video_play_source_error_not_found)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                 }
                 HttpURLConnection.HTTP_FORBIDDEN -> {
-                    errorEvent.value =
-                        ErrorEvent(textRes = R.string.video_play_source_error_forbidden)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
                 }
                 else -> {
-                    errorEvent.value =
-                        ErrorEvent(textRes = R.string.video_play_source_error)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                 }
             }
         }?: run {
             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
         }
+        videoIsLoading.postValue(false)
     }
 
     override fun onRegister(content: String) {
@@ -242,7 +241,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     private fun addVideoToPlayer(videoModel: VideoModel) {
         videoModel.videoHash?.let {
-            podStreamer
             podStreamer?.apply {
                 videoIsLoading.value = false
                 prepareStreaming(DEFAULT_VIDEO_QUALITY, it)
