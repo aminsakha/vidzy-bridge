@@ -212,7 +212,7 @@ class SingleVideoActivity : BaseActivity() {
             btnPlayVideo.hide()
             videoView.setBackgroundResource(R.color.transparent)
         } else {
-            showLoginActivity(true)
+            showLoginActivity(true, getString(R.string.error_not_login_single))
         }
     }
 
@@ -227,7 +227,7 @@ class SingleVideoActivity : BaseActivity() {
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
             MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
         } else
-            showLoginActivity(true)
+            showLoginActivity(true, getString(R.string.error_not_login_single))
     }
 
 
@@ -288,7 +288,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.notLoggedIn.observe(this) { notLogin ->
             if (notLogin)
-                showLoginActivity(true)
+                showLoginActivity(true, getString(R.string.error_not_login_single))
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -326,7 +326,7 @@ class SingleVideoActivity : BaseActivity() {
             if (isPlaying) {
                 if (!viewModel.isUserLoggedIn()) {
                     viewModel.pausePlayer()
-                    showLoginActivity(true)
+                    showLoginActivity(true, getString(R.string.error_not_login_single))
                 } else {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()

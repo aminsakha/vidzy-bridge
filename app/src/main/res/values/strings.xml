@@ -12,13 +12,14 @@
     <string name="ok">باشه</string>
 
     <!--errors-->
-    <string name="error_no_network">اتصال به اینترنت را بررسی کنید و دوباره تلاش کنید</string>
+    <string name="error_no_network">انگار اینترنتت قطع شده!</string>
     <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
-    <string name="error_not_login">برای استفاده از این قسمت باید اول وارد بشی</string>
+    <string name="error_not_login">برای استفاده از این قسمت اول باید وارد بشی</string>
+    <string name="error_not_login_single">برای دیدن کارتون اول باید وارد شی</string>
     <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
     <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
-    <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
+    <string name="error_no_network_try_again">اتصال به اینترنت را بررسی کن!</string>
 
 
     <!--Date-->
@@ -27,6 +28,11 @@
     <string name="some_days_ago" formatted="false">‏%s روز قبل</string>
     <string name="right_now">همین الان</string>
     <string name="yesterday">دیروز</string>
+
+    <string name="some_minutes_later" formatted="false">‏%s دقیقه</string>
+    <string name="some_hours_later" formatted="false">‏%s ساعت</string>
+    <string name="some_days_later" formatted="false">‏%s روز</string>
+    <string name="some_month_later" formatted="false">‏%s ماه</string>
 
     <!--Daily Notification-->
     <string name="daily_notification_title">کجایی؟</string>
@@ -56,7 +62,7 @@
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد</string>
     <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">ورود موفقیت آمیز</string>
-    <string name="login_successful_page_description">تبریک ! با موفقیت وارد شدید</string>
+    <string name="login_successful_page_description">به ویدزی خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_parent_my_dad">بابام</string>
@@ -90,14 +96,15 @@
     <string name="dialog_update_profile_name_title">اسمت چیه؟</string>
     <string name="dialog_update_profile_age_title">چند سالته؟</string>
     <string name="dialog_update_profile_avatar_title">یه عکس قشنگ برای خودت انتخاب کن</string>
-    <string name="dialog_update_profile_confirm_button">انتخاب</string>
+    <string name="dialog_update_avatar_confirm_button">انتخاب</string>
+    <string name="dialog_update_profile_confirm_button">تایید</string>
     <string name="dialog_update_profile_no_name">یادت رفت اسمت رو وارد کنی!</string>
     <string name="dialog_update_profile_no_age">لطفا سن خود را وارد کنید</string>
     <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
-    <string name="profile_updated_successfully">تغییراتی که میخواستی انجام شد</string>
+    <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
@@ -118,7 +125,7 @@
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
-    <string name="video_related_not_found">مشکلی در دریافت ویدیو های مرتبط بوجود آمد، مجدد تلاش کنید</string>
+    <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
     <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
 
 
@@ -127,7 +134,7 @@
     <string name="subscription_plan_button_title">خرید اشتراک</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
     <string name="subscription_plan_selected" formatted="false">خرید %s</string>
-    <string name="subscription_plan_not_selected_error">ابتدا یک اشتراک انتخاب کنید</string>
+    <string name="subscription_plan_not_selected_error">هنوز اشتراک خود را انتخاب نکرده اید</string>
     <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیز بود و تا دقایقی دیگر فعال خواهد شد</string>
     <string name="subscription_payment_link_send_to_parent">لینک پرداخت به شماره پدر یا مادرت پیامک شد</string>
     <string name="subscription_plan_canceled">خرید اشتراک موفقیت آمیز نبود :(</string>
@@ -136,7 +143,7 @@
     <string name="subscription_time_less_than_hour">کمتر از یک ساعت از زمان اشتراکت مونده</string>
     <string name="subscription_time_less_than_day">کمتر از یک روز از زمان اشتراکت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
-    <string name="subscription_time_left">اشتراک داری :)</string>
+    <string name="subscription_time_left">اشتراک فعال تا %s</string>
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
