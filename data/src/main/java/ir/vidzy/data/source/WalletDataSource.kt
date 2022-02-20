@@ -27,13 +27,13 @@ class WalletDataSource @Inject constructor(
 
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -55,13 +55,13 @@ class WalletDataSource @Inject constructor(
 
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)

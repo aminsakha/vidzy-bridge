@@ -17,7 +17,7 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -35,7 +35,7 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             else -> {
                 Result.Error(Error.Unknown)

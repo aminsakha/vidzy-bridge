@@ -103,7 +103,7 @@ class SeasonViewModel @ViewModelInject constructor(
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.Network -> {
+                        is Error.Internet -> {
                             noConnectionError.value = true
                         }
                         is Error.NotFound -> noVideosFound.value = true
@@ -158,7 +158,7 @@ class SeasonViewModel @ViewModelInject constructor(
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.Network -> noConnectionError.value = true
+                        is Error.Internet -> noConnectionError.value = true
                         is Error.NotFound -> noVideosFound.value = true
                         else -> handleError(response.error)
                     }

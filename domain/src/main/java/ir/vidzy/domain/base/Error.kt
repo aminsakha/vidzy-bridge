@@ -2,23 +2,25 @@ package ir.vidzy.domain.base
 
 sealed class Error {
 
-    data class ServerError(val message: String) : Error()
+    // server
+    object Internet : Error() // retrofit timeout
 
-    object Network : Error()
+    data class ServerError(val message: String?) : Error() // 4xx
 
-    object NotFound : Error()
+    object Unknown : Error() // 5xx
 
-    object TokenExpired : Error()
+    object TokenExpired : Error() // 401
 
-    object NotLoggedIn : Error()
+    object NotFound : Error() // 404
 
-    object AccessDenied : Error()
+    object NotLoggedIn : Error() // refresh token is empty
 
-    object ServiceUnavailable : Error()
+    object AccessDenied : Error() // 403
 
+    object EmptyResult : Error() // 200 but without and data
+
+    // local
     object NoCache : Error()
-
-    object Unknown : Error()
 
     object TestUser : Error()
 

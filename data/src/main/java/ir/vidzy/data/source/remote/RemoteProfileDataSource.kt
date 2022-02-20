@@ -65,9 +65,9 @@ class RemoteProfileDataSource @Inject constructor(
                     userDAO.saveUser(user)
                     return Result.Success(Unit)
                 }
-                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-                is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+                is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 else -> Result.Error(Error.Unknown)
             }
         } ?: kotlin.run {
@@ -88,9 +88,9 @@ class RemoteProfileDataSource @Inject constructor(
                     return Result.Error(Error.Unknown)
                 }
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -112,9 +112,9 @@ class RemoteProfileDataSource @Inject constructor(
                     Result.Error(Error.Unknown)
                 }
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
 
