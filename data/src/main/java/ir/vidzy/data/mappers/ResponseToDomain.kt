@@ -102,14 +102,14 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
  * Update App
  */
 
-internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
+internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int, isForceUpdate: Boolean): UpdateInfo {
     val isUpdateReady = try {
         lastVersion.toInt() > currentVersionCode
     } catch (e: Exception) {
         false
     }
     val isForce = try {
-        leastVersion.toInt() > currentVersionCode
+        leastVersion.toInt() > currentVersionCode || isForceUpdate
     } catch (e: Exception) {
         false
     }

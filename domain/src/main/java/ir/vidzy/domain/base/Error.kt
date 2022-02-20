@@ -21,4 +21,7 @@ sealed class Error {
     object Unknown : Error()
 
     object TestUser : Error()
+
+    // voucher
+    object AlreadyUsed : Error()
 }

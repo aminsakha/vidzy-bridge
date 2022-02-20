@@ -66,6 +66,13 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+        // first check if voucher used already or not!
+        val voucherUsageResponse = subscriptionApiService.getVoucherUsage(voucherHash)
+        if (voucherUsageResponse is NetworkResponse.Success && !voucherUsageResponse.body.result.isNullOrEmpty()) {
+            // voucher used already
+            return Result.Error(Error.AlreadyUsed)
+        }
+
         return when(val response = subscriptionApiService.checkVoucher(voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {

@@ -152,6 +152,7 @@
     <string name="subscription_voucher_action_button">پرداخت</string>
     <string name="subscription_voucher_not_set_error">کد تخفیف را وارد کنید</string>
     <string name="subscription_voucher_not_found_error">کد تخفیف درست نیست</string>
+    <string name="subscription_voucher_already_used_error">کد تخفیف قبلا استفاده شده</string>
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
     <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
 

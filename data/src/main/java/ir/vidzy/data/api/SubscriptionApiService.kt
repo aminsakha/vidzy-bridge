@@ -1,10 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.ActiveSubscriptionItem
-import ir.vidzy.data.model.response.SubscriptionItem
-import ir.vidzy.data.model.response.SubscriptionRequestItem
-import ir.vidzy.data.model.response.VoucherItem
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import ir.vidzy.domain.model.Voucher
 import retrofit2.http.GET
@@ -24,10 +21,19 @@ interface SubscriptionApiService {
     @GET("api/usersubscription/getLastActiveSubscriptionOfUser")
     suspend fun getActiveSubscriptionPlan() : GenericResponse<ActiveSubscriptionItem>
 
+    @NeedAuthentication
     @GET("api/usersubscription/getVoucherByHash")
     suspend fun checkVoucher(
         @Query("hash") voucherHash: String
     ) : GenericResponse<VoucherItem>
+
+    @NeedAuthentication
+    @GET("api/usersubscription/getVoucherUsageList")
+    suspend fun getVoucherUsage(
+        @Query("voucherHash") voucherHash: String,
+        @Query("offset") offset: Int = 0,
+        @Query("size") size: Int = 1,
+    ) : GenericResponse<VoucherUsageItem>
 
     @NeedAuthentication
     @GET("api/usersubscription/requestSubscriptionPlanByUser")

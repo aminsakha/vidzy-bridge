@@ -34,3 +34,10 @@ data class VoucherItem(
     val name: String,
     val discountPercentage: Int
 )
+
+data class VoucherUsageItem(
+    val voucherId: Long,
+    val voucherHash: String,
+    val voucherName: String,
+    val voucherDiscountPercentage: Int
+)

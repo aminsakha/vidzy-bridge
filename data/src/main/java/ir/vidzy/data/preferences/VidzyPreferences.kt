@@ -16,6 +16,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
 
         private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
+        private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
@@ -79,6 +80,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var lastSeenVideo: String?
         get() = sharedPreferences.getString(PREF_LAST_SEEN_VIDEO, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
+
+    var defaultVideoQuality: String?
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, "360")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
+        }
 
     /**
      * Save subscription seconds left

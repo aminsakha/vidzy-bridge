@@ -155,11 +155,10 @@ class SubscriptionViewModel @ViewModelInject constructor(
                     }
                 }
                 is Result.Error -> {
-                    if (response.error is Error.NotFound) {
-                        errorEvent.value =
-                            (R.string.subscription_voucher_not_found_error).toErrorEvent()
-                    } else {
-                        handleError(response.error)
+                    when (response.error) {
+                        is Error.NotFound -> errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
+                        is Error.AlreadyUsed -> errorEvent.value = (R.string.subscription_voucher_already_used_error).toErrorEvent()
+                        else -> handleError(response.error)
                     }
                 }
             }
