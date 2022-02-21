@@ -31,7 +31,6 @@ class LoginViewModel @Inject constructor(
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
         private const val USERNAME_MIN_LENGTH = 3
-        private const val OTP_CODE_LENGTH = 6
         private const val MAX_DEPENDENT_USERS_COUNT = 2
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
@@ -91,7 +90,7 @@ class LoginViewModel @Inject constructor(
         getAvatarsFromServer()
     }
 
-    fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
+    fun canCreateNewUser() = dependentUsers.value?.size!! < MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
@@ -242,22 +241,6 @@ class LoginViewModel @Inject constructor(
         return true
     }
 
-    private fun isOTPCodeValid(): Boolean {
-        when {
-            TextUtils.isEmpty(otpCode) -> {
-                errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
-            }
-            otpCode.length < OTP_CODE_LENGTH -> {
-                errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
-            }
-            else -> {
-                return true
-            }
-        }
-
-        return false
-    }
-
 
     fun clearFields() {
         // because it called each time view created
@@ -266,9 +249,6 @@ class LoginViewModel @Inject constructor(
 
 
     fun getDependentUsers() {
-        if (!isMobileNumberValid())
-            return
-
         if (!hasConnection())
             return
 
@@ -292,15 +272,18 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
-                is Result.Error -> {
-                    if (result.error is Error.TestUser) {
-                        // show successful login
-                        stopLoading()
-                        showSuccessLogin()
-                    } else {
-                        errorEvent.value = result.error.toEvent()
-                    }
+                is Result.Error -> when (result.error) {
+                    is Error.Empty -> errorEvent.value =
+                        R.string.login_mobile_error_empty.toErrorEvent()
+                    is Error.WrongFormat -> errorEvent.value =
+                        R.string.login_mobile_error_without_zero.toErrorEvent()
+                    is Error.NotEnough -> errorEvent.value =
+                        R.string.login_mobile_error_short.toErrorEvent()
+                    is Error.NumberOnly -> errorEvent.value =
+                        R.string.login_mobile_error_not_number.toErrorEvent()
+                    else -> handleError(result.error)
                 }
+
             }
         }
     }
@@ -351,8 +334,6 @@ class LoginViewModel @Inject constructor(
             }
         }
 
-        Logger.d("requestForOtp : childUserName $childUserName")
-        Logger.d("requestForOtp : mobileNumber $mobileNumber")
         startListeningForOtp.value = true
 
         viewModelScope.launch {
@@ -376,9 +357,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun confirmOtpCode() {
-        if (!isOTPCodeValid())
-            return
-
         if (!hasConnection())
             return
 
@@ -402,7 +380,13 @@ class LoginViewModel @Inject constructor(
                     showSuccessLogin()
                 }
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    when (result.error) {
+                        is Error.Empty -> errorEvent.value =
+                            R.string.login_otp_code_error_empty.toErrorEvent()
+                        is Error.NotEnough -> errorEvent.value =
+                            R.string.login_otp_code_error_short.toErrorEvent()
+                        else -> handleError(result.error)
+                    }
                 }
             }
             stopLoading()

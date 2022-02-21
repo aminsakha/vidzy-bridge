@@ -2,32 +2,37 @@ package ir.kidzyland.domain.base
 
 sealed class Error {
 
-    //FIXME : define validation error and only show error message for 4xx response codes
+    // server
+    object Internet : Error() // retrofit timeout
 
-    data class ServerError(val message: String) : Error()
+    data class ServerError(val message: String?) : Error() // 4xx
 
-    object Network : Error()
+    object Unknown : Error() // 5xx
 
-    object NotFound : Error()
+    object TokenExpired : Error() // 401
 
-    object TokenExpired : Error()
+    object NotFound : Error() // 404
 
-    object NotLoggedIn : Error()
+    object NotLoggedIn : Error() // refresh token is empty
 
-    object AccessDenied : Error()
+    object AccessDenied : Error() // 403
 
-    object ServiceUnavailable : Error()
-
-    object ChatDisconnected : Error()
-
-    object NoCache : Error()
+    object EmptyResult : Error() // 200 but without and data
 
     object CheckedOnce : Error()
 
-    object Unknown : Error()
+    // local
 
-    object TestUser : Error()
+    object NoCache : Error()
 
-    data class ValidationError(val message: String) : Error() // fields validation error
+    // fields validation error
+
+    object Empty : Error()
+
+    object WrongFormat : Error()
+
+    object NotEnough : Error()
+
+    object NumberOnly : Error()
 
 }

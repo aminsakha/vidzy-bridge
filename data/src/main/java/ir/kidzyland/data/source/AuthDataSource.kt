@@ -14,6 +14,7 @@ import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.Validator
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DependentUser
@@ -32,9 +33,12 @@ class AuthDataSource @Inject constructor(
     suspend fun getSavedUserName(): String? = storyPref.loggedInUsername
 
 
-
-    // FIXME : check mobile number here and if it's wrong return error
     suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        Validator.isMobileNumberValid(mobileNumber).let {
+            if (it is Result.Error)
+                return it
+        }
+
         return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
             is NetworkResponse.Success -> {
                 val dependentUsers = response.body.entities
@@ -48,7 +52,7 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -64,6 +68,13 @@ class AuthDataSource @Inject constructor(
      *
      */
     suspend fun requestOTP(childUserName: String, mobileNumber: String): Result<Unit> {
+
+        //check mobile number
+        Validator.isMobileNumberValid(mobileNumber).let {
+            if (it is Result.Error)
+                return it
+        }
+
         return when (val response =
             authApiService.requestOTP(
                 RequestOTPBody(
@@ -79,7 +90,7 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -103,6 +114,13 @@ class AuthDataSource @Inject constructor(
         deviceId: String,
         isNewUser: Boolean
     ): Result<Unit> {
+
+        //check otp
+        Validator.isOTPCodeValid(code).let {
+            if (it is Result.Error)
+                return it
+        }
+
         // get key id from preferences
         val keyId = storyPref.keyId!!
         return when (val response =
@@ -125,7 +143,7 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -149,7 +167,7 @@ class AuthDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -182,7 +200,7 @@ class AuthDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -204,7 +222,7 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)

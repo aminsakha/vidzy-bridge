@@ -39,7 +39,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
         }
     }
@@ -86,7 +86,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
         }
     }
@@ -108,7 +108,7 @@ class RemoteProfileDataSource @Inject constructor(
                 }
                 is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-                is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+                is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
             }
         } ?: kotlin.run {
@@ -142,7 +142,7 @@ class RemoteProfileDataSource @Inject constructor(
                 }
                 is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-                is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+                is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
             }
         } ?: kotlin.run {
@@ -165,7 +165,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
         }
     }
@@ -189,7 +189,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
 

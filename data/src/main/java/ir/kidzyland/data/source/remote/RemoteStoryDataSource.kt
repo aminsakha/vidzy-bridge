@@ -74,7 +74,7 @@ class RemoteStoryDataSource @Inject constructor(
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -97,7 +97,7 @@ class RemoteStoryDataSource @Inject constructor(
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
