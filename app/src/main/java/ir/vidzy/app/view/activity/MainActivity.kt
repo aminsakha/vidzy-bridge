@@ -244,23 +244,32 @@ class MainActivity : BaseActivity() {
 
         // show update app dialog
         viewModel.updateReady.observe(this) { updateModel ->
-            if (updateModel.isUpdateReady)
-                DialogManager.showUpdateAppDialog(
-                    this,
-                    updateModel.title,
-                    updateModel.description,
-                    updateModel.newFeatures,
-                    onPositive = {
-                        openAppPageInMarket(
-                            directLink = updateModel.link,
-                            podBoxLink = updateModel.podBoxLink
-                        )
-                    },
-                    onDismiss = {
-                        if (updateModel.isForceUpdate)
-                            finish()
-                    }
-                )
+            DialogManager.showUpdateAppDialog(
+                this,
+                updateModel.title,
+                updateModel.description,
+                updateModel.newFeatures,
+                onPositive = {
+                    openAppPageInMarket(
+                        directLink = updateModel.link,
+                        podBoxLink = updateModel.podBoxLink
+                    )
+                },
+                onDismiss = {
+                    if (updateModel.isForceUpdate)
+                        finish()
+                }
+            )
+        }
+
+        // show promotion dialog
+        viewModel.promotionReady.observe(this) { promotionModel ->
+            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                viewModel.seenThePromotion(promotionModel.id)
+                link?.let { openUrlInBrowser(it) }
+            }, onDismiss = {
+                // do nothing
+            })
 
         }
 
@@ -282,9 +291,9 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) {
         }
 
-        viewModel.isMute.observe(this, { isMute ->
+        viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
-        })
+        }
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

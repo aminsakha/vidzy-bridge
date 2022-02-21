@@ -100,3 +100,11 @@ fun Subscription.toPresentation(): SubscriptionModel {
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
     return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink.toString())
 }
+
+/**
+ * Promotion
+ */
+
+internal fun Promotion.toPresentation() : PromotionModel {
+    return PromotionModel(id, title, description, link, hash, type)
+}

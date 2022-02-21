@@ -1,12 +1,18 @@
 package ir.vidzy.data.source
 
 import ir.vidzy.data.api.BaseApiService
+import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Promotion
 import javax.inject.Inject
 
-class BaseDataSource @Inject constructor(private val baseApiService: BaseApiService) {
+class BaseDataSource @Inject constructor(
+    private val vidzyPreferences: VidzyPreferences,
+    private val baseApiService: BaseApiService
+) {
 
     suspend fun getAboutUsText() : Result<String> {
         return when(val response = baseApiService.getAboutUs()) {
@@ -41,5 +47,30 @@ class BaseDataSource @Inject constructor(private val baseApiService: BaseApiServ
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    suspend fun getPromotion() : Result<Promotion> {
+        return when(val response = baseApiService.getPromotionBanner()) {
+            is NetworkResponse.Success -> {
+                response.body.result?.get(0)?.toDomain()?.let {
+                    return if (it.id != vidzyPreferences.lastSeenPromotion)
+                        Result.Success(it)
+                    else
+                        Result.Error(Error.CheckedOnce)
+
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    fun seenPromotion(id: String) {
+        vidzyPreferences.lastSeenPromotion = id
     }
 }

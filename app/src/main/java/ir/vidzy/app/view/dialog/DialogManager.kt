@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import ir.vidzy.app.model.PromotionModel
 
 
 object DialogManager {
@@ -74,6 +75,21 @@ object DialogManager {
                 context,
                 UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
                 "UpdateAppDialogFragment"
+            )
+        }
+    }
+
+    fun showPromotionDialog(
+        context: Context?,
+        promotionModel: PromotionModel,
+        onOpenLink: (String?) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss),
+                "PromotionDialogFragment"
             )
         }
     }

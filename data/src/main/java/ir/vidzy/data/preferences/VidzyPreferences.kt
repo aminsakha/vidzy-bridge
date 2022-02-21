@@ -22,6 +22,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
+
+        private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -105,6 +107,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
+        }
+
+    /**
+     * Update
+     */
+    var lastSeenPromotion: String?
+        get() = sharedPreferences.getString(PREF_LAST_SEEN_PROMOTION, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LAST_SEEN_PROMOTION, value)
         }
 
 

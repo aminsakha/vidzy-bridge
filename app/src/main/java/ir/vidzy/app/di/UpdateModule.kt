@@ -9,6 +9,7 @@ import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.UpdateRepository
 import ir.vidzy.data.source.UpdateDataSource
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IUpdateRepository
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
@@ -34,8 +35,9 @@ class UpdateModule {
     @Provides
     fun provideUpdateDataSource(
         vidzyPreferences: VidzyPreferences,
+        cacher: Cacher,
         updateApiService: UpdateApiService,
         authRepositoryUseCase: AuthRepositoryUseCase
-    ) = UpdateDataSource(vidzyPreferences, updateApiService, authRepositoryUseCase)
+    ) = UpdateDataSource(vidzyPreferences, cacher, updateApiService, authRepositoryUseCase)
 
 }

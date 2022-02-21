@@ -163,3 +163,38 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
 internal fun VoucherItem.toDomain(): Voucher {
     return Voucher(active, hash, name, discountPercentage)
 }
+
+/**
+ * Promotion
+ */
+
+internal fun PromotionResponse.toDomain() : Promotion? {
+    var promotionType = PromotionType.IMAGE
+    var hash: String? = null
+
+    if (!imageHash.isNullOrBlank()){
+        promotionType = PromotionType.IMAGE
+        hash = imageHash
+    }
+
+    if (!gifHash.isNullOrBlank()){
+        promotionType = PromotionType.GIF
+        hash = gifHash
+    }
+
+    if (!videoHash.isNullOrBlank()){
+        promotionType = PromotionType.VIDEO
+        hash = videoHash
+    }
+
+    if (!jsonAnimationHash.isNullOrBlank()){
+        promotionType = PromotionType.LOTTIE
+        hash = jsonAnimationHash
+    }
+
+    if (hash.isNullOrBlank())
+        return null
+
+    return Promotion(entityId, name, description, link, hash, promotionType)
+
+}

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    tools:alpha="1"
+    android:background="@color/dialog_back_color">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Large" />
+
+    <FrameLayout
+        android:id="@+id/promotionContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="@dimen/dialog_stroke_width"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        android:background="@drawable/bg_dialogs">
+
+        <com.airbnb.lottie.LottieAnimationView
+            style="@style/LottieLoadingView"
+            android:layout_gravity="center"
+            android:visibility="visible"/>
+
+        <!--Child added programmatically base on promotion type-->
+
+    </FrameLayout>
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton"
+        android:paddingTop="@dimen/margin_padding_xNormal"
+        app:layout_constraintTop_toTopOf="@+id/promotionContent"
+        app:layout_constraintBottom_toTopOf="@+id/promotionContent"
+        app:layout_constraintStart_toStartOf="@+id/promotionContent"
+        app:layout_constraintEnd_toStartOf="@+id/promotionContent"
+        app:ib_icon="@drawable/ic_close"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

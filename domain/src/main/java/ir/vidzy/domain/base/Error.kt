@@ -24,6 +24,8 @@ sealed class Error {
 
     object TestUser : Error()
 
+    object CheckedOnce : Error()
+
     // voucher
     object AlreadyUsed : Error()
 }

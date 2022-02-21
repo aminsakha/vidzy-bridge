@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.BaseApiService
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.BaseRepository
 import ir.vidzy.data.source.BaseDataSource
 import ir.vidzy.domain.repository.IBaseRepository
@@ -28,5 +29,5 @@ class BaseModule {
     fun provideBaseRepositoryUseCase(baseRepository: BaseRepository) = BaseRepositoryUseCase(baseRepository)
 
     @Provides
-    fun provideBaseDataSource(baseApiService: BaseApiService) = BaseDataSource(baseApiService)
+    fun provideBaseDataSource(vidzyPreferences: VidzyPreferences, baseApiService: BaseApiService) = BaseDataSource(vidzyPreferences, baseApiService)
 }

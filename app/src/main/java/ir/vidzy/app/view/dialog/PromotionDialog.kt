@@ -1,0 +1,148 @@
+package ir.vidzy.app.view.dialog
+
+import android.content.DialogInterface
+import android.graphics.Outline
+import android.os.Bundle
+import android.system.Os.link
+import android.view.*
+import android.widget.FrameLayout
+import android.widget.ImageView
+import com.airbnb.lottie.LottieAnimationView
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ui.PlayerView
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.util.extension.loadGif
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.domain.model.PromotionType
+import kotlinx.android.synthetic.main.dialog_promotion.*
+
+
+class PromotionDialog : BaseDialog() {
+
+    private lateinit var promotionModel: PromotionModel
+    private lateinit var onDismiss: () -> Unit
+    private lateinit var onOpenLink: (String?) -> Unit
+
+    val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    fun setValues(promotionModel: PromotionModel, onOpenLink: (String?) -> Unit, onDismiss: () -> Unit) : PromotionDialog {
+        this.promotionModel = promotionModel
+        this.onOpenLink = onOpenLink
+        this.onDismiss = onDismiss
+        return this
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.dialog_promotion, container)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        //set values
+        initViews()
+
+        dialogParent.postDelayed({
+            YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+        }, 500)
+
+    }
+
+    private fun initViews() {
+        promotionContent.setOnClickListener {
+            onOpenLink(promotionModel.link)
+            dismiss()
+        }
+
+        when(promotionModel.type) {
+            PromotionType.IMAGE -> addImageViewAndLoadImage()
+            PromotionType.GIF -> addGifImageViewAndLoadGif()
+            PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
+            PromotionType.LOTTIE -> addLottieViewAndLoadAnimation()
+        }
+    }
+
+    private fun addImageViewAndLoadImage() {
+        val imageView = ImageView(promotionContent.context)
+        imageView.layoutParams = params
+        promotionContent.addView(imageView)
+        imageView.loadImageWithRoundedCorners(promotionModel.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+    }
+
+    private fun addGifImageViewAndLoadGif() {
+        val imageView = ImageView(promotionContent.context)
+        imageView.layoutParams = params
+        promotionContent.addView(imageView)
+        imageView.loadGif(promotionModel.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+    }
+
+    private fun addExoPlayerAndLoadVideo() {
+        val playerView = PlayerView(promotionContent.context)
+        playerView.layoutParams = params
+        playerView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(
+                    0,
+                    0,
+                    view.width,
+                    view.height,
+                    resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
+                )
+            }
+        }
+        playerView.clipToOutline = true
+        promotionContent.addView(playerView)
+        val mediaItem: MediaItem = MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel.hash)
+        val exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
+        playerView.player = exoPlayer
+        exoPlayer.setMediaItem(mediaItem)
+        exoPlayer.prepare()
+        exoPlayer.playWhenReady = true
+        playerView.hideController()
+        playerView.controllerAutoShow = false
+        playerView.useController = false
+
+        playerView.setOnClickListener {
+            onOpenLink(promotionModel.link)
+            dismiss()
+        }
+    }
+
+    private fun addLottieViewAndLoadAnimation() {
+        val lottieView = LottieAnimationView(promotionContent.context)
+        lottieView.layoutParams = params
+        lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
+        lottieView.loop(true)
+        lottieView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(
+                    0,
+                    0,
+                    view.width,
+                    view.height,
+                    resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
+                )
+            }
+        }
+        lottieView.clipToOutline = true
+        promotionContent.addView(lottieView)
+        lottieView.setAnimationFromUrl(BuildConfig.VIDEO_BASE_URL + promotionModel.hash)
+        lottieView.playAnimation()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        onDismiss()
+    }
+
+}

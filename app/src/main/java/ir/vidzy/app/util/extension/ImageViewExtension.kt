@@ -6,16 +6,16 @@ import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.databinding.BindingAdapter
 import com.bumptech.glide.Glide
+import com.bumptech.glide.GlideBuilder
+import com.bumptech.glide.annotation.GlideModule
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
+import com.bumptech.glide.module.AppGlideModule
+import com.bumptech.glide.request.transition.DrawableCrossFadeFactory
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
-import com.bumptech.glide.GlideBuilder
-import com.bumptech.glide.annotation.GlideModule
-
-import com.bumptech.glide.module.AppGlideModule
 
 
 @GlideModule
@@ -25,7 +25,7 @@ class VidzyGlideModule : AppGlideModule() {
     }
 }
 
-enum class ImageSize {ACTUAL, LARGE, MEDIUM, SMALL}
+enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     val density: Float = context.resources.displayMetrics.density
@@ -47,8 +47,12 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 }
 
 
-fun createImageUrlFromHash(imageHsh: String?) : String {
+fun createImageUrlFromHash(imageHsh: String?): String {
     return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=${VidzyApp.imageSize}"
+}
+
+fun createFileUrlFromHash(fileHash: String?): String {
+    return BuildConfig.VIDEO_BASE_URL + fileHash
 }
 
 
@@ -58,12 +62,42 @@ fun createImageUrlFromHash(imageHsh: String?) : String {
  * @param hash image hash string
  *
  */
-fun ImageView.loadImage(hash: String?) {
+fun ImageView.loadImage(
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
+        .thumbnail(0.25f)
         .centerCrop()
-        .placeholder(R.drawable.ic_video_placeholder)
+        .placeholder(placeholder)
+        .into(this)
+
+}
+
+
+/**
+ * Load gif from url
+ *
+ * @param hash gif hash string
+ *
+ */
+fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
+    Glide
+        .with(context)
+        .asGif()
+        .load(createFileUrlFromHash(hash))
+        .transform(
+            CenterCrop(),
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
+        .placeholder(R.drawable.ic_image_placeholder)
         .into(this)
 
 }
@@ -79,9 +113,16 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
-        .transforms(
+        .thumbnail(0.25f)
+        .transform(
             CenterCrop(),
-            RoundedCornersTransformations(context,cornerInPixel,0, RoundedCornersTransformations.CornerType.ALL))
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
         .placeholder(R.drawable.ic_video_placeholder)
         .into(this)
 
@@ -93,10 +134,14 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
  * @param hash image hash string
  *
  */
-fun ImageView.loadCircleImage(hash: String?, @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder) {
+fun ImageView.loadCircleImage(
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
+        .thumbnail(0.25f)
         .circleCrop()
         .placeholder(placeholder)
         .into(this)
@@ -117,9 +162,15 @@ fun ImageView.loadAvatar(hash: String?) {
 fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
     Glide.with(context)
         .load(createImageUrlFromHash(hash))
-        .transforms(
+        .transform(
             FitCenter(),
-            RoundedCornersTransformations(context,cornerInPixel,0,RoundedCornersTransformations.CornerType.ALL))
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
         .into(this)
 }
 
@@ -147,7 +198,7 @@ fun ImageView.bindImageUrl(
         if (cornerRadius > 0) {
             loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
         } else {
-            loadImage(imageUrl)
+            loadImage(imageUrl, R.drawable.ic_video_placeholder)
         }
     }
 }

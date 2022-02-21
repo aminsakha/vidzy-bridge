@@ -26,6 +26,7 @@ class MainViewModel @ViewModelInject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -47,6 +48,7 @@ class MainViewModel @ViewModelInject constructor(
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
@@ -235,14 +237,13 @@ class MainViewModel @ViewModelInject constructor(
      * update subscription status each time main opens
      */
 
-    fun updateActiveSubscriptionStatus() {
+    private fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
-                is Result.Success -> {
-                    subscriptionTimeEnds = response.data
-                    if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
-                        subscriptionActivated.value = true
-                }
+            val response = subscriptionRepositoryUseCase.getSubscriptionStatus()
+            if (response is Result.Success) {
+                subscriptionTimeEnds = response.data
+                if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
+                    subscriptionActivated.value = true
             }
         }
     }
@@ -255,12 +256,35 @@ class MainViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
-                    updateReady.value = result.data.toPresentation()
-                    updateActiveSubscriptionStatus()
+                    val updateInfoModel = result.data.toPresentation()
+                    if (updateInfoModel.isUpdateReady)
+                        updateReady.value = updateInfoModel
+                    else
+                        getPromotionBanner()
+
                 }
+                is Result.Error -> {
+//                    getPromotionBanner()
+                }
+            }
+            updateActiveSubscriptionStatus()
+        }
+    }
+
+    /**
+     * Promotion
+     */
+
+    private fun getPromotionBanner() {
+        viewModelScope.launch {
+            val result = baseRepositoryUseCase.checkForPromotion()
+            if (result is Result.Success) {
+                promotionReady.value = result.data.toPresentation()
             }
         }
     }
+
+    fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**
      * start playing song
