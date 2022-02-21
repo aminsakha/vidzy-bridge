@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/toaster_background_color" />
+    <gradient android:startColor="@color/toaster_background_start_color"
+        android:endColor="@color/toaster_background_end_color"
+        android:type="linear"
+
+        />
+
     <stroke
-        android:width="2dp"
+        android:width="3dp"
         android:color="@color/toaster_border_color" />
     <corners android:radius="18dp" />
 </shape>

@@ -19,7 +19,9 @@
     <color name="secondaryText">#858585</color>
 
     <!--toaster-->
-    <color name="toaster_background_color">@color/primary_color</color>
+    <color name="toaster_background_start_color">#3195D3</color>
+    <color name="toaster_background_end_color">#C74DA5</color>
+
     <color name="toaster_border_color">#FFFFFF</color>
     <color name="toaster_divider_color">#FFFFFF</color>
 
