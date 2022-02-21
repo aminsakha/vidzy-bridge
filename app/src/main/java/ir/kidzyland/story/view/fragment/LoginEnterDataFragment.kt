@@ -93,10 +93,10 @@ class LoginEnterDataFragment : BaseFragment() {
             viewModel.userAvatar = selectedAvatar
         }
         binding.avatarList.adapter = adapter
-     /*   viewModel.userAvatar.let {
+        viewModel.userAvatar.let {
             val position = adapter.setCurrentAvatar(it)
             binding.avatarList.scrollToPosition(position)
-        }*/
+        }
         startAvatarLoading()
 
     }
@@ -121,7 +121,7 @@ class LoginEnterDataFragment : BaseFragment() {
         binding.ageList.adapter = adapter
         viewModel.userAge.let {
             val position = adapter.setCurrentAge(it)
-            binding.avatarList.scrollToPosition(position)
+            binding.ageList.scrollToPosition(position)
         }
     }
 

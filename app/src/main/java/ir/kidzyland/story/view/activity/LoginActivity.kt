@@ -5,7 +5,6 @@ import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
-import ir.kidzyland.story.helper.SMSReceiver
 import ir.kidzyland.story.view.fragment.*
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
@@ -33,31 +32,33 @@ class LoginActivity : BaseActivity()/*, SMSReceiver.OTPReceiveListener */ {
     }
 
     private fun initView() {
-        binding.btnLoginAction.setStoryClickListener {
-            when {
-                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
-                viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
-                viewModel.isDependentUsersState() -> {
-                    if (viewModel.canCreateNewUser()) {
-                        viewModel.isNewUser = true
-                        viewModel.showEnterUserData()
-                    } else
-                        this.message(message = R.string.max_dependent_user_count)
+        binding.apply {
+            btnLoginAction.setStoryClickListener {
+                when {
+                    viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
+                    viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                    viewModel.isDependentUsersState() -> {
+                        if (viewModel.canCreateNewUser()) {
+                            viewModel.isNewUser = true
+                            viewModel.showEnterUserData()
+                        } else
+                            this@LoginActivity.message(message = R.string.max_dependent_user_count)
+                    }
+                    else -> viewModel.confirmOtpCode()
                 }
-                else -> viewModel.confirmOtpCode()
             }
-        }
 
-        binding.btnAbout.setStoryClickListener {
-            viewModel.showAboutUs()
-        }
+            btnAbout.setStoryClickListener {
+                viewModel.showAboutUs()
+            }
 
-        binding.btnPrivacy.setStoryClickListener {
-            viewModel.showPrivacyPolicy()
-        }
+            btnPrivacy.setStoryClickListener {
+                viewModel.showPrivacyPolicy()
+            }
 
-        binding.btnBack.setStoryClickListener {
-            onBackPressed()
+            btnBack.setStoryClickListener {
+                onBackPressed()
+            }
         }
     }
 
@@ -168,30 +169,38 @@ class LoginActivity : BaseActivity()/*, SMSReceiver.OTPReceiveListener */ {
      */
 
     private fun showEnterMobileFragment() {
+        binding.title.fade()
         binding.btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
+        binding.title.fade()
         binding.btnLoginAction.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
+        binding.title.fade()
         binding.btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
+        binding.title.fade()
         binding.btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 
     private fun showAboutFragment() {
+        binding.title.unFade()
+        binding.title.text = getString(R.string.login_about_page)
         showFragment(LoginAboutFragment())
     }
 
     private fun showPrivacyFragment() {
+        binding.title.unFade()
+        binding.title.text = getString(R.string.login_privacy)
         showFragment(LoginPrivacyFragment())
     }
 

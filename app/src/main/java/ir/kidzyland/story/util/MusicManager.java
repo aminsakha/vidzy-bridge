@@ -88,6 +88,7 @@ public class MusicManager {
         String audioUrl = createStoryUrlFromHash(storyTitleHash);
 
         // initializing media player
+        pauseMusic();
         audioTitlePlayer = new MediaPlayer();
 
         // below line is use to set the audio
@@ -102,6 +103,7 @@ public class MusicManager {
             // and start our media player.
             audioTitlePlayer.prepare();
             audioTitlePlayer.start();
+            audioTitlePlayer.setOnCompletionListener(mediaPlayer -> resumeMusic());
 
         } catch (IOException e) {
             e.printStackTrace();

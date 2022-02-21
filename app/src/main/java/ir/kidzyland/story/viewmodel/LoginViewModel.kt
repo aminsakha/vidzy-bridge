@@ -98,10 +98,6 @@ class LoginViewModel @Inject constructor(
             authRepositoryUseCase.getSavesMobileNumber()?.let {
                 mobileNumber = it
             }
-
-            authRepositoryUseCase.getSavesUserName()?.let {
-                username = it
-            }
         }
     }
 

@@ -253,7 +253,6 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="surface_type">surface_view</item>
         <item name="show_timeout">0</item>
-        <item name="hide_on_touch">false</item>
         <item name="use_artwork">true</item>
         <item name="controller_layout_id">@layout/player_control_view</item>
         <item name="android:background">@color/transparent</item>

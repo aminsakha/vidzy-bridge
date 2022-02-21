@@ -22,6 +22,7 @@
         android:id="@+id/rightGuideline"
         style="@style/GuideLine.Right.Login" />
 
+
     <ScrollView
         android:id="@+id/loginContentFrameParent"
         android:layout_width="0dp"
@@ -30,15 +31,15 @@
         app:layout_constraintTop_toTopOf="@id/topGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
-        android:paddingTop="@dimen/margin_padding_xTiny"
-        android:paddingBottom="@dimen/margin_padding_normal"
         android:background="@drawable/bg_login_page">
 
         <FrameLayout
+            android:fitsSystemWindows="true"
             android:id="@+id/loginContentFrame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="top"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
             />
 
     </ScrollView>
@@ -85,6 +86,24 @@
         android:src="@drawable/ic_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/title"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_size_header"
+        android:paddingRight="@dimen/margin_padding_xLarge"
+        android:paddingLeft="@dimen/margin_padding_xLarge"
+        android:paddingTop="@dimen/margin_padding_xTiny"
+        android:paddingBottom="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_about_us_title"
+        app:layout_constraintBottom_toBottomOf="@id/topGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline"
+        app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        tools:text="درباره ما" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
@@ -15,7 +14,6 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -48,60 +46,67 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-    }
-
-
-    private fun initObservers() {
-        viewModel.story.observe(this) { story ->
-
-        }
-    }
-
-    private fun initView() {
-        initOpenStoryButton()
-
+        viewModel.getProfile()
         lifecycleScope.launch {
             MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
         }
+    }
 
-        //FIXME : could use binding.apply {
-        //  storyTitle.text = viewModel.story.value?.persianName
-        // .
-        // .
-        // }
-        binding.storyTitle.text = viewModel.story.value?.persianName
-        binding.storyImage.loadImageWithRoundedCorners(
-            viewModel.story.value?.coverImage,
-            resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
-        )
-
-        binding.btnOpenStory.setStoryClickListener {
-            if (viewModel.isLoggedIn())
-                viewModel.story.value?.let { story ->
-                    SingleStoryActivity.playStory(context = this, story)
-                }
-            else
-                showLoginActivity(true)
+    override fun onPause() {
+        super.onPause()
+        lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound()
         }
+    }
 
-        binding.btnFavStory.setStoryClickListener {
 
+
+    private fun initObservers() {
+        viewModel.notLoggedIn.observe(this) {
+            initOpenStoryButton()
         }
 
-        binding.btnShareStory.setStoryClickListener {
-            binding.btnShareStory.setStoryClickListener {
-                sharePost(
-                    getString(R.string.story_share_description, viewModel.story.value?.persianName)
-                            + "\r\n"
-                            + shareUrl()
-                )
+    }
+
+    private fun initView() {
+        binding.apply {
+            storyTitle.text = viewModel.story.value?.persianName
+            storyImage.loadImageWithRoundedCorners(
+                viewModel.story.value?.previewImage,
+                resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+            )
+
+            btnOpenStory.setStoryClickListener {
+                if (viewModel.isLoggedIn())
+                    viewModel.story.value?.let { story ->
+                        SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
+                    }
+                else
+                    showLoginActivity(true)
+                MusicManager.getInstance().stopStoryTitleSound()
             }
-        }
 
+            btnFavStory.setStoryClickListener {
 
-        binding.btnCloseDialog.setStoryClickListener {
-            finish()
+            }
+
+            btnShareStory.setStoryClickListener {
+                binding.btnShareStory.setStoryClickListener {
+                    sharePost(
+                        getString(
+                            R.string.story_share_description,
+                            viewModel.story.value?.persianName
+                        )
+                                + "\r\n"
+                                + shareUrl()
+                    )
+                }
+            }
+
+            btnback.setStoryClickListener {
+                finish()
+            }
+
         }
 
 
@@ -122,13 +127,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
 
-    // FIXME : both links are the same, no need to separate
     private fun shareUrl(): String {
-        return if (BuildConfig.FLAVOR == "bazaar")
-            getString(R.string.story_deep_link_url) + viewModel.story.value?.id
-        else
-            getString(R.string.story_deep_link_url) + viewModel.story.value?.id
-
+        return getString(R.string.story_deep_link_url) + viewModel.story.value?.id
     }
 
 }

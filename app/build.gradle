@@ -10,8 +10,8 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 1
-def versionPatch = 2
-def versionDebug = 02
+def versionPatch = 5
+def versionDebug = 0
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -114,6 +114,8 @@ dependencies {
 
     implementation project(path: ':data')
     implementation project(path: ':slider')
+    //    implementation project(path: ':shadowLayout')
+    implementation project(path: ':keyboardvisibility')
 
     //kotlin
     implementation deps.kotlin
@@ -139,10 +141,9 @@ dependencies {
     implementation deps.viewpager
     implementation deps.browser
     implementation deps.otp_view
-//    implementation project(path: ':shadowLayout')
-    implementation project(path: ':keyboardvisibility')
     implementation deps.lottie
     implementation deps.shadow_layout
+
 
     //Animation
     implementation deps.yoyo
@@ -150,7 +151,7 @@ dependencies {
 
     //Architecture components
     implementation deps.lifecycle.runtime
-    implementation 'com.google.android.gms:play-services-auth-api-phone:17.5.1'
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
     kapt deps.lifecycle.compiler
     //combined LiveData
     implementation deps.lifecycle.combine_livedata

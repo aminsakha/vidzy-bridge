@@ -15,7 +15,10 @@ import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
-    return ImageSize.ACTUAL
+    return if (isPodBoxVersion)
+        ImageSize.ACTUAL
+    else
+        ImageSize.LARGE
 }
 
 
@@ -35,6 +38,15 @@ fun ImageView.loadImage(hash: String?) {
         .with(context)
         .load(createImageUrlFromHash(hash))
         .centerCrop()
+        //.placeholder(R.drawable.ic_story_placeholder)
+        .into(this)
+
+}
+
+fun ImageView.loadStoryImage(hash: String?) {
+    Glide
+        .with(context)
+        .load(createImageUrlFromHash(hash))
         //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 

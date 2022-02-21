@@ -5,20 +5,19 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.scrollToRight
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.viewmodel.MainViewModel
-import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
 
 
 @AndroidEntryPoint
@@ -42,8 +41,7 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        Logger.d("MainActivity", "RAM in Long = ${this.getDeviceRamSize()}")
-
+        //   Logger.d("MainActivity", "RAM in Long = ${this.getDeviceRamSize()}")
 /*        if (this.getDeviceRamSize() <= MIN_RAM_REQUIRED && this.isTablet()) {
             binding.bgAnim.stop()
             binding.bgAnim.gone()
@@ -106,7 +104,13 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
+        loadData()
         viewModel.getProfile()
+    }
+
+    private fun loadData() {
+        if (!viewModel.isStoriesLoaded())
+            viewModel.getAllAudioStoriesOfMainPage()
     }
 
 
@@ -137,8 +141,7 @@ class MainActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
-                Logger.d("MainActivity", "width = ${binding.bgParent.width}")
-                Logger.d("MainActivity", "height = ${binding.bgParent.height}")
+                binding.scrollView.scrollToRight()
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
                     RelativeLayout.LayoutParams.WRAP_CONTENT,
@@ -146,13 +149,17 @@ class MainActivity : BaseActivity() {
                 )
                 stories.forEachIndexed { index, story ->
                     val storyItem =
-                        StoryImageView(this, story, viewModel.positions[index]) { storyModel ->
-                            DialogManager.showStoryDetailsDialog(this, storyModel, viewModel.isLoggedIn())
-                        }
+                        StoryImageView(this, story.previewImage, viewModel.positions[index])
+                    storyItem.setStoryClickListener {
+                        DialogManager.showStoryDetailsDialog(
+                            this,
+                            story,
+                            viewModel.isLoggedIn()
+                        )
+                    }
                     binding.storiesParent.addView(storyItem, params)
                 }
-                if (binding.storiesParent.isFade())
-                    YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
+                animateMainView()
             }
         }
 
@@ -185,21 +192,26 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        /*     viewModel.noConnectionError.observe(this) { noConnection ->
-                 if (noConnection) {
-                     if (!viewModel.isHomeDataLoaded())
-                         homeNoData.show()
-                 } else {
-                     // hide noData
-                     homeNoData.hide()
-                 }
-             }*/
+/*        viewModel.noConnectionError.observe(this) { noConnection ->
+            if (noConnection) {
+                if (!viewModel.isHomeDataLoaded())
+                    homeNoData.show()
+            } else {
+                // hide noData
+                homeNoData.hide()
+            }
+        }*/
 
 
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
         }
 
+    }
+
+    private fun animateMainView() {
+        if (binding.storiesParent.isFade())
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
     }
 
     private fun definePositions() {

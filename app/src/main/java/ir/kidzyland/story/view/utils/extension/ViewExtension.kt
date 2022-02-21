@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
@@ -103,6 +104,13 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
         })
         scaleDown.start()
     }
+}
+
+fun HorizontalScrollView.scrollToRight() {
+    val lastChild = getChildAt(childCount - 1)
+    val right = lastChild.right + paddingRight
+    val delta = right - (scrollX+ width)
+    smoothScrollBy(delta, 0)
 }
 
 @BindingAdapter("selectable")

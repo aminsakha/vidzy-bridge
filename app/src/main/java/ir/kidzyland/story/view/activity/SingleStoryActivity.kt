@@ -48,7 +48,6 @@ class SingleStoryActivity : BaseActivity() {
 
 
     private val viewModel: SingleStoryViewModel by viewModels()
-    private var isFullScreenForFirstTime = false
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -91,25 +90,28 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun initViews() {
+        binding.apply {
+            btnStoryText.setStoryClickListener {
+                animateStoryTextParent()
+            }
+            storyText.movementMethod = ScrollingMovementMethod()
 
-        binding.btnStoryText.setStoryClickListener {
-            animateStoryTextParent()
-        }
-        binding.storyText.movementMethod = ScrollingMovementMethod()
+            btnPrevPic.setStoryClickListener {
+                storiesSlider.slideToPrevPage()
+                storyView.exo_progress.requestFocus()
+            }
+            btnNextPic.setStoryClickListener {
+                storiesSlider.slideToNextPage()
+                storyView.exo_progress.requestFocus()
+            }
 
-        binding.btnPrevPic.setStoryClickListener {
-            binding.storiesSlider.slideToPrevPage()
-        }
-        binding.btnNextPic.setStoryClickListener {
-            binding.storiesSlider.slideToNextPage()
-        }
+            btnback.setStoryClickListener {
+                onBackPressed()
+            }
 
-        binding.btnback.setStoryClickListener {
-            onBackPressed()
-        }
-
-        binding.btnMuteUnMute.setStoryClickListener {
-            viewModel.toggleStorySound()
+            btnMuteUnMute.setStoryClickListener {
+                viewModel.toggleStorySound()
+            }
         }
 
     }
@@ -141,8 +143,7 @@ class SingleStoryActivity : BaseActivity() {
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
-                        val hash = imageHash.trim().subSequence(5, 21).toString()
-                        Slide(createImageUrlFromHash(hash))
+                        Slide(createImageUrlFromHash(imageHash))
                     })
                     binding.storyImage.gone()
                     binding.storiesSlider.show()
@@ -151,7 +152,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
             else
                 viewModel.getStoryImage()?.let { image ->
-                    binding.storyImage.loadImage(image)
+                    binding.storyImage.loadStoryImage(image)
                     binding.storiesSlider.gone()
                     binding.storyImage.show()
                     binding.btnPrevPic.gone()
@@ -166,7 +167,6 @@ class SingleStoryActivity : BaseActivity() {
                      setNotLockedState()
                  }*/
 
-            isFullScreenForFirstTime = false
         }
 
     }
@@ -210,12 +210,13 @@ class SingleStoryActivity : BaseActivity() {
      */
     private fun initializePlayer() {
         viewModel.initialPlayer(this)
-        binding.storyView.player = viewModel.getPlayer()
-
-        binding.storyView.exo_stop.setOnClickListener {
-            viewModel.stopPlayer()
+        binding.storyView.apply {
+            player = viewModel.getPlayer()
+            exo_stop.setOnClickListener {
+                viewModel.stopPlayer()
+            }
+            isFocusableInTouchMode = false
         }
-
     }
 
 
@@ -296,7 +297,7 @@ class SingleStoryActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        if (viewModel.storyModelIsInitialized()) {
+        if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
 
@@ -306,11 +307,11 @@ class SingleStoryActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
-        MusicManager.getInstance().resumeMusic()
     }
 
     override fun onDestroy() {
         viewModel.releasePlayer()
+        MusicManager.getInstance().resumeMusic()
         super.onDestroy()
     }
 

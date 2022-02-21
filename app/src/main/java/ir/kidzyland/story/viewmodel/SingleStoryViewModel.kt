@@ -37,6 +37,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
+    fun storyIsInitialized() = story.value != null
+
     private var storyPlayer: SimpleExoPlayer? = null
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()

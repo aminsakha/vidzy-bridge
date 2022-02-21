@@ -1,7 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
-import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,7 +40,6 @@ class MainViewModel @Inject constructor(
     init {
         isMute.value = false
         stories.value = mutableListOf()
-        getAllAudioStoriesOfMainPage()
 
     }
 
@@ -66,7 +64,7 @@ class MainViewModel @Inject constructor(
     fun getUserAvatar(): String? = profileUpdated.value?.avatar
 
 
-    private fun getAllAudioStoriesOfMainPage() {
+    fun getAllAudioStoriesOfMainPage() {
         if (!hasConnection())
             return
         if (isLoading())

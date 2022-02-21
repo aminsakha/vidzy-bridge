@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -47,45 +48,50 @@ class StoryListActivity : BaseActivity() {
         // story list
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)
-        binding.storyList.layoutManager = layoutManager
-        binding.storyList.itemAnimator = DefaultItemAnimator()
-        binding.storyList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowCount
-        binding.storyList.adapter =
-            GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                //viewModel.sendClickOnStory(story.title)
-                StoryDetailsActivity.showStory(this, story)
 
+        binding.apply {
+            storyList.layoutManager = layoutManager
+            storyList.itemAnimator = DefaultItemAnimator()
+            storyList.setHasFixedSize(true)
+            val itemWidth =
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                )) / rowCount
+            storyList.adapter =
+                GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    //viewModel.sendClickOnStory(story.title)
+                    StoryDetailsActivity.showStory(this@StoryListActivity, story)
+
+                })
+            storyList.addOnScrollListener(object :
+                EndlessRecyclerViewScrollListener(layoutManager) {
+                override fun onLoadMore() {
+                    viewModel.getListOfStories()
+                }
             })
-        binding.storyList.addOnScrollListener(object :
-            EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onLoadMore() {
-                viewModel.getListOfStories()
+
+            btnHome.setStoryClickListener {
+                onBackPressed()
             }
-        })
 
-        binding.btnHome.setStoryClickListener {
-            onBackPressed()
-        }
-
-        binding.btnProfile.setStoryClickListener {
-            //TODO
-        }
+            btnProfile.setStoryClickListener {
+                //TODO
+            }
 
         binding.btnScrollDown.setStoryClickListener {
             binding.storyList.smoothScrollToPosition(
-                (binding.storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+                (binding.storyList.layoutManager as GridLayoutManager).findLastCompletelyVisibleItemPosition() + 1
             )
         }
 
-        // toggle bg song
-        binding.playMute.setStoryClickListener {
-            viewModel.toggleMainIntro()
-        }
+            // toggle bg song
+            playMute.setStoryClickListener {
+                viewModel.toggleMainIntro()
+            }
 
+        }
     }
 
     private fun initObservers() {

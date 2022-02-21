@@ -16,8 +16,14 @@
         android:fadingEdgeLength="@dimen/margin_padding_normal"
         android:requiresFadingEdge="vertical"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:background="@drawable/bg_story_details">
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:srcCompat="@drawable/bg_story_details"
+            android:scaleType="centerCrop"
+            />
 
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -97,14 +103,14 @@
 
     <!--close button-->
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnCloseDialog"
+        android:id="@+id/btnback"
         style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/home_top_margin"
-        android:padding="0dp"
-        android:src="@drawable/ic_back"
-        app:layout_constraintStart_toStartOf="@+id/dialogContent"
-        app:layout_constraintTop_toTopOf="@+id/dialogContent" />
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:background="@drawable/bg_icon"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_back" />
 
     <!-- open story button-->
     <FrameLayout
@@ -113,7 +119,7 @@
         android:layout_height="@dimen/story_details_dialog_open_story"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:background="@drawable/bg_open_story_button_white"
-        android:padding="@dimen/margin_padding_xSmall"
+        android:padding="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@+id/dialogContent"
         app:layout_constraintStart_toStartOf="@+id/dialogContent">

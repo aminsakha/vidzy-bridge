@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
@@ -55,45 +54,50 @@ class StoryDetailsDialog : BaseDialog() {
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
 
-        binding.storyTitle.text = storyModel?.persianName
-        binding.storyImage.loadImageWithRoundedCorners(
-            storyModel?.coverImage,
-            requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
-        )
-
-        binding.btnOpenStory.setStoryClickListener {
-            storyModel?.let { story ->
-                if (isLogin)
-                    SingleStoryActivity.playStory(requireContext(), story)
-                else
-                    showLoginActivity(true, finish = true)
-                MusicManager.getInstance().stopStoryTitleSound()
-            }
-        }
-
-        binding.btnFavStory.setStoryClickListener {
-
-        }
-
-        binding.btnShareStory.setStoryClickListener {
-            activity?.sharePost(
-                getString(R.string.story_share_description, storyModel?.persianName)
-                        + "\r\n"
-                        + shareUrl()
+        binding.apply {
+            storyTitle.text = storyModel?.persianName
+            storyImage.loadImageWithRoundedCorners(
+                storyModel?.previewImage,
+                requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
-        }
 
-
-        binding.btnCloseDialog.setStoryClickListener {
-            dismiss()
-        }
-
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
+            btnOpenStory.setStoryClickListener {
+                storyModel?.let { story ->
+                    if (isLogin)
+                        SingleStoryActivity.playStory(requireContext(), story)
+                    else
+                        showLoginActivity(true, finish = true)
+                    lifecycleScope.launch {
+                        MusicManager.getInstance().stopStoryTitleSound()
+                    }
+                }
             }
-        }, 500)
+
+            btnFavStory.setStoryClickListener {
+
+            }
+
+            btnShareStory.setStoryClickListener {
+                activity?.sharePost(
+                    getString(R.string.story_share_description, storyModel?.persianName)
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
+
+
+            btnCloseDialog.setStoryClickListener {
+                dismiss()
+            }
+
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+
+        }
     }
 
     private fun initOpenStoryButton() {
@@ -111,12 +115,16 @@ class StoryDetailsDialog : BaseDialog() {
 
     }
 
-    private fun shareUrl(): String {
-        return if (BuildConfig.FLAVOR == "bazaar")
-            getString(R.string.story_deep_link_url) + storyModel?.id
-        else
-            getString(R.string.story_deep_link_url) + storyModel?.id
+    override fun onPause() {
+        super.onPause()
+        lifecycleScope.launch {
+            MusicManager.getInstance().stopStoryTitleSound()
+            MusicManager.getInstance().resumeMusic()
+        }
+    }
 
+    private fun shareUrl(): String {
+        return getString(R.string.story_deep_link_url) + storyModel?.id
     }
 
     private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {

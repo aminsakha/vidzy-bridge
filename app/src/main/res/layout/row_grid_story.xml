@@ -68,7 +68,6 @@
             android:layout_width="match_parent"
             android:layout_below="@+id/storyPictureParent"
             android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:ellipsize="marquee"
