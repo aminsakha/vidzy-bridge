@@ -131,4 +131,16 @@
         app:srcCompat="@drawable/ic_play_music" />
 
 
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/homeNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="invisible"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

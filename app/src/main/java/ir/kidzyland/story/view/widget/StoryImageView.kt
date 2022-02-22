@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.AppCompatImageView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
+import ir.kidzyland.story.view.utils.extension.loadThumbNailWithRoundedCorners
 
 @SuppressLint("ViewConstructor")
 class StoryImageView(
@@ -37,7 +37,7 @@ class StoryImageView(
         this.translationY = storyPosition.yPosition
 
         imageHash?.let { hash ->
-            storyImage.loadImageWithRoundedCorners(
+            storyImage.loadThumbNailWithRoundedCorners(
                 hash,
                 context.resources.getDimensionPixelOffset(R.dimen.story_main_corner_size)
             )

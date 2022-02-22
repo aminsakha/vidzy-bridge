@@ -32,6 +32,8 @@ class StoryListViewModel @Inject constructor(
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
 
+    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
+
 
     init {
         isMute.value = MusicManager.getInstance().isMute

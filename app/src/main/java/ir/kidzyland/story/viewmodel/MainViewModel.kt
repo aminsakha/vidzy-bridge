@@ -65,15 +65,14 @@ class MainViewModel @Inject constructor(
 
 
     fun getAllAudioStoriesOfMainPage() {
-        if (!hasConnection())
-            return
         if (isLoading())
             return
 
         val tags = listOf("Homepage")
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)) {
+            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)
+                .also { stopLoading() }) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         stories.value = result.data.map { it.toPresentation() }
@@ -83,7 +82,6 @@ class MainViewModel @Inject constructor(
                     handleError(result.error)
                 }
             }
-            stopLoading()
         }
     }
 

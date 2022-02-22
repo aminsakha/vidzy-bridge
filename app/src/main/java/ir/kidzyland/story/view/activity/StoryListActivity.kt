@@ -41,15 +41,19 @@ class StoryListActivity : BaseActivity() {
 
 
     private fun initViews() {
-        // noData
-        //TODO
-        //binding.storyListNoData.setData(R.drawable.ic_no_story, R.string.story_not_found_error)
 
         // story list
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)
 
         binding.apply {
+
+            storyListNoData.setData(R.string.error_no_network, R.string.retry) {
+                storyListNoData.gone()
+                viewModel.getListOfStories()
+            }
+
+
             storyList.layoutManager = layoutManager
             storyList.itemAnimator = DefaultItemAnimator()
             storyList.setHasFixedSize(true)
@@ -80,11 +84,11 @@ class StoryListActivity : BaseActivity() {
                 //TODO
             }
 
-        binding.btnScrollDown.setStoryClickListener {
-            binding.storyList.smoothScrollToPosition(
-                (binding.storyList.layoutManager as GridLayoutManager).findLastCompletelyVisibleItemPosition() + 1
-            )
-        }
+            binding.btnScrollDown.setStoryClickListener {
+                binding.storyList.smoothScrollToPosition(
+                    (binding.storyList.layoutManager as GridLayoutManager).findLastCompletelyVisibleItemPosition() + 1
+                )
+            }
 
             // toggle bg song
             playMute.setStoryClickListener {
@@ -96,6 +100,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
+            binding.storyListNoData.gone()
             binding.ListLoading.changeState(isLoading)
         }
 
@@ -105,18 +110,27 @@ class StoryListActivity : BaseActivity() {
             }
         }
 
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            if (noConnection) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.storyListNoData.show()
+            } else {
+                // hide noData
+                binding.storyListNoData.gone()
+            }
+        }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
 
-        viewModel.noVideosFound.observe(this) {
+/*        viewModel.noVideosFound.observe(this) {
             if (it) {
                 binding.storyListNoData.unFade()
             } else {
                 binding.storyListNoData.fade()
             }
-        }
+        }*/
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {

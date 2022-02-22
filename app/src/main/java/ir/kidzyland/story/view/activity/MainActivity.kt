@@ -13,9 +13,7 @@ import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.isFade
-import ir.kidzyland.story.view.utils.extension.scrollToRight
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.viewmodel.MainViewModel
 
@@ -121,20 +119,25 @@ class MainActivity : BaseActivity() {
 
 
     private fun initView() {
-        // toggle bg song
-        binding.playMute.setStoryClickListener {
-            viewModel.toggleMainIntro()
+        binding.apply {
+            homeNoData.setData(R.string.error_no_network, R.string.retry) {
+                homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+
+            // toggle bg song
+            playMute.setStoryClickListener {
+                viewModel.toggleMainIntro()
+            }
+
+            btnStoryList.setStoryClickListener {
+                startActivity(Intent(this@MainActivity, StoryListActivity::class.java))
+            }
+
+            binding.btnFavList.setStoryClickListener {
+                //TODO
+            }
         }
-
-
-        binding.btnStoryList.setStoryClickListener {
-            startActivity(Intent(this, StoryListActivity::class.java))
-        }
-
-        binding.btnFavList.setStoryClickListener {
-            //TODO
-        }
-
 
     }
 
@@ -164,6 +167,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.loading.observe(this) { isLoading ->
+            binding.homeNoData.gone()
             if (isLoading)
                 showLoadingDialog()
             else
@@ -192,15 +196,15 @@ class MainActivity : BaseActivity() {
             }
         }
 
-/*        viewModel.noConnectionError.observe(this) { noConnection ->
+        viewModel.noConnectionError.observe(this) { noConnection ->
             if (noConnection) {
-                if (!viewModel.isHomeDataLoaded())
-                    homeNoData.show()
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
             } else {
                 // hide noData
-                homeNoData.hide()
+                binding.homeNoData.gone()
             }
-        }*/
+        }
 
 
         viewModel.isMute.observe(this) { isMute ->

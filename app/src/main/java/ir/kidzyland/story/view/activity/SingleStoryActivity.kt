@@ -142,7 +142,7 @@ class SingleStoryActivity : BaseActivity() {
 
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
-                    binding.storiesSlider.addSlides(slides.map { imageHash ->
+                    binding.storiesSlider.addSlides(slides.reversed().map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
                     binding.storyImage.gone()

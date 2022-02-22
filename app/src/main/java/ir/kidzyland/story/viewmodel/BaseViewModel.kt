@@ -17,6 +17,7 @@ open class BaseViewModel : ViewModel() {
     var notLoggedIn = MutableLiveData<Boolean>()
     var errorEvent = MutableLiveData<ErrorEvent>()
     var messageEvent = MutableLiveData<MessageEvent>()
+    val noConnectionError = MutableLiveData<Boolean>()
 
     fun startLoading() {
         loading.value = true
@@ -33,7 +34,7 @@ open class BaseViewModel : ViewModel() {
         loadingMore.value = false
     }
 
-    fun isLoggedIn() : Boolean {
+    fun isLoggedIn(): Boolean {
         notLoggedIn.value?.let {
             return !it
         } ?: kotlin.run { return true }
@@ -49,9 +50,18 @@ open class BaseViewModel : ViewModel() {
     }
 
     fun handleError(error: Error) {
-        if (error is Error.NotLoggedIn || error is Error.TokenExpired)
-            notLoggedIn.value = true
-        else
-            errorEvent.value = error.toEvent()
+        stopLoading()
+        when (error) {
+            is Error.NotLoggedIn, Error.TokenExpired -> {
+                notLoggedIn.value = true
+            }
+            is Error.Internet -> {
+                noConnectionError.value = true
+                errorEvent.value = R.string.error_no_network_try_again.toErrorEvent()
+            }
+            is Error.ServerError -> errorEvent.value = error.toEvent()
+            else -> errorEvent.value = R.string.error_server_unknown.toErrorEvent()
+        }
+
     }
 }
