@@ -36,6 +36,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
 
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
     var redirectUrl: String? = null
+    var initialSelectedSubscription: Long? = null
 
 
     private var lastState: SubscriptionState? = null

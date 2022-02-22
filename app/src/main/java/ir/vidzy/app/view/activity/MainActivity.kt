@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
@@ -35,6 +36,9 @@ class MainActivity : BaseActivity() {
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
         private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+
+        private const val REDIRECT_URL_KEY = "redirectUrl"
 
     }
 
@@ -262,6 +266,11 @@ class MainActivity : BaseActivity() {
             )
         }
 
+        viewModel.dataCleared.observe(this) { restart ->
+            if (restart)
+                resetApp()
+        }
+
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
@@ -312,11 +321,31 @@ class MainActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
+            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+                var subscriptionId: Long? = null
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                    }
+                }
+
+                SubscriptionActivity.showSubscription(
+                    this,
+                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                    selectedSubscriptionId = subscriptionId
+                )
+            }
             link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SingleVideoActivity.showVideo(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -331,7 +360,7 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SeasonActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
@@ -346,7 +375,7 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SeasonActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {

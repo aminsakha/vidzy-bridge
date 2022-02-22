@@ -36,14 +36,11 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener{
 
-    companion object {
-        private const val DEFAULT_VIDEO_QUALITY = "360"
-    }
-
     private var userToken: String? = ""
-
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
+
+    private val defaultVideoQuality: String
 
     fun videoModelIsInitialized() = ::videoModel.isInitialized
 
@@ -78,6 +75,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     init {
         userToken = videoRepositoryUseCase.getToken()
+        defaultVideoQuality = videoRepositoryUseCase.getDefaultQuality()
     }
 
     /**
@@ -169,7 +167,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
             nextVideo?.let { podStreamer?.apply { nextVideo.videoHash?.let { it1 ->
                 Logger.d("playing next media ....")
                 nextMedia(userToken!!,
-                    it1, DEFAULT_VIDEO_QUALITY
+                    it1, defaultVideoQuality
                 )
                 updateVideo(nextVideo, false)
             } } }
@@ -229,7 +227,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     userToken = result.data
                     podStreamer?.apply {
-                        videoModel.videoHash?.let { nextMedia(userToken!!, it, DEFAULT_VIDEO_QUALITY) }
+                        videoModel.videoHash?.let { nextMedia(userToken!!, it, defaultVideoQuality) }
                     }
                 }
                 is Result.Error -> {
@@ -243,7 +241,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
         videoModel.videoHash?.let {
             podStreamer?.apply {
                 videoIsLoading.value = false
-                prepareStreaming(DEFAULT_VIDEO_QUALITY, it)
+                prepareStreaming(defaultVideoQuality, it)
             }
             // for times that we update video after buy subscription and related videos already exists
 //            addVideosToPlayer(relativeVideos.value)

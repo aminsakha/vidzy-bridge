@@ -26,6 +26,8 @@ class VideoDataSource @Inject constructor(
     suspend fun refreshToken(): Result<String> =
         remoteVideoDataSource.refreshToken(vidzyPreferences)
 
+    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality ?: kotlin.run { "360" }
+
     suspend fun saveLastSeenVideo(video: Video) {
         vidzyPreferences.lastSeenVideo = Gson().toJson(video)
     }

@@ -19,6 +19,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Video
      */
 
+    fun getDefaultQuality() = iVideoRepository.getDefaultQuality()
+
     suspend fun saveLastSeenVideo(video: Video) = iVideoRepository.saveLastSeenVideo(video)
 
     suspend fun getLastSeenVideo() = iVideoRepository.getLastSeenVideo()

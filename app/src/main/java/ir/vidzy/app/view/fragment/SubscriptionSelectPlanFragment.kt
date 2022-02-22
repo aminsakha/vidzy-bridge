@@ -39,7 +39,7 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
     private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
         subscriptionsList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         subscriptionsList.itemAnimator = null
-        val adapter = SubscriptionsAdapter(items) { plan ->
+        val adapter = SubscriptionsAdapter(items, viewModel.initialSelectedSubscription) { plan ->
             viewModel.setSelectedPlan(plan)
             activity?.let {
                 (it as SubscriptionActivity).setActionButtonText(getString(R.string.subscription_plan_selected, viewModel.selectedPlanName()))

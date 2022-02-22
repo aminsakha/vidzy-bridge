@@ -51,8 +51,8 @@
         android:paddingTop="@dimen/margin_padding_xNormal"
         app:layout_constraintTop_toTopOf="@+id/promotionContent"
         app:layout_constraintBottom_toTopOf="@+id/promotionContent"
-        app:layout_constraintStart_toStartOf="@+id/promotionContent"
-        app:layout_constraintEnd_toStartOf="@+id/promotionContent"
+        app:layout_constraintStart_toEndOf="@+id/promotionContent"
+        app:layout_constraintEnd_toEndOf="@+id/promotionContent"
         app:ib_icon="@drawable/ic_close"/>
 
 

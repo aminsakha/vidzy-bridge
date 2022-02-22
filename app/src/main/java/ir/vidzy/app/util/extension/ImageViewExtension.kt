@@ -69,7 +69,6 @@ fun ImageView.loadImage(
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
-        .thumbnail(0.25f)
         .centerCrop()
         .placeholder(placeholder)
         .into(this)
@@ -113,7 +112,6 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
-        .thumbnail(0.25f)
         .transform(
             CenterCrop(),
             RoundedCornersTransformations(
@@ -141,7 +139,6 @@ fun ImageView.loadCircleImage(
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
-        .thumbnail(0.25f)
         .circleCrop()
         .placeholder(placeholder)
         .into(this)

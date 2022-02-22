@@ -8,6 +8,7 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.airbnb.lottie.LottieAnimationView
+import com.airbnb.lottie.LottieDrawable
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
@@ -63,6 +64,8 @@ class PromotionDialog : BaseDialog() {
             onOpenLink(promotionModel.link)
             dismiss()
         }
+
+        btnClose.setOnClickListener { dismiss() }
 
         when(promotionModel.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()
@@ -122,7 +125,7 @@ class PromotionDialog : BaseDialog() {
         val lottieView = LottieAnimationView(promotionContent.context)
         lottieView.layoutParams = params
         lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
-        lottieView.loop(true)
+        lottieView.repeatCount = 0
         lottieView.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setRoundRect(

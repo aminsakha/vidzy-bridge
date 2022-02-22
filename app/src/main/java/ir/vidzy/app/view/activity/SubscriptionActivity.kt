@@ -24,10 +24,12 @@ class SubscriptionActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
+        private const val EXTRA_SELECTED_ID = "selected_id_extra"
 
 
-        fun showSubscription(context: Context, redirectUrl: String) {
+        fun showSubscription(context: Context, redirectUrl: String, selectedSubscriptionId: Long? = null) {
             val intent = Intent(context, SubscriptionActivity::class.java)
+            intent.putExtra(EXTRA_SELECTED_ID, selectedSubscriptionId)
             intent.putExtra(EXTRA_REDIRECT_URL, redirectUrl)
             context.startActivity(intent)
         }
@@ -39,6 +41,7 @@ class SubscriptionActivity : BaseActivity() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_REDIRECT_URL)) {
                 viewModel.redirectUrl = getString(EXTRA_REDIRECT_URL)
+                viewModel.initialSelectedSubscription = getLong(EXTRA_SELECTED_ID)
             }
         }
     }

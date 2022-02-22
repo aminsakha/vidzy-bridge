@@ -17,6 +17,8 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.refreshToken()
     }
 
+    override fun getDefaultQuality(): String = videoDataSource.getDefaultQuality()
+
     override suspend fun saveLastSeenVideo(video: Video) {
         videoDataSource.saveLastSeenVideo(video)
     }

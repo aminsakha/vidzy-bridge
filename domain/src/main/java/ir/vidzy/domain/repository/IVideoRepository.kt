@@ -17,6 +17,8 @@ interface IVideoRepository {
     /**
      * Video
      */
+    fun getDefaultQuality() : String
+
     suspend fun saveLastSeenVideo(video: Video)
 
     suspend fun getLastSeenVideo(): Video?

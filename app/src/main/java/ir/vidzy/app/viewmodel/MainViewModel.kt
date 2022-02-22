@@ -48,6 +48,7 @@ class MainViewModel @ViewModelInject constructor(
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
     val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
@@ -257,11 +258,16 @@ class MainViewModel @ViewModelInject constructor(
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
-                    if (updateInfoModel.isUpdateReady)
+                    if (updateInfoModel.isUpdateReady) {
                         updateReady.value = updateInfoModel
-                    else
-                        getPromotionBanner()
-
+                    }else{
+                        if (updateInfoModel.isForceUpdate) {
+                            // if update not ready, but forceUpdate is true, means user data cleared
+                            dataCleared.postValue(true)
+                        } else {
+                            getPromotionBanner()
+                        }
+                    }
                 }
                 is Result.Error -> {
 //                    getPromotionBanner()
