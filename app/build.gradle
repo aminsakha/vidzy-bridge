@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 5
 def versionPatch = 9
-def versionDebug = 1
+def versionDebug = 3
 
 
 android {
@@ -25,8 +25,6 @@ android {
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
-        // apk, aab name
-        setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
 
         // default app config
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
@@ -58,16 +56,16 @@ android {
 
     buildTypes {
         debug {
-            versionNameSuffix ".${versionDebug}.debug"
+            versionNameSuffix ".debug.${versionDebug}"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
         }
 
         release {
@@ -223,5 +221,14 @@ sonarqube {
         property "sonar.java.libraries", libraries
         property "sonar.log.level ", "DEBUG"
         property "sonar.android.lint.report", "build/outputs/lint-results.xml"
+    }
+}
+
+// set apk name for different variants
+android.applicationVariants.all { variant ->
+    variant.outputs.all { output ->
+        def versionName = variant.versionName
+        def versionCode = variant.versionCode
+        outputFileName = "Vidzy_${versionCode}_${versionName}.apk"
     }
 }

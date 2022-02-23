@@ -242,7 +242,7 @@ class SubscriptionViewModel @ViewModelInject constructor(
     private fun payWithWallet(subscriptionRequest: SubscriptionRequest) {
         viewModelScope.launch {
             when (val response = walletRepositoryUseCase.purchaseByWallet(
-                invoiceId = subscriptionRequest.invoiceId
+                invoiceId = subscriptionRequest.invoiceId!!
             ).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data) {

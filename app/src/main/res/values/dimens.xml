@@ -82,7 +82,7 @@
     <item name="dialog_left_guideline_percent" format="float" type="dimen">0.2</item>
     <item name="dialog_right_guideline_percent" format="float" type="dimen">0.8</item>
     <!--    large dialogs-->
-    <item name="dialog_large_top_guideline_percent" format="float" type="dimen">0.1</item>
+    <item name="dialog_large_top_guideline_percent" format="float" type="dimen">0.12</item>
     <item name="dialog_large_bottom_guideline_percent" format="float" type="dimen">0.9</item>
     <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>

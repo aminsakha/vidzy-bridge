@@ -143,12 +143,12 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, getPriceInToman(), taxRate, enable, seconds - 1
+        periodCount, name, getPriceInToman(), taxRate, seconds - 1
     )
 }
 
 internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
-    val isActivated = status == "SUBSCRIPTION_CONFIRM"
+    val isActivated = status == "SUBSCRIPTION_CONFIRM" || plan.price == 0
     val seconds = (toDate - fromDate) / 1000
     return SubscriptionRequest(
         plan = plan.toDomain(),

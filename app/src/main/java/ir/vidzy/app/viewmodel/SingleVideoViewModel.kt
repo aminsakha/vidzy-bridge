@@ -26,6 +26,7 @@ import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import kotlinx.coroutines.*
+import javax.crypto.Cipher
 
 
 class SingleVideoViewModel @ViewModelInject constructor(

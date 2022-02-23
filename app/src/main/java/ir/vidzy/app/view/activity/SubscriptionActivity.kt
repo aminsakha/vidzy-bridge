@@ -111,6 +111,11 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
+        viewModel.notLoggedIn.observe(this) { notLoggin ->
+            if (notLoggin)
+                showLoginActivity(true)
+        }
+
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
                 if (!isBazaarVersion || viewModel.paidByWallet)
