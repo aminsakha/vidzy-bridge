@@ -79,5 +79,11 @@ object Toaster {
         show(context, message, iconRes = R.drawable.ic_toast_error, duration = duration)
     }
 
+    fun exitMessage(context: Context) {
+        show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_info)
+    }
+
+
+
 
 }

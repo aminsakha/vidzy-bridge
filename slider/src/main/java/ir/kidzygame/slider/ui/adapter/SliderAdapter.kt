@@ -68,6 +68,7 @@ class SliderAdapter(
             Glide
                 .with(imageView.context)
                 .load(url)
+                .thumbnail(0.5f)
                 .transforms(
                     RoundedCornersTransformations(
                         imageView.context,

@@ -26,6 +26,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var mustAnimateIndicators = false
     private var mustLoopSlides = false
     private var slideIndicatorsGroup: SlideIndicatorsGroup? = null
+    private var slideShowInterval = 10000L
 
     private var slideCount = 0
     private var currentPageNumber = 0
@@ -57,7 +58,9 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 mustLoopSlides = typedArray.getBoolean(R.styleable.BannerSlider_loopSlides, false)
                 hideIndicators =
                     typedArray.getBoolean(R.styleable.BannerSlider_hideIndicators, false)
-
+                val slideShowIntervalSecond =
+                    typedArray.getInt(R.styleable.BannerSlider_intervalSecond, 10)
+                slideShowInterval = slideShowIntervalSecond * 1000L
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -86,7 +89,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.clipChildren = false
         viewPager.clipToPadding = false
         viewPager.pageMargin = pagerMargin
-        viewPager.overScrollMode = 1
+        viewPager.overScrollMode = 2
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = slideList.size + 2
@@ -116,6 +119,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
             addView(slideIndicatorsGroup)
         }
+        if (slideCount > 1) setupTimer()
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
@@ -139,20 +143,24 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 handler.removeCallbacks(this)
                 handler.removeCallbacksAndMessages(null)
             }
+            ViewPager.SCROLL_STATE_IDLE -> setupTimer()
         }
     }
 
     fun getCurrentPosition(): Int = currentPageNumber
 
+    private fun setupTimer() {
+        try {
+            if (mustLoopSlides) {
+                handler.postDelayed(this, slideShowInterval)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 
     override fun run() {
-        try {
-            if (currentPageNumber < slideCount) currentPageNumber += 1 else currentPageNumber =
-                1
-            viewPager.setCurrentItem(currentPageNumber - 1, true)
-            handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {
-        }
+        slideToPrevPage()
     }
 
     // setters
@@ -160,21 +168,24 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         this.itemClickListener = itemClickListener
     }
 
-    fun slideToNextPage() {
+    fun slideToPrevPage() {
         try {
             if (currentPageNumber > 1)
                 currentPageNumber -= 1
-
+            else
+                currentPageNumber = slideCount
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {
         }
     }
 
-    fun slideToPrevPage() {
+    fun slideToNextPage() {
         try {
             if (currentPageNumber < slideCount)
                 currentPageNumber += 1
+            else
+                currentPageNumber = 1
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {

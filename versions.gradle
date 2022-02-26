@@ -99,7 +99,7 @@ deps.shadow_layout = "net.orandja.shadowlayout:shadowlayout:$versions.shadow_lay
 deps.circular_layout_manager = "com.github.kapil93:circular-layout-manager:$versions.circular_layout_manager"
 
 //Exo PLayer
-versions.exo_player = "2.15.1"
+versions.exo_player = "2.17.0"
 
 deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
 deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"

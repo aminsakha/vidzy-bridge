@@ -9,6 +9,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.karumi.dexter.Dexter
 import com.karumi.dexter.listener.multi.MultiplePermissionsListener
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R

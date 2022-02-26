@@ -14,7 +14,7 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -41,15 +41,14 @@ class StoryDetailsActivity : BaseActivity() {
         handleIntent()
         initView()
         initObservers()
-
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.getProfile()
-        lifecycleScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
         }
+        viewModel.getProfile()
     }
 
     override fun onPause() {

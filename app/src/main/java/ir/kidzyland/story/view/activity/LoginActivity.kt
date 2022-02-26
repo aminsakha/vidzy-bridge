@@ -31,6 +31,11 @@ class LoginActivity : BaseActivity()/*, SMSReceiver.OTPReceiveListener */ {
         Logger.e("App hash is : ${appSign.appSignatures[0]}")*/
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.showEnterPhoneNum()
+    }
+
     private fun initView() {
         binding.apply {
             btnLoginAction.setStoryClickListener {

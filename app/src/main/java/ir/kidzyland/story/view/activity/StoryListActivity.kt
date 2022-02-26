@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -86,7 +85,7 @@ class StoryListActivity : BaseActivity() {
 
             binding.btnScrollDown.setStoryClickListener {
                 binding.storyList.smoothScrollToPosition(
-                    (binding.storyList.layoutManager as GridLayoutManager).findLastCompletelyVisibleItemPosition() + 1
+                    (binding.storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
                 )
             }
 

@@ -26,9 +26,12 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
+            app:intervalSecond="10"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
             app:animateIndicators="true"
             app:hideIndicators="true"
-            app:loopSlides="false" />
+            app:loopSlides="true" />
 
     </RelativeLayout>
 

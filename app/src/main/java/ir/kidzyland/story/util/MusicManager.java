@@ -3,9 +3,11 @@ package ir.kidzyland.story.util;
 import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.util.Log;
 
 import java.io.IOException;
 
+import ir.kidzy.logger.Logger;
 import ir.kidzyland.story.BuildConfig;
 import ir.kidzyland.story.R;
 
@@ -89,7 +91,8 @@ public class MusicManager {
 
         // initializing media player
         pauseMusic();
-        audioTitlePlayer = new MediaPlayer();
+        if (audioTitlePlayer == null)
+            audioTitlePlayer = new MediaPlayer();
 
         // below line is use to set the audio
         // stream type for our media player.
@@ -105,7 +108,7 @@ public class MusicManager {
             audioTitlePlayer.start();
             audioTitlePlayer.setOnCompletionListener(mediaPlayer -> resumeMusic());
 
-        } catch (IOException e) {
+        } catch (IllegalStateException | IOException e) {
             e.printStackTrace();
         }
     }
@@ -147,12 +150,14 @@ public class MusicManager {
 
     public void pauseMusic() {
         if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+            Log.d("test", "pauseMusic: ");
             mMediaPlayer.pause();
         }
     }
 
     public void resumeMusic() {
         if (mMediaPlayer != null && !mMediaPlayer.isPlaying() && !isMute) {
+            Log.d("test", "resumeMusic: ");
             mMediaPlayer.start();
         }
     }

@@ -18,6 +18,8 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -45,15 +47,14 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+        }
     }
 
     private fun initView() {
         initOpenStoryButton()
-
-        lifecycleScope.launch {
-            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
-        }
-
         binding.apply {
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCorners(
@@ -110,17 +111,16 @@ class StoryDetailsDialog : BaseDialog() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-
-    }
-
     override fun onPause() {
         super.onPause()
         lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound()
-            MusicManager.getInstance().resumeMusic()
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        MusicManager.getInstance().resumeMusic()
     }
 
     private fun shareUrl(): String {

@@ -62,6 +62,7 @@
         android:layout_gravity="center_vertical"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginEnd="@dimen/margin_padding_huge"
+        android:focusable="true"
         app:buffered_color="@color/black_transparent_15"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

@@ -8,6 +8,7 @@ import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.view.View
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,7 +20,9 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -97,12 +100,12 @@ class SingleStoryActivity : BaseActivity() {
             storyText.movementMethod = ScrollingMovementMethod()
 
             btnPrevPic.setStoryClickListener {
-                storiesSlider.slideToPrevPage()
-                storyView.exo_progress.requestFocus()
+                storiesSlider.slideToNextPage()
+                exo_progress.requestFocus()
             }
             btnNextPic.setStoryClickListener {
-                storiesSlider.slideToNextPage()
-                storyView.exo_progress.requestFocus()
+                storiesSlider.slideToPrevPage()
+                exo_progress.requestFocus()
             }
 
             btnback.setStoryClickListener {
@@ -215,7 +218,7 @@ class SingleStoryActivity : BaseActivity() {
             exo_stop.setOnClickListener {
                 viewModel.stopPlayer()
             }
-            isFocusableInTouchMode = false
+            exo_progress.requestFocus()
         }
     }
 
@@ -296,12 +299,14 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        lifecycleScope.launch {
+            MusicManager.getInstance().pauseMusic()
+        }
         hideSystemUi()
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
 
-        MusicManager.getInstance().pauseMusic()
     }
 
     override fun onPause() {
@@ -309,9 +314,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.pausePlayer()
     }
 
+
     override fun onDestroy() {
         viewModel.releasePlayer()
-        MusicManager.getInstance().resumeMusic()
         super.onDestroy()
     }
 

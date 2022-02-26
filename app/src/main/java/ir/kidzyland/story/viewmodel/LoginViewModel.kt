@@ -80,7 +80,6 @@ class LoginViewModel @Inject constructor(
     init {
         //getFirebaseToken()
         dependentUsers.value = arrayListOf()
-        showEnterPhoneNum()
         getSavedLoggedInData()
 
         getAboutUsText()
@@ -121,7 +120,7 @@ class LoginViewModel @Inject constructor(
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
 
-    private fun showEnterPhoneNum() {
+    fun showEnterPhoneNum() {
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }

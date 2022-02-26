@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
@@ -15,6 +16,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 
 
@@ -31,6 +33,7 @@ class MainActivity : BaseActivity() {
 
 
     private lateinit var binding: ActivityMainBinding
+    private var backedOnce = false
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -229,6 +232,18 @@ class MainActivity : BaseActivity() {
             binding.playMute.setImageResource(R.drawable.ic_mute_music)
         else
             binding.playMute.setImageResource(R.drawable.ic_play_music)
+    }
+
+    override fun onBackPressed() {
+        if (!backedOnce) {
+            Toaster.exitMessage(this@MainActivity)
+            backedOnce = true
+            Handler().postDelayed({
+                backedOnce = false
+            }, 3000)
+        } else {
+            finish()
+        }
     }
 
 }

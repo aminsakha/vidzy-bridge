@@ -15,18 +15,15 @@ import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
-    return if (isPodBoxVersion)
-        ImageSize.ACTUAL
-    else
-        ImageSize.LARGE
+    return ImageSize.ACTUAL
 }
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.2"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.2&size = ${App.imageSize}"
 }
 
-//TODO refactor later
+
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
     return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=SMALL"
 }
