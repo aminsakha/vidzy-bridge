@@ -5,7 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ActivityRetainedComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.repositories.BaseInfoRepository
 import ir.kidzyland.data.source.BaseInfoDataSource
@@ -14,7 +14,7 @@ import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class BindingBaseModule {
 
     @Binds
@@ -22,7 +22,7 @@ abstract class BindingBaseModule {
 }
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ActivityComponent::class)
 class BaseModule {
 
     @Provides

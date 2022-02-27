@@ -143,6 +143,8 @@ dependencies {
     implementation deps.otp_view
     implementation deps.lottie
     implementation deps.shadow_layout
+    implementation deps.carousel_recyclerview
+
 
 
     //Animation

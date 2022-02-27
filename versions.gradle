@@ -29,6 +29,7 @@ versions.otp_view = "2.1.2"
 versions.lottie = "4.2.2"
 versions.shadow_layout = "1.0.1"
 versions.circular_layout_manager = "2.0.0"
+versions.carousel_recyclerview = "1.2.4"
 //Animation
 versions.yoyo = "2.4"
 //DI
@@ -97,6 +98,7 @@ deps.otp_view = "com.github.mukeshsolanki:android-otpview-pinview:$versions.otp_
 deps.lottie = "com.airbnb.android:lottie:$versions.lottie"
 deps.shadow_layout = "net.orandja.shadowlayout:shadowlayout:$versions.shadow_layout"
 deps.circular_layout_manager = "com.github.kapil93:circular-layout-manager:$versions.circular_layout_manager"
+deps.carousel_recyclerview = "com.github.sparrow007:carouselrecyclerview:$versions.carousel_recyclerview"
 
 //Exo PLayer
 versions.exo_player = "2.17.0"

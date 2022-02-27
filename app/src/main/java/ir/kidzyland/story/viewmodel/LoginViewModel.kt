@@ -79,6 +79,7 @@ class LoginViewModel @Inject constructor(
 
     init {
         //getFirebaseToken()
+        showEnterPhoneNum()
         dependentUsers.value = arrayListOf()
         getSavedLoggedInData()
 
@@ -120,7 +121,7 @@ class LoginViewModel @Inject constructor(
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
 
-    fun showEnterPhoneNum() {
+    private fun showEnterPhoneNum() {
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
@@ -458,6 +459,10 @@ class LoginViewModel @Inject constructor(
     /**
      * Avatars
      */
+
+    private var isAvatarsLoading: Boolean = false
+
+
     fun getAvatars(): MutableList<String> {
         return if (avatars.value.isNullOrEmpty()) {
             getAvatarsFromServer()
@@ -468,10 +473,12 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun getAvatarsFromServer() {
-        if (!hasConnection())
+        if (!hasConnection() || isAvatarsLoading)
             return
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatarsForLogin()) {
+            isAvatarsLoading = true
+            when (val result =
+                profileRepositoryUseCase.getAvatarsForLogin().also { isAvatarsLoading = false }) {
                 is Result.Success -> {
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList

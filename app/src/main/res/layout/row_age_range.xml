@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="40dp"
-    android:layout_height="40dp"
+    android:layout_width="@dimen/row_age_range_height"
+    android:layout_height="@dimen/row_age_range_height"
     android:layout_marginTop="@dimen/margin_padding_xTiny"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_margin="@dimen/margin_padding_small"

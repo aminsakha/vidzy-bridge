@@ -12,12 +12,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.google.common.collect.DiscreteDomain.integers
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginEnterDataBinding
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isVisible
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
@@ -68,9 +70,10 @@ class LoginEnterDataFragment : BaseFragment() {
 
     private fun initObservers() {
         viewModel.avatars.observe(viewLifecycleOwner) { avatars ->
-            stopAvatarLoading()
-            binding.avatarList.adapter?.let {
-                (it as HorizontalAvatarsAdapter).addAll(avatars)
+            avatarList.adapter?.let {
+                if (it.itemCount == 0) {
+                    (it as HorizontalAvatarsAdapter).addAll(avatars)
+                }
             }
         }
 
@@ -97,7 +100,6 @@ class LoginEnterDataFragment : BaseFragment() {
             val position = adapter.setCurrentAvatar(it)
             binding.avatarList.scrollToPosition(position)
         }
-        startAvatarLoading()
 
     }
 
@@ -122,18 +124,6 @@ class LoginEnterDataFragment : BaseFragment() {
         viewModel.userAge.let {
             val position = adapter.setCurrentAge(it)
             binding.ageList.scrollToPosition(position)
-        }
-    }
-
-    private fun startAvatarLoading() {
-        if (viewModel.getAvatars().isNullOrEmpty())
-            binding.avatarsLoading.start()
-    }
-
-    private fun stopAvatarLoading() {
-        try {
-            binding.avatarsLoading.stop()
-        } catch (e: Exception) {
         }
     }
 }

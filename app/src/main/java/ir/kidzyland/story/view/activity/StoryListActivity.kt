@@ -76,7 +76,7 @@ class StoryListActivity : BaseActivity() {
             })
 
             btnHome.setStoryClickListener {
-                onBackPressed()
+                showMainActivity()
             }
 
             btnProfile.setStoryClickListener {

@@ -5,7 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ActivityRetainedComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -19,7 +19,7 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class BindingStoryModule {
 
     @Binds
@@ -28,7 +28,7 @@ abstract class BindingStoryModule {
 
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ActivityComponent::class)
 class StoryModule {
 
     @Provides
