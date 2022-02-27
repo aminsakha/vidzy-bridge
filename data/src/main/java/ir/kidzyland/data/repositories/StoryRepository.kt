@@ -29,13 +29,5 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getStory(entityId)
     }
 
-    override suspend fun favStory(storyId: Int): Result<Unit> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getMyFavoriteStories(): Result<List<SingleStory>> {
-        TODO("Not yet implemented")
-    }
-
 
 }

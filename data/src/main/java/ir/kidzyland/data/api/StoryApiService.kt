@@ -45,7 +45,7 @@ interface StoryApiService {
     @GET("/api/Story/GetMyFavoriteStories")
     suspend fun getMyFavoriteStories(
         @Query("page") page: Int,
-        @Query("pageSize") pageSize: Int,
+        @Query("pageSize") pageSize: Int = 30,
     ): GenericResponse<StoryListResponse>
 
 

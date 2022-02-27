@@ -11,7 +11,7 @@ data class StoryItem(
     val imagesGallery: List<String>,
     val tags: List<String>?,
     val timelineId: Long,
-    val userPostInfo: UserPostInfoItem?,
+    val userPostInfo: UserPostInfoItem,
     val isFaved: Boolean
 )
 
@@ -35,5 +35,5 @@ data class UserPostInfoItem(
     val disliked: Boolean,
     val favorite: Boolean,
     val liked: Boolean,
-    val postId: Int
+    val postId: Long
 )

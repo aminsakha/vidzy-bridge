@@ -59,12 +59,34 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
 
-
     private fun initObservers() {
         viewModel.notLoggedIn.observe(this) {
             initOpenStoryButton()
         }
 
+        viewModel.isFav.observe(this) { isFav ->
+            changeFavBtnUi(isFav)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+    }
+
+    private fun changeFavBtnUi(isFav: Boolean) {
+        if (isFav)
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+        else
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
     }
 
     private fun initView() {
@@ -86,7 +108,9 @@ class StoryDetailsActivity : BaseActivity() {
             }
 
             btnFavStory.setStoryClickListener {
-
+                viewModel.story.value?.id?.let {
+                    viewModel.favStory(it)
+                }
             }
 
             btnShareStory.setStoryClickListener {

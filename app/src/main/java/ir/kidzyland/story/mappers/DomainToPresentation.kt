@@ -68,6 +68,7 @@ internal fun SingleStory.toPresentation(): StoryModel {
     return StoryModel(
         id = id,
         entityId = entityId,
+        postId = postId,
         imagesGallery = imagesGallery,
         storyCollectionId = storyCollectionId,
         tags = tags,

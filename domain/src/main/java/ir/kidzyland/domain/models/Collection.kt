@@ -3,6 +3,7 @@ package ir.kidzyland.domain.models
 data class Collection(
     override val id: Long,
     override val entityId: Long,
+    override val postId: Long,
     override val imagesGallery: List<String>?,
     override val storyCollectionId: Long?,
     override val tags: List<String>?,

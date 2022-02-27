@@ -102,6 +102,7 @@ internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
         id = id,
         entityId = entityId,
+        postId = userPostInfo.postId,
         imagesGallery = imagesGallery,
         tags = tags,
         timelineId = timelineId,
@@ -120,6 +121,12 @@ internal fun StoryItem.toDomain(): SingleStory {
         summaryFile = fields.summaryFile?.value,
         text = fields.text?.value,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false }
+    )
+}
+
+internal fun UserPostInfoItem.toDomain(): StoryInfo {
+    return StoryInfo(
+        favorite = favorite
     )
 }
 

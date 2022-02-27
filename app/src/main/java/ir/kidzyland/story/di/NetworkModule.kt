@@ -126,4 +126,10 @@ object NetworkModule {
         return retrofit.create(CrashApiService::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun providePostApiService(retrofit: Retrofit): PostApiService {
+        return retrofit.create(PostApiService::class.java)
+    }
+
 }

@@ -138,7 +138,11 @@ class MainActivity : BaseActivity() {
             }
 
             binding.btnFavList.setStoryClickListener {
-                //TODO
+                if (viewModel.isLoggedIn()) {
+                    startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
+                } else {
+                    showLoginActivity(true)
+                }
             }
         }
 

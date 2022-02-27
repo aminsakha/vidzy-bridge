@@ -150,14 +150,12 @@ public class MusicManager {
 
     public void pauseMusic() {
         if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
-            Log.d("test", "pauseMusic: ");
             mMediaPlayer.pause();
         }
     }
 
     public void resumeMusic() {
         if (mMediaPlayer != null && !mMediaPlayer.isPlaying() && !isMute) {
-            Log.d("test", "resumeMusic: ");
             mMediaPlayer.start();
         }
     }

@@ -121,6 +121,12 @@
     <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=story&amp;redirectUrl=/stories/</string>
 
 
+    <!--favourites-->
+    <string name="favourites_title">قصه‌هایی که دوست داری</string>
+    <string name="favourites_not_found_error">هنوز قصه‌ای رو انتخاب نکردی</string>
+    <string name="story_details_add_to_favourites">رفت تو لیست بازی هایی که دوست داری</string>
+    <string name="story_details_remove_from_favourites">از لیست بازی‌هایی که دوست داری حذف شد. بعداً دوباره امتحانش کن</string>
+
     <string name="text_story_text">از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد</string>
 
 </resources>

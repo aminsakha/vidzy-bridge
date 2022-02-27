@@ -158,5 +158,6 @@
     <dimen name="story_list_item_width">120dp</dimen>
     <dimen name="story_list_item_height">120dp</dimen>
     <dimen name="story_main_corner_size">8dp</dimen>
+    <dimen name="content_top_padding">20dp</dimen>
 
 </resources>

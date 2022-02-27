@@ -8,6 +8,7 @@ import kotlinx.android.parcel.Parcelize
 data class StoryModel(
     val id: Long,
     val entityId: Long,
+    val postId : Long,
     val imagesGallery: List<String>?,
     val storyCollectionId: Long?,
     val tags: List<String>?,

@@ -24,6 +24,7 @@ import javax.inject.Inject
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
+    private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
     private val storyPref: StoryPreferences
 ) {
@@ -132,6 +133,7 @@ class AuthDataSource @Inject constructor(
                     saveUserAccessToken(it.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
                     return if (!isNewUser) {
+                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                         getProfile(userEntity)
                     } else {
                         delay(2000)

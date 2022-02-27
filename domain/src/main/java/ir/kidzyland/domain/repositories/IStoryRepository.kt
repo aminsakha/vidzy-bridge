@@ -24,10 +24,6 @@ interface IStoryRepository {
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
-    suspend fun favStory(storyId: Int): Result<Unit>
-
-    suspend fun getMyFavoriteStories(): Result<List<SingleStory>>
-
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 
 
