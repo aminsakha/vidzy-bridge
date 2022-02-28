@@ -192,6 +192,7 @@ public class MusicManager {
             // if there's an existing stream playing already
             if (splashMediaPlayer == null) {
                 // create a new stream for the sound to play
+                //TODO Un commit later
                 //splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             }
             splashMediaPlayer.start();
