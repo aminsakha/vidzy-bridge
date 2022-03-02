@@ -40,7 +40,7 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(
-            storyPreferences.isUserLoggedIn(), true, entityId)
+            storyPreferences.isUserLoggedIn(), entityId)
 
 
 }

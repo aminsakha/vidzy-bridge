@@ -89,11 +89,11 @@ class SingleStoryActivity : BaseActivity() {
             storyText.movementMethod = ScrollingMovementMethod()
 
             btnPrevPic.setStoryClickListener {
-                storiesSlider.slideToNextPage()
+                storiesSlider.slideToPrevPage()
                 exo_progress.requestFocus()
             }
             btnNextPic.setStoryClickListener {
-                storiesSlider.slideToPrevPage()
+                storiesSlider.slideToNextPage()
                 exo_progress.requestFocus()
             }
 
@@ -134,7 +134,7 @@ class SingleStoryActivity : BaseActivity() {
 
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
-                    binding.storiesSlider.addSlides(slides.reversed().map { imageHash ->
+                    binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
                     binding.storyImage.gone()

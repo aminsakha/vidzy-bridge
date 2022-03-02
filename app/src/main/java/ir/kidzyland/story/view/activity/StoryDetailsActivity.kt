@@ -61,8 +61,25 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun initObservers() {
-        viewModel.notLoggedIn.observe(this) {
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             initOpenStoryButton()
+            if (notLoggedIn) {
+                binding.btnFavStory.setStoryClickListener {
+                    showLoginActivity(true)
+                }
+            } else {
+                binding.btnFavStory.setStoryClickListener {
+                    viewModel.story.value?.id?.let {
+                        viewModel.favStory(it)
+                    }
+                }
+            }
+        }
+
+        viewModel.story.observe(this) { story ->
+            story?.let {
+                viewModel.getFavFromDb(it.id)
+            }
         }
 
         viewModel.isFav.observe(this) { isFav ->
@@ -108,11 +125,6 @@ class StoryDetailsActivity : BaseActivity() {
                 MusicManager.getInstance().stopStoryTitleSound()
             }
 
-            btnFavStory.setStoryClickListener {
-                viewModel.story.value?.id?.let {
-                    viewModel.favStory(it)
-                }
-            }
 
             btnShareStory.setStoryClickListener {
                 sharePost(
@@ -150,7 +162,7 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + viewModel.story.value?.id
+        return getString(R.string.story_deep_link_url) + viewModel.story.value?.entityId
     }
 
 }

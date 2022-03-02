@@ -124,7 +124,7 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + storyModel?.id
+        return getString(R.string.story_deep_link_url) + storyModel?.entityId
     }
 
     private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {

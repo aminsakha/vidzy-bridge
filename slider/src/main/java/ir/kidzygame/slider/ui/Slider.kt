@@ -103,7 +103,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         }
         viewPager.adapter = adapter
         slideCount = slideList.size
-        viewPager.currentItem = slideCount - 1
+        viewPager.currentItem = 0
 
 
         if (!hideIndicators && slideCount > 1) {
@@ -160,7 +160,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     override fun run() {
-        slideToPrevPage()
+        slideToNextPage()
     }
 
     // setters

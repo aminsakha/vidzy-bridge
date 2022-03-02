@@ -43,13 +43,18 @@ class FavouriteDataSource @Inject constructor(
         return favDAO.getAll().map { it.postId }
     }
 
+    suspend fun isFav(postId: Long): Boolean {
+        return favDAO.isFav(postId)
+    }
+
+
     suspend fun deleteAll() {
         favDAO.removeAll()
     }
 
     fun getFavouritesFromServerAndSaveInDb() {
         CoroutineScope(Dispatchers.IO).launch {
-            when (val response = getFavGames(page = 1, pageSize = 100)) {
+            when (val response = getFavStories(page = 1, pageSize = 100)) {
                 is Result.Success -> {
                     val faves = response.data.map {
                         it.entityId
@@ -62,7 +67,7 @@ class FavouriteDataSource @Inject constructor(
     }
 
 
-    suspend fun getFavGames(page : Int, pageSize: Int): Result<List<SingleStory>> {
+    suspend fun getFavStories(page : Int, pageSize: Int): Result<List<SingleStory>> {
         return when (val response = storyApiService.getMyFavoriteStories(page, pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.entities.let {

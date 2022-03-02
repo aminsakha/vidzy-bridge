@@ -30,5 +30,9 @@ class FavouriteRepositoryUseCases @Inject constructor(private val iFavouriteRepo
 
     suspend fun deleteAllFav() = iFavouriteRepository.deleteAllFav()
 
+    suspend fun isFav(postId: Long) = iFavouriteRepository.isFav(postId)
+
+
+
 
 }

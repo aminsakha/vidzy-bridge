@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
@@ -23,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
 ) : BaseViewModel() {
 
     companion object {
@@ -167,6 +167,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.logout()) {
                 is Result.Success -> {
+                    favouriteRepositoryUseCases.deleteAllFav()
                     userLoggedOut.value = true
                 }
                 is Result.Error -> handleError(result.error)

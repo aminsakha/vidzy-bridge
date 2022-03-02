@@ -84,7 +84,6 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getStory(
         isLoggedIn: Boolean,
-        hasSubscription: Boolean,
         entityId: Long
     ): Result<SingleStory> {
         return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {

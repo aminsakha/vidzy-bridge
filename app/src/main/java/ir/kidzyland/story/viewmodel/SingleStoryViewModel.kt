@@ -106,7 +106,6 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.getSingleStory(entityId)) {
                 is Result.Success -> {
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
-                    //favedStateSwitched.value = result.data.isFaved
                     story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {

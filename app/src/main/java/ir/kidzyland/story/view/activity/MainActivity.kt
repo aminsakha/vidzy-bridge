@@ -41,12 +41,6 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        //   Logger.d("MainActivity", "RAM in Long = ${this.getDeviceRamSize()}")
-/*        if (this.getDeviceRamSize() <= MIN_RAM_REQUIRED && this.isTablet()) {
-            binding.bgAnim.stop()
-            binding.bgAnim.gone()
-        }*/
-
         binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
 
@@ -68,17 +62,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-/*        when {
+        when {
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
                     try {
-                        SingleStoryActivity.showStory(this, it.toLong())
+                        SingleStoryActivity.playStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SingleStoryActivity.showStory(this, it.toLong())
+                        SingleStoryActivity.playStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -87,7 +81,7 @@ class MainActivity : BaseActivity() {
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }
-        }*/
+        }
     }
 
 

@@ -69,6 +69,20 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
+    fun getFavFromDb(postId: Long) {
+        viewModelScope.launch {
+            when (val result = favouriteRepositoryUseCases.isFav(postId)) {
+                true -> {
+                    isFav.value = true
+                }
+                false -> {
+                    isFav.value = false
+                }
+            }
+        }
+    }
+
+
 
 
 

@@ -17,7 +17,9 @@
         android:fitsSystemWindows="true"
         android:gravity="center"
         android:animateLayoutChanges="true"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        >
 
         <TextView
             android:id="@+id/txtViewEnterCode"

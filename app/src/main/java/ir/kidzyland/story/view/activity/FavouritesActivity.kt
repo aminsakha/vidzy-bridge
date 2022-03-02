@@ -35,10 +35,13 @@ class FavouritesActivity : BaseActivity() {
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+            R.dimen.margin_padding_small
+        ) - 2 * resources.getDimensionPixelOffset(
+            R.dimen.margin_padding_xxxLarge
+        )) / rowCount
         favouritesList.adapter = GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-            SingleStoryActivity.playStory(this, story)
+            StoryDetailsActivity.showStory(this, story)
         })
         favouritesList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
@@ -57,11 +60,11 @@ class FavouritesActivity : BaseActivity() {
             favouritesLoading.changeState(isLoading)
         }
 
-        viewModel.videosUpdated.observe(this) { videos ->
+        viewModel.storiesUpdated.observe(this) { videos ->
             favouritesList.adapter?.let { (it as GridStoryListAdapter).addAll(videos) }
         }
 
-        viewModel.noVideosFound.observe(this) {
+        viewModel.noStoriesFound.observe(this) {
             if (it) {
                 favouritesNoData.unFade()
             } else {

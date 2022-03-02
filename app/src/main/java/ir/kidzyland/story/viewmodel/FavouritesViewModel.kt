@@ -17,11 +17,11 @@ class FavouritesViewModel @Inject constructor(
 ) : BaseViewModel() {
 
 
-    private val videos: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val videosUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
-    private var videosPageNum = 1
-    private var hasMoreVideos = true
+    private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
+    private var storiesPageNum = 1
+    private var hasMoreStories = true
 
     init {
         resetData()
@@ -29,41 +29,41 @@ class FavouritesViewModel @Inject constructor(
 
 
     fun resetData() {
-        videos.value = arrayListOf()
-        videosUpdated.value = arrayListOf()
-        noVideosFound.value = false
-        videosPageNum = 1
-        hasMoreVideos = true
+        stories.value = arrayListOf()
+        storiesUpdated.value = arrayListOf()
+        noStoriesFound.value = false
+        storiesPageNum = 1
+        hasMoreStories = true
 
         getFavouritesList()
     }
 
     fun getFavouritesList() {
-        if (isLoading() || !hasMoreVideos)
+        if (isLoading() || !hasMoreStories)
             return
 
         startLoading()
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum)
+            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = storiesPageNum)
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        hasMoreVideos = false
+                        hasMoreStories = false
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        videos.value?.addAll(result)
-                        videosUpdated.value = result.toMutableList()
-                        videosPageNum += 1
+                        stories.value?.addAll(result)
+                        storiesUpdated.value = result.toMutableList()
+                        storiesPageNum += 1
                     }
                 }
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
                             // show noData
-                            if (videosPageNum == 1)
-                                noVideosFound.value = true
+                            if (storiesPageNum == 1)
+                                noStoriesFound.value = true
                             else
-                                hasMoreVideos = false
+                                hasMoreStories = false
 
                         }
                         else -> handleError(response.error)
