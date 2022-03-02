@@ -25,7 +25,6 @@ class MainActivity : BaseActivity() {
 
     // Deep Link Actions
     companion object {
-        const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_STORY = "stories"
         private const val ACTION_EDIT_PROFILE = "profile"
 
@@ -70,9 +69,6 @@ class MainActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
 /*        when {
-            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
-            }
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
                     try {
@@ -88,7 +84,6 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
-
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }
@@ -197,7 +192,7 @@ class MainActivity : BaseActivity() {
                 }
             } else {
                 binding.btnProfile.setStoryClickListener {
-                    //TODO
+                    //TODO LATER
                     //ProfileActivity.showProfile(this)
                 }
             }

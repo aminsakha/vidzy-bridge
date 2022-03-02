@@ -102,7 +102,7 @@ internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
         id = id,
         entityId = entityId,
-        postId = userPostInfo.postId,
+        postId = userPostInfo?.postId,
         imagesGallery = imagesGallery,
         tags = tags,
         timelineId = timelineId,

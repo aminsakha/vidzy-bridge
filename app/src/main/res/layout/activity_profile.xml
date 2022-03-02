@@ -6,4 +6,53 @@
     android:layout_height="match_parent"
     tools:context=".view.activity.ProfileActivity">
 
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_child_profile" />
+
+
+    <com.lukedeighton.wheelview.WheelView
+        android:id="@+id/wheelView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:wheelColor="@color/transparent"
+        app:rotatableWheelDrawable="false"
+        app:selectionAngle="90.0"
+        app:wheelPosition="bottom"
+        app:wheelOffsetY="-100dp"
+        app:repeatItems="true"
+        app:wheelRadius="225dp"
+        app:wheelItemCount="20"
+        app:wheelPadding="13dp"
+        app:wheelItemRadius="30dp"/>
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:background="@drawable/bg_icon"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_back" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnLogout"
+        style="@style/ImageButton.Home"
+        android:layout_marginRight="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:padding="12dp"
+        android:background="@drawable/bg_icon"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_logout" />
+
+
+
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

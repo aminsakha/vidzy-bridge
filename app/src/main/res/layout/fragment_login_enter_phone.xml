@@ -15,8 +15,8 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:gravity="center"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/margin_padding_xxxLarge">
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        android:orientation="vertical">
 
 
         <TextView

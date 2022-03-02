@@ -62,7 +62,7 @@
     <dimen name="lottie_horizontal_progress_height">60dp</dimen>
 
 
-    <dimen name="edit_text_height">40dp</dimen>
+    <dimen name="edit_text_height">45dp</dimen>
 
     <!--button-->
     <dimen name="primary_btn_height">50dp</dimen>
@@ -110,7 +110,7 @@
 
     <dimen name="login_mobile_field_width">230dp</dimen>
     <dimen name="login_age_list_width">240dp</dimen>
-    <dimen name="login_avatar_list_height">40dp</dimen>
+    <dimen name="login_avatar_list_height">50dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
     <dimen name="login_otp_view_size">60dp</dimen>
     <dimen name="login_star_image_size">80dp</dimen>

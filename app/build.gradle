@@ -10,7 +10,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 1
-def versionPatch = 6
+def versionPatch = 7
 def versionDebug = 0
 
 android {
@@ -144,6 +144,8 @@ dependencies {
     implementation deps.lottie
     implementation deps.shadow_layout
     implementation deps.carousel_recyclerview
+    implementation deps.wheel_view
+
 
 
 

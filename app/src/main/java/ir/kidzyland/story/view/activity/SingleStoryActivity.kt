@@ -77,20 +77,9 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        // check for payment or deep link data
-        intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
-        }
+
     }
 
-
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-        when {
-            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                //dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
-            }
-        }
-    }
 
     private fun initViews() {
         binding.apply {

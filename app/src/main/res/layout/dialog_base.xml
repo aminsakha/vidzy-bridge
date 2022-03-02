@@ -2,34 +2,37 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_dialog">
+    android:background="@color/transparent">
 
     <LinearLayout
         android:id="@+id/buttonsParent"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/iconSize_xLarge"
         android:layout_gravity="bottom|center"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:gravity="center"
         android:orientation="horizontal">
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnPositive"
-            android:layout_width="@dimen/iconSize_xLarge"
-            android:layout_height="@dimen/iconSize_xLarge" />
+            style="@style/Text.White.Bold"
+            android:layout_width="130dp"
+            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:background="@drawable/bg_button_primary"
+            android:text="بله"
+            android:textSize="@dimen/text_size_header" />
 
-        <View
-            android:id="@+id/buttonDivider"
-            android:layout_width="1dp"
-            android:layout_height="@dimen/iconSize_large"
-            android:layout_marginLeft="@dimen/margin_padding_large"
-            android:layout_marginRight="@dimen/margin_padding_large"
-            android:background="@color/gray550" />
 
-        <androidx.appcompat.widget.AppCompatImageView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnNegative"
-            android:layout_width="@dimen/iconSize_xLarge"
-            android:layout_height="@dimen/iconSize_xLarge" />
+            style="@style/Text.White.Bold"
+            android:layout_width="130dp"
+            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:background="@drawable/bg_button_primary"
+            android:text="خیر"
+            android:textSize="@dimen/text_size_header" />
+
 
     </LinearLayout>
 

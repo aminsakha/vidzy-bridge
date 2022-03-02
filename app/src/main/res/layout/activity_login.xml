@@ -39,7 +39,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
-            android:layout_marginTop="@dimen/margin_padding_xxNormal"
             />
 
     </ScrollView>
@@ -60,21 +59,21 @@
     <TextView
         android:id="@+id/btnPrivacy"
         style="@style/Text.White.Bold"
-        android:layout_marginRight="@dimen/margin_padding_large"
+        android:layout_marginLeft="@dimen/margin_padding_large"
         android:text="@string/login_privacy"
         android:textSize="@dimen/margin_padding_normal"
+        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
-        app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
 
     <TextView
         android:id="@+id/btnAbout"
         style="@style/Text.White.Bold"
-        android:layout_marginLeft="@dimen/margin_padding_large"
         android:textSize="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_large"
         android:text="@string/login_about_page"
+        app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
-        app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
 
     <androidx.appcompat.widget.AppCompatImageView

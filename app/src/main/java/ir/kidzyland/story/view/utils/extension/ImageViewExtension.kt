@@ -20,7 +20,11 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.2&size = ${App.imageSize}"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.3&size = ${App.imageSize}"
+}
+
+fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
 }
 
 
@@ -65,6 +69,24 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
+        .transforms(
+            CenterCrop(),
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
+        //.placeholder(R.drawable.ic_story_placeholder)
+        .into(this)
+
+}
+
+fun ImageView.loadImageWithRoundedCornersLarge(hash: String?, cornerInPixel: Int) {
+    Glide
+        .with(context)
+        .load(createThumbNailUrlFromHashForDetails(hash))
         .transforms(
             CenterCrop(),
             RoundedCornersTransformations(

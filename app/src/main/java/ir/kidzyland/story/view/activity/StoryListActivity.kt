@@ -138,7 +138,7 @@ class StoryListActivity : BaseActivity() {
                 }
             } else {
                 binding.btnProfile.setStoryClickListener {
-                    //TODO
+                    //TODO LATER
                     //ProfileActivity.showProfile(this)
                 }
             }

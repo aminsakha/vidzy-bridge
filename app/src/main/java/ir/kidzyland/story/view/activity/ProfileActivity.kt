@@ -1,11 +1,159 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.os.Bundle
+import androidx.activity.viewModels
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.lukedeighton.wheelview.adapter.WheelAdapter
+import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityProfileBinding
+import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.viewmodel.ProfileViewModel
 
+
+@AndroidEntryPoint
 class ProfileActivity : BaseActivity() {
+
+
+    private lateinit var binding: ActivityProfileBinding
+
+    companion object {
+
+        fun showProfile(context: Context) {
+            context.startActivity(Intent(context, ProfileActivity::class.java))
+        }
+
+    }
+
+    private val viewModel: ProfileViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_profile)
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initViews()
+        initObservers()
     }
+
+    private fun initViews() {
+        binding.btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
+
+        binding.btnBack.setStoryClickListener {
+            //viewModel.setNewAvatar(newAvatar)
+            viewModel.updateProfile(
+                getString(
+                    R.string.profile_updated_successfully,
+                    viewModel.getUserName(this)
+                )
+            )
+            onBackPressed()
+        }
+    }
+
+    private fun initWheelView(avatars: List<AvatarsModel>) {
+        val hashes: MutableList<String> = arrayListOf()
+        avatars.forEach { avatarsModel ->
+            avatarsModel.categoryAvatars.forEach {
+                hashes.add(it)
+            }
+        }
+        binding.wheelView.setWheelItemCount(hashes.size)
+        val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+
+        hashes.forEachIndexed { index, hash ->
+            Glide.with(this)
+                .asDrawable()
+                .circleCrop()
+                .load(createImageUrlFromHash(hash))
+                .into(object : CustomTarget<Drawable>() {
+                    override fun onResourceReady(
+                        resource: Drawable,
+                        transition: Transition<in Drawable>?
+                    ) {
+                        avatarsDrawable.add(resource)
+                        if (index == hashes.size -1) {
+                            binding.wheelView.adapter = object : WheelAdapter {
+                                override fun getDrawable(position: Int): Drawable {
+                                    return avatarsDrawable[position]
+                                }
+
+                                override fun getCount(): Int {
+                                    return avatarsDrawable.size
+                                }
+                            }
+                        }
+                    }
+
+                    override fun onLoadCleared(placeholder: Drawable?) {
+
+                    }
+
+                })
+        }
+
+
+    }
+
+
+    private fun showConfirmLogoutDialog() {
+        DialogManager.showConfirmationDialog(this,
+            getString(R.string.dialog_logout_message),
+            onPositive = {
+                viewModel.logout()
+            }, onNegative = {
+                // just dismiss dialog, do nothing
+            })
+    }
+
+
+    private fun initObservers() {
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { loading ->
+            if (loading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+        viewModel.profile.observe(this) { user ->
+
+        }
+
+        viewModel.avatars.observe(this) { avatars ->
+            initWheelView(avatars)
+        }
+
+
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getProfile()
+        viewModel.getAvatars()
+    }
+
 }

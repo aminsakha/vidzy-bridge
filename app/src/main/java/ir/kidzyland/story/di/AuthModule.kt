@@ -12,6 +12,7 @@ import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.AuthRepository
 import ir.kidzyland.data.source.AuthDataSource
+import ir.kidzyland.data.source.FavouriteDataSource
 import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 
@@ -34,8 +35,9 @@ class AuthModule {
     fun provideAuthDataSource(
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
+        favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         storyPreferences: StoryPreferences,
-    ) = AuthDataSource(authApiService, profileApiService, userDAO, storyPreferences)
+    ) = AuthDataSource(authApiService, profileApiService, favouriteDataSource, userDAO, storyPreferences)
 
 }

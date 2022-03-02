@@ -51,9 +51,7 @@ class SplashActivity : AppCompatActivity() {
             txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
             lifecycleScope.launch {
-                //TODO Un commit later
-                //MusicManager.getInstance().playSplashSound(this@SplashActivity)
-
+                MusicManager.getInstance().playSplashSound(this@SplashActivity)
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
@@ -61,7 +59,7 @@ class SplashActivity : AppCompatActivity() {
                     override fun onAnimationEnd(animation: Animator?) {
                         super.onAnimationEnd(animation)
                         lifecycleScope.launch {
-                            delay(3000)
+                            delay(1000)
                             startMainActivity()
                         }
                     }

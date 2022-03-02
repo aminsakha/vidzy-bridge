@@ -11,7 +11,7 @@ data class StoryItem(
     val imagesGallery: List<String>,
     val tags: List<String>?,
     val timelineId: Long,
-    val userPostInfo: UserPostInfoItem,
+    val userPostInfo: UserPostInfoItem?,
     val isFaved: Boolean
 )
 

@@ -10,7 +10,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
@@ -41,13 +41,14 @@ class StoryDetailsActivity : BaseActivity() {
         handleIntent()
         initView()
         initObservers()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        CoroutineScope(Dispatchers.IO).launch {
-            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
-        }
         viewModel.getProfile()
     }
 
@@ -92,7 +93,7 @@ class StoryDetailsActivity : BaseActivity() {
     private fun initView() {
         binding.apply {
             storyTitle.text = viewModel.story.value?.persianName
-            storyImage.loadImageWithRoundedCorners(
+            storyImage.loadImageWithRoundedCornersLarge(
                 viewModel.story.value?.previewImage,
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
@@ -114,16 +115,14 @@ class StoryDetailsActivity : BaseActivity() {
             }
 
             btnShareStory.setStoryClickListener {
-                binding.btnShareStory.setStoryClickListener {
-                    sharePost(
-                        getString(
-                            R.string.story_share_description,
-                            viewModel.story.value?.persianName
-                        )
-                                + "\r\n"
-                                + shareUrl()
+                sharePost(
+                    getString(
+                        R.string.story_share_description,
+                        viewModel.story.value?.persianName
                     )
-                }
+                            + "\r\n"
+                            + shareUrl()
+                )
             }
 
             btnback.setStoryClickListener {

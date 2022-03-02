@@ -4,9 +4,12 @@
     <option name="filePathToZoomLevelMap">
       <map>
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_about_us_title.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_age_range.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_age_range_selected.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_primary.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_secondary.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_circular_avatar.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_confirmation_dialog.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_dependent_user.xml" value="0.2657407407407407" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_dialog.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_icon.xml" value="0.1" />
@@ -58,22 +61,24 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_favourites.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_login.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_main.xml" value="0.11900311526479751" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_profile.xml" value="0.24010416666666667" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_profile.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_single_story.xml" value="0.12" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_splash.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_details.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_list.xml" value="0.2" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_base.xml" value="0.25416666666666665" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_confirmation.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_base.xml" value="0.2" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_confirmation.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_loading.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_story_details.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_intro.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_about.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_dependent_users.xml" value="0.2" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.264" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_phone.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_validate_code.xml" value="0.4" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/player_control_view.xml" value="0.152" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_age_range.xml" value="0.72" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_avatar_cabins.xml" value="0.6" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_avatar_item.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_dependent_user.xml" value="0.6" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/row_grid_story.xml" value="0.4" />

@@ -4,7 +4,7 @@ sealed class Product {
     abstract val type : ProductType
     abstract val id: Long
     abstract val entityId: Long
-    abstract val postId : Long
+    abstract val postId : Long?
     abstract val imagesGallery: List<String>?
     abstract val storyCollectionId: Long?
     abstract val tags: List<String>?
