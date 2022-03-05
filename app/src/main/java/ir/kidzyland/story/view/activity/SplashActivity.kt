@@ -31,13 +31,18 @@ class SplashActivity : AppCompatActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        initViews()
+ //       initViews()
     }
 
     override fun onStart() {
         super.onStart()
 
         viewModel.resetUpdateCheckFlag()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        initViews()
     }
 
     override fun onStop() {

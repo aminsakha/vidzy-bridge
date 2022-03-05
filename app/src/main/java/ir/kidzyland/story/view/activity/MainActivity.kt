@@ -102,8 +102,8 @@ class MainActivity : BaseActivity() {
 
 
     override fun onStart() {
-        super.onStart()
         viewModel.playMainIntro(this)
+        super.onStart()
 
     }
 

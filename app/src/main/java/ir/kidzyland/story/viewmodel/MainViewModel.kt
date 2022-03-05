@@ -163,7 +163,6 @@ class MainViewModel @Inject constructor(
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
-                delay(500)
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
             }
         }

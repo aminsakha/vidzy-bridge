@@ -287,10 +287,10 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onResume() {
-        super.onResume()
         lifecycleScope.launch {
             MusicManager.getInstance().pauseMusic()
         }
+        super.onResume()
         hideSystemUi()
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
