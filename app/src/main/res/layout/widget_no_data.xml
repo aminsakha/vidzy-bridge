@@ -5,35 +5,42 @@
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_gravity="center"
+    android:layout_marginBottom="@dimen/margin_padding_xxNormal"
     android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
+        android:layout_alignParentBottom="true"
         android:gravity="center"
         android:orientation="vertical">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/icon"
-            android:layout_width="@dimen/nodata_icon_size"
-            android:layout_height="@dimen/nodata_icon_size"
-            android:background="?android:attr/selectableItemBackground"/>
 
         <TextView
             android:id="@+id/title"
             style="@style/Text.White.Bold"
+            android:textSize="@dimen/text_size_header"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/black_transparent_25"
             android:layout_marginLeft="@dimen/nodata_side_margin"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/nodata_side_margin"
-            android:layout_marginBottom="@dimen/margin_padding_xNormal"/>
+            android:layout_marginBottom="@dimen/margin_padding_xSmall" />
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/nodata_icon_size_width"
+            android:layout_height="@dimen/nodata_icon_size_height"
+            android:background="?android:attr/selectableItemBackground" />
+
 
         <!--main button-->
         <TextView
-            tools:text="تلاش مجدد"
             android:id="@+id/btnNoDataAction"
             style="@style/Button.Primary.NoData"
-            android:layout_gravity="center"/>
+            android:layout_gravity="center"
+            tools:text="تلاش مجدد" />
 
     </LinearLayout>
 

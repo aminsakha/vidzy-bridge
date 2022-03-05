@@ -65,7 +65,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun handleIntentData() {
-        // get game data from intent
+        // get story data from intent
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)

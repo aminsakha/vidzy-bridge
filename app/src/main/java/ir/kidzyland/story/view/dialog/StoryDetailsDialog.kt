@@ -25,13 +25,22 @@ import kotlinx.coroutines.launch
 
 class StoryDetailsDialog : BaseDialog() {
 
+    private lateinit var onFavClick: (Long) -> Unit
+    private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
 
-    fun setValues(storyModel: StoryModel, isLogin: Boolean): StoryDetailsDialog {
+    fun setValues(
+        storyModel: StoryModel,
+        isFav: Boolean,
+        onFavClick: (Long) -> Unit,
+        isLogin: Boolean
+    ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
+        this.isFav = isFav
+        this.onFavClick = onFavClick
         return this
     }
 
@@ -56,6 +65,11 @@ class StoryDetailsDialog : BaseDialog() {
     private fun initView() {
         initOpenStoryButton()
         binding.apply {
+            if (isFav)
+                btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            else
+                btnFavStory.setImageResource(R.drawable.ic_fav)
+
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
                 storyModel?.previewImage,
@@ -75,7 +89,14 @@ class StoryDetailsDialog : BaseDialog() {
             }
 
             btnFavStory.setStoryClickListener {
-
+                if (isLogin) {
+                    storyModel?.id?.let {
+                        onFavClick(it)
+                        toggleFav()
+                    }
+                } else {
+                    showLoginActivity(true)
+                }
             }
 
             btnShareStory.setStoryClickListener {
@@ -98,6 +119,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }, 500)
 
+        }
+    }
+
+    private fun toggleFav() {
+        isFav = if (isFav) {
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            false
+        } else {
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            true
         }
     }
 

@@ -21,7 +21,6 @@ class FavouritesViewModel @Inject constructor(
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
     private var storiesPageNum = 1
-    private var hasMoreStories = true
 
     init {
         resetData()
@@ -33,38 +32,32 @@ class FavouritesViewModel @Inject constructor(
         storiesUpdated.value = arrayListOf()
         noStoriesFound.value = false
         storiesPageNum = 1
-        hasMoreStories = true
 
         getFavouritesList()
     }
 
     fun getFavouritesList() {
-        if (isLoading() || !hasMoreStories)
+        if (isLoading())
             return
 
         startLoading()
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = storiesPageNum)
+            when (val response = favouriteRepositoryUseCase.getFavourites()
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        hasMoreStories = false
+                        noStoriesFound.value = true
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         stories.value?.addAll(result)
                         storiesUpdated.value = result.toMutableList()
-                        storiesPageNum += 1
                     }
                 }
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
                             // show noData
-                            if (storiesPageNum == 1)
                                 noStoriesFound.value = true
-                            else
-                                hasMoreStories = false
-
                         }
                         else -> handleError(response.error)
                     }

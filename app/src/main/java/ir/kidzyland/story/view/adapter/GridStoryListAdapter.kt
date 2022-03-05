@@ -38,9 +38,6 @@ class GridStoryListAdapter(
             binding.story = story
             binding.executePendingBindings()
 
-            /* if (isSubsActivated) {
-                 binding.videoLockParent.gone()
-             }*/
 
             binding.parent.layoutParams.width = itemWidth
             binding.parent.layoutParams.height = (itemWidth * 1.32f).toInt()

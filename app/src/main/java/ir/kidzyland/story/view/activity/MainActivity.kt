@@ -26,6 +26,7 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         private const val ACTION_OPEN_STORY = "stories"
+        private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
 
     }
@@ -73,6 +74,21 @@ class MainActivity : BaseActivity() {
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -150,10 +166,17 @@ class MainActivity : BaseActivity() {
                     val storyItem =
                         StoryImageView(this, story.previewImage, viewModel.positions[index])
                     storyItem.setStoryClickListener {
+                        //TODO Fix bug for first time don't have valid data
+                        viewModel.getFavFromDb(story.id)
+                        val isFav = viewModel.isFav.value
                         DialogManager.showStoryDetailsDialog(
                             this,
                             story,
-                            viewModel.isLoggedIn()
+                            viewModel.isLoggedIn(),
+                            isFav?:story.isFaved,
+                            onFavClick = {
+                                viewModel.favStory(story)
+                            }
                         )
                     }
                     binding.storiesParent.addView(storyItem, params)

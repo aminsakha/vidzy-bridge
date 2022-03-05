@@ -6,6 +6,7 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_about_us_title.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_age_range.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_age_range_selected.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_branches.xml" value="0.4" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_primary.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_button_secondary.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_circular_avatar.xml" value="0.2703125" />
@@ -19,7 +20,7 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main.xml" value="2.4" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_1.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_no_anim_1.xml" value="0.2703125" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_no_anim_2.xml" value="0.72" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_no_anim_2.xml" value="0.264" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_no_anim_3.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_no_anim_4.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/bg_main_page_story.xml" value="0.2703125" />
@@ -44,6 +45,7 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_check_mark.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_close.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_next_pic.xml" value="0.2703125" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_no_fav_story.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_no_video.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_pause.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/ic_play_button.xml" value="0.2703125" />
@@ -58,17 +60,17 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/player_scruber.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/round_corners.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_crash.xml" value="0.25416666666666665" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_favourites.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_favourites.xml" value="0.264" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_login.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_main.xml" value="0.11900311526479751" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_profile.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_single_story.xml" value="0.12" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_splash.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_details.xml" value="0.2" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_list.xml" value="0.2" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_story_list.xml" value="0.1" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_base.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_confirmation.xml" value="0.2" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_loading.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_loading.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/dialog_story_details.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_intro.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_about.xml" value="0.176" />

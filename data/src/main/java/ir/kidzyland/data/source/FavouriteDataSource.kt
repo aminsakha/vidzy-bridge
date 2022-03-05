@@ -54,7 +54,7 @@ class FavouriteDataSource @Inject constructor(
 
     fun getFavouritesFromServerAndSaveInDb() {
         CoroutineScope(Dispatchers.IO).launch {
-            when (val response = getFavStories(page = 1, pageSize = 100)) {
+            when (val response = getFavStories()) {
                 is Result.Success -> {
                     val faves = response.data.map {
                         it.entityId
@@ -67,8 +67,8 @@ class FavouriteDataSource @Inject constructor(
     }
 
 
-    suspend fun getFavStories(page : Int, pageSize: Int): Result<List<SingleStory>> {
-        return when (val response = storyApiService.getMyFavoriteStories(page, pageSize)) {
+    suspend fun getFavStories(): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getMyFavoriteStories()) {
             is NetworkResponse.Success -> {
                 response.body.entities.let {
                     if (it.isNotEmpty())

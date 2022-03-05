@@ -54,7 +54,7 @@
 
 
     <!--Loading-->
-    <dimen name="lottie_progress_size">70dp</dimen>
+    <dimen name="lottie_progress_size">220dp</dimen>
     <dimen name="lottie_horizontal_progress_width">60dp</dimen>
     <dimen name="lottie_horizontal_progress_height">60dp</dimen>
 

@@ -9,7 +9,7 @@ interface IFavouriteRepository {
     /**
      * Server
      */
-    suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<SingleStory>>
+    suspend fun getFavourites(): Result<List<SingleStory>>
 
     suspend fun favPost(postId: Long): Result<StoryInfo>
 

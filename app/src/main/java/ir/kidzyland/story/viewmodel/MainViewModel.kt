@@ -37,6 +37,7 @@ class MainViewModel @Inject constructor(
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedStory : StoryModel? = null
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
@@ -89,7 +90,7 @@ class MainViewModel @Inject constructor(
     }
 
 
-    fun favStory(storyId: Long) {
+    fun favStory(story: StoryModel) {
         if (!hasConnection())
             return
 
@@ -101,18 +102,20 @@ class MainViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                favouriteRepositoryUseCases.favPost(storyId).also { stopLoading() }) {
+                favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }) {
                 is Result.Success -> {
                     if (result.data.favorite) {
                         isFav.value = true
+                        story.isFaved = true
                         messageEvent.value =
                             MessageEvent(textRes = R.string.story_details_add_to_favourites)
-                        favouriteRepositoryUseCases.insertFav(storyId)
+                        favouriteRepositoryUseCases.insertFav(story.id)
                     } else {
                         isFav.value = false
+                        story.isFaved = false
                         messageEvent.value =
                             MessageEvent(textRes = R.string.story_details_remove_from_favourites)
-                        favouriteRepositoryUseCases.deleteFav(storyId)
+                        favouriteRepositoryUseCases.deleteFav(story.id)
                     }
                 }
                 is Result.Error -> handleError(result.error)

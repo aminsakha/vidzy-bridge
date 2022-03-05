@@ -35,8 +35,8 @@ class FavouriteRepository @Inject constructor(
         return favouriteDataSource.isFav(postId)
     }
 
-    override suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<SingleStory>> {
-        return favouriteDataSource.getFavStories(page = pageNum, 30)
+    override suspend fun getFavourites(): Result<List<SingleStory>> {
+        return favouriteDataSource.getFavStories()
     }
 
     override suspend fun favPost(postId: Long): Result<StoryInfo> {
