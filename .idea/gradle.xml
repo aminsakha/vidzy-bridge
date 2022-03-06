@@ -15,6 +15,7 @@
             <option value="$PROJECT_DIR$/domain" />
             <option value="$PROJECT_DIR$/keyboardvisibility" />
             <option value="$PROJECT_DIR$/logger" />
+            <option value="$PROJECT_DIR$/shadowLayout" />
             <option value="$PROJECT_DIR$/slider" />
           </set>
         </option>

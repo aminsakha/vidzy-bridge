@@ -32,17 +32,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
-        app:layout_constraintTop_toTopOf="parent"
+        android:src="@drawable/bg_leaves"
         app:layout_constraintStart_toStartOf="parent"
-        android:src="@drawable/bg_leaves" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
+        android:src="@drawable/bg_branches"
         app:layout_constraintStart_toStartOf="parent"
-        android:src="@drawable/bg_branches" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <ImageView
@@ -88,15 +88,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnBackParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_marginLeft="@dimen/margin_padding_xNormal"
-        android:layout_marginTop="@dimen/home_top_margin"
-        android:background="@drawable/bg_icon"
-        android:src="@drawable/ic_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_marginTop="@dimen/content_top_padding"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnBack"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            android:src="@drawable/ic_back" />
+
+    </com.gigamole.library.ShadowLayout>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

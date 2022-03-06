@@ -57,7 +57,7 @@ class FavouriteDataSource @Inject constructor(
             when (val response = getFavStories()) {
                 is Result.Success -> {
                     val faves = response.data.map {
-                        it.entityId
+                        it.id
                     }
                     insertAllFav(faves)
                 }

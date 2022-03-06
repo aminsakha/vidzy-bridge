@@ -118,8 +118,10 @@ dependencies {
 
     implementation project(path: ':data')
     implementation project(path: ':slider')
-    //    implementation project(path: ':shadowLayout')
+    implementation project(path: ':shadowLayout')
     implementation project(path: ':keyboardvisibility')
+    implementation project(path: ':logger')
+
 
     //kotlin
     implementation deps.kotlin
@@ -134,7 +136,6 @@ dependencies {
 
     //Crash Reporter && analytics
 //    implementation deps.metrix
-    implementation project(path: ':logger')
 
     //UI
     implementation deps.app_compat

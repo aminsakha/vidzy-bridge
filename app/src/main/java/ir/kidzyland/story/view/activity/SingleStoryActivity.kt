@@ -22,6 +22,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -83,6 +84,8 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun initViews() {
         binding.apply {
+            storyTitle.text = viewModel.getStoryTitle()
+
             btnStoryText.setStoryClickListener {
                 animateStoryTextParent()
             }
@@ -100,10 +103,6 @@ class SingleStoryActivity : BaseActivity() {
             btnback.setStoryClickListener {
                 onBackPressed()
             }
-
-            btnMuteUnMute.setStoryClickListener {
-                viewModel.toggleStorySound()
-            }
         }
 
     }
@@ -111,10 +110,8 @@ class SingleStoryActivity : BaseActivity() {
     private fun animateStoryTextParent() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
-            binding.btnMuteUnMute.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
-            binding.btnMuteUnMute.show()
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
         }
@@ -269,28 +266,18 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
-
-
         viewModel.story.observe(this) {
             setStory(it)
         }
     }
 
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.btnMuteUnMute.setImageResource(R.drawable.ic_mute_story)
-        else
-            binding.btnMuteUnMute.setImageResource(R.drawable.ic_un_mute)
-    }
 
     override fun onResume() {
+        super.onResume()
         lifecycleScope.launch {
+            delay(100)
             MusicManager.getInstance().pauseMusic()
         }
-        super.onResume()
         hideSystemUi()
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
