@@ -39,7 +39,8 @@
 
         <TextView
             android:id="@+id/optCodeTimer"
-            style="@style/Text.Secondary"
+            style="@style/Text.White"
+            android:layout_marginTop="@dimen/margin_padding_small"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
             android:textSize="@dimen/text_size_normal" />
 
@@ -48,6 +49,7 @@
             style="@style/Button"
             android:onClick="@{() -> viewModel.requestForOtp()}"
             android:layout_marginTop="@dimen/margin_padding_normal"
+            android:textSize="@dimen/text_size_xNormal"
             android:text="@string/login_validate_send_code_again"/>
 
     </LinearLayout>

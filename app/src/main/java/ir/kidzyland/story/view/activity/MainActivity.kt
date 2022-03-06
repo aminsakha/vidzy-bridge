@@ -173,7 +173,7 @@ class MainActivity : BaseActivity() {
                             this,
                             story,
                             viewModel.isLoggedIn(),
-                            isFav?:story.isFaved,
+                            isFav ?: story.isFaved,
                             onFavClick = {
                                 viewModel.favStory(story)
                             }

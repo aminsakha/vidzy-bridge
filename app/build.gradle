@@ -10,8 +10,8 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 1
-def versionPatch = 7
-def versionDebug = 02
+def versionPatch = 8
+def versionDebug = 0
 
 android {
     compileSdkVersion build_versions.compile_sdk

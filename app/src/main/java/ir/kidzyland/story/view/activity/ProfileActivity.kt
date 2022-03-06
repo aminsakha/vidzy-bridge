@@ -50,7 +50,6 @@ class ProfileActivity : BaseActivity() {
         binding.btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
 
         binding.btnBack.setStoryClickListener {
-            //viewModel.setNewAvatar(newAvatar)
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
@@ -67,6 +66,9 @@ class ProfileActivity : BaseActivity() {
             avatarsModel.categoryAvatars.forEach {
                 hashes.add(it)
             }
+        }
+        binding.wheelView.setOnWheelAngleChangeListener {
+
         }
         binding.wheelView.setWheelItemCount(hashes.size)
         val avatarsDrawable: MutableList<Drawable> = arrayListOf()
@@ -85,6 +87,9 @@ class ProfileActivity : BaseActivity() {
                         if (index == hashes.size -1) {
                             binding.wheelView.adapter = object : WheelAdapter {
                                 override fun getDrawable(position: Int): Drawable {
+                                    binding.wheelView.setOnWheelItemSelectedListener { parent, itemDrawable, position ->
+                                        viewModel
+                                    }
                                     return avatarsDrawable[position]
                                 }
 

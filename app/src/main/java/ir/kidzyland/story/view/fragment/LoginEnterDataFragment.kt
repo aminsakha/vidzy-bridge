@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import com.jackandphantom.carouselrecyclerview.CarouselLayoutManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginEnterDataBinding
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
@@ -21,7 +22,6 @@ import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
 class LoginEnterDataFragment : BaseFragment() {
 
@@ -70,10 +70,16 @@ class LoginEnterDataFragment : BaseFragment() {
 
     private fun initObservers() {
         viewModel.avatars.observe(viewLifecycleOwner) { avatars ->
-            avatarList.adapter?.let {
+            binding.avatarList.adapter?.let {
+                viewModel.userAvatar = avatars[0]
                 if (it.itemCount == 0) {
                     (it as HorizontalAvatarsAdapter).addAll(avatars)
                 }
+                binding.avatarList.setItemSelectListener(object : CarouselLayoutManager.OnSelected {
+                    override fun onItemSelected(position: Int) {
+                        viewModel.userAvatar = avatars[position]
+                    }
+                })
             }
         }
 
@@ -88,20 +94,17 @@ class LoginEnterDataFragment : BaseFragment() {
      * Avatars List
      */
     private fun initAvatarsList() {
-        binding.avatarList.layoutManager =
-            LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
-        binding.avatarList.itemAnimator = DefaultItemAnimator()
-        binding.avatarList.setHasFixedSize(true)
-        val adapter = HorizontalAvatarsAdapter(viewModel.getAvatars()) { selectedAvatar ->
-            viewModel.userAvatar = selectedAvatar
-        }
-        binding.avatarList.adapter = adapter
-        viewModel.userAvatar.let {
-            val position = adapter.setCurrentAvatar(it)
-            binding.avatarList.scrollToPosition(position)
-        }
+        binding.avatarList.adapter = HorizontalAvatarsAdapter(viewModel.getAvatars())
+        binding.avatarList.apply {
+            set3DItem(false)
+            setAlpha(true)
+            setInfinite(true)
+            setIntervalRatio(1f)
+            setFlat(false)
 
+        }
     }
+
 
     private fun initAgeRangeList() {
         binding.ageList.layoutManager =

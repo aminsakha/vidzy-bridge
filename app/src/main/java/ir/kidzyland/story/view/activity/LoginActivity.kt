@@ -87,9 +87,9 @@ class LoginActivity : BaseActivity()/*, SMSReceiver.OTPReceiveListener */ {
             }
 
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
-                binding.btnLoginAction.hide()
+                binding.btnLoginActionParent.hide()
             } else {
-                binding.btnLoginAction.show()
+                binding.btnLoginActionParent.show()
             }
         }
 
