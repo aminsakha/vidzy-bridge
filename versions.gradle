@@ -15,6 +15,7 @@ versions.activity_ktx = "1.4.0"
 versions.fragment_ktx = "1.4.0"
 //Google & Firebase
 versions.playservice_gradle_plugin = "4.3.8"
+versions.playservice_auth = "17.0.0"
 versions.firebase = "28.0.1"
 //UI
 versions.appcompat = "1.4.1"
@@ -78,6 +79,7 @@ deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions
 
 //PlayService & Firebase
 deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
+deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.playservice_auth"
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"

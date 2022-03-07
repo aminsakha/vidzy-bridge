@@ -35,8 +35,6 @@
 
             <ImageView
                 android:id="@+id/storyPicture"
-                cornerRadius="@{@dimen/home_story_row_image_corner_radius}"
-                imageUrl="@{story.previewImage}"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 tools:background="@mipmap/test_image" />

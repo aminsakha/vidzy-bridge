@@ -205,6 +205,9 @@ class SingleStoryActivity : BaseActivity() {
                 viewModel.stopPlayer()
             }
             exo_progress.requestFocus()
+            this.setProgressUpdateListener { position, bufferedPosition ->
+                exo_progress.setPosition(position)
+            }
         }
     }
 

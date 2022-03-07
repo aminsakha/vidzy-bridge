@@ -3,7 +3,7 @@ plugins {
     id 'kotlin-android'
     id 'kotlin-android-extensions'
     id 'kotlin-kapt'
-//    id 'com.google.gms.google-services'
+    id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
 }
 
@@ -130,12 +130,12 @@ dependencies {
     implementation deps.fragment_ktx
 
     //Firebase
-//    implementation platform(deps.firebase)
-//    implementation deps.firebase_analytics
-//    implementation deps.firebase_messaging
+    implementation platform(deps.firebase)
+    implementation deps.firebase_analytics
+    implementation deps.firebase_messaging
 
     //Crash Reporter && analytics
-//    implementation deps.metrix
+    implementation deps.metrix
 
     //UI
     implementation deps.app_compat
@@ -160,7 +160,6 @@ dependencies {
 
     //Architecture components
     implementation deps.lifecycle.runtime
-    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
     kapt deps.lifecycle.compiler
     //combined LiveData
     implementation deps.lifecycle.combine_livedata
@@ -179,6 +178,9 @@ dependencies {
     implementation deps.retrofit.moshi_converter
     implementation deps.okhttp_logging_interceptor
     implementation deps.network_connection
+
+    //Auto read otp code
+    implementation deps.playservice_auth
 
     //Database
     implementation deps.room.runtime
