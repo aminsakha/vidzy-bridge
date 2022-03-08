@@ -35,10 +35,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("../StoryKeystore")
-            storePassword "j5Myg#2DU+56wzV*"
-            keyAlias "story"
-            keyPassword "j5Myg#2DU+56wzV*"
+            storeFile file("../kidzy")
+            storePassword "64]3e(Hnd\$`.x@8?"
+            keyAlias "parandeh"
+            keyPassword "37yPmRgeZ4UFbyFa"
         }
     }
 
@@ -69,6 +69,7 @@ android {
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
 
