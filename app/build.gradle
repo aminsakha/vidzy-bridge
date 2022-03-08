@@ -35,10 +35,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("../StoryKeystore")
-            storePassword "j5Myg#2DU+56wzV*"
-            keyAlias "story"
-            keyPassword "j5Myg#2DU+56wzV*"
+            storeFile file("../kidzy")
+            storePassword "64]3e(Hnd\$`.x@8?"
+            keyAlias "parandeh"
+            keyPassword "37yPmRgeZ4UFbyFa"
         }
     }
 
@@ -63,16 +63,14 @@ android {
         }
 
         release {
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
-
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+
         }
     }
 
