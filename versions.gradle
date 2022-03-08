@@ -16,13 +16,12 @@ versions.fragment_ktx = "1.3.4"
 //Google & Firebase
 versions.playservice_gradle_plugin = "4.3.8"
 versions.playservice_auth = "17.0.0"
+versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
 versions.crashlytics_gradle_plugin = "2.4.1"
 // SonarQube
 versions.sonar = "3.3"
 
-//App Metrica
-versions.metrica  = "3.16.2"
 //UI
 versions.appcompat = "1.3.0"
 versions.material = "1.1.0"
@@ -74,8 +73,12 @@ versions.glide = "4.11.0"
 versions.crash_reporter = "1.1.0"
 // Logger
 versions.logger = "2.2.0"
+
 //Metrix
 versions.metrix ="1.1.5"
+//AdTrace
+versions.adtrace ="1.0.3"
+versions.install_referrer ="1.1.2"
 
 versions.multidex = "2.0.1"
 
@@ -105,6 +108,7 @@ deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions
 //PlayService & Firebase
 deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
 deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.playservice_auth"
+deps.playservice_ads = "com.google.android.gms:play-services-ads-identifier:$versions.playservice_ads"
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
@@ -115,6 +119,9 @@ deps.sonar = "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:$versions.s
 
 //Metrix
 deps.metrix = "ir.metrix:metrix:$versions.metrix"
+//AdTrace
+deps.adtrace = "io.adtrace:android-sdk:$versions.adtrace"
+deps.install_referrer = "com.android.installreferrer:installreferrer:$versions.install_referrer"
 
 deps.annotations = "androidx.annotation:annotation:$versions.annotations"
 deps.app_compat = "androidx.appcompat:appcompat:$versions.appcompat"

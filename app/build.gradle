@@ -142,7 +142,9 @@ dependencies {
     implementation deps.playservice_auth
 
     //Crash Reporter && analytics
-    implementation deps.metrix
+//    implementation deps.metrix
+    implementation deps.adtrace
+    implementation deps.install_referrer
 
     //logger
     implementation project(path: ':logger')
