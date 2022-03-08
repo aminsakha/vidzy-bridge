@@ -3,8 +3,9 @@ package ir.vidzy.data.firebase
 
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
+import io.adtrace.sdk.AdTrace
+import io.adtrace.sdk.AdTraceEvent
 import ir.kidzy.logger.Logger
-import ir.metrix.Metrix
 import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
@@ -41,53 +42,53 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
         // Metrix
-        private const val METRIX_OPEN_APP_LOGIN_MODE = "fyqgl"
-        private const val METRIX_LOGIN_DEPENDENT_USER = "ibopl"
-        private const val METRIX_SIGNUP_DEPENDENT_USER = "exaxq"
-        private const val METRIX_PLAY_VIDEO = "cetgx"
-        private const val METRIX_OPEN_COLLECTION = "ubbet"
-        private const val METRIX_OPEN_SEASON = "hcbnc"
-        private const val METRIX_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE = "frxgj"
-        private const val METRIX_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE = "ieeby"
-        private const val METRIX_CLICK_ON_ABOUT_US = "tnoah"
-        private const val METRIX_CLICK_ON_PRIVACY = "kvicp"
-        private const val METRIX_CLICK_ON_FAVE = "fcldm"
-        private const val METRIX_CLICK_ON_SHARE = "lzkfq"
-        private const val METRIX_CLICK_ON_VIDEO = "vjtfk"
-        private const val METRIX_SELECT_SUBSCRIPTION_TO_BUY = "yijzi"
-        private const val METRIX_FAILED_PAYMENTS = "nvxwy"
-        private const val METRIX_SUCCESSFUL_PAYMENTS = "jbyru"
-        private const val METRIX_CLICK_ON_PAY_BY_CREDIT = "dqnhl"
-        private const val METRIX_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "nmrur"
-        private const val METRIX_SEND_MOBILE_NUMBER = "gambr"
-        private const val METRIX_SELECT_USER_FROM_LIST = "kkyvo"
-        private const val METRIX_SEND_USER_INFO = "ypgpq"
-        private const val METRIX_SEND_OTP_CODE = "cksma"
-        private const val METRIX_GET_TOKEN = "gepos"
+        private const val METRIX_OPEN_APP_LOGIN_MODE = "1zl7ea"
+        private const val METRIX_LOGIN_DEPENDENT_USER = "0yftu2"
+        private const val METRIX_SIGNUP_DEPENDENT_USER = "ju8n7s"
+        private const val METRIX_PLAY_VIDEO = "mvc3jq"
+        private const val METRIX_OPEN_COLLECTION = "i2hq9n"
+        private const val METRIX_OPEN_SEASON = "ax34yv"
+        private const val METRIX_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE = "v3i9ma"
+        private const val METRIX_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE = "0jeg8l"
+        private const val METRIX_CLICK_ON_ABOUT_US = "v6ynv5"
+        private const val METRIX_CLICK_ON_PRIVACY = "wscec4"
+        private const val METRIX_CLICK_ON_FAVE = "prx3go"
+        private const val METRIX_CLICK_ON_SHARE = "a7so2p"
+        private const val METRIX_CLICK_ON_VIDEO = "l83yub"
+        private const val METRIX_SELECT_SUBSCRIPTION_TO_BUY = "fst75n"
+        private const val METRIX_FAILED_PAYMENTS = "cj7ce7"
+        private const val METRIX_SUCCESSFUL_PAYMENTS = "z4gyzv"
+        private const val METRIX_CLICK_ON_PAY_BY_CREDIT = "dkt2ze"
+        private const val METRIX_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "8al1fb"
+        private const val METRIX_SEND_MOBILE_NUMBER = "z9yjx6"
+        private const val METRIX_SELECT_USER_FROM_LIST = "4r2nu4"
+        private const val METRIX_SEND_USER_INFO = "n2zsh4"
+        private const val METRIX_SEND_OTP_CODE = "h1ut6c"
+        private const val METRIX_GET_TOKEN = "b1fx7n"
     }
 
     fun loginAsDependentUser() {
         Logger.d(ANALYTICS_EVENTS," :loginAsDependentUser()")
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
-        sendMetrixEvent(METRIX_LOGIN_DEPENDENT_USER)
+        sendAdTraceEvent(METRIX_LOGIN_DEPENDENT_USER)
     }
 
     fun signupAsDependentUser() {
         Logger.d(ANALYTICS_EVENTS," :registerAsDependentUser()")
         sendFirebaseEvent(FIREBASE_SIGNUP_DEPENDENT_USER)
-        sendMetrixEvent(METRIX_SIGNUP_DEPENDENT_USER)
+        sendAdTraceEvent(METRIX_SIGNUP_DEPENDENT_USER)
     }
 
     fun clickOnAboutUs() {
         Logger.d(ANALYTICS_EVENTS," :clickOnAboutUs()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_ABOUT_US)
-        sendMetrixEvent(METRIX_CLICK_ON_ABOUT_US)
+        sendAdTraceEvent(METRIX_CLICK_ON_ABOUT_US)
     }
 
     fun clickOnAboutUsOnPrivacy() {
         Logger.d(ANALYTICS_EVENTS," :clickOnAboutUsOnPrivacy()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PRIVACY)
-        sendMetrixEvent(METRIX_CLICK_ON_PRIVACY)
+        sendAdTraceEvent(METRIX_CLICK_ON_PRIVACY)
     }
 
     fun playVideoEvent(title: String) {
@@ -97,7 +98,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_PLAY_VIDEO, hashMap)
+        sendAdTraceEvent(METRIX_PLAY_VIDEO, hashMap)
     }
 
     fun openCollectionEvent(title: String) {
@@ -107,7 +108,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_OPEN_COLLECTION, hashMap)
+        sendAdTraceEvent(METRIX_OPEN_COLLECTION, hashMap)
     }
 
     fun openSeasonEvent(title: String) {
@@ -117,26 +118,26 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_OPEN_SEASON, hashMap)
+        sendAdTraceEvent(METRIX_OPEN_SEASON, hashMap)
     }
 
 
     fun openSubscriptionFromProfilePage() {
         Logger.d(ANALYTICS_EVENTS," :openSubscriptionFromProfilePage()")
         sendFirebaseEvent(FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
-        sendMetrixEvent(METRIX_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
+        sendAdTraceEvent(METRIX_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
     }
 
     fun openSubscriptionFromSinglePage() {
         Logger.d(ANALYTICS_EVENTS," :openSubscriptionFromSinglePage()")
         sendFirebaseEvent(FIREBASE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
-        sendMetrixEvent(METRIX_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
+        sendAdTraceEvent(METRIX_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
     }
 
     fun openAppLoginMode() {
         Logger.d(ANALYTICS_EVENTS," :openAppLoginMode()")
         sendFirebaseEvent(FIREBASE_OPEN_APP_LOGIN_MODE)
-        sendMetrixEvent(METRIX_OPEN_APP_LOGIN_MODE)
+        sendAdTraceEvent(METRIX_OPEN_APP_LOGIN_MODE)
     }
 
     fun clickOnFave(title: String) {
@@ -146,7 +147,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_CLICK_ON_FAVE , hashMap)
+        sendAdTraceEvent(METRIX_CLICK_ON_FAVE , hashMap)
     }
 
     fun clickOnShare(title: String) {
@@ -156,7 +157,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_CLICK_ON_SHARE, hashMap)
+        sendAdTraceEvent(METRIX_CLICK_ON_SHARE, hashMap)
     }
 
     fun clickOnVideo(title: String) {
@@ -166,73 +167,75 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendMetrixEvent(METRIX_CLICK_ON_VIDEO, hashMap)
+        sendAdTraceEvent(METRIX_CLICK_ON_VIDEO, hashMap)
     }
 
     fun selectSubscriptionToBuy() {
         Logger.d(ANALYTICS_EVENTS," :selectSubscriptionToBuy()")
         sendFirebaseEvent(FIREBASE_SELECT_SUBSCRIPTION_TO_BUY)
-        sendMetrixEvent(METRIX_SELECT_SUBSCRIPTION_TO_BUY)
+        sendAdTraceEvent(METRIX_SELECT_SUBSCRIPTION_TO_BUY)
     }
 
     fun failedPayments() {
         Logger.d(ANALYTICS_EVENTS," :failedPayments()")
         sendFirebaseEvent(FIREBASE_FAILED_PAYMENTS)
-        sendMetrixEvent(METRIX_FAILED_PAYMENTS)
+        sendAdTraceEvent(METRIX_FAILED_PAYMENTS)
     }
 
     fun successfulPayments() {
         Logger.d(ANALYTICS_EVENTS," :successfulPayments()")
         sendFirebaseEvent(FIREBASE_SUCCESSFUL_PAYMENTS)
-        sendMetrixEvent(METRIX_SUCCESSFUL_PAYMENTS)
+        sendAdTraceEvent(METRIX_SUCCESSFUL_PAYMENTS)
     }
 
     fun clickOnPayByCredit() {
         Logger.d(ANALYTICS_EVENTS," :clickOnPayByCredit()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PAY_BY_CREDIT)
-        sendMetrixEvent(METRIX_CLICK_ON_PAY_BY_CREDIT)
+        sendAdTraceEvent(METRIX_CLICK_ON_PAY_BY_CREDIT)
     }
 
     fun clickOnBuySubscriptionButton() {
         Logger.d(ANALYTICS_EVENTS," :clickOnBuySubscriptionButton()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
-        sendMetrixEvent(METRIX_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
+        sendAdTraceEvent(METRIX_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
     }
 
     fun sendMobileNumber() {
         Logger.d(ANALYTICS_EVENTS," :sendMobileNumber()")
         sendFirebaseEvent(FIREBASE_SEND_MOBILE_NUMBER)
-        sendMetrixEvent(METRIX_SEND_MOBILE_NUMBER)
+        sendAdTraceEvent(METRIX_SEND_MOBILE_NUMBER)
     }
 
     fun selectUserFromList() {
         Logger.d(ANALYTICS_EVENTS," :selectUserFromList()")
         sendFirebaseEvent(FIREBASE_SELECT_USER_FROM_LIST)
-        sendMetrixEvent(METRIX_SELECT_USER_FROM_LIST)
+        sendAdTraceEvent(METRIX_SELECT_USER_FROM_LIST)
     }
 
     fun sendUserInfo() {
         Logger.d(ANALYTICS_EVENTS," :sendUserInfo()")
         sendFirebaseEvent(FIREBASE_SEND_USER_INFO)
-        sendMetrixEvent(METRIX_SEND_USER_INFO)
+        sendAdTraceEvent(METRIX_SEND_USER_INFO)
     }
 
     fun sendOtpCode() {
         Logger.d(ANALYTICS_EVENTS," :sendOtpCode()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
-        sendMetrixEvent(METRIX_SEND_OTP_CODE)
+        sendAdTraceEvent(METRIX_SEND_OTP_CODE)
     }
 
     fun getToken() {
         Logger.d(ANALYTICS_EVENTS," :getToken()")
         sendFirebaseEvent(FIREBASE_GET_TOKEN)
-        sendMetrixEvent(METRIX_GET_TOKEN)
+        sendAdTraceEvent(METRIX_GET_TOKEN)
     }
 
 
-    private fun sendMetrixEvent(key: String, hashMap: HashMap<String, String>? = null) {
+    private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
-            Metrix.newEvent(key, hashMap)
+            AdTrace.trackEvent(AdTraceEvent(key).apply {
+                setEventValue(hashMap.toString())
+            })
         }
     }
 
