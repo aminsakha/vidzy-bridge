@@ -96,14 +96,6 @@ class MainActivity : BaseActivity() {
             viewModel.toggleMainIntro()
         }
 
-        showPooya.setVidzyClickListener {
-            if (viewModel.isLoggedIn()) {
-                startActivity(Intent(this, PooyaLiveShowActivity::class.java))
-            } else {
-                showLoginActivity(true)
-            }
-        }
-
         //home lists
         initHomeList()
 
