@@ -145,6 +145,7 @@ class StoryDetailsActivity : BaseActivity() {
 
 
             btnShareStory.setStoryClickListener {
+                viewModel.sendClickOnShare()
                 sharePost(
                     getString(
                         R.string.story_share_description,

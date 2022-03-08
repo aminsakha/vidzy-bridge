@@ -176,6 +176,8 @@ class MainActivity : BaseActivity() {
                             isFav ?: story.isFaved,
                             onFavClick = {
                                 viewModel.favStory(story)
+                            }, onShareClick = { entityId, title ->
+                                viewModel.sendClickOnShare(entityId, title)
                             }
                         )
                     }

@@ -4,8 +4,10 @@ import android.os.Handler
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
@@ -24,8 +26,8 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
-    //private val eventManager: EventManager
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     companion object {
@@ -78,7 +80,7 @@ class LoginViewModel @Inject constructor(
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
-        //getFirebaseToken()
+        getFirebaseToken()
         showEnterPhoneNum()
         dependentUsers.value = arrayListOf()
         getSavedLoggedInData()
@@ -146,14 +148,14 @@ class LoginViewModel @Inject constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
-        //eventManager.clickOnAboutUs()
+        eventManager.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        //eventManager.clickOnAboutUsOnPrivacy()
+        eventManager.clickOnAboutUsOnPrivacy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 
@@ -261,7 +263,7 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.getDependentUsers(mobileNumber = it)
             }.also { stopLoading() }) {
                 is Result.Success -> {
-                    //sendMobileNumberEvent()
+                    sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
                         showEnterUserData()
                     } else {
@@ -318,7 +320,7 @@ class LoginViewModel @Inject constructor(
             return
 
         startLoading()
-        //sendUserInfoEvent()
+        sendUserInfoEvent()
         requestForOtp()
     }
 
@@ -341,7 +343,7 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.requestOTP(childUserName, mobileNumber)
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    //sendOtpCodeEvent()
+                    sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -376,7 +378,7 @@ class LoginViewModel @Inject constructor(
                     isNewUser
                 )) {
                 is Result.Success -> {
-                    //getTokenEvent()
+                    getTokenEvent()
                     showSuccessLogin()
                 }
                 is Result.Error -> {
@@ -491,7 +493,7 @@ class LoginViewModel @Inject constructor(
     }
 
 
-/*    private fun getFirebaseToken() {
+    private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 task.result?.let {
@@ -499,15 +501,11 @@ class LoginViewModel @Inject constructor(
                 }
             }
         }
-    }*/
+    }
 
     /**
      *  send events methods
      */
-
-/*    fun sendOpenAppLoginModeEvent() {
-        eventManager.openAppLoginMode()
-    }
 
     private fun sendMobileNumberEvent() {
         eventManager.sendMobileNumber()
@@ -527,6 +525,6 @@ class LoginViewModel @Inject constructor(
 
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()
-    }*/
+    }
 
 }

@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -17,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class StoryListViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
 ) :
     BaseViewModel() {
 
@@ -38,6 +40,7 @@ class StoryListViewModel @Inject constructor(
     init {
         isMute.value = MusicManager.getInstance().isMute
         stories.value = arrayListOf()
+        sendOpenListPageEvent()
     }
 
     fun getListOfStories() {
@@ -109,5 +112,14 @@ class StoryListViewModel @Inject constructor(
             isMute.value = false
         }
     }
+
+    /**
+     * send firebase events
+     */
+
+    private fun sendOpenListPageEvent() {
+        eventManager.openListPageEvent()
+    }
+
 
 }

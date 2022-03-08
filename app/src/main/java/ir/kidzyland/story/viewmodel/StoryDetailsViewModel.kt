@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -18,13 +19,14 @@ import javax.inject.Inject
 class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
 ) :
     BaseViewModel() {
 
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
-    var storyId : Long? = null
+    var storyId: Long? = null
 
 
     fun getProfile() {
@@ -102,5 +104,12 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * send events
+     */
+
+    fun sendClickOnShare() {
+        eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
+    }
 
 }

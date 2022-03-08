@@ -16,6 +16,22 @@ enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     return ImageSize.ACTUAL
+   /* val density: Float = context.resources.displayMetrics.density
+    return if (BuildConfig.FLAVOR == "podbox") {
+        ImageSize.ACTUAL
+    } else if (density == 0.75f) {
+        ImageSize.MEDIUM
+    } else if (density >= 1.0f && density < 1.5f) {
+        ImageSize.MEDIUM
+    } else if (density == 1.5f) {
+        ImageSize.MEDIUM
+    } else if (density > 1.5f && density <= 2.0f) {
+        ImageSize.MEDIUM
+    } else if (density > 2.0f && density <= 3.0f) {
+        ImageSize.LARGE
+    } else {
+        ImageSize.ACTUAL
+    }*/
 }
 
 
@@ -24,12 +40,12 @@ fun createImageUrlFromHash(imageHsh: String?): String {
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.1&size=LARGE"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
 }
 
 
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=SMALL"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=MEDIUM"
 }
 
 

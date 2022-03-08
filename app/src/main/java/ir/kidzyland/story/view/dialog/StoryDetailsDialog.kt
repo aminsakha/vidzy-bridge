@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 class StoryDetailsDialog : BaseDialog() {
 
     private lateinit var onFavClick: (Long) -> Unit
+    private lateinit var onShareClick: (Long, String) -> Unit
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
@@ -35,12 +36,14 @@ class StoryDetailsDialog : BaseDialog() {
         storyModel: StoryModel,
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
         isLogin: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
         this.isFav = isFav
         this.onFavClick = onFavClick
+        this.onShareClick = onShareClick
         return this
     }
 
@@ -100,6 +103,9 @@ class StoryDetailsDialog : BaseDialog() {
             }
 
             btnShareStory.setStoryClickListener {
+                storyModel?.let {
+                    onShareClick(it.entityId, it.persianName.toString())
+                }
                 activity?.sharePost(
                     getString(R.string.story_share_description, storyModel?.persianName)
                             + "\r\n"

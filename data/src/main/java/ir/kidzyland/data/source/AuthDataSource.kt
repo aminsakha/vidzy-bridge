@@ -5,6 +5,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.ConfirmOTPBody
@@ -26,7 +27,8 @@ class AuthDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
-    private val storyPref: StoryPreferences
+    private val storyPref: StoryPreferences,
+    private val eventManager: EventManager
 ) {
 
     suspend fun getSavedMobileNumber(): String? = storyPref.loggedInMobileNumber
@@ -156,12 +158,11 @@ class AuthDataSource @Inject constructor(
     private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
-                /*         firebaseEvent.loginAsDependentUser()
-                         metricsEvent.loginAsDependentUser()*/
+                eventManager.loginAsDependentUser()
                 //override user data with meta data values
                 response.body.let { metaData ->
                     userEntity.nickName = metaData.entity?.nickname
-                    userEntity.age = metaData.entity?.age?:0
+                    userEntity.age = metaData.entity?.age ?: 0
                     userEntity.picture = metaData.entity?.avatar
                 }
                 saveUserInDatabase(userEntity)
@@ -188,8 +189,7 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
-                /*firebaseEvent.registerAsDependentUser()
-                metricsEvent.registerAsDependentUser()*/
+                eventManager.signupAsDependentUser()
                 Logger.d("updateProfile : nickName =  $newName")
                 Logger.d("updateProfile : age =  $newAge")
                 Logger.d("updateProfile : avatar =  $newAvatar")

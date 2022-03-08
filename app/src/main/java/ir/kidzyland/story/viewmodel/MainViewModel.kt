@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -23,7 +24,8 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
 ) :
     BaseViewModel() {
 
@@ -37,7 +39,7 @@ class MainViewModel @Inject constructor(
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
-    var selectedStory : StoryModel? = null
+    var selectedStory: StoryModel? = null
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
@@ -183,6 +185,14 @@ class MainViewModel @Inject constructor(
             MusicManager.getInstance().unMuteMusic()
             isMute.value = false
         }
+    }
+
+    /**
+     * send events
+     */
+
+    fun sendClickOnShare(entityId: Long, persianName: String) {
+        eventManager.clickOnShare(persianName, entityId)
     }
 
 
