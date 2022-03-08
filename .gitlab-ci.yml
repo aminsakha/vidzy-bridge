@@ -1,5 +1,4 @@
 image: openjdk:8-jdk
-# image: androidsdk/android-30
 
 variables:
   ANDROID_COMPILE_SDK: "30"
@@ -36,5 +35,3 @@ build:
   artifacts:
     paths:
       - app/build/outputs/
-    #only:
-    # -develop
