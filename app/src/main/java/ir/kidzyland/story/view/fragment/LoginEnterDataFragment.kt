@@ -2,6 +2,7 @@ package ir.kidzyland.story.view.fragment
 
 import android.graphics.Color
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -51,6 +52,33 @@ class LoginEnterDataFragment : BaseFragment() {
         initObservers()
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        viewModel.userAge.let { age ->
+            if (age != 0) {
+                binding.ageList.adapter.let {
+                    (it as AgeRangeAdapter).setCurrentAge(age)
+                    binding.txtViewAgeLogin.text = age.toString()
+                    binding.txtViewAgeLogin.setTextColor(Color.WHITE)
+                }
+            }
+        }
+
+        viewModel.userAvatar.let { avatar ->
+            if (!TextUtils.isEmpty(avatar)) {
+                viewModel.avatars.value?.indexOf(avatar)?.let {
+                    binding.avatarList.getCarouselLayoutManager().smoothScrollToPosition(
+                        binding.avatarList,
+                        RecyclerView.State(),
+                        it
+                    )
+                }
+            }
+        }
+
+    }
+
     private fun initView() {
         binding.txtViewAgeLogin.setStoryClickListener {
             animateAgeList()
@@ -96,10 +124,10 @@ class LoginEnterDataFragment : BaseFragment() {
     private fun initAvatarsList() {
         binding.avatarList.adapter = HorizontalAvatarsAdapter(viewModel.getAvatars())
         binding.avatarList.apply {
-            set3DItem(false)
+            set3DItem(true)
             setAlpha(true)
             setInfinite(true)
-            setIntervalRatio(1f)
+            setIntervalRatio(0.97f)
             setFlat(false)
 
         }

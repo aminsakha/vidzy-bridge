@@ -60,6 +60,15 @@ class FavouritesActivity : BaseActivity() {
             binding.favouritesLoading.changeState(isLoading)
         }
 
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+
         viewModel.storiesUpdated.observe(this) { videos ->
             binding.favouritesList.adapter?.let { (it as GridStoryListAdapter).addAll(videos) }
         }

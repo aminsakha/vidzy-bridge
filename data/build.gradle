@@ -48,7 +48,7 @@ dependencies {
     implementation deps.firebase_messaging
 
     // Metrix
-    implementation deps.metrix
+    //implementation deps.metrix
 
     //Async
     implementation deps.coroutines.core

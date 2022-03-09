@@ -24,11 +24,29 @@
         app:wheelPosition="bottom"
         app:wheelOffsetY="-100dp"
         app:repeatItems="true"
-        app:wheelRadius="225dp"
-        app:wheelItemCount="20"
+        app:wheelRadius="220dp"
         app:wheelPadding="13dp"
         app:wheelItemRadius="30dp"/>
 
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnScrollDownParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+
+        >
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnScrollDown"
+            style="@style/ImageButton.Home"
+            android:padding="0dp"
+            app:srcCompat="@drawable/ic_scroll_down" />
+    </com.gigamole.library.ShadowLayout>
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnBack"

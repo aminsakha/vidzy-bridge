@@ -108,6 +108,10 @@ class StoryDetailsActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
                 showLoadingDialog()

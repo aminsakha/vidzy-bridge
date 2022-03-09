@@ -87,8 +87,7 @@
             android:name=".view.activity.LoginActivity"
             android:exported="false"
             android:launchMode="singleTop"
-            android:screenOrientation="landscape"
-            android:theme="@style/Story.Login" />
+            android:screenOrientation="landscape"/>
         <activity
             android:name=".view.activity.StoryListActivity"
             android:exported="false"

@@ -106,6 +106,24 @@
             style="@style/ImageButton.Home"
             android:background="@drawable/bg_icon"
             app:srcCompat="@drawable/ic_profile" />
+
+    </com.gigamole.library.ShadowLayout>
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/userAvatarParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        app:layout_constraintBottom_toBottomOf="@+id/btnProfileParent"
+        app:layout_constraintEnd_toEndOf="@+id/btnProfileParent"
+        app:layout_constraintStart_toStartOf="@+id/btnProfileParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/userAvatar"
+            style="@style/ImageButton.Home"
+            android:padding="2dp"
+            android:background="@drawable/bg_selected_avatar"
+            tools:src="@mipmap/ic_default_avatar" />
     </com.gigamole.library.ShadowLayout>
 
 

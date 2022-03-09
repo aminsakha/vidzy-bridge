@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -39,14 +40,19 @@ class MainViewModel @Inject constructor(
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
     var selectedStory: StoryModel? = null
+
+    val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
+
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
     init {
         isMute.value = false
         stories.value = mutableListOf()
-
+        showPopUp.value = false
+        noStoriesFound.value = false
     }
 
     fun getProfile() {
@@ -81,18 +87,27 @@ class MainViewModel @Inject constructor(
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
+                        noStoriesFound.value = false
                         stories.value = result.data.map { it.toPresentation() }
+                    } else{
+                        noStoriesFound.value = true
                     }
                 }
                 is Result.Error -> {
-                    handleError(result.error)
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            noStoriesFound.value = true
+                        }
+                        else -> handleError(result.error)
+                    }
                 }
             }
         }
     }
 
 
-    fun favStory(story: StoryModel) {
+    fun favStory(id: Long) {
         if (!hasConnection())
             return
 
@@ -104,20 +119,18 @@ class MainViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }) {
+                favouriteRepositoryUseCases.favPost(id).also { stopLoading() }) {
                 is Result.Success -> {
                     if (result.data.favorite) {
                         isFav.value = true
-                        story.isFaved = true
                         messageEvent.value =
                             MessageEvent(textRes = R.string.story_details_add_to_favourites)
-                        favouriteRepositoryUseCases.insertFav(story.id)
+                        favouriteRepositoryUseCases.insertFav(id)
                     } else {
                         isFav.value = false
-                        story.isFaved = false
                         messageEvent.value =
                             MessageEvent(textRes = R.string.story_details_remove_from_favourites)
-                        favouriteRepositoryUseCases.deleteFav(story.id)
+                        favouriteRepositoryUseCases.deleteFav(id)
                     }
                 }
                 is Result.Error -> handleError(result.error)
@@ -127,12 +140,15 @@ class MainViewModel @Inject constructor(
 
     fun getFavFromDb(postId: Long) {
         viewModelScope.launch {
+            showPopUp.value = false
             when (val result = favouriteRepositoryUseCases.isFav(postId)) {
                 true -> {
                     isFav.value = true
+                    showPopUp.value = true
                 }
                 false -> {
                     isFav.value = false
+                    showPopUp.value = true
                 }
             }
         }

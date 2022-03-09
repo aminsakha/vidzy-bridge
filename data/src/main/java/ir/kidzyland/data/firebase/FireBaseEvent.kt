@@ -5,7 +5,6 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
-import ir.metrix.Metrix
 import javax.inject.Inject
 
 /**
@@ -150,11 +149,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
 
-    private fun sendMetrixEvent(key: String, hashMap: HashMap<String, String>? = null) {
+/*    private fun sendMetrixEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
             Metrix.newEvent(key, hashMap)
         }
-    }
+    }*/
 
     private fun sendFirebaseEvent(key: String, bundle: Bundle? = null) {
         if (!BuildConfig.DEBUG) {

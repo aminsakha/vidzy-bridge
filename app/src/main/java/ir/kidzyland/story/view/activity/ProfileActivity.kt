@@ -2,8 +2,6 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -12,6 +10,7 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.lukedeighton.wheelview.adapter.WheelAdapter
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.AvatarsModel
@@ -50,30 +49,20 @@ class ProfileActivity : BaseActivity() {
         binding.btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
 
         binding.btnBack.setStoryClickListener {
-            viewModel.updateProfile(
-                getString(
-                    R.string.profile_updated_successfully,
-                    viewModel.getUserName(this)
-                )
-            )
             onBackPressed()
         }
     }
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
-        val hashes: MutableList<String> = arrayListOf()
         avatars.forEach { avatarsModel ->
             avatarsModel.categoryAvatars.forEach {
-                hashes.add(it)
+                viewModel.hashes.add(it)
             }
         }
-        binding.wheelView.setOnWheelAngleChangeListener {
 
-        }
-        binding.wheelView.setWheelItemCount(hashes.size)
-        val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+        binding.wheelView.setWheelItemCount(viewModel.hashes.size)
 
-        hashes.forEachIndexed { index, hash ->
+        viewModel.hashes.forEachIndexed { index, hash ->
             Glide.with(this)
                 .asDrawable()
                 .circleCrop()
@@ -83,21 +72,9 @@ class ProfileActivity : BaseActivity() {
                         resource: Drawable,
                         transition: Transition<in Drawable>?
                     ) {
-                        avatarsDrawable.add(resource)
-                        if (index == hashes.size -1) {
-                            binding.wheelView.adapter = object : WheelAdapter {
-                                override fun getDrawable(position: Int): Drawable {
-                                    binding.wheelView.setOnWheelItemSelectedListener { parent, itemDrawable, position ->
-                                        viewModel
-                                    }
-                                    return avatarsDrawable[position]
-                                }
-
-                                override fun getCount(): Int {
-                                    return avatarsDrawable.size
-                                }
-                            }
-                        }
+                        viewModel.avatarsDrawable.add(resource)
+                        if (index == viewModel.hashes.size - 1)
+                            viewModel.showAvatars.value = true
                     }
 
                     override fun onLoadCleared(placeholder: Drawable?) {
@@ -138,9 +115,24 @@ class ProfileActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        viewModel.profile.observe(this) { user ->
+        viewModel.showAvatars.observe(this) { showAvatars ->
+            if (showAvatars) {
+                binding.wheelView.adapter = object : WheelAdapter {
+                    override fun getDrawable(position: Int): Drawable {
+                        binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
+                            Logger.d("ProfileActivity", "index = ${index}, hash = ${viewModel.hashes[index]}")
+                            viewModel.setNewAvatar(viewModel.hashes[index])
+                        }
+                        return viewModel.avatarsDrawable[position]
+                    }
 
+                    override fun getCount(): Int {
+                        return viewModel.avatarsDrawable.size
+                    }
+                }
+            }
         }
+
 
         viewModel.avatars.observe(this) { avatars ->
             initWheelView(avatars)
@@ -159,6 +151,17 @@ class ProfileActivity : BaseActivity() {
         super.onResume()
         viewModel.getProfile()
         viewModel.getAvatars()
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+
+        viewModel.updateProfile(
+            getString(
+                R.string.profile_updated_successfully,
+                viewModel.getUserName(this)
+            )
+        )
     }
 
 }

@@ -403,16 +403,6 @@
     </style>
 
 
-    <!--Home-->
-    <!--Bottom Navigation Bar-->
-    <style name="BottomBarItemIcon">
-        <item name="android:layout_width">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_height">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_centerHorizontal">true</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:onClick">homeNavBarItemOnClick</item>
-    </style>
-
     <!--No Data-->
     <style name="NoData">
         <item name="android:layout_width">wrap_content</item>

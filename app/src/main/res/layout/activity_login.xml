@@ -5,6 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_login" />
+
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
         style="@style/GuideLine.Top.Login" />
@@ -54,6 +60,9 @@
         <TextView
             android:id="@+id/btnLoginAction"
             style="@style/Button.Primary"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
             android:text="@string/login_confirm_button" />
     </com.gigamole.library.ShadowLayout>
 
@@ -64,6 +73,9 @@
         android:layout_marginLeft="@dimen/margin_padding_large"
         android:text="@string/login_privacy"
         android:textSize="@dimen/margin_padding_normal"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />
@@ -74,6 +86,9 @@
         android:layout_marginRight="@dimen/margin_padding_large"
         android:text="@string/login_about_page"
         android:textSize="@dimen/margin_padding_normal"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />

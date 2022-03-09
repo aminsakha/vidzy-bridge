@@ -2,7 +2,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@color/transparent">
+    android:background="@drawable/bg_toaster"
+    android:padding="@dimen/margin_padding_xSmall"
+    >
 
     <LinearLayout
         android:id="@+id/buttonsParent"
@@ -17,7 +19,7 @@
             style="@style/Text.White.Bold"
             android:layout_width="130dp"
             android:layout_height="@dimen/iconSize_xLarge"
-            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
             android:background="@drawable/bg_button_primary"
             android:text="بله"
             android:textSize="@dimen/text_size_header" />
@@ -28,7 +30,7 @@
             style="@style/Text.White.Bold"
             android:layout_width="130dp"
             android:layout_height="@dimen/iconSize_xLarge"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_xTiny"
             android:background="@drawable/bg_button_primary"
             android:text="خیر"
             android:textSize="@dimen/text_size_header" />

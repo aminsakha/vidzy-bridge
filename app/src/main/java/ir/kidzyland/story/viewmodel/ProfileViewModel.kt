@@ -1,6 +1,7 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -34,6 +35,10 @@ class ProfileViewModel @Inject constructor(
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
+    val showAvatars : MutableLiveData<Boolean> = MutableLiveData()
+    val hashes: MutableList<String> = arrayListOf()
+    val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
@@ -52,6 +57,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         profile.value = UserModel(0, null, null, 1)
+        showAvatars.value = false
         getProfile()
     }
 

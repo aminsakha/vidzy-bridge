@@ -10,7 +10,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 1
-def versionPatch = 8
+def versionPatch = 9
 def versionDebug = 0
 
 android {
@@ -133,7 +133,7 @@ dependencies {
     implementation deps.firebase_messaging
 
     //Crash Reporter && analytics
-    implementation deps.metrix
+    //implementation deps.metrix
 
     //UI
     implementation deps.app_compat

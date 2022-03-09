@@ -34,17 +34,6 @@ class HorizontalAvatarsAdapter(objects: MutableList<String>) :
 
         fun bind(avatar: String, position: Int) {
             binding.avatar.loadCircleImage(avatar)
-
-
-/*            if (position == selectedAvatarListPosition)
-                binding.selectedAvatar.show()
-            else
-                binding.selectedAvatar.gone()*/
-
-           /* binding.avatarParent.setStoryClickListener {
-                changeSelectedPosition(position)
-                onClick(avatar)
-            }*/
         }
     }
 
