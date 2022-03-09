@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.dialog
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -63,6 +64,11 @@ class StoryDetailsDialog : BaseDialog() {
         CoroutineScope(Dispatchers.IO).launch {
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        DialogManager.storyDetailsDialog = null
     }
 
     private fun initView() {
