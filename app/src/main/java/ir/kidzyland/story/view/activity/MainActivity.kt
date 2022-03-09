@@ -215,6 +215,16 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            } else {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            }
+        }
+
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
             if (viewModel.isLoggedIn()) {
