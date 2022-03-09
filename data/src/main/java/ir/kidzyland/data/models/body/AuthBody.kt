@@ -1,11 +1,9 @@
 package ir.kidzyland.data.models.body
 
-import com.squareup.moshi.Json
 import java.util.*
 
 data class RequestOTPBody(
-    @field:Json(name = "deviceUid")
-    val uid: String = UUID.randomUUID().toString(),
+    val deviceUid: String = UUID.randomUUID().toString(),
     val mobileNumber: String,
     val childUserName: String? = ""
 )

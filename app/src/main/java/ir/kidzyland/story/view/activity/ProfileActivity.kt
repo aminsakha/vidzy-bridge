@@ -61,7 +61,7 @@ class ProfileActivity : BaseActivity() {
         }
 
         binding.wheelView.setWheelItemCount(viewModel.hashes.size)
-
+        var counter = 0
         viewModel.hashes.forEachIndexed { index, hash ->
             Glide.with(this)
                 .asDrawable()
@@ -73,7 +73,8 @@ class ProfileActivity : BaseActivity() {
                         transition: Transition<in Drawable>?
                     ) {
                         viewModel.avatarsDrawable.add(resource)
-                        if (index == viewModel.hashes.size - 1)
+                        counter += 1
+                        if (counter == viewModel.hashes.size)
                             viewModel.showAvatars.value = true
                     }
 
@@ -120,7 +121,10 @@ class ProfileActivity : BaseActivity() {
                 binding.wheelView.adapter = object : WheelAdapter {
                     override fun getDrawable(position: Int): Drawable {
                         binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
-                            Logger.d("ProfileActivity", "index = ${index}, hash = ${viewModel.hashes[index]}")
+                            Logger.d(
+                                "ProfileActivity",
+                                "index = ${index}, hash = ${viewModel.hashes[index]}"
+                            )
                             viewModel.setNewAvatar(viewModel.hashes[index])
                         }
                         return viewModel.avatarsDrawable[position]
@@ -135,7 +139,8 @@ class ProfileActivity : BaseActivity() {
 
 
         viewModel.avatars.observe(this) { avatars ->
-            initWheelView(avatars)
+            if (!avatars.isNullOrEmpty())
+                initWheelView(avatars)
         }
 
 
