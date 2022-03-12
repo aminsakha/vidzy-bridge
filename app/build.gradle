@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 0
-def versionMinor = 5
-def versionPatch = 9
-def versionDebug = 4
+def versionMinor = 6
+def versionPatch = 0
+def versionDebug = 1
 
 
 android {
@@ -25,6 +25,8 @@ android {
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // apk, aab name
+        setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
 
         // default app config
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
@@ -60,12 +62,12 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-            buildConfigField "String", "BASE_URL", BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
         }
 
         release {
