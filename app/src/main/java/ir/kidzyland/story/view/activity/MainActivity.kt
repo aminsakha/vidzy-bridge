@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.view.View
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
@@ -26,6 +27,7 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         private const val ACTION_OPEN_STORY = "stories"
+        private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
 
     }
@@ -40,12 +42,6 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        //   Logger.d("MainActivity", "RAM in Long = ${this.getDeviceRamSize()}")
-/*        if (this.getDeviceRamSize() <= MIN_RAM_REQUIRED && this.isTablet()) {
-            binding.bgAnim.stop()
-            binding.bgAnim.gone()
-        }*/
 
         binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
@@ -68,17 +64,32 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-/*        when {
+        when {
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
                     try {
-                        SingleStoryActivity.showStory(this, it.toLong())
+                        SingleStoryActivity.playStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SingleStoryActivity.showStory(this, it.toLong())
+                        SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -87,21 +98,21 @@ class MainActivity : BaseActivity() {
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }
-        }*/
+        }
     }
 
 
     override fun onStart() {
-        super.onStart()
         viewModel.playMainIntro(this)
+        super.onStart()
 
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        loadData()
         viewModel.getProfile()
+        loadData()
     }
 
     private fun loadData() {
@@ -132,12 +143,20 @@ class MainActivity : BaseActivity() {
                 startActivity(Intent(this@MainActivity, StoryListActivity::class.java))
             }
 
-            binding.btnFavList.setStoryClickListener {
+            btnFavList.setStoryClickListener {
                 if (viewModel.isLoggedIn()) {
                     startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
                 } else {
                     showLoginActivity(true)
                 }
+            }
+
+            btnProfileParent.setStoryClickListener {
+                showLoginActivity(true)
+            }
+
+            userAvatarParent.setStoryClickListener {
+                ProfileActivity.showProfile(this@MainActivity)
             }
         }
 
@@ -156,11 +175,8 @@ class MainActivity : BaseActivity() {
                     val storyItem =
                         StoryImageView(this, story.previewImage, viewModel.positions[index])
                     storyItem.setStoryClickListener {
-                        DialogManager.showStoryDetailsDialog(
-                            this,
-                            story,
-                            viewModel.isLoggedIn()
-                        )
+                        viewModel.selectedStory = story
+                        viewModel.getFavFromDb(story.id)
                     }
                     binding.storiesParent.addView(storyItem, params)
                 }
@@ -185,20 +201,11 @@ class MainActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                binding.btnProfile.setStoryClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                binding.btnProfile.setStoryClickListener {
-                    //TODO LATER
-                    //ProfileActivity.showProfile(this)
-                }
-            }
-        }
-
         viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.homeNoData.setData(R.string.error_no_network, R.string.retry) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
             if (noConnection) {
                 if (!viewModel.isStoriesLoaded())
                     binding.homeNoData.show()
@@ -208,8 +215,61 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            } else {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            }
+        }
 
-        viewModel.isMute.observe(this) { isMute ->
+        viewModel.profileUpdated.observe(this) { user ->
+            binding.userAvatar.loadAvatar(user.avatar)
+            if (viewModel.isLoggedIn()) {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            } else {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            }
+
+        }
+
+        viewModel.showPopUp.observe(this) { showPopUp ->
+            if (showPopUp) {
+                DialogManager.showStoryDetailsDialog(
+                    this,
+                    viewModel.selectedStory!!,
+                    viewModel.isLoggedIn(),
+                    viewModel.isFav.value!!,
+                    onFavClick = {
+                        viewModel.favStory(it)
+                    }, onShareClick = { entityId, title ->
+                        viewModel.sendClickOnShare(entityId, title)
+                    }
+                )
+            }
+        }
+
+        viewModel.noStoriesFound.observe(this) {
+            binding.homeNoData.setData(R.string.error_no_story_found, R.string.retry) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (it) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
+            } else {
+                // hide noData
+                binding.homeNoData.gone()
+            }
+        }
+
+
+        viewModel.isMute.observe(this)
+        { isMute ->
             changeStateOfBgSongImage(isMute)
         }
 

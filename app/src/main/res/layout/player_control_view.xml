@@ -37,7 +37,8 @@
         android:src="@drawable/ic_pause_story"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/exo_play"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:contentDescription="TODO" />
 
 
     <!--    <TextView
@@ -61,9 +62,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginEnd="@dimen/margin_padding_huge"
-        android:focusable="true"
-        app:buffered_color="@color/black_transparent_15"
+        android:layout_marginEnd="@dimen/margin_padding_xxxHuge"
+        app:buffered_color="@color/gray400"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/exo_pause"
@@ -72,7 +72,7 @@
         app:scrubber_drawable="@drawable/ic_player_scrubber"
         app:unplayed_color="@color/single_story_page_player_buffer" />
 
-    <!--    <TextView
+        <TextView
             android:id="@id/exo_duration"
             style="@style/Text.White"
             android:layout_marginStart="@dimen/margin_padding_xSmall"
@@ -80,7 +80,7 @@
             android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/exo_progress"
-            app:layout_constraintTop_toTopOf="parent" />-->
+            app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

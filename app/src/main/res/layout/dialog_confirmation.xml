@@ -7,20 +7,28 @@
     android:layout_height="match_parent"
     android:alpha="0"
     tools:alpha="1"
-    android:background="@color/dialog_bg_color">
+    android:background="@color/white_transparent_30">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.LeftDialog" />
+        style="@style/GuideLine.Left.Dialog" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.RightDialog" />
+        style="@style/GuideLine.Right.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog" />
 
     <include
         android:id="@+id/baseDialog"
         layout="@layout/dialog_base"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="@+id/dialogDescription"
         app:layout_constraintEnd_toEndOf="@+id/dialogDescription"
@@ -29,22 +37,21 @@
 
     <TextView
         android:id="@+id/dialogDescription"
-        style="@style/Text.Medium"
+        style="@style/Text.White"
         android:layout_width="0dp"
-        android:textColor="@color/white"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_large"
         android:paddingTop="@dimen/margin_padding_large"
         android:paddingRight="@dimen/margin_padding_large"
         android:paddingBottom="@dimen/dialog_content_bottom_padding"
-        android:textSize="@dimen/text_size_xxNormal"
-        android:background="@drawable/bg_toaster"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:textSize="@dimen/text_size_xNormal"
+        tools:text="به همین زودی می خوای بری ؟"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -14,6 +14,7 @@ import ir.kidzyland.story.R;
 
 public class NoData extends FrameLayout {
 
+    private AppCompatImageView background;
     private AppCompatImageView iconImage;
     private TextView txtTitle;
     private TextView button;
@@ -40,6 +41,7 @@ public class NoData extends FrameLayout {
 
     private void init() {
         View rootLayout = inflate(getContext(), R.layout.widget_no_data, null);
+        background  = rootLayout.findViewById(R.id.bg_no_data);
         iconImage = rootLayout.findViewById(R.id.icon);
         txtTitle = rootLayout.findViewById(R.id.title);
         button = rootLayout.findViewById(R.id.btnNoDataAction);
@@ -79,6 +81,7 @@ public class NoData extends FrameLayout {
      * @param title text
      */
     public void setData(@DrawableRes int icon, @StringRes int title) {
+        background.setVisibility(INVISIBLE);
         iconImage.setVisibility(VISIBLE);
         iconImage.setImageResource(icon);
 
@@ -95,7 +98,8 @@ public class NoData extends FrameLayout {
      * @param buttonClickListener Click listener
      */
     public void setData(@StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
-        iconImage.setVisibility(GONE);
+        background.setVisibility(VISIBLE);
+        iconImage.setVisibility(INVISIBLE);
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);

@@ -11,8 +11,8 @@ class FavouriteRepositoryUseCases @Inject constructor(private val iFavouriteRepo
      * Server
      */
 
-    suspend fun getFavourites(pageNum: Int, pageSize: Int = 30) =
-        iFavouriteRepository.getFavourites(pageNum, pageSize)
+    suspend fun getFavourites() =
+        iFavouriteRepository.getFavourites()
 
     suspend fun favPost(postId: Long) = iFavouriteRepository.favPost(postId)
 
@@ -29,6 +29,10 @@ class FavouriteRepositoryUseCases @Inject constructor(private val iFavouriteRepo
     suspend fun getAllFavFromDb() = iFavouriteRepository.getAllFavFromDb()
 
     suspend fun deleteAllFav() = iFavouriteRepository.deleteAllFav()
+
+    suspend fun isFav(postId: Long) = iFavouriteRepository.isFav(postId)
+
+
 
 
 }

@@ -59,7 +59,7 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.isNewUser = false
                 viewModel.username = dependentUser.username
                 Logger.d("dependentUser.username : ${dependentUser.username}")
-                //viewModel.selectUserFromList()
+                viewModel.selectUserFromList()
                 viewModel.requestForOtp()
             }
         }

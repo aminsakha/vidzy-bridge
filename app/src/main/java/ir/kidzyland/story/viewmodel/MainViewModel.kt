@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -13,6 +16,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,7 +24,9 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
 ) :
     BaseViewModel() {
 
@@ -33,6 +39,11 @@ class MainViewModel @Inject constructor(
     val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedStory: StoryModel? = null
+
+    val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
 
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
@@ -40,7 +51,8 @@ class MainViewModel @Inject constructor(
     init {
         isMute.value = false
         stories.value = mutableListOf()
-
+        showPopUp.value = false
+        noStoriesFound.value = false
     }
 
     fun getProfile() {
@@ -75,11 +87,68 @@ class MainViewModel @Inject constructor(
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
+                        noStoriesFound.value = false
                         stories.value = result.data.map { it.toPresentation() }
+                    } else{
+                        noStoriesFound.value = true
                     }
                 }
                 is Result.Error -> {
-                    handleError(result.error)
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            noStoriesFound.value = true
+                        }
+                        else -> handleError(result.error)
+                    }
+                }
+            }
+        }
+    }
+
+
+    fun favStory(id: Long) {
+        if (!hasConnection())
+            return
+
+        if (isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                favouriteRepositoryUseCases.favPost(id).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (result.data.favorite) {
+                        isFav.value = true
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_add_to_favourites)
+                        favouriteRepositoryUseCases.insertFav(id)
+                    } else {
+                        isFav.value = false
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_remove_from_favourites)
+                        favouriteRepositoryUseCases.deleteFav(id)
+                    }
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    fun getFavFromDb(postId: Long) {
+        viewModelScope.launch {
+            showPopUp.value = false
+            when (val result = favouriteRepositoryUseCases.isFav(postId)) {
+                true -> {
+                    isFav.value = true
+                    showPopUp.value = true
+                }
+                false -> {
+                    isFav.value = false
+                    showPopUp.value = true
                 }
             }
         }
@@ -112,7 +181,6 @@ class MainViewModel @Inject constructor(
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
-                delay(500)
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
             }
         }
@@ -133,6 +201,14 @@ class MainViewModel @Inject constructor(
             MusicManager.getInstance().unMuteMusic()
             isMute.value = false
         }
+    }
+
+    /**
+     * send events
+     */
+
+    fun sendClickOnShare(entityId: Long, persianName: String) {
+        eventManager.clickOnShare(persianName, entityId)
     }
 
 

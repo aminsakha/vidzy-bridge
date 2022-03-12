@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    >
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_login" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
@@ -27,33 +32,39 @@
         android:id="@+id/loginContentFrameParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        android:background="@drawable/bg_login_page"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
-        android:background="@drawable/bg_login_page">
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline">
 
         <FrameLayout
-            android:fitsSystemWindows="true"
             android:id="@+id/loginContentFrame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
-            />
+            android:fitsSystemWindows="true" />
 
     </ScrollView>
 
 
-
-    <TextView
-        android:id="@+id/btnLoginAction"
-        style="@style/Button.Primary"
-        android:text="@string/login_confirm_button"
-        app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
-        app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent"
-        app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnLoginActionParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_marginBottom="@dimen/margin_padding_normal"
-        />
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintBottom_toBottomOf="@id/loginContentFrameParent"
+        app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent">
+
+        <TextView
+            android:id="@+id/btnLoginAction"
+            style="@style/Button.Primary"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/login_confirm_button" />
+    </com.gigamole.library.ShadowLayout>
 
 
     <TextView
@@ -62,29 +73,43 @@
         android:layout_marginLeft="@dimen/margin_padding_large"
         android:text="@string/login_privacy"
         android:textSize="@dimen/margin_padding_normal"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
-        app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
-        app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
+        app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />
 
     <TextView
         android:id="@+id/btnAbout"
         style="@style/Text.White.Bold"
-        android:textSize="@dimen/margin_padding_normal"
         android:layout_marginRight="@dimen/margin_padding_large"
         android:text="@string/login_about_page"
+        android:textSize="@dimen/margin_padding_normal"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
-        app:layout_constraintBottom_toBottomOf="@+id/btnLoginAction"
-        app:layout_constraintTop_toTopOf="@+id/btnLoginAction" />
+        app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_xNormal"
-        android:background="@drawable/bg_icon"
-        android:layout_marginTop="@dimen/home_top_margin"
-        android:src="@drawable/ic_back"
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnBackParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnBack"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            android:src="@drawable/ic_back" />
+    </com.gigamole.library.ShadowLayout>
 
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -92,16 +117,16 @@
         style="@style/Text.White"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/text_size_header"
-        android:paddingRight="@dimen/margin_padding_xLarge"
+        android:background="@drawable/bg_about_us_title"
         android:paddingLeft="@dimen/margin_padding_xLarge"
         android:paddingTop="@dimen/margin_padding_xTiny"
+        android:paddingRight="@dimen/margin_padding_xLarge"
         android:paddingBottom="@dimen/margin_padding_xTiny"
-        android:background="@drawable/bg_about_us_title"
+        android:textSize="@dimen/text_size_header"
         app:layout_constraintBottom_toBottomOf="@id/topGuideline"
-        app:layout_constraintTop_toTopOf="@id/topGuideline"
         app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
+        app:layout_constraintTop_toTopOf="@id/topGuideline"
         tools:text="درباره ما" />
 
 

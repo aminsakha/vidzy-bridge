@@ -43,7 +43,6 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
-    val isMute: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
 
 
@@ -69,7 +68,6 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         userToken = storyRepositoryUseCase.getToken()
-        isMute.value = false
     }
 
     /**
@@ -106,7 +104,6 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.getSingleStory(entityId)) {
                 is Result.Success -> {
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
-                    //favedStateSwitched.value = result.data.isFaved
                     story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
@@ -282,20 +279,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * toggle story sound mute-unMute
-     */
-    fun toggleStorySound() {
-        storyPlayer?.apply {
-            if (isMute.value == false) {
-                storyPlayer?.volume = 0f
-                isMute.value = true
-            } else {
-                storyPlayer?.volume = 1.0f
-                isMute.value = false
-            }
-        }
-    }
 
     /**
      * handle payment

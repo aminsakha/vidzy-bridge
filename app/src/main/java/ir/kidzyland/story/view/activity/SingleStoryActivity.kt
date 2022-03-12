@@ -22,6 +22,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -65,7 +66,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun handleIntentData() {
-        // get game data from intent
+        // get story data from intent
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
@@ -83,26 +84,24 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun initViews() {
         binding.apply {
+            storyTitle.text = viewModel.getStoryTitle()
+
             btnStoryText.setStoryClickListener {
                 animateStoryTextParent()
             }
             storyText.movementMethod = ScrollingMovementMethod()
 
             btnPrevPic.setStoryClickListener {
-                storiesSlider.slideToNextPage()
+                storiesSlider.slideToPrevPage()
                 exo_progress.requestFocus()
             }
             btnNextPic.setStoryClickListener {
-                storiesSlider.slideToPrevPage()
+                storiesSlider.slideToNextPage()
                 exo_progress.requestFocus()
             }
 
             btnback.setStoryClickListener {
                 onBackPressed()
-            }
-
-            btnMuteUnMute.setStoryClickListener {
-                viewModel.toggleStorySound()
             }
         }
 
@@ -111,10 +110,8 @@ class SingleStoryActivity : BaseActivity() {
     private fun animateStoryTextParent() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
-            binding.btnMuteUnMute.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
-            binding.btnMuteUnMute.show()
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
         }
@@ -134,7 +131,7 @@ class SingleStoryActivity : BaseActivity() {
 
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
-                    binding.storiesSlider.addSlides(slides.reversed().map { imageHash ->
+                    binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
                     binding.storyImage.gone()
@@ -208,6 +205,9 @@ class SingleStoryActivity : BaseActivity() {
                 viewModel.stopPlayer()
             }
             exo_progress.requestFocus()
+            this.setProgressUpdateListener { position, bufferedPosition ->
+                exo_progress.setPosition(position)
+            }
         }
     }
 
@@ -269,26 +269,16 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
-
-
         viewModel.story.observe(this) {
             setStory(it)
         }
     }
 
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.btnMuteUnMute.setImageResource(R.drawable.ic_mute_story)
-        else
-            binding.btnMuteUnMute.setImageResource(R.drawable.ic_un_mute)
-    }
 
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
+            delay(100)
             MusicManager.getInstance().pauseMusic()
         }
         hideSystemUi()

@@ -201,8 +201,20 @@ public class MusicManager {
     }
 
     public void stopSplashSound() {
-        if (splashMediaPlayer != null)
-            splashMediaPlayer.stop();
+        // if there's an existing stream playing already
+        if (splashMediaPlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                splashMediaPlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            splashMediaPlayer.release();
+            // unset the reference
+            splashMediaPlayer = null;
+        }
     }
 
 }

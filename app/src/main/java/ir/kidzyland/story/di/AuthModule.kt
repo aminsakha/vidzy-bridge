@@ -9,6 +9,7 @@ import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.AuthRepository
 import ir.kidzyland.data.source.AuthDataSource
@@ -38,6 +39,7 @@ class AuthModule {
         favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         storyPreferences: StoryPreferences,
-    ) = AuthDataSource(authApiService, profileApiService, favouriteDataSource, userDAO, storyPreferences)
+        eventManager: EventManager
+    ) = AuthDataSource(authApiService, profileApiService, favouriteDataSource, userDAO, storyPreferences, eventManager)
 
 }

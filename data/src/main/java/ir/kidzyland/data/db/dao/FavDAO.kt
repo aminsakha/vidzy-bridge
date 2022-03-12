@@ -19,6 +19,10 @@ interface FavDAO {
     @Query("SELECT * FROM FavEntity")
     suspend fun getAll(): List<FavEntity>
 
+
+    @Query("SELECT count(*)!=0 FROM FavEntity WHERE postId = :postId ")
+    suspend fun isFav(postId: Long): Boolean
+
     @Query("DELETE FROM FavEntity WHERE postId = :postId")
     suspend fun remove(postId: Long)
 

@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.activity
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
@@ -79,19 +80,23 @@ class StoryListActivity : BaseActivity() {
                 showMainActivity()
             }
 
-            btnProfile.setStoryClickListener {
-                //TODO
-            }
-
-            binding.btnScrollDown.setStoryClickListener {
-                binding.storyList.smoothScrollToPosition(
-                    (binding.storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+            btnScrollDown.setStoryClickListener {
+                storyList.smoothScrollToPosition(
+                    (storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
                 )
             }
 
             // toggle bg song
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
+            }
+
+            btnProfileParent.setStoryClickListener {
+                showLoginActivity(true)
+            }
+
+            userAvatarParent.setStoryClickListener {
+                ProfileActivity.showProfile(this@StoryListActivity)
             }
 
         }
@@ -119,8 +124,23 @@ class StoryListActivity : BaseActivity() {
             }
         }
 
+        viewModel.profileUpdated.observe(this) { user ->
+            binding.userAvatar.loadAvatar(user.avatar)
+            if (viewModel.isLoggedIn()) {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            } else {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
         }
 
 /*        viewModel.noVideosFound.observe(this) {
@@ -130,19 +150,6 @@ class StoryListActivity : BaseActivity() {
                 binding.storyListNoData.fade()
             }
         }*/
-
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                binding.btnProfile.setStoryClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                binding.btnProfile.setStoryClickListener {
-                    //TODO LATER
-                    //ProfileActivity.showProfile(this)
-                }
-            }
-        }
 
         viewModel.isMute.observe(this, { isMute ->
             changeStateOfBgSongImage(isMute)

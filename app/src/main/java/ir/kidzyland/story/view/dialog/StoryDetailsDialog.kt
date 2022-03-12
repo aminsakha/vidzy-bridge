@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.dialog
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -25,13 +26,25 @@ import kotlinx.coroutines.launch
 
 class StoryDetailsDialog : BaseDialog() {
 
+    private lateinit var onFavClick: (Long) -> Unit
+    private lateinit var onShareClick: (Long, String) -> Unit
+    private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
 
-    fun setValues(storyModel: StoryModel, isLogin: Boolean): StoryDetailsDialog {
+    fun setValues(
+        storyModel: StoryModel,
+        isFav: Boolean,
+        onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
+        isLogin: Boolean
+    ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
+        this.isFav = isFav
+        this.onFavClick = onFavClick
+        this.onShareClick = onShareClick
         return this
     }
 
@@ -53,9 +66,19 @@ class StoryDetailsDialog : BaseDialog() {
         }
     }
 
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        DialogManager.storyDetailsDialog = null
+    }
+
     private fun initView() {
         initOpenStoryButton()
         binding.apply {
+            if (isFav)
+                btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            else
+                btnFavStory.setImageResource(R.drawable.ic_fav)
+
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
                 storyModel?.previewImage,
@@ -75,10 +98,20 @@ class StoryDetailsDialog : BaseDialog() {
             }
 
             btnFavStory.setStoryClickListener {
-
+                if (isLogin) {
+                    storyModel?.id?.let {
+                        onFavClick(it)
+                        toggleFav()
+                    }
+                } else {
+                    showLoginActivity(true)
+                }
             }
 
             btnShareStory.setStoryClickListener {
+                storyModel?.let {
+                    onShareClick(it.entityId, it.persianName.toString())
+                }
                 activity?.sharePost(
                     getString(R.string.story_share_description, storyModel?.persianName)
                             + "\r\n"
@@ -98,6 +131,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }, 500)
 
+        }
+    }
+
+    private fun toggleFav() {
+        isFav = if (isFav) {
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            false
+        } else {
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            true
         }
     }
 
@@ -124,7 +167,7 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + storyModel?.id
+        return getString(R.string.story_deep_link_url) + storyModel?.entityId
     }
 
     private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {

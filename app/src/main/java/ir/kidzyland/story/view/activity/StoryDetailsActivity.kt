@@ -14,6 +14,7 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+import kotlinx.android.synthetic.main.widget_small_story.*
 import kotlinx.coroutines.*
 
 @AndroidEntryPoint
@@ -24,9 +25,17 @@ class StoryDetailsActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_STORY = "extra_story"
+        private const val EXTRA_STORY_ID = "extra_story_id"
+
         fun showStory(context: Context, story: StoryModel) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
+            context.startActivity(intent)
+        }
+
+        fun showStory(context: Context, entityId: Long) {
+            val intent = Intent(context, StoryDetailsActivity::class.java)
+            intent.putExtra(EXTRA_STORY_ID, entityId)
             context.startActivity(intent)
         }
 
@@ -42,9 +51,11 @@ class StoryDetailsActivity : BaseActivity() {
         initView()
         initObservers()
 
-        CoroutineScope(Dispatchers.IO).launch {
-            MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
-        }
+        if (viewModel.story.value != null)
+            CoroutineScope(Dispatchers.IO).launch {
+                delay(500)
+                MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
+            }
     }
 
     override fun onResume() {
@@ -61,8 +72,32 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun initObservers() {
-        viewModel.notLoggedIn.observe(this) {
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             initOpenStoryButton()
+            if (notLoggedIn) {
+                binding.btnFavStory.setStoryClickListener {
+                    showLoginActivity(true)
+                }
+            } else {
+                binding.btnFavStory.setStoryClickListener {
+                    viewModel.story.value?.let { story ->
+                        viewModel.favStory(story)
+                    }
+                }
+            }
+        }
+
+        viewModel.story.observe(this) { story ->
+            story?.let {
+                viewModel.getFavFromDb(it.id)
+                if (viewModel.storyId != null) {
+                    initView()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        delay(500)
+                        MusicManager.getInstance().playStoryTitle(story.audioTitle)
+                    }
+                }
+            }
         }
 
         viewModel.isFav.observe(this) { isFav ->
@@ -71,6 +106,10 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
         }
 
         viewModel.loading.observe(this) { isLoading ->
@@ -108,13 +147,9 @@ class StoryDetailsActivity : BaseActivity() {
                 MusicManager.getInstance().stopStoryTitleSound()
             }
 
-            btnFavStory.setStoryClickListener {
-                viewModel.story.value?.id?.let {
-                    viewModel.favStory(it)
-                }
-            }
 
             btnShareStory.setStoryClickListener {
+                viewModel.sendClickOnShare()
                 sharePost(
                     getString(
                         R.string.story_share_description,
@@ -145,12 +180,19 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_STORY)) {
+                viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+            } else if (containsKey(EXTRA_STORY_ID)) {
+                viewModel.storyId = getLong(EXTRA_STORY_ID)
+                viewModel.getOneStory(viewModel.storyId!!)
+            }
+        }
     }
 
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + viewModel.story.value?.id
+        return getString(R.string.story_deep_link_url) + viewModel.story.value?.entityId
     }
 
 }

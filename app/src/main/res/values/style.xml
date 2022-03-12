@@ -248,6 +248,42 @@
         <item name="android:background">@drawable/bg_button_white</item>
     </style>
 
+    <!--Shadow-->
+    <style name="ShadowLayout">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="sl_shadowed">true</item>
+        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
+        <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
+    </style>
+
+    <style name="ShadowLayout.Top">
+        <item name="sl_shadow_angle">270</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom">
+        <item name="sl_shadow_angle">90</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom.Wrap">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
+    <style name="ShadowLayout.Left">
+        <item name="sl_shadow_angle">180</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+
     <style name="Player">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -366,16 +402,6 @@
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
-
-    <!--Home-->
-    <!--Bottom Navigation Bar-->
-    <style name="BottomBarItemIcon">
-        <item name="android:layout_width">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_height">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_centerHorizontal">true</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:onClick">homeNavBarItemOnClick</item>
-    </style>
 
     <!--No Data-->
     <style name="NoData">

@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="@dimen/main_page_small_story_size"
-    android:layout_height="@dimen/main_page_small_story_size"
-    android:background="@drawable/bg_main_page_story"
-    xmlns:tools="http://schemas.android.com/tools">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/storyImage"
+<com.gigamole.library.ShadowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/userAvatarParent"
+    style="@style/ShadowLayout.Bottom.Wrap"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent">
+
+    <FrameLayout
+        android:background="@drawable/bg_main_page_story"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        tools:src="@mipmap/test_image"
-        android:padding="@dimen/margin_padding_xTiny"
-        />
+        android:layout_height="match_parent">
 
-</FrameLayout>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/storyImage"
+            android:layout_width="@dimen/main_page_small_story_size"
+            android:layout_height="@dimen/main_page_small_story_size"
+            android:padding="@dimen/margin_padding_xTiny"
+            tools:src="@mipmap/test_image" />
+
+    </FrameLayout>
+
+
+</com.gigamole.library.ShadowLayout>
+

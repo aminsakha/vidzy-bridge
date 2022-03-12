@@ -40,4 +40,6 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
+    implementation deps.weak_handler
+
 }

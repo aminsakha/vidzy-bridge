@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
 
-    <string name="app_name">Parande</string>
+    <string name="app_name">Parandeh</string>
 
     <!--General-->
     <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
@@ -13,6 +13,7 @@
 
     <!--errors-->
     <string name="error_no_network">اتصال به اینترنت را بررسی کنید</string>
+    <string name="error_no_story_found">قصه ای یافت نشد لطفا بعدا تلاش کنید</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
@@ -122,14 +123,14 @@
     <string name="story_play_unknown_error">مشکلی در پخش قصه بوجود آمد</string>
     <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="story_related_not_found">مشکلی در دریافت قصه های مرتبط بوجود آمد، مجدد تلاش کنید</string>
-    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=story&amp;redirectUrl=/stories/</string>
+    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;redirectUrl=/details/</string>
 
 
     <!--favourites-->
     <string name="favourites_title">قصه‌هایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز قصه‌ای رو انتخاب نکردی</string>
-    <string name="story_details_add_to_favourites">رفت تو لیست بازی هایی که دوست داری</string>
-    <string name="story_details_remove_from_favourites">از لیست بازی‌هایی که دوست داری حذف شد. بعداً دوباره امتحانش کن</string>
+    <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
+    <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
 
     <string name="text_story_text">از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد</string>
 

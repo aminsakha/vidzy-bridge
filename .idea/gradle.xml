@@ -15,12 +15,12 @@
             <option value="$PROJECT_DIR$/domain" />
             <option value="$PROJECT_DIR$/keyboardvisibility" />
             <option value="$PROJECT_DIR$/logger" />
+            <option value="$PROJECT_DIR$/shadowLayout" />
             <option value="$PROJECT_DIR$/slider" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />
       </GradleProjectSettings>
     </option>
-    <option name="offlineMode" value="true" />
   </component>
 </project>

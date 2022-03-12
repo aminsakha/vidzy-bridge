@@ -1,12 +1,13 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
@@ -23,7 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
 ) : BaseViewModel() {
 
     companion object {
@@ -34,6 +35,10 @@ class ProfileViewModel @Inject constructor(
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
+    val showAvatars : MutableLiveData<Boolean> = MutableLiveData()
+    val hashes: MutableList<String> = arrayListOf()
+    val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
@@ -52,6 +57,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         profile.value = UserModel(0, null, null, 1)
+        showAvatars.value = false
         getProfile()
     }
 
@@ -167,6 +173,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.logout()) {
                 is Result.Success -> {
+                    favouriteRepositoryUseCases.deleteAllFav()
                     userLoggedOut.value = true
                 }
                 is Result.Error -> handleError(result.error)

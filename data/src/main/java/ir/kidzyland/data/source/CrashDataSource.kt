@@ -16,23 +16,34 @@ class CrashDataSource @Inject constructor(
     /**
      * Send Crash data to the server
      */
-    suspend fun reportCrash(title: String,
-                            stacktrace: String,
-                            appVersion: String?,
-                            androidVersion: String?,
-                            deviceModel: String?,
-                            deviceBrand: String?): Result<Unit> {
+    suspend fun reportCrash(
+        title: String,
+        stacktrace: String,
+        appVersion: String?,
+        androidVersion: String?,
+        deviceModel: String?,
+        deviceBrand: String?
+    ): Result<Unit> {
 
         val userId: Long? = userDAO.getUser()?.id
 
-        return when (crashApiService.reportCrash(CrashReportBody(
-            title = title,stacktrace= stacktrace,userID = userId,appVersion = appVersion, androidVersion = androidVersion, deviceModel = deviceModel, deviceBrand = deviceBrand))) {
-                is NetworkResponse.Success -> {
-                    Result.Success(Unit)
-                }
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
+        return when (crashApiService.reportCrash(
+            CrashReportBody(
+                crashTitle = title,
+                crashStackTrace = stacktrace,
+                pODUserID = userId,
+                appVersion = appVersion,
+                oSVersion = androidVersion,
+                deviceModel = deviceModel,
+                deviceBrand = deviceBrand
+            )
+        )) {
+            is NetworkResponse.Success -> {
+                Result.Success(Unit)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 

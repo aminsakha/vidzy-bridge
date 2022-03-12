@@ -17,7 +17,7 @@ class BaseInfoDataSource @Inject constructor(
     suspend fun getAboutUsContent(): Result<String> {
         return when (val response = baseApiService.getAboutContent()) {
             is NetworkResponse.Success -> {
-                response.body.contents.let {
+                response.body.entities.let {
                     if (it.isNotEmpty()) {
                         Result.Success(it[0].fields.content.value)
                     } else {
@@ -37,7 +37,7 @@ class BaseInfoDataSource @Inject constructor(
     suspend fun getPrivacyPolicyContent(): Result<String> {
         return when (val response = baseApiService.getPrivacyContent()) {
             is NetworkResponse.Success -> {
-                response.body.contents.let {
+                response.body.entities.let {
                     if (it.isNotEmpty()) {
                         Result.Success(it[0].fields.content.value)
                     } else {

@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
-    android:background="@color/black"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true">
+    android:animateLayoutChanges="true"
+    android:background="@color/black">
 
     <!--Player Image-->
     <RelativeLayout
@@ -25,12 +25,12 @@
             android:id="@+id/storiesSlider"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
-            app:intervalSecond="10"
             android:focusable="false"
             android:focusableInTouchMode="false"
+            android:visibility="gone"
             app:animateIndicators="true"
             app:hideIndicators="true"
+            app:intervalSecond="10"
             app:loopSlides="true" />
 
     </RelativeLayout>
@@ -62,11 +62,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0"
+        android:background="@color/white_transparent_60"
         android:clipToPadding="false"
+        android:elevation="@dimen/cardview_default_elevation"
         android:paddingTop="@dimen/margin_padding_xxNormal"
         android:paddingBottom="@dimen/margin_padding_xLarge"
-        android:elevation="@dimen/cardview_default_elevation"
-        android:background="@color/white_transparent_60"
         android:visibility="invisible"
         tools:alpha="0"
         tools:visibility="visible">
@@ -76,49 +76,66 @@
             style="@style/Text.Bold"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="right"
-            android:textColor="@color/single_story_page_story_text_color"
-            android:paddingRight="@dimen/margin_padding_xxNormal"
-            android:requiresFadingEdge="horizontal"
             android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
+            android:gravity="right"
+            android:paddingRight="@dimen/margin_padding_xxNormal"
+            android:requiresFadingEdge="horizontal"
             android:scrollbars="vertical"
+            android:textColor="@color/single_story_page_story_text_color"
             android:textSize="@dimen/text_size_large"
             tools:text="@string/text_story_text" />
     </FrameLayout>
 
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnMuteUnMute"
-        style="@style/ImageButton.Home"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
-        android:layout_marginRight="@dimen/margin_padding_large"
-        android:background="@drawable/bg_icon"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_sound_mute" />
-
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnback"
-        style="@style/ImageButton.Home"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnbackParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_marginLeft="@dimen/margin_padding_large"
-        android:background="@drawable/bg_icon"
+        android:layout_marginTop="@dimen/margin_padding_normal"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_back" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnback"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_back" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <TextView
+        android:id="@+id/storyTitle"
+        style="@style/Text.White.Bold"
+        android:layout_width="match_parent"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:gravity="right"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_header"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnStoryTextParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent">
+
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnStoryText"
         style="@style/ImageButton.Home"
-        android:elevation="@dimen/cardview_default_elevation"
-        android:layout_marginRight="@dimen/margin_padding_large"
-        android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:background="@drawable/bg_icon"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
         app:srcCompat="@drawable/ic_story_text" />
+    </com.gigamole.library.ShadowLayout>
+
+
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnPrevPic"
