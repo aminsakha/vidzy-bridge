@@ -64,6 +64,9 @@ versions.logger = "2.2.0"
 //Metrix
 versions.metrix = "1.1.5"
 
+// weak handler
+versions.weak_handler = "1.3"
+
 versions.multidex = "2.0.1"
 
 def build_versions = [:]
@@ -172,6 +175,8 @@ deps.cache = "com.iainconnor:objectcache:$versions.cache"
 deps.dexter = "com.karumi:dexter:$versions.dexter"
 
 deps.logger = "com.orhanobut:logger:$versions.logger"
+
+deps.weak_handler = "com.github.badoo:android-weak-handler:$versions.weak_handler"
 
 ext.deps = deps
 ext.versions = versions

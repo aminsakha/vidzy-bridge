@@ -89,18 +89,14 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.clipChildren = false
         viewPager.clipToPadding = false
         viewPager.pageMargin = pagerMargin
-        viewPager.overScrollMode = 2
+        //viewPager.overScrollMode = 2
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
-        viewPager.offscreenPageLimit = slideList.size + 2
+        viewPager.offscreenPageLimit = 2
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
-        val adapter = SliderAdapter(context, slideList) { adapterView, view, position, l ->
-            itemClickListener?.let {
-                it.onItemClick(adapterView, view, position, l)
-            }
-        }
+        val adapter = SliderAdapter(context, slideList)
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0

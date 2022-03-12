@@ -22,16 +22,20 @@ import ir.kidzygame.slider.ui.Slider
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
 import ir.kidzygame.sliderlibrary.R
 import java.util.*
+import com.badoo.mobile.util.WeakHandler
+
 
 class SliderAdapter(
     context: Context,
-    items: List<Slide>,
-    itemClickListener: AdapterView.OnItemClickListener?
+    items: List<Slide>
 ) : PagerAdapter() {
     private val layoutInflater: LayoutInflater
-    private val itemClickListener: AdapterView.OnItemClickListener?
     private var items: List<Slide> = ArrayList()
     private var imageCorner = 0
+
+    val mHandler = WeakHandler()
+
+
     override fun getCount(): Int {
         return items.size
     }
@@ -41,13 +45,10 @@ class SliderAdapter(
     }
 
 
-
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
         val view = layoutInflater.inflate(R.layout.row_slider, container, false)
         val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
         loadImage(sliderImage, items[position].imageUrl)
-        val parent = view.findViewById(R.id.parent) as View
-        parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         container.addView(view)
         return view
     }
@@ -75,14 +76,15 @@ class SliderAdapter(
                 .with(imageView.context)
                 .load(url)
                 .thumbnail(0.1f)
-      /*          .listener(object : RequestListener<Drawable>{
+                .listener(object : RequestListener<Drawable> {
                     override fun onLoadFailed(
                         e: GlideException?,
                         model: Any?,
                         target: Target<Drawable>?,
                         isFirstResource: Boolean
                     ): Boolean {
-                        loadImage(imageView, url)
+                        val runnable = Runnable { loadImage(imageView, url) }
+                        mHandler.postDelayed(runnable, 1)
                         return true
                     }
 
@@ -96,7 +98,7 @@ class SliderAdapter(
                         return false
                     }
 
-                })*/
+                })
                 .transforms(
                     RoundedCornersTransformations(
                         imageView.context,
@@ -135,7 +137,6 @@ class SliderAdapter(
 
     init {
         this.items = items
-        this.itemClickListener = itemClickListener
         layoutInflater = LayoutInflater.from(context)
         imageCorner = context.resources.getDimensionPixelSize(R.dimen.image_corners)
     }

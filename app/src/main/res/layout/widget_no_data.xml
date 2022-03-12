@@ -8,6 +8,7 @@
     android:orientation="vertical">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_no_data"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
@@ -19,7 +20,7 @@
         android:layout_height="match_parent"
         android:layout_alignParentBottom="true"
         android:gravity="bottom|center"
-        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        android:paddingBottom="@dimen/margin_padding_large"
         android:orientation="vertical">
 
         <TextView

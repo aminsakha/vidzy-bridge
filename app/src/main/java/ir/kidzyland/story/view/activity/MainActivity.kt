@@ -175,8 +175,8 @@ class MainActivity : BaseActivity() {
                     val storyItem =
                         StoryImageView(this, story.previewImage, viewModel.positions[index])
                     storyItem.setStoryClickListener {
-                        viewModel.getFavFromDb(story.id)
                         viewModel.selectedStory = story
+                        viewModel.getFavFromDb(story.id)
                     }
                     binding.storiesParent.addView(storyItem, params)
                 }
