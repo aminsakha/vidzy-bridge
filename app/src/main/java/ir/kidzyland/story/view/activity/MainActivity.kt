@@ -129,7 +129,11 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
         binding.apply {
-            homeNoData.setData(R.string.error_no_network, R.string.retry) {
+            homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
                 homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }
@@ -202,11 +206,33 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.homeNoData.setData(R.string.error_no_network, R.string.retry) {
+            binding.homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
                 binding.homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }
             if (noConnection) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
+            } else {
+                // hide noData
+                binding.homeNoData.gone()
+            }
+        }
+
+        viewModel.serverError.observe(this) { serverError ->
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_server_unknown,
+                R.string.retry
+            ) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (serverError) {
                 if (!viewModel.isStoriesLoaded())
                     binding.homeNoData.show()
             } else {
@@ -254,7 +280,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.noStoriesFound.observe(this) {
-            binding.homeNoData.setData(R.string.error_no_story_found, R.string.retry) {
+            binding.homeNoData.setData(R.drawable.bg_server_error, R.string.error_no_story_found, R.string.retry) {
                 binding.homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }

@@ -62,9 +62,11 @@ public class NoData extends FrameLayout {
      * @param buttonText          button text
      * @param buttonClickListener button click listener
      */
-    public void setData(@DrawableRes int icon, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+    public void setData(@DrawableRes int bg, @DrawableRes int icon, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
         iconImage.setVisibility(VISIBLE);
         iconImage.setImageResource(icon);
+        background.setImageResource(bg);
+
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
@@ -97,9 +99,10 @@ public class NoData extends FrameLayout {
      * @param buttonText          button's text
      * @param buttonClickListener Click listener
      */
-    public void setData(@StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+    public void setData(@DrawableRes int bg, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        background.setImageResource(bg);
         background.setVisibility(VISIBLE);
-        iconImage.setVisibility(INVISIBLE);
+        iconImage.setVisibility(GONE);
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
