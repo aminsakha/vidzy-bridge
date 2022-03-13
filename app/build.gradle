@@ -11,7 +11,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 6
-def versionPatch = 0
+def versionPatch = 1
 def versionDebug = 1
 
 
@@ -29,6 +29,7 @@ android {
         setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
 
         // default app config
+        buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
         buildConfigField "String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL
         buildConfigField "String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL

@@ -23,6 +23,7 @@ android {
         buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
         buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
         buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
+        buildConfigField "String", "DEFAULT_QUALITY", DEFAULT_QUALITY
     }
 
     buildTypes {

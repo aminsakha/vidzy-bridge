@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
-import com.google.android.exoplayer2.*
 import com.google.gson.Gson
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
@@ -22,11 +21,8 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
-import kotlinx.coroutines.*
-import javax.crypto.Cipher
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
@@ -35,9 +31,9 @@ class SingleVideoViewModel @ViewModelInject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListener{
+) : BaseViewModel(), EventListener {
 
-    private var userToken: String? = ""
+    private var userToken: String? = null
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
 
@@ -83,8 +79,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
      * Video player
      */
     fun isVideoReady(): Boolean = !videoModel.videoHash.isNullOrBlank()
-
-    fun getPlayer(): PodStreamer? = podStreamer
 
     fun setVideo(videoModel: VideoModel) {
         podStreamer?.apply {
@@ -142,6 +136,17 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
     }
 
+    override fun onStartRegister(content: String) {
+        Logger.d("on start register")
+        eventManager.startRegisterEvent()
+        videoIsLoading.postValue(true)
+    }
+
+    override fun onRegister(content: String) {
+        Logger.d("on video registered")
+        sendPlayVideoEvent(getVideoTitle())
+        videoIsLoading.postValue(false)
+    }
 
     override fun onVideoPlaying() {
         Logger.d("on video playing")
@@ -151,11 +156,12 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     override fun onEndVideo(videoHash: String) {
         Logger.d("video End, videoHash is: $videoHash")
+        eventManager.videoEndEvent()
         videoIsPlaying.postValue(false)
         // play next video
         relativeVideos.value?.let { playList ->
             val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoHash)
-            val nextVideo = if (currentlyPlayedVideo>=0) {
+            val nextVideo = if (currentlyPlayedVideo >= 0) {
                 if (currentlyPlayedVideo > playList.lastIndex)
                     null
                 else
@@ -165,17 +171,22 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 playList[0]
             }
 
-            nextVideo?.let { podStreamer?.apply { nextVideo.videoHash?.let { it1 ->
-                Logger.d("playing next media ....")
-                nextMedia(userToken!!,
-                    it1, defaultVideoQuality
-                )
-                updateVideo(nextVideo, false)
-            } } }
+            nextVideo?.let {
+                podStreamer?.apply {
+                    nextVideo.videoHash?.let { it1 ->
+                        Logger.d("playing next media ....")
+                        nextMedia(
+                            userToken!!,
+                            it1, defaultVideoQuality
+                        )
+                        updateVideo(nextVideo, false)
+                    }
+                }
+            }
         }
     }
 
-    private fun findVideoHashInRelatedVideos(videoHash: String) : Int {
+    private fun findVideoHashInRelatedVideos(videoHash: String): Int {
         relativeVideos.value?.forEachIndexed { index, video ->
             video.videoHash?.let {
                 if (it == videoHash)
@@ -187,9 +198,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
-        content?.let {
-            val videoErrorModel : VideoErrorModel = Gson().fromJson(it,VideoErrorModel::class.java)
-            when(videoErrorModel.errorCode) {
+        val videoErrorModel: VideoErrorModel? = try {
+            Gson().fromJson(content, VideoErrorModel::class.java)
+        } catch (e: java.lang.Exception) {
+            null
+        }
+        videoErrorModel?.let {
+            when (videoErrorModel.errorCode) {
                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
                     refreshTokenAndSetMediaSource()
                 }
@@ -200,24 +215,15 @@ class SingleVideoViewModel @ViewModelInject constructor(
                     errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
                 }
                 else -> {
+                    eventManager.videoErrorEvent()
                     errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                 }
             }
-        }?: run {
+        } ?: run {
+            eventManager.videoErrorEvent()
             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
         }
         videoIsLoading.postValue(false)
-    }
-
-    override fun onRegister(content: String) {
-        Logger.d("on video registered")
-        sendPlayVideoEvent(getVideoTitle())
-        videoIsLoading.postValue(false)
-    }
-
-    override fun onStartRegister(content: String) {
-        Logger.d("on start register")
-        videoIsLoading.postValue(true)
     }
 
 
@@ -228,7 +234,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Success -> {
                     userToken = result.data
                     podStreamer?.apply {
-                        videoModel.videoHash?.let { nextMedia(userToken!!, it, defaultVideoQuality) }
+                        videoModel.videoHash?.let {
+                            nextMedia(
+                                userToken!!,
+                                it,
+                                defaultVideoQuality
+                            )
+                        }
                     }
                 }
                 is Result.Error -> {
@@ -244,8 +256,6 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 videoIsLoading.value = false
                 prepareStreaming(defaultVideoQuality, it)
             }
-            // for times that we update video after buy subscription and related videos already exists
-//            addVideosToPlayer(relativeVideos.value)
         }
 
     }
@@ -321,8 +331,8 @@ class SingleVideoViewModel @ViewModelInject constructor(
                         relativeVideos.value =
                             result.data.map { it.toPresentation() }.toMutableList()
                         playlistHash.addAll(relativeVideos.value!!.map {
-                            it.videoHash?.let {
-                                    hash -> return@map hash
+                            it.videoHash?.let { hash ->
+                                return@map hash
                             }
                                 ?: kotlin.run { "" }
                         })
@@ -420,7 +430,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                favouriteRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.removeFromFavourites(
+                    videoModel.entityId,
+                    videoModel.postId
+                )
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     favouriteRepositoryUseCase.deleteFav(videoModel.postId)

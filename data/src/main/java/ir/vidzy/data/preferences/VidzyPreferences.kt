@@ -2,6 +2,7 @@ package ir.vidzy.data.preferences
 
 import android.content.SharedPreferences
 import android.text.TextUtils
+import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
@@ -84,7 +85,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
 
     var defaultVideoQuality: String?
-        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, "360")
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
         }

@@ -158,7 +158,6 @@ class SingleVideoActivity : BaseActivity() {
                 videoImage.show()
             }
 
-
             // check lock state
             if (viewModel.isVideoLocked()) {
                 setLockedState()
@@ -399,11 +398,6 @@ class SingleVideoActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
-    }
-
-    override fun onDestroy() {
-        viewModel.releasePlayer()
-        super.onDestroy()
     }
 
     override fun onBackPressed() {

@@ -1,6 +1,7 @@
 package ir.vidzy.data.source
 
 import com.google.gson.Gson
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -26,7 +27,7 @@ class VideoDataSource @Inject constructor(
     suspend fun refreshToken(): Result<String> =
         remoteVideoDataSource.refreshToken(vidzyPreferences)
 
-    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality ?: kotlin.run { "360" }
+    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality ?: kotlin.run { BuildConfig.DEFAULT_QUALITY }
 
     suspend fun saveLastSeenVideo(video: Video) {
         vidzyPreferences.lastSeenVideo = Gson().toJson(video)

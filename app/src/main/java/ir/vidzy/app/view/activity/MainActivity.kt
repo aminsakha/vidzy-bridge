@@ -268,6 +268,7 @@ class MainActivity : BaseActivity() {
             DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                 viewModel.seenThePromotion(promotionModel.id)
                 link?.let { openUrlInBrowser(it) }
+                viewModel.sendBannerClickedEvent()
             }, onDismiss = {
                 // do nothing
             })

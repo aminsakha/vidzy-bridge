@@ -290,6 +290,10 @@ class MainViewModel @ViewModelInject constructor(
         }
     }
 
+    fun sendBannerClickedEvent() {
+        eventManager.clickOnBannerEvent()
+    }
+
     fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**

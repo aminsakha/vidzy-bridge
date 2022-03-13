@@ -32,13 +32,12 @@ class VidzyApp : Application() {
 
         imageSize = getImageSizeBaseOnDensity(this)
 
-        val appToken = "agdb3iw4kb9h"
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
         } else {
             AdTraceConfig.ENVIRONMENT_PRODUCTION
         }
-        val config = AdTraceConfig(this, appToken, environment)
+        val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 8281610733, 5165093853, 414281840, 3765619044)
         config.setEventBufferingEnabled(true)
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
