@@ -90,7 +90,11 @@ class StoryDetailsDialog : BaseDialog() {
                     if (isLogin)
                         SingleStoryActivity.playStory(requireContext(), story)
                     else
-                        showLoginActivity(true, finish = true)
+                        showLoginActivity(
+                            true,
+                            finish = true,
+                            notLoginText = getString(R.string.error_not_login_open_story)
+                        )
                     lifecycleScope.launch {
                         MusicManager.getInstance().stopStoryTitleSound()
                     }
@@ -170,10 +174,14 @@ class StoryDetailsDialog : BaseDialog() {
         return getString(R.string.story_deep_link_url) + storyModel?.entityId
     }
 
-    private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {
+    private fun showLoginActivity(
+        showToast: Boolean = true,
+        finish: Boolean = false,
+        notLoginText: String = this.getString(R.string.error_not_login)
+    ) {
         lifecycleScope.launch {
             if (showToast) {
-                Toaster.message(requireContext(), R.string.error_not_login)
+                Toaster.message(requireContext(), notLoginText)
                 delay(1500)
             }
             startActivity(Intent(requireContext(), LoginActivity::class.java))

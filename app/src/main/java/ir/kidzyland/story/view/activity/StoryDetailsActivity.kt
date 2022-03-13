@@ -143,7 +143,7 @@ class StoryDetailsActivity : BaseActivity() {
                         SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
                     }
                 else
-                    showLoginActivity(true)
+                    showLoginActivity(true, notLoginText = getString(R.string.error_not_login_open_story))
                 MusicManager.getInstance().stopStoryTitleSound()
             }
 

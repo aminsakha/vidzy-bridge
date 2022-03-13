@@ -179,7 +179,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterMobileFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterMobileFragment())
     }
 
@@ -191,7 +191,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterUserDataFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterDataFragment())
     }
 

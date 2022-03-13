@@ -151,12 +151,12 @@ class MainActivity : BaseActivity() {
                 if (viewModel.isLoggedIn()) {
                     startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
                 } else {
-                    showLoginActivity(true)
+                    showLoginActivity(true, notLoginText = getString(R.string.error_not_login_fav_list_story))
                 }
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true)
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile) )
             }
 
             userAvatarParent.setStoryClickListener {

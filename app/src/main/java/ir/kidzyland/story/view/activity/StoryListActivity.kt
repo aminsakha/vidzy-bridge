@@ -96,7 +96,7 @@ class StoryListActivity : BaseActivity() {
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true)
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile) )
             }
 
             userAvatarParent.setStoryClickListener {
