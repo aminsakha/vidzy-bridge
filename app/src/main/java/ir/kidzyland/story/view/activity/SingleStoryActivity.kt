@@ -93,16 +93,20 @@ class SingleStoryActivity : BaseActivity() {
 
             btnPrevPic.setStoryClickListener {
                 storiesSlider.slideToPrevPage()
-                exo_progress.requestFocus()
             }
             btnNextPic.setStoryClickListener {
                 storiesSlider.slideToNextPage()
-                exo_progress.requestFocus()
             }
 
             btnback.setStoryClickListener {
                 onBackPressed()
             }
+
+            storiesSlider.setOnPageChanged {
+                exo_pause.performClick()
+                exo_play.performClick()
+            }
+
         }
 
     }
@@ -204,10 +208,7 @@ class SingleStoryActivity : BaseActivity() {
             exo_stop.setOnClickListener {
                 viewModel.stopPlayer()
             }
-            exo_progress.requestFocus()
-            this.setProgressUpdateListener { position, bufferedPosition ->
-                exo_progress.setPosition(position)
-            }
+
         }
     }
 

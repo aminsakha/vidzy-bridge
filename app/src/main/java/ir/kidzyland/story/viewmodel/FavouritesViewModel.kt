@@ -8,6 +8,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,8 +22,11 @@ class FavouritesViewModel @Inject constructor(
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
     private var storiesPageNum = 1
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
 
     init {
+        isMute.value = MusicManager.getInstance().isMute
         resetData()
     }
 
@@ -65,5 +69,20 @@ class FavouritesViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
+        }
+    }
+
+
 
 }

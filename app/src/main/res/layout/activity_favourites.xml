@@ -63,22 +63,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        tools:listitem="@layout/row_grid_story" />
+        tools:listitem="@layout/row_grid_fav" />
 
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        android:src="@drawable/bg_list_story_grass"
-        app:layout_constraintBottom_toBottomOf="parent" />
-
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/favouritesLoading"
-        style="@style/LottieLoadingView"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/favouritesNoData"
@@ -87,6 +73,24 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    <!-- playMute-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/playMuteParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/playMute"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_play_music" />
+    </com.gigamole.library.ShadowLayout>
 
 
     <com.gigamole.library.ShadowLayout
@@ -102,9 +106,20 @@
             android:id="@+id/btnBack"
             style="@style/ImageButton.Home"
             android:background="@drawable/bg_icon"
-            android:src="@drawable/ic_back" />
-
+            android:src="@drawable/ic_home" />
     </com.gigamole.library.ShadowLayout>
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/birdsImage"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_marginLeft="@dimen/margin_padding_xSmall"
+        android:layout_width="@dimen/fav_page_birds_image_width"
+        android:layout_height="@dimen/fav_page_birds_image_height"
+        app:srcCompat="@drawable/ic_no_fav_story"/>
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

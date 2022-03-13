@@ -13,24 +13,20 @@ import ir.kidzygame.slider.model.Slide
 import ir.kidzygame.slider.ui.adapter.SliderAdapter
 import ir.kidzygame.slider.ui.widget.CarouselEffectTransformer
 import ir.kidzygame.slider.ui.widget.LooperWrapViewPager
-import ir.kidzygame.slider.ui.widget.SlideIndicatorsGroup
 import ir.kidzygame.sliderlibrary.R
 import java.util.*
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
     private var itemClickListener: AdapterView.OnItemClickListener? = null
+    private lateinit var onPageChanged: () -> Unit
 
     //Custom attributes
-    private var indicatorSize = 0
-    private var mustAnimateIndicators = false
     private var mustLoopSlides = false
-    private var slideIndicatorsGroup: SlideIndicatorsGroup? = null
     private var slideShowInterval = 10000L
 
     private var slideCount = 0
     private var currentPageNumber = 0
-    private var hideIndicators = false
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -49,15 +45,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         if (attributeSet != null) {
             val typedArray = context.obtainStyledAttributes(attributeSet, R.styleable.BannerSlider)
             try {
-                indicatorSize = typedArray.getDimensionPixelSize(
-                    R.styleable.BannerSlider_indicatorSize,
-                    resources.getDimensionPixelSize(R.dimen.default_indicator_size)
-                )
-                mustAnimateIndicators =
-                    typedArray.getBoolean(R.styleable.BannerSlider_animateIndicators, true)
                 mustLoopSlides = typedArray.getBoolean(R.styleable.BannerSlider_loopSlides, false)
-                hideIndicators =
-                    typedArray.getBoolean(R.styleable.BannerSlider_hideIndicators, false)
                 val slideShowIntervalSecond =
                     typedArray.getInt(R.styleable.BannerSlider_intervalSecond, 10)
                 slideShowInterval = slideShowIntervalSecond * 1000L
@@ -75,21 +63,20 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager = LooperWrapViewPager(context)
 
         val viewPagerId = generateId()
-        val indicatorId = generateId()
 
         viewPager.id = viewPagerId
 
         val pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
         val viewPagerParams =
             LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        viewPagerParams.addRule(ABOVE, indicatorId)
+        viewPagerParams.addRule(ABOVE)
 
         viewPager.layoutParams = viewPagerParams
         viewPager.addOnPageChangeListener(this@Slider)
         viewPager.clipChildren = false
         viewPager.clipToPadding = false
         viewPager.pageMargin = pagerMargin
-        //viewPager.overScrollMode = 2
+        viewPager.overScrollMode = 2
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
@@ -101,36 +88,13 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         slideCount = slideList.size
         viewPager.currentItem = 0
 
-
-        if (!hideIndicators && slideCount > 1) {
-            slideIndicatorsGroup = SlideIndicatorsGroup(
-                context,
-                indicatorSize,
-                mustAnimateIndicators
-            ).apply {
-                id = indicatorId
-                setSlides(slideCount)
-                onSlideChange(slideCount - 1)
-            }
-
-            addView(slideIndicatorsGroup)
-        }
         if (slideCount > 1) setupTimer()
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
     override fun onPageSelected(position: Int) {
         currentPageNumber = position
-        slideIndicatorsGroup?.let {
-            if (hideIndicators)
-                return
-
-            when (position) {
-                0 -> it.onSlideChange(slideCount - 1)
-                slideCount + 1 -> it.onSlideChange(0)
-                else -> it.onSlideChange(position - 1)
-            }
-        }
+        onPageChanged()
     }
 
     override fun onPageScrollStateChanged(state: Int) {
@@ -164,6 +128,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         this.itemClickListener = itemClickListener
     }
 
+    fun setOnPageChanged(onPageChanged: () -> Unit) {
+        this.onPageChanged = onPageChanged
+    }
+
     fun slideToPrevPage() {
         try {
             if (currentPageNumber > 1)
@@ -185,16 +153,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {
-        }
-    }
-
-    fun setHideIndicators(hideIndicators: Boolean) {
-        this.hideIndicators = hideIndicators
-        try {
-            if (hideIndicators) slideIndicatorsGroup!!.visibility =
-                INVISIBLE else slideIndicatorsGroup!!.visibility = VISIBLE
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

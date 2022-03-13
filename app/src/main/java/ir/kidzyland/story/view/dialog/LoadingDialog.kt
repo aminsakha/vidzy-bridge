@@ -30,7 +30,7 @@ class LoadingDialog : BaseDialog() {
                     YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
                 } catch (e: Exception) {
                 }
-            }, 500)
+            }, 200)
         }
     }
 

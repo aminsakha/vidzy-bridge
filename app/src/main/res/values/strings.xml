@@ -128,7 +128,7 @@
 
     <!--favourites-->
     <string name="favourites_title">قصه‌هایی که دوست داری</string>
-    <string name="favourites_not_found_error">هنوز قصه‌ای رو انتخاب نکردی</string>
+    <string name="favourites_not_found_error"> </string>
     <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
     <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
 

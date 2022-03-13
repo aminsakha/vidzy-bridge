@@ -7,14 +7,12 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
 import android.widget.ImageView
 import androidx.viewpager.widget.PagerAdapter
+import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
@@ -22,7 +20,6 @@ import ir.kidzygame.slider.ui.Slider
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
 import ir.kidzygame.sliderlibrary.R
 import java.util.*
-import com.badoo.mobile.util.WeakHandler
 
 
 class SliderAdapter(
@@ -32,8 +29,7 @@ class SliderAdapter(
     private val layoutInflater: LayoutInflater
     private var items: List<Slide> = ArrayList()
     private var imageCorner = 0
-
-    val mHandler = WeakHandler()
+    private val handler = WeakHandler()
 
 
     override fun getCount(): Int {
@@ -84,7 +80,7 @@ class SliderAdapter(
                         isFirstResource: Boolean
                     ): Boolean {
                         val runnable = Runnable { loadImage(imageView, url) }
-                        mHandler.postDelayed(runnable, 1)
+                        handler.postDelayed(runnable, 1)
                         return true
                     }
 
@@ -112,28 +108,6 @@ class SliderAdapter(
         }
     }
 
-    /**
-     * Display the giff into the image view provided.
-     */
-    private fun loadGif(imageView: ImageView, url: String) {
-        if (!TextUtils.isEmpty(url)) {
-            Glide
-                .with(imageView.context)
-                .asGif()
-                .load(url)
-                .transforms(
-                    CenterCrop(),
-                    RoundedCornersTransformations(
-                        imageView.context,
-                        imageCorner,
-                        0,
-                        RoundedCornersTransformations.CornerType.ALL
-                    )
-                )
-                .placeholder(R.drawable.ic_image_placeholder)
-                .into(imageView)
-        }
-    }
 
     init {
         this.items = items

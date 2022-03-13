@@ -87,6 +87,7 @@
             android:name=".view.activity.LoginActivity"
             android:exported="false"
             android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustPan|stateHidden"
             android:screenOrientation="landscape"/>
         <activity
             android:name=".view.activity.StoryListActivity"

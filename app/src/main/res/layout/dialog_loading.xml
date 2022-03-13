@@ -18,6 +18,7 @@
             style="@style/LottieLoadingView"
             android:visibility="visible"/>
 
+<!--
         <TextView
             style="@style/Text.Medium"
             android:text="@string/be_patient"
@@ -27,6 +28,7 @@
             android:textColor="@color/white"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:textSize="@dimen/text_size_header" />
+-->
 
     </LinearLayout>
 

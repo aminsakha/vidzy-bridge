@@ -29,6 +29,7 @@ class StoryListViewModel @Inject constructor(
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     private var pageNum = 1
     private var hasMoreStories = true
+    var showLoading = true
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -50,6 +51,7 @@ class StoryListViewModel @Inject constructor(
             return
 
         startLoading()
+        showLoading = false
         viewModelScope.launch {
             when (val response =
                 storyRepositoryUseCase.getAllAudioStories(

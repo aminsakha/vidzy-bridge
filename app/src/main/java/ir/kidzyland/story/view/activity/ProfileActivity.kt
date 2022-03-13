@@ -55,14 +55,14 @@ class ProfileActivity : BaseActivity() {
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
         avatars.forEach { avatarsModel ->
-            avatarsModel.categoryAvatars.forEach {
+            avatarsModel.categoryAvatars.subList(0, 4).forEach {
                 viewModel.hashes.add(it)
             }
         }
 
         binding.wheelView.setWheelItemCount(viewModel.hashes.size)
         var counter = 0
-        viewModel.hashes.forEachIndexed { index, hash ->
+        viewModel.hashes.forEach { hash ->
             Glide.with(this)
                 .asDrawable()
                 .circleCrop()
@@ -74,8 +74,9 @@ class ProfileActivity : BaseActivity() {
                     ) {
                         viewModel.avatarsDrawable.add(resource)
                         counter += 1
-                        if (counter == viewModel.hashes.size)
+                        if (counter == viewModel.hashes.size) {
                             viewModel.showAvatars.value = true
+                        }
                     }
 
                     override fun onLoadCleared(placeholder: Drawable?) {
@@ -121,10 +122,6 @@ class ProfileActivity : BaseActivity() {
                 binding.wheelView.adapter = object : WheelAdapter {
                     override fun getDrawable(position: Int): Drawable {
                         binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
-                            Logger.d(
-                                "ProfileActivity",
-                                "index = ${index}, hash = ${viewModel.hashes[index]}"
-                            )
                             viewModel.setNewAvatar(viewModel.hashes[index])
                         }
                         return viewModel.avatarsDrawable[position]
@@ -136,6 +133,13 @@ class ProfileActivity : BaseActivity() {
                 }
             }
         }
+
+        viewModel.closeProfileActivity.observe(this) { dismiss ->
+            if (dismiss) {
+                super.onBackPressed()
+            }
+        }
+
 
 
         viewModel.avatars.observe(this) { avatars ->
@@ -159,14 +163,13 @@ class ProfileActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        super.onBackPressed()
-
         viewModel.updateProfile(
             getString(
                 R.string.profile_updated_successfully,
                 viewModel.getUserName(this)
             )
         )
+
     }
 
 }
