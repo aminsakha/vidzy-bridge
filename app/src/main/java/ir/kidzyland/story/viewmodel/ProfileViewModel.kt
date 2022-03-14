@@ -77,7 +77,13 @@ class ProfileViewModel @Inject constructor(
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
 
-    fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 1 }
+    fun getUserAge(): Int {
+        val number = profile.value?.age ?: kotlin.run { 1 }
+        return if (number == 0)
+            1
+        else
+            number
+    }
 
     fun getUserAvatar(): String? = profile.value?.avatar
 

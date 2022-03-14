@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
@@ -60,6 +61,12 @@ class FavouritesActivity : BaseActivity() {
             // toggle bg song
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
+            }
+
+            btnScrollDown.setStoryClickListener {
+                favouritesList.smoothScrollToPosition(
+                    (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+                )
             }
 
 

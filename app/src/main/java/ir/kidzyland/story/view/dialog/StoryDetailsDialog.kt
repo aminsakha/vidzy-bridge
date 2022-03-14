@@ -28,6 +28,7 @@ class StoryDetailsDialog : BaseDialog() {
 
     private lateinit var onFavClick: (Long) -> Unit
     private lateinit var onShareClick: (Long, String) -> Unit
+    private lateinit var onOpenClick : (Long, String) -> Unit
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
@@ -38,6 +39,7 @@ class StoryDetailsDialog : BaseDialog() {
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
+        onOpenClick : (Long, String) -> Unit,
         isLogin: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
@@ -45,6 +47,7 @@ class StoryDetailsDialog : BaseDialog() {
         this.isFav = isFav
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
+        this.onOpenClick = onOpenClick
         return this
     }
 
@@ -87,8 +90,10 @@ class StoryDetailsDialog : BaseDialog() {
 
             btnOpenStory.setStoryClickListener {
                 storyModel?.let { story ->
-                    if (isLogin)
+                    if (isLogin) {
+                        onOpenClick(story.entityId, story.persianName.toString())
                         SingleStoryActivity.playStory(requireContext(), story)
+                    }
                     else
                         showLoginActivity(
                             true,

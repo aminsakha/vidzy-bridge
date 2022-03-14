@@ -33,9 +33,10 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         loadingDialog?.dismiss()
     }
 
-    fun showLoginActivity(showToast: Boolean = true,
-                          finish: Boolean = false,
-                          notLoginText: String = this.getString(R.string.error_not_login)
+    fun showLoginActivity(
+        showToast: Boolean = true,
+        finish: Boolean = false,
+        notLoginText: String = this.getString(R.string.error_not_login)
     ) {
         lifecycleScope.launch {
             if (showToast) {
@@ -61,22 +62,21 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // TODO Use if later
-        //if (!BuildConfig.DEBUG)
-        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-            try {
-                startActivity(
-                    CrashActivity.createIntent(
-                        this@BaseActivity,
-                        throwable.toString(),
-                        getStackTrace(throwable)
+        if (!BuildConfig.DEBUG)
+            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                try {
+                    startActivity(
+                        CrashActivity.createIntent(
+                            this@BaseActivity,
+                            throwable.toString(),
+                            getStackTrace(throwable)
+                        )
                     )
-                )
-                exitProcess(0)
-            } catch (e: Exception) {
-                exitProcess(0)
+                    exitProcess(0)
+                } catch (e: Exception) {
+                    exitProcess(0)
+                }
             }
-        }
 
     }
 

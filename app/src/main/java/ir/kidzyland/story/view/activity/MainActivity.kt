@@ -151,12 +151,15 @@ class MainActivity : BaseActivity() {
                 if (viewModel.isLoggedIn()) {
                     startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
                 } else {
-                    showLoginActivity(true, notLoginText = getString(R.string.error_not_login_fav_list_story))
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
                 }
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile) )
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
             }
 
             userAvatarParent.setStoryClickListener {
@@ -274,13 +277,19 @@ class MainActivity : BaseActivity() {
                         viewModel.favStory(it)
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)
+                    }, onOpenClick = { entityId, title ->
+                        viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
                     }
                 )
             }
         }
 
         viewModel.noStoriesFound.observe(this) {
-            binding.homeNoData.setData(R.drawable.bg_server_error, R.string.error_no_story_found, R.string.retry) {
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_no_story_found,
+                R.string.retry
+            ) {
                 binding.homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }

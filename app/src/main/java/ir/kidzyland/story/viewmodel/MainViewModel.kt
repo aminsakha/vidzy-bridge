@@ -42,6 +42,8 @@ class MainViewModel @Inject constructor(
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
     var selectedStory: StoryModel? = null
+    private var timeStart = 0L
+    private var timeEnd = 0L
 
     val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -49,6 +51,7 @@ class MainViewModel @Inject constructor(
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
     init {
+        timeStart = System.currentTimeMillis()
         isMute.value = false
         stories.value = mutableListOf()
         showPopUp.value = false
@@ -86,14 +89,17 @@ class MainViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)
                 .also { stopLoading() }) {
                 is Result.Success -> {
+                    timeEnd = System.currentTimeMillis()
+                    sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
                         noStoriesFound.value = false
                         stories.value = result.data.map { it.toPresentation() }
-                    } else{
+                    } else {
                         noStoriesFound.value = true
                     }
                 }
                 is Result.Error -> {
+                    sendOpenHomePageErrorEvent()
                     when (result.error) {
                         is Error.NotFound -> {
                             // show noData
@@ -209,6 +215,18 @@ class MainViewModel @Inject constructor(
 
     fun sendClickOnShare(entityId: Long, persianName: String) {
         eventManager.clickOnShare(persianName, entityId)
+    }
+
+    fun sendOpenStoryFromHomePageEvent(entityId: Long, persianName: String) {
+        eventManager.openStoryFromHomePageEvent(entityId, persianName)
+    }
+
+    private fun sendOpenHomePageErrorEvent() {
+        eventManager.openHomePageErrorEvent()
+    }
+
+    private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
+        eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
 
