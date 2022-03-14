@@ -8,6 +8,8 @@ import androidx.activity.viewModels
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.lukedeighton.wheelview.adapter.WheelAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
@@ -46,11 +48,24 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        binding.btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
+        binding.apply {
 
-        binding.btnBack.setStoryClickListener {
-            onBackPressed()
+            btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
+
+            btnBack.setStoryClickListener {
+                onBackPressed()
+            }
+
+            btnUpdateParent.setStoryClickListener {
+                viewModel.updateProfile(
+                    getString(
+                        R.string.profile_updated_successfully,
+                        viewModel.getUserName(this@ProfileActivity)
+                    )
+                )
+            }
         }
+
     }
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
@@ -122,6 +137,8 @@ class ProfileActivity : BaseActivity() {
                 binding.wheelView.adapter = object : WheelAdapter {
                     override fun getDrawable(position: Int): Drawable {
                         binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
+                            YoYo.with(Techniques.Bounce).duration(1000).delay(200)
+                                .playOn(binding.btnScrollDown)
                             viewModel.setNewAvatar(viewModel.hashes[index])
                         }
                         return viewModel.avatarsDrawable[position]
@@ -159,17 +176,7 @@ class ProfileActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.getAvatars()
+        if (!viewModel.avatarsIsLoaded())
+            viewModel.getAvatars()
     }
-
-    override fun onBackPressed() {
-        viewModel.updateProfile(
-            getString(
-                R.string.profile_updated_successfully,
-                viewModel.getUserName(this)
-            )
-        )
-
-    }
-
 }

@@ -103,8 +103,10 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-                exo_pause.performClick()
-                exo_play.performClick()
+                if(viewModel.storyIsPlaying.value == true) {
+                    exo_pause.performClick()
+                    exo_play.performClick()
+                }
             }
 
         }
@@ -242,12 +244,12 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.storyIsLoading.observe(this) {
             Logger.d("Story is Loading")
-            binding.videoLoading.changeState(it)
+            //binding.videoLoading.changeState(it)
         }
 
         viewModel.needSubscription.observe(this) { locked ->
             if (locked) {
-                binding.videoLoading.stop()
+                //binding.videoLoading.stop()
                 setNotPlayVideo()
                 //setLockedState()
             } else {
@@ -262,7 +264,7 @@ class SingleStoryActivity : BaseActivity() {
                     viewModel.pausePlayer()
                     showLoginActivity(true)
                 } else {
-                    binding.videoLoading.stop()
+                    //binding.videoLoading.stop()
                 }
                 keepScreenOn()
             } else {

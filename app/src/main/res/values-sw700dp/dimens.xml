@@ -30,6 +30,9 @@
     <dimen name="margin_padding_xxLarge">60dp</dimen>
     <dimen name="margin_padding_xxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">150dp</dimen>
+    <dimen name="margin_padding_xHuge">160dp</dimen>
+    <dimen name="margin_padding_xxHuge">170dp</dimen>
+    <dimen name="margin_padding_xxxHuge">180dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">20dp</dimen>

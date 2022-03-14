@@ -87,6 +87,8 @@ class ProfileViewModel @Inject constructor(
 
     fun getUserAvatar(): String? = profile.value?.avatar
 
+    fun avatarsIsLoaded() = !avatars.value.isNullOrEmpty()
+
 
     private fun isAgeOk(age: Int): Boolean = age > 0
 

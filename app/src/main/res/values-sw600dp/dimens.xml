@@ -27,6 +27,9 @@
     <dimen name="margin_padding_xLarge">44dp</dimen>
     <dimen name="margin_padding_xxLarge">54dp</dimen>
     <dimen name="margin_padding_huge">130dp</dimen>
+    <dimen name="margin_padding_xHuge">140dp</dimen>
+    <dimen name="margin_padding_xxHuge">150dp</dimen>
+    <dimen name="margin_padding_xxxHuge">160dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">14dp</dimen>

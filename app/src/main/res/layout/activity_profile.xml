@@ -70,6 +70,24 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_logout" />
 
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnUpdateParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/btnUpdate"
+            style="@style/Button.Primary"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/profile_page_update_avatar" />
+    </com.gigamole.library.ShadowLayout>
+
 
 
 

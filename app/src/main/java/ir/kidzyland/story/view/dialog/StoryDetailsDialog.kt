@@ -65,6 +65,7 @@ class StoryDetailsDialog : BaseDialog() {
         initView()
 
         CoroutineScope(Dispatchers.IO).launch {
+            delay(500)
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
     }
