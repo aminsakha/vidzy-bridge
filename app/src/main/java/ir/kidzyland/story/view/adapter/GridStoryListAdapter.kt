@@ -16,24 +16,24 @@ class GridStoryListAdapter(
     val onClick: (StoryModel) -> Unit,
     private var isSubsActivated: Boolean = false
 ) :
-    BaseRecyclerAdapter<StoryModel, GridStoryListAdapter.SearchVideoViewHolder>(objects) {
+    BaseRecyclerAdapter<StoryModel, GridStoryListAdapter.ListStoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchVideoViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListStoryViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return SearchVideoViewHolder(RowGridStoryBinding.inflate(inflater, parent, false))
+        return ListStoryViewHolder(RowGridStoryBinding.inflate(inflater, parent, false))
     }
 
-    override fun onBindViewHolder(holder: SearchVideoViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: ListStoryViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
 
 
-    inner class SearchVideoViewHolder(private val binding: RowGridStoryBinding) :
+    inner class ListStoryViewHolder(private val binding: RowGridStoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(story: StoryModel) {

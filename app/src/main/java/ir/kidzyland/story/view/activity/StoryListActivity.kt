@@ -105,7 +105,10 @@ class StoryListActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
             binding.storyListNoData.gone()
-            binding.ListLoading.changeState(isLoading)
+            if (isLoading && viewModel.showLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
         }
 
         viewModel.storiesUpdated.observe(this) { stories ->
@@ -132,6 +135,16 @@ class StoryListActivity : BaseActivity() {
             } else {
                 binding.userAvatarParent.visibility = View.INVISIBLE
                 binding.btnProfileParent.show()
+            }
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            } else {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
             }
         }
 

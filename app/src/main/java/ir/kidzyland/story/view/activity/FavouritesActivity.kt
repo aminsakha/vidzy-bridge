@@ -6,7 +6,8 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
-import ir.kidzyland.story.view.adapter.GridStoryListAdapter
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
@@ -27,9 +28,13 @@ class FavouritesActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
         // noData
         binding.apply {
-            favouritesNoData.setData(R.drawable.ic_no_fav_story, R.string.favourites_not_found_error)
+            favouritesNoData.setData(
+                R.drawable.ic_no_fav_story,
+                R.string.favourites_not_found_error
+            )
 
             // search list
             val rowCount = getListsGridSize()
@@ -44,20 +49,30 @@ class FavouritesActivity : BaseActivity() {
                     R.dimen.margin_padding_xxxLarge
                 )) / rowCount
             favouritesList.adapter =
-                GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     StoryDetailsActivity.showStory(this@FavouritesActivity, story)
                 })
 
             btnBack.setStoryClickListener {
                 finish()
             }
+
+            // toggle bg song
+            playMute.setStoryClickListener {
+                viewModel.toggleMainIntro()
+            }
+
+
         }
 
     }
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
-            binding.favouritesLoading.changeState(isLoading)
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -70,24 +85,39 @@ class FavouritesActivity : BaseActivity() {
 
 
         viewModel.storiesUpdated.observe(this) { videos ->
-            binding.favouritesList.adapter?.let { (it as GridStoryListAdapter).addAll(videos) }
+            binding.favouritesList.adapter?.let { (it as GridFavListAdapter).addAll(videos) }
         }
 
         viewModel.noStoriesFound.observe(this) {
             if (it) {
+                binding.birdsImage.fade()
                 binding.favouritesNoData.unFade()
             } else {
                 binding.favouritesNoData.fade()
+                binding.birdsImage.unFade()
             }
         }
+
+        viewModel.isMute.observe(this, { isMute ->
+            changeStateOfBgSongImage(isMute)
+        })
+
     }
 
     override fun onResume() {
         super.onResume()
-
+        viewModel.isMute.value = MusicManager.getInstance().isMute
         binding.favouritesList.adapter?.let {
-            (it as GridStoryListAdapter).clear()
+            (it as GridFavListAdapter).clear()
         }
         viewModel.resetData()
     }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setImageResource(R.drawable.ic_play_music)
+    }
+
 }

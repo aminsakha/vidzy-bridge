@@ -23,6 +23,7 @@
         app:selectionAngle="90.0"
         app:wheelPosition="bottom"
         app:wheelOffsetY="-100dp"
+        app:wheelItemCount="12"
         app:repeatItems="true"
         app:wheelRadius="220dp"
         app:wheelPadding="13dp"

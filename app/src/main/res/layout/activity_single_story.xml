@@ -26,9 +26,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:focusable="false"
+            android:clickable="false"
             android:focusableInTouchMode="false"
             android:visibility="gone"
-            app:animateIndicators="true"
+            app:animateIndicators="false"
             app:hideIndicators="true"
             app:intervalSecond="10"
             app:loopSlides="true" />
@@ -41,6 +42,7 @@
         android:id="@+id/storyView"
         style="@style/Player"
         android:background="@color/transparent"
+        app:time_bar_min_update_interval="1000"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

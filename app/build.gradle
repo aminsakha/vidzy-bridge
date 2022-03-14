@@ -10,7 +10,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 2
-def versionPatch = 0
+def versionPatch = 1
 def versionDebug = 0
 
 android {
@@ -49,13 +49,13 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
@@ -148,6 +148,8 @@ dependencies {
     implementation deps.shadow_layout
     implementation deps.carousel_recyclerview
     implementation deps.wheel_view
+    implementation deps.blur
+
 
 
 

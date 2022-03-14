@@ -34,8 +34,8 @@ class ProfileViewModel @Inject constructor(
     val profile: MutableLiveData<UserModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
-    val showAvatars : MutableLiveData<Boolean> = MutableLiveData()
+    val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
+    val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
     val hashes: MutableList<String> = arrayListOf()
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
 
@@ -77,7 +77,7 @@ class ProfileViewModel @Inject constructor(
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
 
-    fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 0 }
+    fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 1 }
 
     fun getUserAvatar(): String? = profile.value?.avatar
 
@@ -106,10 +106,11 @@ class ProfileViewModel @Inject constructor(
             return
         }
 
-        if (!isAgeOk(getUserAge())) {
+        //TODO Un comment when parent profile add to ui
+        /*if (!isAgeOk(getUserAge())) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
             return
-        }
+        }*/
 
         if (!hasConnection())
             return
@@ -135,9 +136,12 @@ class ProfileViewModel @Inject constructor(
                     currentProfile.avatar = getUserAvatar()
 
                     profile.value = currentProfile
-                    dismissAvatarsPopup.value = true
+                    closeProfileActivity.value = true
                 }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    handleError(result.error)
+                    closeProfileActivity.value = true
+                }
             }
             stopLoading()
         }
@@ -146,8 +150,9 @@ class ProfileViewModel @Inject constructor(
     fun getAvatars() {
         if (!hasConnection())
             return
+        startLoading()
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars()) {
+            when (val result = profileRepositoryUseCase.getAvatars().also { stopLoading() }) {
                 is Result.Success -> {
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats

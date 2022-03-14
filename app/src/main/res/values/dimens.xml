@@ -180,5 +180,7 @@
     <dimen name="nodata_icon_size_height">200dp</dimen>
 
     <dimen name="content_top_padding">10dp</dimen>
+    <dimen name="fav_page_birds_image_width">90dp</dimen>
+    <dimen name="fav_page_birds_image_height">50dp</dimen>
 
 </resources>

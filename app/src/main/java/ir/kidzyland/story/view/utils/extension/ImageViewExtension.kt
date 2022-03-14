@@ -36,7 +36,7 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?quality=0.2&size = ${App.imageSize}"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size = ${App.imageSize}"
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
