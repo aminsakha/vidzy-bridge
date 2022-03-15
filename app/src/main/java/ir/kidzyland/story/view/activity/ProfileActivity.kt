@@ -57,12 +57,7 @@ class ProfileActivity : BaseActivity() {
             }
 
             btnUpdateParent.setStoryClickListener {
-                viewModel.updateProfile(
-                    getString(
-                        R.string.profile_updated_successfully,
-                        viewModel.getUserName(this@ProfileActivity)
-                    )
-                )
+                viewModel.updateProfile()
             }
         }
 

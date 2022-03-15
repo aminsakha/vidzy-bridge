@@ -94,7 +94,7 @@ class ProfileViewModel @Inject constructor(
 
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
-    fun updateProfile(loginSuccessString: String) {
+    fun updateProfile() {
         val newUserName = profile.value?.fullName ?: kotlin.run { "" }
         if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
@@ -136,7 +136,7 @@ class ProfileViewModel @Inject constructor(
                 )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(text = loginSuccessString)
+                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
                     // set new age
                     val currentProfile = profile.value!!
                     currentProfile.age = getUserAge()
