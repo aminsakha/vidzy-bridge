@@ -161,18 +161,19 @@
     <dimen name="story_details_image_size">200dp</dimen>
 
     <!-- Story List -->
-    <dimen name="story_list_item_margin_padding">8dp</dimen>
-    <dimen name="story_list_item_right_margin_padding">8dp</dimen>
-    <dimen name="story_list_item_left_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_right_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_left_margin_padding">14dp</dimen>
     <dimen name="story_list_item_width">120dp</dimen>
     <dimen name="story_list_item_height">120dp</dimen>
 
     <dimen name="login_dependent_users_list_width">300dp</dimen>
-    <dimen name="row_age_range_height">35dp</dimen>
+    <dimen name="row_age_range_height">40dp</dimen>
     <dimen name="nodata_icon_size_width">390dp</dimen>
     <dimen name="nodata_icon_size_height">200dp</dimen>
 
 
     <dimen name="content_top_padding">10dp</dimen>
+    <dimen name="profile_wheel_view_radius">350dp</dimen>
 
 </resources>

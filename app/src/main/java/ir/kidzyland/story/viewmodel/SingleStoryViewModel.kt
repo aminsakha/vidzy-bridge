@@ -281,7 +281,7 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
-                    if (!storyModel.audioFile.isNullOrBlank())
+                    //if (!storyModel.audioFile.isNullOrBlank())
                         story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {

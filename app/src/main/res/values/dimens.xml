@@ -182,5 +182,6 @@
     <dimen name="content_top_padding">10dp</dimen>
     <dimen name="fav_page_birds_image_width">180dp</dimen>
     <dimen name="fav_page_birds_image_height">100dp</dimen>
+    <dimen name="profile_wheel_view_radius">220dp</dimen>
 
 </resources>

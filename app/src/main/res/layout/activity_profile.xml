@@ -25,7 +25,7 @@
         app:wheelOffsetY="-100dp"
         app:wheelItemCount="12"
         app:repeatItems="true"
-        app:wheelRadius="220dp"
+        app:wheelRadius="@dimen/profile_wheel_view_radius"
         app:wheelPadding="13dp"
         app:wheelItemRadius="30dp"/>
 

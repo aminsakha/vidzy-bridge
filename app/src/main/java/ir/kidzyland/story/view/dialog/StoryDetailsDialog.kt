@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
@@ -126,6 +127,10 @@ class StoryDetailsDialog : BaseDialog() {
                     getString(R.string.story_share_description, storyModel?.persianName)
                             + "\r\n"
                             + shareUrl()
+                            + "\r\n"
+                            + getString(R.string.story_share_download_description)
+                            + "\r\n"
+                            + BuildConfig.MARKET_PAGE
                 )
             }
 
