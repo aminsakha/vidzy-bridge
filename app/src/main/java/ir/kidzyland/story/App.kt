@@ -1,6 +1,7 @@
 package ir.kidzyland.story
 
 import android.app.Application
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.HiltAndroidApp
 import ir.kidzy.logger.Logger
 import ir.kidzyland.story.view.utils.extension.ImageSize
@@ -31,8 +32,6 @@ class App : Application() {
             hasInternetConnection = connection.available
             Logger.d("Has connection ? -> ${connection.available}")
         }.launchIn(CoroutineScope(Dispatchers.Default))
-
-
     }
 
 }

@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import ir.kidzyland.story.model.StoryModel
 
 
 object DialogManager {
 
+    var storyDetailsDialog: StoryDetailsDialog? = null
 
     fun showLoadingDialog(context: Context?): DialogFragment? {
         context?.let {
@@ -42,6 +44,34 @@ object DialogManager {
         }
     }
 
+    fun showStoryDetailsDialog(
+        context: Context?,
+        storyModel: StoryModel,
+        isLogin: Boolean,
+        isFav: Boolean,
+        onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit
+
+    ) {
+        if (storyDetailsDialog == null) {
+            storyDetailsDialog = StoryDetailsDialog().setValues(
+                storyModel,
+                isLogin = isLogin,
+                isFav = isFav,
+                onFavClick = onFavClick,
+                onShareClick = onShareClick,
+                onOpenClick = onOpenClick
+            )
+            context?.let {
+                showDialogFragment(
+                    context,
+                    storyDetailsDialog!!,
+                    "StoryDetailsDialogFragment"
+                )
+            }
+        }
+    }
 
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {

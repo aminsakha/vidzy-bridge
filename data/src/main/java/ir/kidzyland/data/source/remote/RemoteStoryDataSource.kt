@@ -1,16 +1,42 @@
 package ir.kidzyland.data.source.remote
 
+import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Story
+import ir.kidzyland.domain.models.SingleStory
 import javax.inject.Inject
 
-class RemoteStoryDataSource @Inject constructor(private val storyApiService: StoryApiService) {
+class RemoteStoryDataSource @Inject constructor(
+    private val storyApiService: StoryApiService,
+    private val authApiService: AuthApiService
+) {
+
+
+    suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
+        if (storyPreferences.refreshToken.isNullOrEmpty())
+            Result.Error(Error.Unknown)
+
+        return when (val response =
+            storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    storyPreferences.userToken = it.accessToken
+                    storyPreferences.refreshToken = it.refreshToken
+                    return Result.Success(it.accessToken)
+                }
+            }
+            else -> {
+                Result.Error(Error.NotLoggedIn)
+            }
+        }
+    }
 
 
     /**
@@ -21,12 +47,18 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     suspend fun getStories(
         isLoggedIn: Boolean,
         page: Int,
-        pageSize : Int,
+        pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>> {
+    ): Result<List<SingleStory>> {
         return when (val response =
-            getStoriesResponseByAuthStatus(isLoggedIn, page, query = query, tags = tags)) {
+            getStoriesResponseByAuthStatus(
+                isLoggedIn,
+                page,
+                pageSize,
+                query = query,
+                tags = tags
+            )) {
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories?.let { items ->
@@ -42,7 +74,29 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getStory(
+        isLoggedIn: Boolean,
+        entityId: Long
+    ): Result<SingleStory> {
+        return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    return Result.Success(it.entity.toDomain())
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -54,14 +108,34 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     private suspend fun getStoriesResponseByAuthStatus(
         isLoggedIn: Boolean,
         page: Int,
+        pageSize: Int,
         query: String?,
         tags: List<String>?
     ): GenericResponse<StoryListResponse> {
         return if (isLoggedIn)
-            storyApiService.getAllAudioStories(page = page, query = query, tags = tags)
+            storyApiService.getAllAudioStories(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
         else
-            storyApiService.getAllAudioStoriesForGuest(page = page, query = query, tags = tags)
+            storyApiService.getAllAudioStoriesForGuest(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
     }
 
+    private suspend fun getSingleStoryResponseByAuthStatus(
+        isLoggedIn: Boolean,
+        entityId: Long
+    ): GenericResponse<SingleStoryItem> {
+        return if (isLoggedIn)
+            storyApiService.getSingleStory(entityId)
+        else
+            storyApiService.getSingleStoryForGuest(entityId)
+    }
 
 }

@@ -1,11 +1,8 @@
 package ir.kidzyland.data.models.response
 
-import com.squareup.moshi.Json
-
 
 data class BaseInfoResponse(
-    @Json(name = "entities")
-    val contents: MutableList<ContentItem>
+    val entities: MutableList<ContentItem>
 )
 
 data class ContentItem(

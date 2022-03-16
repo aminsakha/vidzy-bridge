@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@color/dialog_bg_color"
+    tools:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Medium" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Medium" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog.Medium" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog.Medium" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/dialogContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_centerInParent="true"
+        android:background="@drawable/bg_story_details_dialog"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
+        android:requiresFadingEdge="vertical"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/storyImage"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_marginTop="@dimen/margin_padding_xLarge"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            android:background="@drawable/bg_story_details_image"
+            android:padding="2dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@mipmap/test_image" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/storyTitle"
+            style="@style/Text.White.Bold"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xNormal"
+            android:textSize="@dimen/text_size_large"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            app:layout_constraintEnd_toStartOf="@+id/storyImage"
+            app:layout_constraintTop_toTopOf="@+id/storyImage"
+            tools:text="قصه مردی که لب نداشت" />
+
+
+        <com.gigamole.library.ShadowLayout
+            android:id="@+id/btnFavStoryParent"
+            style="@style/ShadowLayout.Bottom.Wrap"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+            app:layout_constraintTop_toBottomOf="@+id/storyTitle">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnFavStory"
+                style="@style/ImageButton.Home"
+                android:background="@drawable/bg_icon"
+                android:padding="12dp"
+                android:src="@drawable/ic_fav"
+                android:text="@string/dialog_update_profile_confirm_button" />
+        </com.gigamole.library.ShadowLayout>
+
+
+        <com.gigamole.library.ShadowLayout
+            android:id="@+id/btnShareStoryParent"
+            style="@style/ShadowLayout.Bottom.Wrap"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginEnd="@dimen/margin_padding_small"
+            app:layout_constraintEnd_toStartOf="@+id/btnFavStoryParent"
+            app:layout_constraintTop_toBottomOf="@+id/storyTitle">
+
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnShareStory"
+                style="@style/ImageButton.Home"
+                android:background="@drawable/bg_icon"
+                android:padding="12dp"
+                android:src="@drawable/ic_share"
+                android:text="@string/dialog_update_profile_confirm_button"
+                app:layout_constraintEnd_toStartOf="@+id/btnFavStoryParent"
+                app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
+        </com.gigamole.library.ShadowLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <!--close button-->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnCloseDialog"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:src="@drawable/ic_close"
+        app:layout_constraintStart_toStartOf="@+id/dialogContent"
+        app:layout_constraintTop_toTopOf="@+id/dialogContent" />
+
+    <!-- open story button-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnOpenStoryParent"
+        style="@style/ShadowLayout.Bottom"
+        android:layout_width="@dimen/story_details_dialog_open_story"
+        android:layout_height="@dimen/story_details_dialog_open_story"
+        android:background="@drawable/bg_open_story_button_white"
+        app:layout_constraintBottom_toBottomOf="@id/dialogContent"
+        app:layout_constraintEnd_toEndOf="@+id/dialogContent"
+        app:layout_constraintStart_toStartOf="@+id/dialogContent"
+        app:layout_constraintTop_toBottomOf="@id/dialogContent">
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/btnOpenStory"
+            style="@style/ImageButton.Home"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_icon"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_log_in" />
+
+    </com.gigamole.library.ShadowLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

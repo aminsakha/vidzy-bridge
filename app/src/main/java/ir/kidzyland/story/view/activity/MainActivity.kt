@@ -1,20 +1,44 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.view.View
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    // Deep Link Actions
+    companion object {
+        private const val ACTION_OPEN_STORY = "stories"
+        private const val ACTION_OPEN_STORY_DETAILS = "details"
+        private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_STORY_LIST = "list"
+        private const val ACTION_FAV_LIST = "faves"
+
+
+    }
+
+
     private lateinit var binding: ActivityMainBinding
+    private var backedOnce = false
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -22,31 +46,163 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
+        binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
+        handleIntentData(intent)
+
         initView()
         initObservers()
+
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        handleIntentData(intent)
+    }
+
+    private fun handleIntentData(intent: Intent?) {
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                ProfileActivity.showProfile(this)
+            }
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+                StoryListActivity.showList(this)
+            }
+            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+                FavouritesActivity.showFaves(this)
+            }
+        }
+    }
+
+
+    override fun onStart() {
+        viewModel.playMainIntro(this)
+        super.onStart()
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.isMute.value = MusicManager.getInstance().isMute
+        viewModel.getProfile()
+        loadData()
+    }
+
+    private fun loadData() {
+        if (!viewModel.isStoriesLoaded())
+            viewModel.getAllAudioStoriesOfMainPage()
+    }
+
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.stopMainInto()
+    }
+
+
+    private fun initView() {
+        binding.apply {
+            homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
+                homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+
+            // toggle bg song
+            playMute.setStoryClickListener {
+                viewModel.toggleMainIntro()
+            }
+
+            btnStoryList.setStoryClickListener {
+                startActivity(Intent(this@MainActivity, StoryListActivity::class.java))
+            }
+
+            btnFavList.setStoryClickListener {
+                if (viewModel.isLoggedIn()) {
+                    startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
+                } else {
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
+                }
+            }
+
+            btnProfileParent.setStoryClickListener {
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
+            }
+
+            userAvatarParent.setStoryClickListener {
+                ProfileActivity.showProfile(this@MainActivity)
+            }
+        }
 
     }
 
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
+                binding.scrollView.scrollToRight()
                 definePositions()
+                val params = RelativeLayout.LayoutParams(
+                    RelativeLayout.LayoutParams.WRAP_CONTENT,
+                    RelativeLayout.LayoutParams.WRAP_CONTENT
+                )
                 stories.forEachIndexed { index, story ->
-                    val storyItem = StoryImageView(this, story, viewModel.positions[index]) {
-                        //TODO open dialog
+                    val storyItem =
+                        StoryImageView(this, story.previewImage, viewModel.positions[index])
+                    storyItem.setStoryClickListener {
+                        viewModel.selectedStory = story
+                        viewModel.getFavFromDb(story.id)
                     }
-                    val params = RelativeLayout.LayoutParams(
-                        RelativeLayout.LayoutParams.WRAP_CONTENT,
-                        RelativeLayout.LayoutParams.WRAP_CONTENT
-                    )
-                    params.addRule(RelativeLayout.ALIGN_PARENT_LEFT, RelativeLayout.TRUE)
-                    params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE)
                     binding.storiesParent.addView(storyItem, params)
                 }
+                animateMainView()
             }
         }
 
         viewModel.loading.observe(this) { isLoading ->
+            binding.homeNoData.gone()
             if (isLoading)
                 showLoadingDialog()
             else
@@ -62,77 +218,136 @@ class MainActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                binding.profileButton.setStoryClickListener {
-                    showLoginActivity(true)
-                }
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (noConnection) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
             } else {
-                binding.profileButton.setStoryClickListener {
-                    //TODO
-                    //ProfileActivity.showProfile(this)
-                }
+                // hide noData
+                binding.homeNoData.gone()
             }
         }
 
-        /*     viewModel.noConnectionError.observe(this) { noConnection ->
-                 if (noConnection) {
-                     if (!viewModel.isHomeDataLoaded())
-                         homeNoData.show()
-                 } else {
-                     // hide noData
-                     homeNoData.hide()
-                 }
-             }*/
+        viewModel.serverError.observe(this) { serverError ->
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_server_unknown,
+                R.string.retry
+            ) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (serverError) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
+            } else {
+                // hide noData
+                binding.homeNoData.gone()
+            }
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            } else {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            }
+        }
+
+        viewModel.profileUpdated.observe(this) { user ->
+            binding.userAvatar.loadAvatar(user.avatar)
+            if (viewModel.isLoggedIn()) {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            } else {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            }
+
+        }
+
+        viewModel.showPopUp.observe(this) { showPopUp ->
+            if (showPopUp) {
+                DialogManager.showStoryDetailsDialog(
+                    this,
+                    viewModel.selectedStory!!,
+                    viewModel.isLoggedIn(),
+                    viewModel.isFav.value!!,
+                    onFavClick = {
+                        viewModel.favStory(it)
+                    }, onShareClick = { entityId, title ->
+                        viewModel.sendClickOnShare(entityId, title)
+                    }, onOpenClick = { entityId, title ->
+                        viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
+                    }
+                )
+            }
+        }
+
+        viewModel.noStoriesFound.observe(this) {
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_no_story_found,
+                R.string.retry
+            ) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (it) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
+            } else {
+                // hide noData
+                binding.homeNoData.gone()
+            }
+        }
 
 
+        viewModel.isMute.observe(this)
+        { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+
+    }
+
+    private fun animateMainView() {
+        if (binding.storiesParent.isFade())
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
     }
 
     private fun definePositions() {
-        val xRatio = binding.bgImage.width / 3600
-        val yRatio = binding.bgImage.height / 360
-        viewModel.positions.add(StoryPosition(178f * xRatio, 97f * yRatio))
-        viewModel.positions.add(StoryPosition(286f * xRatio, 36f * yRatio))
-        viewModel.positions.add(StoryPosition(277f * xRatio, 214f * yRatio))
-        viewModel.positions.add(StoryPosition(443f * xRatio, 264f * yRatio))
-        viewModel.positions.add(StoryPosition(457f * xRatio, 161f * yRatio))
-        viewModel.positions.add(StoryPosition(636f * xRatio, 29f * yRatio))
-        viewModel.positions.add(StoryPosition(712f * xRatio, 120f * yRatio))
-        viewModel.positions.add(StoryPosition(867f * xRatio, 140f * yRatio))
-        viewModel.positions.add(StoryPosition(986f * xRatio, 221f * yRatio))
-        viewModel.positions.add(StoryPosition(1133f * xRatio, 245f * yRatio))
-        viewModel.positions.add(StoryPosition(1215f * xRatio, 62f * yRatio))
-        viewModel.positions.add(StoryPosition(1384f * xRatio, 44f * yRatio))
-        viewModel.positions.add(StoryPosition(1496f * xRatio, 67f * yRatio))
-        viewModel.positions.add(StoryPosition(1526f * xRatio, 180f * yRatio))
-        viewModel.positions.add(StoryPosition(1631f * xRatio, 78f * yRatio))
-        viewModel.positions.add(StoryPosition(1730f * xRatio, 256f * yRatio))
-        viewModel.positions.add(StoryPosition(1864f * xRatio, 258f * yRatio))
-        viewModel.positions.add(StoryPosition(1925f * xRatio, 84f * yRatio))
-        viewModel.positions.add(StoryPosition(1965f * xRatio, 194f * yRatio))
-        viewModel.positions.add(StoryPosition(2073f * xRatio, 98f * yRatio))
-        viewModel.positions.add(StoryPosition(2157f * xRatio, 267f * yRatio))
-        viewModel.positions.add(StoryPosition(2228f * xRatio, 171f * yRatio))
-        viewModel.positions.add(StoryPosition(2333f * xRatio, 82f * yRatio))
-        viewModel.positions.add(StoryPosition(2539f * xRatio, 144f * yRatio))
-        viewModel.positions.add(StoryPosition(2599f * xRatio, 231f * yRatio))
-        viewModel.positions.add(StoryPosition(2712f * xRatio, 156f * yRatio))
-        viewModel.positions.add(StoryPosition(2826f * xRatio, 181f * yRatio))
-        viewModel.positions.add(StoryPosition(2958f * xRatio, 162f * yRatio))
-        viewModel.positions.add(StoryPosition(2984f * xRatio, 54f * yRatio))
-        viewModel.positions.add(StoryPosition(3065f * xRatio, 204f * yRatio))
-        viewModel.positions.add(StoryPosition(3305f * xRatio, 42f * yRatio))
-        viewModel.positions.add(StoryPosition(3314f * xRatio, 262f * yRatio))
-        viewModel.positions.add(StoryPosition(3336f * xRatio, 166f * yRatio))
-        viewModel.positions.add(StoryPosition(3425f * xRatio, 90f * yRatio))
-        viewModel.positions.add(StoryPosition(3592f * xRatio, 96f * yRatio))
+        val xRatio = (binding.bgParent.width.toFloat() / 3700)
+        val yRatio = binding.bgParent.height.toFloat() / 360
+        viewModel.positions.addAll(StoryPosition.getHomeStoriesPosition(xRatio, yRatio))
     }
 
-    private fun initView() {
-        binding.profileButton.setStoryClickListener {
-            showLoginActivity(true)
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setImageResource(R.drawable.ic_play_music)
+    }
+
+    override fun onBackPressed() {
+        if (!backedOnce) {
+            Toaster.exitMessage(this@MainActivity)
+            backedOnce = true
+            Handler().postDelayed({
+                backedOnce = false
+            }, 3000)
+        } else {
+            finish()
         }
     }
-
 
 }

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".view.activity.ProfileActivity">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_child_profile" />
+
+
+    <com.lukedeighton.wheelview.WheelView
+        android:id="@+id/wheelView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:wheelColor="@color/transparent"
+        app:rotatableWheelDrawable="false"
+        app:selectionAngle="90.0"
+        app:wheelPosition="bottom"
+        app:wheelOffsetY="-100dp"
+        app:wheelItemCount="12"
+        app:repeatItems="true"
+        app:wheelRadius="@dimen/profile_wheel_view_radius"
+        app:wheelPadding="13dp"
+        app:wheelItemRadius="30dp"/>
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnScrollDownParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+
+        >
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnScrollDown"
+            style="@style/ImageButton.Home"
+            android:padding="0dp"
+            app:srcCompat="@drawable/ic_scroll_down" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnUpdateParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/btnUpdate"
+            style="@style/Button.Primary"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/profile_page_update_avatar" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/childProfileNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:background="@drawable/bg_icon"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_back" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnLogout"
+        style="@style/ImageButton.Home"
+        android:layout_marginRight="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:padding="12dp"
+        android:background="@drawable/bg_icon"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_logout" />
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

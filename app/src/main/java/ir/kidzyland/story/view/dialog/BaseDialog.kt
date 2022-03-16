@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
+import ir.kidzyland.story.R
 
 open class BaseDialog : DialogFragment() {
 
@@ -57,8 +58,8 @@ open class BaseDialog : DialogFragment() {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-                it.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-                it.setCanceledOnTouchOutside(false)
+                it.window?.setBackgroundDrawableResource(R.color.white_transparent_30)
+                it.setCanceledOnTouchOutside(true)
             }
         } catch (e: Exception) {
             e.printStackTrace()

@@ -27,10 +27,10 @@ class LoadingDialog : BaseDialog() {
         binding.dialogParent.let {
             it.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
+                    YoYo.with(Techniques.BounceInUp).duration(500).playOn(it)
                 } catch (e: Exception) {
                 }
-            }, 500)
+            }, 200)
         }
     }
 

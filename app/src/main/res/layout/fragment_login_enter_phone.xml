@@ -15,16 +15,13 @@
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:gravity="center"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/margin_padding_xxxLarge">
+        android:layout_marginTop="@dimen/margin_padding_large"
+        android:orientation="vertical">
 
 
         <TextView
             android:id="@+id/txtPhoneTitle"
             style="@style/LoginTitle"
-            android:shadowColor="@color/shadow"
-            android:shadowDy="5"
-            android:shadowRadius="2"
             android:text="@string/login_enter_mobile_title" />
 
 
@@ -32,10 +29,13 @@
         <EditText
             android:id="@+id/edtLoginMobileNum"
             style="@style/EditText.Mobile"
+            android:background="@drawable/bg_login_input"
             android:layout_width="@dimen/login_mobile_field_width"
             android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:hint="@string/login_mobile_number_hint"
-            android:text="@={viewModel.mobileNumber}" />
+            android:text="@={viewModel.mobileNumber}"
+            android:textColorHint="@color/white_transparent_50"
+            />
 
     </LinearLayout>
 

@@ -13,7 +13,7 @@ data class User(
     var privateInfo : Boolean? = true,
     var age: Int = 0
 ) {
-    fun getFullname(): String {
+    fun getFullName(): String {
         return if (!nickName.isNullOrEmpty()) {
             nickName!!
         } else if (firstName.isNullOrEmpty() && lastName.isNullOrEmpty()) {

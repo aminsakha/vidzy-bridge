@@ -1,15 +1,16 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
+    id 'kotlin-android-extensions'
     id 'kotlin-kapt'
-//    id 'com.google.gms.google-services'
+    id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
 }
 
 //app versioning
 def versionMajor = 0
-def versionMinor = 1
-def versionPatch = 0
+def versionMinor = 2
+def versionPatch = 5
 def versionDebug = 0
 
 android {
@@ -32,14 +33,30 @@ android {
         multiDexEnabled true
     }
 
+    signingConfigs {
+        release {
+            storeFile file("../kidzy")
+            storePassword "64]3e(Hnd\$`.x@8?"
+            keyAlias "parandeh"
+            keyPassword "37yPmRgeZ4UFbyFa"
+        }
+    }
+
+
     buildTypes {
         debug {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
+//            buildConfigField "String", "BASE_URL", BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+
 
             minifyEnabled false
             debuggable true
@@ -48,9 +65,12 @@ android {
         release {
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+
         }
     }
 
@@ -59,7 +79,10 @@ android {
         bazaar {
             dimension "version"
             versionNameSuffix ".bazaar"
-            buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
+            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/82gB0QL"'
+
         }
         podbox {
             dimension "version"
@@ -69,7 +92,9 @@ android {
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
-            buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
+            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
         }
         direct {
             dimension "version"
@@ -95,6 +120,11 @@ android {
 dependencies {
 
     implementation project(path: ':data')
+    implementation project(path: ':slider')
+    implementation project(path: ':shadowLayout')
+    implementation project(path: ':keyboardvisibility')
+    implementation project(path: ':logger')
+
 
     //kotlin
     implementation deps.kotlin
@@ -103,13 +133,12 @@ dependencies {
     implementation deps.fragment_ktx
 
     //Firebase
-//    implementation platform(deps.firebase)
-//    implementation deps.firebase_analytics
-//    implementation deps.firebase_messaging
+    implementation platform(deps.firebase)
+    implementation deps.firebase_analytics
+    implementation deps.firebase_messaging
 
     //Crash Reporter && analytics
-//    implementation deps.metrix
-    implementation project(path: ':logger')
+    //implementation deps.metrix
 
     //UI
     implementation deps.app_compat
@@ -120,9 +149,17 @@ dependencies {
     implementation deps.viewpager
     implementation deps.browser
     implementation deps.otp_view
-//    implementation project(path: ':shadowLayout')
-    implementation project(path: ':keyboardvisibility')
     implementation deps.lottie
+    implementation deps.shadow_layout
+    implementation deps.carousel_recyclerview
+    implementation deps.wheel_view
+    //implementation deps.blur
+
+
+
+    //moshi
+    implementation deps.retrofit.gson
+
 
     //Animation
     implementation deps.yoyo
@@ -149,9 +186,14 @@ dependencies {
     implementation deps.okhttp_logging_interceptor
     implementation deps.network_connection
 
+    //Auto read otp code
+    implementation deps.playservice_auth
+
     //Database
     implementation deps.room.runtime
     kapt deps.room.compiler
+
+    implementation deps.exo_player
 
     //Image Loading
     implementation deps.glide.runtime

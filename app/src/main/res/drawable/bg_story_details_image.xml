@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/dialog_bg_color" />
+    <corners android:radius="@dimen/corner_radius_xNormal" />
+    <stroke
+        android:width="@dimen/story_details_dialog_stroke_width"
+        android:color="@color/dialog_stroke_color" />
+</shape>

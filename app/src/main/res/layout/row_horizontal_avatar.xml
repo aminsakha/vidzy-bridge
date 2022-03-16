@@ -3,25 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/avatarParent"
     android:layout_width="@dimen/login_avatar_list_height"
-    android:layout_height="@dimen/login_avatar_list_height"
-    android:layout_marginLeft="@dimen/margin_padding_xTiny"
-    android:layout_marginRight="@dimen/margin_padding_xTiny"
-    android:background="@drawable/bg_row_avatar"
-    android:padding="@dimen/row_horizontal_avatar_padding_margin">
+    android:layout_height="@dimen/login_avatar_list_height">
 
     <ImageView
         android:id="@+id/avatar"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/selectedAvatar"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_selected_avatar"
-        android:padding="@dimen/margin_padding_small"
-        android:visibility="visible"
-        app:srcCompat="@drawable/ic_check_mark" />
 
 
 </FrameLayout>

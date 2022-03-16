@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.util.DisplayMetrics
 import android.widget.Toast
@@ -94,4 +95,12 @@ private fun getDateString(timeStamp: Long): String {
         Integer.valueOf(formattedDate.substring(8, 10))
     )
     return cal.iranianDate
+}
+
+
+fun Context.getDeviceRamSize(): Long {
+    val actManager: ActivityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val memInfo: ActivityManager.MemoryInfo = ActivityManager.MemoryInfo()
+    actManager.getMemoryInfo(memInfo)
+    return (memInfo.totalMem / (1024 * 1024))
 }

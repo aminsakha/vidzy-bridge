@@ -22,6 +22,8 @@
             android:id="@+id/dependentUserAvatar"
             android:layout_width="@dimen/dependent_users_avatar_width"
             android:layout_height="@dimen/dependent_users_avatar_width"
+            android:background="@drawable/bg_dependent_user"
+            android:padding="3dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"

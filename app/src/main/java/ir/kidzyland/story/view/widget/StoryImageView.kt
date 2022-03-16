@@ -7,16 +7,14 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.AppCompatImageView
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
+import ir.kidzyland.story.view.utils.extension.loadThumbNailWithRoundedCorners
 
 @SuppressLint("ViewConstructor")
 class StoryImageView(
     context: Context,
-    storyModel: StoryModel,
+    imageHash: String?,
     storyPosition: StoryPosition,
-    onStoryClicked: (StoryModel) -> Unit
 ) : FrameLayout(context) {
 
     private var storyImage: AppCompatImageView
@@ -26,27 +24,23 @@ class StoryImageView(
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
         val parent = View.inflate(context, R.layout.widget_small_story, this)
         storyImage = parent.findViewById(R.id.storyImage)
-        initialView(storyModel, storyPosition, onStoryClicked)
+        initialView(imageHash, storyPosition)
 
     }
 
 
     private fun initialView(
-        storyModel: StoryModel,
-        storyPosition: StoryPosition,
-        onStoryClicked: (StoryModel) -> Unit
+        imageHash: String?,
+        storyPosition: StoryPosition
     ) {
         this.translationX = storyPosition.xPosition
         this.translationY = storyPosition.yPosition
 
-        storyModel.let { story ->
-            storyImage.loadImageWithRoundedCorners(
-                story.storyInfo.coverImage,
+        imageHash?.let { hash ->
+            storyImage.loadThumbNailWithRoundedCorners(
+                hash,
                 context.resources.getDimensionPixelOffset(R.dimen.story_main_corner_size)
             )
-            this.setOnClickListener {
-                onStoryClicked(story)
-            }
         }
     }
 }

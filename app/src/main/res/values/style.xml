@@ -79,7 +79,7 @@
     <style name="EditText.Mobile">
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>
-        <item name="android:textColor">@color/black</item>
+        <item name="android:textColor">@color/white</item>
         <item name="android:maxLength">@integer/mobile_number_max_length</item>
         <item name="android:textSize">@dimen/text_size_header</item>
     </style>
@@ -138,6 +138,27 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
     </style>
 
+
+    <style name="GuideLine.Top.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_bottom_guideline_percent
+        </item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_right_guideline_percent
+        </item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Medium">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_left_guideline_percent
+        </item>
+    </style>
+
+
     <style name="GuideLine.Top.Dialog.Large">
         <item name="layout_constraintGuide_percent">@dimen/dialog_large_top_guideline_percent</item>
     </style>
@@ -190,7 +211,7 @@
     <style name="ImageButton.Home">
         <item name="android:layout_height">@dimen/home_icons_size</item>
         <item name="android:layout_width">@dimen/home_icons_size</item>
-        <item name="background">@drawable/bg_icon</item>
+        <item name="android:padding">@dimen/home_icons_margin</item>
     </style>
 
 
@@ -214,12 +235,63 @@
         <item name="android:background">@drawable/bg_button_primary</item>
     </style>
 
+    <style name="Button.Primary.NoData">
+        <item name="android:layout_height">@dimen/nodata_button_height</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
     <style name="Button.Secondary">
         <item name="android:background">@drawable/bg_button_secondary</item>
     </style>
 
     <style name="Button.White">
         <item name="android:background">@drawable/bg_button_white</item>
+    </style>
+
+    <!--Shadow-->
+    <style name="ShadowLayout">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="sl_shadowed">true</item>
+        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
+        <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
+    </style>
+
+    <style name="ShadowLayout.Top">
+        <item name="sl_shadow_angle">270</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom">
+        <item name="sl_shadow_angle">90</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom.Wrap">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+
+    <style name="ShadowLayout.Left">
+        <item name="sl_shadow_angle">180</item>
+        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
+        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+
+    <style name="Player">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="surface_type">surface_view</item>
+        <item name="show_timeout">0</item>
+        <item name="use_artwork">true</item>
+        <item name="controller_layout_id">@layout/player_control_view</item>
+        <item name="android:background">@color/transparent</item>
     </style>
 
     <!--Loading view-->
@@ -280,7 +352,8 @@
 
 
     <style name="LoginTitle" parent="Text.Bold">
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
     </style>
 
     <style name="LoginFieldEditText">
@@ -312,31 +385,29 @@
         <item name="android:layout_marginBottom">@dimen/margin_padding_normal</item>
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
 
         <item name="android:fontFamily">@font/yekan_bakh</item>
         <item name="android:textStyle">bold</item>
         <!--        <item name="android:textColor">@color/login_otp_code_color</item>-->
         <item name="android:textSize">@dimen/text_size_large</item>
-        <item name="android:imeOptions">actionDone</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>
         <item name="OtpItemSpacing">@dimen/otp_view_item_spacing</item>
         <!--        <item name="OtpItemWidth">@dimen/login_otp_view_width</item>-->
-        <item name="OtpLineColor">@color/primary_color</item>
+        <item name="OtpLineColor">@color/white</item>
+        <item name="OtpState_filled">true</item>
+        <item name="itemFillColor">@color/primary_color_dark</item>
         <item name="OtpLineWidth">2dp</item>
         <item name="OtpViewType">line</item>
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
 
-    <!--Home-->
-    <!--Bottom Navigation Bar-->
-    <style name="BottomBarItemIcon">
-        <item name="android:layout_width">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_height">@dimen/home_nav_bar_icon_size</item>
-        <item name="android:layout_centerHorizontal">true</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:onClick">homeNavBarItemOnClick</item>
+    <!--No Data-->
+    <style name="NoData">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:alpha">0</item>
     </style>
-
 
 </resources>

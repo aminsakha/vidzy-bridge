@@ -5,27 +5,27 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ActivityRetainedComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.AuthRepository
 import ir.kidzyland.data.source.AuthDataSource
+import ir.kidzyland.data.source.FavouriteDataSource
 import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import javax.inject.Singleton
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class AuthBindingModule {
-    @Singleton
     @Binds
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
 }
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ActivityComponent::class)
 class AuthModule {
 
     @Provides
@@ -36,8 +36,10 @@ class AuthModule {
     fun provideAuthDataSource(
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
+        favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         storyPreferences: StoryPreferences,
-    ) = AuthDataSource(authApiService, profileApiService, userDAO, storyPreferences)
+        eventManager: EventManager
+    ) = AuthDataSource(authApiService, profileApiService, favouriteDataSource, userDAO, storyPreferences, eventManager)
 
 }

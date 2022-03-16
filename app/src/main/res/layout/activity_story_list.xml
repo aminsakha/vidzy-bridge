@@ -25,23 +25,48 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:src="@drawable/bg_story_list"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        />
+        android:src="@drawable/bg_list_base" />
 
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:src="@drawable/bg_leaves"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:src="@drawable/bg_branches"
+        android:adjustViewBounds="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_trees" />
 
 
     <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/storyList"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:paddingTop="@dimen/margin_padding_huge"
         android:clipToPadding="false"
+        android:paddingLeft="@dimen/margin_padding_xxxLarge"
+        android:paddingTop="@dimen/margin_padding_huge"
+        android:paddingRight="@dimen/margin_padding_xxxLarge"
+        android:paddingBottom="@dimen/margin_padding_xxNormal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:layout_constraintStart_toStartOf="@id/leftGuideline"
-        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
-        tools:listitem="@layout/row_story_list"
-        />
+        tools:listitem="@layout/row_grid_story" />
 
     <ImageView
         android:layout_width="match_parent"
@@ -49,5 +74,113 @@
         android:adjustViewBounds="true"
         android:src="@drawable/bg_list_story_grass"
         app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- Home-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnHomeParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnHome"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_home" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <!-- Profile-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnProfileParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnProfile"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_profile" />
+
+    </com.gigamole.library.ShadowLayout>
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/userAvatarParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        app:layout_constraintBottom_toBottomOf="@+id/btnProfileParent"
+        app:layout_constraintEnd_toEndOf="@+id/btnProfileParent"
+        app:layout_constraintStart_toStartOf="@+id/btnProfileParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/userAvatar"
+            style="@style/ImageButton.Home"
+            android:padding="2dp"
+            android:background="@drawable/bg_selected_avatar"
+            tools:src="@mipmap/ic_default_avatar" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <!-- playMute-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/playMuteParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        app:layout_constraintEnd_toStartOf="@id/btnProfileParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/playMute"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_play_music" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <!-- ScrollDown-->
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnScrollDownParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/home_top_margin"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnScrollDown"
+            style="@style/ImageButton.Home"
+            android:padding="0dp"
+            app:srcCompat="@drawable/ic_scroll_down" />
+    </com.gigamole.library.ShadowLayout>
+
+
+<!--    <com.airbnb.lottie.LottieAnimationView-->
+<!--        android:id="@+id/ListLoading"-->
+<!--        style="@style/LottieLoadingView"-->
+<!--        android:visibility="visible"-->
+<!--        app:layout_constraintBottom_toBottomOf="parent"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintTop_toTopOf="parent" />-->
+
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/storyListNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

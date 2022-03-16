@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.kidzyland.story",
+  "variantName": "bazaarRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 108,
+      "versionName": "0.1.8.bazaar",
+      "outputFile": "Story_0.1.8_108-bazaar-release.apk"
+    }
+  ],
+  "elementType": "File"
+}

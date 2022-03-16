@@ -20,7 +20,7 @@ interface ProfileApiService {
      * @return user profile data
      */
     @NeedAuthentication
-    @GET("api/Account/GetProfile")
+    @GET("/api/Account/GetProfile")
     suspend fun getUserProfile(): GenericResponse<ProfileResponse>
 
     /**
@@ -49,7 +49,7 @@ interface ProfileApiService {
      * @return user profile data
      */
     @NeedAuthentication
-    @GET("api/UserMetadata/GetMetaData")
+    @GET("/api/UserMetadata/GetMetaData")
     suspend fun getUserMetaData(): GenericResponse<MetaDataResponse>
 
     @NeedAuthentication

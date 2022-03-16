@@ -33,7 +33,6 @@ internal fun DependentUserItem.toDomain(): DependentUser {
 }
 
 
-
 /**
  * Profile
  */
@@ -99,41 +98,40 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     )
 }
 
-internal fun StoryItem.toDomain(): Story {
-    return Story(
+internal fun StoryItem.toDomain(): SingleStory {
+    return SingleStory(
         id = id,
-        imageGalleryIds = imageGalleryIds,
-        numOfComments = numOfComments,
-        numOfDisLikes = numOfDisLikes,
-        numOfFavorites = numOfFavorites,
-        numOfLikes = numOfLikes,
-        numOfShare = numOfShare,
-        storyCollectionId = storyCollectionId,
+        entityId = entityId,
+        postId = userPostInfo?.postId,
+        imagesGallery = imagesGallery,
         tags = tags,
         timelineId = timelineId,
-        storyInfo = fields.toDomain()
+        hasSubscription = true,
+        audioFile = fields.audioFile?.value,
+        audioTitle = fields.audioTitle?.value,
+        collectionPersianName = fields.collectionPersianName?.value,
+        coverImage = fields.coverImage?.value,
+        displayMode = fields.displayMode?.value,
+        englishName = fields.englishName?.value,
+        narrators = fields.narrators?.value,
+        persianName = fields.persianName?.value,
+        previewImage = fields.previewImage?.value,
+        price = fields.price?.value,
+        studio = fields.studio?.value,
+        summaryFile = fields.summaryFile?.value,
+        text = fields.text?.value,
+        isFaved = userPostInfo?.favorite ?: kotlin.run { false }
     )
 }
 
-internal fun StoryInfoItem.toDomain(): StoryInfo {
+internal fun UserPostInfoItem.toDomain(): StoryInfo {
     return StoryInfo(
-        ageRange = ageRange?.value,
-        audioFile = audioFile?.value,
-        availableCount = availableCount?.value,
-        characterName = characterName?.value,
-        childDescription = childDescription?.value,
-        collectionPersianName = collectionPersianName?.value,
-        coverImage = coverImage?.value,
-        displayMode = displayMode?.value,
-        englishName = englishName?.value,
-        narrators = narrators?.value,
-        parentsDescription = parentsDescription?.value,
-        persianName = persianName?.value,
-        previewImage = previewImage?.value,
-        price = price?.value,
-        studio = studio?.value,
-        summaryFile = summaryFile?.value,
-        text = text?.value
+        favorite = favorite
     )
 }
+
+
+
+
+
 

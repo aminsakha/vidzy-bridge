@@ -1,4 +1,4 @@
-package ir.kidzygame.data.models.body
+package ir.kidzyland.data.models.body
 
 class EmptyBody {
 }

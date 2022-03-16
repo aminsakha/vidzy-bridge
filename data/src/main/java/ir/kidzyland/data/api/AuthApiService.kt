@@ -7,16 +7,14 @@ import ir.kidzyland.data.models.body.RequestOTPBody
 import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
 import ir.kidzyland.data.models.response.DependentUsersResponse
+import ir.kidzyland.data.models.response.RefreshTokenResponse
 import ir.kidzyland.data.models.response.RequestOTPResponse
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface AuthApiService {
 
 
-    @GET("api/Account/GetDependentUsers")
+    @GET("/api/Account/GetDependentUsers")
     suspend fun getDependentUsers(
         @Query("mobileNumber") mobileNumber: String
     ): GenericResponse<DependentUsersResponse>
@@ -37,7 +35,7 @@ interface AuthApiService {
      * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
      * @return user data
      */
-    @POST("api/Account/AuthenticateHandShake")
+    @POST("/api/Account/AuthenticateHandShake")
     suspend fun confirmOTP(@Body confirmOTPBody: ConfirmOTPBody): GenericResponse<ConfirmOTPResponse>
 
     /**
@@ -47,6 +45,14 @@ interface AuthApiService {
     @NeedAuthentication
     @POST("/api/Account/RevokeToken")
     suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
+
+
+    /**
+     * Update token for single story page
+     */
+    @POST("/api/Account/RefreshToken")
+    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponse>
+
 
 
 }

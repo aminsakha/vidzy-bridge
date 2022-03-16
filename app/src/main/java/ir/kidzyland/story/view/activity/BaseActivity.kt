@@ -2,22 +2,25 @@ package ir.kidzyland.story.view.activity
 
 import android.Manifest
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.karumi.dexter.Dexter
 import com.karumi.dexter.listener.multi.MultiplePermissionsListener
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-open class BaseActivity : AppCompatActivity() {
+open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
     private var loadingDialog: DialogFragment? = null
 
@@ -30,10 +33,14 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
-    fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {
+    fun showLoginActivity(
+        showToast: Boolean = true,
+        finish: Boolean = false,
+        notLoginText: String = this.getString(R.string.error_not_login)
+    ) {
         lifecycleScope.launch {
             if (showToast) {
-                Toaster.message(this@BaseActivity, R.string.error_not_login)
+                Toaster.message(this@BaseActivity, notLoginText)
                 delay(1500)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
@@ -76,11 +83,15 @@ open class BaseActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         App.isApplicationUp = true
+        lifecycleScope.launch {
+            MusicManager.getInstance().resumeMusic()
+        }
     }
 
     override fun onPause() {
         super.onPause()
         App.isApplicationUp = false
+        MusicManager.getInstance().pauseMusic()
     }
 
     /**
@@ -118,5 +129,14 @@ open class BaseActivity : AppCompatActivity() {
             )
             .withListener(listener)
             .check()
+    }
+
+    override fun onAudioFocusChange(hasFocus: Int) {
+        if (hasFocus <= 0) {
+            // audio focus lost
+            MusicManager.getInstance().pauseMusic()
+        } else {
+            MusicManager.getInstance().resumeMusic()
+        }
     }
 }

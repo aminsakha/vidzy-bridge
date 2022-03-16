@@ -1,0 +1,198 @@
+package ir.kidzyland.story.viewmodel
+
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.text.TextUtils
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.containForbiddenNames
+import ir.kidzyland.story.view.utils.extension.containPhoneNumber
+import ir.kidzyland.story.view.utils.extension.onlyContainNumber
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
+) : BaseViewModel() {
+
+    companion object {
+        private const val USERNAME_MIN_LENGTH = 3
+    }
+
+    val profile: MutableLiveData<UserModel> = MutableLiveData()
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
+    val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
+    val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
+    val hashes: MutableList<String> = arrayListOf()
+    val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+
+
+    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
+
+
+    fun setNewName(newName: String) {
+        profile.value?.fullName = newName
+    }
+
+    fun setNewAge(newAge: Int) {
+        profile.value?.age = newAge
+    }
+
+    fun setNewAvatar(newAvatar: String?) {
+        profile.value?.avatar = newAvatar
+    }
+
+    init {
+        profile.value = UserModel(0, null, null, 1)
+        showAvatars.value = false
+        getProfile()
+    }
+
+    fun getProfile() {
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getProfile()) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profile.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    notLoggedIn.value = true
+                }
+            }
+        }
+    }
+
+    fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
+
+    fun getUserAge(): Int {
+        val number = profile.value?.age ?: kotlin.run { 1 }
+        return if (number == 0)
+            1
+        else
+            number
+    }
+
+    fun getUserAvatar(): String? = profile.value?.avatar
+
+    fun avatarsIsLoaded() = !avatars.value.isNullOrEmpty()
+
+
+    private fun isAgeOk(age: Int): Boolean = age > 0
+
+    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
+
+    fun updateProfile() {
+        val newUserName = profile.value?.fullName ?: kotlin.run { "" }
+        if (!isNameOk(newUserName)) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            return
+        } else if (newUserName.length < USERNAME_MIN_LENGTH) {
+            errorEvent.value = ErrorEvent(textRes = R.string.login_username_error_short)
+            return
+        } else if (newUserName.onlyContainNumber()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
+            return
+        } else if (newUserName.containPhoneNumber()) {
+            errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
+            return
+        } else if (newUserName.containForbiddenNames()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
+            return
+        }
+
+        //TODO Un comment when parent profile add to ui
+        /*if (!isAgeOk(getUserAge())) {
+            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
+            return
+        }*/
+
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                profileRepositoryUseCase.updateProfile(
+                    newUserName,
+                    getUserAge(),
+                    getUserAvatar()
+                )) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
+                    // set new age
+                    val currentProfile = profile.value!!
+                    currentProfile.age = getUserAge()
+                    currentProfile.fullName = newUserName
+                    currentProfile.avatar = getUserAvatar()
+
+                    profile.value = currentProfile
+                    closeProfileActivity.value = true
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                    closeProfileActivity.value = true
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    fun getAvatars() {
+        if (!hasConnection())
+            return
+        startLoading()
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getAvatars().also { stopLoading() }) {
+                is Result.Success -> {
+                    val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
+                    avatars.value = avatarCats
+                }
+                else -> {
+                    avatars.value = arrayListOf()
+                }
+            }
+        }
+    }
+
+    /**
+     * Log out
+     */
+    fun logout() {
+        if (!hasConnection())
+            return
+
+        if (isLoading())
+            return
+
+        loading.value = true
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.logout()) {
+                is Result.Success -> {
+                    favouriteRepositoryUseCases.deleteAllFav()
+                    userLoggedOut.value = true
+                }
+                is Result.Error -> handleError(result.error)
+            }
+            loading.value = false
+        }
+    }
+
+}
