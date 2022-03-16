@@ -29,6 +29,9 @@ class MainActivity : BaseActivity() {
         private const val ACTION_OPEN_STORY = "stories"
         private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_STORY_LIST = "list"
+        private const val ACTION_FAV_LIST = "faves"
+
 
     }
 
@@ -98,6 +101,12 @@ class MainActivity : BaseActivity() {
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+                StoryListActivity.showList(this)
+            }
+            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+                FavouritesActivity.showFaves(this)
+            }
         }
     }
 
@@ -129,7 +138,11 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
         binding.apply {
-            homeNoData.setData(R.string.error_no_network, R.string.retry) {
+            homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
                 homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }
@@ -147,12 +160,15 @@ class MainActivity : BaseActivity() {
                 if (viewModel.isLoggedIn()) {
                     startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
                 } else {
-                    showLoginActivity(true)
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
                 }
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true)
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
             }
 
             userAvatarParent.setStoryClickListener {
@@ -202,11 +218,33 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.homeNoData.setData(R.string.error_no_network, R.string.retry) {
+            binding.homeNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
                 binding.homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }
             if (noConnection) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.homeNoData.show()
+            } else {
+                // hide noData
+                binding.homeNoData.gone()
+            }
+        }
+
+        viewModel.serverError.observe(this) { serverError ->
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_server_unknown,
+                R.string.retry
+            ) {
+                binding.homeNoData.gone()
+                viewModel.getAllAudioStoriesOfMainPage()
+            }
+            if (serverError) {
                 if (!viewModel.isStoriesLoaded())
                     binding.homeNoData.show()
             } else {
@@ -248,13 +286,19 @@ class MainActivity : BaseActivity() {
                         viewModel.favStory(it)
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)
+                    }, onOpenClick = { entityId, title ->
+                        viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
                     }
                 )
             }
         }
 
         viewModel.noStoriesFound.observe(this) {
-            binding.homeNoData.setData(R.string.error_no_story_found, R.string.retry) {
+            binding.homeNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_no_story_found,
+                R.string.retry
+            ) {
                 binding.homeNoData.gone()
                 viewModel.getAllAudioStoriesOfMainPage()
             }

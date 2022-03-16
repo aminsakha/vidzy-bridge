@@ -50,7 +50,9 @@ object DialogManager {
         isLogin: Boolean,
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
-        onShareClick: (Long, String) -> Unit
+        onShareClick: (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit
+
     ) {
         if (storyDetailsDialog == null) {
             storyDetailsDialog = StoryDetailsDialog().setValues(
@@ -58,7 +60,8 @@ object DialogManager {
                 isLogin = isLogin,
                 isFav = isFav,
                 onFavClick = onFavClick,
-                onShareClick = onShareClick
+                onShareClick = onShareClick,
+                onOpenClick = onOpenClick
             )
             context?.let {
                 showDialogFragment(

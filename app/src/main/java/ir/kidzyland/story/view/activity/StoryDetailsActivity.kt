@@ -6,10 +6,12 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.utils.extension.isBazaarVersion
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
@@ -140,10 +142,17 @@ class StoryDetailsActivity : BaseActivity() {
             btnOpenStory.setStoryClickListener {
                 if (viewModel.isLoggedIn())
                     viewModel.story.value?.let { story ->
+                        viewModel.sendOpenStoryFromListPageEvent(
+                            story.entityId,
+                            story.persianName.toString()
+                        )
                         SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
                     }
                 else
-                    showLoginActivity(true)
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_open_story)
+                    )
                 MusicManager.getInstance().stopStoryTitleSound()
             }
 
@@ -157,6 +166,10 @@ class StoryDetailsActivity : BaseActivity() {
                     )
                             + "\r\n"
                             + shareUrl()
+                            + "\r\n"
+                            + getString(R.string.story_share_download_description)
+                            + "\r\n"
+                            + BuildConfig.MARKET_PAGE
                 )
             }
 

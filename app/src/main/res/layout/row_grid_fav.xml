@@ -19,8 +19,8 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
-        android:layout_marginBottom="@dimen/margin_padding_xSmall"
+        android:layout_marginTop="@dimen/margin_padding_huge"
+        android:layout_marginBottom="@dimen/margin_padding_huge"
         android:paddingRight="@dimen/story_list_item_right_margin_padding"
         android:paddingLeft="@dimen/story_list_item_right_margin_padding"
         android:background="@drawable/bg_row_grid_fav">

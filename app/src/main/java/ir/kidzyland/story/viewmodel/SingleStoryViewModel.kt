@@ -11,6 +11,7 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -27,7 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     private var userToken: String? = ""
@@ -44,6 +46,9 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
+
+    var timeStart = 0L
+    var timeEnd = 0L
 
 
     private var readyForFirstTime = true
@@ -67,6 +72,7 @@ class SingleStoryViewModel @Inject constructor(
 
 
     init {
+        timeStart = System.currentTimeMillis()
         userToken = storyRepositoryUseCase.getToken()
     }
 
@@ -145,6 +151,7 @@ class SingleStoryViewModel @Inject constructor(
                 override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
                     storyIsLoading.value = false
+                    sendPlayStoryErrorEvent()
                     error.cause?.let { it ->
                         if (it is HttpDataSource.InvalidResponseCodeException) {
                             when (it.responseCode) {
@@ -249,6 +256,12 @@ class SingleStoryViewModel @Inject constructor(
 
     fun releasePlayer() {
         storyPlayer?.apply {
+            timeEnd = System.currentTimeMillis()
+            sendPlayStoryScreenTimeEvent(
+                storyModel.entityId,
+                storyModel.persianName.toString(),
+                timeEnd - timeStart
+            )
             release()
             storyPlayer = null
         }
@@ -268,7 +281,7 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
-                    if (!storyModel.audioFile.isNullOrBlank())
+                    //if (!storyModel.audioFile.isNullOrBlank())
                         story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
@@ -297,5 +310,23 @@ class SingleStoryViewModel @Inject constructor(
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
 
     }*/
+
+    /**
+     * Send Events
+     */
+
+    private fun sendPlayStoryErrorEvent() {
+        story.value?.entityId?.let {
+            eventManager.playStoryErrorEvent(
+                it,
+                story.value?.persianName.toString()
+            )
+        }
+    }
+
+    private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
+        eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
+    }
+
 
 }

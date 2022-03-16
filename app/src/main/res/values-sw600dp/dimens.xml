@@ -26,7 +26,11 @@
     <dimen name="margin_padding_large">34dp</dimen>
     <dimen name="margin_padding_xLarge">44dp</dimen>
     <dimen name="margin_padding_xxLarge">54dp</dimen>
+    <dimen name="margin_padding_xxxLarge">70dp</dimen>
     <dimen name="margin_padding_huge">130dp</dimen>
+    <dimen name="margin_padding_xHuge">140dp</dimen>
+    <dimen name="margin_padding_xxHuge">150dp</dimen>
+    <dimen name="margin_padding_xxxHuge">160dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">14dp</dimen>
@@ -158,18 +162,19 @@
     <dimen name="story_details_image_size">200dp</dimen>
 
     <!-- Story List -->
-    <dimen name="story_list_item_margin_padding">8dp</dimen>
-    <dimen name="story_list_item_right_margin_padding">8dp</dimen>
-    <dimen name="story_list_item_left_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_right_margin_padding">12dp</dimen>
+    <dimen name="story_list_item_left_margin_padding">14dp</dimen>
     <dimen name="story_list_item_width">120dp</dimen>
     <dimen name="story_list_item_height">120dp</dimen>
 
     <dimen name="login_dependent_users_list_width">300dp</dimen>
-    <dimen name="row_age_range_height">35dp</dimen>
-    <dimen name="nodata_icon_size_width">390dp</dimen>
-    <dimen name="nodata_icon_size_height">200dp</dimen>
+    <dimen name="row_age_range_height">40dp</dimen>
+    <dimen name="nodata_icon_size_width">450dp</dimen>
+    <dimen name="nodata_icon_size_height">230dp</dimen>
 
 
     <dimen name="content_top_padding">10dp</dimen>
+    <dimen name="profile_wheel_view_radius">350dp</dimen>
 
 </resources>

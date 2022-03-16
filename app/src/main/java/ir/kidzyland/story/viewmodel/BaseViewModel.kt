@@ -18,6 +18,7 @@ open class BaseViewModel : ViewModel() {
     var errorEvent = MutableLiveData<ErrorEvent>()
     var messageEvent = MutableLiveData<MessageEvent>()
     val noConnectionError = MutableLiveData<Boolean>()
+    val serverError = MutableLiveData<Boolean>()
 
     fun startLoading() {
         loading.value = true
@@ -43,6 +44,7 @@ open class BaseViewModel : ViewModel() {
     fun hasConnection(): Boolean {
         if (!App.hasInternetConnection) {
             errorEvent.value = R.string.error_no_network.toErrorEvent()
+            noConnectionError.value = true
             return false
         }
 
@@ -59,7 +61,10 @@ open class BaseViewModel : ViewModel() {
                 noConnectionError.value = true
                 errorEvent.value = R.string.error_no_network_try_again.toErrorEvent()
             }
-            is Error.ServerError -> errorEvent.value = error.toEvent()
+            is Error.ServerError -> {
+                serverError.value = true
+                errorEvent.value = error.toEvent()
+            }
             else -> errorEvent.value = R.string.error_server_unknown.toErrorEvent()
         }
 

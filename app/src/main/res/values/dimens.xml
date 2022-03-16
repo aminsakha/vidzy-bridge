@@ -103,8 +103,8 @@
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.15</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.9</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.12</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.91</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.85</item>
 
@@ -180,7 +180,8 @@
     <dimen name="nodata_icon_size_height">200dp</dimen>
 
     <dimen name="content_top_padding">10dp</dimen>
-    <dimen name="fav_page_birds_image_width">90dp</dimen>
-    <dimen name="fav_page_birds_image_height">50dp</dimen>
+    <dimen name="fav_page_birds_image_width">180dp</dimen>
+    <dimen name="fav_page_birds_image_height">100dp</dimen>
+    <dimen name="profile_wheel_view_radius">220dp</dimen>
 
 </resources>

@@ -112,4 +112,9 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
     }
 
+
+    fun sendOpenStoryFromListPageEvent(entityId: Long, persianName: String) {
+        eventManager.openStoryFromListPageEvent(entityId, persianName)
+    }
+
 }

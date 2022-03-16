@@ -25,7 +25,7 @@
         app:wheelOffsetY="-100dp"
         app:wheelItemCount="12"
         app:repeatItems="true"
-        app:wheelRadius="220dp"
+        app:wheelRadius="@dimen/profile_wheel_view_radius"
         app:wheelPadding="13dp"
         app:wheelItemRadius="30dp"/>
 
@@ -49,6 +49,35 @@
             app:srcCompat="@drawable/ic_scroll_down" />
     </com.gigamole.library.ShadowLayout>
 
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnUpdateParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/btnUpdate"
+            style="@style/Button.Primary"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/profile_page_update_avatar" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/childProfileNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnBack"
         style="@style/ImageButton.Home"
@@ -69,7 +98,6 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_logout" />
-
 
 
 

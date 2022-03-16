@@ -1,5 +1,7 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -17,6 +19,14 @@ import ir.kidzyland.story.viewmodel.StoryListViewModel
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+
+    companion object {
+
+        fun showList(context: Context) {
+            context.startActivity(Intent(context, StoryListActivity::class.java))
+        }
+
+    }
 
     private lateinit var binding: ActivityStoryListBinding
     private val viewModel: StoryListViewModel by viewModels()
@@ -48,7 +58,11 @@ class StoryListActivity : BaseActivity() {
 
         binding.apply {
 
-            storyListNoData.setData(R.string.error_no_network, R.string.retry) {
+            storyListNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
                 storyListNoData.gone()
                 viewModel.getListOfStories()
             }
@@ -92,7 +106,7 @@ class StoryListActivity : BaseActivity() {
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true)
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile) )
             }
 
             userAvatarParent.setStoryClickListener {
@@ -118,7 +132,33 @@ class StoryListActivity : BaseActivity() {
         }
 
         viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.storyListNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ){
+                binding.storyListNoData.gone()
+                viewModel.getListOfStories()
+            }
             if (noConnection) {
+                if (!viewModel.isStoriesLoaded())
+                    binding.storyListNoData.show()
+            } else {
+                // hide noData
+                binding.storyListNoData.gone()
+            }
+        }
+
+        viewModel.serverError.observe(this) { serverError ->
+            binding.storyListNoData.setData(
+                R.drawable.bg_server_error,
+                R.string.error_server_unknown,
+                R.string.retry
+            ) {
+                binding.storyListNoData.gone()
+                viewModel.getListOfStories()
+            }
+            if (serverError) {
                 if (!viewModel.isStoriesLoaded())
                     binding.storyListNoData.show()
             } else {

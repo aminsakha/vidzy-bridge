@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
@@ -28,6 +29,7 @@ class StoryDetailsDialog : BaseDialog() {
 
     private lateinit var onFavClick: (Long) -> Unit
     private lateinit var onShareClick: (Long, String) -> Unit
+    private lateinit var onOpenClick : (Long, String) -> Unit
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
@@ -38,6 +40,7 @@ class StoryDetailsDialog : BaseDialog() {
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
+        onOpenClick : (Long, String) -> Unit,
         isLogin: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
@@ -45,6 +48,7 @@ class StoryDetailsDialog : BaseDialog() {
         this.isFav = isFav
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
+        this.onOpenClick = onOpenClick
         return this
     }
 
@@ -62,6 +66,7 @@ class StoryDetailsDialog : BaseDialog() {
         initView()
 
         CoroutineScope(Dispatchers.IO).launch {
+            delay(500)
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
     }
@@ -87,10 +92,16 @@ class StoryDetailsDialog : BaseDialog() {
 
             btnOpenStory.setStoryClickListener {
                 storyModel?.let { story ->
-                    if (isLogin)
+                    if (isLogin) {
+                        onOpenClick(story.entityId, story.persianName.toString())
                         SingleStoryActivity.playStory(requireContext(), story)
+                    }
                     else
-                        showLoginActivity(true, finish = true)
+                        showLoginActivity(
+                            true,
+                            finish = true,
+                            notLoginText = getString(R.string.error_not_login_open_story)
+                        )
                     lifecycleScope.launch {
                         MusicManager.getInstance().stopStoryTitleSound()
                     }
@@ -116,6 +127,10 @@ class StoryDetailsDialog : BaseDialog() {
                     getString(R.string.story_share_description, storyModel?.persianName)
                             + "\r\n"
                             + shareUrl()
+                            + "\r\n"
+                            + getString(R.string.story_share_download_description)
+                            + "\r\n"
+                            + BuildConfig.MARKET_PAGE
                 )
             }
 
@@ -170,10 +185,14 @@ class StoryDetailsDialog : BaseDialog() {
         return getString(R.string.story_deep_link_url) + storyModel?.entityId
     }
 
-    private fun showLoginActivity(showToast: Boolean = true, finish: Boolean = false) {
+    private fun showLoginActivity(
+        showToast: Boolean = true,
+        finish: Boolean = false,
+        notLoginText: String = this.getString(R.string.error_not_login)
+    ) {
         lifecycleScope.launch {
             if (showToast) {
-                Toaster.message(requireContext(), R.string.error_not_login)
+                Toaster.message(requireContext(), notLoginText)
                 delay(1500)
             }
             startActivity(Intent(requireContext(), LoginActivity::class.java))

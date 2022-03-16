@@ -94,7 +94,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryScreenTimeEvent(entityId: Long, title: String, screenTimeInMillis: Long) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryScreenTimeEvent(), title :$title")
+        Logger.d(ANALYTICS_EVENTS, " :playStoryScreenTimeEvent(), title :$title, screenTime = $screenTimeInMillis")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -122,7 +122,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openHomePageScreenTimeEvent(screenTimeInMillis: Long) {
-        Logger.d(ANALYTICS_EVENTS, " :openHomePageScreenTimeEvent()")
+        Logger.d(ANALYTICS_EVENTS, " :openHomePageScreenTimeEvent(), screenTime = $screenTimeInMillis")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.EXTEND_SESSION, screenTimeInMillis)
         }

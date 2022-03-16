@@ -72,6 +72,7 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
+                    sendOpenListPageErrorEvent()
                     when (response.error) {
                         is Error.NotFound -> {
                             // show noData
@@ -121,6 +122,10 @@ class StoryListViewModel @Inject constructor(
 
     private fun sendOpenListPageEvent() {
         eventManager.openListPageEvent()
+    }
+
+    private fun sendOpenListPageErrorEvent() {
+        eventManager.openListPageErrorEvent()
     }
 
 
