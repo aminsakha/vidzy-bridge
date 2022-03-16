@@ -58,7 +58,7 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingLeft="@dimen/margin_padding_xxxLarge"
-        android:paddingTop="@dimen/margin_padding_huge"
+        android:paddingTop="@dimen/margin_padding_xxxLarge"
         android:paddingRight="@dimen/margin_padding_xxxLarge"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -69,6 +69,8 @@
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/favouritesNoData"
         style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -117,6 +119,7 @@
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_width="@dimen/fav_page_birds_image_width"
         android:layout_height="@dimen/fav_page_birds_image_height"
+        android:visibility="gone"
         app:srcCompat="@drawable/ic_no_fav_story"/>
 
     <!-- ScrollDown-->
@@ -134,6 +137,7 @@
             android:id="@+id/btnScrollDown"
             style="@style/ImageButton.Home"
             android:padding="0dp"
+            android:visibility="gone"
             app:srcCompat="@drawable/ic_scroll_down" />
     </com.gigamole.library.ShadowLayout>
 

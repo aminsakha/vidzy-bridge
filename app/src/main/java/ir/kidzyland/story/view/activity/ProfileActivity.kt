@@ -18,7 +18,9 @@ import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.viewmodel.ProfileViewModel
 
 
@@ -143,6 +145,25 @@ class ProfileActivity : BaseActivity() {
                         return viewModel.avatarsDrawable.size
                     }
                 }
+            }
+        }
+
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.childProfileNoData.setData(
+                R.drawable.bg_login,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
+                binding.childProfileNoData.gone()
+                viewModel.getAvatars()
+            }
+            if (noConnection) {
+                if (!viewModel.avatarsIsLoaded()) {
+                    binding.childProfileNoData.show()
+                }
+            } else {
+                // hide noData
+                binding.childProfileNoData.gone()
             }
         }
 

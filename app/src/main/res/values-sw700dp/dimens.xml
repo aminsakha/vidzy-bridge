@@ -168,8 +168,8 @@
 
     <dimen name="login_dependent_users_list_width">300dp</dimen>
     <dimen name="row_age_range_height">45dp</dimen>
-    <dimen name="nodata_icon_size_width">390dp</dimen>
-    <dimen name="nodata_icon_size_height">200dp</dimen>
+    <dimen name="nodata_icon_size_width">500dp</dimen>
+    <dimen name="nodata_icon_size_height">250dp</dimen>
 
     <dimen name="content_top_padding">10dp</dimen>
     <dimen name="profile_wheel_view_radius">400dp</dimen>

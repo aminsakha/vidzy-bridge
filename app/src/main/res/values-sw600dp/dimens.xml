@@ -26,6 +26,7 @@
     <dimen name="margin_padding_large">34dp</dimen>
     <dimen name="margin_padding_xLarge">44dp</dimen>
     <dimen name="margin_padding_xxLarge">54dp</dimen>
+    <dimen name="margin_padding_xxxLarge">70dp</dimen>
     <dimen name="margin_padding_huge">130dp</dimen>
     <dimen name="margin_padding_xHuge">140dp</dimen>
     <dimen name="margin_padding_xxHuge">150dp</dimen>
@@ -169,8 +170,8 @@
 
     <dimen name="login_dependent_users_list_width">300dp</dimen>
     <dimen name="row_age_range_height">40dp</dimen>
-    <dimen name="nodata_icon_size_width">390dp</dimen>
-    <dimen name="nodata_icon_size_height">200dp</dimen>
+    <dimen name="nodata_icon_size_width">450dp</dimen>
+    <dimen name="nodata_icon_size_height">230dp</dimen>
 
 
     <dimen name="content_top_padding">10dp</dimen>

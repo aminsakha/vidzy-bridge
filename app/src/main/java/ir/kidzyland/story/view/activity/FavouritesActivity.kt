@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
@@ -91,17 +93,51 @@ class FavouritesActivity : BaseActivity() {
         }
 
 
-        viewModel.storiesUpdated.observe(this) { videos ->
-            binding.favouritesList.adapter?.let { (it as GridFavListAdapter).addAll(videos) }
+        viewModel.storiesUpdated.observe(this) { stories ->
+            if (stories.size > getListsGridSize()) {
+                binding.btnScrollDown.show()
+                YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
+            } else
+                binding.btnScrollDown.gone()
+            if (!stories.isNullOrEmpty()) {
+                binding.birdsImage.show()
+                binding.favouritesList.adapter?.let { (it as GridFavListAdapter).addAll(stories) }
+            } else
+                binding.birdsImage.gone()
+
         }
+
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.favouritesNoData.setData(
+                R.color.white_transparent_10,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
+                binding.favouritesNoData.gone()
+                viewModel.resetData()
+            }
+            if (noConnection) {
+                if (!viewModel.isFavStoriesLoaded()) {
+                    binding.birdsImage.gone()
+                    binding.favouritesNoData.show()
+                }
+            } else {
+                // hide noData
+                binding.favouritesNoData.gone()
+            }
+        }
+
 
         viewModel.noStoriesFound.observe(this) {
             if (it) {
-                binding.birdsImage.fade()
-                binding.favouritesNoData.unFade()
+                binding.favouritesNoData.setData(
+                    R.drawable.ic_no_fav_story,
+                    R.string.favourites_not_found_error
+                )
+                binding.birdsImage.gone()
+                binding.favouritesNoData.show()
             } else {
-                binding.favouritesNoData.fade()
-                binding.birdsImage.unFade()
+                binding.favouritesNoData.gone()
             }
         }
 

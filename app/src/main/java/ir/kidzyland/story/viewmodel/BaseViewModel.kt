@@ -44,6 +44,7 @@ open class BaseViewModel : ViewModel() {
     fun hasConnection(): Boolean {
         if (!App.hasInternetConnection) {
             errorEvent.value = R.string.error_no_network.toErrorEvent()
+            noConnectionError.value = true
             return false
         }
 

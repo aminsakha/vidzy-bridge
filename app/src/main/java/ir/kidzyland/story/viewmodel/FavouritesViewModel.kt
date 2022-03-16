@@ -24,6 +24,8 @@ class FavouritesViewModel @Inject constructor(
     private var storiesPageNum = 1
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    fun isFavStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
+
 
     init {
         isMute.value = MusicManager.getInstance().isMute
