@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.text.TextUtils
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.story.model.NotificationModel
@@ -40,6 +41,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
+        Logger.d("New Push Received : ${Gson().toJson(newMessage.data)}")
 
         val extras = newMessage.data
 

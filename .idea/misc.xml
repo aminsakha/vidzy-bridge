@@ -64,6 +64,7 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/player_scruber.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/drawable/round_corners.xml" value="0.2703125" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout-v26/activity_single_story.xml" value="0.25416666666666665" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout-v26/ic_launcher.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_crash.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_favourites.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/activity_login.xml" value="0.2" />
@@ -81,7 +82,7 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_intro.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_about.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_dependent_users.xml" value="0.2" />
-        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.264" />
+        <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_enter_phone.xml" value="0.2" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/fragment_login_validate_code.xml" value="0.264" />
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/player_control_view.xml" value="0.176" />

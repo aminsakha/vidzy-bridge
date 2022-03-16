@@ -103,8 +103,8 @@
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.15</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.9</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.12</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.91</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.85</item>
 
