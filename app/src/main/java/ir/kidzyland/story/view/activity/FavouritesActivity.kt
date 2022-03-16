@@ -1,5 +1,7 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -17,6 +19,15 @@ import ir.kidzyland.story.viewmodel.FavouritesViewModel
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
+
+    companion object {
+
+        fun showFaves(context: Context) {
+            context.startActivity(Intent(context, FavouritesActivity::class.java))
+        }
+
+    }
+
 
     private val viewModel: FavouritesViewModel by viewModels()
     private lateinit var binding: ActivityFavouritesBinding

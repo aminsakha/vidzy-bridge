@@ -29,6 +29,9 @@ class MainActivity : BaseActivity() {
         private const val ACTION_OPEN_STORY = "stories"
         private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_STORY_LIST = "list"
+        private const val ACTION_FAV_LIST = "faves"
+
 
     }
 
@@ -97,6 +100,12 @@ class MainActivity : BaseActivity() {
             }
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
+            }
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+                StoryListActivity.showList(this)
+            }
+            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+                FavouritesActivity.showFaves(this)
             }
         }
     }

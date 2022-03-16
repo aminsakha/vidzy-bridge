@@ -1,5 +1,7 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -17,6 +19,14 @@ import ir.kidzyland.story.viewmodel.StoryListViewModel
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+
+    companion object {
+
+        fun showList(context: Context) {
+            context.startActivity(Intent(context, StoryListActivity::class.java))
+        }
+
+    }
 
     private lateinit var binding: ActivityStoryListBinding
     private val viewModel: StoryListViewModel by viewModels()

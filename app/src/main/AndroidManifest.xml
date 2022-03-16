@@ -60,8 +60,8 @@
 
                 <!-- data for pod pox and router deeplink vidzy scheme -->
                 <data
-                    android:host="web.story.ir"
-                    android:scheme="story" />
+                    android:host="web.parandeh.ir"
+                    android:scheme="parandeh" />
 
 
             </intent-filter>
