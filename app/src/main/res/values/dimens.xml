@@ -109,7 +109,7 @@
     <item name="login_right_guideline_percent" format="float" type="dimen">0.85</item>
 
     <dimen name="login_mobile_field_width">230dp</dimen>
-    <dimen name="login_age_list_width">240dp</dimen>
+    <dimen name="login_age_list_width">320dp</dimen>
     <dimen name="login_avatar_list_height">60dp</dimen>
     <dimen name="login_age_list_height">50dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
@@ -159,6 +159,8 @@
 
     <!--bottom nav bar-->
     <dimen name="home_top_margin">35dp</dimen>
+    <dimen name="home_icons_margin">10dp</dimen>
+
 
 
     <!-- Story Details-->

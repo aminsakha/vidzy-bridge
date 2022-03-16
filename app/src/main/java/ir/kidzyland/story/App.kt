@@ -32,9 +32,6 @@ class App : Application() {
             hasInternetConnection = connection.available
             Logger.d("Has connection ? -> ${connection.available}")
         }.launchIn(CoroutineScope(Dispatchers.Default))
-
-        FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
-
     }
 
 }

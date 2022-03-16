@@ -89,12 +89,57 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:148278631965:android:c253a231198e0a110630f4",
+        "android_client_info": {
+          "package_name": "ir.kidzyland.parent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "148278631965-d4le98giid60hgds76s48n402bvd7lsm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ir.kidzyland.parent",
+            "certificate_hash": "df438533bdfc843f18bea6377d25433d8ee59012"
+          }
+        },
+        {
+          "client_id": "148278631965-1iu1i2349q96a5agpbd78eb67bd58urh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALUy5tmILrsjxLZeXHfvLTzSHgdY7OsUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "148278631965-1iu1i2349q96a5agpbd78eb67bd58urh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:148278631965:android:930e5265a1839dc80630f4",
         "android_client_info": {
           "package_name": "ir.kidzyland.story"
         }
       },
       "oauth_client": [
+        {
+          "client_id": "148278631965-nmlg0rpp7ude1fre7omoalmchqa86f5j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "ir.kidzyland.story",
+            "certificate_hash": "331d840a95a211d2d134c6646fa83940d6b39984"
+          }
+        },
         {
           "client_id": "148278631965-sjvcb4qrav5igp7f9kp7ohs5r86tfpea.apps.googleusercontent.com",
           "client_type": 1,
