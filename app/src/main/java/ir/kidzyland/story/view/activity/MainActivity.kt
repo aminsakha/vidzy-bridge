@@ -9,6 +9,7 @@ import android.widget.RelativeLayout
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
@@ -45,7 +46,7 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
+        FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
         binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
 

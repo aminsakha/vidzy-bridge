@@ -410,6 +410,4 @@
         <item name="android:alpha">0</item>
     </style>
 
-
-    <dimen name="home_icons_margin">10dp</dimen>
 </resources>

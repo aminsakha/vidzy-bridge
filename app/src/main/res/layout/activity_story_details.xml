@@ -65,7 +65,7 @@
                 android:id="@+id/btnFavStory"
                 style="@style/ImageButton.Home"
                 android:background="@drawable/bg_icon"
-                android:padding="12dp"
+                android:padding="@dimen/home_icons_margin"
                 android:src="@drawable/ic_fav"
                 android:text="@string/dialog_update_profile_confirm_button" />
 
@@ -86,7 +86,7 @@
                 android:id="@+id/btnShareStory"
                 style="@style/ImageButton.Home"
                 android:background="@drawable/bg_icon"
-                android:padding="12dp"
+                android:padding="@dimen/home_icons_margin"
                 android:src="@drawable/ic_share"
                 android:text="@string/dialog_update_profile_confirm_button" />
         </com.gigamole.library.ShadowLayout>
