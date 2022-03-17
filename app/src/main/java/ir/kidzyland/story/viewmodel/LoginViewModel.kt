@@ -275,6 +275,11 @@ class LoginViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> when (result.error) {
+                    is Error.TestUser -> {
+                        // show successful login
+                        stopLoading()
+                        showSuccessLogin()
+                    }
                     is Error.Empty -> errorEvent.value =
                         R.string.login_mobile_error_empty.toErrorEvent()
                     is Error.WrongFormat -> errorEvent.value =

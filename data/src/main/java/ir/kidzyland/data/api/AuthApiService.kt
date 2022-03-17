@@ -3,6 +3,7 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.body.ConfirmOTPBody
+import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.RequestOTPBody
 import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
@@ -18,7 +19,6 @@ interface AuthApiService {
     suspend fun getDependentUsers(
         @Query("mobileNumber") mobileNumber: String
     ): GenericResponse<DependentUsersResponse>
-
 
 
     /**
@@ -51,8 +51,7 @@ interface AuthApiService {
      * Update token for single story page
      */
     @POST("/api/Account/RefreshToken")
-    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponse>
-
+    suspend fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): GenericResponse<RefreshTokenResponse>
 
 
 }

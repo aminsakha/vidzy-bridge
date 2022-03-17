@@ -11,6 +11,15 @@ android {
     defaultConfig {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
+
+
+        // default config
+        buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
+        buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
+        buildConfigField "String", "TESTER_SSO_ID", TESTER_SSO_ID
+        buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
+        buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
+
     }
 
     buildTypes {
