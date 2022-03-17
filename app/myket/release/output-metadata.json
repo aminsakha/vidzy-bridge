@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 207,
-      "versionName": "0.2.7.myket",
-      "outputFile": "Story_0.2.7_207-myket-release.apk"
+      "versionCode": 300,
+      "versionName": "0.3.0.myket",
+      "outputFile": "Story_0.3.0_300-myket-release.apk"
     }
   ],
   "elementType": "File"

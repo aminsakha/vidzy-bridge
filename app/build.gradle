@@ -205,7 +205,4 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
-    //permissions
-    implementation deps.dexter
-
 }
