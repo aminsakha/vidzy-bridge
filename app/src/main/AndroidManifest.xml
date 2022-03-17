@@ -19,7 +19,6 @@
         android:supportsRtl="false"
         android:testOnly="false"
         android:theme="@style/Story"
-        android:usesCleartextTraffic="true"
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon">
         <activity

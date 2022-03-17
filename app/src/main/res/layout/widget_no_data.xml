@@ -30,10 +30,10 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/nodata_side_margin"
             android:layout_marginBottom="@dimen/margin_padding_xTiny"
-            android:shadowColor="@color/black_transparent_40"
+            android:shadowColor="@color/black_transparent_80"
             android:shadowDy="5"
-            android:shadowRadius="2"
-            android:textSize="@dimen/text_size_header" />
+            android:shadowRadius="4"
+            android:textSize="@dimen/text_size_xHeader" />
 
 
         <androidx.appcompat.widget.AppCompatImageView
