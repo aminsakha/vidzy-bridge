@@ -49,13 +49,13 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
@@ -67,7 +67,7 @@ android {
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-            minifyEnabled false
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
 
@@ -80,8 +80,16 @@ android {
             dimension "version"
             versionNameSuffix ".bazaar"
             //buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.kidzyland.story"'
-            //buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
-            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/82gB0QL"'
+            buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/82gB0QL"'
+
+        }
+        myket {
+            dimension "version"
+            versionNameSuffix ".myket"
+            //buildConfigField "String", "MARKET_PAGE", '"myket://details?id=ir.kidzyland.story"'
+            buildConfigField "String", "MARKET_PAGE", '"https://myket.ir/app/ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/BN4PNQY"'
 
         }
         podbox {
@@ -93,8 +101,8 @@ android {
             dimension "version"
             versionNameSuffix ".playstore"
             //buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
-            //buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
-            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
+            buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
         }
         direct {
             dimension "version"
@@ -137,8 +145,6 @@ dependencies {
     implementation deps.firebase_analytics
     implementation deps.firebase_messaging
 
-    //Crash Reporter && analytics
-    //implementation deps.metrix
 
     //UI
     implementation deps.app_compat

@@ -62,8 +62,6 @@ versions.cache = "0.0.18-SNAPSHOT"
 
 // Logger
 versions.logger = "2.2.0"
-//Metrix
-versions.metrix = "1.1.5"
 
 // weak handler
 versions.weak_handler = "1.3"
@@ -87,9 +85,6 @@ deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.pla
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
-
-//Metrix
-deps.metrix = "ir.metrix:metrix:$versions.metrix"
 
 deps.annotations = "androidx.annotation:annotation:$versions.annotations"
 deps.app_compat = "androidx.appcompat:appcompat:$versions.appcompat"
