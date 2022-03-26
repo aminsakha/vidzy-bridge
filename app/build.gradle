@@ -11,13 +11,12 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 6
-def versionPatch = 1
+def versionPatch = 0
 def versionDebug = 1
 
 
 android {
     compileSdkVersion build_versions.compile_sdk
-    buildToolsVersion build_versions.build_tools
 
     defaultConfig {
         applicationId "ir.vidzy.app"
@@ -63,12 +62,12 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
         }
 
         release {
@@ -107,7 +106,7 @@ android {
         direct {
             dimension "version"
             versionNameSuffix ".direct"
-            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/T91ssDDTQJIY1CKETG"'
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N"'
         }
     }
 
