@@ -215,16 +215,9 @@ class MainActivity : BaseActivity() {
         }
 
         // lists
-        viewModel.newQueryVideos.observe(this) { videoGroups ->
+        viewModel.homeVideos.observe(this) { videoGroups ->
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
-                scrollToTheTop()
-            }
-        }
-
-        viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let {
-                (it as HomeVideosAdapter).addAll(videoGroups)
                 scrollToTheTop()
             }
         }

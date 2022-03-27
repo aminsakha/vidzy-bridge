@@ -11,8 +11,3 @@ data class PrivacyResponse(
     @SerializedName("persianTitle") val title: String,
     val description: String?
 )
-
-data class MainPageListResponse(
-    @SerializedName("englishTitle") val queryName: String,
-    @SerializedName("persianTitle") val title: String
-)

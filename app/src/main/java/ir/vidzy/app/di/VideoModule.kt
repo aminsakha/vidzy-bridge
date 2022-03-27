@@ -13,8 +13,6 @@ import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.data.source.cache.CachedVideoDataSource
-import ir.vidzy.data.source.remote.RemoteVideoDataSource
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
@@ -39,21 +37,11 @@ class VideoModule {
         VideoRepositoryUseCase(videoRepository)
 
     @Provides
-    fun providesCacheVideoDataSource(cacher: Cacher) = CachedVideoDataSource(cacher)
-
-    @Provides
-    fun providesRemoteVideoDataSource(
+    fun providesVideoDataSource(
         videoApiService: VideoApiService,
         authApiService: AuthApiService,
-        cachedVideoDataSource: CachedVideoDataSource
-    ) = RemoteVideoDataSource(videoApiService, authApiService, cachedVideoDataSource)
-
-    @Provides
-    fun providesVideoDataSource(
-        remoteVideoDataSource: RemoteVideoDataSource,
-        cachedVideoDataSource: CachedVideoDataSource,
         vidzyPreferences: VidzyPreferences
-    ) = VideoDataSource(remoteVideoDataSource, cachedVideoDataSource, vidzyPreferences)
+    ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
 
 
 

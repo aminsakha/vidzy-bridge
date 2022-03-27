@@ -196,23 +196,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setNotLockedState() {
         btnPlayVideo.setIcon(R.drawable.ic_play_button)
-        btnPlayVideo.setVidzyClickListener {
-            if (viewModel.isVideoReady()) {
-                playVideo()
-            } else {
-                viewModel.getVideo()
-            }
-        }
-    }
-
-    private fun playVideo() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.playVideo()
-            btnPlayVideo.hide()
-            videoView.setBackgroundResource(R.color.transparent)
-        } else {
-            showLoginActivity(true, getString(R.string.error_not_login_single))
-        }
     }
 
     private fun setNotPlayVideo() {
@@ -235,8 +218,6 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initializePlayer() {
         viewModel.initialPlayer(videoView)
-//        videoView.hideController()
-//        videoView.player = viewModel.getPlayer()
         setPLayerRoundCorner()
     }
 
@@ -324,7 +305,6 @@ class SingleVideoActivity : BaseActivity() {
             Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
                 if (!viewModel.isUserLoggedIn()) {
-                    viewModel.pausePlayer()
                     showLoginActivity(true, getString(R.string.error_not_login_single))
                 } else {
                     if (!isFullScreen && !isFullScreenForFirstTime)
@@ -388,16 +368,7 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        if (viewModel.videoModelIsInitialized()) {
-            viewModel.getVideo()
-        }
-
         MusicManager.getInstance().pauseMusic()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        viewModel.pausePlayer()
     }
 
     override fun onBackPressed() {

@@ -41,10 +41,10 @@ class MainViewModel @ViewModelInject constructor(
     private var hasMoreSerials = true
 
     //videos
-    val newQueryVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
-    val newTagsVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    private var videosPageNumber = 1
+    private var hasMoreVideos = true
+    val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    private val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -60,9 +60,8 @@ class MainViewModel @ViewModelInject constructor(
     init {
         // set initial value
         isMute.value = false
+        homeVideos.value = arrayListOf()
         serials.value = arrayListOf()
-        videoGroups.value = arrayListOf()
-        EventBus.getDefault().register(this)
     }
 
 
@@ -81,6 +80,65 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     fun getUserAvatar(): String? = profileUpdated.value?.avatar
+
+    /**
+     * Get home page lists
+     */
+
+    fun loadHomeData() {
+        viewModelScope.launch {
+            if (homeVideos.value.isNullOrEmpty()) {
+                hasMoreVideos = true
+                videosPageNumber = 1
+                getHomeVideos()
+            }
+
+            delay(3000)
+
+            if (serials.value.isNullOrEmpty()) {
+                hasMoreSerials = true
+                serialPageNum = 1
+                getAllSerials()
+            }
+        }
+    }
+
+    fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
+
+    private fun getHomeVideos() {
+        if (!hasConnection())
+            return
+
+        if (!hasMoreVideos)
+            return
+
+        videosLoading.value = true
+        noConnectionError.value = false
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
+                is Result.Success -> {
+                    if (!result.data.isNullOrEmpty()) {
+                        homeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        videosPageNumber += 1
+                    } else {
+                        handleNoVideo()
+                    }
+                }
+                is Result.Error -> {
+                    handleNoVideo()
+                    handleError(result.error)
+                }
+            }
+            videosLoading.value = false
+        }
+    }
+
+    private fun handleNoVideo() {
+        if (videosPageNumber == 1) {
+            noConnectionError.value = true
+        }
+        hasMoreVideos = false
+    }
 
     /**
      * Get main menu's items
@@ -118,28 +176,6 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     /**
-     * Get home page lists
-     */
-
-    fun loadHomeData(refresh: Boolean = false) {
-        viewModelScope.launch {
-            if (videoGroups.value.isNullOrEmpty()) {
-                getAllQueryVideos(refresh)
-                delay(1000)
-                getAllTagsVideos(refresh)
-
-            }
-
-            delay(3000)
-            if (serials.value.isNullOrEmpty()) {
-                hasMoreSerials = true
-                serialPageNum = 1
-                getAllSerials()
-            }
-        }
-    }
-
-    /**
      * handle payment
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
@@ -158,71 +194,9 @@ class MainViewModel @ViewModelInject constructor(
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
     }
 
-    fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
-
-    fun refreshHomeData() {
-        newQueryVideos.value?.clear()
-        newTagsVideos.value?.clear()
-        videoGroups.value?.clear()
-        loadHomeData(true)
-    }
-
-    private fun getAllQueryVideos(refresh: Boolean) {
-        if (!hasConnection())
-            return
-
-        noConnectionError.value = false
-        viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getMainPageQueryVideos(refresh)) {
-                is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        val newVideos = result.data.map { it.toPresentation() }.toMutableList()
-                        newQueryVideos.value = newVideos
-                        videoGroups.value!!.addAll(0, newVideos)
-                    }
-                }
-                is Result.Error -> {
-                    noConnectionError.value = true
-                    handleError(result.error)
-                }
-            }
-        }
-    }
-
-    private fun getAllTagsVideos(refresh: Boolean) {
-        if (!hasConnection())
-            return
-
-        videosLoading.value = true
-        noConnectionError.value = false
-        viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getMainPageTagsVideos(refresh)) {
-                is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        val tagVideos = result.data.map { it.toPresentation() }.toMutableList()
-                        newTagsVideos.value = tagVideos
-                        videoGroups.value!!.addAll(tagVideos)
-                        videosLoading.value = false
-                    }
-                }
-                is Result.Error -> {
-                    videosLoading.value = false
-                    noConnectionError.value = true
-                    handleError(result.error)
-                }
-            }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onOneTagDataReceived(videoGroup: VideoGroup) {
-        if (videosLoading.value == true)
-            videosLoading.value = false
-        noConnectionError.value = false
-        val tagVideos = videoGroup.toPresentation()
-        newTagsVideos.value = mutableListOf(tagVideos)
-        videoGroups.value!!.add(tagVideos)
-    }
+    /**
+     * Load home data
+     */
 
     /**
      * get subscription time ends onResume
@@ -323,11 +297,6 @@ class MainViewModel @ViewModelInject constructor(
             MusicManager.getInstance().unMuteMusic()
             isMute.value = false
         }
-    }
-
-    override fun onCleared() {
-        EventBus.getDefault().unregister(this)
-        super.onCleared()
     }
 
     /**

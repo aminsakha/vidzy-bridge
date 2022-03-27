@@ -98,11 +98,20 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
     )
 }
 
+internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
+    return VideoGroup(title, items = videos.map { it.toDomain(hasSubscription) })
+}
+
+internal fun StreamItem.toDomain() = Stream(consumLink, produceLink, manifest)
+
 /**
  * Update App
  */
 
-internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int, isForceUpdate: Boolean): UpdateInfo {
+internal fun UpdateInfoResponse.toDomain(
+    currentVersionCode: Int,
+    isForceUpdate: Boolean
+): UpdateInfo {
     val isUpdateReady = try {
         lastVersion.toInt() > currentVersionCode
     } catch (e: Exception) {
@@ -168,26 +177,26 @@ internal fun VoucherItem.toDomain(): Voucher {
  * Promotion
  */
 
-internal fun PromotionResponse.toDomain() : Promotion? {
+internal fun PromotionResponse.toDomain(): Promotion? {
     var promotionType = PromotionType.IMAGE
     var hash: String? = null
 
-    if (!imageHash.isNullOrBlank()){
+    if (!imageHash.isNullOrBlank()) {
         promotionType = PromotionType.IMAGE
         hash = imageHash
     }
 
-    if (!gifHash.isNullOrBlank()){
+    if (!gifHash.isNullOrBlank()) {
         promotionType = PromotionType.GIF
         hash = gifHash
     }
 
-    if (!videoHash.isNullOrBlank()){
+    if (!videoHash.isNullOrBlank()) {
         promotionType = PromotionType.VIDEO
         hash = videoHash
     }
 
-    if (!jsonAnimationHash.isNullOrBlank()){
+    if (!jsonAnimationHash.isNullOrBlank()) {
         promotionType = PromotionType.LOTTIE
         hash = jsonAnimationHash
     }
