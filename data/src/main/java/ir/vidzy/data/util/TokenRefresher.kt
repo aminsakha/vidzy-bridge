@@ -1,7 +1,6 @@
 package ir.vidzy.data.util
 
 import ir.vidzy.data.api.RefreshTokenApiService
-import ir.vidzy.data.model.body.RefreshTokenBody
 import ir.vidzy.data.preferences.VidzyPreferences
 import javax.inject.Inject
 

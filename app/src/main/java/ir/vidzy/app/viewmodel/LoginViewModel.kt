@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -52,6 +53,7 @@ class LoginViewModel @ViewModelInject constructor(
     var userAge = 1
     var userAvatar = ""
     var otpCode = ""
+    private var deviceId: String? = null
 
     private var isUserExists = false
 
@@ -75,6 +77,8 @@ class LoginViewModel @ViewModelInject constructor(
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
+        getFirebaseToken()
+
         dependentUsers.value = arrayListOf()
         showEnterPhoneNum()
         getSavedLoggedInData()
@@ -84,6 +88,16 @@ class LoginViewModel @ViewModelInject constructor(
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
+    }
+
+    private fun getFirebaseToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                task.result?.let {
+                    deviceId = it
+                }
+            }
+        }
     }
 
     fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
@@ -413,14 +427,14 @@ class LoginViewModel @ViewModelInject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.confirmOTP(
+            when (val result = authRepositoryUseCase.confirmOTP(
                     otpCode,
                     mobileNumber,
                     username,
                     userAge,
                     userAvatar,
-                    isNewUser
+                    isNewUser,
+                    deviceId
                 )) {
                 is Result.Success -> {
                     getTokenEvent()

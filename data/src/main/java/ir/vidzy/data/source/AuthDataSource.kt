@@ -177,15 +177,15 @@ class AuthDataSource @Inject constructor(
         name: String,
         age: Int,
         avatar: String?,
-        isNewUser: Boolean
+        isNewUser: Boolean,
+        deviceID: String?
     ): Result<Unit> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
         return when (val response =
-            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
+            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber, deviceID))) {
             is NetworkResponse.Success -> {
                 vidzyPref.loggedInMobileNumber = mobileNumber
-                Logger.d("confirmOTP : isNewUser =  $isNewUser")
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)

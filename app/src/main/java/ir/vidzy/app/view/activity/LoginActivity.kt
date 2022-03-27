@@ -34,8 +34,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         initObserver()
 
         // just need to be called once!
-        val appSign = AppSignatureHashHelper(this)
-        Logger.e("App hash is : ${appSign.appSignatures[0]}")
+//        val appSign = AppSignatureHashHelper(this)
+//        Logger.e("App hash is : ${appSign.appSignatures[0]}")
     }
 
     private fun initView() {

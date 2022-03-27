@@ -19,7 +19,8 @@ interface IAuthRepository {
         name: String,
         age: Int,
         avatar: String?,
-        isNewUser: Boolean
+        isNewUser: Boolean,
+        deviceID: String?
     ): Result<Unit>
 
     suspend fun revokeToken(): Result<Unit>
