@@ -1,4 +1,4 @@
-image: alvrme/alpine-android:android-31-jdk11
+image: farzadfarazmand/android31-sdk:v1.0.0
 
 stages:
   - build
