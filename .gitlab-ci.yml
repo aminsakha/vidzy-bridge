@@ -15,7 +15,7 @@ build-app-debug:
   stage: build
 
   script:
-    - ./gradlew assembleDebug
+    - ./gradlew assembleDebug --stacktrace
 
   artifacts:
     paths:
