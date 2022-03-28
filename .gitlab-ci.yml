@@ -1,5 +1,4 @@
-#image: farzadfarazmand/android31-sdk:v1.0.0
-image: jangrewe/gitlab-ci-android:latest
+image: farzadfarazmand/android31-sdk:v1.0.1
 
 stages:
   - build
