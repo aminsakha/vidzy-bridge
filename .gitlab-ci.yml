@@ -1,4 +1,4 @@
-image: farzadfarazmand/android31-sdk:v1.0.2
+image: farzadfarazmand/android31-sdk:v1.0.3
 
 stages:
   - build
