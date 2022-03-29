@@ -26,11 +26,11 @@ import kotlinx.android.synthetic.main.dialog_promotion.*
 
 class PromotionDialog : BaseDialog() {
 
-    private lateinit var promotionModel: PromotionModel
+    private var promotionModel: PromotionModel? = null
     private lateinit var onDismiss: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
 
-    val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    private val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
     fun setValues(promotionModel: PromotionModel, onOpenLink: (String?) -> Unit, onDismiss: () -> Unit) : PromotionDialog {
         this.promotionModel = promotionModel
@@ -53,21 +53,27 @@ class PromotionDialog : BaseDialog() {
         //set values
         initViews()
 
-        dialogParent.postDelayed({
-            YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-        }, 500)
+        try {
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+        } catch (e: Exception) {
+        }
 
     }
 
     private fun initViews() {
         promotionContent.setOnClickListener {
-            onOpenLink(promotionModel.link)
+            onOpenLink(promotionModel?.link)
             dismiss()
         }
 
         btnClose.setOnClickListener { dismiss() }
 
-        when(promotionModel.type) {
+        when(promotionModel?.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()
             PromotionType.GIF -> addGifImageViewAndLoadGif()
             PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
@@ -79,14 +85,14 @@ class PromotionDialog : BaseDialog() {
         val imageView = ImageView(promotionContent.context)
         imageView.layoutParams = params
         promotionContent.addView(imageView)
-        imageView.loadImageWithRoundedCorners(promotionModel.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+        imageView.loadImageWithRoundedCorners(promotionModel?.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
     }
 
     private fun addGifImageViewAndLoadGif() {
         val imageView = ImageView(promotionContent.context)
         imageView.layoutParams = params
         promotionContent.addView(imageView)
-        imageView.loadGif(promotionModel.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+        imageView.loadGif(promotionModel?.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
     }
 
     private fun addExoPlayerAndLoadVideo() {
@@ -105,7 +111,7 @@ class PromotionDialog : BaseDialog() {
         }
         playerView.clipToOutline = true
         promotionContent.addView(playerView)
-        val mediaItem: MediaItem = MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel.hash)
+        val mediaItem: MediaItem = MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
         val exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
         playerView.player = exoPlayer
         exoPlayer.setMediaItem(mediaItem)
@@ -116,7 +122,7 @@ class PromotionDialog : BaseDialog() {
         playerView.useController = false
 
         playerView.setOnClickListener {
-            onOpenLink(promotionModel.link)
+            onOpenLink(promotionModel?.link)
             dismiss()
         }
     }
@@ -139,7 +145,7 @@ class PromotionDialog : BaseDialog() {
         }
         lottieView.clipToOutline = true
         promotionContent.addView(lottieView)
-        lottieView.setAnimationFromUrl(BuildConfig.VIDEO_BASE_URL + promotionModel.hash)
+        lottieView.setAnimationFromUrl(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
         lottieView.playAnimation()
     }
 

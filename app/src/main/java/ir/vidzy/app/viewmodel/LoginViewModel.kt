@@ -44,7 +44,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val handler = Handler()
 
     val dependentUsers: MutableLiveData<MutableList<DependentUserModel>> = MutableLiveData()
-    var isNewUser: Boolean = true
+    private var isNewUser: Boolean = true
 
 
     var mobileNumber = ""
@@ -86,7 +86,11 @@ class LoginViewModel @ViewModelInject constructor(
         getAvatarsFromServer()
     }
 
-    fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
+    fun canCreateNewUser(): Boolean {
+        return dependentUsers.value?.let {
+            it.size < MAX_DEPENDENT_USERS_COUNT
+        } ?: kotlin.run { true }
+    }
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
@@ -99,7 +103,6 @@ class LoginViewModel @ViewModelInject constructor(
             }
         }
     }
-
 
     fun resetLoginProcess() {
         if (currentState.value == LoginState.SUCCESSFUL_LOGIN)
@@ -116,6 +119,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     // navigation through fragments
     private fun showDependentUsersLogin() {
+        isNewUser = false
         changeLoginState(LoginState.DEPENDENT_USERS_LOGIN)
     }
 
@@ -133,6 +137,7 @@ class LoginViewModel @ViewModelInject constructor(
     fun showEnterUserData() {
         isUserExists = false
         secondsToSendCodeAgain = 0
+        isNewUser = true
         changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
