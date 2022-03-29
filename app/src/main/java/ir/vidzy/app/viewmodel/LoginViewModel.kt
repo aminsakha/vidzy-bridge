@@ -15,7 +15,9 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.*
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import kotlinx.coroutines.launch
 
 
@@ -45,7 +47,7 @@ class LoginViewModel @ViewModelInject constructor(
     private val handler = Handler()
 
     val dependentUsers: MutableLiveData<MutableList<DependentUserModel>> = MutableLiveData()
-    var isNewUser: Boolean = true
+    private var isNewUser: Boolean = true
 
 
     var mobileNumber = ""
@@ -100,7 +102,11 @@ class LoginViewModel @ViewModelInject constructor(
         }
     }
 
-    fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
+    fun canCreateNewUser(): Boolean {
+        return dependentUsers.value?.let {
+            it.size < MAX_DEPENDENT_USERS_COUNT
+        } ?: kotlin.run { true }
+    }
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
@@ -113,6 +119,7 @@ class LoginViewModel @ViewModelInject constructor(
             }
         }
     }
+
 
 
     fun resetLoginProcess() {
@@ -130,6 +137,7 @@ class LoginViewModel @ViewModelInject constructor(
 
     // navigation through fragments
     private fun showDependentUsersLogin() {
+        isNewUser = false
         changeLoginState(LoginState.DEPENDENT_USERS_LOGIN)
     }
 
@@ -147,6 +155,7 @@ class LoginViewModel @ViewModelInject constructor(
     fun showEnterUserData() {
         isUserExists = false
         secondsToSendCodeAgain = 0
+        isNewUser = true
         changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
@@ -428,14 +437,14 @@ class LoginViewModel @ViewModelInject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.confirmOTP(
-                    otpCode,
-                    mobileNumber,
-                    username,
-                    userAge,
-                    userAvatar,
-                    isNewUser,
-                    deviceId
-                )) {
+                otpCode,
+                mobileNumber,
+                username,
+                userAge,
+                userAvatar,
+                isNewUser,
+                deviceId
+            )) {
                 is Result.Success -> {
                     getTokenEvent()
                     showSuccessLogin()

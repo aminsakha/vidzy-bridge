@@ -22,12 +22,15 @@ class LoadingDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
+        try {
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+        } catch (e: Exception) {
+        }
     }
 
 }

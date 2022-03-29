@@ -39,7 +39,6 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        initDependentUserList()
         initView()
     }
 
@@ -49,7 +48,8 @@ class LoginDependentUsersFragment : BaseFragment() {
     }
 
     private fun initView() {
-        btnRegister.setVidzyClickListener { viewModel.showEnterUserData() }
+//        btnRegister.setVidzyClickListener { viewModel.showEnterUserData() }
+        initDependentUserList()
     }
 
     private fun initDependentUserList() {
@@ -58,7 +58,6 @@ class LoginDependentUsersFragment : BaseFragment() {
         dependentUsersList.itemAnimator = null
         val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
             DependentUsersAdapter(it) { dependentUser ->
-                viewModel.isNewUser = false
                 viewModel.username = dependentUser.username
                 viewModel.selectUserFromList()
                 viewModel.requestForOtp()

@@ -45,7 +45,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
-                        viewModel.isNewUser = true
                         viewModel.showEnterUserData()
                     } else
                         this.message(message = R.string.max_dependent_user_count)

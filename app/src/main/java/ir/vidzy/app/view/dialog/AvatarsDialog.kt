@@ -51,12 +51,15 @@ class AvatarsDialog : BaseDialog() {
         // set avatars list
         initAvatarsList()
 
-        dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
+        try {
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+        } catch (e: Exception) {
+        }
 
         btnUpdateProfile.setVidzyClickListener {
             onNewAvatar(currentAvatar)
