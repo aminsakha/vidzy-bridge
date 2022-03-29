@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
+import com.fanap.podstream.util.ServerType
 import com.google.gson.Gson
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
@@ -131,7 +132,10 @@ class SingleVideoViewModel @ViewModelInject constructor(
             return
         }
         if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this)
+            podStreamer = PodStreamer(videoWebView, this).apply {
+                setBaseUrl(ServerType.MAIN)
+            }
+
         }
     }
 
