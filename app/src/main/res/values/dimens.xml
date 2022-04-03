@@ -72,7 +72,7 @@
     <!--dialog-->
     <dimen name="dialog_corner_radius">20dp</dimen>
     <dimen name="dialog_stroke_width">4dp</dimen>
-    <dimen name="dialog_content_bottom_padding">80dp</dimen>
+    <dimen name="dialog_content_bottom_padding">100dp</dimen>
 
     <!--Image button-->
     <dimen name="image_button_toolbar_size">35dp</dimen>
@@ -185,5 +185,8 @@
     <dimen name="fav_page_birds_image_width">180dp</dimen>
     <dimen name="fav_page_birds_image_height">100dp</dimen>
     <dimen name="profile_wheel_view_radius">220dp</dimen>
+    <dimen name="story_details_dialog_image_width">160dp</dimen>
+    <dimen name="profile_wheel_item_radius">30dp</dimen>
+    <dimen name="profile_wheel_y_offset">-100dp</dimen>
 
 </resources>

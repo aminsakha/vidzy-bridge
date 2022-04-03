@@ -45,8 +45,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/storyImage"
-            android:layout_width="160dp"
-            android:layout_height="160dp"
+            android:layout_width="@dimen/story_details_dialog_image_width"
+            android:layout_height="@dimen/story_details_dialog_image_width"
             android:layout_marginTop="@dimen/margin_padding_xLarge"
             android:layout_marginRight="@dimen/margin_padding_xxNormal"
             android:background="@drawable/bg_story_details_image"

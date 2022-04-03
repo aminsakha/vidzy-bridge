@@ -59,7 +59,7 @@
 
                 <!-- data for pod pox and router deeplink vidzy scheme -->
                 <data
-                    android:host="web.parandeh.ir"
+                    android:host="web.parandehapp.ir"
                     android:scheme="parandeh" />
 
 
