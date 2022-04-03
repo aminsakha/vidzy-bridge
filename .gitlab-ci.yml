@@ -10,7 +10,7 @@ before_script:
   - chmod +x ./gradlew
 
 cache:
-  key: ${CI_PROJECT_ID}
+  key: vidzy_android_2341
   paths:
     - .gradle/
 
