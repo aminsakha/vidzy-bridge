@@ -188,5 +188,7 @@
     <dimen name="story_details_dialog_image_width">160dp</dimen>
     <dimen name="profile_wheel_item_radius">30dp</dimen>
     <dimen name="profile_wheel_y_offset">-100dp</dimen>
+    <dimen name="bg_open_story_gradient_radius">50dp</dimen>
+    <dimen name="single_story_progress_end_margin">140dp</dimen>
 
 </resources>

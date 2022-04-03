@@ -136,10 +136,11 @@
             style="@style/ImageButton.Home"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:background="@drawable/bg_icon"
             android:padding="12dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_log_in" />
+            android:src="@drawable/ic_play_story" />
 
     </com.gigamole.library.ShadowLayout>
 

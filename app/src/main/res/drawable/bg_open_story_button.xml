@@ -4,12 +4,12 @@
         android:width="2dp"
         android:color="@color/white" />
     <size
-        android:width="90dp"
-        android:height="90dp" />
+        android:width="@dimen/story_details_dialog_open_story"
+        android:height="@dimen/story_details_dialog_open_story" />
 
     <gradient
         android:endColor="#D845A0"
-        android:gradientRadius="50dp"
+        android:gradientRadius="@dimen/bg_open_story_gradient_radius"
         android:startColor="#10A6DE"
         android:type="radial" />
 
