@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:layout_alignParentBottom="true"
         android:gravity="center"
-        android:paddingTop="@dimen/margin_padding_xHuge"
+        android:paddingTop="@dimen/no_data_top_padding"
         android:orientation="vertical">
 
         <TextView

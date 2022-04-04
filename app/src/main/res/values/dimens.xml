@@ -190,5 +190,8 @@
     <dimen name="profile_wheel_y_offset">-100dp</dimen>
     <dimen name="bg_open_story_gradient_radius">50dp</dimen>
     <dimen name="single_story_progress_end_margin">140dp</dimen>
+    <dimen name="no_data_top_padding">100dp</dimen>
+    <dimen name="fav_list_items_padding_top">60dp</dimen>
+    <dimen name="login_enter_data_top_margin">0dp</dimen>
 
 </resources>
