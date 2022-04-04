@@ -1,4 +1,4 @@
-image: farzadfarazmand/android31-sdk:v1.0.3
+image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.3.0
 
 stages:
   - build
