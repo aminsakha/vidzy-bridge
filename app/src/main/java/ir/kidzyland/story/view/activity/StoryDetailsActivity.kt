@@ -166,10 +166,6 @@ class StoryDetailsActivity : BaseActivity() {
                     )
                             + "\r\n"
                             + shareUrl()
-                            + "\r\n"
-                            + getString(R.string.story_share_download_description)
-                            + "\r\n"
-                            + BuildConfig.MARKET_PAGE
                 )
             }
 
@@ -205,7 +201,16 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + viewModel.story.value?.entityId
+        return if (BuildConfig.DEBUG)
+            getString(
+                R.string.story_deep_link_url_debug,
+                BuildConfig.MARKET_PAGE
+            ) + viewModel.story.value?.entityId
+        else
+            getString(
+                R.string.story_deep_link_url,
+                BuildConfig.MARKET_PAGE
+            ) + viewModel.story.value?.entityId
     }
 
 }

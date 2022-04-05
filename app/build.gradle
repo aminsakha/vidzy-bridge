@@ -103,8 +103,8 @@ android {
             dimension "version"
             versionNameSuffix ".playstore"
             //buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
-            buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
-            //buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
+            //buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
+            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
         }
         direct {
             dimension "version"
@@ -162,7 +162,6 @@ dependencies {
     implementation deps.carousel_recyclerview
     implementation deps.wheel_view
     //implementation deps.blur
-
 
 
     //moshi
