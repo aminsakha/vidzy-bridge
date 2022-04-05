@@ -17,6 +17,8 @@ versions.fragment_ktx = "1.4.0"
 versions.playservice_gradle_plugin = "4.3.8"
 versions.playservice_auth = "17.0.0"
 versions.firebase = "28.0.1"
+versions.ad_trace = "2.0.2"
+versions.install_referrer = "2.2"
 //UI
 versions.appcompat = "1.4.1"
 versions.material = "1.5.0"
@@ -83,8 +85,12 @@ deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions
 deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
 deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.playservice_auth"
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
+
+//Analytics
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
+deps.ad_trace = "io.adtrace.adtrace-android:2.0.2"
+deps.install_referrer = "com.android.installreferrer:installreferrer:$versions.install_referrer"
 
 deps.annotations = "androidx.annotation:annotation:$versions.annotations"
 deps.app_compat = "androidx.appcompat:appcompat:$versions.appcompat"

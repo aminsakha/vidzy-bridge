@@ -14,6 +14,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     companion object {
         private const val ANALYTICS_EVENTS = "Events"
 
+        // Firebase
         //private const val FIREBASE_OPEN_APP_LOGIN_MODE = "click_on_login_button"
         private const val FIREBASE_PLAY_STORY = "play_story"
         private const val FIREBASE_OPEN_STORY_FROM_HOME_PAGE = "open_story_from_home_page"
@@ -34,6 +35,28 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
+
+
+        // Ad trace
+        private const val AD_TRACE_PLAY_STORY = "vr5xad"
+        private const val AD_TRACE_OPEN_STORY_FROM_HOME_PAGE = "y573mm"
+        private const val AD_TRACE_OPEN_STORY_FROM_LIST_PAGE = "sha9t0"
+        private const val AD_TRACE_PLAY_STORY_ERROR = "t1cagw"
+        private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
+        private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
+        private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
+        private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
+        private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
+        private const val AD_TRACE_LOGIN_DEPENDENT_USER = "ffop7u"
+        private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
+        private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
+        private const val AD_TRACE_CLICK_ON_ABOUT_US = "rwl0gj"
+        private const val AD_TRACE_CLICK_ON_PRIVACY = "bedg0i"
+        private const val AD_TRACE_SEND_MOBILE_NUMBER = "q8u54h"
+        private const val AD_TRACE_SELECT_USER_FROM_LIST = "lo1ytv"
+        private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
+        private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
+        private const val AD_TRACE_GET_TOKEN = "y7cy56"
 
     }
 
