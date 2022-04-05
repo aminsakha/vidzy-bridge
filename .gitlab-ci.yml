@@ -29,7 +29,7 @@ cache:
 assembleDebugBazaar:
   stage: sandbox
   script:
-    - gradle assemblebazaarDebug
+    - gradle -Dhttp.proxyHost=http://fodev.org -Dhttp.proxyPort=8118 -Dhttps.proxyHost=https://fodev.org -Dhttps.proxyPort=8118 "-Dhttp.nonProxyHosts=*.nonproxyrepos.com|localhost" assemblebazaarDebug
   artifacts:
     paths:
       - app/build/outputs/

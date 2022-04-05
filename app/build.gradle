@@ -221,7 +221,7 @@ dependencies {
 sonarqube {
     properties {
         def activeFlavor = "bazaar"
-        def libraries = project.android.sdkDirectory.getPath() + "/platforms/android-28/android.jar"
+        def libraries = project.android.sdkDirectory.getPath() + "/platforms/android-31/android.jar"
 
         property "sonar.language", "kotlin"
         property "sonar.sources", "src/main/java"
