@@ -1,7 +1,7 @@
 image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.0.5
 
 stages:
-  - code_quality
+#  - code_quality
   - sandbox
   - production
 
@@ -18,12 +18,12 @@ cache:
     - .gradle/wrapper
     - .gradle/caches
 
-static_analysis:
-  stage: code_quality
-  script:
-    - ./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
-  allow_failure: true
-  when: always
+#checkingCode:
+#  stage: code_quality
+#  script:
+#    - ./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
+#  allow_failure: true
+#  when: always
 
 
 assembleDebug:
