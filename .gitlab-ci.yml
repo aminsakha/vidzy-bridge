@@ -29,7 +29,7 @@ cache:
 assembleDebugBazaar:
   stage: sandbox
   script:
-    - gradle assemblebazaarDebug
+    - gradle --stacktrace assemblebazaarDebug
   artifacts:
     paths:
       - app/build/outputs/
