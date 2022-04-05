@@ -1,4 +1,4 @@
-image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.0.5
+image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.6.0
 
 stages:
 #  - code_quality
