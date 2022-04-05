@@ -26,10 +26,20 @@ cache:
 #  when: always
 
 
-assembleDebug:
+assembleDebugBazaar:
   stage: sandbox
   script:
-    - gradle assembleDebug
+    - gradle assemblebazaarDebug
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: manual
+
+assembleDebugPlayStore:
+  stage: sandbox
+  script:
+    - gradle assembleplaystoreDebug
   artifacts:
     paths:
       - app/build/outputs/
