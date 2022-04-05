@@ -29,7 +29,7 @@ cache:
 assembleDebug:
   stage: sandbox
   script:
-    - ./gradle assembleDebug
+    - gradle assembleDebug
   artifacts:
     paths:
       - app/build/outputs/
@@ -42,7 +42,7 @@ assembleRelease:
     - develop
     - master
   script:
-    - ./gradle assembleRelease
+    - gradle assembleRelease
   artifacts:
     paths:
       - app/build/outputs/
