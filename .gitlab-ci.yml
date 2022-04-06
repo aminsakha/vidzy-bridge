@@ -22,11 +22,7 @@ cache:
 checkingCode:
   stage: code_quality
   script:
-    - >
-      gradle sonarqube
-        -Dsonar.projectKey=Kidzy.Android.Vidzy
-        -Dsonar.host.url=http://192.168.114.30
-        -Dsonar.login=d7ebba5fab9097a13a9f3d6ec57e8c17c2a899cb
+    - gradle sonarqube
   allow_failure: true
   when: always
 
