@@ -45,6 +45,9 @@ dependencies {
     //kotlin
     implementation deps.kotlin
 
+    implementation deps.adtrace
+
+
     //DI
     implementation deps.hilt.runtime
     kapt deps.hilt.compiler

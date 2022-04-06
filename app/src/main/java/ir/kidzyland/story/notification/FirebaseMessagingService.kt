@@ -7,6 +7,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
+import io.adtrace.sdk.AdTrace
 import ir.kidzy.logger.Logger
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
@@ -138,6 +139,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(newToken: String) {
         Logger.d("New Firebase token : $newToken")
+        AdTrace.setPushToken(newToken, this)
     }
 
 }

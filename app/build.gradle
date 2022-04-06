@@ -25,6 +25,9 @@ android {
         // apk, aab name
         setProperty("archivesBaseName", "Story_" + versionName + "_" + versionCode)
 
+        buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
+
+
         // svg support
         vectorDrawables {
             useSupportLibrary = true
@@ -146,6 +149,8 @@ dependencies {
     implementation platform(deps.firebase)
     implementation deps.firebase_analytics
     implementation deps.firebase_messaging
+    implementation deps.install_referrer
+    implementation deps.adtrace
 
 
     //UI
