@@ -1,7 +1,7 @@
 image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.7.0
 
 stages:
-#  - code_quality
+  - code_quality
   - sandbox
   - production
 
