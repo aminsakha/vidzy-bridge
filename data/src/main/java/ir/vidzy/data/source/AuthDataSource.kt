@@ -1,26 +1,36 @@
 package ir.vidzy.data.source
 
+import ir.kidzy.logger.Logger
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.ConfirmOTPBody
 import ir.vidzy.data.model.body.RequestOTPBody
-import ir.vidzy.data.model.body.RevokeTokenBody
 import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.DependentUser
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
+    private val subscriptionDataSource: SubscriptionDataSource,
+    private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
-    private val vidzyPref: VidzyPreferences
+    private val favDAO: FavDAO,
+    private val vidzyPref: VidzyPreferences,
+    private val cacher: Cacher,
+    private val eventManager: EventManager,
 ) {
 
 
@@ -28,14 +38,113 @@ class AuthDataSource @Inject constructor(
 
     suspend fun getSavedUserName(): String? = vidzyPref.loggedInUsername
 
+    suspend fun isUserExists(mobileNumber: String, childName: String): Boolean {
+        return when (val response = authApiService.userExists(mobileNumber, childName)) {
+            is NetworkResponse.Success -> response.body.singleResult!!
+            else -> false
+        }
+    }
+
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        // Check for tester mobile number
+        if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+            // get user access token
+            when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
+                is NetworkResponse.Success -> {
+                    response.body.singleResult?.let { tokenResponse ->
+                        saveUserAccessToken(tokenResponse.accessToken, BuildConfig.TESTER_REFRESH_TOKEN)
+                        val userEntity = UserEntity(
+                            BuildConfig.TESTER_USER_ID.toLong(),
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_USERNAME,
+                            null,
+                            null,
+                            null,
+                            null,
+                            0
+                        )
+                        getProfile(userEntity)
+                        return Result.Error(Error.TestUser)
+                    }
+                }
+            }
+            Result.Error(Error.Unknown)
+        }
+
+
+        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { dependentUsers ->
+                    return Result.Success(dependentUsers.map { item -> item.toDomain() })
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getDependentUsersMetaData(
+        ssoId: Long,
+        username: String,
+        active: Boolean
+    ): Result<DependentUser> {
+        return when (val response = authApiService.getUserInfoBySSOId(ssoId = ssoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { metaData ->
+                    return Result.Success(
+                        DependentUser(
+                            ssoId = ssoId,
+                            username = username,
+                            active = active,
+                            avatar = metaData.avatar,
+                            nickname = metaData.nickname,
+                            privateInfo = metaData.privateInfo,
+                            userId = metaData.userId
+                        )
+                    )
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     /**
      * Request to send a code to user's mobile number
      *
      * @param mobileNumber User's mobile number
      *
      */
-    suspend fun requestOTP(mobileNumber: String,childName:String): Result<Unit> {
-        return when (val response = authApiService.requestOTP(RequestOTPBody(mobileNumber = mobileNumber, childName = childName))) {
+    suspend fun requestOTP(mobileNumber: String, childName: String): Result<Unit> {
+        return when (val response = authApiService.requestOTP(
+            RequestOTPBody(
+                mobileNumber = mobileNumber,
+                userName = childName,
+                keyId = vidzyPref.keyId
+            )
+        )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPref.keyId = it.keyId
@@ -44,10 +153,10 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -67,28 +176,34 @@ class AuthDataSource @Inject constructor(
         mobileNumber: String,
         name: String,
         age: Int,
-        avatar: String?
+        avatar: String?,
+        isNewUser: Boolean,
+        deviceID: String?
     ): Result<Unit> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
         return when (val response =
-            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber))) {
+            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber, deviceID))) {
             is NetworkResponse.Success -> {
+                vidzyPref.loggedInMobileNumber = mobileNumber
                 //save user in database
                 response.body.singleResult?.let {
                     saveUserAccessToken(it.accessToken, it.refreshToken)
-                    // save user data
-                    saveUserInDatabase(it.toDomain().toEntity())
-                    return Result.Success(Unit)
-//                    return updateProfile(it.toDomain().toEntity(), name, age, avatar)
+                    val userEntity = it.toDomain().toEntity()
+                    return if (!isNewUser) {
+                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                        getProfile(userEntity)
+                    } else {
+                        updateProfile(userEntity, name, age, avatar)
+                    }
                 }
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError( response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -110,6 +225,7 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
+                eventManager.signupAsDependentUser()
                 //override user data with meta data values
                 userEntity.nickName = newName
                 userEntity.age = newAge
@@ -117,37 +233,74 @@ class AuthDataSource @Inject constructor(
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
+    }
+
+    private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
+        return when (val response = profileApiService.getUserMetaData()) {
+            is NetworkResponse.Success -> {
+                eventManager.loginAsDependentUser()
+                //override user data with meta data values
+                response.body.singleResult?.let { metaData ->
+                    userEntity.nickName = metaData.nickname
+                    userEntity.age = metaData.age
+                    userEntity.avatar = metaData.avatar
+                }
+                saveUserInDatabase(userEntity)
+                return getSubscriptionStatus()
+            }
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    private suspend fun getSubscriptionStatus(): Result<Unit> {
+        subscriptionDataSource.getActiveSubscriptionPlan()
+        return Result.Success(Unit)
     }
 
     suspend fun revokeToken(): Result<Unit> {
         if (!vidzyPref.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
+        // DO NOT REVOKE TESTER REFRESH TOKEN
+        if (vidzyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN){
+            afterLogOutWorks()
+            return Result.Success(Unit)
+        }
+
         return when (val response =
             authApiService.revokeToken(vidzyPref.refreshToken!!)) {
             is NetworkResponse.Success -> {
-                userDAO.removeTable()
-                vidzyPref.clearAll()
+                afterLogOutWorks()
                 return Result.Success(Unit)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    private suspend fun afterLogOutWorks() {
+        userDAO.removeTable()
+        favDAO.removeAll()
+        vidzyPref.clearAll()
+        cacher.clearDiskCache()
     }
 
 

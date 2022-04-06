@@ -15,6 +15,18 @@ fun User.toPresentation(): UserModel {
     )
 }
 
+fun DependentUser.toPresentation(): DependentUserModel {
+    return DependentUserModel(
+        ssoId = ssoId,
+        username = username,
+        active = active,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        userId = userId
+    )
+}
+
 /**
  * Avatars
  */
@@ -55,11 +67,13 @@ fun Video.toPresentation(): VideoModel {
     return VideoModel(
         postId = postId,
         entityId = entityId,
+        type = type,
         title = name,
         image = thumbnail,
         videoHash = videoHash,
         price = price,
-        isFaved = false
+        hasSubscription = hasSubscription,
+        isFaved = isFaved
 
     )
 }
@@ -76,7 +90,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
  */
 
 fun Subscription.toPresentation(): SubscriptionModel {
-    return SubscriptionModel(id, periodType, periodCount, name, price)
+    return SubscriptionModel(id, periodType, periodCount, name, price, taxRate, seconds)
 }
 
 
@@ -84,5 +98,13 @@ fun Subscription.toPresentation(): SubscriptionModel {
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures)
+    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink.toString())
+}
+
+/**
+ * Promotion
+ */
+
+internal fun Promotion.toPresentation() : PromotionModel {
+    return PromotionModel(id, title, description, link, hash, type)
 }

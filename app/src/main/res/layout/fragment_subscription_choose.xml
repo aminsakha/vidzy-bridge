@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        >
+
+        <!--subscriptions-->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/subscriptionsList"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fadingEdge="horizontal"
+            android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
+            android:paddingLeft="@dimen/margin_padding_xTiny"
+            android:paddingRight="@dimen/margin_padding_xTiny"
+            android:requiresFadingEdge="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/subscriptionsListRightArrow"
+            app:layout_constraintStart_toEndOf="@id/subscriptionsListLeftArrow"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!--right arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/subscriptionsListRightArrow"
+            android:layout_width="@dimen/iconSize_large"
+            android:layout_height="@dimen/iconSize_large"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:rotation="180"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="@+id/subscriptionsList"
+            app:layout_constraintTop_toTopOf="@+id/subscriptionsList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+        <!--left arrow-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/subscriptionsListLeftArrow"
+            android:layout_width="@dimen/iconSize_large"
+            android:layout_height="@dimen/iconSize_large"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="@+id/subscriptionsList"
+            app:layout_constraintTop_toTopOf="@+id/subscriptionsList"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</FrameLayout>

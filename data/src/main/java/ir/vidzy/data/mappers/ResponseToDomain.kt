@@ -16,7 +16,19 @@ internal fun ConfirmOTPResponse.toDomain(): User {
         firstName = null,
         lastName = null,
         avatar = null,
-        age = 0
+        age = 1
+    )
+}
+
+internal fun DependentUsersResponse.toDomain(): DependentUser {
+    return DependentUser(
+        ssoId = ssoId,
+        username = username,
+        active = active,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        userId = userId
     )
 }
 
@@ -25,7 +37,10 @@ internal fun ConfirmOTPResponse.toDomain(): User {
  */
 
 internal fun AvatarCat.toDomain(): AvatarCategory {
-    return AvatarCategory(name = packageName, imageHash = avatars[0].picture, avatars = avatars.map { it.toDomain() })
+    return AvatarCategory(
+        name = packageName,
+        imageHash = avatars[0].picture,
+        avatars = avatars.map { it.toDomain() })
 }
 
 internal fun AvatarItem.toDomain(): Avatar {
@@ -37,53 +52,73 @@ internal fun AvatarItem.toDomain(): Avatar {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(): Serial {
+internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
-        name= name,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash
     )
 }
 
-internal fun SeasonItem.toDomain(): Season {
+internal fun SeasonItem.toDomain(hasSubscription: Boolean): Season {
     return Season(
         postId = postId,
         entityId = entityId,
-        name= name,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
-        episodes = episodes?.map { it.toDomain() }
+        episodes = episodes?.map { it.toDomain(hasSubscription) }
     )
 }
 
-internal fun VideoItem.toDomain(): Video {
+internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
+    val productType = when (cmsProductTypeUniqueId) {
+        "serial" -> ProductType.Serial
+        "season" -> ProductType.Season
+        "episode" -> ProductType.Episode
+        else -> ProductType.Film
+    }
     return Video(
         postId = postId,
         entityId = entityId,
-        name= name,
+        type = productType,
+        name = name,
         description = description,
         price = price,
+        hasSubscription = hasSubscription,
         thumbnail = imageHash,
+        isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash
     )
 }
+
+internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
+    return VideoGroup(title, items = videos.map { it.toDomain(hasSubscription) })
+}
+
+internal fun StreamItem.toDomain() = Stream(consumLink, produceLink, manifest)
 
 /**
  * Update App
  */
 
-internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
+internal fun UpdateInfoResponse.toDomain(
+    currentVersionCode: Int,
+    isForceUpdate: Boolean
+): UpdateInfo {
     val isUpdateReady = try {
         lastVersion.toInt() > currentVersionCode
     } catch (e: Exception) {
         false
     }
     val isForce = try {
-        leastVersion.toInt() > currentVersionCode
+        leastVersion.toInt() > currentVersionCode || isForceUpdate
     } catch (e: Exception) {
         false
     }
@@ -91,7 +126,7 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title, description, link, newFeatures
+        title, description, link, newFeatures, podBoxLink
     )
 }
 
@@ -99,22 +134,76 @@ internal fun UpdateInfoResponse.toDomain(currentVersionCode: Int): UpdateInfo {
  * Subscription
  */
 
-internal fun SubscriptionItem.toDomain() :Subscription {
+internal fun SubscriptionItem.toDomain(): Subscription {
 
-    val periodType: PeriodType = when(periodTypeCode) {
+    val periodType: PeriodType = when (periodTypeCode) {
         "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> PeriodType.DAILY
         "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> PeriodType.YEARLY
-        else-> PeriodType.MONTHLY
+        else -> PeriodType.MONTHLY
+    }
+
+    val seconds: Long = periodCount.toLong() * when (periodType) {
+        PeriodType.DAILY -> 24 * 3600
+        PeriodType.MONTHLY -> 30 * 24 * 3600
+        PeriodType.YEARLY -> 365 * 24 * 3600
     }
 
     return Subscription(
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, price, enable
+        periodCount, name, getPriceInToman(), taxRate, seconds - 1
     )
 }
 
-internal fun SubscriptionRequestItem.toDomain() : SubscriptionRequest {
-    return SubscriptionRequest(plan = plan.toDomain(), status, paymentGatewayURL)
+internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
+    val isActivated = status == "SUBSCRIPTION_CONFIRM" || plan.price == 0
+    val seconds = (toDate - fromDate) / 1000
+    return SubscriptionRequest(
+        plan = plan.toDomain(),
+        status = status,
+        isActivated = isActivated,
+        invoiceId = invoiceId,
+        seconds = seconds,
+        paymentURL = paymentGatewayURL
+    )
+}
+
+internal fun VoucherItem.toDomain(): Voucher {
+    return Voucher(active, hash, name, discountPercentage)
+}
+
+/**
+ * Promotion
+ */
+
+internal fun PromotionResponse.toDomain(): Promotion? {
+    var promotionType = PromotionType.IMAGE
+    var hash: String? = null
+
+    if (!imageHash.isNullOrBlank()) {
+        promotionType = PromotionType.IMAGE
+        hash = imageHash
+    }
+
+    if (!gifHash.isNullOrBlank()) {
+        promotionType = PromotionType.GIF
+        hash = gifHash
+    }
+
+    if (!videoHash.isNullOrBlank()) {
+        promotionType = PromotionType.VIDEO
+        hash = videoHash
+    }
+
+    if (!jsonAnimationHash.isNullOrBlank()) {
+        promotionType = PromotionType.LOTTIE
+        hash = jsonAnimationHash
+    }
+
+    if (hash.isNullOrBlank())
+        return null
+
+    return Promotion(entityId, name, description, link, hash, promotionType)
+
 }

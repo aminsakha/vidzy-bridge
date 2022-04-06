@@ -3,7 +3,7 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Outline
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.Transition
@@ -13,21 +13,20 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -35,12 +34,21 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
+        private const val EXTRA_VIDEO_ID = "video_extra_id"
+
 
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
             context.startActivity(intent)
         }
+
+        fun showVideo(context: Context, videoId: Long) {
+            val intent = Intent(context, SingleVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            context.startActivity(intent)
+        }
+
     }
 
 
@@ -48,107 +56,146 @@ class SingleVideoActivity : BaseActivity() {
     private var isFullScreen = false
     private var isFullScreenForFirstTime = false
 
+    private var videoViewCornerSize = 35
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
 
+        videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
+
         initializePlayer()
-
-        handleIntent(intent)
-
+        handleIntentData()
         initViews()
         initObservers()
     }
 
-    private fun handleIntent(intent: Intent?) {
-        setVideo(intent?.extras?.getParcelable(EXTRA_VIDEO))
+    private fun handleIntentData() {
+        // get game data from intent
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_VIDEO)) {
+                setVideo(getParcelable(EXTRA_VIDEO))
+            } else if (containsKey(EXTRA_VIDEO_ID)) {
+                viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
+            }
+        }
+
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+            }
+        }
     }
 
     private fun initViews() {
-        scaleVideoParent()
-        videoView.controllerAutoShow = false
-        videoView.controllerShowTimeoutMs = 3000
+        setPLayerRoundCorner()
+//        videoView.controllerAutoShow = false
+//        videoView.controllerShowTimeoutMs = 3000
 
-        videoView.setControllerVisibilityListener { visibility ->
-            if (visibility == View.VISIBLE) {
-                videoTitle.unFade()
-                btnFullScreenToggle.unFade()
-            } else {
-                videoTitle.fade()
-                btnFullScreenToggle.fade()
-            }
-        }
+//        videoView.setControllerVisibilityListener { visibility ->
+//            if (visibility == View.VISIBLE) {
+//                videoTitle.unFade()
+//                btnFullScreenToggle.unFade()
+//            } else {
+//                videoTitle.fade()
+//                btnFullScreenToggle.fade()
+//            }
+//        }
 
         btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
 
-        // lock
-        if (viewModel.isVideoLocked()) {
-            btnLock.show()
-        } else {
-            btnLock.hide()
-        }
-
-        btnLock.setVidzyClickListener {
-            showBuySubscriptionDialog()
-        }
-
-        btnBack.setVidzyClickListener { finish() }
-
-        btnPlayVideo.setVidzyClickListener {
-            if (viewModel.isVideoReady()) {
-                playVideo()
-            } else {
-                viewModel.getVideoHash()
-            }
-        }
+        btnBack.setVidzyClickListener { onBackPressed() }
 
         // fav
         btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
         btnShare.setVidzyClickListener {
+            viewModel.sendClickOnShare()
             sharePost(
                 getString(R.string.video_share_description, viewModel.getVideoTitle())
                         + "\r\n"
-                        + marketUrl
+                        + shareUrl()
             )
         }
 
+        // relative videos
         initRelativeVideosList()
-    }
-
-    private fun scaleVideoParent() {
-        // scale the video parent
-        try {
-            playerParent.post {
-                try {
-                    playerParent.layoutParams.width = (playerParent.height * (16F / 9F)).toInt()
-                    setPLayerRoundCorner()
-                    playerParent.invalidate()
-                } catch (e: Exception) {
-                }
-            }
-        } catch (e: Exception) {
+        relativeNoData.setData(R.string.video_related_not_found, R.string.retry) {
+            viewModel.getRelativeVideos()
         }
+
     }
 
-    private fun setVideo(video: VideoModel?, playWhenReady: Boolean = false) {
+    private fun shareUrl(): String {
+        return if (isBazaarVersion)
+            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
+        else
+            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
+
+
+    }
+
+    private fun setVideo(video: VideoModel?) {
         video?.let {
-            viewModel.setVideo(it, playWhenReady)
-            relativeVideoList.adapter?.let { adapter ->
-                (adapter as RelativeVideosAdapter).clear()
+            viewModel.setVideo(it)
+            viewModel.getVideoImage()?.let { image ->
+                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                videoImage.show()
             }
+
+            // check lock state
+            if (viewModel.isVideoLocked()) {
+                setLockedState()
+            } else {
+                setNotLockedState()
+            }
+
+            // check fav state
+            setFavState()
+            clearRelativeAdapter()
             isFullScreenForFirstTime = false
+            videoTitle.unFade()
         }
 
     }
 
-    private fun playVideo() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.playVideo()
-            btnPlayVideo.hide()
-            videoView.setBackgroundResource(R.color.transparent)
-        } else {
-            showLoginActivity(true)
+    private fun clearRelativeAdapter() {
+        relativeVideoList.adapter?.let { adapter ->
+            (adapter as RelativeVideosAdapter).clear()
         }
+    }
+
+    private fun setFavState() {
+        if (viewModel.isVideoFaved()) {
+            btnFav.setIcon(R.drawable.ic_like_button)
+        } else {
+            btnFav.setIcon(R.drawable.ic_not_like)
+        }
+    }
+
+    private fun setLockedState() {
+        videoLoading.stop()
+        btnPlayVideo.setIcon(R.drawable.ic_lock_button)
+        btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+    }
+
+    private fun setNotLockedState() {
+        btnPlayVideo.setIcon(R.drawable.ic_play_button)
     }
 
     private fun setNotPlayVideo() {
@@ -157,12 +204,12 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        DialogManager.showBuySubscriptionDialog(
-            this,
-            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL
-        ) { paymentUrl ->
-            openUrlInChromeTab(paymentUrl)
-        }
+        if (viewModel.isUserLoggedIn()) {
+            viewModel.sendOpenSubscriptionFromSinglePage()
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
+        } else
+            showLoginActivity(true, getString(R.string.error_not_login_single))
     }
 
 
@@ -170,21 +217,23 @@ class SingleVideoActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        videoView.hideController()
-        viewModel.initialPlayer(this)
-        videoView.player = viewModel.getPlayer()
+        viewModel.initialPlayer(videoView)
         setPLayerRoundCorner()
     }
 
     private fun setPLayerRoundCorner() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            videoView.outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, 35f)
-                }
+        videoView.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(
+                    0,
+                    0,
+                    view.width,
+                    view.height,
+                    videoViewCornerSize.toFloat()
+                )
             }
-            videoView.clipToOutline = true
         }
+        videoView.clipToOutline = true
     }
 
     private fun hideSystemUi() {
@@ -205,7 +254,11 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            setVideo(video, true)
+            viewModel.sendClickOnVideo(video.title)
+            if (video.isLocked())
+                showBuySubscriptionDialog()
+            else
+                setVideo(video)
         })
     }
 
@@ -215,46 +268,62 @@ class SingleVideoActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.notLoggedIn.observe(this) { notLogin ->
             if (notLogin)
-                showLoginActivity(true)
+                showLoginActivity(true, getString(R.string.error_not_login_single))
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
+            // set isFullScreen flag true because os can't
+            // detect it and toast bot show in middle of screen
+            errorEvent.showToast(this, isFullScreen = true)
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
+            // set isFullScreen flag true because os can't
+            // detect it and toast bot show in middle of screen
+            messageEvent.showToast(this, isFullScreen = true)
         }
 
         viewModel.videoIsLoading.observe(this) {
+            Logger.d("Video is Loading")
             videoLoading.changeState(it)
+            if (it) {
+                btnPlayVideo.hide()
+            }
         }
 
-        viewModel.needSubscription.observe(this) {
-            videoLoading.stop()
-            setNotPlayVideo()
-            lifecycleScope.launch {
-                delay(1000)
-                showBuySubscriptionDialog()
+        viewModel.needSubscription.observe(this) { locked ->
+            if (locked) {
+                videoLoading.stop()
+                setNotPlayVideo()
+                setLockedState()
+            } else {
+                setNotLockedState()
             }
         }
 
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
+            Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
                 if (!viewModel.isUserLoggedIn()) {
-                    viewModel.pausePlayer()
-                    showLoginActivity(true)
+                    showLoginActivity(true, getString(R.string.error_not_login_single))
                 } else {
                     if (!isFullScreen && !isFullScreenForFirstTime)
                         animateVideoToFullscreenAndBack()
-
+                    videoImage.gone()
+                    videoLoading.stop()
                     btnPlayVideo.hide()
                 }
+                keepScreenOn()
+            } else {
+                if (!viewModel.isVideoLoading())
+                //btnPlayVideo.show()
+                    disableKeepScreenOn()
             }
         }
 
         viewModel.newVideoIsPlaying.observe(this) { title ->
-                videoTitle.text = title
+            videoTitle.text = title
+
         }
 
         // Fav
@@ -270,34 +339,45 @@ class SingleVideoActivity : BaseActivity() {
             if (loading) {
                 relativeVideosLoading.playAnimation()
                 relativeVideosLoading.show()
+                if (viewModel.isRelatedFirstPage())
+                    clearRelativeAdapter()
             } else {
                 relativeVideosLoading.pauseAnimation()
                 relativeVideosLoading.gone()
             }
         }
 
+        viewModel.relativeVideosNoData.observe(this) {
+            if (it)
+                relativeNoData.unFade()
+            else
+                relativeNoData.fade()
+        }
+
         viewModel.relativeVideos.observe(this) { videos ->
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
+                relativeNoData.fade()
             }
         }
-
+        viewModel.video.observe(this) {
+            setVideo(it)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemUi()
-        viewModel.getVideoHash()
+        MusicManager.getInstance().pauseMusic()
     }
 
-    override fun onPause() {
-        super.onPause()
-        viewModel.pausePlayer()
-    }
+    override fun onBackPressed() {
+        if (isFullScreen) {
+            animateVideoToFullscreenAndBack()
+        } else {
+            showMainActivity()
+        }
 
-    override fun onDestroy() {
-        viewModel.releasePlayer()
-        super.onDestroy()
     }
 
     /**
@@ -310,29 +390,37 @@ class SingleVideoActivity : BaseActivity() {
         val constraint2 = ConstraintSet()
         constraint2.clone(this, R.layout.activity_single_video_alt)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            val transition: Transition = ChangeBounds()
-            transition.addListener(object : Transition.TransitionListener {
-                override fun onTransitionStart(@NonNull transition: Transition?) {}
-                override fun onTransitionEnd(@NonNull transition: Transition?) {
-                    if (isFullScreen) {
-                        isFullScreenForFirstTime = true
-                        playerParent.setBackgroundResource(R.color.black)
-                    } else {
-                        playerParent.postDelayed({ scaleVideoParent() }, 1000)
-                        playerParent.setBackgroundResource(R.color.transparent)
+        val transition: Transition = ChangeBounds()
+        transition.addListener(object : Transition.TransitionListener {
+            override fun onTransitionStart(@NonNull transition: Transition?) {}
+            override fun onTransitionEnd(@NonNull transition: Transition?) {
+                if (isFullScreen) {
+                    isFullScreenForFirstTime = true
+                    playerParent.setBackgroundResource(R.color.black)
+                    videoTitle.fade()
+                } else {
+                    videoTitle.unFade()
+                    playerParent.setBackgroundResource(R.color.transparent)
+                    setPLayerRoundCorner()
+                    // check relativeVideos list
+                    relativeVideoList.adapter?.let {
+                        if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
+                            relativeNoData.unFade()
+                        } else {
+                            relativeNoData.fade()
+                        }
                     }
                 }
+            }
 
-                override fun onTransitionCancel(@NonNull transition: Transition?) {}
-                override fun onTransitionPause(@NonNull transition: Transition?) {}
-                override fun onTransitionResume(@NonNull transition: Transition?) {}
-            })
-            TransitionManager.beginDelayedTransition(root, transition)
-            val constraint = if (isFullScreen) constraint1 else constraint2
-            constraint.applyTo(root)
-            isFullScreen = !isFullScreen
-            videoView.hideController()
-        }
+            override fun onTransitionCancel(@NonNull transition: Transition?) {}
+            override fun onTransitionPause(@NonNull transition: Transition?) {}
+            override fun onTransitionResume(@NonNull transition: Transition?) {}
+        })
+        TransitionManager.beginDelayedTransition(root, transition)
+        val constraint = if (isFullScreen) constraint1 else constraint2
+        constraint.applyTo(root)
+        isFullScreen = !isFullScreen
+//        videoView.hideController()
     }
 }

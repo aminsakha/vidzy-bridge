@@ -7,7 +7,7 @@
     <color name="ripple_color">@color/black_transparent_20</color>
     <color name="app_background_color">#F3F3F7</color>
 
-    <color name="primaryText">#272727</color>
+    <color name="primaryText">#2E005E</color>
     <color name="secondaryText">@color/gray400</color>
     <color name="transparent">#00000000</color>
     <color name="black">#FF000000</color>
@@ -16,12 +16,12 @@
 
 
     <!--toaster-->
-    <color name="toaster_background_color">#F9008F</color>
+    <color name="toaster_background_color">#EB45A4</color>
     <color name="toaster_border_color">#ffffff</color>
 
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
-    <color name="dialog_bg_color">#7F21DF</color>
+    <color name="dialog_bg_color">#801679EF</color>
     <color name="dialog_stroke_color">#FFC738</color>
 
     <!--    buttons-->
@@ -31,12 +31,14 @@
 
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
-    <color name="home_main_menu_bg">#7700F0</color>
+    <color name="home_main_menu_bg">#711CFD</color>
 
     <!--    EditProfile-->
     <color name="fields_bg">#8C38E0</color>
-    <color name="edit_profile_age_selected">#571B93</color>
+    <color name="edit_profile_age_selected">#FFC738</color>
     <color name="edit_profile_divider">#9B38FF</color>
+
+    <color name="avatars_dialog_pager_bg">#5047B8</color>
 
     <!--    SearchBox-->
     <color name="search_box_bg">#3893FF</color>

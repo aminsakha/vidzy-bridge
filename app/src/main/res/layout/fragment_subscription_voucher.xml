@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left"
+        app:layout_constraintGuide_percent="0.15" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Left"
+        app:layout_constraintGuide_percent="0.85" />
+
+
+    <!--    voucher-->
+    <TextView
+        style="@style/Text.White.Bold.Voucher"
+        android:text="@string/subscription_voucher_title"
+        app:layout_constraintBottom_toBottomOf="@+id/voucherParent"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintTop_toTopOf="@+id/voucherParent" />
+
+    <LinearLayout
+        android:id="@+id/voucherParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_voucher_parent"
+        android:orientation="horizontal"
+        android:padding="1dp"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/btnSetVoucher"
+            style="@style/Button.Voucher" />
+
+        <EditText
+            android:id="@+id/edtVoucher"
+            style="@style/EditText.Voucher"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+            android:maxLength="15"
+            android:singleLine="true" />
+    </LinearLayout>
+
+
+    <TextView
+        style="@style/Text.White.Bold"
+        android:text="@string/subscription_voucher_price_title"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionPrice"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionPrice" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionPrice"
+        style="@style/Text.White.Bold.Voucher"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toBottomOf="@+id/voucherParent"
+        tools:text="50,000" />
+
+    <TextView
+        style="@style/Text.White.Bold"
+        android:text="@string/subscription_voucher_tax_title"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionTax"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTax" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionTax"
+        style="@style/Text.White.Bold.Voucher"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toBottomOf="@+id/txtSubscriptionPrice"
+        tools:text="1,000" />
+
+    <TextView
+        style="@style/Text.White.Bold"
+        android:text="@string/subscription_voucher_total_title"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionTotal"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTotal" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionTotal"
+        style="@style/Text.White.Bold.Voucher"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toBottomOf="@+id/txtSubscriptionTax"
+        tools:text="51,000" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

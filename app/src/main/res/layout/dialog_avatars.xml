@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@color/dialog_back_color">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog.Large" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog.Large" />
+
+    <RelativeLayout
+        android:id="@+id/dialogContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_dialogs"
+        android:gravity="center"
+        android:padding="@dimen/dialog_stroke_width"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+
+        <!--    Avatar-->
+        <com.gigamole.library.ShadowLayout
+            android:id="@+id/avatarBg"
+            style="@style/ShadowLayout.Bottom.Wrap"
+            android:layout_centerHorizontal="true"
+            android:layout_alignParentTop="true">
+
+            <ImageView
+                android:id="@+id/userAvatar"
+                android:layout_width="@dimen/edit_profile_avatar_size"
+                android:layout_height="@dimen/edit_profile_avatar_size"
+                android:layout_margin="@dimen/margin_padding_xTiny"
+                android:src="@mipmap/ic_default_avatar" />
+
+        </com.gigamole.library.ShadowLayout>
+
+        <!--Add negative margin to cover tab indicator bottom's border-->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/avatarsPager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/avatarPagerTabLayout"
+            android:layout_marginTop="-1dp"
+            android:layout_marginBottom="-4dp"
+            android:background="@drawable/bg_edit_avatar_list"
+            android:paddingLeft="@dimen/margin_padding_normal"
+            android:paddingRight="@dimen/margin_padding_normal"
+            android:paddingBottom="@dimen/margin_padding_large"
+            android:visibility="invisible" />
+
+        <!--Avatars-->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/avatarPagerTabLayout"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/edit_profile_avatar_tab_height"
+            android:layout_below="@+id/avatarBg"
+            android:layout_toLeftOf="@+id/avatarBg"
+            android:layout_marginEnd="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:background="@color/transparent"
+            app:tabBackground="@color/transparent"
+            app:tabIndicator="@drawable/bg_avatar_selected_tab"
+            app:tabIndicatorColor="@color/transparent"
+            app:tabIndicatorFullWidth="false" />
+
+    </RelativeLayout>
+
+    <!--close button-->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@+id/dialogContent"
+        app:layout_constraintEnd_toEndOf="@+id/dialogContent"
+        app:layout_constraintStart_toEndOf="@+id/dialogContent"
+        app:layout_constraintTop_toTopOf="@+id/dialogContent">
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnCloseDialog"
+            style="@style/ImageButton"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            app:ib_icon="@drawable/ic_close" />
+
+    </FrameLayout>
+
+    <!-- confirm button-->
+    <FrameLayout
+        android:id="@+id/btnUpdateProfileParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="@+id/dialogContent"
+        app:layout_constraintEnd_toEndOf="@+id/dialogContent"
+        app:layout_constraintStart_toStartOf="@+id/dialogContent"
+        app:layout_constraintTop_toBottomOf="@+id/dialogContent">
+
+        <TextView
+            android:id="@+id/btnUpdateProfile"
+            style="@style/Button.Primary"
+            android:layout_gravity="center_horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+            android:text="@string/dialog_update_avatar_confirm_button" />
+
+    </FrameLayout>
+
+    <!-- avatar loading-->
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/avatarsLoading"
+        style="@style/LottieLoadingView"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

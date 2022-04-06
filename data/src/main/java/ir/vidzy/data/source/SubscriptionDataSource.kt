@@ -8,6 +8,8 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.Voucher
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -24,32 +26,38 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    fun getSubscriptionTimeLeft() : Long = vidzyPreferences.subscriptionTimeEnds
+
+    fun setSubscriptionTimeLeft(milliSeconds : Long) {
+        vidzyPreferences.subscriptionTimeEnds = milliSeconds
     }
 
     suspend fun getActiveSubscriptionPlan() : Result<Long> {
         return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    val secondsLeft = it.remained / 1000
-                    vidzyPreferences.subscriptionSecondsLeft = secondsLeft
-                    return Result.Success(secondsLeft)
+                    setSubscriptionTimeLeft(it.remained)
+                }?:kotlin.run {
+                    setSubscriptionTimeLeft(0)
                 }
-                Result.Error(Error.Unknown)
+                Result.Success(getSubscriptionTimeLeft())
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -57,11 +65,39 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long, redirectUri: String) : Result<SubscriptionRequest> {
+    suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+        // first check if voucher used already or not!
+        val voucherUsageResponse = subscriptionApiService.getVoucherUsage(voucherHash)
+        if (voucherUsageResponse is NetworkResponse.Success && !voucherUsageResponse.body.result.isNullOrEmpty()) {
+            // voucher used already
+            return Result.Error(Error.AlreadyUsed)
+        }
+
+        return when(val response = subscriptionApiService.checkVoucher(voucherHash)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain())
+                }
+                Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
+        val voucher = arrayOf(voucherHash)
 
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri)) {
+        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, sendLinkToParent, voucher)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
@@ -69,17 +105,15 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
-
-
 
 }

@@ -30,7 +30,7 @@
         <!--main button-->
         <TextView
             android:id="@+id/btnNoDataAction"
-            style="@style/Button.Primary"
+            style="@style/Button.Primary.NoData"
             android:layout_gravity="center"/>
 
     </LinearLayout>

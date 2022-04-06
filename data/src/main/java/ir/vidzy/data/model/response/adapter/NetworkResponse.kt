@@ -13,7 +13,7 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
     /**
      * Failure response with body, non 2xx response
      */
-    data class ApiError<U : Any>(val body: U, val code: Int) : NetworkResponse<Nothing, U>()
+    data class ApiError<U : Any>(val body: U?, val code: Int) : NetworkResponse<Nothing, U>()
 
     /**
      * Failure response with body, non 2xx response

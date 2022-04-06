@@ -1,32 +1,40 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 interface IVideoRepository {
 
-    suspend fun saveLastSeenVideo(video: Video)
+    /**
+     * Token
+     */
+    fun getToken(): String?
 
-    suspend fun getLastSeenVideo(): Video?
+    suspend fun refreshToken(): Result<String>
 
-    suspend fun getVideoHash(videoId: Long): Result<String>
+    /**
+     * Video
+     */
+    fun getDefaultQuality() : String
+
+    suspend fun getVideo(videoId: Long): Result<Video>
+
+    suspend fun createPlayEvent(entityId: Long, postId: Long)
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
-    suspend fun getMainPageQueryVideos(): Result<List<VideoGroup>>
-
-    suspend fun getMainPageTagsVideos(): Result<List<VideoGroup>>
+    suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>>
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
     /**
-     * Fav and unFav
+     * Stream
      */
+    suspend fun registerVideoForStream(videoId: Long) : Result<Stream>
 
-    suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<Video>>
+    suspend fun changeVideoForStream(videoId: Long, produceLink: String) : Result<Stream>
 
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit>
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit>
 }

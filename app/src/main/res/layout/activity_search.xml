@@ -8,6 +8,8 @@
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/ImageButton"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/margin_padding_large"
         app:ib_icon="@drawable/ic_back_button" />
@@ -16,7 +18,7 @@
     <LinearLayout
         android:id="@+id/searchBox"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/search_box_height"
+        android:layout_height="wrap_content"
         android:layout_alignTop="@+id/btnBack"
         android:layout_marginLeft="@dimen/margin_padding_xLarge"
         android:layout_marginRight="@dimen/margin_padding_xLarge"
@@ -31,7 +33,8 @@
             android:layout_height="@dimen/search_box_height"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="@dimen/margin_padding_small"
-            app:srcCompat="@drawable/ic_search" />
+            android:layout_margin="@dimen/margin_padding_tiny"
+            app:srcCompat="@drawable/ic_magnifier" />
 
         <EditText
             android:id="@+id/edtSearchFor"
@@ -50,8 +53,12 @@
         android:id="@+id/searchList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/searchBox"
-        android:paddingTop="@dimen/margin_padding_normal" />
+        android:layout_below="@+id/btnBack"
+        android:requiresFadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_normal"
+        android:fadingEdge="vertical"
+        android:paddingTop="@dimen/margin_padding_normal"
+        />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/searchLoading"
@@ -61,7 +68,7 @@
 
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/searchNoData"
-        android:layout_centerInParent="true"
-        style="@style/NoData"/>
+        style="@style/NoData"
+        android:layout_centerInParent="true" />
 
 </RelativeLayout>

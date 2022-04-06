@@ -1,0 +1,91 @@
+image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.7.0
+
+stages:
+  - code_quality
+  - sandbox
+  - production
+  - deploy
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+#before_script:
+#  - chmod +x ./gradlew
+
+# caching gradle files
+cache:
+  key: ${CI_PROJECT_ID}
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - .gradle/
+
+checkingCode:
+  stage: code_quality
+  script:
+    - gradle sonarqube
+  allow_failure: true
+  when: always
+
+
+assembleDebugBazaar:
+  stage: sandbox
+  script:
+    - gradle --stacktrace assemblebazaarDebug
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: manual
+
+assembleDebugPlayStore:
+  stage: sandbox
+  script:
+    - gradle assembleplaystoreDebug
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: always
+
+assembleDebugDirect:
+  stage: sandbox
+  script:
+    - gradle assembledirectDebug
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: manual
+
+assembleRelease:
+  stage: production
+  only:
+    - develop
+    - master
+  script:
+    - echo $KEYSTORE_PASSWORD
+    - echo $KEYSTORE_FILE | base64 -d > my.keystore
+    - >
+      gradle assembleRelease
+        -Pandroid.injected.signing.store.file=$(pwd)/my.keystore
+        -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD
+        -Pandroid.injected.signing.key.alias=$KEY_ALIAS
+        -Pandroid.injected.signing.key.password=$KEY_PASSWORD
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: manual
+
+deployBundle:
+  stage: deploy
+  only:
+    - master
+  script:
+    - gradle bundleRelease
+  artifacts:
+    paths:
+      - app/build/outputs/
+      - ./*.apk
+  when: always

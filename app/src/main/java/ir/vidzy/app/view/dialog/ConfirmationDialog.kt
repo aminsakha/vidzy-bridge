@@ -10,10 +10,12 @@ import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.android.synthetic.main.dialog_base.*
 import kotlinx.android.synthetic.main.dialog_confirmation.*
+import kotlinx.android.synthetic.main.dialog_confirmation.dialogParent
+import kotlinx.android.synthetic.main.dialog_promotion.*
 
 class ConfirmationDialog : BaseDialog() {
 
-    private lateinit var message: String
+    private var message: String? = null
     private lateinit var onPositive: () -> Unit
     private lateinit var onNegative: () -> Unit
 
@@ -40,9 +42,15 @@ class ConfirmationDialog : BaseDialog() {
         //set values
         dialogDescription.text = message
 
-        dialogParent.postDelayed({
-            YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-        }, 500)
+        try {
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+        } catch (e: Exception) {
+        }
 
         //click listeners
         btnPositive.setVidzyClickListener {

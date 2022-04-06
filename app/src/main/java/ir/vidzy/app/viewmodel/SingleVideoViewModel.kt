@@ -1,31 +1,48 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
+import android.net.Uri
+import android.webkit.WebView
 import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.android.exoplayer2.*
-import ir.vidzy.app.BuildConfig
+import com.fanap.podstream.listeners.EventListener
+import com.fanap.podstream.streamer.PodStreamer
+import com.fanap.podstream.util.ServerType
+import com.google.gson.Gson
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.domain.base.Error
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
+import java.net.HttpURLConnection
 
 
 class SingleVideoViewModel @ViewModelInject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
-) : BaseViewModel() {
+    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val eventManager: EventManager
+) : BaseViewModel(), EventListener {
 
-    private lateinit var videoModel: VideoModel
+    private var userToken: String? = null
+    lateinit var videoModel: VideoModel
+    val video: MutableLiveData<VideoModel> = MutableLiveData()
 
-    private var videoPlayer: SimpleExoPlayer? = null
+    private val defaultVideoQuality: String
+
+    fun videoModelIsInitialized() = ::videoModel.isInitialized
+
+    private var podStreamer: PodStreamer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val newVideoIsPlaying: MutableLiveData<String> = MutableLiveData()
@@ -33,190 +50,229 @@ class SingleVideoViewModel @ViewModelInject constructor(
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
+    private var readyForFirstTime = true
 
 
-    private val playlist: MutableList<VideoModel> = mutableListOf()
+    private val playlistHash: MutableList<String> = mutableListOf()
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
     fun getVideoTitle(): String = videoModel.title
 
+    fun getVideoImage(): String? = videoModel.image
+
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
+
+    fun isVideoFaved(): Boolean = videoModel.isFaved
 
     fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
 
 
+    init {
+        userToken = videoRepositoryUseCase.getToken()
+        defaultVideoQuality = videoRepositoryUseCase.getDefaultQuality()
+    }
+
     /**
      * Video player
      */
-    fun isVideoReady(): Boolean = !videoModel.videoHash.isNullOrBlank()
 
-    fun getPlayer(): SimpleExoPlayer? = videoPlayer
+    fun setVideo(videoModel: VideoModel) {
+        podStreamer?.apply {
+            stopLoading()
+        }
 
-    fun setVideo(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
         this.videoModel = videoModel
-        favedStateSwitched.value = videoModel.isFaved
+        getFavFromDb()
 
+        // reload related videos
         relativeVideosPageNumber = 1
         hasMoreRelatedVideo = true
         relativeVideos.value?.clear()
 
+
         newVideoIsPlaying.value = videoModel.title
+        videoIsLoading.value = true
+        readyForFirstTime = true
 
-        videoPlayer?.clearMediaItems()
-
-        addVideoToPlayer(videoModel, playWhenIsReady)
         getRelativeVideos()
     }
 
-    private fun setVideoHash(videoHash: String) {
-        videoModel.videoHash = videoHash
-        addVideoToPlayer(videoModel, true)
-    }
 
-    fun initialPlayer(context: Context) {
-        if (videoPlayer == null) {
-            videoPlayer = SimpleExoPlayer.Builder(context).build()
-            videoPlayer?.addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(state: Int) {
-                    super.onPlaybackStateChanged(state)
-                    when (state) {
-                        Player.STATE_READY -> videoIsLoading.value = false
-                        Player.STATE_BUFFERING -> videoIsLoading.value = true
-                        Player.STATE_ENDED -> playNextVideo()
-                    }
+    fun getOneVideo(videoId: Long) {
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getVideo(videoId)) {
+                is Result.Success -> {
+                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    favedStateSwitched.value = result.data.isFaved
+                    video.value = result.data.toPresentation()
                 }
-
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    super.onIsPlayingChanged(isPlaying)
-                    videoIsPlaying.value = isPlaying
+                is Result.Error -> {
+                    handleError(result.error)
                 }
-
-                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                    super.onMediaItemTransition(mediaItem, reason)
-                     mediaItem?.mediaMetadata?.title.toString().let {
-                         newVideoIsPlaying.value = it
-                    }
-
-                }
-
-                override fun onPlayerError(error: ExoPlaybackException) {
-                    super.onPlayerError(error)
-                    if (error.type == ExoPlaybackException.TYPE_SOURCE) {
-                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_source_error)
-                    } else {
-                        errorEvent.value = ErrorEvent(textRes = R.string.video_play_unknown_error)
-                    }
-                }
-            })
+            }
         }
     }
 
-    private fun createVideoUrlFromHash(videoHash: String): String =
-        BuildConfig.VIDEO_BASE_URL + videoHash
 
-    private fun addVideoToPlayer(videoModel: VideoModel, playWhenIsReady: Boolean = false) {
-        createMediaItem(videoModel)?.let { mediaItem ->
-            videoPlayer?.apply {
-                setMediaItem(mediaItem)
-                playWhenReady = playWhenIsReady
-                videoIsLoading.value = true
-                prepare()
+    private fun updateVideo(videoModel: VideoModel) {
+        Logger.d("update video model, title is: ${videoModel.title}")
+        this.videoModel = videoModel
+        getFavFromDb()
+        newVideoIsPlaying.postValue(videoModel.title)
+        registerVideo()
+    }
+
+    fun initialPlayer(videoWebView: WebView) {
+        if (!isUserLoggedIn()) {
+            notLoggedIn.value = true
+            return
+        }
+        if (podStreamer == null) {
+            podStreamer = PodStreamer(videoWebView, this).apply {
+                setBaseUrl(ServerType.MAIN)
+            }
+
+        }
+    }
+
+    override fun onStartRegister(content: String) {
+        Logger.d("on start register")
+        eventManager.startRegisterEvent()
+        videoIsLoading.postValue(true)
+    }
+
+    override fun onStreamReady() {
+
+    }
+
+    override fun onStreamerExpired() {
+
+    }
+
+    override fun onRegister(content: String) {
+        Logger.d("on video registered")
+        sendPlayVideoEvent(getVideoTitle())
+        videoIsLoading.postValue(false)
+    }
+
+    override fun onVideoPlaying() {
+        Logger.d("on video playing")
+        videoIsLoading.postValue(false)
+        videoIsPlaying.postValue(true)
+    }
+
+    override fun onEndVideo(videoHash: String) {
+        Logger.d("video End, videoHash is: $videoHash")
+        eventManager.videoEndEvent()
+        videoIsPlaying.postValue(false)
+        // play next video
+        relativeVideos.value?.let { playList ->
+            val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoHash)
+            val nextVideo = if (currentlyPlayedVideo >= 0) {
+                if (currentlyPlayedVideo > playList.lastIndex)
+                    null
+                else
+                    playList[currentlyPlayedVideo + 1]
+            } else {
+                // play first related video
+                playList[0]
+            }
+
+            nextVideo?.let {
+                podStreamer?.apply {
+                    nextVideo.videoHash?.let { it1 ->
+                        updateVideo(nextVideo)
+                    }
+                }
             }
         }
     }
 
-    private fun addVideosToPlayer() {
-        relativeVideos.value?.let { relatedVideos ->
-            val mediaItems: MutableList<MediaItem> = mutableListOf()
-            relatedVideos.forEach { video ->
-                createMediaItem(video)?.let {
-                    playlist.add(video)
-                    mediaItems.add(it)
+    private fun findVideoHashInRelatedVideos(videoHash: String): Int {
+        relativeVideos.value?.forEachIndexed { index, video ->
+            video.videoHash?.let {
+                if (it == videoHash)
+                    return index
+            }
+        }
+        return -1
+    }
+
+
+
+    override fun onError(content: String?) {
+        Logger.d("on Error : $content")
+        val videoErrorModel: VideoErrorModel? = try {
+            Gson().fromJson(content, VideoErrorModel::class.java)
+        } catch (e: java.lang.Exception) {
+            null
+        }
+        videoErrorModel?.let {
+            when (videoErrorModel.errorCode) {
+                HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                    refreshTokenAndSetMediaSource()
+                }
+                HttpURLConnection.HTTP_NOT_FOUND -> {
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                }
+                HttpURLConnection.HTTP_FORBIDDEN -> {
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
+                }
+                else -> {
+                    eventManager.videoErrorEvent()
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                 }
             }
-            videoPlayer?.apply {
-                setMediaItems(mediaItems)
+        } ?: run {
+            eventManager.videoErrorEvent()
+            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+        }
+        videoIsLoading.postValue(false)
+    }
+
+    override fun onFullScreenChange(isFullScreen: Boolean) {
+
+    }
+
+
+    private fun refreshTokenAndSetMediaSource() {
+        viewModelScope.launch {
+            videoIsLoading.value = true
+            when (val result = videoRepositoryUseCase.refreshToken()) {
+                is Result.Success -> {
+                    userToken = result.data
+                    podStreamer?.apply {
+                        videoModel.videoHash?.let {
+                            nextMedia(
+                                userToken!!,
+                                it,
+                                defaultVideoQuality
+                            )
+                        }
+                    }
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
             }
-        }
-    }
-
-    private fun createMediaItem(videoModel: VideoModel): MediaItem? {
-        videoModel.videoHash?.let { hash ->
-            return MediaItem.Builder()
-                .setUri(createVideoUrlFromHash(hash))
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(videoModel.title)
-                        .build()
-                )
-                .build()
-        }
-
-        return null
-    }
-
-    fun playVideo() {
-        videoPlayer?.apply {
-            play()
-        }
-    }
-
-    fun pausePlayer() {
-        videoPlayer?.apply { pause() }
-    }
-
-    private fun playNextVideo() {
-//        relativeVideos.value?.let {
-//            setVideo(it[0], true)
-//        }
-    }
-
-    fun releasePlayer() {
-        videoPlayer?.apply {
-            release()
-            videoPlayer = null
         }
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
 
     /**
-     * Get video's hash
-     */
-
-    fun getVideoHash() {
-        if (!videoModel.videoHash.isNullOrBlank()) {
-            videoIsLoading.value = false
-            return
-        }
-
-        viewModelScope.launch {
-            videoIsLoading.value = true
-            when (val result = videoRepositoryUseCase.getVideoHash(videoModel.entityId)) {
-                is Result.Success -> {
-                    setVideoHash(result.data)
-                }
-                is Result.Error -> {
-                    videoIsLoading.value = false
-                    if (result.error is Error.AccessDenied) {
-                        errorEvent.value =
-                            ErrorEvent(textRes = R.string.video_play_access_denied_error)
-                        needSubscription.value = true
-                    } else {
-                        handleError(result.error)
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Relative videos
      */
-    private fun getRelativeVideos() {
+    fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
+    fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
+
+    fun getRelativeVideos() {
+        relativeVideosPageNumber = 1
+
         if (!hasMoreRelatedVideo)
             return
 
@@ -226,23 +282,75 @@ class SingleVideoViewModel @ViewModelInject constructor(
         }
 
         viewModelScope.launch {
+            relativeVideosNoData.value = false
             relativeVideosLoading.value = true
+
             when (val result = videoRepositoryUseCase.getRelatedVideos(
                 videoModel.entityId,
                 relativeVideosPageNumber
-            ).also { relativeVideosLoading.value = false }) {
+            ).also {
+                relativeVideosLoading.value = false
+            }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
-                        addVideosToPlayer()
+                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        playlistHash.addAll(relativeVideos.value!!.map {
+                            it.videoHash?.let { hash ->
+                                return@map hash
+                            } ?: kotlin.run { "" }
+                        })
                         relativeVideosPageNumber++
                     } else {
-                        hasMoreRelatedVideo = false
+                        handleNoRelatedVideo()
                     }
+                is Result.Error -> {
+                    handleNoRelatedVideo()
+                    handleError(result.error)
+                }
+            }
+            // register video for stream
+            registerVideo()
+        }
+    }
+
+    private fun handleNoRelatedVideo() {
+        if (relativeVideosPageNumber == 1)
+            relativeVideosNoData.value = true
+        hasMoreRelatedVideo = false
+    }
+
+    private fun registerVideo() {
+        viewModelScope.launch {
+            videoIsLoading.value = true
+            when(val result = videoRepositoryUseCase.registerVideoForStream(videoModel.entityId)) {
+                is Result.Success -> {
+                    podStreamer?.apply {
+                        playMedia(userToken!!, videoModel.videoHash!!, defaultVideoQuality, result.data.consumeLink, result.data.produceLink, result.data.manifest)
+                    }
+                }
                 is Result.Error -> handleError(result.error)
             }
+            videoIsLoading.value = false
         }
+    }
+
+    /**
+     * handle payment
+     */
+    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+        val paid = paymentUri?.getQueryParameter("paid")
+        val isFree = paymentUri?.getQueryParameter("isFree")
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
+            secondsLeft?.let {
+                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+            }
+            setVideo(videoModel)
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        } else
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+
     }
 
     /**
@@ -250,7 +358,7 @@ class SingleVideoViewModel @ViewModelInject constructor(
      */
 
     fun switchFavStatus() {
-        if (videoModel.isFaved)
+        if (isVideoFaved())
             removeFromFavourites()
         else
             addToFavourites()
@@ -263,14 +371,32 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                videoRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
                     .also { stopLoading() }) {
                 is Result.Success -> {
+                    favouriteRepositoryUseCase.insertFav(videoModel.postId)
+                    sendClickOnFave(title = getVideoTitle())
                     messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
                 is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    private fun getFavFromDb() {
+        viewModelScope.launch {
+            when (favouriteRepositoryUseCase.isFav(videoModel.postId)) {
+                true -> {
+                    videoModel.isFaved = true
+                    favedStateSwitched.value = true
+                }
+                false -> {
+                    videoModel.isFaved = false
+                    favedStateSwitched.value = false
+
+                }
             }
         }
     }
@@ -282,9 +408,13 @@ class SingleVideoViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                videoRepositoryUseCase.removeFromFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.removeFromFavourites(
+                    videoModel.entityId,
+                    videoModel.postId
+                )
                     .also { stopLoading() }) {
                 is Result.Success -> {
+                    favouriteRepositoryUseCase.deleteFav(videoModel.postId)
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_remove_from_favourite)
                     videoModel.isFaved = false
@@ -293,6 +423,35 @@ class SingleVideoViewModel @ViewModelInject constructor(
                 is Result.Error -> handleError(result.error)
             }
         }
+    }
+
+    /**
+     * send events
+     */
+
+    private fun sendPlayVideoEvent(title: String) {
+        eventManager.playVideoEvent(title)
+        readyForFirstTime = false
+        viewModelScope.launch {
+            videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
+        }
+    }
+
+    fun sendOpenSubscriptionFromSinglePage() {
+        eventManager.openSubscriptionFromSinglePage()
+
+    }
+
+    private fun sendClickOnFave(title: String) {
+        eventManager.clickOnFave(title)
+    }
+
+    fun sendClickOnShare() {
+        eventManager.clickOnShare(getVideoTitle())
+    }
+
+    fun sendClickOnVideo(title: String) {
+        eventManager.clickOnVideo(title)
     }
 
 

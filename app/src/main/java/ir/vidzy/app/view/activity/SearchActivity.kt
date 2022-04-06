@@ -10,7 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.SearchVideoListAdapter
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
 import kotlinx.android.synthetic.main.activity_search.*
@@ -31,15 +31,24 @@ class SearchActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        searchNoData.setData(R.drawable.ic_search, R.string.search_not_found_error)
+        searchNoData.setData(R.drawable.ic_no_video, R.string.search_not_found_error)
 
         // search list
-        val layoutManager = RtlGridLayoutManager(this, getListsGridSize())
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
-        searchList.adapter = SearchVideoListAdapter(arrayListOf(), onClick = { video ->
-            SingleVideoActivity.showVideo(this, video)
+        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
+            when {
+                video.isVideo() -> {
+                    viewModel.sendClickOnVideo(video.title)
+                    SingleVideoActivity.showVideo(this, video)
+                }
+                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
+                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
+            }
         })
         searchList.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
@@ -48,7 +57,7 @@ class SearchActivity : BaseActivity() {
         })
 
         btnBack.setVidzyClickListener {
-            finish()
+            onBackPressed()
         }
 
         // Search actions
@@ -71,8 +80,6 @@ class SearchActivity : BaseActivity() {
 
     private fun searchForTheWord() {
         edtSearchFor.text.toString().let { word ->
-            if (!viewModel.isTheSameWord(word))
-                searchList.adapter?.let { (it as SearchVideoListAdapter).clear() }
             viewModel.searchTheWord(word)
         }
     }
@@ -83,7 +90,16 @@ class SearchActivity : BaseActivity() {
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            searchList.adapter?.let { (it as SearchVideoListAdapter).addAll(videos) }
+            searchList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
+        }
+
+        viewModel.clearAdapter.observe(this) { clear ->
+            if (clear)
+                searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
         }
 
         viewModel.noVideosFound.observe(this) {
@@ -95,4 +111,8 @@ class SearchActivity : BaseActivity() {
         }
     }
 
+
+    override fun onBackPressed() {
+        showMainActivity()
+    }
 }

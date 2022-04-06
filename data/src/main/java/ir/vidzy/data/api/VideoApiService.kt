@@ -1,43 +1,24 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.MainPageListResponse
-import ir.vidzy.data.model.response.TagTreeResponse
+import ir.vidzy.data.model.response.HomePageListItem
+import ir.vidzy.data.model.response.StreamItem
 import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface VideoApiService {
 
-    @NeedAuthentication
-    @GET("api/product/getRelatedProducts")
-    suspend fun getRelatedVideos(
-        @Query("entityId") videoId: Long,
+    /**
+     * Get the home page's videos
+     */
+    @GET("api/product/getAggregatedHomePageData")
+    suspend fun getHomePageVideos(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
-    ) : GenericResponse<VideoItem>
-
-    /**
-     * Get a list of titles that must be loaded in the main page
-     */
-    @GET("api/content/getAllQueryNamesForMainPage")
-    suspend fun getMainPageLists() : GenericResponse<MainPageListResponse>
-
-    /**
-     * Get a list of tag trees that must be loaded in the main page
-     */
-    @GET("api/tagtree/getAllTagBasedListNamesForMainPage")
-    suspend fun getMainPageTags() : GenericResponse<TagTreeResponse>
-
-    /**
-     * Get a videos of a 'query' that must be loaded in the main page
-     */
-    @NeedAuthentication
-    @GET("api/product/getAllProductsByQueryName")
-    suspend fun getMainPageListsItems(
-        @Query("listCode") queryName: String
-    ) : GenericResponse<VideoItem>
+        @Query("size") pageSize: Int = 50
+    ): GenericResponse<HomePageListItem>
 
     /**
      * Get a videos of a 'query' that must be loaded in the main page
@@ -46,19 +27,42 @@ interface VideoApiService {
     @GET("api/product/getAllProducts")
     suspend fun getAllProductsByTagTree(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("randomOrder") shuffle: Boolean = false,
         @Query("tags", encoded = true) tagTree: String,
-    ) : GenericResponse<VideoItem>
+    ): GenericResponse<VideoItem>
 
 
     /**
      * Get video's hash
      */
     @NeedAuthentication
-    @GET("api/product/getVideoHash")
+    @GET("api/product/getProductByEntityId")
     suspend fun getVideoHash(
         @Query("entityId") entityId: Long,
-    ) : GenericResponse<VideoItem>
+    ): GenericResponse<VideoItem>
+
+    /**
+     * Related videos
+     */
+    @NeedAuthentication
+    @GET("api/product/getRelatedProducts")
+    suspend fun getRelatedVideos(
+        @Query("entityId") videoId: Long,
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("enableAI") enableAI: Boolean = false,
+    ): GenericResponse<VideoItem>
+
+    /**
+     * Create video played event
+     */
+    @NeedAuthentication
+    @POST("api/product/publishViewEvent")
+    suspend fun createPlayEvent(
+        @Query("entityId") entityId: Long,
+        @Query("postId") postId: Long,
+    ): GenericResponse<Unit>
 
     /**
      * Search for videos by a name
@@ -67,9 +71,9 @@ interface VideoApiService {
     @GET("api/product/getAllProducts")
     suspend fun searchForVideo(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
+        @Query("size") pageSize: Int = 50,
         @Query("name") name: String,
-    ) : GenericResponse<VideoItem>
+    ): GenericResponse<VideoItem>
 
     /**
      * Fav & unFav
@@ -78,15 +82,15 @@ interface VideoApiService {
     @GET("api/product/getUserProductFavoriteList")
     suspend fun getFavourites(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
-    ) : GenericResponse<VideoItem>
+        @Query("size") pageSize: Int= 50,
+    ): GenericResponse<VideoItem>
 
     @NeedAuthentication
     @GET("api/product/addProductToUserFavoriteList")
     suspend fun addToFavourites(
         @Query("entityId") entityId: Long,
         @Query("postId") postId: Long,
-    ) : GenericResponse<Unit>
+    ): GenericResponse<Unit>
 
 
     @NeedAuthentication
@@ -94,7 +98,28 @@ interface VideoApiService {
     suspend fun removeFromFavourites(
         @Query("entityId") entityId: Long,
         @Query("postId") postId: Long,
-    ) : GenericResponse<Unit>
+    ): GenericResponse<Unit>
 
 
+    /**
+     * Stream
+     */
+
+    @NeedAuthentication
+    @GET("api/product/stream/register")
+    suspend fun registerVideo(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") quality: String,
+        @Query("progressive") progressive: Boolean = false,
+        @Query("security") security: Boolean = false,
+    ): GenericResponse<StreamItem>
+
+
+    @NeedAuthentication
+    @GET("api/product/stream/changeFile")
+    suspend fun changeVideo(
+        @Query("produceLink") produceLink: String,
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") quality: String,
+    ): GenericResponse<StreamItem>
 }

@@ -1,23 +1,25 @@
 package ir.vidzy.app.view.activity
 
 import android.content.Intent
-import android.net.Uri
+import android.media.AudioManager
+import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
-open class BaseActivity : AppCompatActivity() {
+open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
-    companion object {
-        // Deep Link Actions
-        private const val ACTION_CHARGE_WALLET = "wallet"
-    }
-
+    /**
+     * Loading dialog
+     */
     private var loadingDialog: DialogFragment? = null
 
     fun showLoadingDialog() {
@@ -29,11 +31,70 @@ open class BaseActivity : AppCompatActivity() {
         loadingDialog?.dismiss()
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-    fun showLoginActivity(showToast: Boolean = true) {
+        if (!BuildConfig.DEBUG)
+            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                try {
+                    startActivity(
+                        CrashActivity.createIntent(
+                            this@BaseActivity,
+                            throwable.toString(),
+                            getStackTrace(throwable)
+                        )
+                    )
+                    exitProcess(0)
+                } catch (e: Exception) {
+                    exitProcess(0)
+                }
+            }
+    }
+
+    /**
+     * Create stack trace from Throwable
+     */
+    private fun getStackTrace(throwable: Throwable): String {
+        val stack = throwable.stackTrace
+        val report = StringBuffer()
+        for (item in stack) {
+            report.append(item.toString())
+            report.append("\r\n")
+        }
+        return report.toString()
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            MusicManager.getInstance().resumeMusic()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        MusicManager.getInstance().pauseMusic()
+    }
+
+    /**
+     * Show activity
+     */
+    fun showMainActivity() {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        finish()
+    }
+
+
+    fun showLoginActivity(
+        showToast: Boolean = true,
+        notLoginText: String = this.getString(R.string.error_not_login)
+    ) {
         lifecycleScope.launch {
             if (showToast) {
-                Toaster.message(this@BaseActivity, R.string.error_not_login)
+                Toaster.mustLoginMessage(this@BaseActivity, notLoginText)
                 delay(1500)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
@@ -50,19 +111,13 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        // check for payment or deep link data
-        intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
+    override fun onAudioFocusChange(hasFocus: Int) {
+        if (hasFocus <= 0) {
+            // audio focus lost
+            MusicManager.getInstance().pauseMusic()
+        } else {
+            MusicManager.getInstance().resumeMusic()
         }
     }
 
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-        when {
-            link.contains(ACTION_CHARGE_WALLET, ignoreCase = true) -> {
-                dataUri?.let { Toaster.message(this, R.string.subscription_plan_activated) }
-            }
-        }
-    }
 }

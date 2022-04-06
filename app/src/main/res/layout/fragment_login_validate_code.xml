@@ -11,6 +11,7 @@
     </data>
 
     <LinearLayout
+        android:id="@+id/otpParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fitsSystemWindows="true"
@@ -19,7 +20,9 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/txtViewEnterCode"
             style="@style/LoginTitle"
+            android:focusable="true"
             android:text="@string/login_validate_code_description" />
 
         <TextView
@@ -41,7 +44,7 @@
         <TextView
             android:id="@+id/btnSendCodeAgain"
             style="@style/Button"
-            android:onClick="@{() -> viewModel.sendOtpCode()}"
+            android:onClick="@{() -> viewModel.requestForOtp()}"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/login_validate_send_code_again"/>
 

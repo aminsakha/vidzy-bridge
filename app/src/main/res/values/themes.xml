@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="VidzyBase" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="android:windowBackground">@mipmap/bg_background</item>
+        <item name="android:windowBackground">@drawable/bg_background</item>
         <item name="colorPrimary">@color/primary_color</item>
         <item name="colorPrimaryDark">@color/primary_color_dark</item>
         <item name="colorAccent">@color/color_accent</item>
@@ -16,8 +16,8 @@
         <item name="android:windowBackground">@drawable/bg_splash</item>
     </style>
 
-    <style name="Vidzy.Login">
-        <item name="android:windowBackground">@mipmap/bg_login</item>
+    <style name="Vidzy.SimpleBG">
+        <item name="android:windowBackground">@drawable/bg_simple</item>
     </style>
 
     <style name="Vidzy.Transparent">

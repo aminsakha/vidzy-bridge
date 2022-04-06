@@ -1,33 +1,42 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import javax.inject.Inject
 
 class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository){
 
-    suspend fun saveLastSeenVideo(video: Video) = iVideoRepository.saveLastSeenVideo(video)
+    /**
+     * Token
+     */
+    fun getToken(): String? = iVideoRepository.getToken()
 
-    suspend fun getLastSeenVideo() = iVideoRepository.getLastSeenVideo()
+    suspend fun refreshToken(): Result<String> = iVideoRepository.refreshToken()
 
-    suspend fun getVideoHash(videoId: Long) = iVideoRepository.getVideoHash(videoId)
+    /**
+     * Video
+     */
+
+    fun getDefaultQuality() = iVideoRepository.getDefaultQuality()
+
+    suspend fun getVideo(videoId: Long) = iVideoRepository.getVideo(videoId)
+
+    suspend fun createPlayEvent(entityId: Long, postId: Long) = iVideoRepository.createPlayEvent(entityId, postId)
 
     suspend fun getRelatedVideos(videoId: Long, page: Int) = iVideoRepository.getRelatedVideos(videoId, page)
 
-    suspend fun getMainPageQueryVideos() = iVideoRepository.getMainPageQueryVideos()
-
-    suspend fun getMainPageTagsVideos() = iVideoRepository.getMainPageTagsVideos()
+    suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) = iVideoRepository.searchForVideo(page, videoName)
 
+
     /**
-     * Fav and unFav
+     * Stream
      */
+    suspend fun registerVideoForStream(videoId: Long) = iVideoRepository.registerVideoForStream(videoId)
 
-    suspend fun getFavourites(pageNum: Int, pageSize: Int = 30) = iVideoRepository.getFavourites(pageNum, pageSize)
-
-    suspend fun addToFavourites(entityId: Long, postId: Long) = iVideoRepository.addToFavourites(entityId, postId)
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long) = iVideoRepository.removeFromFavourites(entityId, postId)
+    suspend fun changeVideoForStream(videoId: Long, produceLink: String) = iVideoRepository.changeVideoForStream(videoId, produceLink)
 }

@@ -3,14 +3,11 @@ package ir.vidzy.app.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
-import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class HorizontalVideoListAdapter (objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
+class HorizontalVideoListAdapter (objects: MutableList<VideoModel>,  val onClick: (VideoModel) -> Unit) :
     BaseRecyclerAdapter<VideoModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater

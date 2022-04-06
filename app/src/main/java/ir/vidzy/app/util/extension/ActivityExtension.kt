@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.text.TextUtils
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
@@ -25,16 +26,18 @@ import ir.vidzy.app.view.fragment.BaseFragment
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
+const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
 
 /**
  * Show fragment in a container
  */
-fun FragmentActivity.showFragment(fragment: BaseFragment, @IdRes containerViewId: Int) {
+fun FragmentActivity.showFragment(fragment: BaseFragment, @IdRes containerViewId: Int, hasAnim: Boolean = true) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
     //in & out transitions
-    fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    if (hasAnim)
+        fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
     fragmentTransition.replace(
         containerViewId,
         fragment,
@@ -72,30 +75,27 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
  * Market staff
  */
 
-const val marketUrl = "https://market.android.com/search?q=pname:${BuildConfig.APPLICATION_ID}"
-
-fun Activity.openAppPageInMarket() {
-    val marketUrl = BuildConfig.MARKET_RATE_PAGE
-
-    if (TextUtils.isEmpty(marketUrl)) {
-        Logger.d("market url is empty, returning ...")
-        return
-    }
-
+fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "") {
     try {
-        if (isBazaarVersion) {
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.data = Uri.parse(marketUrl)
-            intent.setPackage(BuildConfig.BAZAAR_PACKAGE)
-            startActivity(intent)
-        } else {
-            openUrlInBrowser(marketUrl)
+        when {
+            isPodBoxVersion -> {
+                openUrlInBrowser(podBoxLink)
+            }
+            isDirectVersion -> {
+                openUrlInBrowser(directLink)
+            }
+            else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
-        if (isBazaarVersion)
-            openUrlInBrowser("http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}")
-        else
-            openUrlInBrowser("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}")
+        val marketUrl = when {
+            isBazaarVersion -> {
+                "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
+            }
+            else -> {
+                "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+            }
+        }
+        openUrlInBrowser(marketUrl)
     }
 }
 
@@ -146,4 +146,16 @@ fun Activity.getListsGridSize(): Int {
         DeviceSize.PHONE_SMALL -> 2
         else -> 3
     }
+}
+
+/**
+ * Screen on / off
+ **/
+
+fun Activity.keepScreenOn() {
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+fun Activity.disableKeepScreenOn() {
+    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }

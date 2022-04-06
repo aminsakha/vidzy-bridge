@@ -41,4 +41,13 @@ class SerialsSeasonAdapter (objects: MutableList<SeasonModel>, val onClick: (Vid
             binding.videoList.adapter = adapter
         }
     }
+
+    fun updateSubscriptionStatus() {
+        allItems.forEach {
+            it.episodes?.forEach { video ->
+                video.hasSubscription = true
+            }
+        }
+        notifyItemRangeChanged(0, itemCount)
+    }
 }

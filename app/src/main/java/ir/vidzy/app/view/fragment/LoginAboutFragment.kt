@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.htmlToString
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -36,7 +37,7 @@ class LoginAboutFragment : BaseFragment() {
 
     private fun initView() {
         if (!viewModel.isAboutTextEmpty()) {
-            description.text = viewModel.getAboutText()
+            description.text = viewModel.getAboutText()?.htmlToString()
             textLoading.stop()
         } else {
             textLoading.start()
@@ -47,7 +48,7 @@ class LoginAboutFragment : BaseFragment() {
     private fun initObserver() {
         viewModel.aboutUsText.observe(viewLifecycleOwner) { text ->
             textLoading.stop()
-            description.text = text
+            description.text = text.htmlToString()
         }
     }
 

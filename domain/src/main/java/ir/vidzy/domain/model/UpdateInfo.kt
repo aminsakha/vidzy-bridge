@@ -6,5 +6,6 @@ data class UpdateInfo(
     val title: String,
     val description: String,
     val link: String,
-    val newFeatures: MutableList<String>
+    val newFeatures: MutableList<String>,
+    val podBoxLink : String?,
 )

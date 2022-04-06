@@ -8,27 +8,35 @@
             type="ir.vidzy.app.viewmodel.LoginViewModel" />
     </data>
 
-    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/parent"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:paddingBottom="@dimen/margin_padding_xxxLarge"
+        android:gravity="center"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical">
+
 
         <TextView
+            android:id="@+id/txtPhoneTitle"
             style="@style/LoginTitle"
-            android:layout_above="@+id/edtLoginMobileNum"
-            android:layout_centerHorizontal="true"
-            android:layout_marginBottom="@dimen/margin_padding_xLarge"
-            android:text="@string/login_mobile_field_description" />
+            android:shadowColor="@color/shadow"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/login_enter_mobile_title" />
+
 
         <!--phone number-->
         <EditText
             android:id="@+id/edtLoginMobileNum"
             style="@style/EditText.Mobile"
             android:layout_width="@dimen/login_mobile_field_width"
-            android:layout_centerInParent="true"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:hint="@string/login_mobile_number_hint"
             android:text="@={viewModel.mobileNumber}" />
 
-    </RelativeLayout>
-
+    </LinearLayout>
 
 </layout>

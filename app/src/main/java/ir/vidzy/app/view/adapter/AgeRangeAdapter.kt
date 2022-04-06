@@ -35,7 +35,7 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
             if (position == selectedPosition)
                 binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age_selected)
             else
-                binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age)
+                binding.txtAge.setBackgroundResource(R.drawable.bg_row_age_range_hover)
 
             binding.txtAge.setVidzyClickListener {
                 changeSelectedPosition(position)

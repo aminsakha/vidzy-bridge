@@ -7,15 +7,28 @@ data class Subscription(
     val periodCount: Int,
     val name: String,
     val price: Int,
-    val enable: Boolean
+    val taxRate: Float,
+    val seconds: Long
 )
 
 enum class PeriodType {
     DAILY, MONTHLY, YEARLY
 }
 
+data class Voucher(
+    val active: Boolean,
+    val hash: String,
+    val name: String,
+    val discountPercentage: Int,
+)
+
 data class SubscriptionRequest(
     val plan: Subscription,
-    val status: String,
-    val paymentURL: String
-)
+    val status: String?,
+    val isActivated: Boolean,
+    val invoiceId : Long?,
+    val seconds: Long,
+    val paymentURL: String?
+) {
+    fun isConfirmed() : Boolean = status == "SUBSCRIPTION_CONFIRM"
+}

@@ -8,36 +8,42 @@ import ir.vidzy.app.databinding.RowSubscriptionBinding
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class SubscriptionsAdapter(items: MutableList<SubscriptionModel>, private val onItemSelected: (SubscriptionModel) -> Unit) : BaseRecyclerAdapter<SubscriptionModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
+class SubscriptionsAdapter(
+    items: MutableList<SubscriptionModel>,
+    private var selectedId: Long? = null,
+    private val onItemSelected: (SubscriptionModel) -> Unit
+) : BaseRecyclerAdapter<SubscriptionModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
 
     private lateinit var inflater: LayoutInflater
-    private var selectedPosition = -1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubscriptionVieHolder {
         if (!::inflater.isInitialized)
             inflater = LayoutInflater.from(parent.context)
 
-        return SubscriptionVieHolder(RowSubscriptionBinding.inflate(inflater, parent,false))
+        return SubscriptionVieHolder(RowSubscriptionBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: SubscriptionVieHolder, position: Int) {
-        holder.bind(getItem(position), position)
+        holder.bind(getItem(position))
     }
 
-    inner class SubscriptionVieHolder(private val binding : RowSubscriptionBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class SubscriptionVieHolder(private val binding: RowSubscriptionBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: SubscriptionModel, position: Int) {
+        fun bind(item: SubscriptionModel) {
             binding.plan = item
             binding.executePendingBindings()
 
-            if (position == selectedPosition) {
+            if (item.id == selectedId) {
+                binding.planImage.setIcon(R.drawable.ic_calendar_selected)
                 binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_selected)
             } else {
+                binding.planImage.setIcon(R.drawable.ic_calendar)
                 binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan)
             }
 
             binding.root.setVidzyClickListener {
-                selectedPosition = position
+                selectedId = item.id
                 notifyDataSetChanged()
                 onItemSelected(item)
             }

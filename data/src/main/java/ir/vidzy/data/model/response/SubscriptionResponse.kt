@@ -7,8 +7,10 @@ data class SubscriptionItem(
     val periodCount: Int,
     val name: String,
     val price: Int,
-    val enable: Boolean
-)
+    val taxRate: Float
+) {
+    fun getPriceInToman() : Int = price / 10
+}
 
 data class ActiveSubscriptionItem(
     val plan: SubscriptionItem,
@@ -18,6 +20,23 @@ data class ActiveSubscriptionItem(
 
 data class SubscriptionRequestItem(
     val plan: SubscriptionItem,
-    val status: String,
-    val paymentGatewayURL: String
+    val status: String?,
+    val fromDate: Long,
+    val toDate: Long,
+    val invoiceId : Long?,
+    val paymentGatewayURL: String?
+)
+
+data class VoucherItem(
+    val active: Boolean,
+    val hash: String,
+    val name: String,
+    val discountPercentage: Int
+)
+
+data class VoucherUsageItem(
+    val voucherId: Long,
+    val voucherHash: String,
+    val voucherName: String,
+    val voucherDiscountPercentage: Int
 )

@@ -37,21 +37,18 @@ abstract class BaseFragment : Fragment() {
         super.setMenuVisibility(menuVisible)
 
         isSelected = menuVisible
-        Logger.d("$tag is selected ? $isSelected")
     }
 
     override fun onResume() {
         super.onResume()
 
         isUp = true
-        Logger.d("$tag onResumed")
     }
 
     override fun onPause() {
         super.onPause()
 
         isUp = false
-        Logger.d("$tag onPaused")
     }
 
 

@@ -6,31 +6,51 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.start
-import ir.vidzy.app.util.extension.stop
-import ir.vidzy.app.util.extension.unFade
-import ir.vidzy.app.view.adapter.MainMenuAdapter
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
-import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SeasonViewModel
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_search.*
-import kotlinx.android.synthetic.main.activity_seeason.*
+import kotlinx.android.synthetic.main.activity_season.*
 
 @AndroidEntryPoint
-class SeasonActivity : BaseActivity(){
+class SeasonActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_SERIAL_ID = "serial_id_extra"
+        private const val EXTRA_SEASON_ID = "season_id_extra"
+        private const val EXTRA_TITLE = "title_extra"
 
-        fun showSeason(context: Context, serialId: Long) {
+        fun showSerial(context: Context, serialId: Long, title: String) {
             val intent = Intent(context, SeasonActivity::class.java)
             intent.putExtra(EXTRA_SERIAL_ID, serialId)
+            intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSerial(context: Context, serialId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SERIAL_ID, serialId)
+            context.startActivity(intent)
+        }
+
+
+        fun showSeason(context: Context, seasonId: Long, title: String) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            intent.putExtra(EXTRA_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSeason(context: Context, seasonId: Long) {
+            val intent = Intent(context, SeasonActivity::class.java)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
             context.startActivity(intent)
         }
     }
@@ -39,7 +59,7 @@ class SeasonActivity : BaseActivity(){
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_seeason)
+        setContentView(R.layout.activity_season)
 
         handleIntent()
         initViews()
@@ -47,29 +67,54 @@ class SeasonActivity : BaseActivity(){
     }
 
     private fun handleIntent() {
-        val serialId = intent.extras?.getLong(EXTRA_SERIAL_ID)
-        serialId?.let {
-            viewModel.setSerialIdAndLoadSeasons(it)
-        } ?: kotlin.run {
-            Toaster.error(this, R.string.season_id_failure)
-            finish()
+        viewModel.title.value = intent.extras?.getString(EXTRA_TITLE)
+        intent.extras?.let { extras ->
+            if (extras.containsKey(EXTRA_SERIAL_ID)) {
+                viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
+                if (viewModel.title.value.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
+            } else if (extras.containsKey(EXTRA_SEASON_ID)) {
+                viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
+                if (viewModel.title.value.isNullOrBlank())
+                    viewModel.getTitle(extras.getLong(EXTRA_SEASON_ID))
+            }
         }
     }
 
     private fun initViews() {
         // noData
-        seasonNoData.setData(R.drawable.ic_search, R.string.season_not_found_error)
+        seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
+        if (!viewModel.title.value.isNullOrBlank()) {
+            txtTitle.text = viewModel.title.value
+        }
+        initSeasonList()
+
+        btnBack.setVidzyClickListener { onBackPressed() }
     }
 
-    private fun initSeasonList(seasons: MutableList<SeasonModel>) {
+    private fun initSeasonList() {
         val layoutManager = LinearLayoutManager(this)
         seasonList.layoutManager = layoutManager
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
-        seasonList.adapter = SerialsSeasonAdapter(seasons, onClick = { video ->
+        seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
+            viewModel.sendClickOnVideo(video.title)
             SingleVideoActivity.showVideo(this, video)
         })
+    }
 
+    private fun initEpisodesList(episodes: MutableList<VideoModel>) {
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
+        seasonList.layoutManager = layoutManager
+        seasonList.itemAnimator = DefaultItemAnimator()
+        seasonList.setHasFixedSize(true)
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
+            viewModel.sendClickOnVideo(video.title)
+            SingleVideoActivity.showVideo(this, video)
+        }, isSubsActivated = viewModel.isSubscriptionActivated())
     }
 
     private fun initObservers() {
@@ -80,16 +125,96 @@ class SeasonActivity : BaseActivity(){
                 seasonLoading.stop()
         }
 
+        viewModel.newSeasons.observe(this) { season ->
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).apply {
+                    add(season)
+                    if (viewModel.isSubscriptionActivated())
+                        updateSubscriptionStatus()
+                }
+            }
+        }
+
         viewModel.seasons.observe(this) { seasons ->
-            initSeasonList(seasons)
+            seasonList.adapter?.let {
+                (it as SerialsSeasonAdapter).addAll(seasons)
+            }
+        }
+
+        viewModel.episodes.observe(this) { episodes ->
+            initEpisodesList(episodes)
+        }
+
+        viewModel.subscriptionActivated.observe(this) { activated ->
+            if (activated) {
+                seasonList.adapter?.let {
+                    if (it is GridVideoListAdapter) {
+                        it.updateSubscriptionStatus()
+                    } else if (it is SerialsSeasonAdapter) {
+                        it.updateSubscriptionStatus()
+                    }
+                }
+            }
         }
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                seasonNoData.unFade()
+                showNoDataView()
             } else {
                 seasonNoData.fade()
             }
         }
+
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            if (noConnection) {
+                if (!viewModel.isSeasonDataLoaded())
+                    showNoConnectionView()
+            } else {
+                // hide noData
+                seasonNoData.hide()
+            }
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.title.observe(this) {
+            txtTitle.text = it
+        }
+    }
+
+    private fun showNoConnectionView() {
+        if (seasonNoData.isFade()) {
+            seasonNoData.show()
+            seasonNoData.setData(
+                R.drawable.ic_no_connection,
+                R.string.error_no_network_try_again,
+                R.string.retry
+            ) {
+                seasonNoData.fade()
+                viewModel.reloadData()
+            }
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(seasonNoData)
+        }
+    }
+
+    private fun showNoDataView() {
+        if (seasonNoData.isFade()) {
+            seasonNoData.show()
+            seasonNoData.setData(
+                R.drawable.ic_no_video,
+                R.string.season_not_found_error
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getSubscriptionTimeEnds()
+    }
+
+    override fun onBackPressed() {
+        showMainActivity()
     }
 }

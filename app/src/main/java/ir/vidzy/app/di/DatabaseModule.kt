@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ApplicationComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.vidzy.data.db.AppDatabase
+import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import javax.inject.Singleton
 
@@ -30,5 +31,10 @@ object DatabaseModule {
     @Provides
     fun provideUserDao(appDatabase: AppDatabase): UserDAO {
         return appDatabase.userDAO()
+    }
+
+    @Provides
+    fun provideFavDao(appDatabase: AppDatabase): FavDAO {
+        return appDatabase.favDAO()
     }
 }

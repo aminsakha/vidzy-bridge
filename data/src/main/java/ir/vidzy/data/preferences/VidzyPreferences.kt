@@ -2,6 +2,7 @@ package ir.vidzy.data.preferences
 
 import android.content.SharedPreferences
 import android.text.TextUtils
+import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
@@ -16,11 +17,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
 
         private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
+        private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
-        private const val PREF_SUBSCRIPTION_LEFT = "Pref_subscription_left"
+        private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
+
+        private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -80,13 +84,21 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_LAST_SEEN_VIDEO, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
 
+    var defaultVideoQuality: String?
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
+        }
+
     /**
      * Save subscription seconds left
      */
 
-    var subscriptionSecondsLeft: Long
-        get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_LEFT, 0)
-        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_LEFT, value) }
+    var subscriptionTimeEnds: Long
+        get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
+        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value) }
+
+    fun hasSubscription(): Boolean = (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
     /**
@@ -98,6 +110,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
         }
 
+    /**
+     * Update
+     */
+    var lastSeenPromotion: String?
+        get() = sharedPreferences.getString(PREF_LAST_SEEN_PROMOTION, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LAST_SEEN_PROMOTION, value)
+        }
+
 
     /**
      * Clear preferences
@@ -105,9 +126,13 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
     fun clearAll() {
         // because we don't want clear logged in data after logout!
-        sharedPreferences.edit().remove(PREF_KEY_ID).apply()
-        sharedPreferences.edit().remove(PREF_USER_TOKEN).apply()
-        sharedPreferences.edit().remove(PREF_REFRESH_TOKEN).apply()
+        sharedPreferences.edit().apply {
+            remove(PREF_KEY_ID)
+            remove(PREF_USER_TOKEN)
+            remove(PREF_REFRESH_TOKEN)
+            remove(PREF_CHECKED_UPDATE_ONCE)
+            remove(PREF_SUBSCRIPTION_TIME_ENDS)
+        }.apply()
     }
 
 }

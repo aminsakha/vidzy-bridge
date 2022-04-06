@@ -7,5 +7,9 @@ data class SubscriptionModel(
     val periodType: PeriodType,
     val periodCount: Int,
     val name: String,
-    val price: Int
-)
+    val price: Int,
+    val taxRate: Float,
+    val seconds: Long
+) {
+    fun isFree(): Boolean = price == 0
+}

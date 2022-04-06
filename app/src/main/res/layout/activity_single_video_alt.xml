@@ -17,6 +17,7 @@
         android:id="@+id/btnLock"
         style="@style/SingleVideoButton"
         app:ib_icon="@drawable/ic_lock_button"
+        android:visibility="invisible"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -55,6 +56,15 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/relativeNoData"
+        style="@style/NoData"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
+        app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
+        app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
+        app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
+
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/relativeVideosLoading"
         style="@style/LottieLoadingView"
@@ -72,6 +82,11 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/videoImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
 
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/videoView"
@@ -93,7 +108,7 @@
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView"
+            style="@style/LottieLoadingView.Video"
             android:layout_centerInParent="true" />
 
         <TextView
@@ -108,5 +123,16 @@
             android:textSize="@dimen/text_size_xNormal" />
 
     </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnBuySubscription"
+        android:layout_width="@dimen/single_video_lock_icon"
+        android:layout_height="@dimen/single_video_lock_icon"
+        app:layout_constraintTop_toTopOf="@+id/playerParent"
+        app:layout_constraintStart_toStartOf="@+id/playerParent"
+        app:layout_constraintEnd_toEndOf="@+id/playerParent"
+        app:layout_constraintBottom_toBottomOf="@+id/playerParent"
+        android:visibility="invisible"
+        app:srcCompat="@drawable/ic_video_locked" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

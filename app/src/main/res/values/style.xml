@@ -43,6 +43,22 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
     </style>
 
+    <style name="GuideLine.Top.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Large">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">
@@ -75,9 +91,9 @@
 
     <style name="ListHeader" parent="Text.White.Bold">
         <item name="android:shadowColor">@color/shadow</item>
-        <item name="android:shadowRadius">1</item>
-        <item name="android:shadowDy">3</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:shadowRadius">3</item>
+        <item name="android:shadowDy">4</item>
+        <item name="android:textSize">@dimen/text_size_xHeader</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
     </style>
@@ -100,27 +116,42 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:background">@drawable/bg_edit_texts</item>
         <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
         <item name="android:fontFamily">@font/pelak</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textVisiblePassword</item>
         <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
 
     <!--Loading view-->
 
+    <style name="Lottie">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:visibility">visible</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+    </style>
+
     <style name="LottieLoadingView">
         <item name="android:layout_width">@dimen/lottie_progress_size</item>
         <item name="android:layout_height">@dimen/lottie_progress_size</item>
-        <item name="android:visibility">invisible</item>raw
+        <item name="android:visibility">invisible</item>
         <item name="android:scaleType">centerInside</item>
         <item name="lottie_autoPlay">true</item>
         <item name="lottie_loop">true</item>
         <item name="lottie_rawRes">@raw/loading</item>
+    </style>
+
+    <style name="LottieLoadingView.Video">
+        <item name="android:layout_width">@dimen/single_video_loading_size</item>
+        <item name="android:layout_height">@dimen/single_video_loading_size</item>
     </style>
 
     <!--Image Button-->
@@ -164,6 +195,11 @@
         <item name="android:textColor">@color/button_primary_text_color</item>
     </style>
 
+    <style name="Button.Primary.NoData">
+        <item name="android:layout_height">@dimen/nodata_button_height</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
     <style name="Button.Green">
         <item name="android:background">@drawable/bg_button_green</item>
         <item name="android:textColor">@color/white</item>
@@ -205,8 +241,24 @@
     </style>
 
     <!--Login-->
+    <style name="GuideLine.Top.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
+    </style>
+
+
     <style name="EditText.Mobile">
-        <item name="android:gravity">left|center_vertical</item>
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>
         <item name="android:textColor">@color/black</item>
@@ -225,11 +277,11 @@
         <item name="android:layout_marginBottom">@dimen/margin_padding_normal</item>
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_large</item>
-        <item name="android:imeOptions">actionDone</item>
         <item name="android:itemBackground">@drawable/bg_login_otp_code</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>
         <item name="OtpItemSpacing">@dimen/margin_padding_xSmall</item>
@@ -264,12 +316,13 @@
     <style name="Player">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="fastforward_increment">@integer/fastforward_increment</item>
-        <item name="rewind_increment">@integer/rewind_increment</item>
+<!--        <item name="fastforward_increment">@integer/fastforward_increment</item>-->
+<!--        <item name="rewind_increment">@integer/rewind_increment</item>-->
         <item name="show_timeout">@integer/show_timeout</item>
         <item name="surface_type">surface_view</item>
+        <item name="use_artwork">true</item>
         <item name="controller_layout_id">@layout/player_control_view</item>
-        <item name="android:background">@color/black_transparent_30</item>
+        <item name="android:background">@color/black_transparent_10</item>
     </style>
 
     <!--Search-->
@@ -279,6 +332,29 @@
         <item name="android:gravity">right|center_vertical</item>
         <item name="android:hint">@string/search_text_hint</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
+    </style>
+
+    <!--Subscription-->
+    <style name="Button.Voucher">
+        <item name="android:minWidth">10dp</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:background">@drawable/bg_voucher_button</item>
+        <item name="android:text">@string/subscription_voucher_button</item>
+    </style>
+
+    <style name="EditText.Voucher">
+        <item name="android:background">@color/transparent</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:layout_width">@dimen/subscription_voucher_width</item>
+        <item name="android:gravity">right</item>
+        <item name="android:hint">@string/subscription_voucher_title</item>
+    </style>
+
+    <style name="Text.White.Bold.Voucher">
+        <item name="android:textSize">@dimen/text_size_header</item>
     </style>
 
 </resources>
