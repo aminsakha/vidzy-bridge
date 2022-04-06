@@ -64,7 +64,6 @@ assembleRelease:
     - develop
     - master
   script:
-    - echo $KEYSTORE_PASSWORD
     - echo $KEYSTORE_FILE | base64 -d > my.keystore
     - >
       gradle assembleRelease

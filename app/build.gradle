@@ -49,7 +49,6 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("/.keystore")
             storePassword System.getenv("KEYSTORE_PASSWORD")
             keyAlias System.getenv("KEY_NAME")
             keyPassword System.getenv("KEY_PASSWORD")
