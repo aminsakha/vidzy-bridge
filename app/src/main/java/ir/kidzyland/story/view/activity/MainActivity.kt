@@ -70,13 +70,7 @@ class MainActivity : BaseActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
-                    try {
-                        SingleStoryActivity.playStory(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
+             dataUri?.lastPathSegment?.let {
                     try {
                         SingleStoryActivity.playStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -85,13 +79,7 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
-                    try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
+                dataUri?.lastPathSegment?.let {
                     try {
                         StoryDetailsActivity.showStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -100,7 +88,13 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                ProfileActivity.showProfile(this)
+                if (viewModel.isLoggedIn())
+                    ProfileActivity.showProfile(this)
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
+                    )
             }
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
                 StoryListActivity.showList(this)

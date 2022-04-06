@@ -53,9 +53,9 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <!-- data for user deeplink https scheme -->
-                <data
-                    android:scheme="https"
-                    android:sspPattern="//kidzy.land/deeplink?schema=parandeh.*" />
+<!--                <data-->
+<!--                    android:scheme="https"-->
+<!--                    android:sspPattern="//kidzy.land/deeplink?schema=parandeh.*" />-->
 
                 <!-- data for pod pox and router deeplink vidzy scheme -->
                 <data
