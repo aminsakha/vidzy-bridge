@@ -1,9 +1,9 @@
 image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.7.0
 
 stages:
-#  - code_quality
-#  - sandbox
-#  - production
+  - code_quality
+  - sandbox
+  - production
   - deploy
 
 variables:
@@ -20,70 +20,69 @@ cache:
     - .gradle/caches
     - .gradle/
 
-#checkingCode:
-#  stage: code_quality
-#  script:
-#    - gradle sonarqube
-#  allow_failure: true
-#  when: always
-#
+checkingCode:
+  stage: code_quality
+  script:
+    - gradle sonarqube
+  allow_failure: true
+  when: always
 
 #Sandbox's builds
-#assembleDebugBazaar:
-#  stage: sandbox
-#  script:
-#    - gradle --stacktrace assemblebazaarDebug
-#  artifacts:
-#    paths:
-#      - app/bazaar/
-#  when: manual
-#
-#assembleDebugPlayStore:
-#  stage: sandbox
-#  script:
-#    - gradle assembleplaystoreDebug
-#  artifacts:
-#    paths:
-#      - app/playstore/
-#  when: always
-#
-#assembleDebugDirect:
-#  stage: sandbox
-#  script:
-#    - gradle assembledirectDebug
-#  artifacts:
-#    paths:
-#      - app/direct/
-#  when: manual
-#
-#assembleDebugPodbox:
-#  stage: sandbox
-#  script:
-#    - gradle assemblepodboxDebug
-#  artifacts:
-#    paths:
-#      - app/podbox/
-#  when: manual
-#
-## Production's builds
-#assembleRelease:
-#  stage: production
-#  only:
-#    - develop
-#    - master
-#  script:
-#    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
-#    - gradle assembleRelease
-#  artifacts:
-#    paths:
-#      - app/build/outputs/
-#  when: manual
+assembleDebugBazaar:
+  stage: sandbox
+  script:
+    - gradle --stacktrace assemblebazaarDebug
+  artifacts:
+    paths:
+      - app/bazaar/
+  when: manual
+
+assembleDebugPlayStore:
+  stage: sandbox
+  script:
+    - gradle assembleplaystoreDebug
+  artifacts:
+    paths:
+      - app/playstore/
+  when: always
+
+assembleDebugDirect:
+  stage: sandbox
+  script:
+    - gradle assembledirectDebug
+  artifacts:
+    paths:
+      - app/direct/
+  when: manual
+
+assembleDebugPodbox:
+  stage: sandbox
+  script:
+    - gradle assemblepodboxDebug
+  artifacts:
+    paths:
+      - app/podbox/
+  when: manual
+
+# Production's builds
+assembleRelease:
+  stage: production
+  only:
+    - develop
+    - master
+  script:
+    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
+    - gradle assembleRelease
+  artifacts:
+    paths:
+      - app/build/outputs/
+  when: manual
 
 # App Bundle
 deployBundlePlayStore:
   stage: deploy
-#  only:
-#    - master
+  only:
+    - master
   script:
     - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
     - gradle bundleRelease
