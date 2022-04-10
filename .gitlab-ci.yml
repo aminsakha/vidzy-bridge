@@ -85,6 +85,7 @@ deployBundlePlayStore:
 #  only:
 #    - master
   script:
+    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
     - gradle bundleRelease
   artifacts:
     paths:
