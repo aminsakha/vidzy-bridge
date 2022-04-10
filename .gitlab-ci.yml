@@ -3,8 +3,8 @@ image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31
 stages:
 #  - code_quality
 #  - sandbox
-  - production
-#  - deploy
+#  - production
+  - deploy
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -27,15 +27,15 @@ cache:
 #  allow_failure: true
 #  when: always
 #
-#
+
+#Sandbox's builds
 #assembleDebugBazaar:
 #  stage: sandbox
 #  script:
 #    - gradle --stacktrace assemblebazaarDebug
 #  artifacts:
 #    paths:
-#      - app/build/outputs/
-#      - ./*.apk
+#      - app/bazaar/
 #  when: manual
 #
 #assembleDebugPlayStore:
@@ -44,8 +44,7 @@ cache:
 #    - gradle assembleplaystoreDebug
 #  artifacts:
 #    paths:
-#      - app/build/outputs/
-#      - ./*.apk
+#      - app/playstore/
 #  when: always
 #
 #assembleDebugDirect:
@@ -54,32 +53,40 @@ cache:
 #    - gradle assembledirectDebug
 #  artifacts:
 #    paths:
-#      - app/build/outputs/
-#      - ./*.apk
+#      - app/direct/
 #  when: manual
-
-assembleRelease:
-  stage: production
+#
+#assembleDebugPodbox:
+#  stage: sandbox
+#  script:
+#    - gradle assemblepodboxDebug
+#  artifacts:
+#    paths:
+#      - app/podbox/
+#  when: manual
+#
+## Production's builds
+#assembleRelease:
+#  stage: production
 #  only:
 #    - develop
 #    - master
-  script:
-    - echo $KEYSTORE_FILE | base64 -d > /my.keystore
-    - gradle assembleRelease
-  artifacts:
-    paths:
-      - app/build/outputs/
-      - ./*.apk
-  when: manual
-
-#deployBundle:
-#  stage: deploy
-#  only:
-#    - master
 #  script:
-#    - gradle bundleRelease
+#    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
+#    - gradle assembleRelease
 #  artifacts:
 #    paths:
 #      - app/build/outputs/
-#      - ./*.apk
-#  when: always
+#  when: manual
+
+# App Bundle
+deployBundlePlayStore:
+  stage: deploy
+  only:
+    - master
+  script:
+    - gradle bundleRelease
+  artifacts:
+    paths:
+      - app/build/outputs/
+  when: always

@@ -49,7 +49,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("/my.keystore")
+            storeFile file("/vidzy.keystore")
             storePassword System.getenv("KEYSTORE_PASSWORD")
             keyAlias System.getenv("KEY_NAME")
             keyPassword System.getenv("KEY_PASSWORD")
