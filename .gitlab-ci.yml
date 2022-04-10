@@ -82,8 +82,8 @@ cache:
 # App Bundle
 deployBundlePlayStore:
   stage: deploy
-  only:
-    - master
+#  only:
+#    - master
   script:
     - gradle bundleRelease
   artifacts:
