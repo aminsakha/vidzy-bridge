@@ -236,7 +236,7 @@ static def addRepos(RepositoryHandler handler) {
         url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
         credentials {
             username = '29752412'
-            password = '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'
+            password = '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'
         }
     }
 
