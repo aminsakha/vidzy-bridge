@@ -1,15 +1,11 @@
 package ir.kidzyland.story.view.activity
 
-import android.Manifest
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import com.karumi.dexter.Dexter
-import com.karumi.dexter.listener.multi.MultiplePermissionsListener
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -115,20 +111,6 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             report.append("\r\n")
         }
         return report.toString()
-    }
-
-    /**
-     * Permissions
-     */
-
-    fun checkForMemoryPermission(listener: MultiplePermissionsListener) {
-        Dexter.withContext(this)
-            .withPermissions(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            )
-            .withListener(listener)
-            .check()
     }
 
     override fun onAudioFocusChange(hasFocus: Int) {

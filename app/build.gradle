@@ -5,12 +5,13 @@ plugins {
     id 'kotlin-kapt'
     id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
+    id 'org.sonarqube'
 }
 
 //app versioning
 def versionMajor = 0
-def versionMinor = 2
-def versionPatch = 5
+def versionMinor = 3
+def versionPatch = 1
 def versionDebug = 0
 
 android {
@@ -23,7 +24,9 @@ android {
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Story_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", "Parandeh_" + versionName + "_" + versionCode)
+        buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
+
 
         // svg support
         vectorDrawables {
@@ -35,13 +38,14 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("../kidzy")
-            storePassword "64]3e(Hnd\$`.x@8?"
-            keyAlias "parandeh"
-            keyPassword "37yPmRgeZ4UFbyFa"
+            storeFile file("/vidzy.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_NAME")
+            keyPassword System.getenv("KEY_PASSWORD")
+            v1SigningEnabled true
+            v2SigningEnabled true
         }
     }
-
 
     buildTypes {
         debug {
@@ -49,13 +53,15 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+            manifestPlaceholders = [deepLinkRouterHost: DEBUG_DEEP_LINK_BASE_URL]
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+//            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
@@ -63,6 +69,7 @@ android {
         }
 
         release {
+            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
@@ -79,9 +86,13 @@ android {
         bazaar {
             dimension "version"
             versionNameSuffix ".bazaar"
-            //buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.kidzyland.story"'
-            //buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
-            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/82gB0QL"'
+            buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
+
+        }
+        myket {
+            dimension "version"
+            versionNameSuffix ".myket"
+            buildConfigField "String", "MARKET_PAGE", '"https://myket.ir/app/ir.kidzyland.story"'
 
         }
         podbox {
@@ -92,7 +103,6 @@ android {
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
-            //buildConfigField "String", "MARKET_PAGE", '"market://details?id=ir.kidzyland.story"'
             //buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
             buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
         }
@@ -136,9 +146,9 @@ dependencies {
     implementation platform(deps.firebase)
     implementation deps.firebase_analytics
     implementation deps.firebase_messaging
+    implementation deps.install_referrer
+    implementation deps.adtrace
 
-    //Crash Reporter && analytics
-    //implementation deps.metrix
 
     //UI
     implementation deps.app_compat
@@ -154,7 +164,6 @@ dependencies {
     implementation deps.carousel_recyclerview
     implementation deps.wheel_view
     //implementation deps.blur
-
 
 
     //moshi
@@ -199,7 +208,28 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
-    //permissions
-    implementation deps.dexter
+}
 
+sonarqube {
+    properties {
+        def activeFlavor = "bazaar"
+        def libraries = project.android.sdkDirectory.getPath() + "/platforms/android-31/android.jar"
+
+        property "sonar.language", "kotlin"
+        property "sonar.sources", "src/main/java"
+        property "sonar.binaries", "build/intermediates/classes/$activeFlavor/debug"
+        property "sonar.libraries", libraries
+        property "sonar.java.libraries", libraries
+        property "sonar.log.level ", "DEBUG"
+        property "sonar.android.lint.report", "build/outputs/lint-results.xml"
+    }
+}
+
+// set apk name for different variants
+android.applicationVariants.all { variant ->
+    variant.outputs.all { output ->
+        def versionName = variant.versionName
+        def versionCode = variant.versionCode
+        outputFileName = "Parandeh_${versionCode}_${versionName}.apk"
+    }
 }

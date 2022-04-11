@@ -130,7 +130,8 @@
     <string name="story_play_unknown_error">مشکلی در پخش قصه بوجود آمد</string>
     <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="story_related_not_found">مشکلی در دریافت قصه های مرتبط بوجود آمد، مجدد تلاش کنید</string>
-    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;redirectUrl=/details/</string>
+    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;market=%s&amp;redirectUrl=/details/</string>
+    <string name="story_deep_link_url_debug" formatted="false">https://sandbox.kidzy.land/deeplink?schema=parandeh&amp;market=%s&amp;redirectUrl=/details/</string>
 
 
     <!--favourites-->

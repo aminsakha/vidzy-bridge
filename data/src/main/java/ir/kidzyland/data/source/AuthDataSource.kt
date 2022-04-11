@@ -2,19 +2,19 @@ package ir.kidzyland.data.source
 
 
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
-import ir.kidzyland.data.models.body.ConfirmOTPBody
-import ir.kidzyland.data.models.body.RequestOTPBody
-import ir.kidzyland.data.models.body.RevokeTokenBody
-import ir.kidzyland.data.models.body.UpdateMetaDataBody
+import ir.kidzyland.data.models.body.*
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.data.util.Validator
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -27,6 +27,8 @@ class AuthDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
+    private val favDAO: FavDAO,
+    private val cacher: Cacher,
     private val storyPref: StoryPreferences,
     private val eventManager: EventManager
 ) {
@@ -42,6 +44,33 @@ class AuthDataSource @Inject constructor(
                 return it
         }
 
+        // Check for tester mobile number
+        if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+            // get user access token
+            when (val response = authApiService.refreshToken(RefreshTokenBody(BuildConfig.TESTER_REFRESH_TOKEN))) {
+                is NetworkResponse.Success -> {
+                    response.body?.let { tokenResponse ->
+                        saveUserAccessToken(tokenResponse.accessToken, BuildConfig.TESTER_REFRESH_TOKEN)
+                        val userEntity = UserEntity(
+                            BuildConfig.TESTER_USER_ID.toLong(),
+                            BuildConfig.TESTER_SSO_ID,
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_USERNAME,
+                            null,
+                            null,
+                            null,
+                            null,
+                            0
+                        )
+                        getProfile(userEntity)
+                        return Result.Error(Error.TestUser)
+                    }
+                }
+                else -> {
+                    return Result.Error(Error.Unknown)
+                }
+            }
+        }
         return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
             is NetworkResponse.Success -> {
                 val dependentUsers = response.body.entities
@@ -212,9 +241,17 @@ class AuthDataSource @Inject constructor(
      * Revoke user access token on logout
      */
     suspend fun revokeToken(refreshToken: String): Result<Unit> {
+
+        // DO NOT REVOKE TESTER REFRESH TOKEN
+        if (storyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN){
+            afterLogOutWorks()
+            return Result.Success(Unit)
+        }
+
         return when (val response =
             authApiService.revokeToken(RevokeTokenBody(refreshToken))) {
             is NetworkResponse.Success -> {
+                afterLogOutWorks()
                 return Result.Success(Unit)
             }
             is NetworkResponse.ApiError -> {
@@ -230,6 +267,13 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    private suspend fun afterLogOutWorks() {
+        userDAO.removeTable()
+        favDAO.removeAll()
+        storyPref.clearAll()
+        cacher.clearDiskCache()
     }
 
     /**

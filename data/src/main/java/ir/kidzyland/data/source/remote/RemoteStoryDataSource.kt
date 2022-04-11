@@ -3,6 +3,7 @@ package ir.kidzyland.data.source.remote
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -24,7 +25,7 @@ class RemoteStoryDataSource @Inject constructor(
             Result.Error(Error.Unknown)
 
         return when (val response =
-            storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
+            storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }) {
             is NetworkResponse.Success -> {
                 response.body.let {
                     storyPreferences.userToken = it.accessToken

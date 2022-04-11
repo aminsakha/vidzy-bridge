@@ -29,7 +29,7 @@ class StoryDetailsDialog : BaseDialog() {
 
     private lateinit var onFavClick: (Long) -> Unit
     private lateinit var onShareClick: (Long, String) -> Unit
-    private lateinit var onOpenClick : (Long, String) -> Unit
+    private lateinit var onOpenClick: (Long, String) -> Unit
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
@@ -40,7 +40,7 @@ class StoryDetailsDialog : BaseDialog() {
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
-        onOpenClick : (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit,
         isLogin: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
@@ -95,8 +95,7 @@ class StoryDetailsDialog : BaseDialog() {
                     if (isLogin) {
                         onOpenClick(story.entityId, story.persianName.toString())
                         SingleStoryActivity.playStory(requireContext(), story)
-                    }
-                    else
+                    } else
                         showLoginActivity(
                             true,
                             finish = true,
@@ -127,10 +126,6 @@ class StoryDetailsDialog : BaseDialog() {
                     getString(R.string.story_share_description, storyModel?.persianName)
                             + "\r\n"
                             + shareUrl()
-                            + "\r\n"
-                            + getString(R.string.story_share_download_description)
-                            + "\r\n"
-                            + BuildConfig.MARKET_PAGE
                 )
             }
 
@@ -182,7 +177,16 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun shareUrl(): String {
-        return getString(R.string.story_deep_link_url) + storyModel?.entityId
+        return if (BuildConfig.DEBUG)
+            getString(
+                R.string.story_deep_link_url_debug,
+                BuildConfig.MARKET_PAGE
+            ) + storyModel?.entityId
+        else
+            getString(
+                R.string.story_deep_link_url,
+                BuildConfig.MARKET_PAGE
+            ) + storyModel?.entityId
     }
 
     private fun showLoginActivity(

@@ -21,6 +21,9 @@ sealed class Error {
 
     object CheckedOnce : Error()
 
+    object TestUser : Error()
+
+
     // local
 
     object NoCache : Error()

@@ -41,6 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:src="@drawable/bg_branches"
+        android:adjustViewBounds="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -58,7 +59,7 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingLeft="@dimen/margin_padding_xxxLarge"
-        android:paddingTop="@dimen/margin_padding_xxxLarge"
+        android:paddingTop="@dimen/fav_list_items_padding_top"
         android:paddingRight="@dimen/margin_padding_xxxLarge"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

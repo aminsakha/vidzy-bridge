@@ -19,7 +19,6 @@
         android:supportsRtl="false"
         android:testOnly="false"
         android:theme="@style/Story"
-        android:usesCleartextTraffic="true"
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon">
         <activity
@@ -54,13 +53,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <!-- data for user deeplink https scheme -->
-                <data
-                    android:scheme="https"
-                    android:sspPattern="//kidzy.land/deeplink?schema=parandeh.*" />
+<!--                <data-->
+<!--                    android:scheme="https"-->
+<!--                    android:sspPattern="//kidzy.land/deeplink?schema=parandeh.*" />-->
 
                 <!-- data for pod pox and router deeplink vidzy scheme -->
                 <data
-                    android:host="web.parandeh.ir"
+                    android:host="${deepLinkRouterHost}"
                     android:scheme="parandeh" />
 
 
@@ -108,6 +107,17 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- AdTrace -->
+        <receiver
+            android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
+            android:permission="android.permission.INSTALL_PACKAGES"
+            android:exported="true" >
+            <intent-filter>
+                <action android:name="com.android.vending.INSTALL_REFERRER" />
+            </intent-filter>
+        </receiver>
+
 
 
     </application>

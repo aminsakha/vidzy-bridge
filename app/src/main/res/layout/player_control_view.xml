@@ -59,7 +59,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:layout_marginLeft="@dimen/margin_padding_xLarge"
-        android:layout_marginEnd="@dimen/margin_padding_xxxHuge"
+        android:layout_marginEnd="@dimen/single_story_progress_end_margin"
         app:buffered_color="@color/gray400"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

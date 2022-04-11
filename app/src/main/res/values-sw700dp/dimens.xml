@@ -28,7 +28,7 @@
     <dimen name="margin_padding_large">38dp</dimen>
     <dimen name="margin_padding_xLarge">50dp</dimen>
     <dimen name="margin_padding_xxLarge">60dp</dimen>
-    <dimen name="margin_padding_xxxLarge">80dp</dimen>
+    <dimen name="margin_padding_xxxLarge">90dp</dimen>
     <dimen name="margin_padding_huge">150dp</dimen>
     <dimen name="margin_padding_xHuge">160dp</dimen>
     <dimen name="margin_padding_xxHuge">170dp</dimen>
@@ -72,7 +72,7 @@
     <!--dialog-->
     <dimen name="dialog_corner_radius">20dp</dimen>
     <dimen name="dialog_stroke_width">4dp</dimen>
-    <dimen name="dialog_content_bottom_padding">80dp</dimen>
+    <dimen name="dialog_content_bottom_padding">100dp</dimen>
 
     <!--Image button-->
     <dimen name="image_button_toolbar_size">35dp</dimen>
@@ -105,7 +105,7 @@
 
     <dimen name="login_mobile_field_width">290dp</dimen>
     <dimen name="login_age_list_width">400dp</dimen>
-    <dimen name="login_avatar_list_height">100dp</dimen>
+    <dimen name="login_avatar_list_height">200dp</dimen>
     <dimen name="login_age_list_height">70dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
     <dimen name="login_otp_view_size">60dp</dimen>
@@ -159,7 +159,7 @@
     <dimen name="story_details_corner_size">10dp</dimen>
     <dimen name="story_details_dialog_open_story">140dp</dimen>
     <dimen name="story_details_dialog_stroke_width">2dp</dimen>
-    <dimen name="story_details_image_size">200dp</dimen>
+    <dimen name="story_details_image_size">280dp</dimen>
 
     <!-- Story List -->
     <dimen name="story_list_item_margin_padding">14dp</dimen>
@@ -174,5 +174,13 @@
     <dimen name="nodata_icon_size_height">250dp</dimen>
 
     <dimen name="content_top_padding">32dp</dimen>
-    <dimen name="profile_wheel_view_radius">400dp</dimen>
+    <dimen name="profile_wheel_view_radius">440dp</dimen>
+    <dimen name="story_details_dialog_image_width">280dp</dimen>
+    <dimen name="profile_wheel_item_radius">50dp</dimen>
+    <dimen name="profile_wheel_y_offset">-170dp</dimen>
+    <dimen name="bg_open_story_gradient_radius">80dp</dimen>
+    <dimen name="single_story_progress_end_margin">220dp</dimen>
+    <dimen name="no_data_top_padding">270dp</dimen>
+    <dimen name="fav_list_items_padding_top">250dp</dimen>
+    <dimen name="login_enter_data_top_margin">70dp</dimen>
 </resources>

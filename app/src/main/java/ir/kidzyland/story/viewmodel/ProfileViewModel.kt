@@ -148,7 +148,6 @@ class ProfileViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     handleError(result.error)
-                    closeProfileActivity.value = true
                 }
             }
             stopLoading()
@@ -165,9 +164,7 @@ class ProfileViewModel @Inject constructor(
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
                 }
-                else -> {
-                    avatars.value = arrayListOf()
-                }
+                is Result.Error -> handleError(result.error)
             }
         }
     }

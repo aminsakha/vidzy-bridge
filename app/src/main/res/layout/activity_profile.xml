@@ -22,12 +22,12 @@
         app:rotatableWheelDrawable="false"
         app:selectionAngle="90.0"
         app:wheelPosition="bottom"
-        app:wheelOffsetY="-100dp"
+        app:wheelOffsetY="@dimen/profile_wheel_y_offset"
         app:wheelItemCount="12"
         app:repeatItems="true"
         app:wheelRadius="@dimen/profile_wheel_view_radius"
         app:wheelPadding="13dp"
-        app:wheelItemRadius="30dp"/>
+        app:wheelItemRadius="@dimen/profile_wheel_item_radius"/>
 
 
     <com.gigamole.library.ShadowLayout
