@@ -71,6 +71,8 @@ versions.logger = "2.2.0"
 versions.weak_handler = "1.3"
 
 versions.multidex = "2.0.1"
+// SonarQube
+versions.sonar = "3.3"
 
 def build_versions = [:]
 build_versions.min_sdk = 21
@@ -91,6 +93,7 @@ deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
 //Analytics
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
+deps.sonar = "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:$versions.sonar"
 //AdTrace
 deps.adtrace = "io.adtrace:android-sdk:$versions.adtrace"
 deps.install_referrer = "com.android.installreferrer:installreferrer:$versions.install_referrer"
