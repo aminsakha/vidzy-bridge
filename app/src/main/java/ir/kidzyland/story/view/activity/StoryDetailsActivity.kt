@@ -18,6 +18,7 @@ import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.android.synthetic.main.widget_small_story.*
 import kotlinx.coroutines.*
+import java.net.URLEncoder
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -201,15 +202,16 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun shareUrl(): String {
+        val marketUrl: String = URLEncoder.encode(BuildConfig.MARKET_PAGE, "utf-8")
         return if (BuildConfig.DEBUG)
             getString(
                 R.string.story_deep_link_url_debug,
-                BuildConfig.MARKET_PAGE
+                marketUrl
             ) + viewModel.story.value?.entityId
         else
             getString(
                 R.string.story_deep_link_url,
-                BuildConfig.MARKET_PAGE
+                marketUrl
             ) + viewModel.story.value?.entityId
     }
 
