@@ -6,7 +6,7 @@ ext.deps = [:]
 ext.versions = [:]
 
 def versions = [:]
-versions.android_gradle_plugin = '7.1.1'
+versions.android_gradle_plugin = '7.1.2'
 versions.annotations = "1.2.0"
 //kotlin
 versions.kotlin = "1.6.10"
@@ -14,7 +14,7 @@ versions.core_ktx = "1.7.0"
 versions.activity_ktx = "1.4.0"
 versions.fragment_ktx = "1.4.0"
 //Google & Firebase
-versions.playservice_gradle_plugin = "4.3.8"
+versions.playservice_gradle_plugin = '4.3.10'
 versions.playservice_auth = "17.0.0"
 versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
