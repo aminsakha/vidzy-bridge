@@ -1,8 +1,14 @@
 package ir.kidzyland.story.util;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.util.Log;
 
+import java.io.IOException;
+
+import ir.kidzy.logger.Logger;
+import ir.kidzyland.story.BuildConfig;
 import ir.kidzyland.story.R;
 
 
@@ -14,6 +20,7 @@ public class MusicManager {
     private static MusicManager mInstance;
     private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
+    private MediaPlayer audioTitlePlayer;
     private MediaPlayer splashMediaPlayer;
     private boolean isMute = false;
 
@@ -72,6 +79,54 @@ public class MusicManager {
             // start playback
             mMediaPlayer.start();
             isMute = false;
+        }
+    }
+
+    private String createStoryUrlFromHash(String storyHash) {
+        return BuildConfig.STORY_BASE_URL + storyHash;
+    }
+
+    public void playStoryTitle(String storyTitleHash) {
+        String audioUrl = createStoryUrlFromHash(storyTitleHash);
+
+        // initializing media player
+        pauseMusic();
+        if (audioTitlePlayer == null)
+            audioTitlePlayer = new MediaPlayer();
+
+        // below line is use to set the audio
+        // stream type for our media player.
+        audioTitlePlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
+
+        // below line is use to set our
+        // url to our media player.
+        try {
+            audioTitlePlayer.setDataSource(audioUrl);
+            // below line is use to prepare
+            // and start our media player.
+            audioTitlePlayer.prepare();
+            audioTitlePlayer.start();
+            audioTitlePlayer.setOnCompletionListener(mediaPlayer -> resumeMusic());
+
+        } catch (IllegalStateException | IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void stopStoryTitleSound() {
+        // if there's an existing stream playing already
+        if (audioTitlePlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                audioTitlePlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            audioTitlePlayer.release();
+            // unset the reference
+            audioTitlePlayer = null;
         }
     }
 
@@ -137,7 +192,7 @@ public class MusicManager {
             // if there's an existing stream playing already
             if (splashMediaPlayer == null) {
                 // create a new stream for the sound to play
-                //splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
+                splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             }
             splashMediaPlayer.start();
         } catch (IllegalStateException e) {
@@ -146,8 +201,20 @@ public class MusicManager {
     }
 
     public void stopSplashSound() {
-        if (splashMediaPlayer != null)
-            splashMediaPlayer.stop();
+        // if there's an existing stream playing already
+        if (splashMediaPlayer != null) {
+            // stop the stream in case it's still playing
+            try {
+                splashMediaPlayer.stop();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            // release the resources
+            splashMediaPlayer.release();
+            // unset the reference
+            splashMediaPlayer = null;
+        }
     }
 
 }

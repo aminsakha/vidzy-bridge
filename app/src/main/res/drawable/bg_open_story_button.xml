@@ -1,0 +1,17 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <stroke
+        android:width="2dp"
+        android:color="@color/white" />
+    <size
+        android:width="@dimen/story_details_dialog_open_story"
+        android:height="@dimen/story_details_dialog_open_story" />
+
+    <gradient
+        android:endColor="#D845A0"
+        android:gradientRadius="@dimen/bg_open_story_gradient_radius"
+        android:startColor="#10A6DE"
+        android:type="radial" />
+
+
+</shape>

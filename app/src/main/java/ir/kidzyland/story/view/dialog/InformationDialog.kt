@@ -40,7 +40,6 @@ class InformationDialog : BaseDialog() {
         binding.dialogDescription.text = message
 
         baseBinding.btnNegative.gone()
-        baseBinding.buttonDivider.gone()
 
         binding.dialogParent.let {
             it.postDelayed({

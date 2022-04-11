@@ -2,15 +2,21 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
-import ir.kidzyland.domain.models.Story
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.SingleStory
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
     private val remoteStoryDataSource: RemoteStoryDataSource
 ) {
+
+    fun getToken(): String? = storyPreferences.userToken
+
+    suspend fun refreshToken(): Result<String> =
+        remoteStoryDataSource.refreshToken(storyPreferences)
+
 
     /**
      * Get Stories list page by page
@@ -21,15 +27,20 @@ class StoryDataSource @Inject constructor(
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<Story>> {
+    ): Result<List<SingleStory>> {
         return remoteStoryDataSource.getStories(
             storyPreferences.isUserLoggedIn(),
-            pageSize = pageSize,
             page = page,
+            pageSize = pageSize,
             query = query,
             tags = tags
         )
     }
+
+
+    suspend fun getStory(entityId: Long): Result<SingleStory> =
+        remoteStoryDataSource.getStory(
+            storyPreferences.isUserLoggedIn(), entityId)
 
 
 }

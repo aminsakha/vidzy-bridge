@@ -1,9 +1,12 @@
 package ir.kidzyland.story.di
 
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ActivityRetainedComponent
+import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
+import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
@@ -11,10 +14,21 @@ import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
+
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ViewModelComponent::class)
+abstract class BindingStoryModule {
+
+    @Binds
+    abstract fun bindVideoRepository(storyRepository: StoryRepository): IStoryRepository
+}
+
+
+@Module
+@InstallIn(ActivityComponent::class)
 class StoryModule {
 
     @Provides
@@ -32,9 +46,10 @@ class StoryModule {
 
     @Provides
     fun provideRemoteStoryDataSource(
-        storyApiService: StoryApiService
+        storyApiService: StoryApiService,
+        authApiService: AuthApiService
     ): RemoteStoryDataSource =
-        RemoteStoryDataSource(storyApiService)
+        RemoteStoryDataSource(storyApiService, authApiService)
 
     @Provides
     fun provideCachedStoryDataSource(

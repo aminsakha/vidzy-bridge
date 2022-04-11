@@ -1,0 +1,216 @@
+package ir.kidzyland.story.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.utils.extension.isBazaarVersion
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+import kotlinx.android.synthetic.main.widget_small_story.*
+import kotlinx.coroutines.*
+
+@AndroidEntryPoint
+class StoryDetailsActivity : BaseActivity() {
+
+    private lateinit var binding: ActivityStoryDetailsBinding
+    private val viewModel: StoryDetailsViewModel by viewModels()
+
+    companion object {
+        private const val EXTRA_STORY = "extra_story"
+        private const val EXTRA_STORY_ID = "extra_story_id"
+
+        fun showStory(context: Context, story: StoryModel) {
+            val intent = Intent(context, StoryDetailsActivity::class.java)
+            intent.putExtra(EXTRA_STORY, story)
+            context.startActivity(intent)
+        }
+
+        fun showStory(context: Context, entityId: Long) {
+            val intent = Intent(context, StoryDetailsActivity::class.java)
+            intent.putExtra(EXTRA_STORY_ID, entityId)
+            context.startActivity(intent)
+        }
+
+    }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityStoryDetailsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        handleIntent()
+        initView()
+        initObservers()
+
+        if (viewModel.story.value != null)
+            CoroutineScope(Dispatchers.IO).launch {
+                delay(500)
+                MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
+            }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getProfile()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        lifecycleScope.launch {
+            MusicManager.getInstance().stopStoryTitleSound()
+        }
+    }
+
+
+    private fun initObservers() {
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            initOpenStoryButton()
+            if (notLoggedIn) {
+                binding.btnFavStory.setStoryClickListener {
+                    showLoginActivity(true)
+                }
+            } else {
+                binding.btnFavStory.setStoryClickListener {
+                    viewModel.story.value?.let { story ->
+                        viewModel.favStory(story)
+                    }
+                }
+            }
+        }
+
+        viewModel.story.observe(this) { story ->
+            story?.let {
+                viewModel.getFavFromDb(it.id)
+                if (viewModel.storyId != null) {
+                    initView()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        delay(500)
+                        MusicManager.getInstance().playStoryTitle(story.audioTitle)
+                    }
+                }
+            }
+        }
+
+        viewModel.isFav.observe(this) { isFav ->
+            changeFavBtnUi(isFav)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+    }
+
+    private fun changeFavBtnUi(isFav: Boolean) {
+        if (isFav)
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+        else
+            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+    }
+
+    private fun initView() {
+        binding.apply {
+            storyTitle.text = viewModel.story.value?.persianName
+            storyImage.loadImageWithRoundedCornersLarge(
+                viewModel.story.value?.previewImage,
+                resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+            )
+
+            btnOpenStory.setStoryClickListener {
+                if (viewModel.isLoggedIn())
+                    viewModel.story.value?.let { story ->
+                        viewModel.sendOpenStoryFromListPageEvent(
+                            story.entityId,
+                            story.persianName.toString()
+                        )
+                        SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
+                    }
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_open_story)
+                    )
+                MusicManager.getInstance().stopStoryTitleSound()
+            }
+
+
+            btnShareStory.setStoryClickListener {
+                viewModel.sendClickOnShare()
+                sharePost(
+                    getString(
+                        R.string.story_share_description,
+                        viewModel.story.value?.persianName
+                    )
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
+
+            btnback.setStoryClickListener {
+                finish()
+            }
+
+        }
+
+
+    }
+
+    private fun initOpenStoryButton() {
+        if (viewModel.isLoggedIn()) {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+        } else {
+            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+        }
+    }
+
+    private fun handleIntent() {
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_STORY)) {
+                viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+            } else if (containsKey(EXTRA_STORY_ID)) {
+                viewModel.storyId = getLong(EXTRA_STORY_ID)
+                viewModel.getOneStory(viewModel.storyId!!)
+            }
+        }
+    }
+
+
+    private fun shareUrl(): String {
+        return if (BuildConfig.DEBUG)
+            getString(
+                R.string.story_deep_link_url_debug,
+                BuildConfig.MARKET_PAGE
+            ) + viewModel.story.value?.entityId
+        else
+            getString(
+                R.string.story_deep_link_url,
+                BuildConfig.MARKET_PAGE
+            ) + viewModel.story.value?.entityId
+    }
+
+}

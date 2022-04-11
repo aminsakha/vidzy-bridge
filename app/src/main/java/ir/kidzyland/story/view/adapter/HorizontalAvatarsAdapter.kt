@@ -9,7 +9,7 @@ import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 
-class HorizontalAvatarsAdapter(objects: MutableList<String>, val onClick: (String) -> Unit) :
+class HorizontalAvatarsAdapter(objects: MutableList<String>) :
     BaseRecyclerAdapter<String, HorizontalAvatarsAdapter.HorizontalAvatarViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -34,15 +34,6 @@ class HorizontalAvatarsAdapter(objects: MutableList<String>, val onClick: (Strin
 
         fun bind(avatar: String, position: Int) {
             binding.avatar.loadCircleImage(avatar)
-            if (position == selectedAvatarListPosition)
-                binding.selectedAvatar.show()
-            else
-                binding.selectedAvatar.gone()
-
-            binding.avatarParent.setStoryClickListener {
-                changeSelectedPosition(position)
-                onClick(avatar)
-            }
         }
     }
 

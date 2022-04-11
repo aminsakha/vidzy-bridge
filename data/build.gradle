@@ -11,8 +11,15 @@ android {
     defaultConfig {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
-        versionCode 1
-        versionName "1.0"
+
+
+        // default config
+        buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
+        buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
+        buildConfigField "String", "TESTER_SSO_ID", TESTER_SSO_ID
+        buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
+        buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
+
     }
 
     buildTypes {
@@ -38,14 +45,18 @@ dependencies {
     //kotlin
     implementation deps.kotlin
 
+    implementation deps.adtrace
+
+
     //DI
     implementation deps.hilt.runtime
     kapt deps.hilt.compiler
 
     //Firebase
-//    implementation platform(deps.firebase)
-//    implementation deps.firebase_analytics
-//    implementation deps.firebase_messaging
+    implementation platform(deps.firebase)
+    implementation deps.firebase_analytics
+    implementation deps.firebase_messaging
+
 
     //Async
     implementation deps.coroutines.core

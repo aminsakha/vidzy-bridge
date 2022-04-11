@@ -1,0 +1,92 @@
+image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v1.7.0
+
+stages:
+  - code_quality
+  - sandbox
+  - production
+  - deploy
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+#before_script:
+#  - chmod +x ./gradlew
+
+# caching gradle files
+cache:
+  key: ${CI_PROJECT_ID}
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - .gradle/
+
+checkingCode:
+  stage: code_quality
+  script:
+    - gradle sonarqube
+  allow_failure: true
+  when: always
+
+#Sandbox's builds
+assembleDebugBazaar:
+  stage: sandbox
+  script:
+    - gradle --stacktrace assemblebazaarDebug
+  artifacts:
+    paths:
+      - app/bazaar/
+  when: manual
+
+assembleDebugPlayStore:
+  stage: sandbox
+  script:
+    - gradle assembleplaystoreDebug
+  artifacts:
+    paths:
+      - app/playstore/
+  when: always
+
+assembleDebugDirect:
+  stage: sandbox
+  script:
+    - gradle assembledirectDebug
+  artifacts:
+    paths:
+      - app/direct/
+  when: manual
+
+assembleDebugMyket:
+  stage: sandbox
+  script:
+    - gradle assemblemyketDebug
+  artifacts:
+    paths:
+      - app/myket/
+  when: manual
+
+# Production's builds
+assembleRelease:
+  stage: production
+  only:
+    - develop
+    - master
+  script:
+    - echo $KEYSTORE_FILE | base64 -d > /parandeh.keystore
+    - gradle assembleRelease
+  artifacts:
+    paths:
+      - app/build/outputs/
+  when: manual
+
+# App Bundle
+deployBundlePlayStore:
+  stage: deploy
+  only:
+    - master
+  script:
+    - echo $KEYSTORE_FILE | base64 -d > /parandeh.keystore
+    - gradle bundleRelease
+  artifacts:
+    paths:
+      - app/build/outputs/
+  when: always

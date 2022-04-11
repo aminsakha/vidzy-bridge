@@ -1,24 +1,17 @@
 package ir.kidzyland.data.models.body
 
-import com.squareup.moshi.Json
 import java.util.*
 
 data class RequestOTPBody(
-    @Json(name = "DeviceUid")
-    val uid: String = UUID.randomUUID().toString(),
-    @Json(name = "MobileNumber")
+    val deviceUid: String = UUID.randomUUID().toString(),
     val mobileNumber: String,
     val childUserName: String? = ""
 )
 
 data class ConfirmOTPBody(
-    @Json(name = "Code")
     val code: String,
-    @Json(name = "KeyId")
     val keyId: String,
-    @Json(name = "MobileNumber")
     val mobileNumber: String,
-    @Json(name = "DeviceId")
     val deviceId: String
 )
 

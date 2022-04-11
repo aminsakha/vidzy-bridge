@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.kidzyland.story",
+  "variantName": "myketRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 300,
+      "versionName": "0.3.0.myket",
+      "outputFile": "Story_0.3.0_300-myket-release.apk"
+    }
+  ],
+  "elementType": "File"
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.gigamole.library.ShadowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/iconParent"
+    style="@style/ShadowLayout.Bottom"
+    android:layout_width="@dimen/image_button_size"
+    android:layout_height="@dimen/image_button_size">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/buttonImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="@dimen/margin_padding_tiny"
+        android:background="?attr/selectableItemBackgroundBorderless" />
+
+</com.gigamole.library.ShadowLayout>

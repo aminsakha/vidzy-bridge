@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.fragment
 
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,6 +38,7 @@ class LoginAboutFragment : BaseFragment() {
     }
 
     private fun initView() {
+        binding.description.movementMethod = ScrollingMovementMethod()
         if (!viewModel.isAboutTextEmpty()) {
             binding.description.text = viewModel.getAboutText()?.htmlToString()
             binding.textLoading.stop()

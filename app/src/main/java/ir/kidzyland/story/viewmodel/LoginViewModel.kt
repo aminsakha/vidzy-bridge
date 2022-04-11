@@ -4,8 +4,10 @@ import android.os.Handler
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
@@ -24,14 +26,13 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
-    //private val eventManager: EventManager
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
         private const val USERNAME_MIN_LENGTH = 3
-        private const val OTP_CODE_LENGTH = 6
         private const val MAX_DEPENDENT_USERS_COUNT = 2
 
         private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
@@ -52,7 +53,7 @@ class LoginViewModel @Inject constructor(
 
     var mobileNumber = ""
     var username = ""
-    var userAge = 1
+    var userAge = 0
     var userAvatar = ""
     var otpCode = ""
 
@@ -79,9 +80,9 @@ class LoginViewModel @Inject constructor(
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
-        //getFirebaseToken()
-        dependentUsers.value = arrayListOf()
+        getFirebaseToken()
         showEnterPhoneNum()
+        dependentUsers.value = arrayListOf()
         getSavedLoggedInData()
 
         getAboutUsText()
@@ -91,16 +92,12 @@ class LoginViewModel @Inject constructor(
         getAvatarsFromServer()
     }
 
-    fun canCreateNewUser() = dependentUsers.value?.size!! <= MAX_DEPENDENT_USERS_COUNT
+    fun canCreateNewUser() = dependentUsers.value?.size!! < MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
             authRepositoryUseCase.getSavesMobileNumber()?.let {
                 mobileNumber = it
-            }
-
-            authRepositoryUseCase.getSavesUserName()?.let {
-                username = it
             }
         }
     }
@@ -151,14 +148,14 @@ class LoginViewModel @Inject constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
-        //eventManager.clickOnAboutUs()
+        eventManager.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        //eventManager.clickOnAboutUsOnPrivacy()
+        eventManager.clickOnAboutUsOnPrivacy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 
@@ -246,22 +243,6 @@ class LoginViewModel @Inject constructor(
         return true
     }
 
-    private fun isOTPCodeValid(): Boolean {
-        when {
-            TextUtils.isEmpty(otpCode) -> {
-                errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
-            }
-            otpCode.length < OTP_CODE_LENGTH -> {
-                errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
-            }
-            else -> {
-                return true
-            }
-        }
-
-        return false
-    }
-
 
     fun clearFields() {
         // because it called each time view created
@@ -270,9 +251,6 @@ class LoginViewModel @Inject constructor(
 
 
     fun getDependentUsers() {
-        if (!isMobileNumberValid())
-            return
-
         if (!hasConnection())
             return
 
@@ -285,7 +263,7 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.getDependentUsers(mobileNumber = it)
             }.also { stopLoading() }) {
                 is Result.Success -> {
-                    //sendMobileNumberEvent()
+                    sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
                         showEnterUserData()
                     } else {
@@ -296,15 +274,23 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
-                is Result.Error -> {
-                    if (result.error is Error.TestUser) {
+                is Result.Error -> when (result.error) {
+                    is Error.TestUser -> {
                         // show successful login
                         stopLoading()
                         showSuccessLogin()
-                    } else {
-                        errorEvent.value = result.error.toEvent()
                     }
+                    is Error.Empty -> errorEvent.value =
+                        R.string.login_mobile_error_empty.toErrorEvent()
+                    is Error.WrongFormat -> errorEvent.value =
+                        R.string.login_mobile_error_without_zero.toErrorEvent()
+                    is Error.NotEnough -> errorEvent.value =
+                        R.string.login_mobile_error_short.toErrorEvent()
+                    is Error.NumberOnly -> errorEvent.value =
+                        R.string.login_mobile_error_not_number.toErrorEvent()
+                    else -> handleError(result.error)
                 }
+
             }
         }
     }
@@ -339,7 +325,7 @@ class LoginViewModel @Inject constructor(
             return
 
         startLoading()
-        //sendUserInfoEvent()
+        sendUserInfoEvent()
         requestForOtp()
     }
 
@@ -355,15 +341,14 @@ class LoginViewModel @Inject constructor(
             }
         }
 
-        Logger.d("requestForOtp : childUserName $childUserName")
         startListeningForOtp.value = true
 
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
+                authRepositoryUseCase.requestOTP(childUserName, mobileNumber)
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    //sendOtpCodeEvent()
+                    sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -379,9 +364,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun confirmOtpCode() {
-        if (!isOTPCodeValid())
-            return
-
         if (!hasConnection())
             return
 
@@ -401,11 +383,17 @@ class LoginViewModel @Inject constructor(
                     isNewUser
                 )) {
                 is Result.Success -> {
-                    //getTokenEvent()
+                    getTokenEvent()
                     showSuccessLogin()
                 }
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    when (result.error) {
+                        is Error.Empty -> errorEvent.value =
+                            R.string.login_otp_code_error_empty.toErrorEvent()
+                        is Error.NotEnough -> errorEvent.value =
+                            R.string.login_otp_code_error_short.toErrorEvent()
+                        else -> handleError(result.error)
+                    }
                 }
             }
             stopLoading()
@@ -478,6 +466,10 @@ class LoginViewModel @Inject constructor(
     /**
      * Avatars
      */
+
+    private var isAvatarsLoading: Boolean = false
+
+
     fun getAvatars(): MutableList<String> {
         return if (avatars.value.isNullOrEmpty()) {
             getAvatarsFromServer()
@@ -488,10 +480,12 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun getAvatarsFromServer() {
-        if (!hasConnection())
+        if (!hasConnection() || isAvatarsLoading)
             return
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatarsForLogin()) {
+            isAvatarsLoading = true
+            when (val result =
+                profileRepositoryUseCase.getAvatarsForLogin().also { isAvatarsLoading = false }) {
                 is Result.Success -> {
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList
@@ -504,7 +498,7 @@ class LoginViewModel @Inject constructor(
     }
 
 
-/*    private fun getFirebaseToken() {
+    private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 task.result?.let {
@@ -512,15 +506,11 @@ class LoginViewModel @Inject constructor(
                 }
             }
         }
-    }*/
+    }
 
     /**
      *  send events methods
      */
-
-/*    fun sendOpenAppLoginModeEvent() {
-        eventManager.openAppLoginMode()
-    }
 
     private fun sendMobileNumberEvent() {
         eventManager.sendMobileNumber()
@@ -540,6 +530,6 @@ class LoginViewModel @Inject constructor(
 
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()
-    }*/
+    }
 
 }

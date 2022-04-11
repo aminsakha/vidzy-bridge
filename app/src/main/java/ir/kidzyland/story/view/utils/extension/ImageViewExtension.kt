@@ -15,7 +15,8 @@ import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
-    val density: Float = context.resources.displayMetrics.density
+    return ImageSize.ACTUAL
+   /* val density: Float = context.resources.displayMetrics.density
     return if (BuildConfig.FLAVOR == "podbox") {
         ImageSize.ACTUAL
     } else if (density == 0.75f) {
@@ -30,12 +31,21 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
         ImageSize.LARGE
     } else {
         ImageSize.ACTUAL
-    }
+    }*/
 }
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=${App.imageSize}"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size = ${App.imageSize}"
+}
+
+fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+}
+
+
+fun createThumbNailUrlFromHash(imageHsh: String?): String {
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=MEDIUM"
 }
 
 
@@ -55,6 +65,15 @@ fun ImageView.loadImage(hash: String?) {
 
 }
 
+fun ImageView.loadStoryImage(hash: String?) {
+    Glide
+        .with(context)
+        .load(createImageUrlFromHash(hash))
+        //.placeholder(R.drawable.ic_story_placeholder)
+        .into(this)
+
+}
+
 /**
  * Load image from url
  *
@@ -66,6 +85,42 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
+        .transforms(
+            CenterCrop(),
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
+        //.placeholder(R.drawable.ic_story_placeholder)
+        .into(this)
+
+}
+
+fun ImageView.loadImageWithRoundedCornersLarge(hash: String?, cornerInPixel: Int) {
+    Glide
+        .with(context)
+        .load(createThumbNailUrlFromHashForDetails(hash))
+        .transforms(
+            CenterCrop(),
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.ALL
+            )
+        )
+        //.placeholder(R.drawable.ic_story_placeholder)
+        .into(this)
+
+}
+
+fun ImageView.loadThumbNailWithRoundedCorners(hash: String?, cornerInPixel: Int) {
+    Glide
+        .with(context)
+        .load(createThumbNailUrlFromHash(hash))
         .transforms(
             CenterCrop(),
             RoundedCornersTransformations(

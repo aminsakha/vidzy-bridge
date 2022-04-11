@@ -1,25 +1,39 @@
 package ir.kidzyland.story.model
 
+import android.os.Parcelable
+import ir.kidzyland.domain.models.ProductType
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class StoryModel(
-    val id: Int,
-    val imageGalleryIds: List<Int>,
-    val numOfComments: Int,
-    val numOfDisLikes: Int,
-    val numOfFavorites: Int,
-    val numOfLikes: Int,
-    val numOfShare: Int,
-    val storyCollectionId: Int,
-    val tags: List<String>,
-    val timelineId: Int,
-    val storyInfo: StoryInfoModel
-)
+    val id: Long,
+    val entityId: Long,
+    val postId : Long?,
+    val imagesGallery: List<String>?,
+    val storyCollectionId: Long?,
+    val tags: List<String>?,
+    val timelineId: Long,
+    val hasSubscription: Boolean,
+    val audioFile: String?,
+    val audioTitle: String?,
+    val collectionPersianName: String?,
+    val coverImage: String?,
+    val displayMode: String?,
+    val englishName: String?,
+    val narrators: String?,
+    val persianName: String?,
+    val previewImage: String?,
+    val price: String?,
+    val studio: String?,
+    val summaryFile: String?,
+    val text: String?,
+    val type: ProductType = ProductType.SingleStory,
+    var isFaved: Boolean = false
+) : Parcelable {
 
+    //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
 
-data class Rate(
-    val myRate: Int,
-    val rateCount: Int,
-    val rate_: Int
-)
+}
 
 data class UserPostInfo(
     val disliked: Boolean,

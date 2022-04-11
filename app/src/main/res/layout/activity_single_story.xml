@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:animateLayoutChanges="true"
+    android:background="@color/black">
+
+    <!--Player Image-->
+    <RelativeLayout
+        android:id="@+id/playerParent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintDimensionRatio="16:9">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/storyImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <ir.kidzygame.slider.ui.Slider
+            android:id="@+id/storiesSlider"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:focusable="false"
+            android:clickable="false"
+            android:focusableInTouchMode="false"
+            android:visibility="gone"
+            app:animateIndicators="false"
+            app:hideIndicators="true"
+            app:intervalSecond="10"
+            app:loopSlides="true" />
+
+    </RelativeLayout>
+
+
+    <!--Player-->
+    <com.google.android.exoplayer2.ui.PlayerControlView
+        android:id="@+id/storyView"
+        style="@style/Player"
+        android:background="@color/transparent"
+        app:time_bar_min_update_interval="1000"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+<!--    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/videoLoading"
+        style="@style/LottieLoadingView"
+        android:layout_centerInParent="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />-->
+
+
+    <!-- Story Text Parent-->
+    <FrameLayout
+        android:id="@+id/storyTextParent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/white_transparent_60"
+        android:clipToPadding="false"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:paddingTop="@dimen/margin_padding_xxNormal"
+        android:paddingBottom="@dimen/margin_padding_xLarge"
+        android:visibility="invisible"
+        tools:alpha="0"
+        tools:visibility="visible">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/storyText"
+            style="@style/Text.Bold"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fadingEdge="vertical"
+            android:fadingEdgeLength="@dimen/margin_padding_huge"
+            android:gravity="right"
+            android:ellipsize="none"
+            android:paddingRight="@dimen/margin_padding_xxNormal"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="vertical"
+            android:textColor="@color/single_story_page_story_text_color"
+            android:textSize="@dimen/text_size_large"
+            tools:text="@string/text_story_text" />
+    </FrameLayout>
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnbackParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginLeft="@dimen/margin_padding_large"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btnback"
+            style="@style/ImageButton.Home"
+            android:background="@drawable/bg_icon"
+            app:srcCompat="@drawable/ic_back" />
+    </com.gigamole.library.ShadowLayout>
+
+
+    <TextView
+        android:id="@+id/storyTitle"
+        style="@style/Text.White.Bold"
+        android:layout_width="match_parent"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:gravity="right"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_header"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnStoryTextParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent">
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnStoryText"
+        style="@style/ImageButton.Home"
+        android:background="@drawable/bg_icon"
+        app:srcCompat="@drawable/ic_story_text" />
+    </com.gigamole.library.ShadowLayout>
+
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnPrevPic"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/storyView"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:srcCompat="@drawable/ic_previous_pic" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnNextPic"
+        style="@style/ImageButton.Home"
+        android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/storyView"
+        app:layout_constraintRight_toRightOf="parent"
+        app:srcCompat="@drawable/ic_next_pic" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

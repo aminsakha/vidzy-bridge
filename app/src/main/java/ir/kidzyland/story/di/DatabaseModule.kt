@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.db.AppDatabase
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import javax.inject.Singleton
 
@@ -24,12 +25,18 @@ object DatabaseModule {
             AppDatabase::class.java,
             "story.db"
         )
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
     }
 
     @Provides
     fun provideUserDao(appDatabase: AppDatabase): UserDAO {
         return appDatabase.userDAO()
+    }
+
+    @Provides
+    fun provideFavDao(appDatabase: AppDatabase): FavDAO {
+        return appDatabase.favDAO()
     }
 
 }

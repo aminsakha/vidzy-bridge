@@ -16,10 +16,6 @@
 
     <style name="Story" parent="StoryBase" />
 
-    <style name="Story.Login" parent="StoryBase">
-    <item name="android:windowBackground">@drawable/bg_login</item>
-    </style>
-
 
     <style name="Story.Transparent">
         <item name="android:windowIsTranslucent">true</item>

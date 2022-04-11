@@ -1,0 +1,132 @@
+package ir.kidzyland.story.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class StoryListViewModel @Inject constructor(
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
+) :
+    BaseViewModel() {
+
+    // FIXME : Use ListAdapter and diffUtil
+    private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    private var pageNum = 1
+    private var hasMoreStories = true
+    var showLoading = true
+
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+
+
+    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
+
+
+    init {
+        isMute.value = MusicManager.getInstance().isMute
+        stories.value = arrayListOf()
+        sendOpenListPageEvent()
+    }
+
+    fun getListOfStories() {
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        startLoading()
+        showLoading = false
+        viewModelScope.launch {
+            when (val response =
+                storyRepositoryUseCase.getAllAudioStories(
+                    page = pageNum,
+                    pageSize = 9,
+                    query = null,
+                    tags = null
+                )
+                    .also { stopLoading() }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreStories = false
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        stories.value?.addAll(result)
+                        storiesUpdated.value = result.toMutableList()
+                        pageNum += 1
+                    }
+                }
+                is Result.Error -> {
+                    sendOpenListPageErrorEvent()
+                    when (response.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            if (pageNum == 1)
+                                noVideosFound.value = true
+                            else
+                                hasMoreStories = false
+
+                        }
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+    }
+
+    fun getProfile() {
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getProfile()) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    notLoggedIn.value = true
+                }
+            }
+        }
+    }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
+        }
+    }
+
+    /**
+     * send firebase events
+     */
+
+    private fun sendOpenListPageEvent() {
+        eventManager.openListPageEvent()
+    }
+
+    private fun sendOpenListPageErrorEvent() {
+        eventManager.openListPageErrorEvent()
+    }
+
+
+}

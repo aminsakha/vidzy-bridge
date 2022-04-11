@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.library'
+    id 'kotlin-android'
+    id 'kotlin-kapt'
+}
+
+android {
+    compileSdkVersion build_versions.compile_sdk
+
+    defaultConfig {
+        minSdkVersion build_versions.min_sdk
+        targetSdkVersion build_versions.target_sdk
+
+        // svg support
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+
+        renderscriptTargetApi build_versions.target_sdk as int
+        renderscriptSupportModeEnabled true
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+    implementation deps.kotlin
+    implementation deps.app_compat
+    implementation deps.constraint_layout
+    implementation deps.cardview
+    //glide, load image
+    implementation deps.glide.runtime
+    kapt deps.glide.compiler
+
+    implementation deps.weak_handler
+
+}

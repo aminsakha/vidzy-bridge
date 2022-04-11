@@ -1,8 +1,13 @@
 package ir.kidzyland.story.model
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class StoryInfoModel(
     val ageRange: String?,
     val audioFile: String?,
+    val audioTitle : String?,
     val availableCount: String?,
     val characterName: String?,
     val childDescription: String?,
@@ -18,4 +23,4 @@ data class StoryInfoModel(
     val studio: String?,
     val summaryFile: String?,
     val text: String?
-)
+): Parcelable

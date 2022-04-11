@@ -1,0 +1,198 @@
+package ir.kidzyland.story.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Drawable
+import android.os.Bundle
+import androidx.activity.viewModels
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
+import com.lukedeighton.wheelview.adapter.WheelAdapter
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityProfileBinding
+import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.viewmodel.ProfileViewModel
+
+
+@AndroidEntryPoint
+class ProfileActivity : BaseActivity() {
+
+
+    private lateinit var binding: ActivityProfileBinding
+
+    companion object {
+
+        fun showProfile(context: Context) {
+            context.startActivity(Intent(context, ProfileActivity::class.java))
+        }
+
+    }
+
+    private val viewModel: ProfileViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initViews()
+        initObservers()
+    }
+
+    private fun initViews() {
+        binding.apply {
+
+            btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
+
+            btnBack.setStoryClickListener {
+                onBackPressed()
+            }
+
+            btnUpdateParent.setStoryClickListener {
+                viewModel.updateProfile()
+            }
+        }
+
+    }
+
+    private fun initWheelView(avatars: List<AvatarsModel>) {
+        avatars.forEach { avatarsModel ->
+            avatarsModel.categoryAvatars.subList(0, 4).forEach {
+                viewModel.hashes.add(it)
+            }
+        }
+
+        binding.wheelView.setWheelItemCount(viewModel.hashes.size)
+        var counter = 0
+        viewModel.hashes.forEach { hash ->
+            Glide.with(this)
+                .asDrawable()
+                .circleCrop()
+                .load(createImageUrlFromHash(hash))
+                .into(object : CustomTarget<Drawable>() {
+                    override fun onResourceReady(
+                        resource: Drawable,
+                        transition: Transition<in Drawable>?
+                    ) {
+                        viewModel.avatarsDrawable.add(resource)
+                        counter += 1
+                        if (counter == viewModel.hashes.size) {
+                            viewModel.showAvatars.value = true
+                        }
+                    }
+
+                    override fun onLoadCleared(placeholder: Drawable?) {
+
+                    }
+
+                })
+        }
+
+
+    }
+
+
+    private fun showConfirmLogoutDialog() {
+        DialogManager.showConfirmationDialog(this,
+            getString(R.string.dialog_logout_message),
+            onPositive = {
+                viewModel.logout()
+            }, onNegative = {
+                // just dismiss dialog, do nothing
+            })
+    }
+
+
+    private fun initObservers() {
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
+        }
+
+        viewModel.loading.observe(this) { loading ->
+            if (loading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+        viewModel.showAvatars.observe(this) { showAvatars ->
+            if (showAvatars) {
+                binding.wheelView.adapter = object : WheelAdapter {
+                    override fun getDrawable(position: Int): Drawable {
+                        binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
+                            YoYo.with(Techniques.Bounce).duration(1000).delay(200)
+                                .playOn(binding.btnScrollDown)
+                            viewModel.setNewAvatar(viewModel.hashes[index])
+                        }
+                        return viewModel.avatarsDrawable[position]
+                    }
+
+                    override fun getCount(): Int {
+                        return viewModel.avatarsDrawable.size
+                    }
+                }
+            }
+        }
+
+        viewModel.noConnectionError.observe(this) { noConnection ->
+            binding.childProfileNoData.setData(
+                R.drawable.bg_login,
+                R.string.error_no_network,
+                R.string.retry
+            ) {
+                binding.childProfileNoData.gone()
+                viewModel.getAvatars()
+            }
+            if (noConnection) {
+                if (!viewModel.avatarsIsLoaded()) {
+                    binding.childProfileNoData.show()
+                }
+            } else {
+                // hide noData
+                binding.childProfileNoData.gone()
+            }
+        }
+
+        viewModel.closeProfileActivity.observe(this) { dismiss ->
+            if (dismiss) {
+                super.onBackPressed()
+            }
+        }
+
+
+
+        viewModel.avatars.observe(this) { avatars ->
+            if (!avatars.isNullOrEmpty())
+                initWheelView(avatars)
+        }
+
+
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getProfile()
+        if (!viewModel.avatarsIsLoaded())
+            viewModel.getAvatars()
+    }
+}
