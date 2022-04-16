@@ -102,11 +102,6 @@
             android:theme="@style/Vidzy.SimpleBG" />
 
         <activity
-            android:name=".view.activity.PooyaLiveShowActivity"
-            android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize"/>
-
-        <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"

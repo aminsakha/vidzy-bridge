@@ -173,9 +173,6 @@ dependencies {
     //Animation
     implementation deps.yoyo
     implementation deps.yoyo_easing
-    implementation (deps.additive_animation) {
-        exclude group:'com.google.android.material', module:'material'
-    }
 
     //Architecture components
     implementation deps.lifecycle.runtime

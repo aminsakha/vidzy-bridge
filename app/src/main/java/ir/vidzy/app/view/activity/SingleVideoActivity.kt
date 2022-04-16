@@ -380,6 +380,15 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+
+        try {
+            videoView.destroy()
+        } catch (e: Exception) {
+        }
+    }
+
     /**
      * Animations
      */

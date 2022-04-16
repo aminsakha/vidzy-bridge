@@ -106,7 +106,7 @@ interface VideoApiService {
      */
 
     @NeedAuthentication
-    @GET("api/product/stream/register")
+    @GET("api/stream/register")
     suspend fun registerVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
@@ -116,7 +116,7 @@ interface VideoApiService {
 
 
     @NeedAuthentication
-    @GET("api/product/stream/changeFile")
+    @GET("api/stream/changeFile")
     suspend fun changeVideo(
         @Query("produceLink") produceLink: String,
         @Query("entityId") entityId: Long,
