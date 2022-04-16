@@ -8,21 +8,12 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
-import androidx.recyclerview.widget.RecyclerView
-import at.wirecube.additiveanimations.additive_animator.AdditiveAnimator
-import com.airbnb.lottie.LottieAnimationView
-import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.view.adapter.BaseRecyclerAdapter
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 fun View.show() {
     try {
