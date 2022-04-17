@@ -1,10 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import javax.inject.Inject
 
 class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository){

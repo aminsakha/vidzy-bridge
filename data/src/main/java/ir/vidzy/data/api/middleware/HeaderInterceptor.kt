@@ -15,13 +15,13 @@ annotation class NeedAuthentication
 /**
  * Add user token in the request's header if needed
  */
-class TokenInterceptor constructor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
+class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
 
         val original = chain.request()
-        val originalHttpUrl = original.url()
+        val originalHttpUrl = original.url
         val requestBuilder = original.newBuilder()
             .addHeader("Content-Type", "application/json")
             .addHeader("Accept-Language", "fa")

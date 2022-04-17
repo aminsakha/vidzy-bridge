@@ -1,8 +1,8 @@
 package ir.vidzy.data.model.response.adapter
 
-import android.util.Log
 import okhttp3.Request
 import okhttp3.ResponseBody
+import okio.Timeout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Converter
@@ -89,5 +89,7 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     }
 
     override fun request(): Request = delegate.request()
+
+    override fun timeout(): Timeout = delegate.timeout()
 
 }

@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
@@ -19,7 +20,7 @@ import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class ProfileBindingModule {
 
     @Binds

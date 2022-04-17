@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
@@ -21,9 +22,8 @@ import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class AuthBindingModule {
-    @Singleton
     @Binds
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
 }

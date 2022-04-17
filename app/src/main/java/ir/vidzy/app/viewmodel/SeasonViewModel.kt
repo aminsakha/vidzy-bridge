@@ -1,8 +1,8 @@
 package ir.vidzy.app.viewmodel
 
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
@@ -18,8 +18,10 @@ import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import javax.inject.Inject
 
-class SeasonViewModel @ViewModelInject constructor(
+@HiltViewModel
+class SeasonViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,

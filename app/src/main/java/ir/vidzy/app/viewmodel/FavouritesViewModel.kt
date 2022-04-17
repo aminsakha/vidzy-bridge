@@ -1,8 +1,8 @@
 package ir.vidzy.app.viewmodel
 
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
@@ -10,8 +10,10 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class FavouritesViewModel @ViewModelInject constructor(
+@HiltViewModel
+class FavouritesViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {

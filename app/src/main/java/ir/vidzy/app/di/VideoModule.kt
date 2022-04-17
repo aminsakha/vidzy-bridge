@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
@@ -14,17 +15,20 @@ import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.data.util.Cacher
+import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class BindingVideoModule {
 
     @Binds
     abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
+    @Binds
+    abstract fun bindFavRepository(favouriteRepository: FavouriteRepository): IFavouriteRepository
 
 }
 

@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.CrashApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.repository.CrashRepository
@@ -14,10 +15,9 @@ import ir.vidzy.domain.usecase.CrashRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class CrashBindingModule {
 
-    @Singleton
     @Binds
     abstract fun bindCrashRepository(crashRepository: CrashRepository): ICrashRepository
 

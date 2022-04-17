@@ -2,13 +2,13 @@ package ir.vidzy.app.viewmodel
 
 import android.net.Uri
 import android.webkit.WebView
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
 import com.google.gson.Gson
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -24,9 +24,11 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
+import javax.inject.Inject
 
 
-class SingleVideoViewModel @ViewModelInject constructor(
+@HiltViewModel
+class SingleVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,

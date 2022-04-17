@@ -183,7 +183,6 @@ dependencies {
     //DI
     implementation deps.hilt.runtime
     kapt deps.hilt.compiler
-    implementation deps.hilt.androidx
     kapt deps.hilt.androidx_compiler
 
     //Async
