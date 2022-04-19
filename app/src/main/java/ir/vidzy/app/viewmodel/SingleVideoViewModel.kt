@@ -134,10 +134,7 @@ class SingleVideoViewModel @Inject constructor(
             return
         }
         if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this).apply {
-                setBaseUrl(ServerType.MAIN)
-            }
-
+            podStreamer = PodStreamer(videoWebView, this)
         }
     }
 
@@ -148,11 +145,12 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onStreamReady() {
-
+        Logger.d("Stream Ready!")
+        podStreamer?.setBaseUrl(ServerType.SANDBOX)
     }
 
     override fun onStreamerExpired() {
-
+        Logger.d("Stream Expired!")
     }
 
     override fun onRegister(content: String) {
