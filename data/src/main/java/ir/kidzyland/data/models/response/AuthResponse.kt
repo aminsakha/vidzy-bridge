@@ -10,16 +10,10 @@ data class ConfirmOTPResponse(
     val username: String,
     val accessToken: String,
     val refreshToken: String,
+    val expiresIn: Int,
 ) {
     val age: Int = 0
 }
-
-data class RequestSSOTokenResponse(
-    var accessToken: String,
-    val refreshToken: String,
-    val expiresIn: Int,
-)
-
 
 data class RefreshTokenResponse(
     var accessToken: String,

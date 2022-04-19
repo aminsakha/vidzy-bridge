@@ -27,9 +27,7 @@ class TokenRefresher @Inject constructor(
                 resetCounter()
                 // save new token
                 val body = tokenResponse.body()!!
-                storyPreferences.userToken = body.accessToken
-                storyPreferences.refreshToken = body.refreshToken
-                storyPreferences.tokenExpireTime = body.expiresIn.toLong()
+                storyPreferences.updateToken(body.accessToken, body.refreshToken, body.expiresIn)
 
                 return body.accessToken
             }
