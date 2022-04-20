@@ -38,13 +38,6 @@ android {
             useSupportLibrary = true
         }
 
-        //blur
-        renderscriptTargetApi 19
-        renderscriptSupportModeEnabled true
-
-        multiDexEnabled true
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
