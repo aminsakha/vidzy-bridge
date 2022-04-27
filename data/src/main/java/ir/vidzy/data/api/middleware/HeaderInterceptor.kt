@@ -1,6 +1,6 @@
 package ir.vidzy.data.api.middleware
 
-import android.text.TextUtils
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -10,6 +10,11 @@ import retrofit2.Invocation
  * for detecting apis that need authorization in header
  */
 annotation class NeedAuthentication
+
+/**
+ * some api need authentication but we want to use them in guest mode
+ */
+annotation class UseGuestToken
 
 
 /**
@@ -28,14 +33,20 @@ class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferenc
             .url(originalHttpUrl)
 
         // check need authentication or not
-        original.tag(Invocation::class.java)?.method()
+        val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
-            ?: return chain.proceed(requestBuilder.build())
+        val useGuestTokenAnnotation = original.tag(Invocation::class.java)?.method()
+            ?.getAnnotation(UseGuestToken::class.java)
 
-        vidzyPreferences.userToken?.let {
-            requestBuilder.addHeader("accessToken", it)
-        } ?: kotlin.run {
-            return chain.proceed(requestBuilder.build())
+        when {
+            useGuestTokenAnnotation != null -> {
+                requestBuilder.addHeader(
+                    "accessToken",
+                    vidzyPreferences.userToken ?: kotlin.run { BuildConfig.GUEST_TOKEN })
+            }
+            needAuthAnnotation != null -> vidzyPreferences.userToken?.let {
+                requestBuilder.addHeader("accessToken", it)
+            }
         }
 
         return chain.proceed(requestBuilder.build())

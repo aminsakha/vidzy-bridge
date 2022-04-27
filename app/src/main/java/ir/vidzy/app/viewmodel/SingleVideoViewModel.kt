@@ -17,6 +17,7 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -31,18 +32,12 @@ import javax.inject.Inject
 class SingleVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
-    private var userToken: String? = null
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
-
-    private val defaultVideoQuality: String
-
-    fun videoModelIsInitialized() = ::videoModel.isInitialized
 
     private var podStreamer: PodStreamer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -69,14 +64,6 @@ class SingleVideoViewModel @Inject constructor(
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
-
-    fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
-
-
-    init {
-        userToken = videoRepositoryUseCase.getToken()
-        defaultVideoQuality = videoRepositoryUseCase.getDefaultQuality()
-    }
 
     /**
      * Video player
@@ -125,14 +112,10 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         getFavFromDb()
         newVideoIsPlaying.postValue(videoModel.title)
-        registerVideo()
+        registerVideo(videoModel.entityId)
     }
 
     fun initialPlayer(videoWebView: WebView) {
-        if (!isUserLoggedIn()) {
-            notLoggedIn.value = true
-            return
-        }
         if (podStreamer == null) {
             podStreamer = PodStreamer(videoWebView, this)
         }
@@ -183,11 +166,13 @@ class SingleVideoViewModel @Inject constructor(
             }
 
             nextVideo?.let {
-                podStreamer?.apply {
-                    nextVideo.videoHash?.let { it1 ->
-                        updateVideo(nextVideo)
-                    }
-                }
+                updateVideo(nextVideo)
+                registerVideo(nextVideo.entityId)
+            } ?: kotlin.run {
+                // exit fullscreen and stop loading
+                videoIsLoading.value = false
+                videoIsPlaying.value = false
+                podStreamer?.setFullScreen(false)
             }
         }
     }
@@ -203,7 +188,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
         val videoErrorModel: VideoErrorModel? = try {
@@ -212,21 +196,7 @@ class SingleVideoViewModel @Inject constructor(
             null
         }
         videoErrorModel?.let {
-            when (videoErrorModel.errorCode) {
-                HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                    refreshTokenAndSetMediaSource()
-                }
-                HttpURLConnection.HTTP_NOT_FOUND -> {
-                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-                }
-                HttpURLConnection.HTTP_FORBIDDEN -> {
-                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
-                }
-                else -> {
-                    eventManager.videoErrorEvent()
-                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
-                }
-            }
+            handleVideoError(it.errorCode)
         } ?: run {
             eventManager.videoErrorEvent()
             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
@@ -238,22 +208,30 @@ class SingleVideoViewModel @Inject constructor(
 
     }
 
+    private fun handleVideoError(errorCode: Int) {
+        when (errorCode) {
+            HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                refreshTokenAndSetMediaSource()
+            }
+            HttpURLConnection.HTTP_NOT_FOUND -> {
+                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+            }
+            HttpURLConnection.HTTP_FORBIDDEN -> {
+                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
+            }
+            else -> {
+                eventManager.videoErrorEvent()
+                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+            }
+        }
+    }
 
     private fun refreshTokenAndSetMediaSource() {
         viewModelScope.launch {
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    userToken = result.data
-                    podStreamer?.apply {
-                        videoModel.videoHash?.let {
-                            nextMedia(
-                                userToken!!,
-                                it,
-                                defaultVideoQuality
-                            )
-                        }
-                    }
+                    //TODO
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -293,7 +271,8 @@ class SingleVideoViewModel @Inject constructor(
             }) {
                 is Result.Success ->
                     if (result.data.isNotEmpty()) {
-                        relativeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
                         playlistHash.addAll(relativeVideos.value!!.map {
                             it.videoHash?.let { hash ->
                                 return@map hash
@@ -309,7 +288,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
             // register video for stream
-            registerVideo()
+            registerVideo(videoModel.entityId)
         }
     }
 
@@ -319,16 +298,30 @@ class SingleVideoViewModel @Inject constructor(
         hasMoreRelatedVideo = false
     }
 
-    private fun registerVideo() {
+    private fun registerVideo(entityId: Long) {
         viewModelScope.launch {
             videoIsLoading.value = true
-            when(val result = videoRepositoryUseCase.registerVideoForStream(videoModel.entityId)) {
+            when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
-                    podStreamer?.apply {
-                        playMedia(userToken!!, videoModel.videoHash!!, defaultVideoQuality, result.data.consumeLink, result.data.produceLink, result.data.manifest)
+                    result.data.apply {
+                        podStreamer?.playMedia(userToken, videoHash,defaultQuality, consumeLink, produceLink, manifest)
                     }
                 }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                        }
+                        Error.AccessDenied -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
+                            needSubscription.value = true
+                        }
+                        else -> {
+                            eventManager.videoErrorEvent()
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                        }
+                    }
+                }
             }
             videoIsLoading.value = false
         }

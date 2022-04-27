@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.UpdateInfoResponse
@@ -71,7 +72,8 @@ class UpdateDataSource @Inject constructor(
         }
 
         // set default video quality
-        vidzyPreferences.defaultVideoQuality = updateInfo.defaultQuality
+        vidzyPreferences.defaultVideoQuality =
+            updateInfo.defaultQuality ?: run { BuildConfig.GUEST_TOKEN }
         val info = updateInfo.toDomain(currentVersionCode, isForceUpdate)
         cacher.saveUpdateResponse(info)
 

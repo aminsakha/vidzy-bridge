@@ -102,7 +102,8 @@ internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
     return VideoGroup(title, items = videos.map { it.toDomain(hasSubscription) })
 }
 
-internal fun StreamItem.toDomain() = Stream(consumLink, produceLink, manifest)
+internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
+    Stream(userToken, "1223", defaultQuality, consumLink, produceLink, manifest)
 
 /**
  * Update App

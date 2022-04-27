@@ -5,5 +5,7 @@
         <domain includeSubdomains="true">clients3.google.com</domain>
         <domain includeSubdomains="true">podspace.pod.ir</domain>
         <domain includeSubdomains="true">offline-stream.pod.ir</domain>
+        <domain includeSubdomains="true">sandbox-offline-stream.pod.ir</domain>
+        <domain includeSubdomains="true">188.75.65.150</domain>
     </domain-config>
 </network-security-config>

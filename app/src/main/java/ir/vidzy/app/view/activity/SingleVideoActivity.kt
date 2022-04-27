@@ -204,12 +204,9 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showBuySubscriptionDialog() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.sendOpenSubscriptionFromSinglePage()
-            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
-        } else
-            showLoginActivity(true, getString(R.string.error_not_login_single))
+        viewModel.sendOpenSubscriptionFromSinglePage()
+        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+        MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
     }
 
 
@@ -304,15 +301,11 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
             Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
-                if (!viewModel.isUserLoggedIn()) {
-                    showLoginActivity(true, getString(R.string.error_not_login_single))
-                } else {
-                    if (!isFullScreen && !isFullScreenForFirstTime)
-                        animateVideoToFullscreenAndBack()
-                    videoImage.gone()
-                    videoLoading.stop()
-                    btnPlayVideo.hide()
-                }
+                if (!isFullScreen && !isFullScreenForFirstTime)
+                    animateVideoToFullscreenAndBack()
+                videoImage.gone()
+                videoLoading.stop()
+                btnPlayVideo.hide()
                 keepScreenOn()
             } else {
                 if (!viewModel.isVideoLoading())
