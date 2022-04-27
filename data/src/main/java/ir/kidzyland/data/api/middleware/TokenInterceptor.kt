@@ -16,7 +16,9 @@ annotation class Version11
 /**
  * Add user token in the request's header if needed
  */
-class TokenInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
+class HeaderInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
+
+    private val expireTolerance = 60 * 1000 // 1 min
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -40,12 +42,17 @@ class TokenInterceptor constructor(private val storyPreferences: StoryPreference
             ?.getAnnotation(NeedAuthentication::class.java)
             ?: return chain.proceed(requestBuilder.build())
 
+        // check expire time & refresh token if needed refresh it
+        if (storyPreferences.tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()) {
+            return chain.proceed(requestBuilder.build())
+        }
+
         // if token is null or empty, returning
         val accessToken = storyPreferences.userToken
         val refreshToken = storyPreferences.refreshToken
 
         // if both access token and refresh token are empty, cant do anything
-        if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(refreshToken))
+        if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(storyPreferences.refreshToken))
             return chain.proceed(requestBuilder.build())
 
         requestBuilder

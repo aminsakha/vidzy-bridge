@@ -56,22 +56,27 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     var userToken: String?
         get() = sharedPreferences.getString(PREF_USER_TOKEN, null)
-        set(value) = sharedPreferences.edit {
+        private set(value) = sharedPreferences.edit {
             it.putString(PREF_USER_TOKEN, value)
         }
 
     var refreshToken: String?
         get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
-        set(value) = sharedPreferences.edit {
+        private set(value) = sharedPreferences.edit {
             it.putString(PREF_REFRESH_TOKEN, value)
         }
 
-
-    var tokenExpireTime: Long
-        get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0L)
-        set(value) = sharedPreferences.edit {
-            it.putLong(PREF_TOKEN_EXPIRE_TIME, System.currentTimeMillis() + value * 1000)
+    var tokenExpireTimeStamp: Long
+        get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
+        private set(value) = sharedPreferences.edit {
+            it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
         }
+
+    fun updateToken(token: String, refreshToken: String, expireIn: Int) {
+        userToken = token
+        this.refreshToken = refreshToken
+        tokenExpireTimeStamp = System.currentTimeMillis() + expireIn * 1000
+    }
 
 
 

@@ -49,7 +49,8 @@ class GridFavListAdapter(
 
             binding.storyPicture.loadImageWithRoundedCornersLarge(
                 story.previewImage,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.home_story_row_image_corner_radius)
+                binding.root.context.resources.getDimensionPixelSize(R.dimen.home_story_row_image_corner_radius),
+                R.color.transparent
             )
 
             binding.parent.setStoryClickListener { onClick(story) }

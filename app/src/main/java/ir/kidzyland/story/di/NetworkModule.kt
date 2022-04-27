@@ -5,8 +5,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.*
+import ir.kidzyland.data.api.middleware.HeaderInterceptor
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
-import ir.kidzyland.data.api.middleware.TokenInterceptor
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.TokenRefresher
@@ -25,8 +25,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideTokenInterceptor(storyPreferences: StoryPreferences): TokenInterceptor {
-        return TokenInterceptor(storyPreferences)
+    fun provideHeaderInterceptor(storyPreferences: StoryPreferences): HeaderInterceptor {
+        return HeaderInterceptor(storyPreferences)
     }
 
     @Provides
@@ -47,11 +47,11 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        tokenInterceptor: TokenInterceptor,
+        headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator
     ): OkHttpClient {
         return OkHttpClient.Builder()
-            .addInterceptor(tokenInterceptor)
+            .addInterceptor(headerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .authenticator(tokenAuthenticator)
             .connectTimeout(15, TimeUnit.SECONDS)

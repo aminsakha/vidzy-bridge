@@ -11,8 +11,8 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 3
-def versionPatch = 1
-def versionDebug = 0
+def versionPatch = 2
+def versionDebug = 1
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -103,8 +103,7 @@ android {
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
-            //buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
-            buildConfigField "String", "MARKET_PAGE", '"https://tilin.ir/qlQ7Pjy"'
+            buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
         }
         direct {
             dimension "version"
