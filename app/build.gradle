@@ -23,9 +23,9 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Vidzy_${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", versionName + "_" + versionCode)
 
         // default app config
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
@@ -229,6 +229,6 @@ android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
         def versionCode = variant.versionCode
-        outputFileName = "Vidzy_${versionCode}_${versionName}.apk"
+        outputFileName = "${versionName}_${versionCode}.apk"
     }
 }
