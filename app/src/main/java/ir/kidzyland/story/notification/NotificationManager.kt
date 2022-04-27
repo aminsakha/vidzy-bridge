@@ -25,6 +25,11 @@ object NotificationManager {
 
     private const val DAILY_NOTIFICATION_ID = 1
 
+    private val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        PendingIntent.FLAG_IMMUTABLE
+    else
+        PendingIntent.FLAG_UPDATE_CURRENT
+
     private lateinit var notificationManager: NotificationManager
 
     /**
@@ -113,7 +118,7 @@ object NotificationManager {
             context,
             notificationModel.notificationId.toInt(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            pendingIntentFlag
         )
     }
 
