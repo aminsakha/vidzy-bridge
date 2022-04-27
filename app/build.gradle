@@ -162,7 +162,6 @@ dependencies {
     implementation deps.shadow_layout
     implementation deps.carousel_recyclerview
     implementation deps.wheel_view
-    //implementation deps.blur
 
 
     //moshi

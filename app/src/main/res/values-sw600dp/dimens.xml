@@ -104,7 +104,7 @@
 
     <dimen name="login_mobile_field_width">290dp</dimen>
     <dimen name="login_age_list_width">350dp</dimen>
-    <dimen name="login_avatar_list_height">200dp</dimen>
+    <dimen name="login_avatar_list_height">100dp</dimen>
     <dimen name="login_age_list_height">60dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
     <dimen name="login_otp_view_size">60dp</dimen>
