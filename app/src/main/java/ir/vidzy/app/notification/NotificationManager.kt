@@ -113,7 +113,7 @@ object NotificationManager {
             context,
             notificationModel.notificationId.toInt(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            pendingIntentFlag
         )
     }
 
@@ -130,7 +130,7 @@ object NotificationManager {
             context,
             DAILY_NOTIFICATION_ID,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+            pendingIntentFlag
         )
 
         val builder = buildNotification(
@@ -146,5 +146,11 @@ object NotificationManager {
         createNotificationChannel(context)
         notificationManager.cancel(DAILY_NOTIFICATION_ID)
     }
+
+    val pendingIntentFlag =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            PendingIntent.FLAG_IMMUTABLE
+        else
+            PendingIntent.FLAG_UPDATE_CURRENT
 
 }
