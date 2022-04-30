@@ -27,68 +27,42 @@
         android:layout_centerInParent="true" />
 
     <!--play and mute bg song-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/playMuteParent"
-        style="@style/ShadowLayout.Bottom"
-        android:layout_width="wrap_content"
-        android:layout_alignParentEnd="true"
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/playMute"
+        style="@style/ImageButton"
+        android:layout_alignParentRight="true"
         android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_marginRight="@dimen/ic_play_mute_margin_right">
+        android:layout_marginRight="@dimen/ic_play_mute_margin_right"
+        app:ib_icon="@drawable/ic_play_bg_song"/>
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/playMute"
-            style="@style/ImageButton.Home"
-            app:srcCompat="@drawable/ic_play_bg_song" />
-
-    </com.gigamole.library.ShadowLayout>
 
     <!--Avatar-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/userAvatarParent"
-        style="@style/ShadowLayout.Bottom"
-        android:layout_width="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_marginRight="@dimen/margin_padding_small">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/userAvatar"
-            style="@style/ImageButton.Home"
-            app:srcCompat="@mipmap/ic_default_avatar" />
-
-    </com.gigamole.library.ShadowLayout>
-
-    <!--Search-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnShowSearchBoxParent"
-        style="@style/ShadowLayout.Bottom"
-        android:layout_width="wrap_content"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_toRightOf="@+id/userAvatarParent">
-
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnShowSearchBox"
-            style="@style/ImageButton.Home"
-            app:srcCompat="@drawable/ic_search" />
-
-    </com.gigamole.library.ShadowLayout>
-
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/userFavouritesParent"
-        style="@style/ShadowLayout.Bottom"
-        android:layout_width="wrap_content"
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/userAvatar"
+        style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:layout_toRightOf="@+id/btnShowSearchBoxParent">
+        app:ib_icon="@mipmap/ic_default_avatar"/>
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/userFavourites"
-            style="@style/ImageButton.Home"
-            app:srcCompat="@drawable/ic_like_button" />
+    <!--Search-->
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnShowSearchBox"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_toRightOf="@+id/userAvatar"
+        app:ib_icon="@drawable/ic_search"/>
 
-    </com.gigamole.library.ShadowLayout>
+
+    <!--Favourites-->
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/userFavourites"
+        style="@style/ImageButton"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_toRightOf="@+id/btnShowSearchBox"
+        app:ib_icon="@drawable/ic_like_button"/>
 
     <!--ShowMore-->
     <androidx.appcompat.widget.AppCompatImageView
@@ -177,6 +151,5 @@
 
         </RelativeLayout>
     </com.gigamole.library.ShadowLayout>
-
 
 </RelativeLayout>

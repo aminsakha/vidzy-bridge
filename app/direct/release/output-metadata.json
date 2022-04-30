@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app",
+  "variantName": "directRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "versionCode": 508,
+      "versionName": "0.5.8.direct",
+      "outputFile": "Vidzy_0.5.8_508-direct-release.apk"
+    }
+  ]
+}

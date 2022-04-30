@@ -20,7 +20,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -112,7 +111,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         getFavFromDb()
         newVideoIsPlaying.postValue(videoModel.title)
-        registerVideo(videoModel.entityId)
+        registerVideo(videoModel.entityId, true)
     }
 
     fun initialPlayer(videoWebView: WebView) {
@@ -167,7 +166,6 @@ class SingleVideoViewModel @Inject constructor(
 
             nextVideo?.let {
                 updateVideo(nextVideo)
-                registerVideo(nextVideo.entityId)
             } ?: kotlin.run {
                 // exit fullscreen and stop loading
                 videoIsLoading.value = false
@@ -288,7 +286,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
             // register video for stream
-            registerVideo(videoModel.entityId)
+            registerVideo(videoModel.entityId, false)
         }
     }
 
@@ -298,13 +296,31 @@ class SingleVideoViewModel @Inject constructor(
         hasMoreRelatedVideo = false
     }
 
-    private fun registerVideo(entityId: Long) {
+    private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         viewModelScope.launch {
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {
-                        podStreamer?.playMedia(userToken, videoHash,defaultQuality, consumeLink, produceLink, manifest)
+                        if (resetPlayer) {
+                            podStreamer?.resetAndNextMedia(
+                                userToken,
+                                videoHash,
+                                defaultQuality,
+                                consumeLink,
+                                produceLink,
+                                manifest
+                            )
+                        } else {
+                            podStreamer?.playMedia(
+                                userToken,
+                                videoHash,
+                                defaultQuality,
+                                consumeLink,
+                                produceLink,
+                                manifest
+                            )
+                        }
                     }
                 }
                 is Result.Error -> {

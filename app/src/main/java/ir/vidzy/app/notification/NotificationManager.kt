@@ -147,7 +147,7 @@ object NotificationManager {
         notificationManager.cancel(DAILY_NOTIFICATION_ID)
     }
 
-    val pendingIntentFlag =
+    private val pendingIntentFlag =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             PendingIntent.FLAG_IMMUTABLE
         else

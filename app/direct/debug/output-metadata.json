@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app.debug",
+  "variantName": "directDebug",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "versionCode": 505,
+      "versionName": "0.5.5.direct.4.debug",
+      "outputFile": "Vidzy_0.5.5_505-direct-debug.apk"
+    }
+  ]
+}
