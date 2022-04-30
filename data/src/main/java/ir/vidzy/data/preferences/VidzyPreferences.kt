@@ -84,8 +84,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_LAST_SEEN_VIDEO, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
 
-    var defaultVideoQuality: String?
-        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
+    var defaultVideoQuality: String
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY) ?: run {BuildConfig.DEFAULT_QUALITY}
         set(value) = sharedPreferences.edit {
             it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
         }

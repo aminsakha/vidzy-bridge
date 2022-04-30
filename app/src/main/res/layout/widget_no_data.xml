@@ -14,13 +14,13 @@
         android:orientation="vertical">
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/icon"
+            android:id="@+id/iconImageView"
             android:layout_width="@dimen/nodata_icon_size"
             android:layout_height="@dimen/nodata_icon_size"
             android:background="?android:attr/selectableItemBackground"/>
 
         <TextView
-            android:id="@+id/title"
+            android:id="@+id/txtTitle"
             style="@style/Text.White.Bold"
             android:layout_marginLeft="@dimen/nodata_side_margin"
             android:layout_marginTop="@dimen/margin_padding_small"

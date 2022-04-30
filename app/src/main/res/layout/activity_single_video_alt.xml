@@ -8,14 +8,14 @@
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLock"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_lock_button"
         android:visibility="invisible"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
@@ -24,14 +24,14 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLike"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnShare"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_share_button"
         app:layout_constraintEnd_toStartOf="@+id/btnLike"
         app:layout_constraintTop_toTopOf="parent" />
@@ -90,7 +90,9 @@
 
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/videoView"
-            style="@style/Player" />
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:background="@color/black_transparent_10" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"

@@ -1,6 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
+import ir.vidzy.data.api.middleware.UseGuestToken
 import ir.vidzy.data.model.response.HomePageListItem
 import ir.vidzy.data.model.response.StreamItem
 import ir.vidzy.data.model.response.VideoItem
@@ -105,8 +106,9 @@ interface VideoApiService {
      * Stream
      */
 
+    @UseGuestToken
     @NeedAuthentication
-    @GET("api/product/stream/register")
+    @GET("api/stream/register")
     suspend fun registerVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
@@ -115,8 +117,9 @@ interface VideoApiService {
     ): GenericResponse<StreamItem>
 
 
+    @UseGuestToken
     @NeedAuthentication
-    @GET("api/product/stream/changeFile")
+    @GET("api/stream/changeFile")
     suspend fun changeVideo(
         @Query("produceLink") produceLink: String,
         @Query("entityId") entityId: Long,

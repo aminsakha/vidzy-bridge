@@ -16,10 +16,14 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // default config
+        // for play free videos without login
+        buildConfigField "String", "GUEST_TOKEN", GUEST_TOKEN
+        //play store tester data
         buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
         buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
         buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
         buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
+        // default video quality
         buildConfigField "String", "DEFAULT_QUALITY", DEFAULT_QUALITY
     }
 

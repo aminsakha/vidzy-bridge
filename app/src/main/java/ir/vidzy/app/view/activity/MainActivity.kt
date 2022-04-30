@@ -84,7 +84,7 @@ class MainActivity : BaseActivity() {
         }
 
         // favourites products
-        userFavouritesParent.setVidzyClickListener {
+        userFavourites.setVidzyClickListener {
             if (viewModel.isLoggedIn()) {
                 startActivity(Intent(this, FavouritesActivity::class.java))
             } else {
@@ -176,7 +176,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            userAvatar.loadAvatar(user.avatar)
+            userAvatar.getImageView().loadAvatar(user.avatar)
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -185,11 +185,11 @@ class MainActivity : BaseActivity() {
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
-                userAvatarParent.setVidzyClickListener {
+                userAvatar.setVidzyClickListener {
                     showLoginActivity(true)
                 }
             } else {
-                userAvatarParent.setVidzyClickListener {
+                userAvatar.setVidzyClickListener {
                     ProfileActivity.showProfile(this)
                 }
             }
@@ -293,9 +293,9 @@ class MainActivity : BaseActivity() {
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
-            playMute.setImageResource(R.drawable.ic_mute_bg_song)
+            playMute.setIcon(R.drawable.ic_mute_bg_song)
         else
-            playMute.setImageResource(R.drawable.ic_play_bg_song)
+            playMute.setIcon(R.drawable.ic_play_bg_song)
     }
 
     private fun handleIntentData(intent: Intent?) {

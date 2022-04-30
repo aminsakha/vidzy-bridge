@@ -1,15 +1,14 @@
 package ir.vidzy.app.viewmodel
 
 import android.text.TextUtils
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
-import ir.vidzy.app.util.extension.toMessageEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
@@ -19,8 +18,10 @@ import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.WalletRepositoryUseCase
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class SubscriptionViewModel @ViewModelInject constructor(
+@HiltViewModel
+class SubscriptionViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val walletRepositoryUseCase: WalletRepositoryUseCase

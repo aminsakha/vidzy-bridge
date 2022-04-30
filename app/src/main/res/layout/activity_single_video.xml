@@ -9,7 +9,7 @@
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
@@ -17,7 +17,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLock"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:visibility="invisible"
         app:ib_icon="@drawable/ic_lock_button"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
@@ -26,7 +26,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
         app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,7 +34,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnShare"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_share_button"
         app:layout_constraintEnd_toStartOf="@+id/btnFav"
         app:layout_constraintTop_toTopOf="parent" />
@@ -91,7 +91,9 @@
 
         <WebView
             android:id="@+id/videoView"
-            style="@style/Player" />
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:background="@color/black_transparent_10"/>
 
         <ImageView
             android:id="@+id/videoImage"

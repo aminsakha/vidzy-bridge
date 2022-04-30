@@ -10,13 +10,13 @@ import javax.inject.Inject
 
 class TokenAuthenticator @Inject constructor(private val tokenRefresher: TokenRefresher) : Authenticator {
 
-    override fun authenticate(route: Route?, response: Response): Request? {
+    override fun authenticate(route: Route?, response: Response): Request {
         return tokenRefresher.refreshToken()?.let {
-            response.request().newBuilder()
+            response.request.newBuilder()
                 .header("accessToken", it)
                 .build()
         } ?: kotlin.run {
-            response.request().newBuilder().build()
+            response.request.newBuilder().build()
         }
     }
 }

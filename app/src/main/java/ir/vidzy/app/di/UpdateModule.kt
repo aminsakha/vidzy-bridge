@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.UpdateRepository
@@ -16,7 +17,7 @@ import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class UpdateBindingModule {
 
     @Binds

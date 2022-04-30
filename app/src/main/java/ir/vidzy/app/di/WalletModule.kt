@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityRetainedComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.WalletApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.WalletRepository
@@ -15,9 +16,8 @@ import javax.inject.Singleton
 
 
 @Module
-@InstallIn(ActivityRetainedComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class WalletBindingModule {
-    @Singleton
     @Binds
     abstract fun bindWalletRepository(walletRepository: WalletRepository): IWalletRepository
 }

@@ -1,14 +1,13 @@
 package ir.vidzy.app.viewmodel
 
-import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Error
 
 open class BaseViewModel : ViewModel() {

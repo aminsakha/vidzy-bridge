@@ -1,15 +1,17 @@
 package ir.vidzy.app.viewmodel
 
 import android.os.Build
-import androidx.hilt.lifecycle.ViewModelInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.domain.usecase.CrashRepositoryUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class CrashViewModel @ViewModelInject constructor(private val crashRepositoryUseCase: CrashRepositoryUseCase) :
+@HiltViewModel
+class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: CrashRepositoryUseCase) :
     BaseViewModel() {
 
     fun setCrashData(title: String, stacktrace: String) {

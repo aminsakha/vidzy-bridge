@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app",
+  "variantName": "playstoreRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 600,
+      "versionName": "0.6.0.playstore",
+      "outputFile": "Vidzy_600_0.6.0.playstore.apk"
+    }
+  ],
+  "elementType": "File"
+}

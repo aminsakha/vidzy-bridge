@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SerialRepository
@@ -17,7 +18,7 @@ import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class SerialBindingModule {
 
     @Binds

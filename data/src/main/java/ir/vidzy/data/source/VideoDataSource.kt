@@ -11,6 +11,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
+import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
@@ -42,8 +43,7 @@ class VideoDataSource @Inject constructor(
     }
 
 
-        fun getDefaultQuality(): String =
-        vidzyPreferences.defaultVideoQuality ?: kotlin.run { BuildConfig.DEFAULT_QUALITY }
+    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return when (val response =
@@ -95,7 +95,8 @@ class VideoDataSource @Inject constructor(
      * Get the home page's videos
      */
     suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> {
-        return when (val response = videoApiService.getHomePageVideos(calculateOffsetFromPageNum(page))) {
+        return when (val response =
+            videoApiService.getHomePageVideos(calculateOffsetFromPageNum(page))) {
             is NetworkResponse.Success -> {
                 response.body.result?.let { listItem ->
                     if (listItem.isNotEmpty()) {
@@ -145,34 +146,54 @@ class VideoDataSource @Inject constructor(
      * Stream
      */
     suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
         return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    return Result.Success(item.toDomain())
+                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
+
+                    return Result.Success(
+                        item.toDomain(
+                            userToken,
+                            vidzyPreferences.defaultVideoQuality
+                        )
+                    )
                 }
                 Result.Error(Error.Unknown)
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
     }
 
     suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
+        return when (val response =
+            videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    return Result.Success(item.toDomain())
+                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
+                    return Result.Success(
+                        item.toDomain(
+                            userToken,
+                            vidzyPreferences.defaultVideoQuality
+                        )
+                    )
                 }
                 Result.Error(Error.Unknown)
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
@@ -185,7 +206,6 @@ class VideoDataSource @Inject constructor(
             (page - 1) * pageSize
         }
     }
-
 
 
 }

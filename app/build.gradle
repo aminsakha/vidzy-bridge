@@ -23,9 +23,9 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Vidzy_${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Vidzy_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", versionName + "_" + versionCode)
 
         // default app config
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
@@ -38,18 +38,11 @@ android {
             useSupportLibrary = true
         }
 
-        //blur
-        renderscriptTargetApi 19
-        renderscriptSupportModeEnabled true
-
-        multiDexEnabled true
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         release {
-            storeFile file("/.keystore")
+            storeFile file("/vidzy.keystore")
             storePassword System.getenv("KEYSTORE_PASSWORD")
             keyAlias System.getenv("KEY_NAME")
             keyPassword System.getenv("KEY_PASSWORD")
@@ -173,9 +166,6 @@ dependencies {
     //Animation
     implementation deps.yoyo
     implementation deps.yoyo_easing
-    implementation (deps.additive_animation) {
-        exclude group:'com.google.android.material', module:'material'
-    }
 
     //Architecture components
     implementation deps.lifecycle.runtime
@@ -186,7 +176,6 @@ dependencies {
     //DI
     implementation deps.hilt.runtime
     kapt deps.hilt.compiler
-    implementation deps.hilt.androidx
     kapt deps.hilt.androidx_compiler
 
     //Async
@@ -240,6 +229,6 @@ android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
         def versionCode = variant.versionCode
-        outputFileName = "Vidzy_${versionCode}_${versionName}.apk"
+        outputFileName = "${versionName}_${versionCode}.apk"
     }
 }
