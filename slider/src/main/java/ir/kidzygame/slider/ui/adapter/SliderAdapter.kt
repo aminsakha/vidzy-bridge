@@ -71,7 +71,6 @@ class SliderAdapter(
             Glide
                 .with(imageView.context)
                 .load(url)
-                .thumbnail(0.1f)
                 .listener(object : RequestListener<Drawable> {
                     override fun onLoadFailed(
                         e: GlideException?,
