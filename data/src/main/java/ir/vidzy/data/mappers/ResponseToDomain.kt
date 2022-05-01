@@ -103,7 +103,7 @@ internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
 }
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, "1223", defaultQuality, consumLink, produceLink, manifest)
+    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
 
 /**
  * Update App

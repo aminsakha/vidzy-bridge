@@ -4,4 +4,5 @@ data class StreamItem(
     val consumLink: String,
     val produceLink: String,
     val manifest: String,
+    val videoHash: String,
 )
