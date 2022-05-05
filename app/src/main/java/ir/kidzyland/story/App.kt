@@ -40,6 +40,7 @@ class App : Application() {
         val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 810702948, 1932368372, 8408010769, 5835514500)
         config.setEventBufferingEnabled(true)
+        config.setPlayStoreKidsAppEnabled(true)
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
 
