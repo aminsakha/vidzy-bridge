@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.net.URLEncoder
 
 class StoryDetailsDialog : BaseDialog() {
 
@@ -177,15 +178,16 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun shareUrl(): String {
+        val marketUrl: String = URLEncoder.encode(BuildConfig.MARKET_PAGE, "utf-8")
         return if (BuildConfig.DEBUG)
             getString(
                 R.string.story_deep_link_url_debug,
-                BuildConfig.MARKET_PAGE
+                marketUrl
             ) + storyModel?.entityId
         else
             getString(
                 R.string.story_deep_link_url,
-                BuildConfig.MARKET_PAGE
+                marketUrl
             ) + storyModel?.entityId
     }
 

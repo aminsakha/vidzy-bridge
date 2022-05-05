@@ -47,10 +47,15 @@ class AuthDataSource @Inject constructor(
         // Check for tester mobile number
         if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
             // get user access token
-            when (val response = authApiService.refreshToken(RefreshTokenBody(BuildConfig.TESTER_REFRESH_TOKEN))) {
+            when (val response =
+                authApiService.refreshToken(RefreshTokenBody(BuildConfig.TESTER_REFRESH_TOKEN))) {
                 is NetworkResponse.Success -> {
-                    response.body?.let { tokenResponse ->
-                        saveUserAccessToken(tokenResponse.accessToken, BuildConfig.TESTER_REFRESH_TOKEN)
+                    response.body.let { tokenResponse ->
+                        storyPref.updateToken(
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_REFRESH_TOKEN,
+                            tokenResponse.expiresIn
+                        )
                         val userEntity = UserEntity(
                             BuildConfig.TESTER_USER_ID.toLong(),
                             BuildConfig.TESTER_SSO_ID,
@@ -160,8 +165,10 @@ class AuthDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 Logger.d("confirmOTP : isNewUser =  $isNewUser")
                 response.body.let {
-                    storyPref.loggedInMobileNumber = mobileNumber
-                    saveUserAccessToken(it.accessToken, it.refreshToken)
+                    storyPref.apply {
+                        loggedInMobileNumber = mobileNumber
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
                     val userEntity = it.toDomain().toEntity()
                     return if (!isNewUser) {
                         favouriteDataSource.getFavouritesFromServerAndSaveInDb()
@@ -243,7 +250,7 @@ class AuthDataSource @Inject constructor(
     suspend fun revokeToken(refreshToken: String): Result<Unit> {
 
         // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (storyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN){
+        if (storyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
             afterLogOutWorks()
             return Result.Success(Unit)
         }
@@ -285,11 +292,4 @@ class AuthDataSource @Inject constructor(
         userDAO.saveUser(userEntity)
     }
 
-    /**
-     * save user accessToken and refreshToken in preferences
-     */
-    private fun saveUserAccessToken(accessToken: String, refreshToken: String) {
-        storyPref.userToken = accessToken
-        storyPref.refreshToken = refreshToken
-    }
 }

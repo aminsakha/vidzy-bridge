@@ -4,10 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowHorizontalAvatarBinding
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.loadAvatar
 
 class HorizontalAvatarsAdapter(objects: MutableList<String>) :
     BaseRecyclerAdapter<String, HorizontalAvatarsAdapter.HorizontalAvatarViewHolder>(objects) {
@@ -33,7 +30,7 @@ class HorizontalAvatarsAdapter(objects: MutableList<String>) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(avatar: String, position: Int) {
-            binding.avatar.loadCircleImage(avatar)
+            binding.avatar.loadAvatar(avatar)
         }
     }
 

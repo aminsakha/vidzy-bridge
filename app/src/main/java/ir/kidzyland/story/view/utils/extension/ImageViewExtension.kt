@@ -16,22 +16,22 @@ enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
     return ImageSize.ACTUAL
-   /* val density: Float = context.resources.displayMetrics.density
-    return if (BuildConfig.FLAVOR == "podbox") {
-        ImageSize.ACTUAL
-    } else if (density == 0.75f) {
-        ImageSize.MEDIUM
-    } else if (density >= 1.0f && density < 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density == 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density > 1.5f && density <= 2.0f) {
-        ImageSize.MEDIUM
-    } else if (density > 2.0f && density <= 3.0f) {
-        ImageSize.LARGE
-    } else {
-        ImageSize.ACTUAL
-    }*/
+    /* val density: Float = context.resources.displayMetrics.density
+     return if (BuildConfig.FLAVOR == "podbox") {
+         ImageSize.ACTUAL
+     } else if (density == 0.75f) {
+         ImageSize.MEDIUM
+     } else if (density >= 1.0f && density < 1.5f) {
+         ImageSize.MEDIUM
+     } else if (density == 1.5f) {
+         ImageSize.MEDIUM
+     } else if (density > 1.5f && density <= 2.0f) {
+         ImageSize.MEDIUM
+     } else if (density > 2.0f && density <= 3.0f) {
+         ImageSize.LARGE
+     } else {
+         ImageSize.ACTUAL
+     }*/
 }
 
 
@@ -65,11 +65,15 @@ fun ImageView.loadImage(hash: String?) {
 
 }
 
-fun ImageView.loadStoryImage(hash: String?) {
+fun ImageView.loadStoryImage(
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+
+) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
-        //.placeholder(R.drawable.ic_story_placeholder)
+        .placeholder(placeholder)
         .into(this)
 
 }
@@ -81,7 +85,11 @@ fun ImageView.loadStoryImage(hash: String?) {
  * @param cornerInPixel corner radius pixel size
  *
  */
-fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
+fun ImageView.loadImageWithRoundedCorners(
+    hash: String?,
+    cornerInPixel: Int,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
@@ -94,12 +102,16 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
                 RoundedCornersTransformations.CornerType.ALL
             )
         )
-        //.placeholder(R.drawable.ic_story_placeholder)
+        .placeholder(placeholder)
         .into(this)
 
 }
 
-fun ImageView.loadImageWithRoundedCornersLarge(hash: String?, cornerInPixel: Int) {
+fun ImageView.loadImageWithRoundedCornersLarge(
+    hash: String?,
+    cornerInPixel: Int,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+) {
     Glide
         .with(context)
         .load(createThumbNailUrlFromHashForDetails(hash))
@@ -112,7 +124,7 @@ fun ImageView.loadImageWithRoundedCornersLarge(hash: String?, cornerInPixel: Int
                 RoundedCornersTransformations.CornerType.ALL
             )
         )
-        //.placeholder(R.drawable.ic_story_placeholder)
+        .placeholder(placeholder)
         .into(this)
 
 }
@@ -155,7 +167,7 @@ fun ImageView.loadCircleImage(
 }
 
 fun ImageView.loadAvatar(hash: String?) {
-    this.loadCircleImage(hash = hash, placeholder = R.mipmap.ic_default_avatar)
+    this.loadCircleImage(hash = hash, placeholder = R.drawable.ic_placeholder_avatar)
 }
 
 

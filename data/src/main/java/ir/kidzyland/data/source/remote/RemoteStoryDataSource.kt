@@ -28,8 +28,9 @@ class RemoteStoryDataSource @Inject constructor(
             storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }) {
             is NetworkResponse.Success -> {
                 response.body.let {
-                    storyPreferences.userToken = it.accessToken
-                    storyPreferences.refreshToken = it.refreshToken
+                    storyPreferences.apply {
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
                     return Result.Success(it.accessToken)
                 }
             }
