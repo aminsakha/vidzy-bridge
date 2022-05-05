@@ -37,6 +37,7 @@ class ProfileViewModel @Inject constructor(
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
     val hashes: MutableList<String> = arrayListOf()
+    var counter  = 0
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
 
 
@@ -114,7 +115,7 @@ class ProfileViewModel @Inject constructor(
             return
         }
 
-        //TODO Un comment when parent profile add to ui
+        // Un comment when parent profile add to ui
         /*if (!isAgeOk(getUserAge())) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
             return

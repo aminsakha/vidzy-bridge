@@ -17,7 +17,7 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnPositive"
             style="@style/Text.White.Bold"
-            android:layout_width="130dp"
+            android:layout_width="100dp"
             android:layout_height="@dimen/iconSize_xLarge"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
             android:background="@drawable/bg_button_primary"
@@ -28,7 +28,7 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnNegative"
             style="@style/Text.White.Bold"
-            android:layout_width="130dp"
+            android:layout_width="100dp"
             android:layout_height="@dimen/iconSize_xLarge"
             android:layout_marginLeft="@dimen/margin_padding_xTiny"
             android:background="@drawable/bg_button_primary"

@@ -33,10 +33,8 @@ versions.constraint_layout = "2.1.2"
 versions.otp_view = "2.1.2"
 versions.lottie = "4.2.2"
 versions.shadow_layout = "1.0.1"
-versions.circular_layout_manager = "2.0.0"
 versions.carousel_recyclerview = "1.2.4"
 versions.wheel_view = "0.4.2"
-versions.blur = "4.0.1"
 //Animation
 versions.yoyo = "2.4"
 //DI
@@ -57,10 +55,8 @@ versions.coroutines = "1.6.0"
 //Image Loading
 versions.glide = "4.12.0"
 // POD chat
-versions.chat = "0.9.13.0-light"
 versions.eventbus = "3.3.1"
-// permissions
-versions.dexter = "6.2.3"
+
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
 
@@ -111,10 +107,8 @@ deps.vector = "androidx.vectordrawable:vectordrawable:$versions.vector"
 deps.otp_view = "com.github.mukeshsolanki:android-otpview-pinview:$versions.otp_view"
 deps.lottie = "com.airbnb.android:lottie:$versions.lottie"
 deps.shadow_layout = "net.orandja.shadowlayout:shadowlayout:$versions.shadow_layout"
-deps.circular_layout_manager = "com.github.kapil93:circular-layout-manager:$versions.circular_layout_manager"
 deps.carousel_recyclerview = "com.github.sparrow007:carouselrecyclerview:$versions.carousel_recyclerview"
 deps.wheel_view = "com.github.lukedeighton:wheelview:$versions.wheel_view"
-deps.blur = "jp.wasabeef:blurry:$versions.blur"
 
 //Exo PLayer
 versions.exo_player = "2.17.0"
@@ -156,7 +150,6 @@ deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$ver
 deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
 
 // chat
-deps.chat = "com.github.FanapSoft:podchat:$versions.chat"
 deps.eventbus = "org.greenrobot:eventbus:$versions.eventbus"
 
 def room = [:]
@@ -181,8 +174,6 @@ deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"
-
-deps.dexter = "com.karumi:dexter:$versions.dexter"
 
 deps.logger = "com.orhanobut:logger:$versions.logger"
 
