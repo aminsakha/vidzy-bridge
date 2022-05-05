@@ -73,32 +73,35 @@ class ProfileActivity : BaseActivity() {
         }
 
         binding.wheelView.setWheelItemCount(viewModel.hashes.size)
-        var counter = 0
-        viewModel.hashes.forEach { hash ->
-            Glide.with(this)
-                .asDrawable()
-                .circleCrop()
-                .load(createImageUrlFromHash(hash))
-                .into(object : CustomTarget<Drawable>() {
-                    override fun onResourceReady(
-                        resource: Drawable,
-                        transition: Transition<in Drawable>?
-                    ) {
-                        viewModel.avatarsDrawable.add(resource)
-                        counter += 1
-                        if (counter == viewModel.hashes.size) {
-                            viewModel.showAvatars.value = true
-                        }
+        loadAvatarToDrawable()
+
+
+    }
+
+    private fun loadAvatarToDrawable() {
+        Glide.with(this)
+            .asDrawable()
+            .circleCrop()
+            .load(createImageUrlFromHash(viewModel.hashes[viewModel.counter]))
+            .into(object : CustomTarget<Drawable>() {
+                override fun onResourceReady(
+                    resource: Drawable,
+                    transition: Transition<in Drawable>?
+                ) {
+                    viewModel.avatarsDrawable.add(resource)
+                    viewModel.counter += 1
+                    if (viewModel.counter == viewModel.hashes.size) {
+                        viewModel.showAvatars.value = true
                     }
+                    if(viewModel.counter < viewModel.hashes.size)
+                    loadAvatarToDrawable()
+                }
 
-                    override fun onLoadCleared(placeholder: Drawable?) {
+                override fun onLoadCleared(placeholder: Drawable?) {
 
-                    }
+                }
 
-                })
-        }
-
-
+            })
     }
 
 
