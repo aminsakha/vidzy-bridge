@@ -19,7 +19,7 @@ versions.playservice_auth = "17.0.0"
 versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
 //AdTrace
-versions.adtrace ="2.0.2"
+versions.adtrace ="2.1.0"
 versions.install_referrer ="2.2"
 //UI
 versions.appcompat = "1.4.1"
