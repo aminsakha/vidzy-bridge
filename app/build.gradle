@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 1
 def versionMinor = 0
 def versionPatch = 0
-def versionDebug = 4
+def versionDebug = 5
 
 
 android {
@@ -176,7 +176,6 @@ dependencies {
     //DI
     implementation deps.hilt.runtime
     kapt deps.hilt.compiler
-    implementation deps.hilt.androidx
     kapt deps.hilt.androidx_compiler
 
     //Async
