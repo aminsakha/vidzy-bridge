@@ -40,6 +40,7 @@ class VidzyApp : Application() {
         val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 8281610733, 5165093853, 414281840, 3765619044)
         config.setEventBufferingEnabled(true)
+        config.setPlayStoreKidsAppEnabled(true)
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
 

@@ -77,7 +77,7 @@ versions.logger = "2.2.0"
 //Metrix
 versions.metrix ="1.1.5"
 //AdTrace
-versions.adtrace ="1.0.3"
+versions.adtrace ="2.1.0"
 versions.install_referrer ="1.1.2"
 
 versions.multidex = "2.0.1"
