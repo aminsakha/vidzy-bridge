@@ -100,14 +100,6 @@
             android:layout_centerInParent="true"
             app:ib_icon="@drawable/ic_play_button" />
 
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnFullScreenToggle"
-            style="@style/ImageButton.Small"
-            android:layout_alignParentRight="true"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginRight="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_fullscreen_toggle" />
-
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
             style="@style/LottieLoadingView.Video"
@@ -120,7 +112,6 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:layout_toLeftOf="@+id/btnFullScreenToggle"
             android:alpha="0"
             android:textSize="@dimen/text_size_xNormal" />
 

@@ -54,6 +54,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
+    val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
 
     fun getVideoTitle(): String = videoModel.title
 
@@ -208,6 +209,7 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onFullScreenChange(isFullScreen: Boolean) {
         Logger.d("fullscreen changed from player!")
+        fullscreenStateChanged.postValue(isFullScreen)
     }
 
     private fun handleVideoError(errorCode: Int) {

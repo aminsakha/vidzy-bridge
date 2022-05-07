@@ -105,21 +105,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
         setPLayerRoundCorner()
-//        videoView.controllerAutoShow = false
-//        videoView.controllerShowTimeoutMs = 3000
-
-//        videoView.setControllerVisibilityListener { visibility ->
-//            if (visibility == View.VISIBLE) {
-//                videoTitle.unFade()
-//                btnFullScreenToggle.unFade()
-//            } else {
-//                videoTitle.fade()
-//                btnFullScreenToggle.fade()
-//            }
-//        }
-
-        btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
-
         btnBack.setVidzyClickListener { onBackPressed() }
 
         // fav
@@ -252,10 +237,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
-            if (video.isLocked())
-                showBuySubscriptionDialog()
-            else
-                setVideo(video)
+            setVideo(video)
         })
     }
 
@@ -318,6 +300,10 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.newVideoIsPlaying.observe(this) { title ->
             videoTitle.text = title
 
+        }
+
+        viewModel.fullscreenStateChanged.observe(this) {
+            animateVideoToFullscreenAndBack()
         }
 
         // Fav
