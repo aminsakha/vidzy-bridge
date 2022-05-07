@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
@@ -14,6 +15,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.activity_subscription.*
 
@@ -164,6 +166,15 @@ class SubscriptionActivity : BaseActivity() {
             else -> {
                 viewModel.backToTheLastState()
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if(viewModel.hasSubscription()) {
+            Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
+            finish()
         }
     }
 

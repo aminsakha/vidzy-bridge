@@ -155,6 +155,7 @@
     <string name="subscription_voucher_already_used_error">کد تخفیف قبلا استفاده شده</string>
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
     <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
+    <string name="subscription_not_end">شما اشتراک فعال دارید</string>
 
 
     <!--favourites-->

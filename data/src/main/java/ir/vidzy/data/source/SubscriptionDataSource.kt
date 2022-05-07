@@ -37,6 +37,12 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    fun hasSubscription() :Boolean {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return false
+        return vidzyPreferences.hasSubscription()
+    }
+
     fun getSubscriptionTimeLeft() : Long = vidzyPreferences.subscriptionTimeEnds
 
     fun setSubscriptionTimeLeft(milliSeconds : Long) {

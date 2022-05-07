@@ -49,9 +49,6 @@ class MainViewModel @Inject constructor(
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
     val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
 
-    private var subscriptionTimeEnds: Long = 0
-    val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
-
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
 
@@ -184,27 +181,12 @@ class MainViewModel @Inject constructor(
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
-                subscriptionTimeEnds = seconds.toLong()
             }
-            subscriptionActivated.value = true
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
         } else
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
     }
 
-    /**
-     * Load home data
-     */
-
-    /**
-     * get subscription time ends onResume
-     */
-
-    fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
-        if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
-            subscriptionActivated.value = true
-    }
 
     /**
      * update subscription status each time main opens
@@ -212,12 +194,7 @@ class MainViewModel @Inject constructor(
 
     private fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            val response = subscriptionRepositoryUseCase.getSubscriptionStatus()
-            if (response is Result.Success) {
-                subscriptionTimeEnds = response.data
-                if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
-                    subscriptionActivated.value = true
-            }
+            subscriptionRepositoryUseCase.updateSubscriptionStatus()
         }
     }
 

@@ -91,6 +91,8 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
+    fun hasSubscription() : Boolean = subscriptionRepositoryUseCase.hasSubscription()
+
     /**
      * Selected plan
      */

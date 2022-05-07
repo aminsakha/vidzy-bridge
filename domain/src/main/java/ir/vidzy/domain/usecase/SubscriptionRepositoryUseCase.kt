@@ -10,7 +10,9 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     fun getSubscriptionTimeEnds(): Long = iSubscriptionRepository.getSubscriptionTimeEnds()
 
-    suspend fun getSubscriptionStatus() = iSubscriptionRepository.getSubscriptionStatus()
+    fun hasSubscription(): Boolean = iSubscriptionRepository.hasSubscription()
+
+    suspend fun updateSubscriptionStatus() : Result<Long> = iSubscriptionRepository.updateSubscriptionStatus()
 
     suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) = iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)
 

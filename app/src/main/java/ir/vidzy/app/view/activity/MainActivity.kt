@@ -267,12 +267,6 @@ class MainActivity : BaseActivity() {
             })
 
         }
-
-        viewModel.subscriptionActivated.observe(this) { activated ->
-            if (activated) {
-                homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
-            }
-        }
     }
 
     private fun scrollToTheTop() {
@@ -442,7 +436,6 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
-        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onStart() {
