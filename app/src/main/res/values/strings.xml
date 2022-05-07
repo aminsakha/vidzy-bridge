@@ -10,13 +10,13 @@
     <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
     <string name="retry">تلاش مجدد</string>
     <string name="ok">باشه</string>
+    <string name="currency">تومان</string>
 
     <!--errors-->
     <string name="error_no_network">انگار اینترنتت قطع شده!</string>
     <string name="error_server_timeout">ارتباط با سرور امکان پذیر نیست</string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
     <string name="error_not_login">برای استفاده از این قسمت اول باید وارد بشی</string>
-    <string name="error_not_login_single">برای دیدن کارتون اول باید وارد شی</string>
     <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
     <string name="error_server_unknown">اشکال در دریافت اطلاعات از سرور</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی کن!</string>

@@ -44,6 +44,9 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun getActiveSubscriptionPlan() : Result<Long> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
@@ -66,6 +69,9 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         // first check if voucher used already or not!
         val voucherUsageResponse = subscriptionApiService.getVoucherUsage(voucherHash)
         if (voucherUsageResponse is NetworkResponse.Success && !voucherUsageResponse.body.result.isNullOrEmpty()) {
@@ -95,8 +101,8 @@ class SubscriptionDataSource @Inject constructor(
     suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
-        val voucher = arrayOf(voucherHash)
 
+        val voucher = arrayOf(voucherHash)
         return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, sendLinkToParent, voucher)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {

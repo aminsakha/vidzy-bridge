@@ -1,9 +1,15 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.text.bold
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.*
@@ -37,9 +43,9 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     }
 
     private fun setPrices() {
-        txtSubscriptionPrice.text = viewModel.price
-        txtSubscriptionTax.text = viewModel.tax
-        txtSubscriptionTotal.text = viewModel.total
+        txtSubscriptionPrice.text = viewModel.price.toCurrency()
+        txtSubscriptionTax.text = viewModel.tax.toCurrency()
+        txtSubscriptionTotal.text = viewModel.total.toCurrency()
     }
 
     private fun initObservers() {

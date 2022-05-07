@@ -43,9 +43,9 @@ class SubscriptionViewModel @Inject constructor(
     private var lastState: SubscriptionState? = null
     var voucher = ""
 
-    var price = "0"
-    var tax = "0"
-    var total = "0"
+    var price = 0
+    var tax = 0
+    var total = 0
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
@@ -124,11 +124,9 @@ class SubscriptionViewModel @Inject constructor(
     private fun calculatePrices(discountPercent: Float = 0F) {
         selectedPlan?.let {
             val discount: Int = (it.price * (discountPercent / 100)).toInt()
-            val priceAfterDiscount = (it.price - discount)
-            price = priceAfterDiscount.toString()
-            val taxRate = (priceAfterDiscount * it.taxRate).toInt()
-            tax = taxRate.toString()
-            total = (priceAfterDiscount + taxRate).toString()
+            price = (it.price - discount)
+            tax = (price * it.taxRate).toInt()
+            total = (price + tax)
             pricesChanged.value = true
         }
     }
@@ -150,7 +148,8 @@ class SubscriptionViewModel @Inject constructor(
                     if (response.data.active) {
                         voucher = voucherHash
                         calculatePrices(response.data.discountPercentage.toFloat())
-                        messageEvent.value = MessageEvent(textRes = R.string.subscription_voucher_applied)
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.subscription_voucher_applied)
                     } else {
                         errorEvent.value =
                             (R.string.subscription_voucher_not_active_error).toErrorEvent()
@@ -158,8 +157,10 @@ class SubscriptionViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     when (response.error) {
-                        is Error.NotFound -> errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
-                        is Error.AlreadyUsed -> errorEvent.value = (R.string.subscription_voucher_already_used_error).toErrorEvent()
+                        is Error.NotFound -> errorEvent.value =
+                            (R.string.subscription_voucher_not_found_error).toErrorEvent()
+                        is Error.AlreadyUsed -> errorEvent.value =
+                            (R.string.subscription_voucher_already_used_error).toErrorEvent()
                         else -> handleError(response.error)
                     }
                 }
@@ -176,7 +177,11 @@ class SubscriptionViewModel @Inject constructor(
     var paidByWallet = false
         private set
 
-    private fun createRedirectUrl(secondsLeft: Long, isFree: Boolean, sendLinkToParent: Boolean): String {
+    private fun createRedirectUrl(
+        secondsLeft: Long,
+        isFree: Boolean,
+        sendLinkToParent: Boolean
+    ): String {
         when {
             paidByWallet -> {
                 return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
@@ -251,7 +256,8 @@ class SubscriptionViewModel @Inject constructor(
                         sendClickOnPayByCredit()
                         // paid with wallet
                         paidByWallet = true
-                        paymentUrl.value = createRedirectUrl(selectedPlan!!.seconds,
+                        paymentUrl.value = createRedirectUrl(
+                            selectedPlan!!.seconds,
                             isFree = false,
                             sendLinkToParent = false
                         )

@@ -265,7 +265,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.notLoggedIn.observe(this) { notLogin ->
             if (notLogin)
-                showLoginActivity(true, getString(R.string.error_not_login_single))
+                showLoginActivity(true)
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -293,6 +293,7 @@ class SingleVideoActivity : BaseActivity() {
                 videoLoading.stop()
                 setNotPlayVideo()
                 setLockedState()
+                showBuySubscriptionDialog()
             } else {
                 setNotLockedState()
             }
@@ -362,6 +363,13 @@ class SingleVideoActivity : BaseActivity() {
         super.onResume()
         hideSystemUi()
         MusicManager.getInstance().pauseMusic()
+
+        viewModel.playVideo()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        viewModel.pauseVideo()
     }
 
     override fun onBackPressed() {

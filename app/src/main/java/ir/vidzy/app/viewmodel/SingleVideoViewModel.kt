@@ -10,6 +10,7 @@ import com.fanap.podstream.util.ServerType
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoErrorModel
@@ -52,8 +53,6 @@ class SingleVideoViewModel @Inject constructor(
     private var readyForFirstTime = true
 
 
-    private val playlistHash: MutableList<String> = mutableListOf()
-
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
     fun getVideoTitle(): String = videoModel.title
@@ -69,9 +68,9 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun setVideo(videoModel: VideoModel) {
-        podStreamer?.apply {
-            stopLoading()
-        }
+        stopLoading()
+
+        podStreamer?.pause()
 
         this.videoModel = videoModel
         getFavFromDb()
@@ -128,11 +127,15 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onStreamReady() {
         Logger.d("Stream Ready!")
-        podStreamer?.setBaseUrl(ServerType.SANDBOX)
+        podStreamer?.setBaseUrl(if (BuildConfig.DEBUG) ServerType.SANDBOX else ServerType.MAIN)
     }
 
     override fun onStreamerExpired() {
         Logger.d("Stream Expired!")
+    }
+
+    override fun onVideoPause() {
+        Logger.d("video paused!")
     }
 
     override fun onRegister(content: String) {
@@ -147,13 +150,14 @@ class SingleVideoViewModel @Inject constructor(
         videoIsPlaying.postValue(true)
     }
 
-    override fun onEndVideo(videoHash: String) {
-        Logger.d("video End, videoHash is: $videoHash")
+    override fun onEndVideo(content: String) {
+        Logger.d("video End, videoHash is: $content")
         eventManager.videoEndEvent()
         videoIsPlaying.postValue(false)
         // play next video
         relativeVideos.value?.let { playList ->
-            val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoHash)
+            val currentlyPlayedVideo = findVideoHashInRelatedVideos(content)
+            Logger.d("currently played video is $currentlyPlayedVideo and playlist last index is : ${playList.lastIndex}")
             val nextVideo = if (currentlyPlayedVideo >= 0) {
                 if (currentlyPlayedVideo > playList.lastIndex)
                     null
@@ -229,13 +233,21 @@ class SingleVideoViewModel @Inject constructor(
             videoIsLoading.value = true
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    //TODO
+                    registerVideo(videoModel.entityId, true)
                 }
                 is Result.Error -> {
                     handleError(result.error)
                 }
             }
         }
+    }
+
+    fun playVideo() {
+        podStreamer?.play()
+    }
+
+    fun pauseVideo() {
+        podStreamer?.pause()
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
@@ -271,11 +283,6 @@ class SingleVideoViewModel @Inject constructor(
                     if (result.data.isNotEmpty()) {
                         relativeVideos.value =
                             result.data.map { it.toPresentation() }.toMutableList()
-                        playlistHash.addAll(relativeVideos.value!!.map {
-                            it.videoHash?.let { hash ->
-                                return@map hash
-                            } ?: kotlin.run { "" }
-                        })
                         relativeVideosPageNumber++
                     } else {
                         handleNoRelatedVideo()
@@ -329,7 +336,6 @@ class SingleVideoViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
                         Error.AccessDenied -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
                             needSubscription.value = true
                         }
                         else -> {
