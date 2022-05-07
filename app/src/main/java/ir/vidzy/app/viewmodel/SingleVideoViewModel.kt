@@ -207,7 +207,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onFullScreenChange(isFullScreen: Boolean) {
-
+        Logger.d("fullscreen changed from player!")
     }
 
     private fun handleVideoError(errorCode: Int) {
