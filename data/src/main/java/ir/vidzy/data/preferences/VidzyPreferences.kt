@@ -98,7 +98,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
         set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value) }
 
-    fun hasSubscription(): Boolean = (subscriptionTimeEnds - System.currentTimeMillis()) > 0
+    fun hasSubscription(): Boolean = isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
     /**
