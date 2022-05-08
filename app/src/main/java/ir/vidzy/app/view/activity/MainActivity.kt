@@ -195,7 +195,7 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
+        viewModel.videoNoData.observe(this) { noConnection ->
             if (noConnection) {
                 if (!viewModel.isHomeDataLoaded())
                     homeNoData.show()

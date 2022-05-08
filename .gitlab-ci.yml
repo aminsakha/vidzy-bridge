@@ -24,45 +24,20 @@ checkingCode:
   stage: code_quality
   script:
     - gradle sonarqube
-  allow_failure: true
+  allow_failure: false
   when: always
 
 #Sandbox's builds
-assembleDebugBazaar:
+assembleDebug:
   stage: sandbox
+  only:
+    - develop
   script:
-    - gradle --stacktrace assemblebazaarDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-assembleDebugPlayStore:
-  stage: sandbox
-  script:
-    - gradle assembleplaystoreDebug
+    - gradle --stacktrace assembleDebug
   artifacts:
     paths:
       - app/build/outputs/
   when: always
-
-assembleDebugDirect:
-  stage: sandbox
-  script:
-    - gradle assembledirectDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-assembleDebugPodbox:
-  stage: sandbox
-  script:
-    - gradle assemblepodboxDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
 
 # Production's builds
 assembleRelease:

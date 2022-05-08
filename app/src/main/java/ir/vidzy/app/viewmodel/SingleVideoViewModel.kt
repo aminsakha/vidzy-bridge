@@ -23,7 +23,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -35,6 +35,8 @@ class SingleVideoViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
+
+    private var lastRegisterJob : Job? = null
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
@@ -69,11 +71,12 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun setVideo(videoModel: VideoModel) {
+        lastRegisterJob?.cancel()
         stopLoading()
-
         podStreamer?.pause()
 
         this.videoModel = videoModel
+        newVideoIsPlaying.value = videoModel.title
         getFavFromDb()
 
         // reload related videos
@@ -81,8 +84,6 @@ class SingleVideoViewModel @Inject constructor(
         hasMoreRelatedVideo = true
         relativeVideos.value?.clear()
 
-
-        newVideoIsPlaying.value = videoModel.title
         videoIsLoading.value = true
         readyForFirstTime = true
 
@@ -109,8 +110,8 @@ class SingleVideoViewModel @Inject constructor(
     private fun updateVideo(videoModel: VideoModel) {
         Logger.d("update video model, title is: ${videoModel.title}")
         this.videoModel = videoModel
-        getFavFromDb()
         newVideoIsPlaying.postValue(videoModel.title)
+        getFavFromDb()
         registerVideo(videoModel.entityId, true)
     }
 
@@ -175,7 +176,9 @@ class SingleVideoViewModel @Inject constructor(
                 // exit fullscreen and stop loading
                 videoIsLoading.value = false
                 videoIsPlaying.value = false
-                podStreamer?.setFullScreen(false)
+                pauseVideo()
+                fullscreenStateChanged.postValue(false)
+
             }
         }
     }
@@ -209,7 +212,7 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onFullScreenChange(isFullScreen: Boolean) {
         Logger.d("fullscreen changed from player!")
-        fullscreenStateChanged.postValue(isFullScreen)
+        fullscreenStateChanged.postValue(true)
     }
 
     private fun handleVideoError(errorCode: Int) {
@@ -250,6 +253,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun pauseVideo() {
         podStreamer?.pause()
+        videoIsPlaying.postValue(false)
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
@@ -306,8 +310,8 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
-        viewModelScope.launch {
-            videoIsLoading.value = true
+        lastRegisterJob = viewModelScope.launch {
+            videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {
@@ -338,7 +342,10 @@ class SingleVideoViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
                         Error.AccessDenied -> {
-                            needSubscription.value = true
+                            pauseVideo()
+                            needSubscription.postValue(true)
+                            fullscreenStateChanged.postValue(false)
+
                         }
                         else -> {
                             eventManager.videoErrorEvent()
@@ -347,8 +354,13 @@ class SingleVideoViewModel @Inject constructor(
                     }
                 }
             }
-            videoIsLoading.value = false
+            videoIsLoading.postValue(false)
         }
+    }
+
+    fun checkForSubscription() {
+        if (subscriptionRepositoryUseCase.hasSubscription() && videoModel.isLocked())
+            registerVideo(videoModel.entityId, true)
     }
 
     /**
@@ -365,6 +377,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             setVideo(videoModel)
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+            registerVideo(videoModel.entityId, true)
         } else
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
 
@@ -375,6 +388,11 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun switchFavStatus() {
+        if (isLoading()){
+            messageEvent.value = MessageEvent(textRes = R.string.please_wait)
+            return
+        }
+
         if (isVideoFaved())
             removeFromFavourites()
         else
@@ -382,9 +400,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun addToFavourites() {
-        if (isLoading())
-            return
-
         viewModelScope.launch {
             startLoading()
             when (val result =
@@ -419,9 +434,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun removeFromFavourites() {
-        if (isLoading())
-            return
-
         viewModelScope.launch {
             startLoading()
             when (val result =

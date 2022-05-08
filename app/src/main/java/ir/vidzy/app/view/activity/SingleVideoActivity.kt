@@ -275,7 +275,7 @@ class SingleVideoActivity : BaseActivity() {
                 videoLoading.stop()
                 setNotPlayVideo()
                 setLockedState()
-                showBuySubscriptionDialog()
+                viewModel.pauseVideo()
             } else {
                 setNotLockedState()
             }
@@ -299,11 +299,16 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.newVideoIsPlaying.observe(this) { title ->
             videoTitle.text = title
-
         }
 
         viewModel.fullscreenStateChanged.observe(this) {
-            animateVideoToFullscreenAndBack()
+            if (it) {
+                animateVideoToFullscreenAndBack()
+            } else {
+                if (isFullScreen)
+                    animateVideoToFullscreenAndBack()
+            }
+
         }
 
         // Fav
@@ -349,12 +354,11 @@ class SingleVideoActivity : BaseActivity() {
         super.onResume()
         hideSystemUi()
         MusicManager.getInstance().pauseMusic()
-
-        viewModel.playVideo()
+        viewModel.checkForSubscription()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onStop() {
+        super.onStop()
         viewModel.pauseVideo()
     }
 
