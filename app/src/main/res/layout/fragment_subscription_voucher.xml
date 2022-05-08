@@ -60,10 +60,19 @@
     <TextView
         android:id="@+id/txtSubscriptionPrice"
         style="@style/Text.White.Bold.Voucher"
+        android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:layout_marginTop="@dimen/margin_padding_small"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintStart_toEndOf="@+id/txtSubscriptionPriceCurrency"
         app:layout_constraintTop_toBottomOf="@+id/voucherParent"
         tools:text="50,000" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionPriceCurrency"
+        style="@style/Text.White"
+        android:text="@string/currency"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionPrice"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionPrice" />
 
     <TextView
         style="@style/Text.White.Bold"
@@ -75,10 +84,19 @@
     <TextView
         android:id="@+id/txtSubscriptionTax"
         style="@style/Text.White.Bold.Voucher"
+        android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:layout_marginTop="@dimen/margin_padding_tiny"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintStart_toEndOf="@+id/txtSubscriptionTaxCurrency"
         app:layout_constraintTop_toBottomOf="@+id/txtSubscriptionPrice"
         tools:text="1,000" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionTaxCurrency"
+        style="@style/Text.White"
+        android:text="@string/currency"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionTax"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTax" />
 
     <TextView
         style="@style/Text.White.Bold"
@@ -90,9 +108,18 @@
     <TextView
         android:id="@+id/txtSubscriptionTotal"
         style="@style/Text.White.Bold.Voucher"
+        android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:layout_marginTop="@dimen/margin_padding_tiny"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintStart_toEndOf="@+id/txtSubscriptionTotalCurrency"
         app:layout_constraintTop_toBottomOf="@+id/txtSubscriptionTax"
         tools:text="51,000" />
+
+    <TextView
+        android:id="@+id/txtSubscriptionTotalCurrency"
+        style="@style/Text.White"
+        android:text="@string/currency"
+        app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionTotal"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTotal" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

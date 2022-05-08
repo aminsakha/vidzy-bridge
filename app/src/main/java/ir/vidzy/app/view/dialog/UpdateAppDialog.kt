@@ -85,7 +85,10 @@ class UpdateAppDialog : BaseDialog() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        onDismiss()
+        try {
+            onDismiss()
+        } catch (e: Exception) {
+        }
     }
 
 }

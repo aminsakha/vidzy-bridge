@@ -5,7 +5,6 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
@@ -25,8 +24,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
         private const val FIREBASE_OPEN_SEASON = "open_season"
-        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE = "open_subscription_from_profile_page"
-        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE = "open_subscription_from_single_page"
+        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE =
+            "open_subscription_from_profile_page"
+        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE =
+            "open_subscription_from_single_page"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
         private const val FIREBASE_CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
         private const val FIREBASE_CLICK_ON_BANNER = "click_on_banner"
@@ -37,7 +38,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
         private const val FIREBASE_CLICK_ON_PAY_BY_CREDIT = "click_on_pay_by_credit"
-        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "click_on_buy_subscription_button"
+        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
+            "click_on_buy_subscription_button"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
@@ -164,7 +166,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendAdTraceEvent(ADTRACE_CLICK_ON_FAVE , hashMap)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_FAVE, hashMap)
     }
 
     fun clickOnShare(title: String) {
@@ -238,9 +240,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
-            AdTrace.trackEvent(AdTraceEvent(key).apply {
-                setEventValue(hashMap.toString())
-            })
+            val adTraceEvent = AdTraceEvent(key)
+            hashMap?.forEach { map ->
+                adTraceEvent.addEventParameter(map.key, map.value)
+            }
+            AdTrace.trackEvent(adTraceEvent)
         }
     }
 

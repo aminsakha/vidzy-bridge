@@ -101,18 +101,10 @@
             android:layout_height="match_parent"/>
 
         <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnPlayVideo"
+            android:id="@+id/btnVideoAction"
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
-            app:ib_icon="@drawable/ic_play_button" />
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnFullScreenToggle"
-            style="@style/ImageButton.Small"
-            android:layout_alignParentLeft="true"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_fullscreen_toggle" />
+            app:ib_icon="@drawable/ic_lock_button" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"

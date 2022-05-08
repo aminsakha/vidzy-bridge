@@ -9,6 +9,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.android.synthetic.main.widget_no_data.view.*
 
 class NoData : FrameLayout {
@@ -37,12 +38,9 @@ class NoData : FrameLayout {
     }
 
     private fun initialView() {
-        btnNoDataAction.setOnClickListener(OnClickListener { view: View? ->
-            if (buttonClickListener != null) buttonClickListener!!.onClick(
-                view
-            )
-        })
-
+        btnNoDataAction.setVidzyClickListener {
+            buttonClickListener?.onClick(btnNoDataAction)
+        }
     }
 
     /**

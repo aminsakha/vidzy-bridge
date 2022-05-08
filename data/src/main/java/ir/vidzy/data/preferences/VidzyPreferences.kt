@@ -25,6 +25,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
 
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
+
+        private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -98,7 +100,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
         set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value) }
 
-    fun hasSubscription(): Boolean = (subscriptionTimeEnds - System.currentTimeMillis()) > 0
+    fun hasSubscription(): Boolean = isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
     /**
@@ -111,13 +113,23 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
-     * Update
+     * Promotion
      */
     var lastSeenPromotion: String?
         get() = sharedPreferences.getString(PREF_LAST_SEEN_PROMOTION, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_LAST_SEEN_PROMOTION, value)
         }
+
+    /**
+     * Sound
+     */
+    var backgroundSoundAllowed: Boolean
+        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_SOUND_ALLOWED, true)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_BACKGROUND_SOUND_ALLOWED, value)
+        }
+
 
 
     /**
@@ -132,6 +144,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_REFRESH_TOKEN)
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
+            remove(PREF_LAST_SEEN_PROMOTION)
         }.apply()
     }
 

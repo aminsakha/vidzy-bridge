@@ -198,7 +198,7 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
+        viewModel.videoNoData.observe(this) { noConnection ->
             if (noConnection) {
                 if (!viewModel.isHomeDataLoaded())
                     homeNoData.show()
@@ -269,12 +269,6 @@ class MainActivity : BaseActivity() {
                 // do nothing
             })
 
-        }
-
-        viewModel.subscriptionActivated.observe(this) { activated ->
-            if (activated) {
-                homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
-            }
         }
     }
 
@@ -445,7 +439,6 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
-        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onStart() {
