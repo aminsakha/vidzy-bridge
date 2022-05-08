@@ -100,7 +100,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 btnLoginAction.hide()
             } else {
-                if (!viewModel.canCreateNewUser() && !btnAbout.isVisible && !btnPrivacy.isVisible) {
+                if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser() && !btnAbout.isVisible && !btnPrivacy.isVisible) {
                     btnLoginAction.hide()
                 } else {
                     btnLoginAction.show()
