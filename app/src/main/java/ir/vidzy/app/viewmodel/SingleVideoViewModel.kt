@@ -44,7 +44,7 @@ class SingleVideoViewModel @Inject constructor(
     private var podStreamer: PodStreamer? = null
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
-    val newVideoIsPlaying: MutableLiveData<String> = MutableLiveData()
+    val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -76,7 +76,7 @@ class SingleVideoViewModel @Inject constructor(
         podStreamer?.pause()
 
         this.videoModel = videoModel
-        newVideoIsPlaying.value = videoModel.title
+        videoTitleChanged.value = videoModel.title
         getFavFromDb()
 
         // reload related videos
@@ -110,7 +110,7 @@ class SingleVideoViewModel @Inject constructor(
     private fun updateVideo(videoModel: VideoModel) {
         Logger.d("update video model, title is: ${videoModel.title}")
         this.videoModel = videoModel
-        newVideoIsPlaying.postValue(videoModel.title)
+        videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
         registerVideo(videoModel.entityId, true)
     }
@@ -344,8 +344,6 @@ class SingleVideoViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pauseVideo()
                             needSubscription.postValue(true)
-                            fullscreenStateChanged.postValue(false)
-
                         }
                         else -> {
                             eventManager.videoErrorEvent()

@@ -101,10 +101,10 @@
             android:layout_height="match_parent"/>
 
         <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnPlayVideo"
+            android:id="@+id/btnVideoAction"
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
-            app:ib_icon="@drawable/ic_play_button" />
+            app:ib_icon="@drawable/ic_lock_button" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
