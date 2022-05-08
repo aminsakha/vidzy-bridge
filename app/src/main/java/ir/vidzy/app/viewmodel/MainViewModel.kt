@@ -43,6 +43,7 @@ class MainViewModel @Inject constructor(
     private var hasMoreVideos = true
     val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val videoNoData: MutableLiveData<Boolean> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -101,14 +102,16 @@ class MainViewModel @Inject constructor(
     fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
 
     private fun getHomeVideos() {
-        if (!hasConnection())
+        if (!hasConnection()) {
+            handleNoVideo()
             return
+        }
 
         if (!hasMoreVideos)
             return
 
         videosLoading.value = true
-        noConnectionError.value = false
+        videoNoData.value = false
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
                 is Result.Success -> {
@@ -130,7 +133,7 @@ class MainViewModel @Inject constructor(
 
     private fun handleNoVideo() {
         if (videosPageNumber == 1) {
-            noConnectionError.value = true
+            videoNoData.value = true
         }
         hasMoreVideos = false
     }

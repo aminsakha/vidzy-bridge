@@ -105,21 +105,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
         setPLayerRoundCorner()
-//        videoView.controllerAutoShow = false
-//        videoView.controllerShowTimeoutMs = 3000
-
-//        videoView.setControllerVisibilityListener { visibility ->
-//            if (visibility == View.VISIBLE) {
-//                videoTitle.unFade()
-//                btnFullScreenToggle.unFade()
-//            } else {
-//                videoTitle.fade()
-//                btnFullScreenToggle.fade()
-//            }
-//        }
-
-        btnFullScreenToggle.setVidzyClickListener { animateVideoToFullscreenAndBack() }
-
         btnBack.setVidzyClickListener { onBackPressed() }
 
         // fav
@@ -190,17 +175,25 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setLockedState() {
         videoLoading.stop()
-        btnPlayVideo.setIcon(R.drawable.ic_lock_button)
-        btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+        btnVideoAction.show()
+        videoImage.show()
+        btnVideoAction.setVidzyClickListener { showBuySubscriptionDialog() }
+        if (isFullScreen)
+            animateVideoToFullscreenAndBack()
     }
 
     private fun setNotLockedState() {
-        btnPlayVideo.setIcon(R.drawable.ic_play_button)
+        btnVideoAction.hide()
+        videoImage.gone()
     }
 
-    private fun setNotPlayVideo() {
-        btnPlayVideo.show()
-        videoView.setBackgroundResource(R.color.black_transparent_30)
+    private fun setPlayingState() {
+        if (!isFullScreen && !isFullScreenForFirstTime)
+            animateVideoToFullscreenAndBack()
+        videoImage.gone()
+        videoLoading.stop()
+        btnVideoAction.hide()
+        keepScreenOn()
     }
 
     private fun showBuySubscriptionDialog() {
@@ -252,10 +245,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
-            if (video.isLocked())
-                showBuySubscriptionDialog()
-            else
-                setVideo(video)
+            setVideo(video)
         })
     }
 
@@ -281,19 +271,14 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoIsLoading.observe(this) {
-            Logger.d("Video is Loading")
             videoLoading.changeState(it)
-            if (it) {
-                btnPlayVideo.hide()
-            }
+            if (it)
+                btnVideoAction.hide()
         }
 
         viewModel.needSubscription.observe(this) { locked ->
             if (locked) {
-                videoLoading.stop()
-                setNotPlayVideo()
                 setLockedState()
-                showBuySubscriptionDialog()
             } else {
                 setNotLockedState()
             }
@@ -302,21 +287,21 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
             Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
-                if (!isFullScreen && !isFullScreenForFirstTime)
-                    animateVideoToFullscreenAndBack()
-                videoImage.gone()
-                videoLoading.stop()
-                btnPlayVideo.hide()
-                keepScreenOn()
+                setPlayingState()
             } else {
                 if (!viewModel.isVideoLoading())
-                //btnPlayVideo.show()
                     disableKeepScreenOn()
             }
         }
 
-        viewModel.newVideoIsPlaying.observe(this) { title ->
-            videoTitle.text = title
+        viewModel.videoTitleChanged.observe(this) { newTitle ->
+            videoTitle.text = newTitle
+        }
+
+        viewModel.fullscreenStateChanged.observe(this) {
+            if (it) {
+                animateVideoToFullscreenAndBack()
+            }
 
         }
 
@@ -363,12 +348,11 @@ class SingleVideoActivity : BaseActivity() {
         super.onResume()
         hideSystemUi()
         MusicManager.getInstance().pauseMusic()
-
-        viewModel.playVideo()
+        viewModel.checkForSubscription()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onStop() {
+        super.onStop()
         viewModel.pauseVideo()
     }
 
@@ -431,6 +415,5 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
-//        videoView.hideController()
     }
 }
