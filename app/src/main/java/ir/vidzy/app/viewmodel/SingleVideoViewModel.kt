@@ -306,7 +306,8 @@ class SingleVideoViewModel @Inject constructor(
     private fun handleNoRelatedVideo() {
         if (relativeVideosPageNumber == 1)
             relativeVideosNoData.value = true
-        hasMoreRelatedVideo = false
+        else
+            hasMoreRelatedVideo = false
     }
 
     private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
