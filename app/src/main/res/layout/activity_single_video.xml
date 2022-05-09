@@ -98,11 +98,6 @@
             android:layout_width="match_parent"
             android:background="@color/black_transparent_10"/>
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView.Video"
-            android:layout_centerInParent="true"/>
-
         <ImageView
             android:id="@+id/videoImage"
             android:layout_width="match_parent"
@@ -113,6 +108,11 @@
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
             app:ib_icon="@drawable/ic_lock_button" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/videoLoading"
+            style="@style/LottieLoadingView.Video"
+            android:layout_centerInParent="true"/>
 
         <TextView
             android:id="@+id/videoTitle"
