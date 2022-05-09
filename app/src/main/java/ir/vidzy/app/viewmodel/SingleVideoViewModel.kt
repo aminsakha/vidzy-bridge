@@ -52,7 +52,6 @@ class SingleVideoViewModel @Inject constructor(
     val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
-    private var readyForFirstTime = true
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -85,8 +84,6 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
         videoIsLoading.value = true
-        readyForFirstTime = true
-
         getRelativeVideos()
     }
 
@@ -142,7 +139,6 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onRegister(content: String) {
         Logger.d("on video registered")
-        sendPlayVideoEvent(getVideoTitle())
         videoIsLoading.postValue(false)
     }
 
@@ -154,7 +150,9 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onEndVideo(content: String) {
         Logger.d("video End, videoHash is: $content")
+
         eventManager.videoEndEvent()
+
         videoIsPlaying.postValue(false)
         // play next video
         relativeVideos.value?.let { playList ->
@@ -316,6 +314,7 @@ class SingleVideoViewModel @Inject constructor(
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {
+                        sendPlayVideoEvent(getVideoTitle())
                         if (resetPlayer) {
                             podStreamer?.resetAndNextMedia(
                                 userToken,
@@ -459,7 +458,6 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
-        readyForFirstTime = false
         viewModelScope.launch {
             videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
         }

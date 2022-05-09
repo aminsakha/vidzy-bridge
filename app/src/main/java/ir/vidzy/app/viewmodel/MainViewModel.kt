@@ -12,6 +12,7 @@ import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
@@ -43,7 +44,7 @@ class MainViewModel @Inject constructor(
     private var hasMoreVideos = true
     val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    val videoNoData: MutableLiveData<Boolean> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -102,16 +103,11 @@ class MainViewModel @Inject constructor(
     fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
 
     private fun getHomeVideos() {
-        if (!hasConnection()) {
-            handleNoVideo()
-            return
-        }
-
         if (!hasMoreVideos)
             return
 
         videosLoading.value = true
-        videoNoData.value = false
+        videoEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
                 is Result.Success -> {
@@ -123,17 +119,21 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    handleNoVideo()
-                    handleError(result.error)
+                    handleNoVideo(result.error)
                 }
             }
             videosLoading.value = false
         }
     }
 
-    private fun handleNoVideo() {
+    private fun handleNoVideo(error: Error? = null) {
         if (videosPageNumber == 1) {
-            videoNoData.value = true
+            videoEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
         }
         hasMoreVideos = false
     }
@@ -143,9 +143,6 @@ class MainViewModel @Inject constructor(
      */
 
     private fun getAllSerials() {
-        if (!hasConnection())
-            return
-
         serialsLoading.value?.let {
             if (it)
                 return

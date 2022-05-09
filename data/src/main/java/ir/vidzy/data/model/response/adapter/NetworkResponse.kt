@@ -23,7 +23,7 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
     /**
      * Network error, such no internet connection
      */
-    data class NetworkError(val error: IOException) : NetworkResponse<Nothing, Nothing>()
+    data class NetworkError(val error: Throwable?) : NetworkResponse<Nothing, Nothing>()
 
     /**
      * For example, json parsing error
