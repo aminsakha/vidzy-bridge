@@ -6,8 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -40,6 +40,7 @@ class MainActivity : BaseActivity() {
 
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
+        private const val TOAST_DELAY_TIME: Long = 1000
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -180,7 +181,9 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this, duration = Toast.LENGTH_LONG)
+            Handler(Looper.getMainLooper()).postDelayed({
+                messageEvent.showToast(this)
+            }, TOAST_DELAY_TIME)
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
