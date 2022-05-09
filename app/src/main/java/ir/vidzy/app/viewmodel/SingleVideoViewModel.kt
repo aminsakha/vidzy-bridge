@@ -126,7 +126,7 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onStreamReady() {
         Logger.d("Stream Ready!")
-        podStreamer?.setBaseUrl(if (BuildConfig.DEBUG) ServerType.SANDBOX else ServerType.MAIN)
+        podStreamer?.setBaseUrl(ServerType.MAIN)
     }
 
     override fun onStreamerExpired() {
@@ -311,6 +311,7 @@ class SingleVideoViewModel @Inject constructor(
     private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
+            delay(5000)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {

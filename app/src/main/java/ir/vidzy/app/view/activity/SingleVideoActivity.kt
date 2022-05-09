@@ -105,17 +105,25 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
         setPLayerRoundCorner()
-        btnBack.setVidzyClickListener { onBackPressed() }
+        btnBack.setVidzyClickListener {
+            if (!isFullScreen)
+                onBackPressed()
+        }
 
         // fav
-        btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
+        btnFav.setVidzyClickListener {
+            if (!isFullScreen)
+                viewModel.switchFavStatus()
+        }
         btnShare.setVidzyClickListener {
-            viewModel.sendClickOnShare()
-            sharePost(
-                getString(R.string.video_share_description, viewModel.getVideoTitle())
-                        + "\r\n"
-                        + shareUrl()
-            )
+            if (!isFullScreen) {
+                viewModel.sendClickOnShare()
+                sharePost(
+                    getString(R.string.video_share_description, viewModel.getVideoTitle())
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
         }
 
         // relative videos
@@ -184,7 +192,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setNotLockedState() {
         btnVideoAction.hide()
-        videoImage.gone()
     }
 
     private fun setPlayingState() {
