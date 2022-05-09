@@ -110,9 +110,6 @@ class ProfileViewModel @Inject constructor(
             return
         }
 
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 
@@ -139,8 +136,6 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun getAvatars() {
-        if (!hasConnection())
-            return
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.getAvatars()) {
                 is Result.Success -> {
@@ -158,9 +153,6 @@ class ProfileViewModel @Inject constructor(
      * Log out
      */
     fun logout() {
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 

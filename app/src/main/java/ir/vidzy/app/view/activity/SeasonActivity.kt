@@ -10,13 +10,13 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
-import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_season.*
 
 @AndroidEntryPoint
@@ -157,22 +157,16 @@ class SeasonActivity : BaseActivity() {
             }
         }
 
-        viewModel.noVideosFound.observe(this) {
-            if (it) {
-                showNoDataView()
-            } else {
-                seasonNoData.fade()
-            }
-        }
-
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            if (noConnection) {
-                if (!viewModel.isSeasonDataLoaded())
-                    showNoConnectionView()
-            } else {
-                // hide noData
-                seasonNoData.hide()
-            }
+        viewModel.videosEmptyState.observe(this) { state ->
+            if (!viewModel.isDataLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showNoConnectionView()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideEmptyStateView()
+                    else -> showNoServerView()
+                }
+            else
+                hideEmptyStateView()
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -185,28 +179,41 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun showNoConnectionView() {
-        if (seasonNoData.isFade()) {
-            seasonNoData.show()
-            seasonNoData.setData(
-                R.drawable.ic_no_connection,
-                R.string.error_no_network_try_again,
-                R.string.retry
-            ) {
-                seasonNoData.fade()
-                viewModel.reloadData()
-            }
-            YoYo.with(Techniques.FadeIn).duration(500).playOn(seasonNoData)
+        seasonNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            hideEmptyStateView()
+            viewModel.reloadData()
+        }
+    }
+
+    private fun showNoServerView() {
+        seasonNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_server_timeout,
+            R.string.retry
+        ) {
+            hideEmptyStateView()
+            viewModel.reloadData()
         }
     }
 
     private fun showNoDataView() {
+        seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
+        showEmptyStateView()
+    }
+
+    private fun showEmptyStateView() {
         if (seasonNoData.isFade()) {
             seasonNoData.show()
-            seasonNoData.setData(
-                R.drawable.ic_no_video,
-                R.string.season_not_found_error
-            )
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(seasonNoData)
         }
+    }
+
+    private fun hideEmptyStateView() {
+        seasonNoData.fade()
     }
 
     override fun onResume() {

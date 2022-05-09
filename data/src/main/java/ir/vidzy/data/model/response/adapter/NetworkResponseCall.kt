@@ -1,5 +1,6 @@
 package ir.vidzy.data.model.response.adapter
 
+import com.example.checkconnectivity.CheckConnectivityModule
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
@@ -67,9 +68,10 @@ internal class NetworkResponseCall<S : Any, E : Any>(
             }
 
             override fun onFailure(call: Call<S>, throwable: Throwable) {
-                val networkResponse = when (throwable) {
-                    is IOException -> NetworkResponse.NetworkError(throwable)
-                    else -> NetworkResponse.UnknownError(null)
+                val networkResponse = if (CheckConnectivityModule.checkHasConnectionAndInternet() == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                    NetworkResponse.UnknownError(throwable)
+                } else {
+                    NetworkResponse.NetworkError(throwable)
                 }
                 callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
             }

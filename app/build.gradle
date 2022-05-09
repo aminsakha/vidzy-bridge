@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 1
 def versionMinor = 0
 def versionPatch = 0
-def versionDebug = 12
+def versionDebug = 13
 
 
 android {
@@ -182,11 +182,6 @@ dependencies {
     implementation deps.coroutines.core
     implementation deps.coroutines.android
 
-    //HTTP
-    implementation deps.retrofit.runtime
-    implementation deps.retrofit.gson
-    implementation deps.okhttp_logging_interceptor
-    implementation deps.network_connection
 
     //Database
     implementation deps.room.runtime
