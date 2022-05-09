@@ -100,12 +100,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 btnLoginAction.hide()
             } else {
-                if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser() && !btnAbout.isVisible && !btnPrivacy.isVisible) {
-                    btnLoginAction.hide()
-                } else {
                     btnLoginAction.show()
-                }
             }
+
+            if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
+                btnLoginAction.hide()
+            }
+
         }
 
         viewModel.backPressedDisabled.observe(this) { disabled ->
