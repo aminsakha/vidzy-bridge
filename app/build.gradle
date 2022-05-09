@@ -11,7 +11,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 4
-def versionPatch = 1
+def versionPatch = 2
 def versionDebug = 1
 
 android {
@@ -53,7 +53,7 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-            manifestPlaceholders = [deepLinkRouterHost: DEBUG_DEEP_LINK_BASE_URL]
+            manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
@@ -69,7 +69,7 @@ android {
         }
 
         release {
-            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
+            manifestPlaceholders = [deepLinkRouterHost: "web.parandehapp.ir"]
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
