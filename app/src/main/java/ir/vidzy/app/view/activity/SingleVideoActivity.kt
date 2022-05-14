@@ -20,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
@@ -128,10 +129,26 @@ class SingleVideoActivity : BaseActivity() {
 
         // relative videos
         initRelativeVideosList()
-        relativeNoData.setData(R.string.video_related_not_found, R.string.retry) {
+    }
+
+    private fun showRelatedNoInternetEmptyState() {
+        relativeNoData.setData(R.string.error_no_network, R.string.retry) {
+            hideRelatedEmptyState()
             viewModel.getRelativeVideos()
         }
+        relativeNoData.show()
+    }
 
+    private fun showRelatedServerEmptyState() {
+        relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
+            hideRelatedEmptyState()
+            viewModel.getRelativeVideos()
+        }
+        relativeNoData.show()
+    }
+
+    private fun hideRelatedEmptyState() {
+        relativeNoData.hide()
     }
 
     private fun shareUrl(): String {
@@ -333,17 +350,18 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.relativeVideosNoData.observe(this) {
-            if (it)
-                relativeNoData.unFade()
-            else
-                relativeNoData.fade()
+        viewModel.relativeEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showRelatedNoInternetEmptyState()
+                EmptyStateCause.None -> hideRelatedEmptyState()
+                else -> showRelatedServerEmptyState()
+            }
         }
 
         viewModel.relativeVideos.observe(this) { videos ->
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
-                relativeNoData.fade()
+                hideRelatedEmptyState()
             }
         }
         viewModel.video.observe(this) {
@@ -406,9 +424,9 @@ class SingleVideoActivity : BaseActivity() {
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
-                            relativeNoData.unFade()
+                            relativeNoData.show()
                         } else {
-                            relativeNoData.fade()
+                            hideRelatedEmptyState()
                         }
                     }
                 }

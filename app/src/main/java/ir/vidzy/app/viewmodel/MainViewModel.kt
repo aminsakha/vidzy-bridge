@@ -134,8 +134,8 @@ class MainViewModel @Inject constructor(
             })
         } else {
             error?.let { handleError(it) }
+            hasMoreVideos = false
         }
-        hasMoreVideos = false
     }
 
     /**
