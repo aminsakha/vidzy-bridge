@@ -11,7 +11,7 @@ plugins {
 //app versioning
 def versionMajor = 0
 def versionMinor = 4
-def versionPatch = 0
+def versionPatch = 2
 def versionDebug = 1
 
 android {
@@ -22,9 +22,9 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Parandeh.${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Parandeh_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", versionName)
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
 
 
@@ -227,7 +227,6 @@ sonarqube {
 android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
-        def versionCode = variant.versionCode
-        outputFileName = "Parandeh_${versionCode}_${versionName}.apk"
+        outputFileName = "${versionName}.apk"
     }
 }
