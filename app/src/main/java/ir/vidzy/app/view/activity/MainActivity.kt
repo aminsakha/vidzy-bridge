@@ -41,7 +41,6 @@ class MainActivity : BaseActivity() {
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
         private const val TOAST_DELAY_TIME: Long = 1000
-        private const val BACKGROUND_MUSIC_DELAY_TIME: Long = 500
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -274,14 +273,12 @@ class MainActivity : BaseActivity() {
 
         // background music
         viewModel.isMute.observe(this) { isMute ->
-            Handler(Looper.getMainLooper()).postDelayed({
-                changeStateOfBgSongImage(isMute)
-                if (isMute) {
-                    viewModel.muteBackgroundMusic()
-                } else {
-                    viewModel.unMuteBackgroundMusic()
-                }
-            }, BACKGROUND_MUSIC_DELAY_TIME)
+            changeStateOfBgSongImage(isMute)
+            if (isMute) {
+                viewModel.muteBackgroundMusic()
+            } else {
+                viewModel.unMuteBackgroundMusic()
+            }
         }
     }
 
@@ -443,14 +440,14 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        viewModel.initializeBackgroundMusic()
+        viewModel.initializeBackgroundMusicState()
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
     }
 
     override fun onStart() {
-        viewModel.playMainIntro(this)
+        viewModel.initializeMediaPlayer(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)

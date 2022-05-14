@@ -3,6 +3,9 @@ package ir.vidzy.app.util;
 import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.util.Log;
+
+import org.jetbrains.annotations.NotNull;
 
 import ir.vidzy.app.R;
 
@@ -63,6 +66,7 @@ public class MusicManager {
                 public void onCompletion(final MediaPlayer mp) {
                     try {
                         stopMusic();
+                        Log.d("playmusic", "onCompletion: ");
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -150,4 +154,8 @@ public class MusicManager {
             splashMediaPlayer.stop();
     }
 
+    public void initializeMediaPlayer(@NotNull Context context, int soundResourceId, boolean loop) {
+        mMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+        mMediaPlayer.setLooping(loop);
+    }
 }

@@ -292,7 +292,11 @@ class MainViewModel @Inject constructor(
         return baseRepositoryUseCase.readMusicState()
     }
 
-    fun initializeBackgroundMusic() {
+    fun initializeMediaPlayer(context: Context) {
+        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    }
+
+    fun initializeBackgroundMusicState() {
         isMute.value = readMusicState()
     }
 
