@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -17,7 +16,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
@@ -43,6 +41,7 @@ class MainActivity : BaseActivity() {
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
         private const val TOAST_DELAY_TIME: Long = 1000
+        private const val BACKGROUND_MUSIC_DELAY_TIME: Long = 500
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -272,6 +271,18 @@ class MainActivity : BaseActivity() {
             })
 
         }
+
+        // background music
+        viewModel.isMute.observe(this) { isMute ->
+            Handler(Looper.getMainLooper()).postDelayed({
+                changeStateOfBgSongImage(isMute)
+                if (isMute) {
+                    viewModel.muteBackgroundMusic()
+                } else {
+                    viewModel.unMuteBackgroundMusic()
+                }
+            }, BACKGROUND_MUSIC_DELAY_TIME)
+        }
     }
 
     private fun scrollToTheTop() {
@@ -283,18 +294,6 @@ class MainActivity : BaseActivity() {
                 }
             }
         } catch (e: Exception) {
-        }
-
-        viewModel.isMute.observe(this) { isMute ->
-
-            Handler(Looper.getMainLooper()).postDelayed({
-                changeStateOfBgSongImage(isMute)
-                if (isMute) {
-                    MusicManager.getInstance().muteMusic()
-                } else {
-                    MusicManager.getInstance().unMuteMusic()
-                }
-            }, 500)
         }
     }
 
@@ -444,8 +443,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        viewModel.isMute.value = viewModel.readMusicState()
-
+        viewModel.initializeBackgroundMusic()
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()

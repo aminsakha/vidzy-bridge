@@ -288,19 +288,20 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnVideo(title)
     }
 
-    fun setMusicState(isMute: Boolean) {
-        baseRepositoryUseCase.setMusicState(isMute)
-    }
-
-    fun readMusicState(): Boolean {
+    private fun readMusicState(): Boolean {
         return baseRepositoryUseCase.readMusicState()
     }
 
+    fun initializeBackgroundMusic() {
+        isMute.value = readMusicState()
+    }
 
-    fun backgroundDelay(timeMillis: Long) {
-        viewModelScope.launch {
-            delay(500)
-        }
+    fun muteBackgroundMusic() {
+        MusicManager.getInstance().muteMusic()
+    }
+
+    fun unMuteBackgroundMusic() {
+        MusicManager.getInstance().unMuteMusic()
     }
 
 
