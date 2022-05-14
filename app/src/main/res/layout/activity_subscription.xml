@@ -2,7 +2,9 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
@@ -29,6 +31,17 @@
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
         app:layout_constraintTop_toTopOf="@id/topGuideline" />
+
+    <TextView
+        android:id="@+id/txtSelectedPlanTitle"
+        style="@style/Text.White.Bold"
+        android:text="@string/subscription_plan_dialog_title"
+        android:textSize="@dimen/text_size_xHeader"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/subscriptionContentFrame"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        />
 
     <TextView
         android:id="@+id/btnSubscriptionAction"
@@ -64,7 +77,7 @@
         android:id="@+id/btnBack"
         style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

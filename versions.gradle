@@ -6,69 +6,79 @@ ext.deps = [:]
 ext.versions = [:]
 
 def versions = [:]
-versions.android_gradle_plugin = '4.2.1'
+versions.android_gradle_plugin = '7.1.3'
 versions.annotations = "1.2.0"
 //kotlin
-versions.kotlin = "1.5.0"
-versions.core_ktx = "1.5.0"
-versions.activity_ktx = "1.2.3"
-versions.fragment_ktx = "1.3.4"
+versions.kotlin = "1.6.10"
+versions.core_ktx = "1.7.0"
+versions.activity_ktx = "1.4.0"
+versions.fragment_ktx = "1.4.0"
 //Google & Firebase
-versions.playservice_gradle_plugin = "4.3.8"
+versions.playservice_gradle_plugin = '4.3.10'
+versions.playservice_auth = "17.0.0"
+versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
 versions.crashlytics_gradle_plugin = "2.4.1"
-//App Metrica
-versions.metrica  = "3.16.2"
+// SonarQube
+versions.sonar = "3.3"
+
 //UI
-versions.appcompat = "1.3.0"
-versions.material = "1.1.0"
+versions.appcompat = "1.4.1"
+versions.material = "1.5.0"
 versions.vector = "1.1.0"
 versions.browser = "1.3.0"
 versions.cardview = "1.0.0"
-versions.recyclerview = "1.2.0"
-versions.swipeToRefresh = "1.0.0"
+versions.recyclerview = "1.2.1"
+versions.swipeToRefresh = "1.1.0"
 versions.viewpager = "1.0.0"
-versions.constraint_layout = "2.0.4"
+versions.constraint_layout = "2.1.2"
 versions.otp_view = "2.1.2"
 versions.material_dialog = "3.3.0"
 versions.material_rey = "1.3.1"
 versions.shaped_layout = "1.4.7"
 versions.ratingbar = "1.4.0"
-versions.lottie = "3.7.0"
+versions.lottie = "4.2.2"
 //Exo PLayer
 versions.exo_player = "2.15.1"
 versions.video_layout = "1.3"
+//Pod Stream
+versions.pod_stream = "1.4-1-SNAPSHOT"
+
 //Animation
 versions.yoyo = "2.4"
 versions.additive_animation = "1.9.1"
 //DI
-versions.hilt = "2.28-alpha"
-versions.hilt_androidx = "1.0.0-alpha01"
+versions.hilt = "2.38.1"
+versions.hilt_androidx = "1.0.0"
 //Architecture Component
-versions.lifecycle = "2.3.0"
-versions.combine_livedata = "1.2.1"
+versions.lifecycle = "2.4.0"
+versions.combine_livedata = "2.0.0"
 //HTTP Requests
-versions.retrofit = "2.6.4"
-versions.logging_interceptor = "3.10.0"
+versions.retrofit = "2.9.0"
+versions.logging_interceptor = "4.9.3"
 versions.gson = "2.8.6"
 //Network connectivity
-versions.network_connection = "1.0.2"
+versions.network_connection = "1.0.4"
 //Database
-versions.room = "2.3.0"
+versions.room = "2.4.1"
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
 //Async
-versions.coroutines = "1.5.0"
-versions.eventbus = "3.2.0"
+versions.coroutines = "1.6.0"
+versions.eventbus = "3.3.1"
 //Image Loading
-versions.glide = "4.11.0"
+versions.glide = "4.12.0"
 
 //Crash Reporting library
 versions.crash_reporter = "1.1.0"
 // Logger
 versions.logger = "2.2.0"
+
 //Metrix
-versions.metrix ="1.0.5"
+versions.metrix ="1.1.5"
+//AdTrace
+versions.adtrace ="2.1.0"
+versions.install_referrer ="1.1.2"
 
 versions.multidex = "2.0.1"
 
@@ -84,10 +94,9 @@ versions.coroutines_test = "1.4.1"
 versions.hamcrest = "2.2.0"
 
 def build_versions = [:]
-build_versions.min_sdk = 19
-build_versions.compile_sdk = 29
-build_versions.target_sdk = 29
-build_versions.build_tools = "30.0.2"
+build_versions.min_sdk = 21
+build_versions.compile_sdk = 31
+build_versions.target_sdk = 31
 ext.build_versions = build_versions
 
 
@@ -97,14 +106,21 @@ deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions
 
 //PlayService & Firebase
 deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
+deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.playservice_auth"
+deps.playservice_ads = "com.google.android.gms:play-services-ads-identifier:$versions.playservice_ads"
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"
 deps.firebase_messaging = "com.google.firebase:firebase-messaging"
 deps.crashlytics_gradle_plugin = "com.google.firebase:firebase-crashlytics-gradle:$versions.crashlytics_gradle_plugin"
 deps.firebase_crashlytics = "com.google.firebase:firebase-crashlytics"
 
+deps.sonar = "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:$versions.sonar"
+
 //Metrix
 deps.metrix = "ir.metrix:metrix:$versions.metrix"
+//AdTrace
+deps.adtrace = "io.adtrace:android-sdk:$versions.adtrace"
+deps.install_referrer = "com.android.installreferrer:installreferrer:$versions.install_referrer"
 
 deps.annotations = "androidx.annotation:annotation:$versions.annotations"
 deps.app_compat = "androidx.appcompat:appcompat:$versions.appcompat"
@@ -130,7 +146,10 @@ deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
 deps.additive_animation = "at.wirecube:additive_animations:${versions.additive_animation}"
 
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
+deps.exo_player_hls = "com.google.android.exoplayer:exoplayer-hls:$versions.exo_player"
 deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layout"
+
+deps.pod_stream = "com.github.FanapSoft:offlinestreamsdk-beta:$versions.pod_stream"
 
 deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
 deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"
@@ -139,8 +158,8 @@ deps.fragment_ktx = "androidx.fragment:fragment-ktx:$versions.fragment_ktx"
 
 def hilt = [:]
 hilt.runtime = "com.google.dagger:hilt-android:$versions.hilt"
+hilt.core = "com.google.dagger:hilt-core:$versions.hilt"
 hilt.compiler = "com.google.dagger:hilt-android-compiler:$versions.hilt"
-hilt.androidx = "androidx.hilt:hilt-lifecycle-viewmodel:$versions.hilt_androidx"
 hilt.androidx_compiler = "androidx.hilt:hilt-compiler:$versions.hilt_androidx"
 deps.hilt = hilt
 
@@ -185,6 +204,7 @@ deps.eventbus = "org.greenrobot:eventbus:$versions.eventbus"
 def glide = [:]
 glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
 glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
+glide.annotation = "com.github.bumptech.glide:annotations:$versions.glide"
 deps.glide = glide
 
 deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_reporter"
@@ -208,14 +228,11 @@ ext.versions = versions
 
 //Repositories
 static def addRepos(RepositoryHandler handler) {
+    handler.mavenLocal()
     handler.google()
     handler.jcenter()
     handler.mavenCentral()
     handler.maven { url "https://jitpack.io" }
-    // Reactive network library
-    handler.maven { url "https://dl.bintray.com/andreyberyukhov/FlowReactiveNetwork" }
-    // pod chat
-    handler.maven { url "https://s3.amazonaws.com/repo.commonsware.com" }
     // cache manager
     handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
 }

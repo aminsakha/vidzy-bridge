@@ -1,18 +1,22 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.text.bold
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.openUrlInChromeTab
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
 
-class SubscriptionSetVoucherFragment  : BaseFragment() {
+class SubscriptionSetVoucherFragment : BaseFragment() {
 
     override fun fragmentTag(): String = " SetVoucherFragment"
 
@@ -23,13 +27,12 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        viewModel =  ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
         return inflater.inflate(R.layout.fragment_subscription_voucher, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         initView()
         initObservers()
     }
@@ -40,9 +43,9 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
     }
 
     private fun setPrices() {
-        txtSubscriptionPrice.text = viewModel.price
-        txtSubscriptionTax.text = viewModel.tax
-        txtSubscriptionTotal.text = viewModel.total
+        txtSubscriptionPrice.text = viewModel.price.toCurrency()
+        txtSubscriptionTax.text = viewModel.tax.toCurrency()
+        txtSubscriptionTotal.text = viewModel.total.toCurrency()
     }
 
     private fun initObservers() {
@@ -52,7 +55,6 @@ class SubscriptionSetVoucherFragment  : BaseFragment() {
             }
         }
     }
-
 
 
 }

@@ -1,48 +1,66 @@
 package ir.vidzy.app.view.activity
 
-import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
+import android.util.Log
+import android.view.View
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
+import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.helper.AppSignatureHashHelper
+import ir.vidzy.app.helper.SMSReceiver
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login.*
 
+
 @AndroidEntryPoint
-class LoginActivity : BaseActivity() {
+class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private val viewModel: LoginViewModel by viewModels()
-
+    private var smsReceiver: SMSReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_login)
-
+        viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
+
+        // just need to be called once!
+//        val appSign = AppSignatureHashHelper(this)
+//        Logger.e("App hash is : ${appSign.appSignatures[0]}")
     }
 
     private fun initView() {
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.isUserExists()
+                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
                 viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                viewModel.isDependentUsersState() -> {
+                    if (viewModel.canCreateNewUser()) {
+                        viewModel.showEnterUserData()
+                    } else
+                        this.message(message = R.string.max_dependent_user_count)
+                }
                 else -> viewModel.confirmOtpCode()
             }
         }
 
-        btnAbout.setVidzyClickListener{
+        btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
         }
 
-        btnPrivacy.setVidzyClickListener{
+        btnPrivacy.setVidzyClickListener {
             viewModel.showPrivacyPolicy()
         }
 
@@ -50,15 +68,16 @@ class LoginActivity : BaseActivity() {
             finish()
         }
 
-        btnBack.setVidzyClickListener{
+        btnBack.setVidzyClickListener {
             onBackPressed()
         }
     }
 
     private fun initObserver() {
         viewModel.currentState.observe(this) { loginState ->
-            when(loginState) {
+            when (loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
                 LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
                 LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
@@ -72,16 +91,22 @@ class LoginActivity : BaseActivity() {
             if (viewModel.isEnterPhoneNumState()) {
                 btnAbout.show()
                 btnPrivacy.show()
+                btnLoginAction.show()
             } else {
                 btnAbout.hide()
                 btnPrivacy.hide()
             }
 
-            if (viewModel.isAboutUsState() || viewModel.isPrivacyState())  {
+            if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 btnLoginAction.hide()
             } else {
-                btnLoginAction.show()
+                    btnLoginAction.show()
             }
+
+            if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
+                btnLoginAction.hide()
+            }
+
         }
 
         viewModel.backPressedDisabled.observe(this) { disabled ->
@@ -102,34 +127,95 @@ class LoginActivity : BaseActivity() {
                 hideLoadingDialog()
             }
         }
+
+        viewModel.startListeningForOtp.observe(this) { startListeneing ->
+            if (startListeneing)
+                listenForOtpCode()
+        }
+
+    }
+
+    /**
+     * Read Otp code from sms
+     * Start listening for SMS User Consent broadcasts from senderPhoneNumber
+     */
+    private fun listenForOtpCode() {
+        try {
+            smsReceiver = SMSReceiver()
+            smsReceiver?.setOTPListener(this)
+            val intentFilter = IntentFilter()
+            intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
+            this.registerReceiver(smsReceiver, intentFilter)
+            val client = SmsRetriever.getClient(this)
+            val task: Task<Void> = client.startSmsRetriever()
+            task.addOnSuccessListener(OnSuccessListener<Void?> {
+                Logger.d("SmsRetriever start successfully")
+            })
+            task.addOnFailureListener(OnFailureListener {
+                Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+            })
+        } catch (e: java.lang.Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun onOTPReceived(otp: String?) {
+        Logger.d("otp received, $otp")
+
+        otp?.let {
+            val otpCodeString = it.substring(0, 6)
+            val otpCode = otpCodeString.toIntOrNull()
+            otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+        }
+
+        smsReceiver?.let {
+            unregisterReceiver(it)
+            smsReceiver = null
+        }
+    }
+
+    override fun onOTPTimeOut() {
+        Logger.d("Otp retirver timeout")
+    }
+
+    override fun onOTPReceivedError(error: String?) {
+        Logger.d("Otp retirver has an error, $error")
     }
 
     /**
      * Fragments
      */
 
-    private fun showEnterMobileFragment(){
+    private fun showEnterMobileFragment() {
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterMobileFragment())
     }
 
-    private fun showEnterUserDataFragment(){
+    private fun showDependentUsersLoginFragment() {
+        btnLoginAction.text = getString(R.string.login_im_new_user)
+        showFragment(LoginDependentUsersFragment())
+    }
+
+    private fun showEnterUserDataFragment() {
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginEnterDataFragment())
     }
 
-    private fun showValidateCodeFragment(){
+    private fun showValidateCodeFragment() {
+        btnLoginAction.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 
-    private fun showAboutFragment(){
+    private fun showAboutFragment() {
         showFragment(LoginAboutFragment())
     }
 
-    private fun showPrivacyFragment(){
+    private fun showPrivacyFragment() {
         showFragment(LoginPrivacyFragment())
     }
 
     private fun showFragment(fragment: BaseFragment) {
-        showFragment(fragment, R.id.loginContentFrame)
+        showFragment(fragment, R.id.loginContentFrame, false)
     }
 
 
@@ -139,11 +225,19 @@ class LoginActivity : BaseActivity() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+
+        // Don't know if the broadcast receiver is registered yet. So, try-catch
+        smsReceiver?.let { unregisterReceiver(it) }
+    }
+
     private fun handleBackPressed() {
         when {
             viewModel.isEnterPhoneNumState() -> {
                 showMainActivity()
-            } else -> {
+            }
+            else -> {
                 viewModel.backToTheLastState()
             }
         }

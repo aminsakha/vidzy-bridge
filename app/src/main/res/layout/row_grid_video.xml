@@ -30,34 +30,38 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/search_video_item_height" />
 
-        <FrameLayout
-            android:id="@+id/videoLockParent"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_alignLeft="@+id/videoPicture"
-            android:layout_alignTop="@+id/videoPicture"
-            android:layout_alignRight="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
-            android:background="@drawable/bg_video_locked"
-            android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">
+<!--        <FrameLayout-->
+<!--            android:id="@+id/videoLockParent"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="match_parent"-->
+<!--            android:layout_alignLeft="@+id/videoPicture"-->
+<!--            android:layout_alignTop="@+id/videoPicture"-->
+<!--            android:layout_alignRight="@+id/videoPicture"-->
+<!--            android:layout_alignBottom="@+id/videoPicture"-->
+<!--            android:background="@drawable/bg_video_locked"-->
+<!--            android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">-->
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="@dimen/iconSize_xLarge"
-                android:layout_height="@dimen/iconSize_xLarge"
-                android:layout_gravity="center"
-                app:srcCompat="@drawable/ic_video_locked" />
+<!--            <androidx.appcompat.widget.AppCompatImageView-->
+<!--                android:layout_width="@dimen/iconSize_xLarge"-->
+<!--                android:layout_height="@dimen/iconSize_xLarge"-->
+<!--                android:layout_gravity="center"-->
+<!--                app:srcCompat="@drawable/ic_video_locked" />-->
 
 
-        </FrameLayout>
+<!--        </FrameLayout>-->
 
         <TextView
             android:id="@+id/txtTitle"
             style="@style/Text"
+            selectable="@{true}"
             android:layout_width="match_parent"
             android:layout_below="@+id/videoPicture"
-            android:layout_margin="@dimen/margin_padding_tiny"
+            android:layout_marginStart="@dimen/margin_padding_tiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
+            android:layout_marginEnd="@dimen/margin_padding_tiny"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
             android:ellipsize="marquee"
-            android:gravity="right"
+            android:gravity="center"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{video.title}"

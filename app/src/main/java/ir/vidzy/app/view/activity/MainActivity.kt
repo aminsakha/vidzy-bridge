@@ -6,29 +6,25 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
-import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.dialog.EditProfileDialog
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_search.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -41,7 +37,11 @@ class MainActivity : BaseActivity() {
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
         private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
 
+        private const val REDIRECT_URL_KEY = "redirectUrl"
+
+        private const val TOAST_DELAY_TIME: Long = 1000
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -49,13 +49,9 @@ class MainActivity : BaseActivity() {
 
     private var mainMenuVisible = false
 
-    private var editProfileDialog: DialogFragment? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
-        viewModel.updateActiveSubscriptionStatus()
 
         handleIntentData(intent)
         initView()
@@ -69,11 +65,6 @@ class MainActivity : BaseActivity() {
 
 
     private fun initView() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
-            homeNoData.hide()
-            viewModel.loadHomeData()
-        }
-
         // main menu
         initMainMenu()
         btnMainMenu.setVidzyClickListener {
@@ -90,7 +81,7 @@ class MainActivity : BaseActivity() {
         }
 
         // favourites products
-        userFavouritesParent.setVidzyClickListener {
+        userFavourites.setVidzyClickListener {
             if (viewModel.isLoggedIn()) {
                 startActivity(Intent(this, FavouritesActivity::class.java))
             } else {
@@ -118,7 +109,10 @@ class MainActivity : BaseActivity() {
 
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
             when {
-                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isVideo() -> {
+                    viewModel.sendClickOnVideo(video.title)
+                    SingleVideoActivity.showVideo(this, video)
+                }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -154,6 +148,26 @@ class MainActivity : BaseActivity() {
         })
     }
 
+    private fun showNoInternetEmptyState() {
+        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        homeNoData.show()
+    }
+
+    private fun showServerEmptyState() {
+        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        homeNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        homeNoData.hide()
+    }
+
     private fun changeShowMoreButtonState(show: Boolean) {
         if (show) {
             btnShowMore.show()
@@ -179,28 +193,32 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            userAvatar.loadAvatar(user.avatar)
+            userAvatar.getImageView().loadAvatar(user.avatar)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            Handler(Looper.getMainLooper()).postDelayed({
+                messageEvent.showToast(this)
+            }, TOAST_DELAY_TIME)
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
-                userAvatarParent.setVidzyClickListener {
+                userAvatar.setVidzyClickListener {
                     showLoginActivity(true)
                 }
             } else {
-                userAvatarParent.setVidzyClickListener {
-                    showEditProfileDialog()
+                userAvatar.setVidzyClickListener {
+                    ProfileActivity.showProfile(this)
                 }
             }
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            if (noConnection) {
-                if (!viewModel.isHomeDataLoaded())
-                    homeNoData.show()
-            } else {
-                // hide noData
-                homeNoData.hide()
+        viewModel.videoEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
             }
         }
 
@@ -214,16 +232,9 @@ class MainActivity : BaseActivity() {
         }
 
         // lists
-        viewModel.newQueryVideos.observe(this) { videoGroups ->
+        viewModel.homeVideos.observe(this) { videoGroups ->
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
-                scrollToTheTop()
-            }
-        }
-
-        viewModel.newTagsVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let {
-                (it as HomeVideosAdapter).addAll(videoGroups)
                 scrollToTheTop()
             }
         }
@@ -239,46 +250,39 @@ class MainActivity : BaseActivity() {
 
         // show update app dialog
         viewModel.updateReady.observe(this) { updateModel ->
-            if (updateModel.isUpdateReady)
-                DialogManager.showUpdateAppDialog(
-                    this,
-                    updateModel.title,
-                    updateModel.description,
-                    updateModel.newFeatures,
-                    onPositive = {
-                        openAppPageInMarket()
-                    },
-                    onDismiss = {
-                        if (updateModel.isForceUpdate)
-                            finish()
-                    }
-                )
-
+            DialogManager.showUpdateAppDialog(
+                this,
+                updateModel.title,
+                updateModel.description,
+                updateModel.newFeatures,
+                onPositive = {
+                    openAppPageInMarket(
+                        directLink = updateModel.link,
+                        podBoxLink = updateModel.podBoxLink
+                    )
+                },
+                onDismiss = {
+                    if (updateModel.isForceUpdate)
+                        finish()
+                }
+            )
         }
 
-        // edit profile
-        viewModel.dismissEditProfilePopup.observe(this) { dismiss ->
-            if (dismiss) {
-                editProfileDialog?.dismiss()
-            }
-        }
-
-        viewModel.avatars.observe(this) { avatars ->
-            editProfileDialog?.let {
-                (it as EditProfileDialog).setAvatars(avatars)
-            }
-        }
-
-        viewModel.userLoggedOut.observe(this) { loggedOut ->
-            if (loggedOut) {
+        viewModel.dataCleared.observe(this) { restart ->
+            if (restart)
                 resetApp()
-            }
         }
 
-        viewModel.subscriptionActivated.observe(this) { activated ->
-            if (activated) {
-                homeLists.adapter?.let { (it as HomeVideosAdapter).updateSubscriptionStatus() }
-            }
+        // show promotion dialog
+        viewModel.promotionReady.observe(this) { promotionModel ->
+            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                viewModel.seenThePromotion(promotionModel.id)
+                link?.let { openUrlInBrowser(it) }
+                viewModel.sendBannerClickedEvent()
+            }, onDismiss = {
+                // do nothing
+            })
+
         }
     }
 
@@ -286,19 +290,23 @@ class MainActivity : BaseActivity() {
         try {
             homeLists.post {
                 try {
-                    homeLists.scrollTo(0,0)
+                    homeLists.scrollTo(0, 0)
                 } catch (e: Exception) {
                 }
             }
         } catch (e: Exception) {
         }
 
-        viewModel.isMute.observe(this, { isMute ->
-            if (isMute)
-                playMute.setImageResource(R.drawable.ic_mute_bg_song)
-            else
-                playMute.setImageResource(R.drawable.ic_play_bg_song)
-        })
+        viewModel.isMute.observe(this) { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            playMute.setIcon(R.drawable.ic_mute_bg_song)
+        else
+            playMute.setIcon(R.drawable.ic_play_bg_song)
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -310,17 +318,37 @@ class MainActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
+            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+                var subscriptionId: Long? = null
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                    }
+                }
+
+                SubscriptionActivity.showSubscription(
+                    this,
+                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                    selectedSubscriptionId = subscriptionId
+                )
+            }
             link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SingleVideoActivity.showVideo(this, it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SingleVideoActivity.showVideo(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -329,13 +357,13 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SeasonActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SeasonActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
@@ -344,13 +372,13 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-                dataUri?.getQueryParameter("redirectUrl")?.substringAfterLast('/')?.let {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
                         SeasonActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
-                }?:dataUri?.lastPathSegment?.let {
+                } ?: dataUri?.lastPathSegment?.let {
                     try {
                         SeasonActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
@@ -359,47 +387,17 @@ class MainActivity : BaseActivity() {
                 }
             }
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                showEditProfileDialog()
+                ProfileActivity.showProfile(this)
             }
         }
     }
-
-    private fun showEditProfileDialog() {
-        editProfileDialog = DialogManager.showEditProfileDialog(
-            this,
-            viewModel.getUserName(this),
-            viewModel.getUserAge(),
-            viewModel.getUserAvatar(),
-            onNewData = { name, age, avatar ->
-                viewModel.updateProfile(name, age, avatar)
-            }, viewModel.getSubscriptionTimeLeft(), onBuySubscription = {
-                lifecycleScope.launch {
-                    editProfileDialog?.dismiss()
-                    delay(1000)
-                    SubscriptionActivity.showSubscription(this@MainActivity, BuildConfig.PAYMENT_REDIRECT_URL)
-                }
-            }, onLogout = {
-                showConfirmLogoutDialog()
-            })
-        viewModel.getAvatars()
-    }
-
-    private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialog(this,
-            getString(R.string.dialog_logout_message),
-            onPositive = {
-                viewModel.logout()
-            }, onNegative = {
-                // just dismiss dialog, do nothing
-            })
-    }
-
 
     /**
      *  MainMenu animations
      */
     private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX = resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
+        mainMenuParent.translationX =
+            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
         mainMenuVisible = false
     }
 
@@ -449,10 +447,12 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.isMute.value?.let {
+            changeStateOfBgSongImage(it)
+        }
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
-        viewModel.getSubscriptionTimeEnds()
     }
 
     override fun onStart() {

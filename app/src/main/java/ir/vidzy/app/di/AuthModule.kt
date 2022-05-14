@@ -5,12 +5,16 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.source.AuthDataSource
+import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IAuthRepository
@@ -18,9 +22,8 @@ import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(ViewModelComponent::class)
 abstract class AuthBindingModule {
-    @Singleton
     @Binds
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
 }
@@ -37,9 +40,12 @@ class AuthModule {
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
         subscriptionDataSource: SubscriptionDataSource,
+        favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
+        favDAO: FavDAO,
         vidzyPref: VidzyPreferences,
-        cacher: Cacher
-    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, userDAO, vidzyPref, cacher)
+        cacher: Cacher,
+        eventManager: EventManager
+    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, favouriteDataSource, userDAO, favDAO, vidzyPref, cacher, eventManager)
 
 }

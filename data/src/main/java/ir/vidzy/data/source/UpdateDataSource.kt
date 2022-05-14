@@ -1,18 +1,24 @@
 package ir.vidzy.data.source
 
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.UpdateInfoResponse
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Inject
 
 
 class UpdateDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
-    private val updateApiService: UpdateApiService
+    private val cacher: Cacher,
+    private val updateApiService: UpdateApiService,
+    private val authRepositoryUseCase: AuthRepositoryUseCase
 ) {
 
     /**
@@ -21,15 +27,21 @@ class UpdateDataSource @Inject constructor(
      */
 
     suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
-        if (vidzyPreferences.updateCheckedOnce)
-            return Result.Error(Error.Unknown)
+        if (vidzyPreferences.updateCheckedOnce) {
+            if (cacher.updateResponseCacheExists())
+                cacher.getUpdateResponse()?.let {
+                    if (it.isForceUpdate)
+                        return Result.Success(it)
+                }
+
+            return Result.Error(Error.CheckedOnce)
+        }
 
         return when (val response = updateApiService.checkForUpdate()) {
             is NetworkResponse.Success -> {
                 vidzyPreferences.updateCheckedOnce = true
-                val item = response.body.result?.get(0)
-                item?.let {
-                    return Result.Success(it.toDomain(currentVersionCode))
+                response.body.result?.get(0)?.let {
+                    return handleUpdateResponse(it, currentVersionCode)
                 }
                 return Result.Error(Error.Unknown)
             }
@@ -37,6 +49,35 @@ class UpdateDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    private suspend fun handleUpdateResponse(
+        updateInfo: UpdateInfoResponse,
+        currentVersionCode: Int
+    ): Result<UpdateInfo> {
+        var isForceUpdate = false
+        if (vidzyPreferences.isUserLoggedIn()) {
+            // first check for clear data
+            val clearDataVersion = try {
+                updateInfo.clearDataOnUpdate?.toInt() ?: kotlin.run { 0 }
+            } catch (e: Exception) {
+                0
+            }
+
+            if (currentVersionCode < clearDataVersion) {
+                // remove data
+                authRepositoryUseCase.revokeToken()
+                isForceUpdate = true
+            }
+        }
+
+        // set default video quality
+        vidzyPreferences.defaultVideoQuality =
+            updateInfo.defaultQuality ?: run { BuildConfig.GUEST_TOKEN }
+        val info = updateInfo.toDomain(currentVersionCode, isForceUpdate)
+        cacher.saveUpdateResponse(info)
+
+        return Result.Success(info)
     }
 
 

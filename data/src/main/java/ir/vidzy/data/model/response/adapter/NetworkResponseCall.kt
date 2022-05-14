@@ -1,8 +1,9 @@
 package ir.vidzy.data.model.response.adapter
 
-import android.util.Log
+import com.example.checkconnectivity.CheckConnectivityModule
 import okhttp3.Request
 import okhttp3.ResponseBody
+import okio.Timeout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Converter
@@ -23,50 +24,43 @@ internal class NetworkResponseCall<S : Any, E : Any>(
                 val error = response.errorBody()
 
                 if (response.isSuccessful) {
-                    if (body != null) {
-                        Log.d("Network", "success has body")
+                    body?.let {
                         callback.onResponse(
                             this@NetworkResponseCall,
                             Response.success(NetworkResponse.Success(body))
                         )
-                    } else {
-                        Log.d("Network", "success without body")
+                    } ?: kotlin.run {
                         // Response is successful but the body is null
                         callback.onResponse(
                             this@NetworkResponseCall,
                             Response.success(NetworkResponse.SuccessWithOutBody)
                         )
                     }
+
                 } else {
-                    val errorBody = when {
-                        error == null -> null
-                        error.contentLength() == 0L -> null
-                        else -> try {
-                            errorConverter.convert(error)
-                        } catch (ex: Exception) {
-                            null
-                        }
+                    val errorBody = try {
+                        errorConverter.convert(error)
+                    } catch (ex: Exception) {
+                        null
                     }
-                    when {
-                        code == HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                            Log.d("Network", "401 error")
+
+                    when (code) {
+                        HttpURLConnection.HTTP_UNAUTHORIZED -> {
                             callback.onResponse(
                                 this@NetworkResponseCall,
                                 Response.success(NetworkResponse.AuthenticationError(errorBody, code))
                             )
                         }
-                        errorBody != null -> {
-                            Log.d("Network", "error has body")
+                        in HttpURLConnection.HTTP_BAD_REQUEST until HttpURLConnection.HTTP_INTERNAL_ERROR -> {
                             callback.onResponse(
                                 this@NetworkResponseCall,
                                 Response.success(NetworkResponse.ApiError(errorBody, code))
                             )
                         }
                         else -> {
-                            Log.d("Network", "error without body")
-                            callback.onResponse(
+                            return callback.onResponse(
                                 this@NetworkResponseCall,
-                                Response.success(NetworkResponse.UnknownError(null))
+                                Response.success(NetworkResponse.ApiError(null, code))
                             )
                         }
                     }
@@ -74,9 +68,10 @@ internal class NetworkResponseCall<S : Any, E : Any>(
             }
 
             override fun onFailure(call: Call<S>, throwable: Throwable) {
-                val networkResponse = when (throwable) {
-                    is IOException -> NetworkResponse.NetworkError(throwable)
-                    else -> NetworkResponse.UnknownError(throwable)
+                val networkResponse = if (CheckConnectivityModule.checkHasConnectionAndInternet() == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                    NetworkResponse.UnknownError(throwable)
+                } else {
+                    NetworkResponse.NetworkError(throwable)
                 }
                 callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
             }
@@ -96,5 +91,7 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     }
 
     override fun request(): Request = delegate.request()
+
+    override fun timeout(): Timeout = delegate.timeout()
 
 }

@@ -8,7 +8,8 @@ import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
-class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) : ISubscriptionRepository {
+class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) :
+    ISubscriptionRepository {
 
     override fun saveSubscriptionTimeEnds(milliSeconds: Long) {
         subscriptionDataSource.setSubscriptionTimeLeft(milliSeconds)
@@ -16,9 +17,11 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override fun getSubscriptionTimeEnds(): Long = subscriptionDataSource.getSubscriptionTimeLeft()
 
-    override suspend fun getSubscriptionStatus(): Result<Long> {
-        return subscriptionDataSource.getActiveSubscriptionPlan()
-    }
+    override fun hasSubscription(): Boolean = subscriptionDataSource.hasSubscription()
+
+    override suspend fun updateSubscriptionStatus(): Result<Long> =
+        subscriptionDataSource.getActiveSubscriptionPlan()
+
 
     override suspend fun getAllSubscriptionPlans(
         page: Int,
@@ -27,9 +30,20 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getAllPlans(page, pageSize)
     }
 
-    override suspend fun checkVoucher(voucherHash: String): Result<Voucher> = subscriptionDataSource.checkVoucher(voucherHash)
+    override suspend fun checkVoucher(voucherHash: String): Result<Voucher> =
+        subscriptionDataSource.checkVoucher(voucherHash)
 
-    override suspend fun activeSubscriptionPlan(planId: Long, voucherHash: String?, redirectUri: String): Result<SubscriptionRequest> {
-        return subscriptionDataSource.requestPlans(planId, voucherHash, redirectUri)
+    override suspend fun activeSubscriptionPlan(
+        planId: Long,
+        voucherHash: String?,
+        redirectUri: String,
+        sendLinkToParent: Boolean
+    ): Result<SubscriptionRequest> {
+        return subscriptionDataSource.requestPlans(
+            planId,
+            voucherHash,
+            redirectUri,
+            sendLinkToParent
+        )
     }
 }

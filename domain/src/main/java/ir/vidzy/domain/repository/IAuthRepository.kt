@@ -1,6 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.DependentUser
 
 interface IAuthRepository {
 
@@ -18,8 +19,18 @@ interface IAuthRepository {
         name: String,
         age: Int,
         avatar: String?,
-        isUserExists: Boolean
+        isNewUser: Boolean,
+        deviceID: String?
     ): Result<Unit>
 
     suspend fun revokeToken(): Result<Unit>
+
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>>
+
+    suspend fun getUserInfoBySSOId(
+        ssoId: Long,
+        username: String,
+        active: Boolean
+    ): Result<DependentUser>
+
 }

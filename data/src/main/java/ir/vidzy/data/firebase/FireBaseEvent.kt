@@ -1,0 +1,257 @@
+package ir.vidzy.data.firebase
+
+
+import android.os.Bundle
+import com.google.firebase.analytics.FirebaseAnalytics
+import io.adtrace.sdk.AdTrace
+import io.adtrace.sdk.AdTraceEvent
+import ir.vidzy.data.BuildConfig
+import javax.inject.Inject
+
+/**
+ * Send event to Firebase and Metrix
+ */
+class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
+    companion object {
+        private const val ANALYTICS_EVENTS = "Events"
+
+        private const val FIREBASE_OPEN_APP_LOGIN_MODE = "click_on_login_button"
+        private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
+        private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
+        private const val FIREBASE_PLAY_VIDEO = "play_video"
+        private const val FIREBASE_START_REGISTER_VIDEO = "start_register_video"
+        private const val FIREBASE_VIDEO_ERROR = "play_video_error"
+        private const val FIREBASE_VIDEO_END = "play_video_end"
+        private const val FIREBASE_OPEN_COLLECTION = "open_collection"
+        private const val FIREBASE_OPEN_SEASON = "open_season"
+        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE =
+            "open_subscription_from_profile_page"
+        private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE =
+            "open_subscription_from_single_page"
+        private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
+        private const val FIREBASE_CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
+        private const val FIREBASE_CLICK_ON_BANNER = "click_on_banner"
+        private const val FIREBASE_CLICK_ON_FAVE = "click_on_fave_button"
+        private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
+        private const val FIREBASE_CLICK_ON_VIDEO = "click_on_video"
+        private const val FIREBASE_SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
+        private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
+        private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
+        private const val FIREBASE_CLICK_ON_PAY_BY_CREDIT = "click_on_pay_by_credit"
+        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
+            "click_on_buy_subscription_button"
+        private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
+        private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
+        private const val FIREBASE_SEND_USER_INFO = "send_user_info"
+        private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
+        private const val FIREBASE_GET_TOKEN = "get_token"
+
+
+        // AdTrace
+        private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
+        private const val ADTRACE_LOGIN_DEPENDENT_USER = "0yftu2"
+        private const val ADTRACE_SIGNUP_DEPENDENT_USER = "ju8n7s"
+        private const val ADTRACE_PLAY_VIDEO = "mvc3jq"
+        private const val ADTRACE_START_REGISTER_VIDEO = "1fvfcq"
+        private const val ADTRACE_VIDEO_ERROR = "wv5jz5"
+        private const val ADTRACE_VIDEO_END = "yrh0xy"
+        private const val ADTRACE_OPEN_COLLECTION = "i2hq9n"
+        private const val ADTRACE_OPEN_SEASON = "ax34yv"
+        private const val ADTRACE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE = "v3i9ma"
+        private const val ADTRACE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE = "0jeg8l"
+        private const val ADTRACE_CLICK_ON_ABOUT_US = "v6ynv5"
+        private const val ADTRACE_CLICK_ON_PRIVACY = "wscec4"
+        private const val ADTRACE_CLICK_ON_BANNER = "idgl76"
+        private const val ADTRACE_CLICK_ON_FAVE = "prx3go"
+        private const val ADTRACE_CLICK_ON_SHARE = "a7so2p"
+        private const val ADTRACE_CLICK_ON_VIDEO = "l83yub"
+        private const val ADTRACE_SELECT_SUBSCRIPTION_TO_BUY = "fst75n"
+        private const val ADTRACE_FAILED_PAYMENTS = "cj7ce7"
+        private const val ADTRACE_SUCCESSFUL_PAYMENTS = "z4gyzv"
+        private const val ADTRACE_CLICK_ON_PAY_BY_CREDIT = "dkt2ze"
+        private const val ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "8al1fb"
+        private const val ADTRACE_SEND_MOBILE_NUMBER = "z9yjx6"
+        private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
+        private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
+        private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
+        private const val ADTRACE_GET_TOKEN = "b1fx7n"
+    }
+
+    fun loginAsDependentUser() {
+        sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
+        sendAdTraceEvent(ADTRACE_LOGIN_DEPENDENT_USER)
+    }
+
+    fun signupAsDependentUser() {
+        sendFirebaseEvent(FIREBASE_SIGNUP_DEPENDENT_USER)
+        sendAdTraceEvent(ADTRACE_SIGNUP_DEPENDENT_USER)
+    }
+
+    fun clickOnAboutUs() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_ABOUT_US)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_ABOUT_US)
+    }
+
+    fun clickOnAboutUsOnPrivacy() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PRIVACY)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_PRIVACY)
+    }
+
+    fun clickOnBannerEvent() {
+        sendFirebaseEvent(ADTRACE_CLICK_ON_BANNER)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_BANNER)
+    }
+
+    fun playVideoEvent(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_PLAY_VIDEO, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_PLAY_VIDEO, hashMap)
+    }
+
+    fun startRegisterEvent() {
+        sendFirebaseEvent(FIREBASE_START_REGISTER_VIDEO)
+        sendAdTraceEvent(ADTRACE_START_REGISTER_VIDEO)
+    }
+
+    fun videoErrorEvent() {
+        sendFirebaseEvent(FIREBASE_VIDEO_ERROR)
+        sendAdTraceEvent(ADTRACE_VIDEO_ERROR)
+    }
+
+    fun videoEndEvent() {
+        sendFirebaseEvent(FIREBASE_VIDEO_END)
+        sendAdTraceEvent(ADTRACE_VIDEO_END)
+    }
+
+    fun openCollectionEvent(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_OPEN_COLLECTION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_OPEN_COLLECTION, hashMap)
+    }
+
+    fun openSeasonEvent(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_OPEN_SEASON, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_OPEN_SEASON, hashMap)
+    }
+
+
+    fun openSubscriptionFromProfilePage() {
+        sendFirebaseEvent(FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
+        sendAdTraceEvent(ADTRACE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE)
+    }
+
+    fun openSubscriptionFromSinglePage() {
+        sendFirebaseEvent(FIREBASE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
+        sendAdTraceEvent(ADTRACE_OPEN_SUBSCRIPTION_FROM_SINGLE_PAGE)
+    }
+
+    fun openAppLoginMode() {
+        sendFirebaseEvent(FIREBASE_OPEN_APP_LOGIN_MODE)
+        sendAdTraceEvent(ADTRACE_OPEN_APP_LOGIN_MODE)
+    }
+
+    fun clickOnFave(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_FAVE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_CLICK_ON_FAVE, hashMap)
+    }
+
+    fun clickOnShare(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SHARE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_CLICK_ON_SHARE, hashMap)
+    }
+
+    fun clickOnVideo(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_VIDEO, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_CLICK_ON_VIDEO, hashMap)
+    }
+
+    fun selectSubscriptionToBuy() {
+        sendFirebaseEvent(FIREBASE_SELECT_SUBSCRIPTION_TO_BUY)
+        sendAdTraceEvent(ADTRACE_SELECT_SUBSCRIPTION_TO_BUY)
+    }
+
+    fun failedPayments() {
+        sendFirebaseEvent(FIREBASE_FAILED_PAYMENTS)
+        sendAdTraceEvent(ADTRACE_FAILED_PAYMENTS)
+    }
+
+    fun successfulPayments() {
+        sendFirebaseEvent(FIREBASE_SUCCESSFUL_PAYMENTS)
+        sendAdTraceEvent(ADTRACE_SUCCESSFUL_PAYMENTS)
+    }
+
+    fun clickOnPayByCredit() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PAY_BY_CREDIT)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_PAY_BY_CREDIT)
+    }
+
+    fun clickOnBuySubscriptionButton() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
+    }
+
+    fun sendMobileNumber() {
+        sendFirebaseEvent(FIREBASE_SEND_MOBILE_NUMBER)
+        sendAdTraceEvent(ADTRACE_SEND_MOBILE_NUMBER)
+    }
+
+    fun selectUserFromList() {
+        sendFirebaseEvent(FIREBASE_SELECT_USER_FROM_LIST)
+        sendAdTraceEvent(ADTRACE_SELECT_USER_FROM_LIST)
+    }
+
+    fun sendUserInfo() {
+        sendFirebaseEvent(FIREBASE_SEND_USER_INFO)
+        sendAdTraceEvent(ADTRACE_SEND_USER_INFO)
+    }
+
+    fun sendOtpCode() {
+        sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
+        sendAdTraceEvent(ADTRACE_SEND_OTP_CODE)
+    }
+
+    fun getToken() {
+        sendFirebaseEvent(FIREBASE_GET_TOKEN)
+        sendAdTraceEvent(ADTRACE_GET_TOKEN)
+    }
+
+
+    private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
+        if (!BuildConfig.DEBUG) {
+            val adTraceEvent = AdTraceEvent(key)
+            hashMap?.forEach { map ->
+                adTraceEvent.addEventParameter(map.key, map.value)
+            }
+            AdTrace.trackEvent(adTraceEvent)
+        }
+    }
+
+    private fun sendFirebaseEvent(key: String, bundle: Bundle? = null) {
+        if (!BuildConfig.DEBUG) {
+            firebaseAnalytics.logEvent(key, bundle)
+        }
+    }
+
+}

@@ -9,6 +9,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -25,15 +26,21 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    fun hasSubscription() :Boolean {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return false
+        return vidzyPreferences.hasSubscription()
     }
 
     fun getSubscriptionTimeLeft() : Long = vidzyPreferences.subscriptionTimeEnds
@@ -43,19 +50,23 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun getActiveSubscriptionPlan() : Result<Long> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
-                    return Result.Success(getSubscriptionTimeLeft())
+                }?:kotlin.run {
+                    setSubscriptionTimeLeft(0)
                 }
-                Result.Error(Error.Unknown)
+                Result.Success(getSubscriptionTimeLeft())
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -64,6 +75,16 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        // first check if voucher used already or not!
+        val voucherUsageResponse = subscriptionApiService.getVoucherUsage(voucherHash)
+        if (voucherUsageResponse is NetworkResponse.Success && !voucherUsageResponse.body.result.isNullOrEmpty()) {
+            // voucher used already
+            return Result.Error(Error.AlreadyUsed)
+        }
+
         return when(val response = subscriptionApiService.checkVoucher(voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
@@ -72,10 +93,10 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.NotFound)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -83,11 +104,12 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String) : Result<SubscriptionRequest> {
+    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, voucherHash)) {
+        val voucher = arrayOf(voucherHash)
+        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, sendLinkToParent, voucher)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
@@ -95,17 +117,15 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
             is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Network)
+                Result.Error(Error.Internet)
             }
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
-
-
 
 }

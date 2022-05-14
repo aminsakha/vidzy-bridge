@@ -9,20 +9,17 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterDataBinding
-import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
-import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.HorizontalAvatarsAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.dialog_edit_profile.ageRangeList
-import kotlinx.android.synthetic.main.dialog_edit_profile.avatarsLoading
-import kotlinx.android.synthetic.main.dialog_edit_profile.userAvatar
 import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
-class LoginEnterDataFragment: BaseFragment() {
+class LoginEnterDataFragment : BaseFragment() {
 
     private lateinit var viewModel: LoginViewModel
 
@@ -35,7 +32,8 @@ class LoginEnterDataFragment: BaseFragment() {
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
 
-        val binding: FragmentLoginEnterDataBinding = DataBindingUtil.inflate(inflater, R.layout.fragment_login_enter_data, container, false)
+        val binding: FragmentLoginEnterDataBinding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_login_enter_data, container, false)
         binding.viewModel = viewModel
         return binding.root
     }
@@ -43,7 +41,6 @@ class LoginEnterDataFragment: BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        initAgeRange()
         initAvatarsList()
         initObservers()
     }
@@ -55,6 +52,12 @@ class LoginEnterDataFragment: BaseFragment() {
                 (it as HorizontalAvatarsAdapter).addAll(avatars)
             }
         }
+
+        viewModel.usernameError.observe(viewLifecycleOwner) { hasError ->
+            if (hasError)
+                YoYo.with(Techniques.Shake).playOn(edtUsernameLogin)
+        }
+
     }
 
     /**
@@ -66,13 +69,11 @@ class LoginEnterDataFragment: BaseFragment() {
         avatarList.setHasFixedSize(true)
         val adapter = HorizontalAvatarsAdapter(viewModel.getAvatars()) { selectedAvatar ->
             viewModel.userAvatar = selectedAvatar
-            userAvatar.loadAvatar(selectedAvatar)
         }
         avatarList.adapter = adapter
         viewModel.userAvatar.let {
             val position = adapter.setCurrentAvatar(it)
             avatarList.scrollToPosition(position)
-            userAvatar.loadAvatar(it)
         }
         startAvatarLoading()
 
@@ -80,14 +81,16 @@ class LoginEnterDataFragment: BaseFragment() {
             val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount - 1) {
                 linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
+                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
+                )
             }
         }
         avatarsLeftArrow.setOnClickListener {
             val linearLayoutManager = (avatarList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
                 linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
+                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
+                )
             }
         }
     }
@@ -101,39 +104,6 @@ class LoginEnterDataFragment: BaseFragment() {
         try {
             avatarsLoading.stop()
         } catch (e: Exception) {
-        }
-    }
-
-    /**
-     * Age range
-     */
-    private fun initAgeRange() {
-        ageRangeList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
-        ageRangeList.itemAnimator = null
-        val ageRangeAdapter = AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
-            viewModel.userAge = newAge
-        }
-        ageRangeList.adapter = ageRangeAdapter
-
-        if (viewModel.userAge > 0) {
-            val index = ageRangeAdapter.setCurrentAge(viewModel.userAge)
-            ageRangeList.scrollToPosition(index)
-        }
-
-
-        ageRightArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1)
-            }
-        }
-        ageLeftArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1)
-            }
         }
     }
 }

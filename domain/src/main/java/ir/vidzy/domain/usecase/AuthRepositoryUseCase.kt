@@ -21,10 +21,21 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
         name: String,
         age: Int,
         avatar: String?,
-        isUserExists: Boolean
+        isNewUser: Boolean,
+        deviceID: String?
     ) =
-        iAuthRepository.confirmOTP(code, mobileNumber, name, age, avatar, isUserExists)
+        iAuthRepository.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
 
     suspend fun revokeToken() = iAuthRepository.revokeToken()
+
+
+    suspend fun getDependentUsers(mobileNumber: String) =
+        iAuthRepository.getDependentUsers(mobileNumber = mobileNumber)
+
+    suspend fun getUserInfoBySSOId(
+        ssoId: Long,
+        username: String,
+        active: Boolean
+    ) = iAuthRepository.getUserInfoBySSOId(ssoId, username, active)
 
 }

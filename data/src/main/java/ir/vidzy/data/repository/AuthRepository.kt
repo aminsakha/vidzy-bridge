@@ -1,8 +1,9 @@
 package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.AuthDataSource
-import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.DependentUser
+import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
 
 class AuthRepository @Inject constructor(private val authDataSource: AuthDataSource) :
@@ -25,13 +26,29 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
 
     override suspend fun confirmOTP(
         code: String,
-        mobileNumber: String, name: String, age: Int, avatar: String?,isUserExists: Boolean
+        mobileNumber: String, name: String, age: Int, avatar: String?, isNewUser: Boolean, deviceID: String?
     ): Result<Unit> {
-        return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, isUserExists)
+        return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
     }
 
     override suspend fun revokeToken(): Result<Unit> {
         return authDataSource.revokeToken()
+    }
+
+    override suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        return authDataSource.getDependentUsers(mobileNumber)
+    }
+
+    override suspend fun getUserInfoBySSOId(
+        ssoId: Long,
+        username: String,
+        active: Boolean
+    ): Result<DependentUser> {
+        return authDataSource.getDependentUsersMetaData(
+            ssoId = ssoId,
+            username = username,
+            active = active
+        )
     }
 
 }

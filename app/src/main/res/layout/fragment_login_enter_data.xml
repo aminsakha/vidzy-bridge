@@ -12,77 +12,62 @@
         android:layout_height="wrap_content"
         xmlns:app="http://schemas.android.com/apk/res-auto">
 
-        <com.gigamole.library.ShadowLayout
-            android:id="@+id/avatarBg"
-            style="@style/ShadowLayout.Bottom.Wrap"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/userAvatar"
-                android:layout_width="@dimen/edit_profile_avatar_size"
-                android:layout_height="@dimen/edit_profile_avatar_size"
-                android:src="@mipmap/ic_default_avatar" />
-
-        </com.gigamole.library.ShadowLayout>
 
         <!--age title-->
         <TextView
-            android:id="@+id/txtAgeTitle"
+            android:id="@+id/usernameTitle"
             style="@style/LoginTitle"
-            android:layout_marginTop="@dimen/margin_padding_small"
-            android:text="@string/dialog_update_profile_age_title"
-            app:layout_constraintTop_toBottomOf="@+id/avatarBg"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
-
-        <!--age range-->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/ageRangeList"
-            android:layout_width="@dimen/login_age_list_width"
-            android:layout_height="@dimen/edit_profile_age_list_height"
-            android:layout_marginTop="@dimen/margin_padding_tiny"
-            android:fadingEdge="horizontal"
-            android:fadingEdgeLength="@dimen/margin_padding_normal"
-            android:requiresFadingEdge="horizontal"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
+            android:text="@string/login_username_field_title"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/txtAgeTitle" />
+            />
 
-        <!--right arrow-->
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ageRightArrow"
-            android:layout_width="@dimen/iconSize_normal"
-            android:layout_height="@dimen/iconSize_normal"
-            android:layout_marginRight="@dimen/margin_padding_xSmall"
-            android:rotation="180"
-            app:layout_constraintStart_toEndOf="@+id/ageRangeList"
-            app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
-            app:layout_constraintTop_toTopOf="@+id/ageRangeList"
-            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+        <!--username-->
+        <EditText
+            android:id="@+id/edtUsernameLogin"
+            style="@style/EditText"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_marginLeft="@dimen/margin_padding_large"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_large"
+            app:layout_constraintTop_toBottomOf="@+id/usernameTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
+            android:hint="@string/login_enter_name_hint"
+            android:maxLength="@integer/username_limit"
+            android:text="@={viewModel.username}" />
 
-        <!--left arrow-->
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ageLeftArrow"
-            android:layout_width="@dimen/iconSize_normal"
-            android:layout_height="@dimen/iconSize_normal"
-            android:layout_marginLeft="@dimen/margin_padding_xSmall"
-            app:layout_constraintEnd_toStartOf="@+id/ageRangeList"
-            app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
-            app:layout_constraintTop_toTopOf="@+id/ageRangeList"
-            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+        <!--age title-->
+        <TextView
+            android:id="@+id/avatarTitle"
+            style="@style/LoginTitle"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:shadowColor="@color/shadow"
+            android:text="@string/login_avatar_list_title"
+            app:layout_constraintTop_toBottomOf="@id/edtUsernameLogin"
+            android:layout_marginTop="@dimen/margin_padding_large"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            />
 
         <!--Avatars-->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/avatarList"
             android:layout_width="@dimen/login_avatar_list_width"
             android:layout_height="@dimen/login_avatar_list_height"
-            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
             android:fadingEdgeLength="@dimen/margin_padding_normal"
             android:fadingEdge="horizontal"
             android:requiresFadingEdge="horizontal"
-            app:layout_constraintTop_toBottomOf="@+id/ageRangeList"
+            app:layout_constraintTop_toBottomOf="@+id/avatarTitle"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 

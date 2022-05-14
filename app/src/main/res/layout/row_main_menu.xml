@@ -38,11 +38,15 @@
         <TextView
             android:id="@+id/serialTitle"
             style="@style/Text.White.Bold"
+            selectable="@{true}"
             android:layout_width="@dimen/home_main_menu_category_image_size"
             android:layout_below="@+id/imgSerialParent"
             android:layout_centerHorizontal="true"
             android:textSize="@dimen/text_size_small"
+            android:ellipsize="marquee"
             android:gravity="center"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
             android:text="@{serial.name}" />
 
     </RelativeLayout>

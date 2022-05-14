@@ -12,12 +12,14 @@ interface ISubscriptionRepository {
 
     fun getSubscriptionTimeEnds(): Long
 
-    suspend fun getSubscriptionStatus(): Result<Long>
+    fun hasSubscription(): Boolean
+
+    suspend fun updateSubscriptionStatus() : Result<Long>
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int) : Result<List<Subscription>>
 
     suspend fun checkVoucher(voucherHash: String): Result<Voucher>
 
-    suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String) : Result<SubscriptionRequest>
+    suspend fun activeSubscriptionPlan(planId: Long, voucherHash:String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest>
 
 }

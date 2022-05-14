@@ -8,7 +8,6 @@ data class Subscription(
     val name: String,
     val price: Int,
     val taxRate: Float,
-    val enable: Boolean,
     val seconds: Long
 )
 
@@ -25,8 +24,9 @@ data class Voucher(
 
 data class SubscriptionRequest(
     val plan: Subscription,
-    val status: String,
+    val status: String?,
     val isActivated: Boolean,
+    val invoiceId : Long?,
     val seconds: Long,
     val paymentURL: String?
 ) {

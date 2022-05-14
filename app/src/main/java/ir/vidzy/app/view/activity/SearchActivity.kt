@@ -42,7 +42,10 @@ class SearchActivity : BaseActivity() {
         val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             when {
-                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isVideo() -> {
+                    viewModel.sendClickOnVideo(video.title)
+                    SingleVideoActivity.showVideo(this, video)
+                }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -93,6 +96,10 @@ class SearchActivity : BaseActivity() {
         viewModel.clearAdapter.observe(this) { clear ->
             if (clear)
                 searchList.adapter?.let { (it as GridVideoListAdapter).clear() }
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
         }
 
         viewModel.noVideosFound.observe(this) {

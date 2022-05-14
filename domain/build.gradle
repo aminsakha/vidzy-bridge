@@ -5,20 +5,14 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_7
-    targetCompatibility = JavaVersion.VERSION_1_7
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
 }
 
 dependencies {
     //kotlin
     implementation deps.kotlin
 
-    implementation deps.retrofit.gson
-
     //DI
-    implementation deps.hilt.runtime
-    kapt deps.hilt.compiler
-
-    //Async
-    implementation deps.coroutines.core
+    implementation deps.hilt.core
 }

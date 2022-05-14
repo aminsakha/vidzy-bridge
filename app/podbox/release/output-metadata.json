@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app",
+  "variantName": "podboxRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "versionCode": 300,
+      "versionName": "0.3.0.podbox",
+      "outputFile": "Vidzy_0.3.0.podbox.apk"
+    }
+  ]
+}

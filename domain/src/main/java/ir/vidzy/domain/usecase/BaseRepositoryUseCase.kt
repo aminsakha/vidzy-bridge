@@ -9,4 +9,8 @@ class BaseRepositoryUseCase @Inject constructor(private val iBaseRepository: IBa
 
     suspend fun getPrivacyText() = iBaseRepository.getPrivacyText()
 
+    suspend fun checkForPromotion() = iBaseRepository.checkForPromotion()
+
+    fun seeThePromotion(id: String) = iBaseRepository.seeThePromotion(id)
+
 }

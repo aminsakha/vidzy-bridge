@@ -2,6 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.repository.IVideoRepository
@@ -17,43 +18,33 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.refreshToken()
     }
 
-    override suspend fun saveLastSeenVideo(video: Video) {
-        videoDataSource.saveLastSeenVideo(video)
-    }
+    override fun getDefaultQuality(): String = videoDataSource.getDefaultQuality()
 
-    override suspend fun getLastSeenVideo(): Video? {
-        return videoDataSource.getLastSeenVideo()
-    }
 
     override suspend fun getVideo(videoId: Long): Result<Video> {
         return videoDataSource.getVideo(videoId)
+    }
+
+    override suspend fun createPlayEvent(entityId: Long, postId: Long) {
+        videoDataSource.createPlayedEvent(entityId, postId)
     }
 
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return videoDataSource.getRelatedVideos(videoId, page)
     }
 
-    override suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>> {
-        return videoDataSource.getMainPageQueryVideos(refresh)
-    }
-
-    override suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>> {
-        return videoDataSource.getMainPageTagsVideos(refresh)
-    }
+    override suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> = videoDataSource.getHomePageVideos(page)
 
     override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchForVideo(page, videoName)
     }
 
-    override suspend fun getFavourites(pageNum: Int, pageSize: Int): Result<List<Video>> {
-        return videoDataSource.getFavouriteVideos(pageNum, pageSize)
+    override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
+        return videoDataSource.registerVideoForStream(videoId)
     }
 
-    override suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return videoDataSource.addToFavourites(entityId, postId)
+    override suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream> {
+        return videoDataSource.changeVideoForStream(produceLink, videoId)
     }
 
-    override suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        return videoDataSource.removeFromFavourites(entityId, postId)
-    }
 }

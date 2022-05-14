@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app.debug",
+  "variantName": "playstoreDebug",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 10000,
+      "versionName": "Vidzy_1.0.0.playstore.debug.13",
+      "outputFile": "Vidzy_1.0.0.playstore.debug.13_10000.apk"
+    }
+  ],
+  "elementType": "File"
+}

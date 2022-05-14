@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import ir.vidzy.app.model.PromotionModel
 
 
 object DialogManager {
@@ -30,19 +31,26 @@ object DialogManager {
         }
     }
 
-    fun showEditProfileDialog(
+    fun showInformationDialog(
+        context: Context?, message: String, onPositive: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                InformationDialog().setValues(message, onPositive),
+                "InformationDialogFragment"
+            )
+        }
+    }
+
+    fun showAvatarsDialog(
         context: Context?,
-        currentName: String?,
-        currentAge: Int = 0,
         currentAvatar: String? = null,
-        onNewData: (String, Int, String?) -> Unit,
-        subscriptionSecondsLeft: Long,
-        onBuySubscription: () -> Unit,
-        onLogout: () -> Unit,
+        onNewAvatar: (String?) -> Unit
     ): DialogFragment? {
         context?.let {
             val dialog =
-                EditProfileDialog().setValues(currentName, currentAge, currentAvatar, onNewData, subscriptionSecondsLeft, onBuySubscription, onLogout)
+                AvatarsDialog().setValues(currentAvatar, onNewAvatar)
             showDialogFragment(
                 context,
                 dialog,
@@ -71,17 +79,17 @@ object DialogManager {
         }
     }
 
-    fun showBuySubscriptionDialog(
+    fun showPromotionDialog(
         context: Context?,
-        goForPayment: (String) -> Unit,
-        subscriptionActivated: () -> Unit,
+        promotionModel: PromotionModel,
+        onOpenLink: (String?) -> Unit,
         onDismiss: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                SubscriptionsDialog().setValues(goForPayment, subscriptionActivated, onDismiss),
-                "SubscriptionsDialogFragment"
+                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss),
+                "PromotionDialogFragment"
             )
         }
     }

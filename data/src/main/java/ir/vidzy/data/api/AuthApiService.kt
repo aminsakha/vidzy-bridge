@@ -3,13 +3,8 @@ package ir.vidzy.data.api
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.body.ConfirmOTPBody
 import ir.vidzy.data.model.body.RequestOTPBody
-import ir.vidzy.data.model.body.RevokeTokenBody
-import ir.vidzy.data.model.response.ConfirmOTPResponse
-import ir.vidzy.data.model.response.RefreshTokenResponse
-import ir.vidzy.data.model.response.RequestOTPResponse
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import ir.vidzy.data.model.response.adapter.Response
-import retrofit2.Call
 import retrofit2.http.*
 
 interface AuthApiService {
@@ -23,9 +18,28 @@ interface AuthApiService {
      */
     @GET("api/account/isUsernameExists")
     suspend fun userExists(
-        @Query("mobile") mobileNumber : String,
-        @Query("childName") childName : String
+        @Query("mobile") mobileNumber: String,
+        @Query("childName") childName: String
     ): GenericResponse<Boolean>
+
+    /**
+     * Get dependent users of a mobile number
+     */
+    @GET("api/account/getDependentUserListByMobileNumber")
+    suspend fun getDependentUsers(
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+        @Query("mobile") mobileNumber: String
+    ): GenericResponse<DependentUsersResponse>
+
+    /**
+     * Get metadata of a dependent user by sso id
+     * @param ssoId dependent user SSO ID
+     */
+    @GET("api/account/getUserInfoBySSOId")
+    suspend fun getUserInfoBySSOId(
+        @Query("ssoId") ssoId: Long
+    ): GenericResponse<DependentUserMetaDataResponse>
 
     /**
      * Request to send an OTP code to entered mobileNumber
@@ -50,7 +64,7 @@ interface AuthApiService {
      */
     @NeedAuthentication
     @POST("api/account/logout")
-    suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<Unit>
+    suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<String>
 
 
     /**

@@ -1,7 +1,6 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -18,27 +17,23 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Video
      */
 
-    suspend fun saveLastSeenVideo(video: Video) = iVideoRepository.saveLastSeenVideo(video)
-
-    suspend fun getLastSeenVideo() = iVideoRepository.getLastSeenVideo()
+    fun getDefaultQuality() = iVideoRepository.getDefaultQuality()
 
     suspend fun getVideo(videoId: Long) = iVideoRepository.getVideo(videoId)
 
+    suspend fun createPlayEvent(entityId: Long, postId: Long) = iVideoRepository.createPlayEvent(entityId, postId)
+
     suspend fun getRelatedVideos(videoId: Long, page: Int) = iVideoRepository.getRelatedVideos(videoId, page)
 
-    suspend fun getMainPageQueryVideos(refresh: Boolean) = iVideoRepository.getMainPageQueryVideos(refresh)
-
-    suspend fun getMainPageTagsVideos(refresh: Boolean) = iVideoRepository.getMainPageTagsVideos(refresh)
+    suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) = iVideoRepository.searchForVideo(page, videoName)
 
+
     /**
-     * Fav and unFav
+     * Stream
      */
+    suspend fun registerVideoForStream(videoId: Long) = iVideoRepository.registerVideoForStream(videoId)
 
-    suspend fun getFavourites(pageNum: Int, pageSize: Int = 30) = iVideoRepository.getFavourites(pageNum, pageSize)
-
-    suspend fun addToFavourites(entityId: Long, postId: Long) = iVideoRepository.addToFavourites(entityId, postId)
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long) = iVideoRepository.removeFromFavourites(entityId, postId)
+    suspend fun changeVideoForStream(videoId: Long, produceLink: String) = iVideoRepository.changeVideoForStream(videoId, produceLink)
 }

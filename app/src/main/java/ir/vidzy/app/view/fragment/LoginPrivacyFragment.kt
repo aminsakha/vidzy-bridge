@@ -1,11 +1,15 @@
 package ir.vidzy.app.view.fragment
 
+import android.os.Build
 import android.os.Bundle
+import android.text.Html
+import android.text.Spanned
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.htmlToString
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -36,7 +40,8 @@ class LoginPrivacyFragment : BaseFragment() {
 
     private fun initView() {
         if (!viewModel.isPrivacyTextEmpty()) {
-            description.text = viewModel.getPrivacyText()
+            description.text = viewModel.getPrivacyText()?.htmlToString()
+
         } else {
             textLoading.start()
         }
@@ -45,7 +50,7 @@ class LoginPrivacyFragment : BaseFragment() {
     private fun initObserver() {
         viewModel.privacyText.observe(viewLifecycleOwner) { text ->
             textLoading.stop()
-            description.text = text
+            description.text = text.htmlToString()
         }
     }
 

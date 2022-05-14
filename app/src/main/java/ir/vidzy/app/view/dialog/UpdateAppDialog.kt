@@ -19,7 +19,7 @@ class UpdateAppDialog : BaseDialog() {
 
     private var title: String? = null
     private var description: String? = null
-    private lateinit var features: MutableList<String>
+    private var features: MutableList<String> = arrayListOf()
     private lateinit var onPositive: () -> Unit
     private lateinit var onDismiss: () -> Unit
 
@@ -61,12 +61,15 @@ class UpdateAppDialog : BaseDialog() {
         updateFeatureList.setHasFixedSize(true)
         updateFeatureList.adapter = adapter
 
-        dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
+        try {
+            dialogParent.postDelayed({
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                } catch (e: Exception) {
+                }
+            }, 500)
+        } catch (e: Exception) {
+        }
 
 
         //click listeners
@@ -82,7 +85,10 @@ class UpdateAppDialog : BaseDialog() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        onDismiss()
+        try {
+            onDismiss()
+        } catch (e: Exception) {
+        }
     }
 
 }

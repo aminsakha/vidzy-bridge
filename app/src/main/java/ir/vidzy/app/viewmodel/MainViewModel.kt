@@ -2,36 +2,32 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.text.TextUtils
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.containForbiddenNames
-import ir.vidzy.app.util.extension.containPhoneNumber
-import ir.vidzy.app.util.extension.onlyContainNumber
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
+import javax.inject.Inject
 
-class MainViewModel @ViewModelInject constructor(
+@HiltViewModel
+class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -44,31 +40,25 @@ class MainViewModel @ViewModelInject constructor(
     private var hasMoreSerials = true
 
     //videos
-    val newQueryVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
-    val newTagsVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    private var videosPageNumber = 1
+    private var hasMoreVideos = true
+    val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    private val videoGroups: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
+    val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
 
-    // edit profile dialog
-    val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val dismissEditProfilePopup: MutableLiveData<Boolean> = MutableLiveData()
-    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    private var subscriptionTimeEnds: Long = 0
-    val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         // set initial value
         isMute.value = false
-        profileUpdated.value = UserModel(0, null, null, 0)
-
+        homeVideos.value = arrayListOf()
         serials.value = arrayListOf()
-        videoGroups.value = arrayListOf()
-        EventBus.getDefault().register(this)
     }
 
 
@@ -86,84 +76,66 @@ class MainViewModel @ViewModelInject constructor(
         }
     }
 
-    fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)
-
-    fun getUserAge(): Int = profileUpdated.value?.age ?: kotlin.run { 0 }
-
     fun getUserAvatar(): String? = profileUpdated.value?.avatar
 
-    private fun isAgeOk(age: Int): Boolean = age > 0
+    /**
+     * Get home page lists
+     */
 
-    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
-
-    fun hasActiveSubscription(): Boolean = subscriptionTimeEnds > 0
-
-    fun getSubscriptionTimeLeft() : Long = subscriptionTimeEnds
-
-    fun updateProfile(newUserName: String, newAge: Int, newAvatar: String?) {
-        if (!isNameOk(newUserName)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            return
-        } else if (newUserName.onlyContainNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            return
-        } else if (newUserName.containPhoneNumber()) {
-            errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            return
-        } else if (newUserName.containForbiddenNames()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-            return
-        }
-
-        if (!isAgeOk(newAge)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
-            return
-        }
-
-        if (!hasConnection())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
+    fun loadHomeData() {
         viewModelScope.launch {
-            when (val result =
-                profileRepositoryUseCase.updateProfile(newUserName, newAge, newAvatar)) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.profile_updated_successfully)
-                    // set new age
-                    val currentProfile = profileUpdated.value!!
-                    currentProfile.age = newAge
-                    currentProfile.fullName = newUserName
-                    currentProfile.avatar = newAvatar
-
-                    profileUpdated.value = currentProfile
-                }
-                is Result.Error -> handleError(result.error)
+            if (homeVideos.value.isNullOrEmpty()) {
+                hasMoreVideos = true
+                videosPageNumber = 1
+                getHomeVideos()
             }
-            dismissEditProfilePopup.value = true
-            stopLoading()
+
+            delay(3000)
+
+            if (serials.value.isNullOrEmpty()) {
+                hasMoreSerials = true
+                serialPageNum = 1
+                getAllSerials()
+            }
         }
     }
 
-    fun getAvatars() {
-        if (!hasConnection())
+    fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
+
+    private fun getHomeVideos() {
+        if (!hasMoreVideos)
             return
+
+        videosLoading.value = true
+        videoEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars()) {
+            when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
                 is Result.Success -> {
-                    val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarCats
+                    if (!result.data.isNullOrEmpty()) {
+                        homeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                        videosPageNumber += 1
+                    } else {
+                        handleNoVideo()
+                    }
                 }
-                else -> {
-                    avatars.value = arrayListOf()
+                is Result.Error -> {
+                    handleNoVideo(result.error)
                 }
             }
+            videosLoading.value = false
         }
+    }
+
+    private fun handleNoVideo(error: Error? = null) {
+        if (videosPageNumber == 1) {
+            videoEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
+        }
+        hasMoreVideos = false
     }
 
     /**
@@ -171,9 +143,6 @@ class MainViewModel @ViewModelInject constructor(
      */
 
     private fun getAllSerials() {
-        if (!hasConnection())
-            return
-
         serialsLoading.value?.let {
             if (it)
                 return
@@ -202,129 +171,30 @@ class MainViewModel @ViewModelInject constructor(
     }
 
     /**
-     * Get home page lists
-     */
-
-    fun loadHomeData(refresh: Boolean = false) {
-        viewModelScope.launch {
-            if (videoGroups.value.isNullOrEmpty()) {
-                getAllQueryVideos(refresh)
-                delay(1000)
-                getAllTagsVideos(refresh)
-
-            }
-
-            delay(3000)
-            if (serials.value.isNullOrEmpty()) {
-                hasMoreSerials = true
-                serialPageNum = 1
-                getAllSerials()
-            }
-        }
-    }
-
-    /**
      * handle payment
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        secondsLeft?.let {
-            subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
-            subscriptionTimeEnds = it.toLong()
-        }
-        subscriptionActivated.value = true
-        messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-    }
-
-    fun isHomeDataLoaded(): Boolean = !videoGroups.value.isNullOrEmpty()
-
-    fun refreshHomeData() {
-        newQueryVideos.value?.clear()
-        newTagsVideos.value?.clear()
-        videoGroups.value?.clear()
-        loadHomeData(true)
-    }
-
-    private fun getAllQueryVideos(refresh: Boolean) {
-        if (!hasConnection())
-            return
-
-        noConnectionError.value = false
-        viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getMainPageQueryVideos(refresh)) {
-                is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        val newVideos = result.data.map { it.toPresentation() }.toMutableList()
-                        newQueryVideos.value = newVideos
-                        videoGroups.value!!.addAll(0, newVideos)
-                    }
-                }
-                is Result.Error -> {
-                    noConnectionError.value = true
-                    handleError(result.error)
-                }
+        val paid = paymentUri?.getQueryParameter("paid")
+        val isFree = paymentUri?.getQueryParameter("isFree")
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
+            secondsLeft?.let { seconds ->
+                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
             }
-        }
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        } else
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
     }
 
-    private fun getAllTagsVideos(refresh: Boolean) {
-        if (!hasConnection())
-            return
-
-        videosLoading.value = true
-        noConnectionError.value = false
-        viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getMainPageTagsVideos(refresh)) {
-                is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        val tagVideos = result.data.map { it.toPresentation() }.toMutableList()
-                        newTagsVideos.value = tagVideos
-                        videoGroups.value!!.addAll(tagVideos)
-                        videosLoading.value = false
-                    }
-                }
-                is Result.Error -> {
-                    videosLoading.value = false
-                    noConnectionError.value = true
-                    handleError(result.error)
-                }
-            }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onOneTagDataReceived(videoGroup: VideoGroup) {
-        if (videosLoading.value == true)
-            videosLoading.value = false
-        noConnectionError.value = false
-        val tagVideos = videoGroup.toPresentation()
-        newTagsVideos.value = mutableListOf(tagVideos)
-        videoGroups.value!!.add(tagVideos)
-    }
-
-    /**
-     * get subscription time ends onResume
-     */
-
-    fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
-        if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
-            subscriptionActivated.value = true
-    }
 
     /**
      * update subscription status each time main opens
      */
 
-    fun updateActiveSubscriptionStatus() {
+    private fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val response = subscriptionRepositoryUseCase.getSubscriptionStatus()) {
-                is Result.Success -> {
-                    subscriptionTimeEnds = response.data
-                    if (subscriptionTimeEnds - System.currentTimeMillis() > 0)
-                        subscriptionActivated.value = true
-                }
-            }
+            subscriptionRepositoryUseCase.updateSubscriptionStatus()
         }
     }
 
@@ -336,41 +206,51 @@ class MainViewModel @ViewModelInject constructor(
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
-                    updateReady.value = result.data.toPresentation()
+                    val updateInfoModel = result.data.toPresentation()
+                    if (updateInfoModel.isUpdateReady) {
+                        updateReady.value = updateInfoModel
+                    }else{
+                        if (updateInfoModel.isForceUpdate) {
+                            // if update not ready, but forceUpdate is true, means user data cleared
+                            dataCleared.postValue(true)
+                        } else {
+                            getPromotionBanner()
+                        }
+                    }
+                }
+                is Result.Error -> {
+//                    getPromotionBanner()
                 }
             }
+            updateActiveSubscriptionStatus()
         }
     }
 
     /**
-     * Log out
+     * Promotion
      */
-    fun logout() {
-        if (!hasConnection())
-            return
 
-        if (isLoading())
-            return
-
-        loading.value = true
+    private fun getPromotionBanner() {
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.revokeToken()) {
-                is Result.Success -> {
-                    userLoggedOut.value = true
-                }
-                is Result.Error -> handleError(result.error)
+            val result = baseRepositoryUseCase.checkForPromotion()
+            if (result is Result.Success) {
+                promotionReady.value = result.data.toPresentation()
             }
-            loading.value = false
         }
     }
 
+    fun sendBannerClickedEvent() {
+        eventManager.clickOnBannerEvent()
+    }
+
+    fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**
      * start playing song
      */
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
-            if(MusicManager.getInstance().mediaPlayer == null) {
+            if (MusicManager.getInstance().mediaPlayer == null) {
                 delay(500)
                 MusicManager.getInstance().play(context, R.raw.home_audio, true)
             }
@@ -387,15 +267,20 @@ class MainViewModel @ViewModelInject constructor(
     fun toggleMainIntro() {
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
+            isMute.value = true
         } else {
             MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
         }
-        isMute.value = MusicManager.getInstance().isMute
     }
 
-    override fun onCleared() {
-        EventBus.getDefault().unregister(this)
-        super.onCleared()
+    /**
+     * Firebase send events methods
+     */
+
+    fun sendClickOnVideo(title: String) {
+        eventManager.clickOnVideo(title)
     }
+
 
 }

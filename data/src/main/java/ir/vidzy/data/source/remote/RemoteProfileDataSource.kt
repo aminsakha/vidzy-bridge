@@ -4,6 +4,7 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.UpdateMetaDataBody
+import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.AvatarItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -13,6 +14,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Avatar
 import ir.vidzy.domain.model.AvatarCategory
 import ir.vidzy.domain.model.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(
@@ -61,9 +65,9 @@ class RemoteProfileDataSource @Inject constructor(
                     userDAO.saveUser(user)
                     return Result.Success(Unit)
                 }
-                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-                is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+                is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 else -> Result.Error(Error.Unknown)
             }
         } ?: kotlin.run {
@@ -84,9 +88,9 @@ class RemoteProfileDataSource @Inject constructor(
                     return Result.Error(Error.Unknown)
                 }
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -108,9 +112,9 @@ class RemoteProfileDataSource @Inject constructor(
                     Result.Error(Error.Unknown)
                 }
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Network)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
 

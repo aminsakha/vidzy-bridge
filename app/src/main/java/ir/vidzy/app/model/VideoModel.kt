@@ -21,7 +21,7 @@ data class VideoModel(
     var isFaved: Boolean
 ) : Parcelable {
 
-    fun isLocked(): Boolean = price > 0 && videoHash.isNullOrEmpty() && !hasSubscription
+    fun isLocked(): Boolean = price > 0 && !hasSubscription
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 
@@ -32,3 +32,5 @@ data class VideoModel(
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
+
+class VideoErrorModel(val errorMessage: String, val errorCode: Int)

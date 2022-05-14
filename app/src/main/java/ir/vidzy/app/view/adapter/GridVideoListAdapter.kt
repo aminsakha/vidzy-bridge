@@ -36,11 +36,6 @@ class GridVideoListAdapter(
         fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
-
-            if (isSubsActivated) {
-                binding.videoLockParent.gone()
-            }
-
             binding.parent.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 3F) / 5F).toInt()
             binding.parent.setVidzyClickListener { onClick(video) }

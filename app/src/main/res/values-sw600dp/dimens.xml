@@ -23,9 +23,11 @@
     <dimen name="margin_padding_normal">19dp</dimen>
     <dimen name="margin_padding_xNormal">24dp</dimen>
     <dimen name="margin_padding_xxNormal">29dp</dimen>
+    <dimen name="margin_padding_xxxNormal">32dp</dimen>
     <dimen name="margin_padding_large">34dp</dimen>
     <dimen name="margin_padding_xLarge">44dp</dimen>
     <dimen name="margin_padding_xxLarge">54dp</dimen>
+    <dimen name="margin_padding_huge">130dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">14dp</dimen>
@@ -37,6 +39,14 @@
     <dimen name="iconSize_xLarge">55dp</dimen>
 
     <dimen name="lottie_progress_size">130dp</dimen>
+
+    <!--    EditProfile-->
+    <dimen name="edit_profile_avatar_size">75dp</dimen>
+    <dimen name="edit_profile_avatar_bg_corner_radios">32dp</dimen>
+    <dimen name="edit_profile_age_list_height">55dp</dimen>
+    <dimen name="edit_profile_avatar_tab_height">60dp</dimen>
+    <dimen name="edit_profile_avatar_list_height">170dp</dimen>
+    <dimen name="edit_profile_avatar_list_item_size">60dp</dimen>
 
     <dimen name="keyboard_height">220dp</dimen>
 

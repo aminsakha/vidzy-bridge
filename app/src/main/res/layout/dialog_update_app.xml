@@ -4,7 +4,7 @@
     android:id="@+id/dialogParent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/dialog_bg_color"
+    android:background="@color/dialog_back_color"
     android:alpha="0">
 
     <androidx.constraintlayout.widget.Guideline

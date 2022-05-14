@@ -146,7 +146,7 @@ public class MusicManager {
     }
 
     public void stopSplashSound() {
-        if (splashMediaPlayer == null)
+        if (splashMediaPlayer != null)
             splashMediaPlayer.stop();
     }
 

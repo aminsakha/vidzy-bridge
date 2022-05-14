@@ -8,15 +8,23 @@ plugins {
 
 android {
     compileSdkVersion build_versions.compile_sdk
-    buildToolsVersion build_versions.build_tools
 
     defaultConfig {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
-        versionCode 1
-        versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // default config
+        // for play free videos without login
+        buildConfigField "String", "GUEST_TOKEN", GUEST_TOKEN
+        //play store tester data
+        buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
+        buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID
+        buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
+        buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
+        // default video quality
+        buildConfigField "String", "DEFAULT_QUALITY", DEFAULT_QUALITY
     }
 
     buildTypes {
@@ -25,18 +33,18 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = '1.8'
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
 }
 
 dependencies {
 
     api project(':domain')
+    implementation project(path: ':logger')
+
 
     //kotlin
     implementation deps.kotlin
@@ -50,13 +58,17 @@ dependencies {
     implementation deps.firebase_analytics
     implementation deps.firebase_messaging
 
+    //AdTrace
+    implementation deps.adtrace
+
     //Async
     implementation deps.coroutines.core
 
     //HTTP
-    implementation deps.retrofit.runtime
-    implementation deps.retrofit.gson
-    implementation deps.okhttp_logging_interceptor
+    api deps.retrofit.runtime
+    api deps.retrofit.gson
+    api deps.okhttp_logging_interceptor
+    api 'com.github.kidzyland:connectivity:1.0'
 
     //Database
     implementation deps.room.runtime

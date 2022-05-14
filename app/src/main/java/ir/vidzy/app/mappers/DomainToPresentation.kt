@@ -15,6 +15,18 @@ fun User.toPresentation(): UserModel {
     )
 }
 
+fun DependentUser.toPresentation(): DependentUserModel {
+    return DependentUserModel(
+        ssoId = ssoId,
+        username = username,
+        active = active,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        userId = userId
+    )
+}
+
 /**
  * Avatars
  */
@@ -86,5 +98,13 @@ fun Subscription.toPresentation(): SubscriptionModel {
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures)
+    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink.toString())
+}
+
+/**
+ * Promotion
+ */
+
+internal fun Promotion.toPresentation() : PromotionModel {
+    return PromotionModel(id, title, description, link, hash, type)
 }

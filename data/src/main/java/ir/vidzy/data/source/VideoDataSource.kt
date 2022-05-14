@@ -1,125 +1,210 @@
 package ir.vidzy.data.source
 
-import com.google.gson.Gson
+import ir.vidzy.data.BuildConfig
+import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.source.cache.CachedVideoDataSource
-import ir.vidzy.data.source.remote.RemoteVideoDataSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
-    private val remoteVideoDataSource: RemoteVideoDataSource,
-    private val cachedVideoDataSource: CachedVideoDataSource,
+    private val videoApiService: VideoApiService,
+    private val authApiService: AuthApiService,
     private val vidzyPreferences: VidzyPreferences
 ) {
 
     fun getToken(): String? = vidzyPreferences.userToken
 
-    suspend fun refreshToken(): Result<String> =
-        remoteVideoDataSource.refreshToken(vidzyPreferences)
+    suspend fun refreshToken(): Result<String> {
+        if (vidzyPreferences.refreshToken.isNullOrEmpty())
+            Result.Error(Error.Unknown)
 
-    suspend fun saveLastSeenVideo(video: Video) {
-        vidzyPreferences.lastSeenVideo = Gson().toJson(video)
-    }
-
-    suspend fun getLastSeenVideo(): Video? {
-        val videoJson = vidzyPreferences.lastSeenVideo
-        videoJson?.let {
-            try {
-                return Gson().fromJson(it, Video::class.java)
-            } catch (e: Exception) {
-
+        return when (val response =
+            vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    vidzyPreferences.userToken = it.accessToken
+                    vidzyPreferences.refreshToken = it.refreshToken
+                    return Result.Success(it.accessToken)
+                }
+                Result.Error(Error.NotLoggedIn)
+            }
+            else -> {
+                Result.Error(Error.NotLoggedIn)
             }
         }
-        return null
     }
 
-    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
-        remoteVideoDataSource.getRelatedVideos(vidzyPreferences.hasSubscription(), videoId, page)
 
-    suspend fun getVideo(videoId: Long): Result<Video> =
-        remoteVideoDataSource.getVideo(vidzyPreferences.hasSubscription(), videoId)
+    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality
+
+    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
+        return when (val response =
+            videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page))) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    return Result.Success(it.map { item -> item.toDomain(vidzyPreferences.hasSubscription()) })
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getVideo(videoId: Long): Result<Video> {
+        return when (val response = videoApiService.getVideoHash(videoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun createPlayedEvent(entityId: Long, postId: Long) {
+        videoApiService.createPlayEvent(entityId, postId)
+    }
 
 
     /**
-     * Get videos of a query
+     * Get the home page's videos
      */
-
-    suspend fun getMainPageQueryVideos(refresh: Boolean): Result<List<VideoGroup>> {
-//        if (refresh)
-            return remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
-
-//        return when (val cacheResult = cachedVideoDataSource.getHomeQueryVideos()) {
-//            is Result.Success -> {
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    remoteVideoDataSource.getMainPageQueryVideos(
-//                        vidzyPreferences.hasSubscription()
-//                    )
-//                }
-//                cacheResult
-//            }
-//            else -> {
-//                remoteVideoDataSource.getMainPageQueryVideos(vidzyPreferences.hasSubscription())
-//            }
-//        }
-    }
-
-    /**
-     * Get videos of a tag tree
-     */
-
-    suspend fun getMainPageTagsVideos(refresh: Boolean): Result<List<VideoGroup>> {
-//        if (refresh)
-            return remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
-
-//        return when (val cacheResult = cachedVideoDataSource.getHomeTagsVideos()) {
-//            is Result.Success -> {
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    remoteVideoDataSource.getMainPageTagsVideos(
-//                        vidzyPreferences.hasSubscription(),
-//                        true
-//                    )
-//                }
-//                cacheResult
-//            }
-//            else -> {
-//                remoteVideoDataSource.getMainPageTagsVideos(vidzyPreferences.hasSubscription())
-//            }
-//        }
+    suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> {
+        return when (val response =
+            videoApiService.getHomePageVideos(calculateOffsetFromPageNum(page))) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { listItem ->
+                    if (listItem.isNotEmpty()) {
+                        return Result.Success(listItem.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                    }
+                }
+                return Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
     }
 
     /**
      * Search For videos
      */
-
-    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> =
-        remoteVideoDataSource.searchForVideo(vidzyPreferences.hasSubscription(), page, name)
-
-    /**
-     * Fav & unFave
-     */
-
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> =
-        remoteVideoDataSource.getFavouriteVideos(vidzyPreferences.hasSubscription(), page, pageSize)
-
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return remoteVideoDataSource.addToFavourites(entityId, postId)
+    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> {
+        return when (val response =
+            videoApiService.searchForVideo(calculateOffsetFromPageNum(page), name = name)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { item ->
+                    if (item.isNotEmpty())
+                        return Result.Success(item.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                }
+                Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
     }
 
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
+    /**
+     * Stream
+     */
+    suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
+        return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { item ->
+                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
 
-        return remoteVideoDataSource.removeFromFavourites(entityId, postId)
+                    return Result.Success(
+                        item.toDomain(
+                            userToken,
+                            vidzyPreferences.defaultVideoQuality
+                        )
+                    )
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
+        return when (val response =
+            videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { item ->
+                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
+                    return Result.Success(
+                        item.toDomain(
+                            userToken,
+                            vidzyPreferences.defaultVideoQuality
+                        )
+                    )
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
+        return if (page - 1 == 0) {
+            0
+        } else {
+            (page - 1) * pageSize
+        }
     }
 
 

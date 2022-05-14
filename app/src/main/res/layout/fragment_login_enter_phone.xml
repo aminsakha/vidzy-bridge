@@ -12,26 +12,21 @@
         android:id="@+id/parent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:paddingBottom="@dimen/margin_padding_xxxLarge"
         android:gravity="center"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:orientation="vertical">
 
-        <!--username-->
-        <EditText
-            android:id="@+id/edtUsername"
-            style="@style/EditText"
-            android:layout_width="@dimen/login_mobile_field_width"
-            android:layout_marginLeft="@dimen/margin_padding_large"
-            android:layout_marginTop="@dimen/margin_padding_small"
-            android:layout_marginRight="@dimen/margin_padding_large"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionNext"
-            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-            android:hint="@string/login_enter_name_hint"
-            android:maxLength="@integer/username_limit"
-            android:text="@={viewModel.username}" />
+
+        <TextView
+            android:id="@+id/txtPhoneTitle"
+            style="@style/LoginTitle"
+            android:shadowColor="@color/shadow"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/login_enter_mobile_title" />
+
 
         <!--phone number-->
         <EditText

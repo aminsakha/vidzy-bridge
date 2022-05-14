@@ -16,12 +16,8 @@
         <item name="android:windowBackground">@drawable/bg_splash</item>
     </style>
 
-    <style name="Vidzy.Login">
-        <item name="android:windowBackground">@drawable/bg_login</item>
-    </style>
-
-    <style name="Vidzy.Season">
-        <item name="android:windowBackground">@drawable/bg_login</item>
+    <style name="Vidzy.SimpleBG">
+        <item name="android:windowBackground">@drawable/bg_simple</item>
     </style>
 
     <style name="Vidzy.Transparent">

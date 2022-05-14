@@ -6,12 +6,14 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
-import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
@@ -54,7 +56,6 @@ class SeasonActivity : BaseActivity() {
     }
 
     private val viewModel: SeasonViewModel by viewModels()
-    private var title: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,15 +67,15 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        title = intent.extras?.getString(EXTRA_TITLE)
+        viewModel.title.value = intent.extras?.getString(EXTRA_TITLE)
         intent.extras?.let { extras ->
             if (extras.containsKey(EXTRA_SERIAL_ID)) {
                 viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
-                if (title.isNullOrBlank())
+                if (viewModel.title.value.isNullOrBlank())
                     viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
             } else if (extras.containsKey(EXTRA_SEASON_ID)) {
                 viewModel.setSeasonIdAndLoadSeasons(extras.getLong(EXTRA_SEASON_ID))
-                if (title.isNullOrBlank())
+                if (viewModel.title.value.isNullOrBlank())
                     viewModel.getTitle(extras.getLong(EXTRA_SEASON_ID))
             }
         }
@@ -83,8 +84,8 @@ class SeasonActivity : BaseActivity() {
     private fun initViews() {
         // noData
         seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
-        if (!title.isNullOrBlank()) {
-            txtTitle.text = title
+        if (!viewModel.title.value.isNullOrBlank()) {
+            txtTitle.text = viewModel.title.value
         }
         initSeasonList()
 
@@ -97,6 +98,7 @@ class SeasonActivity : BaseActivity() {
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
         seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
+            viewModel.sendClickOnVideo(video.title)
             SingleVideoActivity.showVideo(this, video)
         })
     }
@@ -110,6 +112,7 @@ class SeasonActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
+            viewModel.sendClickOnVideo(video.title)
             SingleVideoActivity.showVideo(this, video)
         }, isSubsActivated = viewModel.isSubscriptionActivated())
     }
@@ -154,17 +157,63 @@ class SeasonActivity : BaseActivity() {
             }
         }
 
-        viewModel.noVideosFound.observe(this) {
-            if (it) {
-                seasonNoData.unFade()
-            } else {
-                seasonNoData.fade()
-            }
+        viewModel.videosEmptyState.observe(this) { state ->
+            if (!viewModel.isDataLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showNoConnectionView()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideEmptyStateView()
+                    else -> showNoServerView()
+                }
+            else
+                hideEmptyStateView()
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
         }
 
         viewModel.title.observe(this) {
             txtTitle.text = it
         }
+    }
+
+    private fun showNoConnectionView() {
+        seasonNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            hideEmptyStateView()
+            viewModel.reloadData()
+        }
+    }
+
+    private fun showNoServerView() {
+        seasonNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_server_timeout,
+            R.string.retry
+        ) {
+            hideEmptyStateView()
+            viewModel.reloadData()
+        }
+    }
+
+    private fun showNoDataView() {
+        seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
+        showEmptyStateView()
+    }
+
+    private fun showEmptyStateView() {
+        if (seasonNoData.isFade()) {
+            seasonNoData.show()
+            YoYo.with(Techniques.FadeIn).duration(500).playOn(seasonNoData)
+        }
+    }
+
+    private fun hideEmptyStateView() {
+        seasonNoData.fade()
     }
 
     override fun onResume() {

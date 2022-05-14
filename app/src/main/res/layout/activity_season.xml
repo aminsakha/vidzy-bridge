@@ -17,8 +17,6 @@
         android:layout_width="match_parent"
         android:layout_alignTop="@+id/btnBack"
         android:layout_alignBottom="@+id/btnBack"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_toRightOf="@+id/btnBack"
         android:gravity="center"
         android:textSize="@dimen/text_size_header" />
 

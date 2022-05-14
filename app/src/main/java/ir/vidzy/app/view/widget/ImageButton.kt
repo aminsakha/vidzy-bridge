@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.vidzy.app.R
@@ -86,6 +87,8 @@ class ImageButton : FrameLayout{
         buttonImage.setImageResource(resourceId)
         return this
     }
+
+    fun getImageView(): ImageView = buttonImage
 
 }
 

@@ -1,16 +1,17 @@
 package ir.vidzy.app.viewmodel
 
-import androidx.hilt.lifecycle.ViewModelInject
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.VideoGroup
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -18,23 +19,30 @@ import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import javax.inject.Inject
 
-class SeasonViewModel @ViewModelInject constructor(
+@HiltViewModel
+class SeasonViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     private var serialId: Long by initOnce()
     private var seasonId: Long by initOnce()
+    private var isSerial : Boolean = false
+    private var isSeason : Boolean = false
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
     val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    val videosEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val title : MutableLiveData<String> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+    fun isDataLoaded () = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
 
     init {
         seasons.value = arrayListOf()
@@ -44,12 +52,25 @@ class SeasonViewModel @ViewModelInject constructor(
 
     fun setSerialIdAndLoadSeasons(serialId: Long) {
         this.serialId = serialId
+        this.isSerial = true
+        this.isSeason = false
         getAllSeasonsAndEpisodes()
     }
 
     fun setSeasonIdAndLoadSeasons(seasonId: Long) {
         this.seasonId = seasonId
+        this.isSeason = true
+        this.isSerial = false
         getAllEpisodes()
+    }
+
+    fun reloadData (){
+        if(isSerial){
+            getAllSeasonsAndEpisodes()
+        }
+        else{
+            getAllEpisodes()
+        }
     }
 
     /**
@@ -69,19 +90,25 @@ class SeasonViewModel @ViewModelInject constructor(
             return
 
         startLoading()
+        videosEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
+                    title.value?.let {
+                        sendOpenCollectionEvent(title = it)
+                    }
                     if (response.data.isNullOrEmpty()) {
                         if (seasons.value.isNullOrEmpty())
-                            noVideosFound.value = true
+                            videosEmptyState.postValue(EmptyStateCause.Data)
                     } else {
                         seasons.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.NotFound -> noVideosFound.value = true
+                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }
@@ -106,7 +133,7 @@ class SeasonViewModel @ViewModelInject constructor(
     fun onOneSeasonDataReceived(season: Season) {
         if (isLoading())
             stopLoading()
-        noConnectionError.value = false
+        videosEmptyState.postValue(EmptyStateCause.None)
         val seasonItem = season.toPresentation()
         newSeasons.value = seasonItem
         seasons.value?.add(seasonItem)
@@ -118,18 +145,24 @@ class SeasonViewModel @ViewModelInject constructor(
             return
 
         startLoading()
+        videosEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
                 is Result.Success -> {
+                    title.value?.let {
+                        sendOpenSeasonEpisodesEvent(title = it)
+                    }
                     if (response.data.isNullOrEmpty()) {
-                        noVideosFound.value = true
+                        videosEmptyState.postValue(EmptyStateCause.Data)
                     } else {
                         episodes.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.NotFound -> noVideosFound.value = true
+                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }
@@ -142,6 +175,23 @@ class SeasonViewModel @ViewModelInject constructor(
         EventBus.getDefault().unregister(this)
         super.onCleared()
     }
+
+    /**
+     * send firebase events
+     */
+    fun sendClickOnVideo(title: String) {
+        eventManager.clickOnVideo(title)
+    }
+
+    private fun sendOpenCollectionEvent (title : String){
+        eventManager.openCollectionEvent(title)
+    }
+
+    private fun sendOpenSeasonEpisodesEvent (title : String){
+        eventManager.openSeasonEvent(title)
+    }
+
+
 
 
 }

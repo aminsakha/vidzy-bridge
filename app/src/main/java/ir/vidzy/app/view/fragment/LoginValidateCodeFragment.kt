@@ -39,8 +39,25 @@ class LoginValidateCodeFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        initViews()
         initObservers()
+    }
+
+    private fun initViews() {
+        otpCodeView.setOtpCompletionListener {
+            activity?.hideKeyboard(requireView())
+            viewModel.confirmOtpCode()
+        }
+
+        otpCodeView.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                activity?.hideKeyboard(requireView())
+                v.clearFocus()
+                txtViewEnterCode.requestFocus()
+                viewModel.confirmOtpCode()
+            }
+            false
+        }
     }
 
     fun initObservers() {
@@ -60,13 +77,9 @@ class LoginValidateCodeFragment : BaseFragment() {
             if (it)
                 otpCodeView.setText("")
         }
-        otpCodeView.setOnEditorActionListener { v, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                activity?.hideKeyboard(requireView())
-                v.clearFocus()
-                txtViewEnterCode.requestFocus()
-            }
-            false
+
+        viewModel.retrivedOtpCode.observe(viewLifecycleOwner) { code ->
+            otpCodeView.setText(code)
         }
     }
 }

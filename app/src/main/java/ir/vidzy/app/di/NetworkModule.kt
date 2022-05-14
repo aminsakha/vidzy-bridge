@@ -3,11 +3,11 @@ package ir.vidzy.app.di
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ApplicationComponent
+import dagger.hilt.components.SingletonComponent
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.TokenAuthenticator
-import ir.vidzy.data.api.middleware.TokenInterceptor
+import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.TokenRefresher
@@ -16,18 +16,17 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
 import javax.inject.Singleton
 
 
 @Module
-@InstallIn(ApplicationComponent::class)
+@InstallIn(SingletonComponent::class)
 object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideTokenInterceptor(vidzyPreferences: VidzyPreferences): TokenInterceptor {
-        return TokenInterceptor(vidzyPreferences)
+    fun provideTokenInterceptor(vidzyPreferences: VidzyPreferences): HeaderInterceptor {
+        return HeaderInterceptor(vidzyPreferences)
     }
 
     @Provides
@@ -44,9 +43,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(tokenInterceptor: TokenInterceptor, tokenAuthenticator: TokenAuthenticator): OkHttpClient {
+    fun provideOkHttpClient(headerInterceptor: HeaderInterceptor, tokenAuthenticator: TokenAuthenticator): OkHttpClient {
         return OkHttpClient.Builder()
-            .addInterceptor(tokenInterceptor)
+            .addInterceptor(headerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .authenticator(tokenAuthenticator)
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -123,6 +122,18 @@ object NetworkModule {
     @Singleton
     fun provideSubscriptionApiService(retrofit: Retrofit): SubscriptionApiService {
         return retrofit.create(SubscriptionApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideWalletApiService(retrofit: Retrofit): WalletApiService {
+        return retrofit.create(WalletApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCrashApiService(retrofit: Retrofit): CrashApiService {
+        return retrofit.create(CrashApiService::class.java)
     }
 
 }

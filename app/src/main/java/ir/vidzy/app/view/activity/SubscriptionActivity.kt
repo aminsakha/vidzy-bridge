@@ -3,16 +3,19 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.isBazaarVersion
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.openUrlInChromeTab
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.activity_subscription.*
 
@@ -23,10 +26,12 @@ class SubscriptionActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
+        private const val EXTRA_SELECTED_ID = "selected_id_extra"
 
 
-        fun showSubscription(context: Context, redirectUrl: String) {
+        fun showSubscription(context: Context, redirectUrl: String, selectedSubscriptionId: Long? = null) {
             val intent = Intent(context, SubscriptionActivity::class.java)
+            intent.putExtra(EXTRA_SELECTED_ID, selectedSubscriptionId)
             intent.putExtra(EXTRA_REDIRECT_URL, redirectUrl)
             context.startActivity(intent)
         }
@@ -38,6 +43,7 @@ class SubscriptionActivity : BaseActivity() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_REDIRECT_URL)) {
                 viewModel.redirectUrl = getString(EXTRA_REDIRECT_URL)
+                viewModel.initialSelectedSubscription = getLong(EXTRA_SELECTED_ID)
             }
         }
     }
@@ -56,7 +62,7 @@ class SubscriptionActivity : BaseActivity() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
                 viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
-                viewModel.isSetVoucherState() -> viewModel.requestForPaymentUrl()
+                viewModel.isSetVoucherState() -> viewModel.payThePrice(false)
             }
         }
 
@@ -91,6 +97,10 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
@@ -103,12 +113,28 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
+        viewModel.notLoggedIn.observe(this) { notLoggin ->
+            if (notLoggin)
+                showLoginActivity(true)
+        }
+
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
-                openUrlInBrowser(url)
+                if (!isBazaarVersion || viewModel.paidByWallet)
+                    openUrlInBrowser(url)
+                else
+                    viewModel.payThePrice(true) // send payment link to the parent's phone
             }
-            finish()
         }
+
+        viewModel.paymentIsSuccessful.observe(this) { isSuccessful ->
+            if (isSuccessful){
+                DialogManager.showInformationDialog(this, getString(R.string.subscription_payment_link_send_to_parent)) {
+                    finish()
+                }
+            }
+        }
+
     }
 
     /**
@@ -140,6 +166,15 @@ class SubscriptionActivity : BaseActivity() {
             else -> {
                 viewModel.backToTheLastState()
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if(viewModel.hasSubscription()) {
+            Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
+            finish()
         }
     }
 

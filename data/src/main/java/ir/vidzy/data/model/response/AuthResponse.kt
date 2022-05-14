@@ -25,10 +25,6 @@ data class RequestSSOTokenResponse(
 
 
 data class RefreshTokenResponse(
-    @SerializedName("accessToken")
     var accessToken: String,
-    @SerializedName("refreshToken")
     val refreshToken: String,
-    @SerializedName("expiresIn")
-    val expiresIn: Int,
 )

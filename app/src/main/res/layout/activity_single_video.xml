@@ -9,7 +9,7 @@
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintStart_toStartOf="parent"
@@ -17,7 +17,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnLock"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:visibility="invisible"
         app:ib_icon="@drawable/ic_lock_button"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
@@ -26,7 +26,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
         app:ib_icon="@drawable/ic_like_button"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,7 +34,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnShare"
-        style="@style/SingleVideoButton"
+        style="@style/ImageButton.SingleVideoButton"
         app:ib_icon="@drawable/ic_share_button"
         app:layout_constraintEnd_toStartOf="@+id/btnFav"
         app:layout_constraintTop_toTopOf="parent" />
@@ -72,6 +72,7 @@
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/relativeVideosLoading"
         style="@style/LottieLoadingView"
+        app:lottie_rawRes="@raw/loading_related"
         app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
         app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
         app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
@@ -88,9 +89,11 @@
         app:layout_constraintStart_toEndOf="@+id/btnLock"
         app:layout_constraintTop_toTopOf="@+id/btnLock">
 
-        <com.google.android.exoplayer2.ui.PlayerView
+        <WebView
             android:id="@+id/videoView"
-            style="@style/Player" />
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:background="@color/black_transparent_10"/>
 
         <ImageView
             android:id="@+id/videoImage"
@@ -98,18 +101,10 @@
             android:layout_height="match_parent"/>
 
         <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnPlayVideo"
+            android:id="@+id/btnVideoAction"
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
-            app:ib_icon="@drawable/ic_play_button" />
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnFullScreenToggle"
-            style="@style/ImageButton.Small"
-            android:layout_alignParentLeft="true"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_fullscreen_toggle" />
+            app:ib_icon="@drawable/ic_lock_button" />
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
@@ -123,10 +118,9 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:layout_toRightOf="@+id/btnFullScreenToggle"
             android:alpha="0"
-            android:gravity="left"
-            android:textSize="@dimen/text_size_xNormal" />
+            android:gravity="center"
+            android:textSize="@dimen/text_size_normal" />
 
     </RelativeLayout>
 

@@ -1,0 +1,14 @@
+package ir.vidzy.data.model.response
+
+import com.google.gson.annotations.SerializedName
+
+data class HomePageListItem(
+    @SerializedName("orderNumber")
+    val order: Int,
+    @SerializedName("listType")
+    val type: String,
+    @SerializedName("persianListName")
+    val title: String,
+    @SerializedName("products")
+    val videos: MutableList<VideoItem>
+)
