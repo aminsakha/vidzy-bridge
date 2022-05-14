@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -212,7 +213,7 @@ class MainViewModel @Inject constructor(
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.value = updateInfoModel
-                    }else{
+                    } else {
                         if (updateInfoModel.isForceUpdate) {
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
@@ -271,9 +272,11 @@ class MainViewModel @Inject constructor(
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
             isMute.value = true
+            baseRepositoryUseCase.setMusicState(true)
         } else {
             MusicManager.getInstance().unMuteMusic()
             isMute.value = false
+            baseRepositoryUseCase.setMusicState(false)
         }
     }
 
@@ -283,6 +286,21 @@ class MainViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
+    }
+
+    fun setMusicState(isMute: Boolean) {
+        baseRepositoryUseCase.setMusicState(isMute)
+    }
+
+    fun readMusicState(): Boolean {
+        return baseRepositoryUseCase.readMusicState()
+    }
+
+
+    fun backgroundDelay(timeMillis: Long) {
+        viewModelScope.launch {
+            delay(500)
+        }
     }
 
 

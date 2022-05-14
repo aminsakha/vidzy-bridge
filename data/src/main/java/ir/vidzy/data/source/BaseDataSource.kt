@@ -14,8 +14,8 @@ class BaseDataSource @Inject constructor(
     private val baseApiService: BaseApiService
 ) {
 
-    suspend fun getAboutUsText() : Result<String> {
-        return when(val response = baseApiService.getAboutUs()) {
+    suspend fun getAboutUsText(): Result<String> {
+        return when (val response = baseApiService.getAboutUs()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     return Result.Success(it.last().description.toString())
@@ -32,8 +32,8 @@ class BaseDataSource @Inject constructor(
     }
 
 
-    suspend fun getPrivacyText() : Result<String> {
-        return when(val response = baseApiService.getPrivacyPolicy()) {
+    suspend fun getPrivacyText(): Result<String> {
+        return when (val response = baseApiService.getPrivacyPolicy()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     return Result.Success(it.last().description.toString())
@@ -49,8 +49,8 @@ class BaseDataSource @Inject constructor(
         }
     }
 
-    suspend fun getPromotion() : Result<Promotion> {
-        return when(val response = baseApiService.getPromotionBanner()) {
+    suspend fun getPromotion(): Result<Promotion> {
+        return when (val response = baseApiService.getPromotionBanner()) {
             is NetworkResponse.Success -> {
                 response.body.result?.get(0)?.toDomain()?.let { promotion ->
                     return if (promotion.id != vidzyPreferences.lastSeenPromotion && !vidzyPreferences.hasSubscription())
@@ -72,5 +72,13 @@ class BaseDataSource @Inject constructor(
 
     fun seenPromotion(id: String) {
         vidzyPreferences.lastSeenPromotion = id
+    }
+
+    fun setMusicState(isMute: Boolean) {
+        vidzyPreferences.backgroundMusicState = isMute
+    }
+
+    fun readMusicState(): Boolean {
+        return vidzyPreferences.backgroundMusicState
     }
 }
