@@ -272,13 +272,8 @@ class MainActivity : BaseActivity() {
         }
 
         // background music
-        viewModel.isMute.observe(this) { isMute ->
+        viewModel.isMute.observe(this) { isMute ->1
             changeStateOfBgSongImage(isMute)
-            if (isMute) {
-                viewModel.muteBackgroundMusic()
-            } else {
-                viewModel.unMuteBackgroundMusic()
-            }
         }
     }
 
@@ -440,14 +435,13 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        viewModel.initializeBackgroundMusicState()
+        viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
     }
 
     override fun onStart() {
-        viewModel.initializeMediaPlayer(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)

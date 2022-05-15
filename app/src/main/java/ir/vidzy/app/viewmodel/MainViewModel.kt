@@ -270,11 +270,11 @@ class MainViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
+            muteBackgroundMusic()
             isMute.value = true
             baseRepositoryUseCase.setMusicState(true)
         } else {
-            MusicManager.getInstance().unMuteMusic()
+            unMuteBackgroundMusic()
             isMute.value = false
             baseRepositoryUseCase.setMusicState(false)
         }
@@ -288,23 +288,32 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnVideo(title)
     }
 
-    private fun readMusicState(): Boolean {
-        return baseRepositoryUseCase.readMusicState()
-    }
 
-    fun initializeMediaPlayer(context: Context) {
+    /**
+     * Media player initialization
+     */
+    private fun initializeMediaPlayer(context: Context) {
         MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
     }
 
-    fun initializeBackgroundMusicState() {
-        isMute.value = readMusicState()
+    /**
+     * Background music initialization
+     */
+    fun initializeBackgroundMusicState(context: Context) {
+        initializeMediaPlayer(context)
+        isMute.value = baseRepositoryUseCase.readMusicState()
+        if (isMute.value!!)
+            muteBackgroundMusic()
+        else
+            unMuteBackgroundMusic()
+
     }
 
-    fun muteBackgroundMusic() {
+    private fun muteBackgroundMusic() {
         MusicManager.getInstance().muteMusic()
     }
 
-    fun unMuteBackgroundMusic() {
+    private fun unMuteBackgroundMusic() {
         MusicManager.getInstance().unMuteMusic()
     }
 
