@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -209,7 +210,7 @@ class MainViewModel @Inject constructor(
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.value = updateInfoModel
-                    }else{
+                    } else {
                         if (updateInfoModel.isForceUpdate) {
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
@@ -266,11 +267,13 @@ class MainViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
+            muteBackgroundMusic()
             isMute.value = true
+            baseRepositoryUseCase.setMusicState(true)
         } else {
-            MusicManager.getInstance().unMuteMusic()
+            unMuteBackgroundMusic()
             isMute.value = false
+            baseRepositoryUseCase.setMusicState(false)
         }
     }
 
@@ -280,6 +283,35 @@ class MainViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
+    }
+
+
+    /**
+     * Media player initialization
+     */
+    private fun initializeMediaPlayer(context: Context) {
+        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    }
+
+    /**
+     * Background music initialization
+     */
+    fun initializeBackgroundMusicState(context: Context) {
+        initializeMediaPlayer(context)
+        isMute.value = baseRepositoryUseCase.readMusicState()
+        if (isMute.value!!)
+            muteBackgroundMusic()
+        else
+            unMuteBackgroundMusic()
+
+    }
+
+    private fun muteBackgroundMusic() {
+        MusicManager.getInstance().muteMusic()
+    }
+
+    private fun unMuteBackgroundMusic() {
+        MusicManager.getInstance().unMuteMusic()
     }
 
 

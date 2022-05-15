@@ -3,6 +3,9 @@ package ir.vidzy.app.util;
 import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.util.Log;
+
+import org.jetbrains.annotations.NotNull;
 
 import ir.vidzy.app.R;
 
@@ -12,9 +15,8 @@ import ir.vidzy.app.R;
 public class MusicManager {
 
     private static MusicManager mInstance;
-    private MediaPlayer mMediaPlayer;
     private MediaPlayer clickMediaPlayer;
-    private MediaPlayer splashMediaPlayer;
+    private MediaPlayer backgroundMediaPlayer;
     private boolean isMute = false;
 
     private MusicManager() {
@@ -38,7 +40,7 @@ public class MusicManager {
     }
 
     public MediaPlayer getMediaPlayer() {
-        return mMediaPlayer;
+        return backgroundMediaPlayer;
     }
 
     /**
@@ -51,18 +53,19 @@ public class MusicManager {
         stopMusic();
 
         // create a new stream for the sound to play
-        mMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
-        mMediaPlayer.setLooping(loop);
+        backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+        backgroundMediaPlayer.setLooping(loop);
 
         // if the instance could be created
-        if (mMediaPlayer != null) {
+        if (backgroundMediaPlayer != null) {
             // set a listener that is called when playback has been finished
-            mMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            backgroundMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
 
                 @Override
                 public void onCompletion(final MediaPlayer mp) {
                     try {
                         stopMusic();
+                        Log.d("playmusic", "onCompletion: ");
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -70,52 +73,52 @@ public class MusicManager {
 
             });
             // start playback
-            mMediaPlayer.start();
+            backgroundMediaPlayer.start();
             isMute = false;
         }
     }
 
     public void stopMusic() {
         // if there's an existing stream playing already
-        if (mMediaPlayer != null) {
+        if (backgroundMediaPlayer != null) {
             // stop the stream in case it's still playing
             try {
-                mMediaPlayer.stop();
+                backgroundMediaPlayer.stop();
             } catch (Exception e) {
                 e.printStackTrace();
             }
 
             // release the resources
-            mMediaPlayer.release();
+            backgroundMediaPlayer.release();
             // unset the reference
-            mMediaPlayer = null;
+            backgroundMediaPlayer = null;
             isMute = true;
         }
     }
 
     public void pauseMusic() {
-        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
-            mMediaPlayer.pause();
+        if (backgroundMediaPlayer != null && backgroundMediaPlayer.isPlaying()) {
+            backgroundMediaPlayer.pause();
         }
     }
 
     public void resumeMusic() {
-        if (mMediaPlayer != null && !mMediaPlayer.isPlaying() && !isMute) {
-            mMediaPlayer.start();
+        if (backgroundMediaPlayer != null && !backgroundMediaPlayer.isPlaying() && !isMute) {
+            backgroundMediaPlayer.start();
         }
     }
 
     public void muteMusic() {
-        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
-            mMediaPlayer.pause();
-            isMute = true;
+        isMute = true;
+        if (backgroundMediaPlayer != null && backgroundMediaPlayer.isPlaying()) {
+            backgroundMediaPlayer.pause();
         }
     }
 
     public void unMuteMusic() {
-        if (mMediaPlayer != null && !mMediaPlayer.isPlaying()) {
-            mMediaPlayer.start();
-            isMute = false;
+        isMute = false;
+        if (backgroundMediaPlayer != null && !backgroundMediaPlayer.isPlaying()) {
+            backgroundMediaPlayer.start();
         }
     }
 
@@ -135,19 +138,27 @@ public class MusicManager {
     public void playSplashSound(final Context context) {
         try {
             // if there's an existing stream playing already
-            if (splashMediaPlayer == null) {
+            if (backgroundMediaPlayer == null) {
                 // create a new stream for the sound to play
-                splashMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
+                backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             }
-            splashMediaPlayer.start();
+            backgroundMediaPlayer.start();
         } catch (IllegalStateException e) {
             e.printStackTrace();
         }
     }
 
     public void stopSplashSound() {
-        if (splashMediaPlayer != null)
-            splashMediaPlayer.stop();
+        if (backgroundMediaPlayer != null) {
+            backgroundMediaPlayer.stop();
+            backgroundMediaPlayer = null;
+        }
     }
 
+    public void initializeMediaPlayer(@NotNull Context context, int soundResourceId, boolean loop) {
+        if (backgroundMediaPlayer == null) {
+            backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), soundResourceId);
+            backgroundMediaPlayer.setLooping(loop);
+        }
+    }
 }

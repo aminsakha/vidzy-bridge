@@ -13,4 +13,8 @@ interface IBaseRepository {
 
     fun seeThePromotion(id: String)
 
+    fun setMusicState(isMute: Boolean)
+
+    fun readMusicState(): Boolean
+
 }

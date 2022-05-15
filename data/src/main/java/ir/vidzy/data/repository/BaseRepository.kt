@@ -6,7 +6,8 @@ import ir.vidzy.domain.model.Promotion
 import ir.vidzy.domain.repository.IBaseRepository
 import javax.inject.Inject
 
-class BaseRepository @Inject constructor(private val baseDataSource: BaseDataSource) : IBaseRepository {
+class BaseRepository @Inject constructor(private val baseDataSource: BaseDataSource) :
+    IBaseRepository {
 
     override suspend fun getAboutUsText(): Result<String> {
         return baseDataSource.getAboutUsText()
@@ -22,5 +23,13 @@ class BaseRepository @Inject constructor(private val baseDataSource: BaseDataSou
 
     override fun seeThePromotion(id: String) {
         baseDataSource.seenPromotion(id)
+    }
+
+    override fun setMusicState(isMute: Boolean) {
+        baseDataSource.setMusicState(isMute)
+    }
+
+    override fun readMusicState(): Boolean {
+        return baseDataSource.readMusicState()
     }
 }
