@@ -39,7 +39,6 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        MusicManager.getInstance().stopSplashSound()
     }
 
     private fun initViews() {
@@ -56,6 +55,7 @@ class SplashActivity : AppCompatActivity() {
                     super.onAnimationEnd(animation)
                     lifecycleScope.launch {
                         delay(3000)
+                        MusicManager.getInstance().stopSplashSound()
                         startMainActivity()
                     }
                 }

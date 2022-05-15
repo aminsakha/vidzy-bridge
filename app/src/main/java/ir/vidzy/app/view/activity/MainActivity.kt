@@ -284,6 +284,11 @@ class MainActivity : BaseActivity() {
             })
 
         }
+
+        // background music
+        viewModel.isMute.observe(this) { isMute ->1
+            changeStateOfBgSongImage(isMute)
+        }
     }
 
     private fun scrollToTheTop() {
@@ -295,10 +300,6 @@ class MainActivity : BaseActivity() {
                 }
             }
         } catch (e: Exception) {
-        }
-
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
         }
     }
 
@@ -447,16 +448,14 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value?.let {
-            changeStateOfBgSongImage(it)
-        }
+
+        viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
     }
 
     override fun onStart() {
-        viewModel.playMainIntro(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)

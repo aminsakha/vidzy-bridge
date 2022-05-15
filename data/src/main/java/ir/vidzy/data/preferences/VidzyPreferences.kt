@@ -27,6 +27,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
 
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
+
+        private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -67,15 +69,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
      */
 
     var loggedInUsername: String?
-    get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME,null)
-    set(value) = sharedPreferences.edit {
-        it.putString(PREF_LOGGED_IN_USERNAME,value)
-    }
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LOGGED_IN_USERNAME, value)
+        }
 
     var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER,null)
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
         set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER,value)
+            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
 
     /**
@@ -87,7 +89,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
 
     var defaultVideoQuality: String
-        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY) ?: run {BuildConfig.DEFAULT_QUALITY}
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
+            ?: run { BuildConfig.DEFAULT_QUALITY }
         set(value) = sharedPreferences.edit {
             it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
         }
@@ -98,9 +101,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
     var subscriptionTimeEnds: Long
         get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
-        set(value) = sharedPreferences.edit { it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value) }
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_SUBSCRIPTION_TIME_ENDS,
+                System.currentTimeMillis() + value
+            )
+        }
 
-    fun hasSubscription(): Boolean = isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
+    fun hasSubscription(): Boolean =
+        isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
     /**
@@ -130,6 +139,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_BACKGROUND_SOUND_ALLOWED, value)
         }
 
+    /**
+     * Background Music
+     */
+    var backgroundMusicState: Boolean
+        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_MUSIC_STATE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_BACKGROUND_MUSIC_STATE, value)
+        }
 
 
     /**
