@@ -109,16 +109,16 @@ public class MusicManager {
     }
 
     public void muteMusic() {
+        isMute = true;
         if (backgroundMediaPlayer != null && backgroundMediaPlayer.isPlaying()) {
             backgroundMediaPlayer.pause();
-            isMute = true;
         }
     }
 
     public void unMuteMusic() {
+        isMute = false;
         if (backgroundMediaPlayer != null && !backgroundMediaPlayer.isPlaying()) {
             backgroundMediaPlayer.start();
-            isMute = false;
         }
     }
 
