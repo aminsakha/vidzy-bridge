@@ -13,4 +13,8 @@ class BaseRepositoryUseCase @Inject constructor(private val iBaseRepository: IBa
 
     fun seeThePromotion(id: String) = iBaseRepository.seeThePromotion(id)
 
+    fun setMusicState(isMute: Boolean) = iBaseRepository.setMusicState(isMute)
+
+    fun readMusicState(): Boolean = iBaseRepository.readMusicState()
+
 }

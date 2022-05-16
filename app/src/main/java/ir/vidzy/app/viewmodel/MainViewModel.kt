@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,9 +37,10 @@ class MainViewModel @Inject constructor(
     val serialsLoading: MutableLiveData<Boolean> = MutableLiveData()
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var serialPageNum = 1
-    private var hasMoreSerials = true
 
+    private var hasMoreSerials = true
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
@@ -75,8 +77,6 @@ class MainViewModel @Inject constructor(
             }
         }
     }
-
-    fun getUserAvatar(): String? = profileUpdated.value?.avatar
 
     /**
      * Get home page lists
@@ -134,8 +134,8 @@ class MainViewModel @Inject constructor(
             })
         } else {
             error?.let { handleError(it) }
+            hasMoreVideos = false
         }
-        hasMoreVideos = false
     }
 
     /**
@@ -157,7 +157,7 @@ class MainViewModel @Inject constructor(
                 .also { serialsLoading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        hasMoreSerials = false
+                        handleNoSerials()
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         serials.value?.addAll(result)
@@ -165,8 +165,20 @@ class MainViewModel @Inject constructor(
                         serialPageNum += 1
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> handleNoSerials(response.error)
             }
+        }
+    }
+
+    private fun handleNoSerials(error: Error? = null) {
+        if (serialPageNum == 1) {
+            serialEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
+            hasMoreSerials = false
         }
     }
 
@@ -209,7 +221,7 @@ class MainViewModel @Inject constructor(
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.value = updateInfoModel
-                    }else{
+                    } else {
                         if (updateInfoModel.isForceUpdate) {
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
@@ -266,11 +278,13 @@ class MainViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
+            muteBackgroundMusic()
             isMute.value = true
+            baseRepositoryUseCase.setMusicState(true)
         } else {
-            MusicManager.getInstance().unMuteMusic()
+            unMuteBackgroundMusic()
             isMute.value = false
+            baseRepositoryUseCase.setMusicState(false)
         }
     }
 
@@ -280,6 +294,35 @@ class MainViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
+    }
+
+
+    /**
+     * Media player initialization
+     */
+    private fun initializeMediaPlayer(context: Context) {
+        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    }
+
+    /**
+     * Background music initialization
+     */
+    fun initializeBackgroundMusicState(context: Context) {
+        initializeMediaPlayer(context)
+        isMute.value = baseRepositoryUseCase.readMusicState()
+        if (isMute.value!!)
+            muteBackgroundMusic()
+        else
+            unMuteBackgroundMusic()
+
+    }
+
+    private fun muteBackgroundMusic() {
+        MusicManager.getInstance().muteMusic()
+    }
+
+    private fun unMuteBackgroundMusic() {
+        MusicManager.getInstance().unMuteMusic()
     }
 
 

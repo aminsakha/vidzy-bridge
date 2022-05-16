@@ -13,6 +13,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
@@ -49,7 +50,7 @@ class SingleVideoViewModel @Inject constructor(
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    val relativeVideosNoData: MutableLiveData<Boolean> = MutableLiveData()
+    val relativeEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
@@ -274,7 +275,7 @@ class SingleVideoViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            relativeVideosNoData.value = false
+            relativeEmptyState.postValue(EmptyStateCause.None)
             relativeVideosLoading.value = true
 
             when (val result = videoRepositoryUseCase.getRelatedVideos(
@@ -292,8 +293,7 @@ class SingleVideoViewModel @Inject constructor(
                         handleNoRelatedVideo()
                     }
                 is Result.Error -> {
-                    handleNoRelatedVideo()
-                    handleError(result.error)
+                    handleNoRelatedVideo(result.error)
                 }
             }
             // register video for stream
@@ -301,16 +301,22 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun handleNoRelatedVideo() {
-        if (relativeVideosPageNumber == 1)
-            relativeVideosNoData.value = true
-        else
+    private fun handleNoRelatedVideo(error: Error? = null) {
+        if (relativeVideosPageNumber == 1) {
+            relativeEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
             hasMoreRelatedVideo = false
+        }
     }
 
     private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
+            delay(2000)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {

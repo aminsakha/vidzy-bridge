@@ -68,7 +68,7 @@ dependencies {
     api deps.retrofit.runtime
     api deps.retrofit.gson
     api deps.okhttp_logging_interceptor
-    api 'com.github.kidzyland:connectivity:1.0'
+    api deps.network_connection
 
     //Database
     implementation deps.room.runtime

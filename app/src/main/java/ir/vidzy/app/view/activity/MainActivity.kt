@@ -168,6 +168,26 @@ class MainActivity : BaseActivity() {
         homeNoData.hide()
     }
 
+    private fun showSerialNoInternetEmptyState() {
+        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        mainMenuNoData.show()
+    }
+
+    private fun showSerialServerEmptyState() {
+        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+            hideSerialEmptyState()
+            viewModel.loadHomeData()
+        }
+        mainMenuNoData.show()
+    }
+
+    private fun hideSerialEmptyState() {
+        mainMenuNoData.hide()
+    }
+
     private fun changeShowMoreButtonState(show: Boolean) {
         if (show) {
             btnShowMore.show()
@@ -222,8 +242,17 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.serialEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showSerialNoInternetEmptyState()
+                EmptyStateCause.None -> hideSerialEmptyState()
+                else -> showSerialServerEmptyState()
+            }
+        }
+
         // main menu (serials)
         viewModel.serialsLoading.observe(this) { isLoading ->
+            hideSerialEmptyState()
             mainMenuLoading.changeState(isLoading)
         }
 
@@ -284,6 +313,11 @@ class MainActivity : BaseActivity() {
             })
 
         }
+
+        // background music
+        viewModel.isMute.observe(this) { isMute ->1
+            changeStateOfBgSongImage(isMute)
+        }
     }
 
     private fun scrollToTheTop() {
@@ -295,10 +329,6 @@ class MainActivity : BaseActivity() {
                 }
             }
         } catch (e: Exception) {
-        }
-
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
         }
     }
 
@@ -447,16 +477,14 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value?.let {
-            changeStateOfBgSongImage(it)
-        }
+
+        viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate()
     }
 
     override fun onStart() {
-        viewModel.playMainIntro(this)
         super.onStart()
         try {
             homeLists.scrollTo(0, 0)
