@@ -268,8 +268,10 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title)
-            setVideo(video)
+            if (!isFullScreen) {
+                viewModel.sendClickOnVideo(video.title)
+                setVideo(video)
+            }
         })
     }
 
