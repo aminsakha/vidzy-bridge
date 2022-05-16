@@ -37,9 +37,10 @@ class MainViewModel @Inject constructor(
     val serialsLoading: MutableLiveData<Boolean> = MutableLiveData()
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var serialPageNum = 1
-    private var hasMoreSerials = true
 
+    private var hasMoreSerials = true
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
@@ -76,8 +77,6 @@ class MainViewModel @Inject constructor(
             }
         }
     }
-
-    fun getUserAvatar(): String? = profileUpdated.value?.avatar
 
     /**
      * Get home page lists
@@ -158,7 +157,7 @@ class MainViewModel @Inject constructor(
                 .also { serialsLoading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        hasMoreSerials = false
+                        handleNoSerials()
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         serials.value?.addAll(result)
@@ -166,8 +165,20 @@ class MainViewModel @Inject constructor(
                         serialPageNum += 1
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> handleNoSerials(response.error)
             }
+        }
+    }
+
+    private fun handleNoSerials(error: Error? = null) {
+        if (serialPageNum == 1) {
+            serialEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
+            hasMoreSerials = false
         }
     }
 
