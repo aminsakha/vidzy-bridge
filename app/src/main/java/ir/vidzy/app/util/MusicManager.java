@@ -138,10 +138,8 @@ public class MusicManager {
     public void playSplashSound(final Context context) {
         try {
             // if there's an existing stream playing already
-            if (backgroundMediaPlayer == null) {
-                // create a new stream for the sound to play
-                backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
-            }
+            // create a new stream for the sound to play
+            backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             backgroundMediaPlayer.start();
         } catch (IllegalStateException e) {
             e.printStackTrace();
