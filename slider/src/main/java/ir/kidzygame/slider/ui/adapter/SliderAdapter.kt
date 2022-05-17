@@ -30,6 +30,7 @@ class SliderAdapter(
     private var items: List<Slide> = ArrayList()
     private var imageCorner = 0
     private val handler = WeakHandler()
+    private var requestImageCounter = 0
 
 
     override fun getCount(): Int {
@@ -78,8 +79,11 @@ class SliderAdapter(
                         target: Target<Drawable>?,
                         isFirstResource: Boolean
                     ): Boolean {
-                        val runnable = Runnable { loadImage(imageView, url) }
-                        handler.postDelayed(runnable, 1)
+                        if(requestImageCounter < 3) {
+                            requestImageCounter +=1
+                            val runnable = Runnable { loadImage(imageView, url) }
+                            handler.postDelayed(runnable, 1)
+                        }
                         return true
                     }
 
@@ -90,6 +94,7 @@ class SliderAdapter(
                         dataSource: DataSource?,
                         isFirstResource: Boolean
                     ): Boolean {
+                        requestImageCounter = 0
                         return false
                     }
 

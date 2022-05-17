@@ -206,6 +206,9 @@ dependencies {
     implementation deps.glide.runtime
     kapt deps.glide.compiler
 
+    // weak handler
+    implementation deps.weak_handler
+
 }
 
 sonarqube {

@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 // FIXME : Use ListAdapter and diffUtil
@@ -46,7 +46,7 @@ class GridStoryListAdapter(
             binding.storyPictureParent.layoutParams.width = itemWidth
             binding.storyPictureParent.layoutParams.height = itemWidth
 
-            binding.storyPicture.loadImageWithRoundedCornersLarge(
+            binding.storyPicture.loadImageWithRoundedCornersLargeForList(
                 story.previewImage,
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.home_story_row_image_corner_radius),
                 R.color.transparent
