@@ -98,7 +98,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnBannerEvent() {
-        sendFirebaseEvent(ADTRACE_CLICK_ON_BANNER)
+        sendFirebaseEvent(FIREBASE_CLICK_ON_BANNER)
         sendAdTraceEvent(ADTRACE_CLICK_ON_BANNER)
     }
 
