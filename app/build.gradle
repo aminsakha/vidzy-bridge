@@ -11,8 +11,8 @@ plugins {
 //app versioning
 def versionMajor = 1
 def versionMinor = 0
-def versionPatch = 0
-def versionDebug = 11
+def versionPatch = 2
+def versionDebug = 3
 
 
 android {
@@ -162,6 +162,7 @@ dependencies {
     implementation deps.browser
     implementation deps.otp_view
     implementation deps.lottie
+//    implementation deps.emptyState
 
     //Animation
     implementation deps.yoyo
@@ -182,11 +183,6 @@ dependencies {
     implementation deps.coroutines.core
     implementation deps.coroutines.android
 
-    //HTTP
-    implementation deps.retrofit.runtime
-    implementation deps.retrofit.gson
-    implementation deps.okhttp_logging_interceptor
-    implementation deps.network_connection
 
     //Database
     implementation deps.room.runtime

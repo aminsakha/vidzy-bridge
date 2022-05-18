@@ -65,9 +65,10 @@ dependencies {
     implementation deps.coroutines.core
 
     //HTTP
-    implementation deps.retrofit.runtime
-    implementation deps.retrofit.gson
-    implementation deps.okhttp_logging_interceptor
+    api deps.retrofit.runtime
+    api deps.retrofit.gson
+    api deps.okhttp_logging_interceptor
+    api deps.network_connection
 
     //Database
     implementation deps.room.runtime

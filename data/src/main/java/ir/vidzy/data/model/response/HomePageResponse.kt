@@ -10,5 +10,5 @@ data class HomePageListItem(
     @SerializedName("persianListName")
     val title: String,
     @SerializedName("products")
-    val videos: MutableList<VideoItem>
+    val videos: MutableList<VideoItem>?
 )

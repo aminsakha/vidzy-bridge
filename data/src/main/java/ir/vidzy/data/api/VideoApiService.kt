@@ -58,6 +58,7 @@ interface VideoApiService {
     /**
      * Create video played event
      */
+    @UseGuestToken
     @NeedAuthentication
     @POST("api/product/publishViewEvent")
     suspend fun createPlayEvent(

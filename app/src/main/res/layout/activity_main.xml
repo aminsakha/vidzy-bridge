@@ -124,14 +124,26 @@
                     android:layout_below="@+id/mainMenuHeader"
                     android:layout_marginTop="@dimen/margin_padding_small"
                     android:clipToPadding="false"
-                    android:paddingBottom="@dimen/margin_padding_xNormal"
                     android:paddingLeft="@dimen/home_main_menu_grid_left_padding"
-                    android:paddingRight="@dimen/margin_padding_normal" />
+                    android:paddingRight="@dimen/margin_padding_normal"
+                    android:paddingBottom="@dimen/margin_padding_xNormal" />
 
                 <com.airbnb.lottie.LottieAnimationView
                     android:id="@+id/mainMenuLoading"
                     style="@style/LottieLoadingView"
                     android:layout_centerInParent="true" />
+
+
+                <ir.vidzy.app.view.widget.NoData
+                    android:id="@+id/mainMenuNoData"
+                    style="@style/NoData"
+
+                    android:layout_alignTop="@+id/mainMenuGrid"
+                    android:layout_alignBottom="@+id/mainMenuGrid"
+                    android:layout_alignStart="@+id/mainMenuGrid"
+                    android:layout_alignEnd="@+id/mainMenuGrid"
+                    android:alpha="1"
+                    android:visibility="invisible" />
 
             </RelativeLayout>
 

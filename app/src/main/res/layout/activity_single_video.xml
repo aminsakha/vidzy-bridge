@@ -16,15 +16,6 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnLock"
-        style="@style/ImageButton.SingleVideoButton"
-        android:visibility="invisible"
-        app:ib_icon="@drawable/ic_lock_button"
-        app:layout_constraintStart_toEndOf="@+id/btnBack"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-    <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
         style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
@@ -78,6 +69,18 @@
         app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
         app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
 
+    <View
+        android:id="@+id/playerFullscreenBg"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:alpha="0"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@color/black"/>
+
     <!--Player-->
     <RelativeLayout
         android:id="@+id/playerParent"
@@ -86,8 +89,8 @@
         app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
-        app:layout_constraintStart_toEndOf="@+id/btnLock"
-        app:layout_constraintTop_toTopOf="@+id/btnLock">
+        app:layout_constraintStart_toEndOf="@+id/btnBack"
+        app:layout_constraintTop_toTopOf="@+id/btnBack">
 
         <WebView
             android:id="@+id/videoView"
@@ -98,7 +101,7 @@
         <ImageView
             android:id="@+id/videoImage"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnVideoAction"

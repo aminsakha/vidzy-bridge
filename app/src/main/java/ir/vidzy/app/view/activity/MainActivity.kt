@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
@@ -64,11 +65,6 @@ class MainActivity : BaseActivity() {
 
 
     private fun initView() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
-            homeNoData.hide()
-            viewModel.loadHomeData()
-        }
-
         // main menu
         initMainMenu()
         btnMainMenu.setVidzyClickListener {
@@ -152,6 +148,46 @@ class MainActivity : BaseActivity() {
         })
     }
 
+    private fun showNoInternetEmptyState() {
+        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        homeNoData.show()
+    }
+
+    private fun showServerEmptyState() {
+        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        homeNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        homeNoData.hide()
+    }
+
+    private fun showSerialNoInternetEmptyState() {
+        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+            hideEmptyState()
+            viewModel.loadHomeData()
+        }
+        mainMenuNoData.show()
+    }
+
+    private fun showSerialServerEmptyState() {
+        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+            hideSerialEmptyState()
+            viewModel.loadHomeData()
+        }
+        mainMenuNoData.show()
+    }
+
+    private fun hideSerialEmptyState() {
+        mainMenuNoData.hide()
+    }
+
     private fun changeShowMoreButtonState(show: Boolean) {
         if (show) {
             btnShowMore.show()
@@ -198,18 +234,25 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.videoNoData.observe(this) { noConnection ->
-            if (noConnection) {
-                if (!viewModel.isHomeDataLoaded())
-                    homeNoData.show()
-            } else {
-                // hide noData
-                homeNoData.hide()
+        viewModel.videoEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+        viewModel.serialEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showSerialNoInternetEmptyState()
+                EmptyStateCause.None -> hideSerialEmptyState()
+                else -> showSerialServerEmptyState()
             }
         }
 
         // main menu (serials)
         viewModel.serialsLoading.observe(this) { isLoading ->
+            hideSerialEmptyState()
             mainMenuLoading.changeState(isLoading)
         }
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
@@ -35,13 +36,13 @@ class SeasonViewModel @Inject constructor(
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
     val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    val videosEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val title : MutableLiveData<String> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
-    fun isSeasonDataLoaded () = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
+    fun isDataLoaded () = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
 
     init {
         seasons.value = arrayListOf()
@@ -89,7 +90,7 @@ class SeasonViewModel @Inject constructor(
             return
 
         startLoading()
-        noConnectionError.value = false
+        videosEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
                 is Result.Success -> {
@@ -98,17 +99,16 @@ class SeasonViewModel @Inject constructor(
                     }
                     if (response.data.isNullOrEmpty()) {
                         if (seasons.value.isNullOrEmpty())
-                            noVideosFound.value = true
+                            videosEmptyState.postValue(EmptyStateCause.Data)
                     } else {
                         seasons.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.Internet -> {
-                            noConnectionError.value = true
-                        }
-                        is Error.NotFound -> noVideosFound.value = true
+                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }
@@ -133,7 +133,7 @@ class SeasonViewModel @Inject constructor(
     fun onOneSeasonDataReceived(season: Season) {
         if (isLoading())
             stopLoading()
-        noConnectionError.value = false
+        videosEmptyState.postValue(EmptyStateCause.None)
         val seasonItem = season.toPresentation()
         newSeasons.value = seasonItem
         seasons.value?.add(seasonItem)
@@ -145,7 +145,7 @@ class SeasonViewModel @Inject constructor(
             return
 
         startLoading()
-        noConnectionError.value = false
+        videosEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
                 is Result.Success -> {
@@ -153,15 +153,16 @@ class SeasonViewModel @Inject constructor(
                         sendOpenSeasonEpisodesEvent(title = it)
                     }
                     if (response.data.isNullOrEmpty()) {
-                        noVideosFound.value = true
+                        videosEmptyState.postValue(EmptyStateCause.Data)
                     } else {
                         episodes.value = response.data.map { it.toPresentation() }.toMutableList()
                     }
                 }
                 is Result.Error -> {
                     when(response.error) {
-                        is Error.Internet -> noConnectionError.value = true
-                        is Error.NotFound -> noVideosFound.value = true
+                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }

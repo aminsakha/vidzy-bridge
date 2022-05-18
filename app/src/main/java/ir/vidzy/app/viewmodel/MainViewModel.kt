@@ -13,6 +13,7 @@ import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
@@ -36,15 +37,16 @@ class MainViewModel @Inject constructor(
     val serialsLoading: MutableLiveData<Boolean> = MutableLiveData()
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var serialPageNum = 1
-    private var hasMoreSerials = true
 
+    private var hasMoreSerials = true
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
     val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    val videoNoData: MutableLiveData<Boolean> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -76,8 +78,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun getUserAvatar(): String? = profileUpdated.value?.avatar
-
     /**
      * Get home page lists
      */
@@ -103,16 +103,11 @@ class MainViewModel @Inject constructor(
     fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
 
     private fun getHomeVideos() {
-        if (!hasConnection()) {
-            handleNoVideo()
-            return
-        }
-
         if (!hasMoreVideos)
             return
 
         videosLoading.value = true
-        videoNoData.value = false
+        videoEmptyState.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
                 is Result.Success -> {
@@ -124,19 +119,23 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    handleNoVideo()
-                    handleError(result.error)
+                    handleNoVideo(result.error)
                 }
             }
             videosLoading.value = false
         }
     }
 
-    private fun handleNoVideo() {
+    private fun handleNoVideo(error: Error? = null) {
         if (videosPageNumber == 1) {
-            videoNoData.value = true
+            videoEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
+            hasMoreVideos = false
         }
-        hasMoreVideos = false
     }
 
     /**
@@ -144,9 +143,6 @@ class MainViewModel @Inject constructor(
      */
 
     private fun getAllSerials() {
-        if (!hasConnection())
-            return
-
         serialsLoading.value?.let {
             if (it)
                 return
@@ -161,7 +157,7 @@ class MainViewModel @Inject constructor(
                 .also { serialsLoading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        hasMoreSerials = false
+                        handleNoSerials()
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         serials.value?.addAll(result)
@@ -169,8 +165,20 @@ class MainViewModel @Inject constructor(
                         serialPageNum += 1
                     }
                 }
-                is Result.Error -> handleError(response.error)
+                is Result.Error -> handleNoSerials(response.error)
             }
+        }
+    }
+
+    private fun handleNoSerials(error: Error? = null) {
+        if (serialPageNum == 1) {
+            serialEmptyState.postValue(when(error) {
+                is Error.Internet -> EmptyStateCause.Internet
+                else -> EmptyStateCause.Server
+            })
+        } else {
+            error?.let { handleError(it) }
+            hasMoreSerials = false
         }
     }
 

@@ -20,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
@@ -105,25 +106,49 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
         setPLayerRoundCorner()
-        btnBack.setVidzyClickListener { onBackPressed() }
+        btnBack.setVidzyClickListener {
+            if (!isFullScreen)
+                onBackPressed()
+        }
 
         // fav
-        btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
+        btnFav.setVidzyClickListener {
+            if (!isFullScreen)
+                viewModel.switchFavStatus()
+        }
         btnShare.setVidzyClickListener {
-            viewModel.sendClickOnShare()
-            sharePost(
-                getString(R.string.video_share_description, viewModel.getVideoTitle())
-                        + "\r\n"
-                        + shareUrl()
-            )
+            if (!isFullScreen) {
+                viewModel.sendClickOnShare()
+                sharePost(
+                    getString(R.string.video_share_description, viewModel.getVideoTitle())
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
         }
 
         // relative videos
         initRelativeVideosList()
-        relativeNoData.setData(R.string.video_related_not_found, R.string.retry) {
+    }
+
+    private fun showRelatedNoInternetEmptyState() {
+        relativeNoData.setData(R.string.error_no_network, R.string.retry) {
+            hideRelatedEmptyState()
             viewModel.getRelativeVideos()
         }
+        relativeNoData.show()
+    }
 
+    private fun showRelatedServerEmptyState() {
+        relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
+            hideRelatedEmptyState()
+            viewModel.getRelativeVideos()
+        }
+        relativeNoData.show()
+    }
+
+    private fun hideRelatedEmptyState() {
+        relativeNoData.hide()
     }
 
     private fun shareUrl(): String {
@@ -184,7 +209,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setNotLockedState() {
         btnVideoAction.hide()
-        videoImage.gone()
     }
 
     private fun setPlayingState() {
@@ -244,8 +268,10 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.itemAnimator = DefaultItemAnimator()
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title)
-            setVideo(video)
+            if (!isFullScreen) {
+                viewModel.sendClickOnVideo(video.title)
+                setVideo(video)
+            }
         })
     }
 
@@ -326,17 +352,18 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.relativeVideosNoData.observe(this) {
-            if (it)
-                relativeNoData.unFade()
-            else
-                relativeNoData.fade()
+        viewModel.relativeEmptyState.observe(this) { state ->
+            when(state) {
+                EmptyStateCause.Internet -> showRelatedNoInternetEmptyState()
+                EmptyStateCause.None -> hideRelatedEmptyState()
+                else -> showRelatedServerEmptyState()
+            }
         }
 
         viewModel.relativeVideos.observe(this) { videos ->
             relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
-                relativeNoData.fade()
+                hideRelatedEmptyState()
             }
         }
         viewModel.video.observe(this) {
@@ -399,9 +426,9 @@ class SingleVideoActivity : BaseActivity() {
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
-                            relativeNoData.unFade()
+                            relativeNoData.show()
                         } else {
-                            relativeNoData.fade()
+                            hideRelatedEmptyState()
                         }
                     }
                 }
