@@ -12,11 +12,11 @@
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:resizeableActivity="false"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
         android:testOnly="false"
         android:theme="@style/Vidzy"
-        android:resizeableActivity="false"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
@@ -29,8 +29,8 @@
 
         <activity
             android:name=".view.activity.SplashActivity"
-            android:screenOrientation="landscape"
             android:exported="true"
+            android:screenOrientation="landscape"
             android:theme="@style/Vidzy.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -42,8 +42,8 @@
 
         <activity
             android:name=".view.activity.MainActivity"
-            android:launchMode="singleTop"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="landscape">
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
@@ -63,9 +63,8 @@
 
                 <!-- data for redirect from charge wallet -->
                 <data
-                    android:scheme="vdz"
                     android:host="vdz.vidzy.com"
-                    />
+                    android:scheme="vdz" />
 
 
             </intent-filter>
@@ -78,7 +77,7 @@
 
         <activity
             android:name=".view.activity.CrashActivity"
-            android:theme="@style/Vidzy.Transparent"/>
+            android:theme="@style/Vidzy.Transparent" />
 
         <activity
             android:name=".view.activity.SubscriptionActivity"
@@ -89,7 +88,7 @@
         <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG"/>
+            android:theme="@style/Vidzy.SimpleBG" />
 
         <activity
             android:name=".view.activity.SeasonActivity"
@@ -111,9 +110,9 @@
         <activity
             android:name=".view.activity.SingleVideoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:screenOrientation="landscape"
-            android:launchMode="singleTop"
             android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG"
             android:usesCleartextTraffic="true">
             <intent-filter android:label="@string/app_name">
@@ -152,17 +151,26 @@
             </intent-filter>
         </service>
 
+        <!-- Set custom default icon. This is used when no icon is set for incoming notification messages-->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_notification_small" />
+
+        <!-- Set color used with incoming notification messages -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/color_accent" />
+
 
         <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
-            android:permission="android.permission.INSTALL_PACKAGES"
-            android:exported="true" >
+            android:exported="true"
+            android:permission="android.permission.INSTALL_PACKAGES">
             <intent-filter>
                 <action android:name="com.android.vending.INSTALL_REFERRER" />
             </intent-filter>
         </receiver>
-
 
 
     </application>

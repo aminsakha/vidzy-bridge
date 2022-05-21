@@ -17,8 +17,7 @@ versions.fragment_ktx = "1.4.0"
 versions.playservice_gradle_plugin = '4.3.10'
 versions.playservice_auth = "17.0.0"
 versions.playservice_ads = "17.0.0"
-versions.firebase = "28.0.1"
-versions.crashlytics_gradle_plugin = "2.4.1"
+versions.firebase = "30.0.1"
 // SonarQube
 versions.sonar = "3.3"
 
