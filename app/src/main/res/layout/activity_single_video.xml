@@ -91,6 +91,7 @@
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
+        android:layout_marginLeft="@dimen/image_button_size"
         app:layout_constraintTop_toTopOf="@+id/btnBack">
 
         <WebView
@@ -113,7 +114,7 @@
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"
             style="@style/LottieLoadingView.Video"
-            android:layout_centerInParent="true"/>
+            android:layout_centerInParent="true" />
 
         <TextView
             android:id="@+id/videoTitle"
