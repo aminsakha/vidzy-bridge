@@ -41,6 +41,10 @@ class SearchViewModel @Inject constructor(
         eventManager.clickOnVideo(title)
     }
 
+    fun enterSearchActivity(){
+        eventManager.enterSearchActivity()
+    }
+
     fun searchTheWord(keyword: String) {
         if (TextUtils.isEmpty(keyword)) {
             searchKeyword = keyword
