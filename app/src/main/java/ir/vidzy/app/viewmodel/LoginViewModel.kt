@@ -442,7 +442,6 @@ class LoginViewModel @Inject constructor(
                         messageEvent.value =
                             MessageEvent("اشتراک یک ماهه رایگان برای شما فعال گردید :) ")
                     }
-                    getTokenEvent()
                     showSuccessLogin()
 
                 }
@@ -564,9 +563,6 @@ class LoginViewModel @Inject constructor(
         eventManager.sendOtpCode()
     }
 
-    private fun getTokenEvent() {
-        eventManager.getToken()
-    }
 
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()

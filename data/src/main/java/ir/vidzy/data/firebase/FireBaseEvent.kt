@@ -44,7 +44,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
-        private const val FIREBASE_GET_TOKEN = "get_token"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
 
@@ -240,11 +239,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun sendOtpCode() {
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
         sendAdTraceEvent(ADTRACE_SEND_OTP_CODE)
-    }
-
-    fun getToken() {
-        sendFirebaseEvent(FIREBASE_GET_TOKEN)
-        sendAdTraceEvent(ADTRACE_GET_TOKEN)
     }
 
 
