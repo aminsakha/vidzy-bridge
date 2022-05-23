@@ -196,6 +196,7 @@
     <dimen name="single_story_progress_end_margin">140dp</dimen>
     <dimen name="no_data_top_padding">100dp</dimen>
     <dimen name="fav_list_items_padding_top">60dp</dimen>
+    <dimen name="fave_list_row_margin">90dp</dimen>
     <dimen name="login_enter_data_top_margin">0dp</dimen>
 
 </resources>

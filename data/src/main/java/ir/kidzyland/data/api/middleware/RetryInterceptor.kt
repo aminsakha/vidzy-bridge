@@ -1,4 +1,4 @@
-package ir.kidzygame.data.api.middleware
+package ir.kidzyland.data.api.middleware
 
 import android.util.Log
 import okhttp3.Interceptor
