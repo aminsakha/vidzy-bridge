@@ -19,7 +19,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_PLAY_VIDEO = "play_video"
-        private const val FIREBASE_START_REGISTER_VIDEO = "start_register_video"
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
@@ -52,7 +51,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_LOGIN_DEPENDENT_USER = "0yftu2"
         private const val ADTRACE_SIGNUP_DEPENDENT_USER = "ju8n7s"
         private const val ADTRACE_PLAY_VIDEO = "mvc3jq"
-        private const val ADTRACE_START_REGISTER_VIDEO = "1fvfcq"
         private const val ADTRACE_VIDEO_ERROR = "wv5jz5"
         private const val ADTRACE_VIDEO_END = "yrh0xy"
         private const val ADTRACE_OPEN_COLLECTION = "i2hq9n"
@@ -68,13 +66,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_SUBSCRIPTION_TO_BUY = "fst75n"
         private const val ADTRACE_FAILED_PAYMENTS = "cj7ce7"
         private const val ADTRACE_SUCCESSFUL_PAYMENTS = "z4gyzv"
-        private const val ADTRACE_CLICK_ON_PAY_BY_CREDIT = "dkt2ze"
         private const val ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "8al1fb"
         private const val ADTRACE_SEND_MOBILE_NUMBER = "z9yjx6"
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
-        private const val ADTRACE_GET_TOKEN = "b1fx7n"
     }
 
     fun enterSearchActivity() {
@@ -117,11 +113,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(ADTRACE_PLAY_VIDEO, hashMap)
-    }
-
-    fun startRegisterEvent() {
-        sendFirebaseEvent(FIREBASE_START_REGISTER_VIDEO)
-        sendAdTraceEvent(ADTRACE_START_REGISTER_VIDEO)
     }
 
     fun videoErrorEvent() {
