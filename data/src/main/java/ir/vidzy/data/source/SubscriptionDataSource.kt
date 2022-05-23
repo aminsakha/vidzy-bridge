@@ -158,17 +158,17 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = getAllPlans(0, 100)) {
             is Result.Success -> {
                 response.data.let {
-                    Log.d("FreeSubscriptionPlan", "subscriptionList is received  !! ")
+                    Logger.d(" subscriptionList is received  !!  ")
                     val subscriptionList: List<Subscription> = it
                     for (subscription in subscriptionList) {
                         Logger.d("subscription price is : ${subscription.price} ")
                         if (subscription.price == 0) {
                             if (requestFreePlans(subscription)) {
                                 Logger.d(" free subscription is bought ! ")
-                                Result.Success(true)
+                                return Result.Success(true)
                             } else {
                                 Logger.d(" buying free subscription is failed ! ")
-                                Result.Success(false)
+                                return Result.Success(false)
                             }
                         }
                     }

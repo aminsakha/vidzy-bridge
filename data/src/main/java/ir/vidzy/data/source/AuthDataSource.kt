@@ -269,7 +269,8 @@ class AuthDataSource @Inject constructor(
 
     private suspend fun getSubscriptionStatus(): Result<Boolean> {
         subscriptionRepository.updateSubscriptionStatus()
-        return if (subscriptionRepository.hasSubscription()) {
+        Logger.d(" Subscription state :  ${subscriptionRepository.hasSubscription()}")
+        return if (!subscriptionRepository.hasSubscription()) {
             subscriptionRepository.activeFreeSubscriptionPlan()
         } else {
             Result.Success(false)
