@@ -35,19 +35,7 @@ class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListenerImp {
-
-    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
-        super.onMediaSourcePrepared(mediaSource)
-    }
-
-    override fun onError(error: ErrorOutPut?) {
-        super.onError(error)
-    }
-
-    override fun onLog(logMessage: String?) {
-        super.onLog(logMessage)
-    }
+) : BaseViewModel() {
 
     private var userToken: String? = ""
 

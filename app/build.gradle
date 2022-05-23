@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 4
 def versionPatch = 2
-def versionDebug = 1
+def versionDebug = 2
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -204,8 +204,10 @@ dependencies {
     implementation deps.exo_player
 
     //POD Offline Stream
-    implementation deps.pod_offline_stream_core
-    implementation deps.pod_offline_stream_player
+    implementation files('libs/sdk-stream-core-release-v1.0.0.aar')
+    implementation files('libs/sdk-stream-player-release-v1.0.0.aar')
+    implementation deps.retrofit.rxjava
+
 
     //Image Loading
     implementation deps.glide.runtime
