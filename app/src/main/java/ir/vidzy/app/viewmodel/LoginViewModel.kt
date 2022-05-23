@@ -440,7 +440,7 @@ class LoginViewModel @Inject constructor(
 
                     if (result.data) {
                         messageEvent.value =
-                            MessageEvent("اشتراک یک ماهه رایگان برای شما فعال گردید :) ")
+                            MessageEvent(textRes = R.string.free_subscription_plan_activated)
                     }
                     showSuccessLogin()
 
