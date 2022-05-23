@@ -151,6 +151,7 @@ class SingleStoryViewModel @Inject constructor(
                 it.setListener(object : PodStreamPlayerEventListenerImp {
                     override fun onPlayerReady(state: Boolean) {
                         super.onPlayerReady(state)
+                        sendPlayStoryEvent()
                         storyIsLoading.value = !state
                     }
 
@@ -323,6 +324,15 @@ class SingleStoryViewModel @Inject constructor(
     /**
      * Send Events
      */
+
+    private fun sendPlayStoryEvent() {
+        story.value?.entityId?.let {
+            eventManager.playStoryEvent(
+                it,
+                story.value?.persianName.toString()
+            )
+        }
+    }
 
     private fun sendPlayStoryErrorEvent() {
         story.value?.entityId?.let {

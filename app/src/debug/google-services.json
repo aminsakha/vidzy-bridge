@@ -1,152 +1,33 @@
 {
   "project_info": {
-    "project_number": "947505518743",
-    "project_id": "kidzydebug",
-    "storage_bucket": "kidzydebug.appspot.com"
+    "project_number": "743881815040",
+    "project_id": "parandehdebug",
+    "storage_bucket": "parandehdebug.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:947505518743:android:39b91eaf10e9e58666b1d2",
-        "android_client_info": {
-          "package_name": "ir.hambazy.app.debug"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "947505518743-kgsjfo4scb1787tkbb80eko7i9ij5cbb.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "ir.hambazy.app.debug",
-            "certificate_hash": "921ad194b5f150aff6928ab5fd639e24389ea0b4"
-          }
-        },
-        {
-          "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyATRrdfEEAPUsRKy4y0MqscNEPeYjUo_Yk"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:947505518743:android:5b5577225438625d66b1d2",
-        "android_client_info": {
-          "package_name": "ir.kidzygame.app.debug"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "947505518743-5ssse0nkbvs1bqqasopdgdqlv4br5141.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "ir.kidzygame.app.debug",
-            "certificate_hash": "921ad194b5f150aff6928ab5fd639e24389ea0b4"
-          }
-        },
-        {
-          "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyATRrdfEEAPUsRKy4y0MqscNEPeYjUo_Yk"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:947505518743:android:758a07bf207f0be166b1d2",
+        "mobilesdk_app_id": "1:743881815040:android:16bdf7db5391e4417754e5",
         "android_client_info": {
           "package_name": "ir.kidzyland.story.debug"
         }
       },
       "oauth_client": [
         {
-          "client_id": "947505518743-rmqeupq20vr8r8j4l3nbn6rvsr2j6pmq.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "ir.kidzyland.story.debug",
-            "certificate_hash": "d407337f1ccc5834671024bd82bc4070baf6f7f9"
-          }
-        },
-        {
-          "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
+          "client_id": "743881815040-10744036q1hpihsm46dhvk3esrg8ricf.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyATRrdfEEAPUsRKy4y0MqscNEPeYjUo_Yk"
+          "current_key": "AIzaSyAaoZ9ReLS16P6CNrBN3dH80w2T0zLgGDg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:947505518743:android:7d192f27d0f1541e66b1d2",
-        "android_client_info": {
-          "package_name": "ir.vidzy.app.debug"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "947505518743-nfsf5ch6ricda1av0aqbor1scpsf38m6.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "ir.vidzy.app.debug",
-            "certificate_hash": "921ad194b5f150aff6928ab5fd639e24389ea0b4"
-          }
-        },
-        {
-          "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyATRrdfEEAPUsRKy4y0MqscNEPeYjUo_Yk"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "947505518743-5erbbou3rlh6bknc0krji52g0i872rjo.apps.googleusercontent.com",
+              "client_id": "743881815040-10744036q1hpihsm46dhvk3esrg8ricf.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
