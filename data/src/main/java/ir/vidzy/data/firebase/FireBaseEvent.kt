@@ -37,7 +37,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
         private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
-        private const val FIREBASE_CLICK_ON_PAY_BY_CREDIT = "click_on_pay_by_credit"
         private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
             "click_on_buy_subscription_button"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
@@ -209,11 +208,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun successfulPayments() {
         sendFirebaseEvent(FIREBASE_SUCCESSFUL_PAYMENTS)
         sendAdTraceEvent(ADTRACE_SUCCESSFUL_PAYMENTS)
-    }
-
-    fun clickOnPayByCredit() {
-        sendFirebaseEvent(FIREBASE_CLICK_ON_PAY_BY_CREDIT)
-        sendAdTraceEvent(ADTRACE_CLICK_ON_PAY_BY_CREDIT)
     }
 
     fun clickOnBuySubscriptionButton() {
