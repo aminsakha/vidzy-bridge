@@ -12,6 +12,8 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -435,8 +437,14 @@ class LoginViewModel @Inject constructor(
                 deviceId
             )) {
                 is Result.Success -> {
+
+                    if (result.data) {
+                        messageEvent.value =
+                            MessageEvent("اشتراک یک ماهه رایگان برای شما فعال گردید :) ")
+                    }
                     getTokenEvent()
                     showSuccessLogin()
+
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()

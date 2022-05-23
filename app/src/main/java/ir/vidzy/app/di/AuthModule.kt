@@ -13,6 +13,7 @@ import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.AuthRepository
+import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.source.AuthDataSource
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.SubscriptionDataSource
@@ -33,7 +34,8 @@ abstract class AuthBindingModule {
 class AuthModule {
 
     @Provides
-    fun provideAuthUseCase(authRepository: AuthRepository) : AuthRepositoryUseCase = AuthRepositoryUseCase(authRepository)
+    fun provideAuthUseCase(authRepository: AuthRepository): AuthRepositoryUseCase =
+        AuthRepositoryUseCase(authRepository)
 
     @Provides
     fun provideAuthDataSource(
@@ -45,7 +47,19 @@ class AuthModule {
         favDAO: FavDAO,
         vidzyPref: VidzyPreferences,
         cacher: Cacher,
-        eventManager: EventManager
-    ) = AuthDataSource(authApiService, profileApiService,subscriptionDataSource, favouriteDataSource, userDAO, favDAO, vidzyPref, cacher, eventManager)
+        eventManager: EventManager,
+        subscriptionRepository: SubscriptionRepository
+    ) = AuthDataSource(
+        authApiService,
+        profileApiService,
+        subscriptionDataSource,
+        favouriteDataSource,
+        userDAO,
+        favDAO,
+        vidzyPref,
+        cacher,
+        eventManager,
+        subscriptionRepository
+    )
 
 }

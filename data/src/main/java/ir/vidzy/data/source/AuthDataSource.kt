@@ -15,10 +15,13 @@ import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DependentUser
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionRequest
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
@@ -31,6 +34,7 @@ class AuthDataSource @Inject constructor(
     private val vidzyPref: VidzyPreferences,
     private val cacher: Cacher,
     private val eventManager: EventManager,
+    private val subscriptionRepository: SubscriptionRepository
 ) {
 
 
@@ -52,7 +56,10 @@ class AuthDataSource @Inject constructor(
             when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
                 is NetworkResponse.Success -> {
                     response.body.singleResult?.let { tokenResponse ->
-                        saveUserAccessToken(tokenResponse.accessToken, BuildConfig.TESTER_REFRESH_TOKEN)
+                        saveUserAccessToken(
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_REFRESH_TOKEN
+                        )
                         val userEntity = UserEntity(
                             BuildConfig.TESTER_USER_ID.toLong(),
                             tokenResponse.accessToken,
@@ -179,7 +186,7 @@ class AuthDataSource @Inject constructor(
         avatar: String?,
         isNewUser: Boolean,
         deviceID: String?
-    ): Result<Unit> {
+    ): Result<Boolean> {
         // get key id from preferences
         val keyId = vidzyPref.keyId!!
         return when (val response =
@@ -216,7 +223,7 @@ class AuthDataSource @Inject constructor(
         newName: String,
         newAge: Int,
         newAvatar: String?
-    ): Result<Unit> {
+    ): Result<Boolean> {
         return when (val response = profileApiService.updateUserMetaData(
             UpdateMetaDataBody(
                 newAge,
@@ -231,7 +238,7 @@ class AuthDataSource @Inject constructor(
                 userEntity.age = newAge
                 userEntity.avatar = newAvatar
                 saveUserInDatabase(userEntity)
-                return Result.Success(Unit)
+                return Result.Success(false)
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
@@ -240,7 +247,7 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
+    private suspend fun getProfile(userEntity: UserEntity): Result<Boolean> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 eventManager.loginAsDependentUser()
@@ -260,9 +267,22 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getSubscriptionStatus(): Result<Unit> {
-        subscriptionDataSource.getActiveSubscriptionPlan()
-        return Result.Success(Unit)
+    private suspend fun getSubscriptionStatus(): Result<Boolean> {
+        subscriptionRepository.updateSubscriptionStatus()
+        return if (subscriptionRepository.hasSubscription()) {
+            subscriptionRepository.activeFreeSubscriptionPlan()
+        } else {
+            Result.Success(false)
+        }
+    }
+
+    private suspend fun buyRequestedPlan(subscription: Subscription): Boolean {
+        return when (subscriptionDataSource.requestPlans(subscription.id, "", "", false)) {
+            is Result.Success -> {
+                true
+            }
+            else -> false
+        }
     }
 
     suspend fun revokeToken(): Result<Unit> {
@@ -270,7 +290,7 @@ class AuthDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (vidzyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN){
+        if (vidzyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
             afterLogOutWorks()
             return Result.Success(Unit)
         }
