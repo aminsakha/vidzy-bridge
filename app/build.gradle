@@ -200,7 +200,12 @@ dependencies {
     implementation deps.room.runtime
     kapt deps.room.compiler
 
+    //Exoplayer
     implementation deps.exo_player
+
+    //POD Offline Stream
+    implementation deps.pod_offline_stream_core
+    implementation deps.pod_offline_stream_player
 
     //Image Loading
     implementation deps.glide.runtime

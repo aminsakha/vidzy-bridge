@@ -10,5 +10,7 @@
         <domain includeSubdomains="true">kidzyland.ir</domain>
         <domain includeSubdomains="true">kidzybazy.com</domain>
         <domain includeSubdomains="true">wrapper-sandbox.sakku-khatam.ir</domain>
+        <domain includeSubdomains="true">offline-stream.pod.ir</domain>
+        <domain includeSubdomains="true">sandbox-offline-stream.pod.ir</domain>
     </domain-config>
 </network-security-config>

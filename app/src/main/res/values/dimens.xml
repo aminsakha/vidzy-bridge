@@ -108,6 +108,10 @@
     <item name="login_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.85</item>
 
+    <!--Single-->
+    <item name="single_top_guideline_percent" format="float" type="dimen">0.08</item>
+    <item name="single_bottom_guideline_percent" format="float" type="dimen">0.8</item>
+
     <dimen name="login_mobile_field_width">230dp</dimen>
     <dimen name="login_age_list_width">320dp</dimen>
     <dimen name="login_avatar_list_height">60dp</dimen>
