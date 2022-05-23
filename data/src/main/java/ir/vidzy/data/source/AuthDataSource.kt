@@ -27,7 +27,6 @@ import javax.inject.Inject
 class AuthDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
-    private val subscriptionDataSource: SubscriptionDataSource,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
@@ -274,15 +273,6 @@ class AuthDataSource @Inject constructor(
             subscriptionRepository.activeFreeSubscriptionPlan()
         } else {
             Result.Success(false)
-        }
-    }
-
-    private suspend fun buyRequestedPlan(subscription: Subscription): Boolean {
-        return when (subscriptionDataSource.requestPlans(subscription.id, "", "", false)) {
-            is Result.Success -> {
-                true
-            }
-            else -> false
         }
     }
 
