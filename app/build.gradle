@@ -199,7 +199,8 @@ dependencies {
 
 
     //Stream
-    implementation deps.pod_stream
+//  implementation deps.pod_stream
+    implementation files('libs/sdk-stream-release-v1.4-1-SNAPSHOT.aar')
 
     implementation deps.eventbus
 }
