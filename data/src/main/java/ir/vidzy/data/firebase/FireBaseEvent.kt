@@ -19,7 +19,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_PLAY_VIDEO = "play_video"
-        private const val FIREBASE_START_REGISTER_VIDEO = "start_register_video"
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
@@ -37,14 +36,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
         private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
-        private const val FIREBASE_CLICK_ON_PAY_BY_CREDIT = "click_on_pay_by_credit"
         private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
             "click_on_buy_subscription_button"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
-        private const val FIREBASE_GET_TOKEN = "get_token"
+        private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
+        private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
 
 
         // AdTrace
@@ -52,7 +51,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_LOGIN_DEPENDENT_USER = "0yftu2"
         private const val ADTRACE_SIGNUP_DEPENDENT_USER = "ju8n7s"
         private const val ADTRACE_PLAY_VIDEO = "mvc3jq"
-        private const val ADTRACE_START_REGISTER_VIDEO = "1fvfcq"
         private const val ADTRACE_VIDEO_ERROR = "wv5jz5"
         private const val ADTRACE_VIDEO_END = "yrh0xy"
         private const val ADTRACE_OPEN_COLLECTION = "i2hq9n"
@@ -68,13 +66,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_SUBSCRIPTION_TO_BUY = "fst75n"
         private const val ADTRACE_FAILED_PAYMENTS = "cj7ce7"
         private const val ADTRACE_SUCCESSFUL_PAYMENTS = "z4gyzv"
-        private const val ADTRACE_CLICK_ON_PAY_BY_CREDIT = "dkt2ze"
         private const val ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "8al1fb"
         private const val ADTRACE_SEND_MOBILE_NUMBER = "z9yjx6"
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
-        private const val ADTRACE_GET_TOKEN = "b1fx7n"
+    }
+
+    fun enterSearchActivity() {
+        sendFirebaseEvent(FIREBASE_ENTER_SEARCH_ACTIVITY)
+    }
+
+    fun enterFavouriteActivity() {
+        sendFirebaseEvent(FIREBASE_ENTER_FAVOURITE_ACTIVITY)
     }
 
     fun loginAsDependentUser() {
@@ -98,7 +102,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnBannerEvent() {
-        sendFirebaseEvent(ADTRACE_CLICK_ON_BANNER)
+        sendFirebaseEvent(FIREBASE_CLICK_ON_BANNER)
         sendAdTraceEvent(ADTRACE_CLICK_ON_BANNER)
     }
 
@@ -109,11 +113,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(ADTRACE_PLAY_VIDEO, hashMap)
-    }
-
-    fun startRegisterEvent() {
-        sendFirebaseEvent(FIREBASE_START_REGISTER_VIDEO)
-        sendAdTraceEvent(ADTRACE_START_REGISTER_VIDEO)
     }
 
     fun videoErrorEvent() {
@@ -202,11 +201,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_SUCCESSFUL_PAYMENTS)
     }
 
-    fun clickOnPayByCredit() {
-        sendFirebaseEvent(FIREBASE_CLICK_ON_PAY_BY_CREDIT)
-        sendAdTraceEvent(ADTRACE_CLICK_ON_PAY_BY_CREDIT)
-    }
-
     fun clickOnBuySubscriptionButton() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
         sendAdTraceEvent(ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON)
@@ -230,11 +224,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun sendOtpCode() {
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
         sendAdTraceEvent(ADTRACE_SEND_OTP_CODE)
-    }
-
-    fun getToken() {
-        sendFirebaseEvent(FIREBASE_GET_TOKEN)
-        sendAdTraceEvent(ADTRACE_GET_TOKEN)
     }
 
 

@@ -79,4 +79,8 @@ class FavouritesViewModel @Inject constructor(
     fun sendClickOnVideo(title : String) {
         eventManager.clickOnVideo(title)
     }
+
+    fun enterFavouriteActivity(){
+        eventManager.enterFavouriteActivity()
+    }
 }

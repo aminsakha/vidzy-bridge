@@ -27,7 +27,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     override suspend fun confirmOTP(
         code: String,
         mobileNumber: String, name: String, age: Int, avatar: String?, isNewUser: Boolean, deviceID: String?
-    ): Result<Unit> {
+    ): Result<Boolean> {
         return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
     }
 

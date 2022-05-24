@@ -156,6 +156,7 @@
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
     <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
     <string name="subscription_not_end">شما اشتراک فعال دارید</string>
+    <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
 
 
     <!--favourites-->

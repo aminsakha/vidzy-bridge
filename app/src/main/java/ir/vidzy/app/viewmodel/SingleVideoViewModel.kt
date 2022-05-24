@@ -121,7 +121,6 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onStartRegister(content: String) {
         Logger.d("on start register")
-        eventManager.startRegisterEvent()
         videoIsLoading.postValue(true)
     }
 

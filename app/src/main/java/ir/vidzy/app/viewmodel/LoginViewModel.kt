@@ -12,6 +12,8 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -435,8 +437,13 @@ class LoginViewModel @Inject constructor(
                 deviceId
             )) {
                 is Result.Success -> {
-                    getTokenEvent()
+
+                    if (result.data) {
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.free_subscription_plan_activated)
+                    }
                     showSuccessLogin()
+
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
@@ -556,9 +563,6 @@ class LoginViewModel @Inject constructor(
         eventManager.sendOtpCode()
     }
 
-    private fun getTokenEvent() {
-        eventManager.getToken()
-    }
 
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()

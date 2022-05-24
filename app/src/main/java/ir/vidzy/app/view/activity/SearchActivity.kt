@@ -33,6 +33,9 @@ class SearchActivity : BaseActivity() {
         // noData
         searchNoData.setData(R.drawable.ic_no_video, R.string.search_not_found_error)
 
+        // firebase event
+        viewModel.enterSearchActivity()
+
         // search list
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)

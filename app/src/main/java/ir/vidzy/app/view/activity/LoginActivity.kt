@@ -4,6 +4,7 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -100,7 +101,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 btnLoginAction.hide()
             } else {
-                    btnLoginAction.show()
+                btnLoginAction.show()
             }
 
             if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
@@ -131,6 +132,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
+        }
+
+        viewModel.messageEvent.observe(this) {
+            it.showToast(this, false, Toast.LENGTH_LONG)
         }
 
     }

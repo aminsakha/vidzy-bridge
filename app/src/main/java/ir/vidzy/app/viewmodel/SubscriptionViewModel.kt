@@ -255,7 +255,6 @@ class SubscriptionViewModel @Inject constructor(
                 is Result.Success -> {
                     if (response.data) {
                         sendSuccessfulPayments()
-                        sendClickOnPayByCredit()
                         // paid with wallet
                         paidByWallet = true
                         paymentUrl.value = createRedirectUrl(
@@ -293,10 +292,6 @@ class SubscriptionViewModel @Inject constructor(
 
     private fun sendClickOnBuySubscriptionButton() {
         eventManager.clickOnBuySubscriptionButton()
-    }
-
-    private fun sendClickOnPayByCredit() {
-        eventManager.clickOnPayByCredit()
     }
 
 }
