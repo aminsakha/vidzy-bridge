@@ -22,6 +22,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
@@ -34,10 +35,11 @@ class SingleVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : BaseViewModel(), EventListener {
 
-    private var lastRegisterJob : Job? = null
+    private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
@@ -302,10 +304,12 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun handleNoRelatedVideo(error: Error? = null) {
         if (relativeVideosPageNumber == 1) {
-            relativeEmptyState.postValue(when(error) {
-                is Error.Internet -> EmptyStateCause.Internet
-                else -> EmptyStateCause.Server
-            })
+            relativeEmptyState.postValue(
+                when (error) {
+                    is Error.Internet -> EmptyStateCause.Internet
+                    else -> EmptyStateCause.Server
+                }
+            )
         } else {
             error?.let { handleError(it) }
             hasMoreRelatedVideo = false
@@ -391,7 +395,7 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun switchFavStatus() {
-        if (isLoading()){
+        if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.please_wait)
             return
         }
@@ -483,6 +487,19 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
+    }
+
+    fun getProfile() {
+        viewModelScope.launch {
+            when (profileRepositoryUseCase.getProfile()) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                }
+                is Result.Error -> {
+                    notLoggedIn.value = true
+                }
+            }
+        }
     }
 
 

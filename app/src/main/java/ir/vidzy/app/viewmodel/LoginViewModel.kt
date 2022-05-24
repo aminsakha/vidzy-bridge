@@ -82,6 +82,9 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
+    // free subscription plan
+    var isActivatedFreePlan = false
+
     init {
         getFirebaseToken()
 
@@ -439,11 +442,11 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
 
                     if (result.data) {
+                        isActivatedFreePlan = true
                         messageEvent.value =
                             MessageEvent(textRes = R.string.free_subscription_plan_activated)
                     }
                     showSuccessLogin()
-
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
