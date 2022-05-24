@@ -85,7 +85,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                     Toaster.message(this, R.string.login_successful_page_description)
-                    if (viewModel.isActivatedFreePlan) {
+                    if (viewModel.isActivatedFreePlan.value!!) {
                         finishLoginActivity(Activity.RESULT_OK)
                     } else {
                         finishLoginActivity(Activity.RESULT_CANCELED)
@@ -138,11 +138,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 listenForOtpCode()
         }
 
-        viewModel.messageEvent.observe(this) {
-            it.showToast(this, false, Toast.LENGTH_LONG)
-            DialogManager.showInformationDialog(this, it.text) {
-                // dismiss the dialog
-            }
+        viewModel.isActivatedFreePlan.observe(this) {
+            if (it)
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.free_subscription_plan_activated)
+                ) {
+                    // dismiss the dialog
+                }
         }
 
     }
