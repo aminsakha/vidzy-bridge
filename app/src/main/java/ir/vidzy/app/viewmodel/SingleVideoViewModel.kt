@@ -118,12 +118,6 @@ class SingleVideoViewModel @Inject constructor(
         registerVideo(videoModel.entityId, true)
     }
 
-    fun initialPlayer(videoWebView: WebView) {
-        if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this)
-        }
-    }
-
     override fun onStartRegister(content: String) {
     }
 
