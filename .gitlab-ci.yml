@@ -34,7 +34,7 @@ assembleDebugBazaar:
     - gradle --stacktrace assemblebazaarDebug
   artifacts:
     paths:
-      - app/bazaar/
+      - app/build/outputs/
   when: manual
 
 assembleDebugPlayStore:
@@ -43,7 +43,7 @@ assembleDebugPlayStore:
     - gradle assembleplaystoreDebug
   artifacts:
     paths:
-      - app/playstore/
+      - app/build/outputs/
   when: always
 
 assembleDebugDirect:
@@ -52,7 +52,7 @@ assembleDebugDirect:
     - gradle assembledirectDebug
   artifacts:
     paths:
-      - app/direct/
+      - app/build/outputs/
   when: manual
 
 assembleDebugMyket:
@@ -61,7 +61,7 @@ assembleDebugMyket:
     - gradle assemblemyketDebug
   artifacts:
     paths:
-      - app/myket/
+      - app/build/outputs/
   when: manual
 
 # Production's builds
