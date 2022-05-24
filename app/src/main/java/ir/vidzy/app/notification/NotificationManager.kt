@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
@@ -46,7 +47,7 @@ object NotificationManager {
                 NotificationManager.IMPORTANCE_HIGH
             )
             notificationChannel.enableLights(true)
-            notificationChannel.lightColor = Color.GREEN
+            notificationChannel.lightColor = ContextCompat.getColor(context, R.color.color_accent)
             notificationChannel.enableVibration(true)
             notificationChannel.description = CHANNEL_DESCRIPTION
             notificationManager.createNotificationChannel(notificationChannel)
