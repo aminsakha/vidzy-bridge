@@ -202,7 +202,7 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode(BuildConfig.MARKET_PAGE, "utf-8")
+        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
         return if (BuildConfig.DEBUG)
             getString(
                 R.string.story_deep_link_url_debug,

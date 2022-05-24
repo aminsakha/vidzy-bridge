@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 4
 def versionPatch = 2
-def versionDebug = 1
+def versionDebug = 2
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -22,9 +22,9 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Parandeh.${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Parandeh_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", versionName)
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
 
 
@@ -200,11 +200,21 @@ dependencies {
     implementation deps.room.runtime
     kapt deps.room.compiler
 
+    //Exoplayer
     implementation deps.exo_player
+
+    //POD Offline Stream
+    implementation files('libs/sdk-stream-core-release-v1.0.0.aar')
+    implementation files('libs/sdk-stream-player-release-v1.0.0.aar')
+    implementation deps.retrofit.rxjava
+
 
     //Image Loading
     implementation deps.glide.runtime
     kapt deps.glide.compiler
+
+    // weak handler
+    implementation deps.weak_handler
 
 }
 
@@ -227,7 +237,6 @@ sonarqube {
 android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
-        def versionCode = variant.versionCode
-        outputFileName = "Parandeh_${versionCode}_${versionName}.apk"
+        outputFileName = "${versionName}.apk"
     }
 }
