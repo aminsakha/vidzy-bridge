@@ -41,7 +41,6 @@ class AuthModule {
     fun provideAuthDataSource(
         authApiService: AuthApiService,
         profileApiService: ProfileApiService,
-        subscriptionDataSource: SubscriptionDataSource,
         favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         favDAO: FavDAO,
@@ -52,7 +51,6 @@ class AuthModule {
     ) = AuthDataSource(
         authApiService,
         profileApiService,
-        subscriptionDataSource,
         favouriteDataSource,
         userDAO,
         favDAO,
