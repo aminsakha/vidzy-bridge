@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -14,6 +16,12 @@ import kotlinx.android.synthetic.main.activity_favourites.*
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
+
+    companion object {
+        fun showFavourites(context: Context) {
+            context.startActivity(Intent(context, FavouritesActivity::class.java))
+        }
+    }
 
     private val viewModel: FavouritesViewModel by viewModels()
 
@@ -59,6 +67,11 @@ class FavouritesActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
             favouritesLoading.changeState(isLoading)
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn)
+                showLoginActivity()
         }
 
         viewModel.videosUpdated.observe(this) { videos ->

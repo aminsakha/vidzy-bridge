@@ -77,16 +77,12 @@ class MainActivity : BaseActivity() {
 
         // searchBox
         btnShowSearchBox.setVidzyClickListener {
-            startActivity(Intent(this, SearchActivity::class.java))
+            SearchActivity.showSearch(this)
         }
 
         // favourites products
         userFavourites.setVidzyClickListener {
-            if (viewModel.isLoggedIn()) {
-                startActivity(Intent(this, FavouritesActivity::class.java))
-            } else {
-                showLoginActivity(true)
-            }
+            FavouritesActivity.showFavourites(this)
         }
         // toggle bg song
         playMute.setVidzyClickListener {
@@ -315,7 +311,7 @@ class MainActivity : BaseActivity() {
         }
 
         // background music
-        viewModel.isMute.observe(this) { isMute ->1
+        viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
         }
     }

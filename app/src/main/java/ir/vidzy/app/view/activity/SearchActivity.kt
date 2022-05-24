@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
@@ -17,6 +19,12 @@ import kotlinx.android.synthetic.main.activity_search.*
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
+
+    companion object {
+        fun showSearch(context: Context) {
+            context.startActivity(Intent(context, SearchActivity::class.java))
+        }
+    }
 
     private val viewModel: SearchViewModel by viewModels()
 
@@ -88,6 +96,12 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn)
+                showLoginActivity()
+        }
+
         viewModel.loading.observe(this) { isLoading ->
             searchLoading.changeState(isLoading)
         }

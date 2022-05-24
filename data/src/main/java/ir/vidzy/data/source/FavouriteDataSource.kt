@@ -25,6 +25,9 @@ class FavouriteDataSource @Inject constructor(
      * Fav & unFave
      */
     suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         return when (val response =
             videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
