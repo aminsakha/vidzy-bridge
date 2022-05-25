@@ -29,23 +29,11 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/home_video_list_height" />
 
-<!--        <FrameLayout-->
-<!--            android:id="@+id/videoLockParent"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="match_parent"-->
-<!--            android:layout_alignLeft="@+id/videoPicture"-->
-<!--            android:layout_alignTop="@+id/videoPicture"-->
-<!--            android:layout_alignRight="@+id/videoPicture"-->
-<!--            android:layout_alignBottom="@+id/videoPicture"-->
-<!--            android:background="@drawable/bg_video_locked"-->
-<!--            android:visibility="@{video.isLocked() ? View.VISIBLE : View.GONE}">-->
-
-<!--            <androidx.appcompat.widget.AppCompatImageView-->
-<!--                android:layout_width="@dimen/iconSize_xxLarge"-->
-<!--                android:layout_height="@dimen/iconSize_xxLarge"-->
-<!--                android:layout_gravity="center"-->
-<!--                app:srcCompat="@drawable/ic_video_locked" />-->
-<!--        </FrameLayout>-->
+        <androidx.appcompat.widget.AppCompatImageView
+            style="@style/PremiumIcon"
+            android:layout_alignBottom="@+id/videoPicture"
+            android:layout_alignLeft="@+id/videoPicture"
+            android:visibility="@{video.premium ? View.VISIBLE : View.GONE}" />
 
         <TextView
             android:id="@+id/txtTitle"

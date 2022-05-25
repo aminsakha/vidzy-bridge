@@ -293,6 +293,13 @@
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
+    <style name="PremiumIcon">
+        <item name="android:layout_width">@dimen/iconSize_large</item>
+        <item name="android:layout_height">@dimen/iconSize_large</item>
+        <item name="android:layout_margin">@dimen/margin_padding_tiny</item>
+        <item name="srcCompat">@drawable/ic_premium</item>
+    </style>
+
     <!--Single Video-->
     <style name="ImageButton.SingleVideoButton">
         <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
