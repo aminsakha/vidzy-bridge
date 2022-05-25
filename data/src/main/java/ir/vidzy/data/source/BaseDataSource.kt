@@ -52,14 +52,14 @@ class BaseDataSource @Inject constructor(
     suspend fun getPromotion(): Result<Promotion> {
         return when (val response = baseApiService.getPromotionBanner()) {
             is NetworkResponse.Success -> {
-                response.body.result?.get(0)?.toDomain()?.let { promotion ->
-                    return if (promotion.id != vidzyPreferences.lastSeenPromotion && !vidzyPreferences.hasSubscription())
-                        Result.Success(promotion)
-                    else
-                        Result.Error(Error.CheckedOnce)
-
+                response.body.result.let {
+                    if (!it.isNullOrEmpty())
+                        it[0].toDomain()?.let { promotion ->
+                            if (promotion.id != vidzyPreferences.lastSeenPromotion && !vidzyPreferences.hasSubscription())
+                                return Result.Success(promotion)
+                        }
                 }
-                Result.Error(Error.Unknown)
+                return Result.Error(Error.CheckedOnce)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
