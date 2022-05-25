@@ -16,6 +16,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
@@ -140,12 +141,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
         viewModel.isActivatedFreePlan.observe(this) {
             if (it)
-                DialogManager.showInformationDialog(
-                    this,
-                    getString(R.string.free_subscription_plan_activated)
-                ) {
-                    // dismiss the dialog
-                }
+                Toaster.message(this, R.string.free_subscription_plan_activated, Toast.LENGTH_LONG)
         }
 
     }

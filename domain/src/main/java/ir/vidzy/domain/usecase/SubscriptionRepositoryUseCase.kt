@@ -6,18 +6,34 @@ import javax.inject.Inject
 
 class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptionRepository: ISubscriptionRepository) {
 
-    fun saveSubscriptionTimeEnds(milliSeconds: Long) = iSubscriptionRepository.saveSubscriptionTimeEnds(milliSeconds)
+    fun saveSubscriptionTimeEnds(milliSeconds: Long) =
+        iSubscriptionRepository.saveSubscriptionTimeEnds(milliSeconds)
 
     fun getSubscriptionTimeEnds(): Long = iSubscriptionRepository.getSubscriptionTimeEnds()
 
     fun hasSubscription(): Boolean = iSubscriptionRepository.hasSubscription()
 
-    suspend fun updateSubscriptionStatus() : Result<Long> = iSubscriptionRepository.updateSubscriptionStatus()
+    suspend fun updateSubscriptionStatus(): Result<Long> =
+        iSubscriptionRepository.updateSubscriptionStatus()
 
-    suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) = iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)
+    suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) =
+        iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)
 
-    suspend fun checkVoucher(voucherHash: String) = iSubscriptionRepository.checkVoucher(voucherHash)
+    suspend fun checkVoucher(voucherHash: String) =
+        iSubscriptionRepository.checkVoucher(voucherHash)
 
-    suspend fun activeSubscriptionPlan(planId: Long, voucher: String, redirectUri: String, sendLinkToParent: Boolean) = iSubscriptionRepository.activeSubscriptionPlan(planId,voucher, redirectUri, sendLinkToParent)
+    suspend fun activeSubscriptionPlan(
+        planId: Long,
+        voucher: String,
+        redirectUri: String,
+        sendLinkToParent: Boolean
+    ) = iSubscriptionRepository.activeSubscriptionPlan(
+        planId,
+        voucher,
+        redirectUri,
+        sendLinkToParent
+    )
+
+    suspend fun activeFreeSubscriptionPlan() = iSubscriptionRepository.activeFreeSubscriptionPlan()
 
 }
