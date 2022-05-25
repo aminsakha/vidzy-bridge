@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.animation.Animator
 import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -9,10 +10,13 @@ import android.os.Handler
 import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.kidzy.logger.Logger.d
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
@@ -25,6 +29,8 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -153,7 +159,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showServerEmptyState() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+        homeNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_server_timeout,
+            R.string.retry
+        ) {
             hideEmptyState()
             viewModel.loadHomeData()
         }
@@ -165,7 +175,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showSerialNoInternetEmptyState() {
-        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+        mainMenuNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
             hideEmptyState()
             viewModel.loadHomeData()
         }
@@ -173,7 +187,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showSerialServerEmptyState() {
-        mainMenuNoData.setData(R.drawable.ic_no_connection, R.string.error_server_timeout, R.string.retry) {
+        mainMenuNoData.setData(
+            R.drawable.ic_no_connection,
+            R.string.error_server_timeout,
+            R.string.retry
+        ) {
             hideSerialEmptyState()
             viewModel.loadHomeData()
         }
@@ -231,7 +249,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.videoEmptyState.observe(this) { state ->
-            when(state) {
+            when (state) {
                 EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
                 else -> showServerEmptyState()
@@ -239,7 +257,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.serialEmptyState.observe(this) { state ->
-            when(state) {
+            when (state) {
                 EmptyStateCause.Internet -> showSerialNoInternetEmptyState()
                 EmptyStateCause.None -> hideSerialEmptyState()
                 else -> showSerialServerEmptyState()
@@ -301,8 +319,13 @@ class MainActivity : BaseActivity() {
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                viewModel.seenThePromotion(promotionModel.id)
-                link?.let { openUrlInBrowser(it) }
+                if (viewModel.isUserLoggedIn()) {
+                    // go to subscription activity
+                    viewModel.showSubscriptionActivity(this)
+                } else {
+                    // got to login activity
+                    showLoginActivity()
+                }
                 viewModel.sendBannerClickedEvent()
             }, onDismiss = {
                 // do nothing
@@ -314,7 +337,9 @@ class MainActivity : BaseActivity() {
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
         }
+
     }
+
 
     private fun scrollToTheTop() {
         try {
