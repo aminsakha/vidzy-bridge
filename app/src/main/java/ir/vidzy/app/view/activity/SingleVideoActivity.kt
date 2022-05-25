@@ -24,9 +24,9 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
 
@@ -80,7 +80,7 @@ class SingleVideoActivity : BaseActivity() {
             if (containsKey(EXTRA_VIDEO)) {
                 setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
-                viewModel.getOneVideo(getLong(EXTRA_VIDEO_ID))
+                viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
             }
         }
 
@@ -214,17 +214,15 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun checkPlayingVideoState() {
-        if (viewModel.isLoggedIn()) {
-            showBuySubscriptionDialog()
+        if (viewModel.checkLoggedInStatus()) {
+            showBuySubscription()
         } else {
-            showDialog()
+            showNeedToLogInDialog()
         }
     }
 
-    private fun showDialog() {
-        DialogManager.showConfirmationDialog(
-            this,
-            getString(R.string.need_to_login),
+    private fun showNeedToLogInDialog() {
+        DialogManager.showConfirmationDialog(this,getString(R.string.video_need_to_login),
             onNegative = {
                 // dismiss the dialog
             },
@@ -232,6 +230,13 @@ class SingleVideoActivity : BaseActivity() {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             })
     }
+
+    private fun showBuySubscription() {
+        viewModel.sendOpenSubscriptionFromSinglePage()
+        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+        Toaster.message(this,R.string.video_play_access_denied_error)
+    }
+
 
     private fun setNotLockedState() {
         btnVideoAction.hide()
@@ -245,13 +250,6 @@ class SingleVideoActivity : BaseActivity() {
         btnVideoAction.hide()
         keepScreenOn()
     }
-
-    private fun showBuySubscriptionDialog() {
-        viewModel.sendOpenSubscriptionFromSinglePage()
-        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-        MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
-    }
-
 
     /**
      * Player
@@ -404,7 +402,6 @@ class SingleVideoActivity : BaseActivity() {
         hideSystemUi()
         MusicManager.getInstance().pauseMusic()
         viewModel.checkForSubscription()
-        viewModel.getProfile()
     }
 
     override fun onStop() {
@@ -484,7 +481,7 @@ class SingleVideoActivity : BaseActivity() {
             if (resultCode == RESULT_CANCELED) {
 
                 // need to buy a subscription
-                showBuySubscriptionDialog()
+                showBuySubscription()
             }
         }
     }

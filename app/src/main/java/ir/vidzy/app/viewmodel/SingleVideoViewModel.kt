@@ -35,8 +35,8 @@ class SingleVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val eventManager: EventManager,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
     private var lastRegisterJob: Job? = null
@@ -68,6 +68,9 @@ class SingleVideoViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
 
+
+    fun checkLoggedInStatus() = profileRepositoryUseCase.isLoggedIn()
+
     /**
      * Video player
      */
@@ -91,7 +94,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-    fun getOneVideo(videoId: Long) {
+    fun getVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
@@ -482,19 +485,6 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
-    }
-
-    fun getProfile() {
-        viewModelScope.launch {
-            when (profileRepositoryUseCase.getProfile()) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                }
-                is Result.Error -> {
-                    notLoggedIn.value = true
-                }
-            }
-        }
     }
 
 
