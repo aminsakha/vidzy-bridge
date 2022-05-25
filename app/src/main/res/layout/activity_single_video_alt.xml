@@ -50,6 +50,7 @@
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/relativeNoData"
         style="@style/NoData"
+        android:alpha="1"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
         app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"

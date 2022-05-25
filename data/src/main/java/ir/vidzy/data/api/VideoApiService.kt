@@ -15,6 +15,7 @@ interface VideoApiService {
     /**
      * Get the home page's videos
      */
+    @NeedAuthentication
     @GET("api/product/getAggregatedHomePageData")
     suspend fun getHomePageVideos(
         @Query("offset") offset: Int,
