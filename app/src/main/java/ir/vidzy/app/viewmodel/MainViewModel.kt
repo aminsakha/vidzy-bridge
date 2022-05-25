@@ -13,6 +13,7 @@ import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.*
@@ -28,7 +29,8 @@ class MainViewModel @Inject constructor(
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
+    private val preferences: VidzyPreferences,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -41,6 +43,7 @@ class MainViewModel @Inject constructor(
     private var serialPageNum = 1
 
     private var hasMoreSerials = true
+
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
@@ -55,12 +58,17 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    // free subscription plan
+    var isActivatedFreePlan: MutableLiveData<Boolean> = MutableLiveData()
+
 
     init {
         // set initial value
         isMute.value = false
         homeVideos.value = arrayListOf()
         serials.value = arrayListOf()
+
+        isActivatedFreePlan.value = false
     }
 
 
@@ -128,10 +136,12 @@ class MainViewModel @Inject constructor(
 
     private fun handleNoVideo(error: Error? = null) {
         if (videosPageNumber == 1) {
-            videoEmptyState.postValue(when(error) {
-                is Error.Internet -> EmptyStateCause.Internet
-                else -> EmptyStateCause.Server
-            })
+            videoEmptyState.postValue(
+                when (error) {
+                    is Error.Internet -> EmptyStateCause.Internet
+                    else -> EmptyStateCause.Server
+                }
+            )
         } else {
             error?.let { handleError(it) }
             hasMoreVideos = false
@@ -172,10 +182,12 @@ class MainViewModel @Inject constructor(
 
     private fun handleNoSerials(error: Error? = null) {
         if (serialPageNum == 1) {
-            serialEmptyState.postValue(when(error) {
-                is Error.Internet -> EmptyStateCause.Internet
-                else -> EmptyStateCause.Server
-            })
+            serialEmptyState.postValue(
+                when (error) {
+                    is Error.Internet -> EmptyStateCause.Internet
+                    else -> EmptyStateCause.Server
+                }
+            )
         } else {
             error?.let { handleError(it) }
             hasMoreSerials = false
@@ -323,6 +335,23 @@ class MainViewModel @Inject constructor(
 
     private fun unMuteBackgroundMusic() {
         MusicManager.getInstance().unMuteMusic()
+    }
+
+    fun isUserLoggedIn(): Boolean {
+        return preferences.isUserLoggedIn()
+    }
+
+    fun activeFreeSubscriptionPlan() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.activeFreeSubscriptionPlan()) {
+                is Result.Success -> {
+                    isActivatedFreePlan.value = result.data
+                }
+                is Result.Error -> {
+                    isActivatedFreePlan.value = false
+                }
+            }
+        }
     }
 
 
