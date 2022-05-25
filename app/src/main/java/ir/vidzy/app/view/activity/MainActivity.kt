@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.animation.Animator
 import android.animation.ValueAnimator
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -323,9 +324,10 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                 if (viewModel.isUserLoggedIn()) {
-                    // bye free subscription plan
-                    viewModel.activeFreeSubscriptionPlan()
+                    // go to subscription activity
+                    viewModel.showSubscriptionActivity(this)
                 } else {
+                    // got to login activity
                     showLoginActivity()
                 }
                 viewModel.sendBannerClickedEvent()
@@ -340,18 +342,8 @@ class MainActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
-        viewModel.isActivatedFreePlan.observe(this) {
-            if (it) {
-                // show the dialog
-                DialogManager.showInformationDialog(
-                    this,
-                    getString(R.string.free_subscription_plan_activated)
-                ) {
-                    // dismiss the dialog
-                }
-            }
-        }
     }
+
 
     private fun scrollToTheTop() {
         try {

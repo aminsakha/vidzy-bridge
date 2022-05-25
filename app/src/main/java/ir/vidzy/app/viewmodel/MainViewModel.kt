@@ -1,17 +1,20 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
@@ -58,8 +61,7 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    // free subscription plan
-    var isActivatedFreePlan: MutableLiveData<Boolean> = MutableLiveData()
+
 
 
     init {
@@ -68,7 +70,6 @@ class MainViewModel @Inject constructor(
         homeVideos.value = arrayListOf()
         serials.value = arrayListOf()
 
-        isActivatedFreePlan.value = false
     }
 
 
@@ -341,17 +342,9 @@ class MainViewModel @Inject constructor(
         return preferences.isUserLoggedIn()
     }
 
-    fun activeFreeSubscriptionPlan() {
-        viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.activeFreeSubscriptionPlan()) {
-                is Result.Success -> {
-                    isActivatedFreePlan.value = result.data
-                }
-                is Result.Error -> {
-                    isActivatedFreePlan.value = false
-                }
-            }
-        }
+    fun showSubscriptionActivity(context: Context) {
+        val intent = Intent(context, SubscriptionActivity::class.java)
+        context.startActivity(intent)
     }
 
 
