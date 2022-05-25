@@ -127,6 +127,7 @@
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
     <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
     <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
+    <string name="need_to_login">برای دیدن ویدیو باید به حساب کاربری ورود کنی ):  آیا موافقی ؟ </string>
 
 
     <!--Subscription-->

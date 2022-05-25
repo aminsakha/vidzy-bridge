@@ -26,6 +26,7 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
 
@@ -36,6 +37,8 @@ class SingleVideoActivity : BaseActivity() {
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
         private const val EXTRA_VIDEO_ID = "video_extra_id"
+
+        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
 
         fun showVideo(context: Context, video: VideoModel) {
@@ -202,9 +205,32 @@ class SingleVideoActivity : BaseActivity() {
         videoLoading.stop()
         btnVideoAction.show()
         videoImage.show()
-        btnVideoAction.setVidzyClickListener { showBuySubscriptionDialog() }
+        btnVideoAction.setVidzyClickListener {
+//            showBuySubscriptionDialog()
+            checkPlayingVideoState()
+        }
         if (isFullScreen)
             animateVideoToFullscreenAndBack()
+    }
+
+    private fun checkPlayingVideoState() {
+        if (viewModel.isLoggedIn()) {
+            showBuySubscriptionDialog()
+        } else {
+            showDialog()
+        }
+    }
+
+    private fun showDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.need_to_login),
+            onNegative = {
+                // dismiss the dialog
+            },
+            onPositive = {
+                showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
+            })
     }
 
     private fun setNotLockedState() {
@@ -279,10 +305,12 @@ class SingleVideoActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
-        viewModel.notLoggedIn.observe(this) { notLogin ->
-            if (notLogin)
+
+/*        viewModel.notLoggedIn.observe(this) { notLogin ->
+            if (notLogin) {
                 showLoginActivity(true)
-        }
+            }
+        }*/
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             // set isFullScreen flag true because os can't
@@ -353,7 +381,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.relativeEmptyState.observe(this) { state ->
-            when(state) {
+            when (state) {
                 EmptyStateCause.Internet -> showRelatedNoInternetEmptyState()
                 EmptyStateCause.None -> hideRelatedEmptyState()
                 else -> showRelatedServerEmptyState()
@@ -376,6 +404,7 @@ class SingleVideoActivity : BaseActivity() {
         hideSystemUi()
         MusicManager.getInstance().pauseMusic()
         viewModel.checkForSubscription()
+        viewModel.getProfile()
     }
 
     override fun onStop() {
@@ -442,5 +471,21 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
+            if (resultCode == RESULT_OK) {
+                // refresh the view
+                // free plan is activated
+            }
+            if (resultCode == RESULT_CANCELED) {
+
+                // need to buy a subscription
+                showBuySubscriptionDialog()
+            }
+        }
     }
 }
