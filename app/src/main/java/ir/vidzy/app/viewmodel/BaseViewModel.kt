@@ -27,12 +27,6 @@ open class BaseViewModel : ViewModel() {
         loading.value = false
     }
 
-    fun isLoggedIn() : Boolean {
-        notLoggedIn.value?.let {
-            return !it
-        } ?: kotlin.run { return true }
-    }
-
     fun handleError(error: Error) {
         if (error is Error.NotLoggedIn || error is Error.TokenExpired)
             notLoggedIn.value = true

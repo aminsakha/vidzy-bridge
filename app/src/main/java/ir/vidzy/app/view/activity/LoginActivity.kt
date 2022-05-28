@@ -1,11 +1,12 @@
 package ir.vidzy.app.view.activity
 
+import android.R.attr
+import android.app.Activity
+import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.util.Log
-import android.view.View
+import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.core.view.isVisible
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -13,9 +14,10 @@ import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.helper.AppSignatureHashHelper
 import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -84,7 +86,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                     Toaster.message(this, R.string.login_successful_page_description)
-                    showMainActivity()
+                    if (viewModel.isActivatedFreePlan.value!!) {
+                        finishLoginActivity(Activity.RESULT_OK)
+                    } else {
+                        finishLoginActivity(Activity.RESULT_CANCELED)
+                    }
                 }
             }
 
@@ -100,7 +106,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 btnLoginAction.hide()
             } else {
-                    btnLoginAction.show()
+                btnLoginAction.show()
             }
 
             if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
@@ -131,6 +137,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
+        }
+
+        viewModel.isActivatedFreePlan.observe(this) {
+            if (it)
+                Toaster.message(this, R.string.free_subscription_plan_activated, Toast.LENGTH_LONG)
         }
 
     }

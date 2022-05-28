@@ -22,6 +22,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
@@ -34,10 +35,11 @@ class SingleVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
-    private var lastRegisterJob : Job? = null
+    private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
@@ -66,6 +68,9 @@ class SingleVideoViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
 
+
+    fun checkLoggedInStatus() = profileRepositoryUseCase.isLoggedIn()
+
     /**
      * Video player
      */
@@ -89,7 +94,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-    fun getOneVideo(videoId: Long) {
+    fun getVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
@@ -104,8 +109,13 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    fun initialPlayer(videoWebView: WebView) {
+        if (podStreamer == null) {
+            podStreamer = PodStreamer(videoWebView, this)
+        }
+    }
 
-    private fun updateVideo(videoModel: VideoModel) {
+    private fun playNextVideo(videoModel: VideoModel) {
         Logger.d("update video model, title is: ${videoModel.title}")
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
@@ -113,16 +123,7 @@ class SingleVideoViewModel @Inject constructor(
         registerVideo(videoModel.entityId, true)
     }
 
-    fun initialPlayer(videoWebView: WebView) {
-        if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this)
-        }
-    }
-
     override fun onStartRegister(content: String) {
-        Logger.d("on start register")
-        eventManager.startRegisterEvent()
-        videoIsLoading.postValue(true)
     }
 
     override fun onStreamReady() {
@@ -139,8 +140,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onRegister(content: String) {
-        Logger.d("on video registered")
-        videoIsLoading.postValue(false)
     }
 
     override fun onVideoPlaying() {
@@ -151,9 +150,7 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onEndVideo(content: String) {
         Logger.d("video End, videoHash is: $content")
-
         eventManager.videoEndEvent()
-
         videoIsPlaying.postValue(false)
         // play next video
         relativeVideos.value?.let { playList ->
@@ -170,7 +167,7 @@ class SingleVideoViewModel @Inject constructor(
             }
 
             nextVideo?.let {
-                updateVideo(nextVideo)
+                playNextVideo(nextVideo)
             } ?: kotlin.run {
                 // exit fullscreen and stop loading
                 videoIsLoading.value = false
@@ -203,8 +200,10 @@ class SingleVideoViewModel @Inject constructor(
         videoErrorModel?.let {
             handleVideoError(it.errorCode)
         } ?: run {
-            eventManager.videoErrorEvent()
-            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+            if(videoIsPlaying.value == false) {
+                eventManager.videoErrorEvent()
+                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
+            }
         }
         videoIsLoading.postValue(false)
     }
@@ -303,10 +302,12 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun handleNoRelatedVideo(error: Error? = null) {
         if (relativeVideosPageNumber == 1) {
-            relativeEmptyState.postValue(when(error) {
-                is Error.Internet -> EmptyStateCause.Internet
-                else -> EmptyStateCause.Server
-            })
+            relativeEmptyState.postValue(
+                when (error) {
+                    is Error.Internet -> EmptyStateCause.Internet
+                    else -> EmptyStateCause.Server
+                }
+            )
         } else {
             error?.let { handleError(it) }
             hasMoreRelatedVideo = false
@@ -392,7 +393,7 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun switchFavStatus() {
-        if (isLoading()){
+        if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.please_wait)
             return
         }

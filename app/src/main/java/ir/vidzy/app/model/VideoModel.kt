@@ -21,7 +21,9 @@ data class VideoModel(
     var isFaved: Boolean
 ) : Parcelable {
 
-    fun isLocked(): Boolean = price > 0 && !hasSubscription
+    fun isPremium(): Boolean = price > 0
+
+    fun isLocked(): Boolean = isPremium() && !hasSubscription
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 

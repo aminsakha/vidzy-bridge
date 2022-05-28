@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 1
-def versionMinor = 0
-def versionPatch = 2
-def versionDebug = 3
+def versionMinor = 1
+def versionPatch = 1
+def versionDebug = 0
 
 
 android {
@@ -199,7 +199,8 @@ dependencies {
 
 
     //Stream
-    implementation deps.pod_stream
+//  implementation deps.pod_stream
+    implementation files('libs/sdk-stream-release-v1.4-1-SNAPSHOT.aar')
 
     implementation deps.eventbus
 }

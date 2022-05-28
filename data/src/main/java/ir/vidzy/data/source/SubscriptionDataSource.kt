@@ -1,5 +1,7 @@
 package ir.vidzy.data.source
 
+import android.util.Log
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.SubscriptionApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
@@ -17,11 +19,12 @@ class SubscriptionDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences
 ) {
 
-    suspend fun getAllPlans(page: Int, pageSize: Int) : Result<List<Subscription>> {
-        return when(val response = subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
+    suspend fun getAllPlans(page: Int, pageSize: Int): Result<List<Subscription>> {
+        return when (val response =
+            subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map {item -> item.toDomain()})
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -37,27 +40,27 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    fun hasSubscription() :Boolean {
+    fun hasSubscription(): Boolean {
         if (!vidzyPreferences.isUserLoggedIn())
             return false
         return vidzyPreferences.hasSubscription()
     }
 
-    fun getSubscriptionTimeLeft() : Long = vidzyPreferences.subscriptionTimeEnds
+    fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
 
-    fun setSubscriptionTimeLeft(milliSeconds : Long) {
+    fun setSubscriptionTimeLeft(milliSeconds: Long) {
         vidzyPreferences.subscriptionTimeEnds = milliSeconds
     }
 
-    suspend fun getActiveSubscriptionPlan() : Result<Long> {
+    suspend fun getActiveSubscriptionPlan(): Result<Long> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when(val response = subscriptionApiService.getActiveSubscriptionPlan()) {
+        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
-                }?:kotlin.run {
+                } ?: kotlin.run {
                     setSubscriptionTimeLeft(0)
                 }
                 Result.Success(getSubscriptionTimeLeft())
@@ -74,7 +77,7 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun checkVoucher(voucherHash: String) :Result<Voucher> {
+    suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
@@ -85,7 +88,7 @@ class SubscriptionDataSource @Inject constructor(
             return Result.Error(Error.AlreadyUsed)
         }
 
-        return when(val response = subscriptionApiService.checkVoucher(voucherHash)) {
+        return when (val response = subscriptionApiService.checkVoucher(voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
@@ -104,12 +107,22 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    suspend fun requestPlans(planId: Long, voucherHash: String?, redirectUri: String, sendLinkToParent: Boolean) : Result<SubscriptionRequest> {
+    suspend fun requestPlans(
+        planId: Long,
+        voucherHash: String?,
+        redirectUri: String,
+        sendLinkToParent: Boolean
+    ): Result<SubscriptionRequest> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         val voucher = arrayOf(voucherHash)
-        return when(val response = subscriptionApiService.requestSubscriptionPlans(planId, redirectUri, sendLinkToParent, voucher)) {
+        return when (val response = subscriptionApiService.requestSubscriptionPlans(
+            planId,
+            redirectUri,
+            sendLinkToParent,
+            voucher
+        )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
@@ -124,6 +137,46 @@ class SubscriptionDataSource @Inject constructor(
             }
             else -> {
                 Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    private suspend fun requestFreePlans(subscription: Subscription): Boolean {
+        return when (val response = requestPlans(subscription.id, "", "", false)) {
+            is Result.Success -> {
+                true
+            }
+            else -> {
+                Log.d("FreeSubscriptionPlan", " requestFreePlans   : ${response.toString()} ")
+                false
+            }
+        }
+    }
+
+    suspend fun activeFreeSubscriptionPlan(): Result<Boolean> {
+        return when (val response = getAllPlans(0, 100)) {
+            is Result.Success -> {
+                response.data.let {
+                    Logger.d(" subscriptionList is received  !!  ")
+                    val subscriptionList: List<Subscription> = it
+                    for (subscription in subscriptionList) {
+                        Logger.d("subscription price is : ${subscription.price} ")
+                        if (subscription.price == 0) {
+                            if (requestFreePlans(subscription)) {
+                                Logger.d(" free subscription is bought ! ")
+                                return Result.Success(true)
+                            } else {
+                                Logger.d(" buying free subscription is failed ! ")
+                                return Result.Success(false)
+                            }
+                        }
+                    }
+                }
+                Result.Success(false)
+            }
+            else -> {
+                Result.Success(false)
             }
         }
     }

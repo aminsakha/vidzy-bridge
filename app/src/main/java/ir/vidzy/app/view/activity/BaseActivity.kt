@@ -1,9 +1,11 @@
 package ir.vidzy.app.view.activity
 
+import android.app.Activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.BuildConfig
@@ -33,6 +35,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         if (!BuildConfig.DEBUG)
             Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
@@ -84,6 +87,20 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         if (isTaskRoot) {
             startActivity(Intent(this, MainActivity::class.java))
         }
+        val returnIntent = Intent()
+        setResult(Activity.RESULT_OK, returnIntent);
+        finish()
+    }
+
+    /**
+     * Show activity
+     */
+    fun finishLoginActivity(activityResultCode: Int) {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        val returnIntent = Intent()
+        setResult(activityResultCode, returnIntent);
         finish()
     }
 
@@ -100,6 +117,18 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
         }
     }
+
+    fun showLoginActivityForResult(
+        requestCode: Int
+    ) {
+        lifecycleScope.launch {
+
+            val intent = Intent(this@BaseActivity, LoginActivity::class.java)
+            startActivityForResult(intent, requestCode)
+
+        }
+    }
+
 
     fun resetApp() {
         lifecycleScope.launch {

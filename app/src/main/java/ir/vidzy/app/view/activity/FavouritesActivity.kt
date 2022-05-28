@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -15,6 +17,12 @@ import kotlinx.android.synthetic.main.activity_favourites.*
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
 
+    companion object {
+        fun showFavourites(context: Context) {
+            context.startActivity(Intent(context, FavouritesActivity::class.java))
+        }
+    }
+
     private val viewModel: FavouritesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,13 +37,17 @@ class FavouritesActivity : BaseActivity() {
         // noData
         favouritesNoData.setData(R.drawable.ic_no_video, R.string.favourites_not_found_error)
 
+        //firebase event
+        viewModel.enterFavouriteActivity()
+
         // search list
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         favouritesList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
             SingleVideoActivity.showVideo(this, video)
@@ -55,6 +67,11 @@ class FavouritesActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
             favouritesLoading.changeState(isLoading)
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn)
+                showLoginActivity()
         }
 
         viewModel.videosUpdated.observe(this) { videos ->

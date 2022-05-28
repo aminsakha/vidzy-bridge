@@ -126,7 +126,7 @@
                     android:layout_marginTop="@dimen/margin_padding_small"
                     android:layout_marginRight="@dimen/margin_padding_large"
                     android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-                    android:maxLength="25"
+                    android:maxLength="@integer/username_limit"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@+id/centerGuideline"
                     app:layout_constraintStart_toStartOf="parent"

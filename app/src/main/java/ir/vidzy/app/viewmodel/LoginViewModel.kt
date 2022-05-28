@@ -12,6 +12,8 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -80,6 +82,9 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
+    // free subscription plan
+    var isActivatedFreePlan: MutableLiveData<Boolean> = MutableLiveData()
+
     init {
         getFirebaseToken()
 
@@ -92,6 +97,8 @@ class LoginViewModel @Inject constructor(
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
+
+        isActivatedFreePlan.value = false
     }
 
     private fun getFirebaseToken() {
@@ -435,7 +442,10 @@ class LoginViewModel @Inject constructor(
                 deviceId
             )) {
                 is Result.Success -> {
-                    getTokenEvent()
+
+                    if (result.data)
+                        isActivatedFreePlan.value = true
+
                     showSuccessLogin()
                 }
                 is Result.Error -> {
@@ -556,9 +566,6 @@ class LoginViewModel @Inject constructor(
         eventManager.sendOtpCode()
     }
 
-    private fun getTokenEvent() {
-        eventManager.getToken()
-    }
 
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()
