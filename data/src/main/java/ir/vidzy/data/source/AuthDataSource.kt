@@ -237,7 +237,7 @@ class AuthDataSource @Inject constructor(
                 userEntity.age = newAge
                 userEntity.avatar = newAvatar
                 saveUserInDatabase(userEntity)
-                return Result.Success(false)
+                return getSubscriptionStatus()
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
