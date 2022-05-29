@@ -2,7 +2,6 @@ package ir.vidzy.app.view.activity
 
 import android.animation.Animator
 import android.animation.ValueAnimator
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -10,13 +9,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
-import ir.kidzy.logger.Logger.d
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
@@ -29,8 +25,6 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -68,7 +62,6 @@ class MainActivity : BaseActivity() {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
-
 
     private fun initView() {
         // main menu
@@ -238,6 +231,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
+                setDefaultIconToAvatar()
                 userAvatar.setVidzyClickListener {
                     showLoginActivity(true)
                 }
@@ -537,6 +531,10 @@ class MainActivity : BaseActivity() {
         } else {
             finish()
         }
+    }
+
+    private fun setDefaultIconToAvatar() {
+        userAvatar.setIcon(R.mipmap.ic_default_avatar)
     }
 
 }
