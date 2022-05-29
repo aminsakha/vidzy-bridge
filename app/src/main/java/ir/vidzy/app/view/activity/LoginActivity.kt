@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -86,15 +87,15 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                     if (viewModel.isActivatedFreePlan) {
-                        finishLoginActivity(Activity.RESULT_OK)
                         Toaster.message(
                             this,
                             R.string.free_subscription_plan_activated,
                             Toast.LENGTH_LONG
                         )
+                        finishLoginActivity(Activity.RESULT_OK)
                     } else {
-                        finishLoginActivity(Activity.RESULT_CANCELED)
                         Toaster.message(this, R.string.login_successful_page_description)
+                        finishLoginActivity(Activity.RESULT_CANCELED)
                     }
                 }
             }
