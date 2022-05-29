@@ -16,6 +16,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
@@ -87,7 +88,7 @@ class StoryDetailsDialog : BaseDialog() {
 
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
-                storyModel?.previewImage,
+                createImageUrlFromHash(storyModel?.previewImage),
                 requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 

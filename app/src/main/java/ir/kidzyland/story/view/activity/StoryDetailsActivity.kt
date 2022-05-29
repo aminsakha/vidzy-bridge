@@ -11,10 +11,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.isBazaarVersion
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.android.synthetic.main.widget_small_story.*
 import kotlinx.coroutines.*
@@ -136,7 +133,7 @@ class StoryDetailsActivity : BaseActivity() {
         binding.apply {
             storyTitle.text = viewModel.story.value?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
-                viewModel.story.value?.previewImage,
+                createImageUrlFromHash(viewModel.story.value?.previewImage),
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 

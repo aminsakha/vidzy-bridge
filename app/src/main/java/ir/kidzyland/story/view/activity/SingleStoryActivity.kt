@@ -149,7 +149,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
             else
                 viewModel.getStoryImage()?.let { image ->
-                    binding.storyImage.loadStoryImage(image)
+                    binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
                     binding.storiesSlider.gone()
                     binding.storyImage.show()
                     binding.btnPrevPic.gone()

@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 0
 def versionMinor = 4
 def versionPatch = 2
-def versionDebug = 2
+def versionDebug = 4
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -53,15 +53,15 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-            manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
-            buildConfigField "String", "BASE_URL", BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+//            manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
+//            buildConfigField "String", "BASE_URL", BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-//            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
-//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
+            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
@@ -204,8 +204,8 @@ dependencies {
     implementation deps.exo_player
 
     //POD Offline Stream
-    implementation files('libs/sdk-stream-core-release-v1.0.0.aar')
-    implementation files('libs/sdk-stream-player-release-v1.0.0.aar')
+    implementation files('libs/offlinestreamsdk-core-1.0.1.aar')
+    implementation files('libs/offlinestreamsdk-player-1.0.1.aar')
     implementation deps.retrofit.rxjava
 
 
