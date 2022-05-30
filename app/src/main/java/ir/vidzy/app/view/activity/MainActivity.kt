@@ -351,7 +351,7 @@ class MainActivity : BaseActivity() {
         if (isMute)
             playMute.setIcon(R.drawable.ic_mute_bg_song)
         else
-            playMute.setIcon(R.drawable.ic_play_bg_song)
+            playMute.setIcon(R.drawable.ic_bg_music)
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -534,7 +534,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun setDefaultIconToAvatar() {
-        userAvatar.setIcon(R.mipmap.ic_default_avatar)
+        userAvatar.setIcon(R.mipmap.ic_default_profile_avatar)
     }
 
 }
