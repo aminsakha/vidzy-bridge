@@ -3,6 +3,7 @@
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="1.8">
       <module name="Story.app" target="11" />
+      <module name="Story.connectivitymanager" target="11" />
       <module name="Story.data" target="11" />
       <module name="Story.keyboardvisibility" target="11" />
       <module name="Story.logger" target="11" />

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
@@ -106,7 +107,7 @@ class StoryListActivity : BaseActivity() {
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile) )
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
             }
 
             userAvatarParent.setStoryClickListener {
@@ -131,41 +132,19 @@ class StoryListActivity : BaseActivity() {
             }
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.storyListNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ){
-                binding.storyListNoData.gone()
-                viewModel.getListOfStories()
-            }
-            if (noConnection) {
-                if (!viewModel.isStoriesLoaded())
-                    binding.storyListNoData.show()
-            } else {
-                // hide noData
-                binding.storyListNoData.gone()
-            }
+
+        viewModel.storyListEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isStoriesLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
+                }
+            else
+                hideNoData()
         }
 
-        viewModel.serverError.observe(this) { serverError ->
-            binding.storyListNoData.setData(
-                R.drawable.bg_server_error,
-                R.string.error_server_unknown,
-                R.string.retry
-            ) {
-                binding.storyListNoData.gone()
-                viewModel.getListOfStories()
-            }
-            if (serverError) {
-                if (!viewModel.isStoriesLoaded())
-                    binding.storyListNoData.show()
-            } else {
-                // hide noData
-                binding.storyListNoData.gone()
-            }
-        }
 
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
@@ -204,9 +183,9 @@ class StoryListActivity : BaseActivity() {
             }
         }*/
 
-        viewModel.isMute.observe(this, { isMute ->
+        viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
-        })
+        }
 
     }
 
@@ -215,6 +194,42 @@ class StoryListActivity : BaseActivity() {
             binding.playMute.setImageResource(R.drawable.ic_mute_music)
         else
             binding.playMute.setImageResource(R.drawable.ic_play_music)
+    }
+
+    private fun showInternetError() {
+        binding.storyListNoData.setData(
+            R.color.white_transparent_10,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            binding.storyListNoData.gone()
+            viewModel.getListOfStories()
+        }
+        binding.storyListNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.storyListNoData.setData(
+            R.drawable.bg_server_error,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.storyListNoData.gone()
+            viewModel.getListOfStories()
+        }
+        binding.storyListNoData.show()
+    }
+
+    private fun showNoDataView() {
+        binding.storyListNoData.setData(
+            R.drawable.ic_no_fav_story,
+            R.string.favourites_not_found_error
+        )
+        binding.storyListNoData.show()
+    }
+
+    private fun hideNoData() {
+        binding.storyListNoData.gone()
     }
 
     override fun onBackPressed() {
