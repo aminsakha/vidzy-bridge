@@ -98,12 +98,22 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    sendOpenHomePageErrorEvent()
                     when (result.error) {
-                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                        else -> handleError(result.error)
+                        is Error.Internet -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        }
+                        is Error.Unknown -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                        is Error.NotFound -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                        }
+                        else -> {
+                            sendOpenHomePageErrorEvent()
+                            handleError(result.error)
+                        }
                     }
                 }
             }

@@ -13,6 +13,7 @@ import ir.fanap.android.podstream.player.PodStreamPlayer
 import ir.fanap.android.podstream.player.PodStreamPlayerEventListenerImp
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -21,6 +22,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -126,12 +128,12 @@ class SingleStoryViewModel @Inject constructor(
         this.storyModel = storyModel
 
         getPlayer()?.clearMediaItems()
-        addStoryToPlayer(storyModel)
+        registerStory(storyModel.entityId)
     }
 
     fun initialPlayer(activity: Activity, playerView: PlayerView) {
         if (podStreamer == null) {
-            podStreamer = PodStreamPlayer.init(activity, ServerType.Constants.SANDBOX).apply {
+            podStreamer = PodStreamPlayer.init(activity, ServerType.Constants.MAIN).apply {
                 setListener(object : PodStreamPlayerEventListenerImp {
                     override fun onPlayerReady(state: Boolean) {
                         super.onPlayerReady(state)
@@ -190,7 +192,7 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     userToken = result.data
                     getPlayer()?.clearMediaItems()
-                    addStoryToPlayer(storyModel)
+                    registerStory(storyModel.entityId)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -202,14 +204,16 @@ class SingleStoryViewModel @Inject constructor(
     private fun createStoryUrlFromHash(storyHash: String): String =
         BuildConfig.STORY_BASE_URL + storyHash
 
-    private fun addStoryToPlayer(storyModel: StoryModel) {
+    private fun addStoryToPlayer(link: String, size: Long) {
         podStreamer?.apply {
             Logger.d("SINGLE", "set token = $userToken")
             stopPlayer()
             storyIsLoading.value = true
             Logger.d("SINGLE", "get token = $token")
             setToken(userToken)
-            podStreamer?.prepareStreaming(FileSetup.Builder().build(storyModel.audioFile))
+            podStreamer?.prepareStreaming(
+                FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+            )
         }
     }
 
@@ -259,6 +263,43 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Error -> {
                     storyIsLoading.value = false
                     handleError(result.error)
+                }
+            }
+        }
+    }
+
+    /**
+     * Register story and get progressiveLink and size
+     */
+
+    fun registerStory(entityId: Long, resetPlayer: Boolean = true) {
+        viewModelScope.launch {
+            storyIsLoading.value = true
+            delay(2000)
+            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+                is Result.Success -> {
+                    result.data.let { streamItem ->
+                        addStoryToPlayer(streamItem.link, streamItem.duration)
+                    }
+                }
+                is Result.Error -> {
+                    storyIsLoading.value = false
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
+                        Error.AccessDenied -> {
+                            pausePlayer()
+                        }
+                        else -> {
+                            eventManager.playStoryErrorEvent(
+                                storyModel.entityId,
+                                storyModel.audioTitle.toString()
+                            )
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                        }
+                    }
                 }
             }
         }

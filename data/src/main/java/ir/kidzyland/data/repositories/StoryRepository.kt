@@ -3,6 +3,7 @@ package ir.kidzyland.data.repositories
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
@@ -27,6 +28,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
         return storyDataSource.getStory(entityId)
+    }
+
+    override suspend fun registerStory(entityId: Long): Result<StreamItem> {
+        return storyDataSource.registerStory(entityId)
     }
 
 

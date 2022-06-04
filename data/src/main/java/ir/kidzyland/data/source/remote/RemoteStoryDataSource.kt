@@ -12,6 +12,8 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
@@ -103,6 +105,27 @@ class RemoteStoryDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
+        }
+    }
+
+    suspend fun registerStory(
+        entityId: Long
+    ): Result<StreamItem> {
+        return when (val response = storyApiService.registerStory(entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    return Result.Success(it.toDomain())
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
         }
     }
 

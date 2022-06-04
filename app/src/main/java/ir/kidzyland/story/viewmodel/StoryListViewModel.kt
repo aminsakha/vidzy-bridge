@@ -76,9 +76,9 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    sendOpenListPageErrorEvent()
                     when (response.error) {
                         is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
                             // show noData
                             if (pageNum == 1)
                                 storyListEmptyStateCause.postValue(EmptyStateCause.Data)
@@ -87,8 +87,14 @@ class StoryListViewModel @Inject constructor(
 
                         }
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
-                        else -> handleError(response.error)
+                        is Error.Unknown -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            handleError(response.error)
+                        }
                     }
                 }
             }

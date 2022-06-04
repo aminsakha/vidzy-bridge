@@ -2,6 +2,7 @@ package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
 
 interface IStoryRepository {
 
@@ -23,6 +24,8 @@ interface IStoryRepository {
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
+
+    suspend fun registerStory (entityId: Long) : Result<StreamItem>
 
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 
