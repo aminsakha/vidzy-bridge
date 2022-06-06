@@ -43,6 +43,8 @@ class GridStoryListAdapter(
 
             binding.parent.layoutParams.width = itemWidth
             binding.parent.layoutParams.height = (itemWidth * 1.32f).toInt()
+            binding.itemBg.layoutParams.width = itemWidth
+            binding.itemBg.layoutParams.height = (itemWidth * 1.32f).toInt()
             binding.storyPictureParent.layoutParams.width = itemWidth
             binding.storyPictureParent.layoutParams.height = itemWidth
 

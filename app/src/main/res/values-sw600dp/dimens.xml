@@ -74,10 +74,10 @@
     <dimen name="dialog_content_bottom_padding">100dp</dimen>
 
     <!--Image button-->
-    <dimen name="image_button_toolbar_size">35dp</dimen>
-    <dimen name="image_button_small_size">50dp</dimen>
-    <dimen name="image_button_size">65dp</dimen>
-    <dimen name="image_button_big_size">80dp</dimen>
+    <dimen name="image_button_toolbar_size">45dp</dimen>
+    <dimen name="image_button_small_size">60dp</dimen>
+    <dimen name="image_button_size">75dp</dimen>
+    <dimen name="image_button_big_size">90dp</dimen>
 
     <!--GuidLines-->
     <item name="left_guideline_percent" format="float" type="dimen">0.1</item>

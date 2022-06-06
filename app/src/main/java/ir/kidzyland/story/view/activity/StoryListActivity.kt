@@ -191,9 +191,9 @@ class StoryListActivity : BaseActivity() {
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
-            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+            binding.playMute.setIcon(R.drawable.ic_mute_music)
         else
-            binding.playMute.setImageResource(R.drawable.ic_play_music)
+            binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 
     private fun showInternetError() {

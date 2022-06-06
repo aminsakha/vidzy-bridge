@@ -82,9 +82,9 @@ class StoryDetailsDialog : BaseDialog() {
         initOpenStoryButton()
         binding.apply {
             if (isFav)
-                btnFavStory.setImageResource(R.drawable.ic_fav_star)
+                btnFavStory.setIcon(R.drawable.ic_fav_star)
             else
-                btnFavStory.setImageResource(R.drawable.ic_fav)
+                btnFavStory.setIcon(R.drawable.ic_fav)
 
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
@@ -148,21 +148,21 @@ class StoryDetailsDialog : BaseDialog() {
 
     private fun toggleFav() {
         isFav = if (isFav) {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav)
             false
         } else {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
             true
         }
     }
 
     private fun initOpenStoryButton() {
         if (isLogin) {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+            binding.bgOpenStory.setBackgroundResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+            binding.bgOpenStory.setBackgroundResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
         }
     }
 

@@ -140,7 +140,8 @@
 
 
     <style name="GuideLine.Top.Dialog.Medium">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Bottom.Dialog.Medium">
@@ -181,37 +182,22 @@
 
     <!--Image Button-->
     <style name="ImageButton">
-        <item name="android:layout_height">@dimen/iconSize_xLarge</item>
-        <item name="android:layout_width">@dimen/iconSize_xLarge</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:padding">@dimen/margin_padding_xTiny</item>
-    </style>
-
-    <style name="ImageButton.Toolbar">
-        <item name="android:layout_height">@dimen/image_button_toolbar_size</item>
-        <item name="android:layout_width">@dimen/image_button_toolbar_size</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="ib_size">NORMAL</item>
     </style>
 
     <style name="ImageButton.Small">
-        <item name="android:layout_height">@dimen/iconSize_small</item>
-        <item name="android:layout_width">@dimen/iconSize_small</item>
+        <item name="ib_size">SMALL</item>
     </style>
 
     <style name="ImageButton.Big">
-        <item name="android:layout_height">@dimen/iconSize_xLarge</item>
-        <item name="android:layout_width">@dimen/iconSize_xLarge</item>
-    </style>
-
-    <style name="ImageButton.Normal">
-        <item name="android:layout_height">@dimen/iconSize_xNormal</item>
-        <item name="android:layout_width">@dimen/iconSize_xNormal</item>
+        <item name="ib_size">BIG</item>
     </style>
 
     <!--Home-->
     <style name="ImageButton.Home">
-        <item name="android:layout_height">@dimen/home_icons_size</item>
-        <item name="android:layout_width">@dimen/home_icons_size</item>
-        <item name="android:padding">@dimen/home_icons_margin</item>
+        <item name="ib_size">NORMAL</item>
     </style>
 
 
@@ -415,8 +401,8 @@
 
     <!--No Data-->
     <style name="NoData">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:alpha">0</item>
     </style>
 

@@ -21,36 +21,36 @@
         android:id="@+id/rightGuideline"
         style="@style/GuideLine.Right" />
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_list_base" />
+        app:srcCompat="@drawable/bg_list_base" />
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:adjustViewBounds="true"
-        android:src="@drawable/bg_leaves"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bg_leaves" />
 
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:src="@drawable/bg_branches"
         android:adjustViewBounds="true"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bg_branches" />
 
 
-    <ImageView
+    <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
-        android:src="@drawable/bg_trees" />
+        app:srcCompat="@drawable/bg_trees" />
 
 
     <androidx.recyclerview.widget.RecyclerView
@@ -79,57 +79,45 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-
     <!-- playMute-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/playMuteParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/playMute"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_play_music"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/playMute"
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_icon"
-            app:srcCompat="@drawable/ic_play_music" />
-    </com.gigamole.library.ShadowLayout>
-
-
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnBackParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
         android:layout_marginLeft="@dimen/margin_padding_xNormal"
         android:layout_marginTop="@dimen/content_top_padding"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_home"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnBack"
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_icon"
-            android:src="@drawable/ic_home" />
-    </com.gigamole.library.ShadowLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/birdsImage"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_width="@dimen/fav_page_birds_image_width"
         android:layout_height="@dimen/fav_page_birds_image_height"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
         android:visibility="gone"
-        app:srcCompat="@drawable/ic_no_fav_story"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:srcCompat="@drawable/ic_no_fav_story" />
 
     <!-- ScrollDown-->
     <com.gigamole.library.ShadowLayout
         android:id="@+id/btnScrollDownParent"
         style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/home_top_margin"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent">
@@ -137,14 +125,12 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/btnScrollDown"
-            style="@style/ImageButton.Home"
+            android:layout_width="@dimen/home_icons_size"
+            android:layout_height="@dimen/home_icons_size"
             android:padding="0dp"
             android:visibility="gone"
             app:srcCompat="@drawable/ic_scroll_down" />
     </com.gigamole.library.ShadowLayout>
-
-
-
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

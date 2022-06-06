@@ -107,11 +107,22 @@
         <entry key="..\:/AndroidProject/Story/slider/src/main/res/layout/row_slider.xml" value="0.176" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_icon.xml" value="0.1725" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_main_page_story.xml" value="0.234" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_favourites.xml" value="0.25" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_main.xml" value="0.2" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_single_story.xml" value="0.25" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_story_list.xml" value="0.1" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/widget_image_button.xml" value="0.25" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_story_details_dialog.xml" value="0.202" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_story_details_image.xml" value="0.202" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/ic_player_scrubber.xml" value="0.202" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/ic_stop.xml" value="0.202" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_favourites.xml" value="0.20521590423257802" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_login.xml" value="0.25" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_main.xml" value="0.33002705139765554" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_profile.xml" value="0.16" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_single_story.xml" value="0.2" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_story_details.xml" value="0.264" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/activity_story_list.xml" value="0.291866028708134" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/dialog_story_details.xml" value="0.1" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/player_control_view.xml" value="0.10400000000000001" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/row_grid_fav.xml" value="0.4" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/row_grid_story.xml" value="0.4" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/widget_image_button.xml" value="0.6" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/widget_no_data.xml" value="0.25416666666666665" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/widget_small_story.xml" value="0.536" />
         <entry key="app/src/main/res/drawable/bg_story_details_dialog.xml" value="0.1855" />

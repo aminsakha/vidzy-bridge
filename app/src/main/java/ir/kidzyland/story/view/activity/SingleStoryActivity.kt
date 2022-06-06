@@ -2,7 +2,6 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
@@ -21,7 +20,6 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
-import kotlinx.android.synthetic.main.activity_single_story.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.delay
@@ -100,12 +98,12 @@ class SingleStoryActivity : BaseActivity() {
                 storiesSlider.slideToNextPage()
             }
 
-            btnback.setStoryClickListener {
+            btnBack.setStoryClickListener {
                 onBackPressed()
             }
 
             storiesSlider.setOnPageChanged {
-                if(viewModel.storyIsPlaying.value == true) {
+                if (viewModel.storyIsPlaying.value == true) {
                     exo_pause.performClick()
                     exo_play.performClick()
                 }

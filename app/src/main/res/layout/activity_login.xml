@@ -71,11 +71,11 @@
         android:id="@+id/btnPrivacy"
         style="@style/Text.White.Bold"
         android:layout_marginLeft="@dimen/margin_padding_large"
-        android:text="@string/login_privacy"
-        android:textSize="@dimen/margin_padding_normal"
         android:shadowColor="@color/black_transparent_25"
         android:shadowDy="5"
         android:shadowRadius="2"
+        android:text="@string/login_privacy"
+        android:textSize="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />
@@ -84,32 +84,25 @@
         android:id="@+id/btnAbout"
         style="@style/Text.White.Bold"
         android:layout_marginRight="@dimen/margin_padding_large"
-        android:text="@string/login_about_page"
-        android:textSize="@dimen/margin_padding_normal"
         android:shadowColor="@color/black_transparent_25"
         android:shadowDy="5"
         android:shadowRadius="2"
+        android:text="@string/login_about_page"
+        android:textSize="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="@+id/btnLoginActionParent"
         app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toTopOf="@+id/btnLoginActionParent" />
 
-
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnBackParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnBack"
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_icon"
-            android:src="@drawable/ic_back" />
-    </com.gigamole.library.ShadowLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
