@@ -12,6 +12,8 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.turingtechnologies.materialscrollbar.AlphabetIndicator
+import com.turingtechnologies.materialscrollbar.DragScrollBar
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -25,6 +27,7 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_main.view.*
 
 
 @AndroidEntryPoint
@@ -351,7 +354,7 @@ class MainActivity : BaseActivity() {
         if (isMute)
             playMute.setIcon(R.drawable.ic_mute_bg_song)
         else
-            playMute.setIcon(R.drawable.ic_bg_music)
+            playMute.setIcon(R.drawable.ic_play_bg_song)
     }
 
     private fun handleIntentData(intent: Intent?) {
