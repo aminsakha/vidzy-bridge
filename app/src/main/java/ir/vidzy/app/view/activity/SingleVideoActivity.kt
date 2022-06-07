@@ -219,29 +219,35 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun checkPlayingVideoState() {
         if (viewModel.checkLoggedInStatus()) {
-            showBuySubscription()
+            showNeedToSubscriptionDialog()
         } else {
             showNeedToLogInDialog()
         }
     }
 
-    private fun showNeedToLogInDialog() {
+    private fun showNeedToSubscriptionDialog() {
 
         DialogManager.showNotFreeVideoDialog(this,
+            getString(R.string.enter_to_subscription),
+            getString(R.string.go_to_free_videos),
+            getString(R.string.video_need_to_subscription),
+            onAction = {
+                showBuySubscription()
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+    }
+
+    private fun showNeedToLogInDialog() {
+        DialogManager.showNotFreeVideoDialog(this,
+            getString(R.string.enter_to_login),
+            getString(R.string.go_to_free_videos),
+            getString(R.string.video_need_to_login),
             onAction = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             }, onFreeVideo = {
                 showFreeVideosActivity()
             }, onClose = {})
-
-
-/*        DialogManager.showConfirmationDialog(this, getString(R.string.video_need_to_login),
-            onNegative = {
-                // dismiss the dialog
-            },
-            onPositive = {
-                showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
-            })*/
     }
 
     private fun showFreeVideosActivity() {

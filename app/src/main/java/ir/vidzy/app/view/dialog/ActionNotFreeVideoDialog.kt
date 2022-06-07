@@ -8,17 +8,22 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.android.synthetic.main.dialog_action_not_free_video.*
 
 class ActionNotFreeVideoDialog : BaseDialog() {
 
     private var message: String? = null
+    private var onActionLabel: String? = null
+    private var onFreeVideoLabel: String? = null
     private lateinit var onFreeVideos: () -> Unit
     private lateinit var onAction: () -> Unit
     private lateinit var onClose: () -> Unit
 
     fun setValues(
         message: String,
+        onActionLabel:String,
+        onFreeVideoLabel:String,
         onFreeVideos: () -> Unit,
         onAction: () -> Unit,
         onClose: () -> Unit
@@ -27,6 +32,8 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         this.onFreeVideos = onFreeVideos
         this.onAction = onAction
         this.onClose = onClose
+        this.onActionLabel = onActionLabel
+        this.onFreeVideoLabel = onFreeVideoLabel
         return this
     }
 
@@ -43,6 +50,8 @@ class ActionNotFreeVideoDialog : BaseDialog() {
 
         //set values
         dialogDescription.text = message
+        btnAction.text = onActionLabel
+        btnFreeVideos.text = onFreeVideoLabel
 
         try {
             dialogParent.postDelayed({

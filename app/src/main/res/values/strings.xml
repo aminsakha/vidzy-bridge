@@ -128,10 +128,10 @@
     <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
     <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
     <string name="video_need_to_login">اشتراک رایگان یک ماهه، هدیه اولین ورودت به ویدزیه. برای استفاده از این هدیه اول باید ثبت نام کنی</string>
+    <string name="video_need_to_subscription">برای دیدن ویدیو باید اشتراک بخری ): </string>
     <string name="go_to_free_videos">ویدیوهای رایگان</string>
     <string name="enter_to_login">ورود</string>
-
-
+    <string name="enter_to_subscription">خرید اشتراک</string>
 
 
     <!--Subscription-->

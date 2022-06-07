@@ -103,6 +103,9 @@ object DialogManager {
 
     fun showNotFreeVideoDialog(
         context: Context,
+        onActionLabel: String,
+        onFreeVideoLabel: String,
+        message: String,
         onAction: () -> Unit,
         onFreeVideo: () -> Unit,
         onClose: () -> Unit
@@ -110,7 +113,9 @@ object DialogManager {
         showDialogFragment(
             context,
             ActionNotFreeVideoDialog().setValues(
-                context.getString(R.string.video_need_to_login),
+                message,
+                onActionLabel,
+                onFreeVideoLabel,
                 onFreeVideo,
                 onAction,
                 onClose
