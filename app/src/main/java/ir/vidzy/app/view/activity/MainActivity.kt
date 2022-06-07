@@ -537,7 +537,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun setDefaultIconToAvatar() {
-        userAvatar.setIcon(R.mipmap.ic_default_profile_avatar)
+        userAvatar.setIcon(R.mipmap.ic_default_avatar)
     }
 
 }

@@ -56,7 +56,7 @@
             android:id="@+id/userAvatar"
             style="@style/ImageButton"
             android:layout_marginTop="20dp"
-            app:ib_icon="@mipmap/ic_default_profile_avatar"
+            app:ib_icon="@mipmap/ic_default_avatar"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
