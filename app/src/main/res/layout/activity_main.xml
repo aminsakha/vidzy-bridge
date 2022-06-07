@@ -7,21 +7,38 @@
 
     <!--Content-->
 
+
+
     <!--Lists-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/homeLists"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:alpha="0"
         android:clipToPadding="false"
+        android:layout_toLeftOf="@+id/menuShowItemsShadow"
+        android:layout_alignParentLeft="true"
         android:descendantFocusability="beforeDescendants"
         android:focusableInTouchMode="true"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
-        android:scrollbarStyle="outsideOverlay" />
+        android:verticalScrollbarPosition="left"
+        android:scrollbarStyle="outsideOverlay"
+        style="@style/scrollbar_style"/>
+
+<!--    <com.turingtechnologies.materialscrollbar.DragScrollBar
+        android:id="@+id/scrollBar"
+        android:layout_width="wrap_content"
+        app:msb_recyclerView="@id/homeLists"
+        app:msb_lightOnTouch="false"
+        app:msb_barColor="#00057C"
+        app:msb_handleColor="#FFFFFF"
+        app:msb_handleOffColor="@color/red_900"
+        android:layout_height="match_parent" />-->
 
 
     <!--MainMenu-->
     <com.gigamole.library.ShadowLayout
+        android:id="@+id/menuShowItemsShadow"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_alignParentEnd="true"
@@ -32,8 +49,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_side_main_menu"
-        android:padding="10dp"
-        android:paddingRight="10dp">
+        android:padding="@dimen/margin_padding_small"
+        android:paddingRight="@dimen/margin_padding_small">
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/userAvatar"
@@ -46,14 +63,14 @@
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnShowCollection"
             style="@style/ImageButton"
-            app:ib_icon="@drawable/ic_colloction_main_menu"
+            app:ib_icon="@drawable/ic_collection_main_menu"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintBottom_toTopOf="@+id/userFavourites" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/userFavourites"
             style="@style/ImageButton"
-            app:ib_icon="@drawable/ic_favourite_main_menu"
+            app:ib_icon="@drawable/ic_like_button"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
@@ -62,14 +79,14 @@
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnShowSearchBox"
             style="@style/ImageButton"
-            app:ib_icon="@drawable/ic_search_main_menu"
+            app:ib_icon="@drawable/ic_search"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/userFavourites" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/playMute"
             style="@style/ImageButton"
-            app:ib_icon="@drawable/ic_bg_music"
+            app:ib_icon="@drawable/ic_play_bg_song"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent" />
 
@@ -97,8 +114,7 @@
         style="@style/NoData"
         android:layout_centerInParent="true"
         android:alpha="1"
-        android:visibility="invisible" >
-    </ir.vidzy.app.view.widget.NoData>
+        android:visibility="invisible"></ir.vidzy.app.view.widget.NoData>
 
     <!--MainMenu-->
     <com.gigamole.library.ShadowLayout style="@style/ShadowLayout.Left">
@@ -183,5 +199,6 @@
 
         </RelativeLayout>
     </com.gigamole.library.ShadowLayout>
+
 
 </RelativeLayout>

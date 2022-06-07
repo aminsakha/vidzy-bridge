@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -10,24 +11,31 @@
     </data>
 
 
-    <RelativeLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <TextView
+        <com.iambedant.text.OutlineTextView
             android:id="@+id/txtListHeader"
             style="@style/ListHeader"
-            android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginBottom="@dimen/margin_padding_normal"
-            android:text="@{videoGroup.title}" />
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:text="@{videoGroup.title}"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:outlineColor="@color/purple_700"
+            app:outlineWidth=".3" />
+
+
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/videoList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/txtListHeader"
-            android:layout_marginBottom="@dimen/margin_padding_large"/>
+            android:layout_marginLeft="@dimen/margin_padding_large"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
+            app:layout_constraintTop_toBottomOf="@id/txtListHeader" />
 
-    </RelativeLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
