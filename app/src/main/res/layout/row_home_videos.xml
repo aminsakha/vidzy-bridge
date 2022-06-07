@@ -15,17 +15,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.iambedant.text.OutlineTextView
+        <TextView
             android:id="@+id/txtListHeader"
             style="@style/ListHeader"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:layout_marginBottom="@dimen/text_size_header"
             android:text="@{videoGroup.title}"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:outlineColor="@color/purple_700"
-            app:outlineWidth=".3" />
+            app:layout_constraintTop_toTopOf="parent" />
 
 
 
