@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
+import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
 
 
@@ -98,6 +99,23 @@ object DialogManager {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
 
+    }
+
+    fun showNotFreeVideoDialog(
+        context: Context,
+        onAction: () -> Unit,
+        onFreeVideo: () -> Unit,
+        onClose: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ActionNotFreeVideoDialog().setValues(
+                context.getString(R.string.video_need_to_login),
+                onFreeVideo,
+                onAction,
+                onClose
+            ), ""
+        )
     }
 
 

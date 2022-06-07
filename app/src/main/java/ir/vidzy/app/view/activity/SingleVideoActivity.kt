@@ -222,19 +222,33 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showNeedToLogInDialog() {
-        DialogManager.showConfirmationDialog(this,getString(R.string.video_need_to_login),
+
+        DialogManager.showNotFreeVideoDialog(this,
+            onAction = {
+                showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+
+
+/*        DialogManager.showConfirmationDialog(this, getString(R.string.video_need_to_login),
             onNegative = {
                 // dismiss the dialog
             },
             onPositive = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
-            })
+            })*/
+    }
+
+    private fun showFreeVideosActivity() {
+        val intent = Intent(this, FreeVideosActivity::class.java)
+        startActivity(intent)
     }
 
     private fun showBuySubscription() {
         viewModel.sendOpenSubscriptionFromSinglePage()
         SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-        Toaster.message(this,R.string.video_play_access_denied_error)
+        Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
 

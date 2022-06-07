@@ -207,5 +207,34 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>> {
+        return when (val response = videoApiService.getFreeVideos(
+            calculateOffsetFromPageNum(page, pageSize),
+            pageSize,
+            0,
+            0
+        )) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    if (it.isNotEmpty()) {
+                        return Result.Success(it.map { item -> item.toDomain(true) })
+                    }
+                }
+                Result.Error(Error.NotFound)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+
+        }
+    }
+
 
 }

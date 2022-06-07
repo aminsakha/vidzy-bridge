@@ -20,8 +20,10 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
-
-
+        <activity
+            android:name=".view.activity.FreeVideosActivity"
+            android:screenOrientation="landscape"
+            android:exported="false" />
         <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
@@ -38,8 +40,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-
         <activity
             android:name=".view.activity.MainActivity"
             android:exported="true"
@@ -65,48 +65,37 @@
                 <data
                     android:host="vdz.vidzy.com"
                     android:scheme="vdz" />
-
-
             </intent-filter>
         </activity>
-
-
         <activity
             android:name=".view.activity.SearchActivity"
             android:screenOrientation="landscape" />
-
         <activity
             android:name=".view.activity.CrashActivity"
             android:theme="@style/Vidzy.Transparent" />
-
         <activity
             android:name=".view.activity.SubscriptionActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-
         <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG" />
-
         <activity
             android:name=".view.activity.SeasonActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG" />
-
         <activity
             android:name=".view.activity.ProfileActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG" />
-
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-
         <activity
             android:name=".view.activity.SingleVideoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
@@ -127,9 +116,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
-        </activity>
-
-        <!-- file provider -->
+        </activity> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -138,10 +125,7 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
-        </provider>
-
-
-        <!-- firebase -->
+        </provider> <!-- firebase -->
         <service
             android:name=".notification.FirebaseMessagingService"
             android:enabled="true"
@@ -149,20 +133,13 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service>
-
-        <!-- Set custom default icon. This is used when no icon is set for incoming notification messages-->
+        </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_notification_small" />
-
-        <!-- Set color used with incoming notification messages -->
+            android:resource="@mipmap/ic_notification_small" /> <!-- Set color used with incoming notification messages -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/color_accent" />
-
-
-        <!-- AdTrace -->
+            android:resource="@color/color_accent" /> <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
             android:exported="true"
@@ -171,8 +148,6 @@
                 <action android:name="com.android.vending.INSTALL_REFERRER" />
             </intent-filter>
         </receiver>
-
-
     </application>
 
 </manifest>

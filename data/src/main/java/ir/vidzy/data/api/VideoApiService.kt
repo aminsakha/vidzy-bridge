@@ -78,6 +78,18 @@ interface VideoApiService {
         @Query("name") name: String,
     ): GenericResponse<VideoItem>
 
+
+    /**
+     * get free videos
+     */
+    @GET("api/product/getAllProducts")
+    suspend fun getFreeVideos(
+        @Query("offset") offset: Int ,
+        @Query("size") pageSize: Int = 50,
+        @Query("priceFrom") priceFrom: Int,
+        @Query("priceTo") priceTo: Int
+    ): GenericResponse<VideoItem>
+
     /**
      * Fav & unFav
      */
