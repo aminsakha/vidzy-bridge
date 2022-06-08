@@ -67,11 +67,6 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initView() {
-        // main menu
-        initMainMenu()
-        btnMainMenu.setVidzyClickListener {
-            animateMainMenu()
-        }
 
         btnShowMore.setVidzyClickListener {
             homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
@@ -129,23 +124,6 @@ class MainActivity : BaseActivity() {
         })
     }
 
-    private fun initMainMenu() {
-        val layoutManager = RtlGridLayoutManager(this, 4)
-        mainMenuGrid.layoutManager = layoutManager
-        mainMenuGrid.itemAnimator = DefaultItemAnimator()
-        mainMenuGrid.setHasFixedSize(true)
-        mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
-            closeMainMenuInstantly()
-            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
-        })
-        mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onLoadMore() {
-                //TODO: unComment this to activate pagination
-//                viewModel.getAllSerials()
-            }
-        })
-    }
-
     private fun showNoInternetEmptyState() {
         homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
             hideEmptyState()
@@ -168,34 +146,6 @@ class MainActivity : BaseActivity() {
 
     private fun hideEmptyState() {
         homeNoData.hide()
-    }
-
-    private fun showSerialNoInternetEmptyState() {
-        mainMenuNoData.setData(
-            R.drawable.ic_no_connection,
-            R.string.error_no_network,
-            R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
-        mainMenuNoData.show()
-    }
-
-    private fun showSerialServerEmptyState() {
-        mainMenuNoData.setData(
-            R.drawable.ic_no_connection,
-            R.string.error_server_timeout,
-            R.string.retry
-        ) {
-            hideSerialEmptyState()
-            viewModel.loadHomeData()
-        }
-        mainMenuNoData.show()
-    }
-
-    private fun hideSerialEmptyState() {
-        mainMenuNoData.hide()
     }
 
     private fun changeShowMoreButtonState(show: Boolean) {
@@ -251,24 +201,6 @@ class MainActivity : BaseActivity() {
                 EmptyStateCause.None -> hideEmptyState()
                 else -> showServerEmptyState()
             }
-        }
-
-        viewModel.serialEmptyState.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.Internet -> showSerialNoInternetEmptyState()
-                EmptyStateCause.None -> hideSerialEmptyState()
-                else -> showSerialServerEmptyState()
-            }
-        }
-
-        // main menu (serials)
-        viewModel.serialsLoading.observe(this) { isLoading ->
-            hideSerialEmptyState()
-            mainMenuLoading.changeState(isLoading)
-        }
-
-        viewModel.serialsUpdated.observe(this) { serials ->
-            mainMenuGrid.adapter?.let { (it as MainMenuAdapter).addAll(serials) }
         }
 
         // lists
@@ -440,59 +372,6 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /**
-     *  MainMenu animations
-     */
-    private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX =
-            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
-        mainMenuVisible = false
-    }
-
-    private fun animateMainMenu() {
-        val mainMenuAnimator = if (mainMenuVisible) {
-            ValueAnimator.ofFloat(
-                0f,
-                resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
-            )
-        } else {
-            ValueAnimator.ofFloat(
-                resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat(),
-                0f
-            )
-        }
-
-        mainMenuAnimator?.apply {
-            duration = 500L
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { animation ->
-                try {
-                    mainMenuParent.translationX = animation.animatedValue as Float
-                } catch (e: Exception) {
-                }
-            }
-
-            addListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(p0: Animator?) {
-                }
-
-                override fun onAnimationEnd(p0: Animator?) {
-                    mainMenuVisible = !mainMenuVisible
-                }
-
-                override fun onAnimationCancel(p0: Animator?) {
-
-                }
-
-                override fun onAnimationRepeat(p0: Animator?) {
-                }
-
-            })
-
-            start()
-        }
-    }
-
     override fun onResume() {
         super.onResume()
 
@@ -508,13 +387,11 @@ class MainActivity : BaseActivity() {
             homeLists.scrollTo(0, 0)
         } catch (e: Exception) {
         }
-        closeMainMenuInstantly()
 
     }
 
     override fun onStop() {
         super.onStop()
-        closeMainMenuInstantly()
     }
 
     override fun onDestroy() {
@@ -523,9 +400,7 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (mainMenuVisible) {
-            animateMainMenu()
-        } else if (!backedOnce) {
+        if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
             Handler().postDelayed({

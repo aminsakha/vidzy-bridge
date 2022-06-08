@@ -12,19 +12,19 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Large" />
+        style="@style/GuideLine.Left.Dialog" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Large" />
+        style="@style/GuideLine.Right.Dialog" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Large" />
+        style="@style/GuideLine.Top.Dialog" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Large" />
+        style="@style/GuideLine.Bottom.Dialog" />
 
 
 
@@ -45,12 +45,9 @@
                 style="@style/Text.White"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:gravity="center|center_vertical|bottom"
+                android:gravity="center|center_vertical"
                 android:orientation="vertical"
-                android:paddingLeft="@dimen/margin_padding_large"
-                android:paddingTop="@dimen/margin_padding_normal"
-                android:paddingRight="@dimen/margin_padding_large"
-                android:paddingBottom="@dimen/dialog_content_bottom_padding"
+                android:padding="@dimen/margin_padding_small"
                 android:textSize="@dimen/text_size_xxNormal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -62,6 +59,7 @@
                 style="@style/Button.Green"
                 android:layout_centerHorizontal="true"
                 android:text="@string/enter_to_login"
+                android:padding="@dimen/margin_padding_small"
                 app:layout_constraintTop_toBottomOf="@+id/dialogDescription"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toLeftOf="@+id/btnFreeVideos"
@@ -71,9 +69,10 @@
 
             <TextView
                 android:id="@+id/btnFreeVideos"
-                style="@style/Button.Green"
+                style="@style/Button.Primary"
                 android:layout_centerHorizontal="true"
                 android:text="@string/go_to_free_videos"
+                android:padding="@dimen/margin_padding_small"
                 app:layout_constraintTop_toBottomOf="@+id/dialogDescription"
                 app:layout_constraintRight_toRightOf="parent"
                 android:layout_marginTop="@dimen/margin_padding_tiny"
