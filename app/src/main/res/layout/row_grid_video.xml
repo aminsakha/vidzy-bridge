@@ -15,12 +15,11 @@
 
     <RelativeLayout
         android:id="@+id/parent"
-        android:layout_width="@dimen/home_video_item_width"
+        android:layout_width="@dimen/search_video_item_width"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_tiny"
-        android:layout_marginRight="@dimen/margin_padding_tiny"
-        android:layout_marginTop="@dimen/margin_padding_tiny"
-        android:layout_marginBottom="@dimen/margin_padding_tiny"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:background="@drawable/bg_row_video_hover"
         android:padding="@dimen/margin_padding_tiny">
 
@@ -29,7 +28,7 @@
             cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
             imageUrl="@{video.image}"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/home_video_list_height" />
+            android:layout_height="@dimen/search_video_item_height" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/premiumIcon"

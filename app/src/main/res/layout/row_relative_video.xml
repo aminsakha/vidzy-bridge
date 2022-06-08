@@ -16,11 +16,10 @@
 
     <RelativeLayout
         android:id="@+id/parent"
-        android:layout_width="@dimen/home_video_item_width"
+        android:layout_width="@dimen/single_video_relative_videos_width"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_tiny"
-        android:layout_marginRight="@dimen/margin_padding_tiny"
-        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:background="@drawable/bg_row_video_hover"
         android:padding="@dimen/margin_padding_tiny">
 
