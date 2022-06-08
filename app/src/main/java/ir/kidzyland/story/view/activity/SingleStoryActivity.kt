@@ -20,8 +20,9 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
-import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -103,9 +104,10 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-                if (viewModel.storyIsPlaying.value == true) {
-                    exo_pause.performClick()
-                    exo_play.performClick()
+                CoroutineScope(Dispatchers.Main).launch {
+                    storyView.performClick()
+                    delay(1)
+                    storyView.performClick()
                 }
             }
 
@@ -126,7 +128,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun setStory(story: StoryModel?) {
         story?.let {
-            //viewModel.setStory(it)
             viewModel.updateStory(it)
 
             if (!TextUtils.isEmpty(viewModel.getStoryText())) {
@@ -265,7 +266,6 @@ class SingleStoryActivity : BaseActivity() {
                     showLoginActivity(true)
                 } else {
                     //binding.videoLoading.stop()
-                    viewModel.playStory()
                     storyView.showController()
                 }
                 keepScreenOn()

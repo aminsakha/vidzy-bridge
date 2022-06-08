@@ -219,6 +219,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun playStory() {
         getPlayer()?.apply {
+            storyIsPlaying.value = true
             play()
         }
     }
@@ -227,7 +228,10 @@ class SingleStoryViewModel @Inject constructor(
 
 
     fun pausePlayer() {
-        getPlayer()?.apply { pause() }
+        getPlayer()?.apply {
+            storyIsPlaying.value = false
+            pause()
+        }
     }
 
     fun releasePlayer() {
@@ -240,7 +244,7 @@ class SingleStoryViewModel @Inject constructor(
             )
         }
         podStreamer?.stopStreaming()
-        podStreamer?.releasePlayerResource()
+        podStreamer?.clean()
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
