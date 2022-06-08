@@ -106,6 +106,7 @@
         android:id="@+id/btnOpenStory"
         style="@style/ImageButton.Big"
         android:padding="0dp"
+        android:layout_marginTop="4dp"
         app:ib_icon="@drawable/ic_play_story"
         app:layout_constraintBottom_toBottomOf="@+id/bgOpenStory"
         app:layout_constraintEnd_toEndOf="@+id/bgOpenStory"

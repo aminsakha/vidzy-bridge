@@ -127,6 +127,7 @@
         style="@style/ImageButton.Home"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_play_story"
+        android:layout_marginTop="4dp"
         app:ib_size="BIG"
         app:layout_constraintBottom_toBottomOf="@+id/bgOpenStory"
         app:layout_constraintEnd_toEndOf="@+id/bgOpenStory"
