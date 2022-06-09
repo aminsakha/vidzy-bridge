@@ -93,7 +93,8 @@
         <item name="android:shadowColor">@color/shadow</item>
         <item name="android:shadowRadius">3</item>
         <item name="android:shadowDy">4</item>
-        <item name="android:textSize">@dimen/text_size_xHeader</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
     </style>
@@ -126,6 +127,25 @@
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
+    </style>
+
+    <style name="HomeListHeader" parent="Text.White.Bold">
+        <item name="android:paddingLeft">4px</item>
+        <item name="android:paddingBottom">4px</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:shadowColor">#000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">0</item>
+        <item name="android:shadowRadius">20</item>
+    </style>
+
+    <style name="scrollbar_style">
+        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarThumbVertical">@drawable/thumb_shape</item>
+        <item name="android:scrollbarTrackVertical">@drawable/scrollbar_track</item>
     </style>
 
     <!--Loading view-->
@@ -294,8 +314,8 @@
     </style>
 
     <style name="PremiumIcon">
-        <item name="android:layout_width">@dimen/iconSize_large</item>
-        <item name="android:layout_height">@dimen/iconSize_large</item>
+        <item name="android:layout_width">@dimen/iconSize_normal</item>
+        <item name="android:layout_height">@dimen/iconSize_normal</item>
         <item name="android:layout_margin">@dimen/margin_padding_tiny</item>
         <item name="srcCompat">@drawable/ic_premium</item>
     </style>
@@ -337,5 +357,7 @@
     <style name="Text.White.Bold.Voucher">
         <item name="android:textSize">@dimen/text_size_header</item>
     </style>
+
+    <declare-styleable name="CoustomTextView_strokeColor"/>
 
 </resources>

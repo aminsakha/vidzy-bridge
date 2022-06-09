@@ -11,6 +11,7 @@ import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.FavouritesViewModel
 import kotlinx.android.synthetic.main.activity_favourites.*
 
@@ -70,8 +71,11 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn)
-                showLoginActivity()
+            if (notLoggedIn){
+                goToLoginActivity()
+                finish()
+            }
+
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
@@ -85,6 +89,12 @@ class FavouritesActivity : BaseActivity() {
                 favouritesNoData.fade()
             }
         }
+    }
+
+
+    private fun goToLoginActivity(){
+        Toaster.mustLoginMessage(this, getString(R.string.error_not_login))
+        startActivity(Intent(this, LoginActivity::class.java))
     }
 
     override fun onResume() {

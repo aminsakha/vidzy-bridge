@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
@@ -36,10 +38,11 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
+
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
-        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
+        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
@@ -53,6 +56,7 @@ class SingleVideoActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        private const val TOAST_DELAY_TIME: Long = 1000
     }
 
 
@@ -215,26 +219,46 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun checkPlayingVideoState() {
         if (viewModel.checkLoggedInStatus()) {
-            showBuySubscription()
+            showNeedToSubscriptionDialog()
         } else {
             showNeedToLogInDialog()
         }
     }
 
+    private fun showNeedToSubscriptionDialog() {
+
+        DialogManager.showNotFreeVideoDialog(this,
+            getString(R.string.enter_to_subscription),
+            getString(R.string.go_to_free_videos),
+            getString(R.string.video_need_to_subscription),
+            onAction = {
+                showBuySubscription()
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+    }
+
     private fun showNeedToLogInDialog() {
-        DialogManager.showConfirmationDialog(this,getString(R.string.video_need_to_login),
-            onNegative = {
-                // dismiss the dialog
-            },
-            onPositive = {
+        DialogManager.showNotFreeVideoDialog(this,
+            getString(R.string.enter_to_login),
+            getString(R.string.go_to_free_videos),
+            getString(R.string.video_need_to_login),
+            onAction = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
-            })
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+    }
+
+    private fun showFreeVideosActivity() {
+        val intent = Intent(this, FreeVideosActivity::class.java)
+        startActivity(intent)
     }
 
     private fun showBuySubscription() {
         viewModel.sendOpenSubscriptionFromSinglePage()
         SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-        Toaster.message(this,R.string.video_play_access_denied_error)
+        Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
 
@@ -319,7 +343,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.messageEvent.observe(this) { messageEvent ->
             // set isFullScreen flag true because os can't
             // detect it and toast bot show in middle of screen
-            messageEvent.showToast(this, isFullScreen = true)
+            Handler(Looper.getMainLooper()).postDelayed({
+                messageEvent.showToast(this, isFullScreen = true)
+            }, Companion.TOAST_DELAY_TIME)
         }
 
         viewModel.videoIsLoading.observe(this) {

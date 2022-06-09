@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    tools:alpha="1"
+    android:background="@color/dialog_back_color">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog" />
+
+
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/promotionContent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:padding="@dimen/dialog_stroke_width"
+            app:layout_constraintTop_toTopOf="@+id/topGuideline"
+            app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+            app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+            app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+            android:background="@drawable/bg_dialogs">
+
+
+            <TextView
+                android:id="@+id/dialogDescription"
+                style="@style/Text.White"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:gravity="center|center_vertical"
+                android:orientation="vertical"
+                android:padding="@dimen/margin_padding_small"
+                android:textSize="@dimen/text_size_xxNormal"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/btnAction"/>
+
+            <TextView
+                android:id="@+id/btnAction"
+                style="@style/Button.Green"
+                android:layout_centerHorizontal="true"
+                android:text="@string/enter_to_login"
+                android:padding="@dimen/margin_padding_small"
+                app:layout_constraintTop_toBottomOf="@+id/dialogDescription"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@+id/btnFreeVideos"
+                android:layout_marginTop="@dimen/margin_padding_tiny"
+                android:layout_marginBottom="@dimen/margin_padding_xNormal"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <TextView
+                android:id="@+id/btnFreeVideos"
+                style="@style/Button.Primary"
+                android:layout_centerHorizontal="true"
+                android:text="@string/go_to_free_videos"
+                android:padding="@dimen/margin_padding_small"
+                app:layout_constraintTop_toBottomOf="@+id/dialogDescription"
+                app:layout_constraintRight_toRightOf="parent"
+                android:layout_marginTop="@dimen/margin_padding_tiny"
+                app:layout_constraintLeft_toRightOf="@+id/btnAction"
+                android:layout_marginBottom="@dimen/margin_padding_xNormal"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton"
+        android:paddingTop="@dimen/margin_padding_xNormal"
+        app:layout_constraintTop_toTopOf="@+id/promotionContent"
+        app:layout_constraintBottom_toTopOf="@+id/promotionContent"
+        app:layout_constraintStart_toEndOf="@+id/promotionContent"
+        app:layout_constraintEnd_toEndOf="@+id/promotionContent"
+        app:ib_icon="@drawable/ic_close"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+

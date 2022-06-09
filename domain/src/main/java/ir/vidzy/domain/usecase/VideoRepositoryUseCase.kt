@@ -4,7 +4,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
-class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository){
+class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository) {
 
     /**
      * Token
@@ -21,19 +21,27 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getVideo(videoId: Long) = iVideoRepository.getVideo(videoId)
 
-    suspend fun createPlayEvent(entityId: Long, postId: Long) = iVideoRepository.createPlayEvent(entityId, postId)
+    suspend fun createPlayEvent(entityId: Long, postId: Long) =
+        iVideoRepository.createPlayEvent(entityId, postId)
 
-    suspend fun getRelatedVideos(videoId: Long, page: Int) = iVideoRepository.getRelatedVideos(videoId, page)
+    suspend fun getRelatedVideos(videoId: Long, page: Int) =
+        iVideoRepository.getRelatedVideos(videoId, page)
 
     suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
-    suspend fun searchForVideo(page: Int, videoName: String) = iVideoRepository.searchForVideo(page, videoName)
+    suspend fun searchForVideo(page: Int, videoName: String) =
+        iVideoRepository.searchForVideo(page, videoName)
+
+    suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
+        iVideoRepository.getFreeVideos(page, pageSize)
 
 
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long) = iVideoRepository.registerVideoForStream(videoId)
+    suspend fun registerVideoForStream(videoId: Long) =
+        iVideoRepository.registerVideoForStream(videoId)
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String) = iVideoRepository.changeVideoForStream(videoId, produceLink)
+    suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
+        iVideoRepository.changeVideoForStream(videoId, produceLink)
 }
