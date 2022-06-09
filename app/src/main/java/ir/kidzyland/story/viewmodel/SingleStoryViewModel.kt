@@ -35,7 +35,6 @@ class SingleStoryViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    private var userToken: String? = ""
 
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
@@ -77,7 +76,6 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         timeStart = System.currentTimeMillis()
-        userToken = storyRepositoryUseCase.getToken()
     }
 
     /**
@@ -133,7 +131,10 @@ class SingleStoryViewModel @Inject constructor(
 
     fun initialPlayer(activity: Activity, playerView: PlayerView) {
         if (podStreamer == null) {
-            podStreamer = PodStreamPlayer.init(activity, ServerType.Constants.MAIN).apply {
+            podStreamer = PodStreamPlayer.init(
+                activity,
+                if (BuildConfig.DEBUG) ServerType.Constants.SANDBOX else ServerType.Constants.MAIN
+            ).apply {
                 setListener(object : PodStreamPlayerEventListenerImp {
                     override fun onPlayerReady(state: Boolean) {
                         super.onPlayerReady(state)
@@ -179,7 +180,6 @@ class SingleStoryViewModel @Inject constructor(
 
                 setPlayerView(playerView)
                 setShowLog(true)
-                setToken(userToken)
             }
         }
 
@@ -190,7 +190,6 @@ class SingleStoryViewModel @Inject constructor(
             storyIsLoading.value = true
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    userToken = result.data
                     getPlayer()?.clearMediaItems()
                     registerStory(storyModel.entityId)
                 }
@@ -204,12 +203,10 @@ class SingleStoryViewModel @Inject constructor(
     private fun createStoryUrlFromHash(storyHash: String): String =
         BuildConfig.STORY_BASE_URL + storyHash
 
-    private fun addStoryToPlayer(link: String, size: Long) {
+    private fun addStoryToPlayer(userToken: String, link: String, size: Long) {
         podStreamer?.apply {
-            Logger.d("SINGLE", "set token = $userToken")
             stopPlayer()
             storyIsLoading.value = true
-            Logger.d("SINGLE", "get token = $token")
             setToken(userToken)
             podStreamer?.prepareStreaming(
                 FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
@@ -276,7 +273,7 @@ class SingleStoryViewModel @Inject constructor(
      * Register story and get progressiveLink and size
      */
 
-    fun registerStory(entityId: Long, resetPlayer: Boolean = true) {
+    fun registerStory(entityId: Long) {
         viewModelScope.launch {
             storyIsLoading.value = true
             delay(2000)
@@ -284,7 +281,7 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     result.data.let { streamItem ->
-                        addStoryToPlayer(streamItem.link, streamItem.duration)
+                        addStoryToPlayer(streamItem.userToken, streamItem.link, streamItem.duration)
                     }
                 }
                 is Result.Error -> {

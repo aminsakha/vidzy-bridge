@@ -116,7 +116,7 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/userAvatar"
-            android:padding="2dp"
+            android:padding="4dp"
             android:layout_width="@dimen/home_icons_size"
             android:layout_height="@dimen/home_icons_size"
             tools:src="@mipmap/ic_default_avatar" />

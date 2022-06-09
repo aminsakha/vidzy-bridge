@@ -124,8 +124,8 @@ internal fun StoryItem.toDomain(): SingleStory {
     )
 }
 
-internal fun StreamItemResponse.toDomain(): StreamItem {
-    return StreamItem(link = progressiveLink, duration = size)
+internal fun StreamItemResponse.toDomain(userToken : String): StreamItem {
+    return StreamItem(userToken = userToken, link = progressiveLink, duration = size)
 }
 
 internal fun UserPostInfoItem.toDomain(): StoryInfo {

@@ -120,7 +120,7 @@
             android:id="@+id/userAvatar"
             android:layout_width="@dimen/home_icons_size"
             android:layout_height="@dimen/home_icons_size"
-            android:padding="2dp"
+            android:padding="4dp"
             tools:src="@mipmap/ic_default_avatar" />
     </com.gigamole.library.ShadowLayout>
 

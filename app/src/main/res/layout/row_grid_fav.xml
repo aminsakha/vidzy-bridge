@@ -16,7 +16,7 @@
 
     <RelativeLayout
         android:id="@+id/parent"
-        android:layout_width="120dp"
+        android:layout_width="@dimen/row_grid_story_width"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"

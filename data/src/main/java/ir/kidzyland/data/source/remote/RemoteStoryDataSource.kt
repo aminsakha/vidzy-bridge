@@ -18,7 +18,8 @@ import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
-    private val authApiService: AuthApiService
+    private val authApiService: AuthApiService,
+    private val storyPreferences: StoryPreferences
 ) {
 
 
@@ -114,7 +115,8 @@ class RemoteStoryDataSource @Inject constructor(
         return when (val response = storyApiService.registerStory(entityId)) {
             is NetworkResponse.Success -> {
                 response.body.let {
-                    return Result.Success(it.toDomain())
+                    val userToken = storyPreferences.userToken!!
+                    return Result.Success(it.toDomain(userToken))
                 }
             }
             is NetworkResponse.ApiError -> {
