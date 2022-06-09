@@ -70,6 +70,17 @@
     <dimen name="primary_btn_negative_margin">-30dp</dimen>
     <dimen name="primary_btn_corner_radius">35dp</dimen>
 
+    <!--    Home-->
+    <dimen name="home_video_item_padding">4dp</dimen>
+    <dimen name="home_video_item_width">260dp</dimen>
+    <dimen name="home_video_list_height">170dp</dimen>
+
+
+    <!--Image button-->
+    <dimen name="image_button_small_size">75dp</dimen>
+    <dimen name="image_button_size">90dp</dimen>
+    <dimen name="image_button_big_size">105dp</dimen>
+
     <dimen name="edit_text_height">65dp</dimen>
 
     <dimen name="right_arrow_icon_size">30dp</dimen>

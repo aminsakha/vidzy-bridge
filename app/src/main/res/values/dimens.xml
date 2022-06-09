@@ -138,6 +138,7 @@
     <dimen name="home_video_row_image_corner_radius">17dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>
     <dimen name="home_main_menu_home_recyclerview">-7dp</dimen>
+    <dimen name="home_video_item_padding">4dp</dimen>
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">90dp</dimen>
     <dimen name="home_main_menu_grid_left_margin">-45dp</dimen>
