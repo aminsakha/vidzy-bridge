@@ -5,18 +5,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
 import com.fanap.android.offlinestream.data.model.FileSetup
-import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
-import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.fanap.android.offlinestream.util.ServerType
+import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.fanap.android.podstream.player.PodStreamPlayer
 import ir.fanap.android.podstream.player.PodStreamPlayerEventListenerImp
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -25,6 +22,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -37,7 +35,6 @@ class SingleStoryViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    private var userToken: String? = ""
 
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
@@ -79,7 +76,6 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         timeStart = System.currentTimeMillis()
-        userToken = storyRepositoryUseCase.getToken()
     }
 
     /**
@@ -130,13 +126,16 @@ class SingleStoryViewModel @Inject constructor(
         this.storyModel = storyModel
 
         getPlayer()?.clearMediaItems()
-        addStoryToPlayer(storyModel)
+        registerStory(storyModel.entityId)
     }
 
     fun initialPlayer(activity: Activity, playerView: PlayerView) {
         if (podStreamer == null) {
-            podStreamer = PodStreamPlayer.init(activity).also {
-                it.setListener(object : PodStreamPlayerEventListenerImp {
+            podStreamer = PodStreamPlayer.init(
+                activity,
+                if (BuildConfig.DEBUG) ServerType.Constants.SANDBOX else ServerType.Constants.MAIN
+            ).apply {
+                setListener(object : PodStreamPlayerEventListenerImp {
                     override fun onPlayerReady(state: Boolean) {
                         super.onPlayerReady(state)
                         sendPlayStoryEvent()
@@ -179,9 +178,8 @@ class SingleStoryViewModel @Inject constructor(
                     }
                 })
 
-                it.setPlayerView(playerView)
-                it.setShowLog(true)
-                it.setToken(userToken)
+                setPlayerView(playerView)
+                setShowLog(true)
             }
         }
 
@@ -192,8 +190,8 @@ class SingleStoryViewModel @Inject constructor(
             storyIsLoading.value = true
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    userToken = result.data
-                    addStoryToPlayer(storyModel)
+                    getPlayer()?.clearMediaItems()
+                    registerStory(storyModel.entityId)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -205,42 +203,20 @@ class SingleStoryViewModel @Inject constructor(
     private fun createStoryUrlFromHash(storyHash: String): String =
         BuildConfig.STORY_BASE_URL + storyHash
 
-    private fun addStoryToPlayer(storyModel: StoryModel) {
+    private fun addStoryToPlayer(userToken: String, link: String, size: Long) {
         podStreamer?.apply {
-            Logger.d("SINGLE", "set token = $userToken")
-            setToken(userToken)
             stopPlayer()
             storyIsLoading.value = true
-            Logger.d("SINGLE", "get token = $token")
-            podStreamer?.prepareStreaming(FileSetup.Builder().build(storyModel.audioFile))
+            setToken(userToken)
+            podStreamer?.prepareStreaming(
+                FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+            )
         }
     }
 
-
-/*    private fun createMediaSource(storyModel: StoryModel): MediaSource? {
-        storyModel.audioFile?.let { hash ->
-            val dataSourceFactory: DataSource.Factory = DefaultHttpDataSource.Factory()
-                .setUserAgent("ExoPlayer_Story")
-                .setDefaultRequestProperties(hashMapOf("Authorization" to "Bearer $userToken"))
-            return ProgressiveMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(
-                    MediaItem.Builder()
-                        .setUri(createStoryUrlFromHash(hash))
-                        .setMediaMetadata(
-                            MediaMetadata.Builder()
-                                .setTitle(storyModel.persianName)
-                                .build()
-                        )
-                        .build()
-                )
-
-        }
-
-        return null
-    }*/
-
     fun playStory() {
         getPlayer()?.apply {
+            storyIsPlaying.value = true
             play()
         }
     }
@@ -249,7 +225,10 @@ class SingleStoryViewModel @Inject constructor(
 
 
     fun pausePlayer() {
-        getPlayer()?.apply { pause() }
+        getPlayer()?.apply {
+            storyIsPlaying.value = false
+            pause()
+        }
     }
 
     fun releasePlayer() {
@@ -262,7 +241,7 @@ class SingleStoryViewModel @Inject constructor(
             )
         }
         podStreamer?.stopStreaming()
-        podStreamer?.releasePlayerResource()
+        podStreamer?.clean()
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
@@ -285,6 +264,43 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Error -> {
                     storyIsLoading.value = false
                     handleError(result.error)
+                }
+            }
+        }
+    }
+
+    /**
+     * Register story and get progressiveLink and size
+     */
+
+    fun registerStory(entityId: Long) {
+        viewModelScope.launch {
+            storyIsLoading.value = true
+            delay(2000)
+            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+                is Result.Success -> {
+                    result.data.let { streamItem ->
+                        addStoryToPlayer(streamItem.userToken, streamItem.link, streamItem.duration)
+                    }
+                }
+                is Result.Error -> {
+                    storyIsLoading.value = false
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
+                        Error.AccessDenied -> {
+                            pausePlayer()
+                        }
+                        else -> {
+                            eventManager.playStoryErrorEvent(
+                                storyModel.entityId,
+                                storyModel.audioTitle.toString()
+                            )
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                        }
+                    }
                 }
             }
         }

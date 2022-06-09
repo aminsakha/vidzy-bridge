@@ -21,6 +21,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
+    suspend fun registerStory (entityId: Long) = iStoryRepository.registerStory(entityId)
+
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 
 }

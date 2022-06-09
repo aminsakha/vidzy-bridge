@@ -11,6 +11,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
@@ -118,44 +119,62 @@ class FavouritesActivity : BaseActivity() {
 
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.favouritesNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                binding.favouritesNoData.gone()
-                viewModel.resetData()
-            }
-            if (noConnection) {
-                if (!viewModel.isFavStoriesLoaded()) {
-                    binding.birdsImage.gone()
-                    binding.favouritesNoData.show()
+        viewModel.favesListEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isFavStoriesLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
                 }
-            } else {
-                // hide noData
-                binding.favouritesNoData.gone()
-            }
+            else
+                hideNoData()
         }
 
 
-        viewModel.noStoriesFound.observe(this) {
-            if (it) {
-                binding.favouritesNoData.setData(
-                    R.drawable.ic_no_fav_story,
-                    R.string.favourites_not_found_error
-                )
-                binding.birdsImage.gone()
-                binding.favouritesNoData.show()
-            } else {
-                binding.favouritesNoData.gone()
-            }
-        }
-
-        viewModel.isMute.observe(this, { isMute ->
+        viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
-        })
+        }
 
+    }
+
+    private fun showInternetError() {
+        binding.favouritesNoData.setData(
+            R.color.white_transparent_10,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            binding.favouritesNoData.gone()
+            viewModel.resetData()
+        }
+        binding.birdsImage.gone()
+        binding.favouritesNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.favouritesNoData.setData(
+            R.drawable.bg_server_error,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.favouritesNoData.gone()
+            viewModel.resetData()
+        }
+        binding.birdsImage.gone()
+        binding.favouritesNoData.show()
+    }
+
+    private fun showNoDataView() {
+        binding.favouritesNoData.setData(
+            R.drawable.ic_no_fav_story,
+            R.string.favourites_not_found_error
+        )
+        binding.birdsImage.gone()
+        binding.favouritesNoData.show()
+    }
+
+    private fun hideNoData() {
+        binding.favouritesNoData.gone()
     }
 
     override fun onResume() {
@@ -169,9 +188,9 @@ class FavouritesActivity : BaseActivity() {
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
-            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+            binding.playMute.setIcon(R.drawable.ic_mute_music)
         else
-            binding.playMute.setImageResource(R.drawable.ic_play_music)
+            binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 
 }

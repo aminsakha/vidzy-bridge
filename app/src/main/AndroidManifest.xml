@@ -82,6 +82,7 @@
         <activity
             android:name=".view.activity.CrashActivity"
             android:exported="false"
+            android:launchMode="singleInstance"
             android:screenOrientation="landscape"
             android:theme="@style/Story.Transparent" />
         <activity

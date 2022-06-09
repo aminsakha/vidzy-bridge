@@ -74,40 +74,41 @@ fun ImageView.loadImage(hash: String?) {
 
 
 fun ImageView.loadStoryImage(
-    hash: String?,
+    imageUrl: String?,
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
 
 ) {
-    val handler = WeakHandler()
-    Glide
-        .with(context)
-        .load(createImageUrlFromHash(hash))
-        .listener(object : RequestListener<Drawable> {
-            override fun onLoadFailed(
-                e: GlideException?,
-                model: Any?,
-                target: Target<Drawable>?,
-                isFirstResource: Boolean
-            ): Boolean {
-                val runnable = Runnable { loadStoryImage(createImageUrlFromHash(hash)) }
-                handler.postDelayed(runnable, 1)
-                return true
-            }
+    if (!TextUtils.isEmpty(imageUrl)) {
+        val handler = WeakHandler()
+        Glide
+            .with(context)
+            .load(imageUrl)
+            .listener(object : RequestListener<Drawable> {
+                override fun onLoadFailed(
+                    e: GlideException?,
+                    model: Any?,
+                    target: Target<Drawable>?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    val runnable = Runnable { loadStoryImage(imageUrl) }
+                    handler.postDelayed(runnable, 1)
+                    return true
+                }
 
-            override fun onResourceReady(
-                resource: Drawable?,
-                model: Any?,
-                target: Target<Drawable>?,
-                dataSource: DataSource?,
-                isFirstResource: Boolean
-            ): Boolean {
-                return false
-            }
+                override fun onResourceReady(
+                    resource: Drawable?,
+                    model: Any?,
+                    target: Target<Drawable>?,
+                    dataSource: DataSource?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    return false
+                }
 
-        })
-        .placeholder(placeholder)
-        .into(this)
-
+            })
+            .placeholder(placeholder)
+            .into(this)
+    }
 }
 
 /**
@@ -140,15 +141,15 @@ fun ImageView.loadImageWithRoundedCorners(
 }
 
 fun ImageView.loadImageWithRoundedCornersLarge(
-    hash: String?,
+    imageUrl: String?,
     cornerInPixel: Int,
-    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder_small
 ) {
-    if (!TextUtils.isEmpty(hash)) {
+    if (!TextUtils.isEmpty(imageUrl)) {
         val handler = WeakHandler()
         Glide
             .with(context)
-            .load(createImageUrlFromHash(hash))
+            .load(imageUrl)
             .listener(object : RequestListener<Drawable> {
                 override fun onLoadFailed(
                     e: GlideException?,
@@ -156,7 +157,9 @@ fun ImageView.loadImageWithRoundedCornersLarge(
                     target: Target<Drawable>?,
                     isFirstResource: Boolean
                 ): Boolean {
-                    val runnable = Runnable { loadStoryImage(createImageUrlFromHash(hash)) }
+                    val runnable = Runnable {
+                        loadImageWithRoundedCornersLarge(imageUrl, cornerInPixel)
+                    }
                     handler.postDelayed(runnable, 1)
                     return true
                 }

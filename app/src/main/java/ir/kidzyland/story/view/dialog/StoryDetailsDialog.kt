@@ -16,6 +16,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
@@ -81,13 +82,13 @@ class StoryDetailsDialog : BaseDialog() {
         initOpenStoryButton()
         binding.apply {
             if (isFav)
-                btnFavStory.setImageResource(R.drawable.ic_fav_star)
+                btnFavStory.setIcon(R.drawable.ic_fav_star)
             else
-                btnFavStory.setImageResource(R.drawable.ic_fav)
+                btnFavStory.setIcon(R.drawable.ic_fav)
 
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
-                storyModel?.previewImage,
+                createImageUrlFromHash(storyModel?.previewImage),
                 requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
@@ -147,21 +148,21 @@ class StoryDetailsDialog : BaseDialog() {
 
     private fun toggleFav() {
         isFav = if (isFav) {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav)
             false
         } else {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
             true
         }
     }
 
     private fun initOpenStoryButton() {
         if (isLogin) {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
         }
     }
 

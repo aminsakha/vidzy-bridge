@@ -47,9 +47,10 @@ class StoryModule {
     @Provides
     fun provideRemoteStoryDataSource(
         storyApiService: StoryApiService,
-        authApiService: AuthApiService
+        authApiService: AuthApiService,
+        storyPreferences: StoryPreferences
     ): RemoteStoryDataSource =
-        RemoteStoryDataSource(storyApiService, authApiService)
+        RemoteStoryDataSource(storyApiService, authApiService, storyPreferences)
 
     @Provides
     fun provideCachedStoryDataSource(

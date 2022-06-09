@@ -10,9 +10,14 @@
     app:layout_constraintTop_toTopOf="parent">
 
     <FrameLayout
-        android:background="@drawable/bg_main_page_story"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/main_page_small_story_size"
+            android:layout_height="@dimen/main_page_small_story_size"
+            app:srcCompat="@drawable/bg_main_page_story"
+            />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/storyImage"

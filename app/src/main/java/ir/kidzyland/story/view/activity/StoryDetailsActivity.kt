@@ -11,13 +11,15 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.isBazaarVersion
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.android.synthetic.main.widget_small_story.*
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.net.URLEncoder
 
 @AndroidEntryPoint
@@ -127,16 +129,16 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun changeFavBtnUi(isFav: Boolean) {
         if (isFav)
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
         else
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav)
     }
 
     private fun initView() {
         binding.apply {
             storyTitle.text = viewModel.story.value?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
-                viewModel.story.value?.previewImage,
+                createImageUrlFromHash(viewModel.story.value?.previewImage),
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
@@ -170,7 +172,7 @@ class StoryDetailsActivity : BaseActivity() {
                 )
             }
 
-            btnback.setStoryClickListener {
+            btnBack.setStoryClickListener {
                 finish()
             }
 
@@ -181,11 +183,11 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun initOpenStoryButton() {
         if (viewModel.isLoggedIn()) {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
         }
     }
 

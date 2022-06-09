@@ -1,6 +1,7 @@
 package ir.kidzyland.data.models.response.adapter
 
 import android.util.Log
+import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
@@ -8,7 +9,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Converter
 import retrofit2.Response
-import java.io.IOException
 import java.net.HttpURLConnection
 
 internal class NetworkResponseCall<S : Any, E : Any>(
@@ -83,9 +83,10 @@ internal class NetworkResponseCall<S : Any, E : Any>(
             }
 
             override fun onFailure(call: Call<S>, throwable: Throwable) {
-                val networkResponse = when (throwable) {
-                    is IOException -> NetworkResponse.NetworkError(throwable)
-                    else -> NetworkResponse.UnknownError(throwable)
+                val networkResponse = if (CheckConnectivityModule.checkHasConnectionAndInternet() == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                    NetworkResponse.UnknownError(throwable)
+                } else {
+                    NetworkResponse.NetworkError(throwable)
                 }
                 callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
             }

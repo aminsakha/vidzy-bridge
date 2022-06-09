@@ -5,6 +5,7 @@ import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
@@ -41,6 +42,9 @@ class StoryDataSource @Inject constructor(
     suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(
             storyPreferences.isUserLoggedIn(), entityId)
+
+    suspend fun registerStory (entityId: Long) : Result<StreamItem> =
+        remoteStoryDataSource.registerStory(entityId)
 
 
 }

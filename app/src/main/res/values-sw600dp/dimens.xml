@@ -74,10 +74,10 @@
     <dimen name="dialog_content_bottom_padding">100dp</dimen>
 
     <!--Image button-->
-    <dimen name="image_button_toolbar_size">35dp</dimen>
-    <dimen name="image_button_small_size">50dp</dimen>
-    <dimen name="image_button_size">65dp</dimen>
-    <dimen name="image_button_big_size">80dp</dimen>
+    <dimen name="image_button_toolbar_size">45dp</dimen>
+    <dimen name="image_button_small_size">60dp</dimen>
+    <dimen name="image_button_size">75dp</dimen>
+    <dimen name="image_button_big_size">90dp</dimen>
 
     <!--GuidLines-->
     <item name="left_guideline_percent" format="float" type="dimen">0.1</item>
@@ -131,7 +131,7 @@
     <dimen name="toolbar_icon_size">40dp</dimen>
 
     <!--    Home-->
-    <dimen name="home_icons_size">80dp</dimen>
+    <dimen name="home_icons_size">60dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
     <dimen name="home_story_list_height">150dp</dimen>
     <dimen name="home_story_item_width">258dp</dimen>
@@ -155,7 +155,7 @@
     <dimen name="home_top_margin">35dp</dimen>
     <dimen name="main_page_small_story_size">120dp</dimen>
     <dimen name="story_main_corner_size">8dp</dimen>
-    <dimen name="home_icons_margin">14dp</dimen>
+    <dimen name="home_icons_margin">12dp</dimen>
 
 
     <!-- Story Details-->
@@ -177,7 +177,7 @@
     <dimen name="nodata_icon_size_height">230dp</dimen>
 
 
-    <dimen name="content_top_padding">20dp</dimen>
+    <dimen name="content_top_padding">22dp</dimen>
     <dimen name="profile_wheel_view_radius">440dp</dimen>
     <dimen name="story_details_dialog_image_width">250dp</dimen>
     <dimen name="profile_wheel_item_radius">40dp</dimen>
