@@ -20,7 +20,7 @@
         android:layout_marginRight="@dimen/margin_padding_tiny"
         android:layout_marginTop="@dimen/margin_padding_tiny"
         android:background="@drawable/bg_row_video_hover"
-        android:padding="@dimen/margin_padding_tiny">
+        android:padding="@dimen/home_video_item_padding">
 
         <ImageView
             android:id="@+id/videoPicture"
