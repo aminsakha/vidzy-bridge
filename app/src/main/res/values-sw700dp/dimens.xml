@@ -78,7 +78,7 @@
     <dimen name="image_button_toolbar_size">55dp</dimen>
     <dimen name="image_button_small_size">70dp</dimen>
     <dimen name="image_button_size">85dp</dimen>
-    <dimen name="image_button_big_size">100dp</dimen>
+    <dimen name="image_button_big_size">90dp</dimen>
 
     <!--GuidLines-->
     <item name="left_guideline_percent" format="float" type="dimen">0.1</item>
