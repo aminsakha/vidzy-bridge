@@ -179,7 +179,11 @@ class SingleStoryViewModel @Inject constructor(
                 })
 
                 setPlayerView(playerView)
-                setShowLog(true)
+
+
+                // this line active log for stream sdk
+                //activeLog()
+
             }
         }
 
