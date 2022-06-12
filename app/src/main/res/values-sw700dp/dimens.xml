@@ -59,9 +59,10 @@
 
 
     <!--Image button-->
-    <dimen name="image_button_small_size">90dp</dimen>
-    <dimen name="image_button_size">120dp</dimen>
-    <dimen name="image_button_big_size">130dp</dimen>
+    <dimen name="image_button_small_size">70dp</dimen>
+    <dimen name="image_button_size">85dp</dimen>
+    <dimen name="image_button_big_size">100dp</dimen>
+    <dimen name="image_button_main_menu_size">100dp</dimen>
 
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.04</item>

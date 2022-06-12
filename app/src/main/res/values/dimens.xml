@@ -71,6 +71,7 @@
     <dimen name="image_button_small_size">50dp</dimen>
     <dimen name="image_button_size">65dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
+    <dimen name="image_button_main_menu_size">65dp</dimen>
 
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
@@ -133,8 +134,8 @@
     <!--    Home-->
     <dimen name="home_icons_size">55dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
-    <dimen name="home_video_list_height">104dp</dimen>
-    <dimen name="home_video_item_width">180dp</dimen>
+    <dimen name="home_video_list_height">124dp</dimen>
+    <dimen name="home_video_item_width">190dp</dimen>
     <dimen name="home_video_list_padding_top">30dp</dimen>
     <dimen name="home_video_row_image_corner_radius">17dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>

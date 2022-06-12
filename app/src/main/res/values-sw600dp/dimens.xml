@@ -82,9 +82,10 @@
 
 
     <!--Image button-->
-    <dimen name="image_button_small_size">75dp</dimen>
-    <dimen name="image_button_size">90dp</dimen>
-    <dimen name="image_button_big_size">105dp</dimen>
+    <dimen name="image_button_small_size">60dp</dimen>
+    <dimen name="image_button_size">75dp</dimen>
+    <dimen name="image_button_big_size">90dp</dimen>
+    <dimen name="image_button_main_menu_size">90dp</dimen>
 
     <dimen name="edit_text_height">65dp</dimen>
 

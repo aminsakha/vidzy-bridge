@@ -197,6 +197,10 @@
         <item name="ib_size">BIG</item>
     </style>
 
+    <style name="ImageButton.MainMenu">
+        <item name="ib_size">MAIN_MENU</item>
+    </style>
+
     <!--No Data-->
     <style name="NoData">
         <item name="android:layout_width">wrap_content</item>

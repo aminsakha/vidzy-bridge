@@ -7,6 +7,7 @@
             <enum name="SMALL" value="0"/>
             <enum name="NORMAL" value="1"/>
             <enum name="BIG" value="2"/>
+            <enum name="MAIN_MENU" value="3"/>
         </attr>
         <attr name="ib_icon" format="reference"/>
 
