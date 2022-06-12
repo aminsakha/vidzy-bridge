@@ -19,6 +19,7 @@
 
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_very_tiny">6dp</dimen>
     <dimen name="margin_padding_tiny">10dp</dimen>
     <dimen name="margin_padding_xTiny">14dp</dimen>
     <dimen name="margin_padding_small">17dp</dimen>
@@ -165,6 +166,9 @@
     <dimen name="search_video_item_width">270dp</dimen>
     <dimen name="search_video_item_height">170dp</dimen>
     <dimen name="right_arrow_icon_size">40dp</dimen>
+
+    <!--Collection-->
+    <dimen name="collection_video_item_width">258dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">6dp</dimen>

@@ -21,10 +21,13 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
+            android:name=".view.activity.CollectionActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+        <activity
             android:name=".view.activity.FreeVideosActivity"
-            android:screenOrientation="landscape"
-            android:exported="false" />
-        <!-- support very long phone -->
+            android:exported="false"
+            android:screenOrientation="landscape" /> <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />

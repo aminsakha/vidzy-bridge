@@ -21,7 +21,7 @@
         android:paddingBottom="@dimen/margin_padding_xxLarge"
         android:verticalScrollbarPosition="left"
         android:scrollbarStyle="outsideOverlay"
-        style="@style/scrollbar_style"/>
+        style="@style/home_scrollbar_style"/>
 
 
     <!--MainMenu-->

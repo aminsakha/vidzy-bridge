@@ -17,6 +17,7 @@
     <dimen name="text_size_huge">32dp</dimen>
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_very_tiny">2dp</dimen>
     <dimen name="margin_padding_tiny">4dp</dimen>
     <dimen name="margin_padding_xTiny">6dp</dimen>
     <dimen name="margin_padding_small">9dp</dimen>
@@ -173,6 +174,9 @@
     <dimen name="about_us_margin_end">0dp</dimen>
     <dimen name="search_video_item_width">258dp</dimen>
     <dimen name="search_video_item_height">150dp</dimen>
+
+    <!--Collection-->
+    <dimen name="collection_video_item_width">158dp</dimen>
 
 
     <!--Subscription-->

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="collection"
+            type="ir.vidzy.app.model.SerialModel" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/parent"
+        android:layout_width="@dimen/collection_video_item_width"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_very_tiny"
+        android:layout_marginRight="@dimen/margin_padding_very_tiny">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/pictureHolder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <ImageView
+                android:id="@+id/videoPicture"
+                cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
+                imageUrl="@{collection.image}"
+                android:layout_width="match_parent"
+                android:background="@drawable/bg_row_video_hover"
+                android:padding="@dimen/margin_padding_very_tiny"
+                android:layout_height="@dimen/collection_video_item_width"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        <TextView
+            android:id="@+id/txtTitle"
+            style="@style/Text.White"
+            selectable="@{true}"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pictureHolder"
+            android:layout_width="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:ellipsize="marquee"
+            android:gravity="center"
+            android:marqueeRepeatLimit="5"
+            android:paddingRight="@dimen/about_us_margin_end"
+            android:singleLine="true"
+            android:textStyle="bold"
+            android:text="@{collection.name}"
+            tools:text="خوک صورتی" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+</layout>
