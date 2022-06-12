@@ -205,7 +205,7 @@ class SingleStoryActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        viewModel.initialPlayer(this, binding.storyView)
+        viewModel.initialPlayer(this)
         binding.storyView.apply {
             player = viewModel.getPlayer()
             exo_stop.setOnClickListener {
