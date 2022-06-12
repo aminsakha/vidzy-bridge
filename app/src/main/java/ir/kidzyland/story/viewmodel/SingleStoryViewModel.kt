@@ -1,16 +1,20 @@
 package ir.kidzyland.story.viewmodel
 
-import android.app.Activity
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
 import com.fanap.android.offlinestream.data.model.FileSetup
+import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
+import com.fanap.android.offlinestream.progressivedatasource.ProgressiveDataSourceHelper
 import com.fanap.android.offlinestream.util.ServerType
+import com.fanap.android.offlinestream.util.StreamType
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.source.MediaSource
+import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.fanap.android.podstream.player.PodStreamPlayer
-import ir.fanap.android.podstream.player.PodStreamPlayerEventListenerImp
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
@@ -22,6 +26,8 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
@@ -33,7 +39,7 @@ class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel() {
+) : BaseViewModel(), EventListenerImp {
 
 
     lateinit var storyModel: StoryModel
@@ -48,7 +54,9 @@ class SingleStoryViewModel @Inject constructor(
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
 
-    private var podStreamer: PodStreamPlayer? = null
+    private var dataSourceManager: ProgressiveDataSourceHelper? = null
+    private var storyPlayer: SimpleExoPlayer? = null
+
 
     var timeStart = 0L
     var timeEnd = 0L
@@ -83,7 +91,7 @@ class SingleStoryViewModel @Inject constructor(
      */
     fun isStoryReady(): Boolean = !storyModel.audioFile.isNullOrBlank()
 
-    fun getPlayer(): SimpleExoPlayer? = podStreamer?.player
+    fun getPlayer(): SimpleExoPlayer? = storyPlayer
 
     fun stopPlayer() {
         getPlayer()?.apply {
@@ -91,6 +99,25 @@ class SingleStoryViewModel @Inject constructor(
             stop()
             seekTo(0)
         }
+    }
+
+    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
+        super.onMediaSourcePrepared(mediaSource)
+        storyPlayer?.let {
+            mediaSource?.let { it1 ->
+                it.addMediaSource(it1)
+            }
+            it.playWhenReady = true
+            it.prepare()
+        }
+    }
+
+    override fun onError(error: ErrorOutPut?) {
+        super.onError(error)
+    }
+
+    override fun onLog(logMessage: String?) {
+        super.onLog(logMessage)
     }
 
     fun setStory(storyModel: StoryModel) {
@@ -129,31 +156,46 @@ class SingleStoryViewModel @Inject constructor(
         registerStory(storyModel.entityId)
     }
 
-    fun initialPlayer(activity: Activity, playerView: PlayerView) {
-        if (podStreamer == null) {
-            podStreamer = PodStreamPlayer.init(
-                activity,
-                if (BuildConfig.DEBUG) ServerType.Constants.SANDBOX else ServerType.Constants.MAIN
-            ).apply {
-                setListener(object : PodStreamPlayerEventListenerImp {
-                    override fun onPlayerReady(state: Boolean) {
-                        super.onPlayerReady(state)
-                        sendPlayStoryEvent()
-                        storyIsLoading.value = !state
-                    }
 
-                    override fun onIsLoadingChanged(isLoading: Boolean) {
-                        super.onIsLoadingChanged(isLoading)
-                        storyIsLoading.value = isLoading
-                        storyIsPlaying.value = !isLoading
-                    }
+    fun initialPlayer(context: Context) {
+        if (dataSourceManager == null) {
+            dataSourceManager =
+                ProgressiveDataSourceHelper.init(
+                    context,
+                    if (BuildConfig.DEBUG) ServerType.Constants.SANDBOX else ServerType.Constants.MAIN
+                ).apply {
+                    setListener(this@SingleStoryViewModel)
+                    setStreamType(StreamType.ActConstants.REST_PROGRESSIVE_STREAMER)
 
-                    override fun onError(content: String?, error: ErrorOutPut?) {
-                        super.onError(content, error)
-                        storyIsLoading.value = false
-                        sendPlayStoryErrorEvent()
-                        error?.errorCode?.let { code ->
-                            when (code.toInt()) {
+                }
+        }
+        if (storyPlayer == null) {
+            storyPlayer = SimpleExoPlayer.Builder(context).build()
+            storyPlayer?.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    super.onPlaybackStateChanged(state)
+                    Logger.d("player state changed to : $state")
+                    when (state) {
+                        Player.STATE_READY -> {
+                            storyIsLoading.value = false
+                        }
+                        Player.STATE_BUFFERING -> storyIsLoading.value = true
+                        Player.STATE_ENDED -> storyIsPlaying.value = false
+                    }
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    super.onIsPlayingChanged(isPlaying)
+                    storyIsPlaying.value = isPlaying
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    super.onPlayerError(error)
+                    storyIsLoading.value = false
+                    sendPlayStoryErrorEvent()
+                    error.cause?.let { it ->
+                        if (it is HttpDataSource.InvalidResponseCodeException) {
+                            when (it.responseCode) {
                                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
                                     refreshTokenAndSetMediaSource()
                                 }
@@ -168,25 +210,24 @@ class SingleStoryViewModel @Inject constructor(
                                 else -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error)
-                                    getPlayer()?.retry()
+                                    storyPlayer?.let { player ->
+                                        player.retry()
+                                    }
                                 }
                             }
-                        } ?: kotlin.run {
+                        } else {
                             errorEvent.value =
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
+                                ErrorEvent(textRes = R.string.story_play_source_error)
+                            storyPlayer?.let { player ->
+                                player.retry()
+                            }
                         }
+                    } ?: kotlin.run {
+                        errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
                     }
-                })
-
-                setPlayerView(playerView)
-
-
-                // this line active log for stream sdk
-                //activeLog()
-
-            }
+                }
+            })
         }
-
     }
 
     private fun refreshTokenAndSetMediaSource() {
@@ -208,13 +249,15 @@ class SingleStoryViewModel @Inject constructor(
         BuildConfig.STORY_BASE_URL + storyHash
 
     private fun addStoryToPlayer(userToken: String, link: String, size: Long) {
-        podStreamer?.apply {
+        storyPlayer?.apply {
             stopPlayer()
             storyIsLoading.value = true
-            setToken(userToken)
-            podStreamer?.prepareStreaming(
-                FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
-            )
+            dataSourceManager?.let {
+                it.setToken(userToken)
+                it.prepareStreaming(
+                    FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+                )
+            }
         }
     }
 
@@ -244,8 +287,11 @@ class SingleStoryViewModel @Inject constructor(
                 timeEnd - timeStart
             )
         }
-        podStreamer?.stopStreaming()
-        podStreamer?.clean()
+        dataSourceManager?.let {
+            it.release()
+            it.close()
+        }
+
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
