@@ -105,9 +105,7 @@ class SingleStoryActivity : BaseActivity() {
 
             storiesSlider.setOnPageChanged {
                 CoroutineScope(Dispatchers.Main).launch {
-                    storyView.performClick()
-                    delay(1)
-                    storyView.performClick()
+                    storyView.setShowMultiWindowTimeBar(false)
                 }
             }
 
@@ -205,7 +203,7 @@ class SingleStoryActivity : BaseActivity() {
      * Player
      */
     private fun initializePlayer() {
-        viewModel.initialPlayer(this, binding.storyView)
+        viewModel.initialPlayer(this)
         binding.storyView.apply {
             player = viewModel.getPlayer()
             exo_stop.setOnClickListener {
@@ -266,7 +264,7 @@ class SingleStoryActivity : BaseActivity() {
                     showLoginActivity(true)
                 } else {
                     //binding.videoLoading.stop()
-                    storyView.showController()
+                    storyView.show()
                 }
                 keepScreenOn()
             } else {
