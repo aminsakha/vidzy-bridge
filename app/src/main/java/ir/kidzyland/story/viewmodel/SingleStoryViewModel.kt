@@ -287,10 +287,9 @@ class SingleStoryViewModel @Inject constructor(
                 timeEnd - timeStart
             )
         }
-        dataSourceManager?.let {
-            it.release()
-            it.close()
-        }
+
+        dataSourceManager?.release()
+        storyPlayer?.release()
 
     }
 
