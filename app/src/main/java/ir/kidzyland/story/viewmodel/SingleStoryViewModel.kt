@@ -166,6 +166,7 @@ class SingleStoryViewModel @Inject constructor(
                 ).apply {
                     setListener(this@SingleStoryViewModel)
                     setStreamType(StreamType.ActConstants.REST_PROGRESSIVE_STREAMER)
+                    //activeLog()
 
                 }
         }
@@ -177,10 +178,16 @@ class SingleStoryViewModel @Inject constructor(
                     Logger.d("player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> {
+                            if(readyForFirstTime) {
+                                readyForFirstTime = false
+                                sendPlayStoryEvent()
+                            }
                             storyIsLoading.value = false
                         }
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
-                        Player.STATE_ENDED -> storyIsPlaying.value = false
+                        Player.STATE_ENDED -> {
+                            storyIsPlaying.value = false
+                        }
                     }
                 }
 
