@@ -44,6 +44,7 @@ class CollectionActivity : AppCompatActivity() {
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         collectionList.adapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+                SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
             })
         collectionList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
