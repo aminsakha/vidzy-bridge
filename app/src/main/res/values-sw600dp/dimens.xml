@@ -158,6 +158,11 @@
     <dimen name="home_icons_margin">12dp</dimen>
 
 
+
+    <!-- story Details dialog-->
+    <dimen name="story_details_close_width">50dp</dimen>
+
+
     <!-- Story Details-->
     <dimen name="story_details_corner_size">10dp</dimen>
     <dimen name="story_details_dialog_open_story">120dp</dimen>

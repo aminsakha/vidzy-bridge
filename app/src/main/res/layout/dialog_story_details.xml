@@ -102,8 +102,8 @@
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnCloseDialog"
-        android:layout_width="@dimen/home_icons_size"
-        android:layout_height="@dimen/home_icons_size"
+        android:layout_width="@dimen/story_details_close_width"
+        android:layout_height="@dimen/story_details_close_width"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/margin_padding_normal"
         app:srcCompat="@drawable/ic_close"
