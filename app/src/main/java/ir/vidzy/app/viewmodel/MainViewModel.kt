@@ -62,8 +62,6 @@ class MainViewModel @Inject constructor(
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
 
-
-
     init {
         // set initial value
         isMute.value = false
@@ -207,9 +205,12 @@ class MainViewModel @Inject constructor(
             secondsLeft?.let { seconds ->
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
             }
+            sendIsBoughtSubscription()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-        } else
+        } else{
+            sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+        }
     }
 
 
@@ -345,6 +346,14 @@ class MainViewModel @Inject constructor(
     fun showSubscriptionActivity(context: Context) {
         val intent = Intent(context, SubscriptionActivity::class.java)
         context.startActivity(intent)
+    }
+
+    private fun sendIsBoughtSubscription() {
+        eventManager.sendIsBoughtSubscription()
+    }
+
+    private fun sendPaymentIsNotSuccessful(){
+        eventManager.paymentIsNotSuccessful()
     }
 
 

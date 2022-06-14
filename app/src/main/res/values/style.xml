@@ -140,12 +140,20 @@
         <item name="android:shadowRadius">20</item>
     </style>
 
-    <style name="scrollbar_style">
+    <style name="home_scrollbar_style">
         <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
         <item name="android:scrollbars">vertical</item>
         <item name="android:fadeScrollbars">false</item>
-        <item name="android:scrollbarThumbVertical">@drawable/thumb_shape</item>
-        <item name="android:scrollbarTrackVertical">@drawable/scrollbar_track</item>
+        <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
+        <item name="android:scrollbarTrackVertical">@drawable/home_scrollbar_track</item>
+    </style>
+
+
+    <style name="collection_scrollbar_style">
+        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
     </style>
 
     <!--Loading view-->
@@ -187,6 +195,10 @@
 
     <style name="ImageButton.Big">
         <item name="ib_size">BIG</item>
+    </style>
+
+    <style name="ImageButton.MainMenu">
+        <item name="ib_size">MAIN_MENU</item>
     </style>
 
     <!--No Data-->

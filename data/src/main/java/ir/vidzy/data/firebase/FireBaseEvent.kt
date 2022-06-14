@@ -44,6 +44,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
+        private const val FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY = "enter_free_videos_activity"
+        private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
+        private const val FIREBASE_SUBSCRIPTION_IS_BOUGHT = "subscription_is_bought"
+        private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
 
 
         // AdTrace
@@ -71,6 +75,26 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
+    }
+
+    fun enterFreeVideosActivity(){
+        sendFirebaseEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
+        sendAdTraceEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
+    }
+
+    fun enterCollectionActivity(){
+        sendFirebaseEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
+        sendAdTraceEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
+    }
+
+    fun paymentIsNotSuccessful(){
+        sendFirebaseEvent(FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL)
+        sendAdTraceEvent(FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL)
+    }
+
+    fun sendIsBoughtSubscription(){
+        sendFirebaseEvent(FIREBASE_SUBSCRIPTION_IS_BOUGHT)
+        sendAdTraceEvent(FIREBASE_SUBSCRIPTION_IS_BOUGHT)
     }
 
     fun enterSearchActivity() {

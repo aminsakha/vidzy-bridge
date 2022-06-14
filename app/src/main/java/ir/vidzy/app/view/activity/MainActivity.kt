@@ -68,6 +68,11 @@ class MainActivity : BaseActivity() {
             SearchActivity.showSearch(this)
         }
 
+        // collection
+        btnShowCollection.setVidzyClickListener {
+            showCollectionActivity()
+        }
+
         // favourites products
         userFavourites.setVidzyClickListener {
             FavouritesActivity.showFavourites(this)
@@ -80,6 +85,10 @@ class MainActivity : BaseActivity() {
         //home lists
         initHomeList()
 
+    }
+
+    private fun showCollectionActivity() {
+        startActivity(Intent(this, CollectionActivity::class.java))
     }
 
     private fun initHomeList() {

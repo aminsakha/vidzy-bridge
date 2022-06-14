@@ -19,6 +19,7 @@
 
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_very_tiny">6dp</dimen>
     <dimen name="margin_padding_tiny">10dp</dimen>
     <dimen name="margin_padding_xTiny">14dp</dimen>
     <dimen name="margin_padding_small">17dp</dimen>
@@ -58,9 +59,10 @@
 
 
     <!--Image button-->
-    <dimen name="image_button_small_size">90dp</dimen>
-    <dimen name="image_button_size">120dp</dimen>
-    <dimen name="image_button_big_size">130dp</dimen>
+    <dimen name="image_button_small_size">70dp</dimen>
+    <dimen name="image_button_size">85dp</dimen>
+    <dimen name="image_button_big_size">100dp</dimen>
+    <dimen name="image_button_main_menu_size">100dp</dimen>
 
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
@@ -154,9 +156,13 @@
     <dimen name="single_video_button_top_margin">24dp</dimen>
     <dimen name="single_video_play_button">200dp</dimen>
     <dimen name="single_video_relative_videos_height">128dp</dimen>
-    <dimen name="single_video_relative_list_height">148dp</dimen>
-    <dimen name="single_video_relative_videos_width">200dp</dimen>
+    <dimen name="single_video_relative_list_height">178dp</dimen>
+    <dimen name="single_video_relative_list_holder_height">198dp</dimen>
+    <dimen name="single_video_relative_videos_width">250dp</dimen>
+    <dimen name="single_video_relative_videos_holder_width">270dp</dimen>
+    <dimen name="single_video_relative_videos_holder_padding">6dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
+
     <!--Search-->
     <dimen name="search_box_height">70dp</dimen>
     <dimen name="login_frame_margin_padding">160dp</dimen>
@@ -165,6 +171,10 @@
     <dimen name="search_video_item_width">270dp</dimen>
     <dimen name="search_video_item_height">170dp</dimen>
     <dimen name="right_arrow_icon_size">40dp</dimen>
+    <dimen name="search_video_item_padding">6dp</dimen>
+
+    <!--Collection-->
+    <dimen name="collection_video_item_width">258dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">6dp</dimen>

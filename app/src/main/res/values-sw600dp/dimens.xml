@@ -16,6 +16,7 @@
     <dimen name="text_size_huge">34dp</dimen>
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_very_tiny">4dp</dimen>
     <dimen name="margin_padding_tiny">8dp</dimen>
     <dimen name="margin_padding_xTiny">10dp</dimen>
     <dimen name="margin_padding_small">13dp</dimen>
@@ -76,10 +77,15 @@
     <dimen name="home_video_list_height">170dp</dimen>
 
 
+    <!--Collection-->
+    <dimen name="collection_video_item_width">208dp</dimen>
+
+
     <!--Image button-->
-    <dimen name="image_button_small_size">75dp</dimen>
-    <dimen name="image_button_size">90dp</dimen>
-    <dimen name="image_button_big_size">105dp</dimen>
+    <dimen name="image_button_small_size">60dp</dimen>
+    <dimen name="image_button_size">75dp</dimen>
+    <dimen name="image_button_big_size">90dp</dimen>
+    <dimen name="image_button_main_menu_size">90dp</dimen>
 
     <dimen name="edit_text_height">65dp</dimen>
 

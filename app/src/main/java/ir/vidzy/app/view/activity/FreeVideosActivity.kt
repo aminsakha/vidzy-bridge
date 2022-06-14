@@ -32,6 +32,7 @@ class FreeVideosActivity : AppCompatActivity() {
 
     private fun initViews() {
 
+        viewModel.enterFreeVideosActivity()
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         freeVideosList.layoutManager = layoutManager

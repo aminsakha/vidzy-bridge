@@ -102,7 +102,6 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
-
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
@@ -120,6 +119,11 @@ class SingleVideoActivity : BaseActivity() {
 
         // fav
         btnFav.setVidzyClickListener {
+            if (!viewModel.checkLoggedInStatus()) {
+                showLoginActivity(true)
+                return@setVidzyClickListener
+            }
+
             if (!isFullScreen)
                 viewModel.switchFavStatus()
         }

@@ -14,60 +14,75 @@
     </data>
 
 
-    <RelativeLayout
-        android:id="@+id/parent"
-        android:layout_width="@dimen/single_video_relative_videos_width"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        android:background="@drawable/bg_row_video_hover"
-        android:padding="@dimen/margin_padding_tiny">
+    <FrameLayout
+        android:layout_width="@dimen/single_video_relative_videos_holder_width"
+        android:layout_height="@dimen/single_video_relative_list_holder_height">
 
-        <ImageView
-            android:id="@+id/videoPicture"
-            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
-            imageUrl="@{video.image}"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/home_video_list_height" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/parent"
+            android:layout_width="@dimen/single_video_relative_videos_width"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_small"
+            android:background="@drawable/bg_row_video_hover"
+            android:padding="@dimen/single_video_relative_videos_holder_padding">
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/premiumIcon"
-            style="@style/PremiumIcon"
-            android:layout_alignLeft="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
-            android:layout_marginBottom="90dp"
-            android:layout_alignParentLeft="false"
-            android:elevation="2dp"
-            android:visibility="@{video.premium ? View.VISIBLE : View.GONE}" />
+            <ImageView
+                android:id="@+id/videoPicture"
+                cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
+                imageUrl="@{video.image}"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/single_video_relative_list_height"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
 
-        <TextView
-            android:id="@+id/txtTitle"
-            style="@style/Text.White"
-            selectable="@{true}"
-            android:layout_alignParentRight="true"
-            android:layout_width="wrap_content"
-            android:layout_alignRight="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
-            android:layout_toRightOf="@+id/premiumIcon"
-            android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_small"
-            android:layout_marginRight="@dimen/margin_padding_xTiny"
-            android:layout_marginBottom="@dimen/margin_padding_tiny"
-            android:ellipsize="marquee"
-            android:gravity="right"
-            android:elevation="2dp"
-            android:marqueeRepeatLimit="5"
-            android:paddingRight="@dimen/about_us_margin_end"
-            android:singleLine="true"
-            android:text="@{video.title}"
-            tools:text="خوک صورتی" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/premiumIcon"
+                style="@style/PremiumIcon"
+                android:layout_alignLeft="@+id/videoPicture"
+                android:layout_alignBottom="@+id/videoPicture"
+                android:layout_alignParentLeft="false"
+                android:layout_marginBottom="90dp"
+                android:elevation="2dp"
+                android:visibility="@{video.premium ? View.VISIBLE : View.GONE}"
+                app:layout_constraintBottom_toBottomOf="@id/videoPicture"
+                app:layout_constraintLeft_toLeftOf="@id/videoPicture" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_alignLeft="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
-            android:background="@drawable/bg_text_row_video" />
+            <TextView
+                android:id="@+id/txtTitle"
+                style="@style/Text.White"
+                selectable="@{true}"
+                android:layout_width="0dp"
+                android:layout_alignRight="@+id/videoPicture"
+                android:layout_alignBottom="@+id/videoPicture"
+                android:layout_alignParentRight="true"
+                android:layout_marginLeft="@dimen/margin_padding_tiny"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
+                android:layout_marginBottom="@dimen/margin_padding_tiny"
+                android:layout_toRightOf="@+id/premiumIcon"
+                android:elevation="2dp"
+                android:ellipsize="marquee"
+                android:gravity="right"
+                android:visibility="invisible"
+                android:marqueeRepeatLimit="5"
+                android:paddingRight="@dimen/about_us_margin_end"
+                android:singleLine="true"
+                android:text="@{video.title}"
+                app:layout_constraintBottom_toBottomOf="@id/videoPicture"
+                app:layout_constraintLeft_toRightOf="@id/premiumIcon"
+                app:layout_constraintRight_toRightOf="@id/videoPicture"
+                tools:text="خوک صورتی" />
 
-    </RelativeLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_alignLeft="@+id/videoPicture"
+                android:background="@drawable/bg_text_row_video"
+                app:layout_constraintBottom_toBottomOf="@id/videoPicture" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+
 </layout>

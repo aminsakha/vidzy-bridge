@@ -56,7 +56,6 @@
             android:gravity="right"
             android:elevation="2dp"
             android:marqueeRepeatLimit="5"
-            android:paddingRight="@dimen/about_us_margin_end"
             android:singleLine="true"
             android:text="@{video.title}"
             tools:text="خوک صورتی" />
