@@ -21,7 +21,7 @@
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:background="@drawable/bg_row_video_hover"
-        android:padding="@dimen/margin_padding_tiny">
+        android:padding="@dimen/search_video_item_padding">
 
         <ImageView
             android:id="@+id/videoPicture"
@@ -57,7 +57,6 @@
             android:gravity="right"
             android:elevation="2dp"
             android:marqueeRepeatLimit="5"
-            android:paddingRight="@dimen/about_us_margin_end"
             android:singleLine="true"
             android:text="@{video.title}"
             tools:text="خوک صورتی" />

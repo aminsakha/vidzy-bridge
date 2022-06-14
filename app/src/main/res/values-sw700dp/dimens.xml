@@ -171,6 +171,7 @@
     <dimen name="search_video_item_width">270dp</dimen>
     <dimen name="search_video_item_height">170dp</dimen>
     <dimen name="right_arrow_icon_size">40dp</dimen>
+    <dimen name="search_video_item_padding">6dp</dimen>
 
     <!--Collection-->
     <dimen name="collection_video_item_width">258dp</dimen>
