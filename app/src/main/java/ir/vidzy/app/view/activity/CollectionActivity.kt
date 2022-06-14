@@ -35,6 +35,7 @@ class CollectionActivity : AppCompatActivity() {
 
     private fun initViews() {
 
+        viewModel.enterCollectionActivity()
         val rowCount = 5
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         collectionList.layoutManager = layoutManager

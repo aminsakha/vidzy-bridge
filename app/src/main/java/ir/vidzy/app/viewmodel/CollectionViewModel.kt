@@ -85,4 +85,8 @@ class CollectionViewModel @Inject constructor(
             hasMoreSerials = false
         }
     }
+
+    fun enterCollectionActivity(){
+        eventManager.enterCollectionActivity()
+    }
 }

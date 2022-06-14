@@ -43,13 +43,13 @@ class FreeVideosViewModel @Inject constructor(
     }
 
 
-     fun getFreeVideos() {
+    fun getFreeVideos() {
         if (isLoading() || !hasMoreVideos)
             return
 
         startLoading()
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFreeVideos( page = videosPageNum)
+            when (val response = videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
@@ -76,6 +76,10 @@ class FreeVideosViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun enterFreeVideosActivity() {
+        eventManager.enterFreeVideosActivity()
     }
 
 }
