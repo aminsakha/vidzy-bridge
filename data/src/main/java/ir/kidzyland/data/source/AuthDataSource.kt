@@ -15,10 +15,9 @@ import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
-import ir.kidzyland.data.util.Validator
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.Child
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -38,12 +37,7 @@ class AuthDataSource @Inject constructor(
     suspend fun getSavedUserName(): String? = storyPref.loggedInUsername
 
 
-    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
-        Validator.isMobileNumberValid(mobileNumber).let {
-            if (it is Result.Error)
-                return it
-        }
-
+    suspend fun getMyChildren(parentToken: String, mobileNumber: String): Result<List<Child>> {
         // Check for tester mobile number
         if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
             // get user access token
@@ -76,20 +70,21 @@ class AuthDataSource @Inject constructor(
                 }
             }
         }
-        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
+
+        return when (val response = authApiService.getMyChildren("bearer $parentToken")) {
             is NetworkResponse.Success -> {
-                val dependentUsers = response.body.entities
-                val dependentUsersItems = dependentUsers.map { it.toDomain() }
-                return Result.Success(dependentUsersItems)
+                val childes = response.body.entities
+                val childItems = childes.map { it.toDomain() }
+                return Result.Success(childItems)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            }
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
+                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -104,19 +99,11 @@ class AuthDataSource @Inject constructor(
      * @param mobileNumber User's mobile number
      *
      */
-    suspend fun requestOTP(childUserName: String, mobileNumber: String): Result<Unit> {
-
-        //check mobile number
-        Validator.isMobileNumberValid(mobileNumber).let {
-            if (it is Result.Error)
-                return it
-        }
-
+    suspend fun requestOTPForParent(mobileNumber: String): Result<Unit> {
         return when (val response =
-            authApiService.requestOTP(
+            authApiService.requestOTPForParent(
                 RequestOTPBody(
-                    mobileNumber = mobileNumber,
-                    childUserName = childUserName
+                    mobileNumber = mobileNumber
                 )
             )) {
             is NetworkResponse.Success -> {
@@ -135,52 +122,47 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    /**
-     * Confirm OTP code and Login user
-     *
-     * @param code OTP code that sent to user mobile number
-     * @param mobileNumber User's mobile number
-     *
-     */
-    suspend fun confirmOTP(
-        code: String,
-        mobileNumber: String,
-        name: String,
-        age: Int = 1,
-        avatar: String?,
-        deviceId: String,
-        isNewUser: Boolean
-    ): Result<Unit> {
-
-        //check otp
-        Validator.isOTPCodeValid(code).let {
-            if (it is Result.Error)
-                return it
-        }
-
-        // get key id from preferences
-        val keyId = storyPref.keyId!!
+    suspend fun createChild(parentToken: String, nickname: String): Result<Long> {
         return when (val response =
-            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber, deviceId))) {
+            authApiService.createChild("bearer $parentToken", CreateChildBody(nickname))) {
             is NetworkResponse.Success -> {
-                Logger.d("confirmOTP : isNewUser =  $isNewUser")
-                response.body.let {
-                    storyPref.apply {
-                        loggedInMobileNumber = mobileNumber
-                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
-                    }
-                    val userEntity = it.toDomain().toEntity()
-                    return if (!isNewUser) {
-                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                        getProfile(userEntity)
-                    } else {
-                        delay(2000)
-                        updateProfile(userEntity, name, age, avatar)
-                    }
-                }
+                Result.Success(response.body.id)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<String> {
+        // get key id from preferences
+        val keyId = storyPref.keyId!!
+        return when (val response =
+            authApiService.verifyOtpForParent(
+                VerifyOtpForParentBody(
+                    code = code,
+                    keyId = keyId,
+                    mobileNumber = mobileNumber
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    storyPref.idToken = it.idToken
+                }
+
+                Result.Success(response.body.accessToken)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
@@ -190,6 +172,69 @@ class AuthDataSource @Inject constructor(
             }
         }
     }
+
+    /**
+     * Confirm OTP code and Login user
+     *
+     * @param idToken of parent that get from verifyOptForParent api
+     * @param mobileNumber parent mobile number
+     *
+     */
+    suspend fun childLogin(
+        parentToken: String,
+        mobileNumber: String,
+        ssoId: Long,
+        nickname: String,
+        age: Int = 1,
+        avatar: String?,
+        deviceId: String,
+        isNewUser: Boolean
+    ): Result<Unit> {
+        // get key id from preferences
+        val keyId = storyPref.keyId!!
+        val idToken = storyPref.idToken!!
+        return when (val response =
+            authApiService.childLogin(
+                "bearer $parentToken",
+                ChildLoginBody(
+                    idToken = idToken,
+                    keyId = keyId,
+                    childSsoId = ssoId,
+                    deviceId = deviceId
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                Logger.d("confirmOTP : isNewUser =  $isNewUser")
+                response.body.let {
+                    storyPref.apply {
+                        loggedInMobileNumber = mobileNumber
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
+                    val userEntity = it.toDomain(nickname).toEntity()
+                    return if (!isNewUser) {
+                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                        getProfile(userEntity)
+                    } else {
+                        delay(2000)
+                        updateProfile(userEntity, nickname, age, avatar)
+                    }
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {

@@ -44,6 +44,8 @@ class LoginDependentUsersFragment : BaseFragment() {
     override fun onResume() {
         super.onResume()
         viewModel.username = ""
+        viewModel.ssoId = 0
+
     }
 
     private fun initView() {
@@ -57,10 +59,12 @@ class LoginDependentUsersFragment : BaseFragment() {
         val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.isNewUser = false
+                viewModel.ssoId = dependentUser.ssoId
                 viewModel.username = dependentUser.username
+                viewModel.nickname.value = dependentUser.nickname
                 Logger.d("dependentUser.username : ${dependentUser.username}")
                 viewModel.selectUserFromList()
-                viewModel.requestForOtp()
+                viewModel.childLogin()
             }
         }
         binding.dependentUsersList.adapter = dependentUsersAdapter

@@ -46,7 +46,7 @@ class LoginValidateCodeFragment : BaseFragment() {
     private fun initViews() {
         binding.otpCodeView.setOtpCompletionListener {
             activity?.hideKeyboard(requireView())
-            viewModel.confirmOtpCode()
+            viewModel.verifyOtpForParent()
         }
 
         binding.otpCodeView.setOnEditorActionListener { v, actionId, _ ->
@@ -54,7 +54,7 @@ class LoginValidateCodeFragment : BaseFragment() {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
                 binding.txtViewEnterCode.requestFocus()
-                viewModel.confirmOtpCode()
+                viewModel.verifyOtpForParent()
             }
             false
         }

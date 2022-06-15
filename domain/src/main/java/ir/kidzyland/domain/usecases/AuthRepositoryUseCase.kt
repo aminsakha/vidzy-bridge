@@ -9,22 +9,27 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
 
     suspend fun getSavesUserName() = authRepository.getSavesUserName()
 
-    suspend fun requestOTP(childName: String, mobileNumber: String) =
-        authRepository.requestOTP(childName, mobileNumber)
+    suspend fun requestOTPForParent(mobileNumber: String) =
+        authRepository.requestOTPForParent(mobileNumber)
 
-    suspend fun confirmOTP(
-        code: String,
+    suspend fun verifyOtpForParent(code: String, mobileNumber: String) =
+        authRepository.verifyOtpForParent(code, mobileNumber)
+
+    suspend fun createChild (parentToken : String, nickname : String) = authRepository.createChild(parentToken, nickname)
+
+    suspend fun childLogin(
+        parentToken: String,
         mobileNumber: String,
-        name: String,
+        ssoId: Long,
+        nickname : String,
         age: Int,
         avatar: String?,
         deviceId: String,
         isNewUser: Boolean
-    ) = authRepository.confirmOTP(code, mobileNumber, name, age, avatar, deviceId, isNewUser)
+    ) = authRepository.childLogin(parentToken, mobileNumber, ssoId, nickname, age, avatar, deviceId, isNewUser)
 
-
-    suspend fun getDependentUsers(mobileNumber: String) =
-        authRepository.getDependentUsers(mobileNumber = mobileNumber)
+    suspend fun getMyChildren(parentToken : String, mobileNumber: String) =
+        authRepository.getMyChildren(parentToken, mobileNumber = mobileNumber)
 
 
     suspend fun revokeAccessToken(refreshToken: String) =
