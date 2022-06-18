@@ -14,9 +14,6 @@
     </data>
 
 
-    <FrameLayout
-        android:layout_width="@dimen/single_video_relative_videos_holder_width"
-        android:layout_height="@dimen/single_video_relative_list_holder_height">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/parent"
@@ -83,6 +80,5 @@
                 app:layout_constraintBottom_toBottomOf="@id/videoPicture" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </FrameLayout>
 
 </layout>
