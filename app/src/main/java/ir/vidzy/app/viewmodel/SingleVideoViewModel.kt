@@ -218,12 +218,6 @@ class SingleVideoViewModel @Inject constructor(
             HttpURLConnection.HTTP_UNAUTHORIZED -> {
                 refreshTokenAndSetMediaSource()
             }
-            HttpURLConnection.HTTP_NOT_FOUND -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-            }
-            HttpURLConnection.HTTP_FORBIDDEN -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
-            }
             else -> {
                 eventManager.videoErrorEvent()
                 errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
