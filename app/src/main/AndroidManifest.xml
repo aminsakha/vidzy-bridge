@@ -20,14 +20,8 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
-        <activity
-            android:name=".view.activity.CollectionActivity"
-            android:exported="false"
-            android:screenOrientation="landscape"/>
-        <activity
-            android:name=".view.activity.FreeVideosActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" /> <!-- support very long phone -->
+
+        <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />
@@ -75,7 +69,8 @@
             android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.CrashActivity"
-            android:theme="@style/Vidzy.Transparent" />
+            android:theme="@style/Vidzy.Transparent"
+            android:launchMode="singleInstance"/>
         <activity
             android:name=".view.activity.SubscriptionActivity"
             android:screenOrientation="landscape"
@@ -119,7 +114,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
-        </activity> <!-- file provider -->
+        </activity>
+
+        <activity
+            android:name=".view.activity.CollectionActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
+
+        <activity
+            android:name=".view.activity.FreeVideosActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
