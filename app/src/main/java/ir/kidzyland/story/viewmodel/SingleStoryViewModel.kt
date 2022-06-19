@@ -114,6 +114,18 @@ class SingleStoryViewModel @Inject constructor(
 
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
+        when (error?.errorCode?.toInt()) {
+            HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                refreshTokenAndSetMediaSource()
+            }
+            HttpURLConnection.HTTP_NOT_FOUND -> {
+                errorEvent.value =
+                    ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+            }
+            else -> {
+                errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
+            }
+        }
     }
 
     override fun onLog(logMessage: String?) {
@@ -153,7 +165,7 @@ class SingleStoryViewModel @Inject constructor(
         this.storyModel = storyModel
 
         getPlayer()?.clearMediaItems()
-        registerStory(storyModel.entityId)
+        registerStory(storyModel.entityId, true)
     }
 
 
@@ -166,7 +178,8 @@ class SingleStoryViewModel @Inject constructor(
                 ).apply {
                     setListener(this@SingleStoryViewModel)
                     setStreamType(StreamType.ActConstants.REST_PROGRESSIVE_STREAMER)
-                    //activeLog()
+                    if (BuildConfig.DEBUG)
+                        activeLog()
 
                 }
         }
@@ -178,7 +191,7 @@ class SingleStoryViewModel @Inject constructor(
                     Logger.d("player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> {
-                            if(readyForFirstTime) {
+                            if (readyForFirstTime) {
                                 readyForFirstTime = false
                                 sendPlayStoryEvent()
                             }
@@ -223,11 +236,7 @@ class SingleStoryViewModel @Inject constructor(
                                 }
                             }
                         } else {
-                            errorEvent.value =
-                                ErrorEvent(textRes = R.string.story_play_source_error)
-                            storyPlayer?.let { player ->
-                                player.retry()
-                            }
+                            storyPlayer?.retry()
                         }
                     } ?: kotlin.run {
                         errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
@@ -242,8 +251,7 @@ class SingleStoryViewModel @Inject constructor(
             storyIsLoading.value = true
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    getPlayer()?.clearMediaItems()
-                    registerStory(storyModel.entityId)
+                    registerStory(storyModel.entityId, false)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -265,6 +273,13 @@ class SingleStoryViewModel @Inject constructor(
                     FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
                 )
             }
+        }
+    }
+
+    private fun updateTokenAndResume(userToken: String) {
+        storyPlayer?.apply {
+            storyIsLoading.value = true
+            dataSourceManager?.updateTokenAndContinue(userToken)
         }
     }
 
@@ -329,7 +344,7 @@ class SingleStoryViewModel @Inject constructor(
      * Register story and get progressiveLink and size
      */
 
-    fun registerStory(entityId: Long) {
+    fun registerStory(entityId: Long, resetPlayer: Boolean) {
         viewModelScope.launch {
             storyIsLoading.value = true
             delay(2000)
@@ -337,7 +352,15 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     result.data.let { streamItem ->
-                        addStoryToPlayer(streamItem.userToken, streamItem.link, streamItem.duration)
+                        if (resetPlayer)
+                            addStoryToPlayer(
+                                streamItem.userToken,
+                                streamItem.link,
+                                streamItem.duration
+                            )
+                        else {
+                            updateTokenAndResume(userToken = streamItem.userToken)
+                        }
                     }
                 }
                 is Result.Error -> {
