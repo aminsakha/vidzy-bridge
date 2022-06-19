@@ -59,6 +59,23 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
     </style>
 
+
+    <style name="GuideLine.Top.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_left_guideline_percent</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">

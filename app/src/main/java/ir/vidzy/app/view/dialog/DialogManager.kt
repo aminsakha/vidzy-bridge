@@ -106,6 +106,7 @@ object DialogManager {
         onActionLabel: String,
         onFreeVideoLabel: String,
         message: String,
+        tittle: String,
         onAction: () -> Unit,
         onFreeVideo: () -> Unit,
         onClose: () -> Unit
@@ -116,6 +117,7 @@ object DialogManager {
                 message,
                 onActionLabel,
                 onFreeVideoLabel,
+                tittle,
                 onFreeVideo,
                 onAction,
                 onClose

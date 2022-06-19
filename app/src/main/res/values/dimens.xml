@@ -15,6 +15,10 @@
     <dimen name="text_size_xLarge">26dp</dimen>
     <dimen name="text_size_xxLarge">28dp</dimen>
     <dimen name="text_size_huge">32dp</dimen>
+    <dimen name="text_size_dialog">16dp</dimen>
+    <dimen name="text_size_dialog_tittle">18dp</dimen>
+    <dimen name="text_size_dialog_txt">14dp</dimen>
+
 
     <!-- Margin & padding -->
     <dimen name="margin_padding_very_tiny">2dp</dimen>
@@ -88,6 +92,12 @@
     <item name="dialog_large_bottom_guideline_percent" format="float" type="dimen">0.9</item>
     <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
+
+    <!--    large dialogs-->
+    <item name="dialog_fit_top_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="dialog_fit_bottom_guideline_percent" format="float" type="dimen">0.85</item>
+    <item name="dialog_fit_left_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="dialog_fit_right_guideline_percent" format="float" type="dimen">0.8</item>
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">30dp</dimen>

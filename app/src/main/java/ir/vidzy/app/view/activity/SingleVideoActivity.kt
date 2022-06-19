@@ -235,9 +235,10 @@ class SingleVideoActivity : BaseActivity() {
     private fun showNeedToSubscriptionDialog() {
 
         DialogManager.showNotFreeVideoDialog(this,
-            getString(R.string.enter_to_subscription),
-            getString(R.string.go_to_free_videos),
-            getString(R.string.video_need_to_subscription),
+            onActionLabel = getString(R.string.enter_to_subscription),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_subscription),
+            tittle = getString(R.string.finished_subscription),
             onAction = {
                 showBuySubscription()
             }, onFreeVideo = {
@@ -247,9 +248,10 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showNeedToLogInDialog() {
         DialogManager.showNotFreeVideoDialog(this,
-            getString(R.string.enter_to_login),
-            getString(R.string.go_to_free_videos),
-            getString(R.string.video_need_to_login),
+            onActionLabel = getString(R.string.login_in_new_user),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_login),
+            tittle = getString(R.string.gift_subscription),
             onAction = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             }, onFreeVideo = {
@@ -314,11 +316,12 @@ class SingleVideoActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
     }
 
-    private fun removeSystemUi(){
+    private fun removeSystemUi() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).let { controller ->
             controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
 
