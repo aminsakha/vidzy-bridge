@@ -173,10 +173,6 @@ class StoryDetailsDialog : BaseDialog() {
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        MusicManager.getInstance().resumeMusic()
-    }
 
     private fun shareUrl(): String {
         val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")

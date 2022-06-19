@@ -131,6 +131,10 @@ class MainActivity : BaseActivity() {
         viewModel.stopMainInto()
     }
 
+    override fun onStop() {
+        DialogManager.dismissStoryDetailsDialog()
+        super.onStop()
+    }
 
     private fun initView() {
         binding.apply {

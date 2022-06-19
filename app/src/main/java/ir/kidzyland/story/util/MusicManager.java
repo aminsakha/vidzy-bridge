@@ -119,6 +119,7 @@ public class MusicManager {
             // stop the stream in case it's still playing
             try {
                 audioTitlePlayer.stop();
+                resumeMusic();
             } catch (Exception e) {
                 e.printStackTrace();
             }

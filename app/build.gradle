@@ -52,13 +52,12 @@ android {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
-
             manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
+            
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-//            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
 //            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
 //            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
 //            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
@@ -70,6 +69,7 @@ android {
 
         release {
             manifestPlaceholders = [deepLinkRouterHost: "web.parandehapp.ir"]
+
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
