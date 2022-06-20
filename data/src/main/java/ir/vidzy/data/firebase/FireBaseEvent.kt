@@ -48,6 +48,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
         private const val FIREBASE_SUBSCRIPTION_IS_BOUGHT = "subscription_is_bought"
         private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
+        private const val FIREBASE_HOME_SCREEN_END_LIST = "home_screen_end_list"
+        private const val FIREBASE_COLLECTION_SCREEN_END_LIST = "collection_screen_end_list"
 
 
         // AdTrace
@@ -75,6 +77,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
+    }
+
+    fun homeScreenEndList(){
+        sendFirebaseEvent(FIREBASE_HOME_SCREEN_END_LIST)
+    }
+
+    fun collectionScreenEndList(){
+        sendFirebaseEvent(FIREBASE_COLLECTION_SCREEN_END_LIST)
     }
 
     fun enterFreeVideosActivity(){

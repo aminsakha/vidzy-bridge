@@ -356,5 +356,9 @@ class MainViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
+    fun sendHomeScreenEndListEvent(){
+        eventManager.homeScreenEndList()
+    }
+
 
 }

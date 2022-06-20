@@ -92,4 +92,8 @@ class CollectionViewModel @Inject constructor(
     fun enterCollectionActivity(){
         eventManager.enterCollectionActivity()
     }
+
+    fun sendCollectionScreenEndListEvent(){
+        eventManager.collectionScreenEndList()
+    }
 }

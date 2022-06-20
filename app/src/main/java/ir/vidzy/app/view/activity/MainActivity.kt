@@ -41,6 +41,8 @@ class MainActivity : BaseActivity() {
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
 
+    private var canSendHomeListEvent = true
+
     private var mainMenuVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,6 +114,17 @@ class MainActivity : BaseActivity() {
         })
 
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0 && canSendHomeListEvent) {
+                    //send event to firebase
+                    viewModel.sendHomeScreenEndListEvent()
+                    canSendHomeListEvent = false
+                }
+            }
+
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
                 try {
