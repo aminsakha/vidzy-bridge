@@ -42,7 +42,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/relativeVideoList"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/single_video_relative_list_recycler_height"
+        android:layout_height="@dimen/single_video_relative_list_height"
         android:fadingEdge="horizontal"
         android:fadingEdgeLength="@dimen/margin_padding_small"
         android:requiresFadingEdge="horizontal"

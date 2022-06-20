@@ -167,9 +167,9 @@
     <dimen name="single_video_relative_videos_height">128dp</dimen>
     <dimen name="single_video_relative_list_height">188dp</dimen>
     <dimen name="single_video_relative_list_recycler_height">238dp</dimen>
-    <dimen name="single_video_relative_list_holder_height">198dp</dimen>
+    <dimen name="single_video_relative_list_holder_height">160dp</dimen>
     <dimen name="single_video_relative_videos_width">308dp</dimen>
-    <dimen name="single_video_relative_videos_holder_width">270dp</dimen>
+    <dimen name="single_video_relative_videos_holder_width">308dp</dimen>
     <dimen name="single_video_relative_videos_holder_padding">6dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
 
