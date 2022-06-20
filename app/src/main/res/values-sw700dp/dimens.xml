@@ -16,6 +16,9 @@
     <dimen name="text_size_xLarge">34dp</dimen>
     <dimen name="text_size_xxLarge">36dp</dimen>
     <dimen name="text_size_huge">38dp</dimen>
+    <dimen name="text_size_dialog">34dp</dimen>
+    <dimen name="text_size_dialog_tittle">38dp</dimen>
+    <dimen name="text_size_dialog_txt">28dp</dimen>
 
 
     <!-- Margin & padding -->
@@ -80,6 +83,12 @@
     <item name="dialog_large_bottom_guideline_percent" format="float" type="dimen">0.87</item>
     <item name="dialog_large_left_guideline_percent" format="float" type="dimen">0.13</item>
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.87</item>
+
+    <!--    large dialogs-->
+    <item name="dialog_fit_top_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="dialog_fit_bottom_guideline_percent" format="float" type="dimen">0.85</item>
+    <item name="dialog_fit_left_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="dialog_fit_right_guideline_percent" format="float" type="dimen">0.85</item>
 
 
     <!--Toaster-->
@@ -157,7 +166,7 @@
     <dimen name="single_video_play_button">200dp</dimen>
     <dimen name="single_video_relative_videos_height">128dp</dimen>
     <dimen name="single_video_relative_list_height">188dp</dimen>
-    <dimen name="single_video_relative_list_recycler_height">198dp</dimen>
+    <dimen name="single_video_relative_list_recycler_height">238dp</dimen>
     <dimen name="single_video_relative_list_holder_height">198dp</dimen>
     <dimen name="single_video_relative_videos_width">308dp</dimen>
     <dimen name="single_video_relative_videos_holder_width">270dp</dimen>
