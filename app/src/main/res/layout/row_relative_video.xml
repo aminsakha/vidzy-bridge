@@ -67,6 +67,7 @@
                 android:marqueeRepeatLimit="5"
                 android:singleLine="true"
                 android:text="@{video.title}"
+                android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
                 app:layout_constraintLeft_toRightOf="@id/premiumIcon"
                 app:layout_constraintRight_toRightOf="@id/videoLockParent"
