@@ -10,7 +10,6 @@
     <!--Lists-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/homeLists"
-        style="@style/home_scrollbar_style"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_alignParentLeft="true"
@@ -20,9 +19,7 @@
         android:clipToPadding="false"
         android:descendantFocusability="beforeDescendants"
         android:focusableInTouchMode="true"
-        android:paddingBottom="@dimen/margin_padding_xxLarge"
-        android:scrollbarStyle="outsideOverlay"
-        android:verticalScrollbarPosition="left" />
+        android:paddingBottom="@dimen/margin_padding_xxLarge" />
 
 
     <!--MainMenu-->
