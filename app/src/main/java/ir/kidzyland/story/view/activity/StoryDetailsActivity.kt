@@ -53,14 +53,8 @@ class StoryDetailsActivity : BaseActivity() {
         setContentView(binding.root)
 
         handleIntent()
-        initView()
         initObservers()
 
-        if (viewModel.story.value != null)
-            CoroutineScope(Dispatchers.IO).launch {
-                delay(500)
-                MusicManager.getInstance().playStoryTitle(viewModel.story.value?.audioTitle)
-            }
     }
 
     override fun onResume() {
@@ -94,13 +88,14 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.story.observe(this) { story ->
             story?.let {
+                initView()
+                CoroutineScope(Dispatchers.IO).launch {
+                    delay(500)
+                    MusicManager.getInstance().playStoryTitle(story.audioTitle)
+                }
                 viewModel.getFavFromDb(it.id)
                 if (viewModel.storyId != null) {
                     initView()
-                    CoroutineScope(Dispatchers.IO).launch {
-                        delay(500)
-                        MusicManager.getInstance().playStoryTitle(story.audioTitle)
-                    }
                 }
             }
         }

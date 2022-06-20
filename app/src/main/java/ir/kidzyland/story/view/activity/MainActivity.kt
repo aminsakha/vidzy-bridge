@@ -14,9 +14,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.dialog.StoryDetailsDialog
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
@@ -26,8 +28,37 @@ import ir.kidzyland.story.viewmodel.MainViewModel
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    private fun showStoryDetailsDialog(
+        storyModel: StoryModel,
+        isLogin: Boolean,
+        isFav: Boolean,
+        onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit,
+    ) {
+        storyDetailsDialog?.dismiss()
+        storyDetailsDialog = DialogManager.showStoryDetailsDialog(
+            this,
+            storyModel,
+            isLogin,
+            isFav,
+            onFavClick,
+            onShareClick,
+            onOpenClick,
+        )
+
+    }
+
+    private fun hideStoryDetailsDialog() {
+        storyDetailsDialog?.dismiss()
+        if (storyDetailsDialog != null)
+            storyDetailsDialog = null
+    }
+
+
     // Deep Link Actions
     companion object {
+        var storyDetailsDialog: StoryDetailsDialog? = null
         private const val ACTION_OPEN_STORY = "stories"
         private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
@@ -131,6 +162,10 @@ class MainActivity : BaseActivity() {
         viewModel.stopMainInto()
     }
 
+    override fun onStop() {
+        hideStoryDetailsDialog()
+        super.onStop()
+    }
 
     private fun initView() {
         binding.apply {
@@ -250,8 +285,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.showPopUp.observe(this) { showPopUp ->
             if (showPopUp) {
-                DialogManager.showStoryDetailsDialog(
-                    this,
+                showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
                     viewModel.isFav.value!!,
