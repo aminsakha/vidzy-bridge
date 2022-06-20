@@ -523,11 +523,6 @@ class SingleVideoActivity : BaseActivity() {
                 // refresh the view
                 // free plan is activated
             }
-            if (resultCode == RESULT_CANCELED) {
-
-                // need to buy a subscription
-                showBuySubscription()
-            }
         }
     }
 }
