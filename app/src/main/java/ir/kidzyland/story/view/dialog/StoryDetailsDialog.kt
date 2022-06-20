@@ -15,6 +15,7 @@ import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
+import ir.kidzyland.story.view.activity.MainActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
@@ -66,17 +67,17 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView()
+    }
 
-        CoroutineScope(Dispatchers.IO).launch {
+    override fun onResume() {
+        super.onResume()
+
+        lifecycleScope.launch {
             delay(500)
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
     }
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        DialogManager.storyDetailsDialog = null
-    }
 
     private fun initView() {
         initOpenStoryButton()
