@@ -171,4 +171,8 @@
     <string name="finished_subscription">اتمام اشتراک</string>
     <string name="gift_subscription">اشتراک هدیه</string>
 
+    <!--free videos-->
+    <string name="free_videos_title">ویدیوهای رایگان</string>
+
+
 </resources>
