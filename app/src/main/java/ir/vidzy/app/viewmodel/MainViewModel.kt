@@ -61,6 +61,8 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    var canSendHomeListEvent = true
+
 
     init {
         // set initial value

@@ -29,6 +29,9 @@ class CollectionViewModel @Inject constructor(
     private var hasMoreSerials = true
     private val itemsSize = 100
 
+    var canSendCollectionListEvent = true
+
+
 
     init {
         resetData()

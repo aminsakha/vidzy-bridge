@@ -24,8 +24,6 @@ class CollectionActivity : AppCompatActivity() {
 
     private val viewModel: CollectionViewModel by viewModels()
 
-    private var canSendCollectionListEvent = true
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,13 +60,14 @@ class CollectionActivity : AppCompatActivity() {
         }
 
         collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 super.onScrolled(recyclerView, dx, dy)
 
-                if (!recyclerView.canScrollVertically(1) && dy > 0 && canSendCollectionListEvent) {
+                if (!recyclerView.canScrollVertically(1) && dy > 0 && viewModel.canSendCollectionListEvent) {
                     //send event to firebase
                     viewModel.sendCollectionScreenEndListEvent()
-                    canSendCollectionListEvent = false
+                    viewModel.canSendCollectionListEvent = false
                 }
             }
         })
