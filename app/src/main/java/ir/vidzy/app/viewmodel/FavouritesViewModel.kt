@@ -1,5 +1,6 @@
 package ir.vidzy.app.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +25,7 @@ class FavouritesViewModel @Inject constructor(
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     private var videosPageNum = 1
     private var hasMoreVideos = true
+    private val itemsSize = 100
 
     init {
         resetData()
@@ -46,13 +48,15 @@ class FavouritesViewModel @Inject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum)
+            when (val response = favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum , pageSize = itemsSize)
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
                     } else {
                         val result = response.data.map { it.toPresentation() }
+                        if (result.size < itemsSize)
+                            hasMoreVideos = false
                         videos.value?.addAll(result)
                         videosUpdated.value = result.toMutableList()
                         videosPageNum += 1
@@ -75,12 +79,11 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
-
-    fun sendClickOnVideo(title : String) {
+    fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
     }
 
-    fun enterFavouriteActivity(){
+    fun enterFavouriteActivity() {
         eventManager.enterFavouriteActivity()
     }
 }

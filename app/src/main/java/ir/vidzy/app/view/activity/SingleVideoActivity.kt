@@ -15,6 +15,9 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -232,9 +235,10 @@ class SingleVideoActivity : BaseActivity() {
     private fun showNeedToSubscriptionDialog() {
 
         DialogManager.showNotFreeVideoDialog(this,
-            getString(R.string.enter_to_subscription),
-            getString(R.string.go_to_free_videos),
-            getString(R.string.video_need_to_subscription),
+            onActionLabel = getString(R.string.enter_to_subscription),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_subscription),
+            tittle = getString(R.string.finished_subscription),
             onAction = {
                 showBuySubscription()
             }, onFreeVideo = {
@@ -244,9 +248,10 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showNeedToLogInDialog() {
         DialogManager.showNotFreeVideoDialog(this,
-            getString(R.string.enter_to_login),
-            getString(R.string.go_to_free_videos),
-            getString(R.string.video_need_to_login),
+            onActionLabel = getString(R.string.login_in_new_user),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_login),
+            tittle = getString(R.string.gift_subscription),
             onAction = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             }, onFreeVideo = {
@@ -309,6 +314,15 @@ class SingleVideoActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+    private fun removeSystemUi() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
     }
 
     /**
@@ -429,7 +443,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        hideSystemUi()
+        removeSystemUi()
         MusicManager.getInstance().pauseMusic()
         viewModel.checkForSubscription()
     }
@@ -479,6 +493,7 @@ class SingleVideoActivity : BaseActivity() {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
+                    removeSystemUi()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {

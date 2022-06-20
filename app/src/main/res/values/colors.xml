@@ -22,6 +22,7 @@
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
+    <color name="dialog_bg_color_light">#b01679EF</color>
     <color name="dialog_stroke_color">#FFC738</color>
 
     <!--    buttons-->

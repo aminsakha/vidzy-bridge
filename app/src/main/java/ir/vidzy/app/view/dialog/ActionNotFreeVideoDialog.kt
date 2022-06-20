@@ -14,6 +14,7 @@ import kotlinx.android.synthetic.main.dialog_action_not_free_video.*
 class ActionNotFreeVideoDialog : BaseDialog() {
 
     private var message: String? = null
+    private var tittle: String? = null
     private var onActionLabel: String? = null
     private var onFreeVideoLabel: String? = null
     private lateinit var onFreeVideos: () -> Unit
@@ -24,6 +25,7 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         message: String,
         onActionLabel:String,
         onFreeVideoLabel:String,
+        tittle:String,
         onFreeVideos: () -> Unit,
         onAction: () -> Unit,
         onClose: () -> Unit
@@ -34,6 +36,7 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         this.onClose = onClose
         this.onActionLabel = onActionLabel
         this.onFreeVideoLabel = onFreeVideoLabel
+        this.tittle = tittle
         return this
     }
 
@@ -49,6 +52,7 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
+        txtTittle.text = tittle
         dialogDescription.text = message
         btnAction.text = onActionLabel
         btnFreeVideos.text = onFreeVideoLabel

@@ -27,6 +27,7 @@ class CollectionViewModel @Inject constructor(
     val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var serialPageNum = 1
     private var hasMoreSerials = true
+    private val itemsSize = 100
 
 
     init {
@@ -55,13 +56,15 @@ class CollectionViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum)
+            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum,pageSize = itemsSize)
                 .also { loading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         handleNoSerials()
                     } else {
                         val result = response.data.map { it.toPresentation() }
+                        if (result.size < itemsSize)
+                            hasMoreSerials = false
                         serials.value?.addAll(result)
                         serialsUpdated.value = result.toMutableList()
                         serialPageNum += 1
