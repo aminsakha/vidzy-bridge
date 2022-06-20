@@ -16,7 +16,7 @@
     <dimen name="text_size_xLarge">34dp</dimen>
     <dimen name="text_size_xxLarge">36dp</dimen>
     <dimen name="text_size_huge">38dp</dimen>
-    <dimen name="text_size_dialog">34dp</dimen>
+    <dimen name="text_size_dialog">32dp</dimen>
     <dimen name="text_size_dialog_tittle">38dp</dimen>
     <dimen name="text_size_dialog_txt">28dp</dimen>
 
@@ -36,6 +36,7 @@
     <dimen name="margin_padding_xxLarge">60dp</dimen>
     <dimen name="margin_padding_xxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">150dp</dimen>
+    <dimen name="margin_padding_dialog">54dp</dimen>
 
 
 

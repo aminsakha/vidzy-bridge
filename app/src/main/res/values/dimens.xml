@@ -35,6 +35,7 @@
     <dimen name="margin_padding_xxLarge">50dp</dimen>
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
+    <dimen name="margin_padding_dialog">32dp</dimen>
 
 
     <!--Icon Size-->
