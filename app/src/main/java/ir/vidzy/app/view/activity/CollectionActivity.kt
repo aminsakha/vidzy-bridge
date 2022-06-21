@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
@@ -57,6 +58,18 @@ class CollectionActivity : AppCompatActivity() {
         btnBack.setVidzyClickListener {
             finish()
         }
+
+        collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                    //send event to firebase
+                    viewModel.sendCollectionScreenEndListEvent()
+                }
+            }
+        })
     }
 
     private fun initObservers() {

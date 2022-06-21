@@ -58,6 +58,7 @@
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{video.title}"
+            android:textSize="@dimen/text_size_xNormal"
             tools:text="خوک صورتی" />
 
         <View

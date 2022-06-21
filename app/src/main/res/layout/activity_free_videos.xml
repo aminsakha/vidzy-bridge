@@ -15,10 +15,20 @@
         android:layout_marginTop="@dimen/margin_padding_xxxNormal"
         app:ib_icon="@drawable/ic_back_button" />
 
+    <TextView
+        style="@style/Text.White.Bold"
+        android:layout_width="match_parent"
+        app:layout_constraintTop_toTopOf="@+id/btnBack"
+        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
+        android:gravity="center"
+        android:text="@string/free_videos_title"
+        android:textSize="@dimen/text_size_header" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/freeVideosList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/btnBack"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginTop="@dimen/margin_padding_xSmall"/>
