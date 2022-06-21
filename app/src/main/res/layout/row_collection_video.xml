@@ -24,7 +24,9 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/pictureHolder"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:padding="@dimen/margin_padding_very_tiny"
+            android:background="@drawable/bg_row_video_hover">
 
             <ImageView
                 android:id="@+id/videoPicture"
@@ -32,36 +34,43 @@
                 imageUrl="@{collection.image}"
                 android:layout_width="match_parent"
                 android:background="@drawable/bg_row_video_hover"
-                android:padding="@dimen/margin_padding_very_tiny"
                 android:layout_height="@dimen/collection_video_item_width"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"/>
 
+            <TextView
+                android:id="@+id/txtTitle"
+                style="@style/Text.White"
+                selectable="@{true}"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintBottom_toBottomOf="@id/pictureHolder"
+                android:layout_width="0dp"
+                android:layout_marginLeft="@dimen/margin_padding_tiny"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
+                android:layout_marginBottom="@dimen/margin_padding_tiny"
+                android:ellipsize="marquee"
+                android:gravity="right"
+                android:marqueeRepeatLimit="5"
+                android:elevation="2dp"
+                android:singleLine="true"
+                android:textStyle="bold"
+                android:text="@{collection.name}"
+                tools:text="خوک صورتی" />
+
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_text_row_video"
+                app:layout_constraintLeft_toLeftOf="@id/videoPicture"
+                app:layout_constraintRight_toRightOf="@id/videoPicture"
+                app:layout_constraintBottom_toBottomOf="@id/videoPicture"/>
+
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-        <TextView
-            android:id="@+id/txtTitle"
-            style="@style/Text.White"
-            selectable="@{true}"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/pictureHolder"
-            android:layout_width="0dp"
-            android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
-            android:layout_marginRight="@dimen/margin_padding_xTiny"
-            android:layout_marginBottom="@dimen/margin_padding_tiny"
-            android:ellipsize="marquee"
-            android:gravity="center"
-            android:marqueeRepeatLimit="5"
-            android:singleLine="true"
-            android:textStyle="bold"
-            android:text="@{collection.name}"
-            tools:text="خوک صورتی" />
-
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
