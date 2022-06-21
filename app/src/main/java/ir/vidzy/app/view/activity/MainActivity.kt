@@ -164,6 +164,11 @@ class MainActivity : BaseActivity() {
         } else {
             btnShowMore.hide()
         }
+
+        homeLists.adapter?.let {
+            if (it.itemCount==0)
+                btnShowMore.hide()
+        }
     }
 
     /**
@@ -224,7 +229,6 @@ class MainActivity : BaseActivity() {
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
             homeLoading.changeState(it)
-            btnShowMore.changeFadeState(!it)
             if (!it) {
                 homeLists.unFade()
             }
@@ -285,6 +289,7 @@ class MainActivity : BaseActivity() {
             homeLists.post {
                 try {
                     homeLists.scrollTo(0, 0)
+                    changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
                 } catch (e: Exception) {
                 }
             }
