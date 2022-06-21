@@ -32,7 +32,6 @@ class CollectionViewModel @Inject constructor(
     var canSendCollectionListEvent = true
 
 
-
     init {
         resetData()
     }
@@ -59,8 +58,9 @@ class CollectionViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum,pageSize = itemsSize)
-                .also { loading.value = false }) {
+            when (val response =
+                serialRepositoryUseCase.getAllSerials(page = serialPageNum, pageSize = itemsSize)
+                    .also { loading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         handleNoSerials()
@@ -92,11 +92,14 @@ class CollectionViewModel @Inject constructor(
         }
     }
 
-    fun enterCollectionActivity(){
+    fun enterCollectionActivity() {
         eventManager.enterCollectionActivity()
     }
 
-    fun sendCollectionScreenEndListEvent(){
-        eventManager.collectionScreenEndList()
+    fun sendCollectionScreenEndListEvent() {
+        if (canSendCollectionListEvent) {
+            eventManager.collectionScreenEndList()
+            canSendCollectionListEvent = false
+        }
     }
 }

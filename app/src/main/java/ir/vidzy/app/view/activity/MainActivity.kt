@@ -116,10 +116,9 @@ class MainActivity : BaseActivity() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 super.onScrolled(recyclerView, dx, dy)
 
-                if (!recyclerView.canScrollVertically(1) && dy > 0 && viewModel.canSendHomeListEvent) {
+                if (!recyclerView.canScrollVertically(1) && dy > 0 ) {
                     //send event to firebase
                     viewModel.sendHomeScreenEndListEvent()
-                    viewModel.canSendHomeListEvent = false
                 }
             }
 

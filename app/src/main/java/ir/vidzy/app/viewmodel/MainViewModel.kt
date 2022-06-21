@@ -209,7 +209,7 @@ class MainViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-        } else{
+        } else {
             sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
         }
@@ -354,12 +354,15 @@ class MainViewModel @Inject constructor(
         eventManager.sendIsBoughtSubscription()
     }
 
-    private fun sendPaymentIsNotSuccessful(){
+    private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
     }
 
-    fun sendHomeScreenEndListEvent(){
-        eventManager.homeScreenEndList()
+    fun sendHomeScreenEndListEvent() {
+        if (canSendHomeListEvent) {
+            eventManager.homeScreenEndList()
+            canSendHomeListEvent = false
+        }
     }
 
 
