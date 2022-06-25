@@ -204,7 +204,7 @@ dependencies {
     implementation deps.exo_player
 
     //POD Offline Stream
-    implementation files('libs/offlinestreamsdk-core-1.0.3.aar')
+    implementation deps.pod_offline_stream_core
     implementation deps.retrofit.rxjava
 
 
