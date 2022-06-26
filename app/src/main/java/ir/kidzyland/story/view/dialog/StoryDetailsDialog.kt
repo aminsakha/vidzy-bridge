@@ -15,7 +15,9 @@ import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
+import ir.kidzyland.story.view.activity.MainActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
@@ -65,29 +67,29 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView()
+    }
 
-        CoroutineScope(Dispatchers.IO).launch {
+    override fun onResume() {
+        super.onResume()
+
+        lifecycleScope.launch {
             delay(500)
             MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
         }
     }
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        DialogManager.storyDetailsDialog = null
-    }
 
     private fun initView() {
         initOpenStoryButton()
         binding.apply {
             if (isFav)
-                btnFavStory.setImageResource(R.drawable.ic_fav_star)
+                btnFavStory.setIcon(R.drawable.ic_fav_star)
             else
-                btnFavStory.setImageResource(R.drawable.ic_fav)
+                btnFavStory.setIcon(R.drawable.ic_fav)
 
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
-                storyModel?.previewImage,
+                createImageUrlFromHash(storyModel?.previewImage),
                 requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
@@ -119,16 +121,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }
 
-            btnShareStory.setStoryClickListener {
-                storyModel?.let {
-                    onShareClick(it.entityId, it.persianName.toString())
-                }
-                activity?.sharePost(
-                    getString(R.string.story_share_description, storyModel?.persianName)
-                            + "\r\n"
-                            + shareUrl()
-                )
-            }
+//            btnShareStory.setStoryClickListener {
+//                storyModel?.let {
+//                    onShareClick(it.entityId, it.persianName.toString())
+//                }
+//                activity?.sharePost(
+//                    getString(R.string.story_share_description, storyModel?.persianName)
+//                            + "\r\n"
+//                            + shareUrl()
+//                )
+//            }
 
 
             btnCloseDialog.setStoryClickListener {
@@ -147,21 +149,21 @@ class StoryDetailsDialog : BaseDialog() {
 
     private fun toggleFav() {
         isFav = if (isFav) {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav)
             false
         } else {
-            binding.btnFavStory.setImageResource(R.drawable.ic_fav_star)
+            binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
             true
         }
     }
 
     private fun initOpenStoryButton() {
         if (isLogin) {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_play_story)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
-            binding.btnOpenStoryParent.setBackgroundResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setImageResource(R.drawable.ic_log_in)
+            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
+            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
         }
     }
 
@@ -172,13 +174,9 @@ class StoryDetailsDialog : BaseDialog() {
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        MusicManager.getInstance().resumeMusic()
-    }
 
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode(BuildConfig.MARKET_PAGE, "utf-8")
+        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
         return if (BuildConfig.DEBUG)
             getString(
                 R.string.story_deep_link_url_debug,

@@ -12,10 +12,10 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.lukedeighton.wheelview.adapter.WheelAdapter
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
@@ -93,8 +93,8 @@ class ProfileActivity : BaseActivity() {
                     if (viewModel.counter == viewModel.hashes.size) {
                         viewModel.showAvatars.value = true
                     }
-                    if(viewModel.counter < viewModel.hashes.size)
-                    loadAvatarToDrawable()
+                    if (viewModel.counter < viewModel.hashes.size)
+                        loadAvatarToDrawable()
                 }
 
                 override fun onLoadCleared(placeholder: Drawable?) {
@@ -151,23 +151,15 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.childProfileNoData.setData(
-                R.drawable.bg_login,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                binding.childProfileNoData.gone()
-                viewModel.getAvatars()
-            }
-            if (noConnection) {
-                if (!viewModel.avatarsIsLoaded()) {
-                    binding.childProfileNoData.show()
+        viewModel.profileEmptyStateCause.observe(this) { state ->
+            if (!viewModel.avatarsIsLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
                 }
-            } else {
-                // hide noData
-                binding.childProfileNoData.gone()
-            }
+            else
+                hideNoData()
         }
 
         viewModel.closeProfileActivity.observe(this) { dismiss ->
@@ -198,4 +190,37 @@ class ProfileActivity : BaseActivity() {
         if (!viewModel.avatarsIsLoaded())
             viewModel.getAvatars()
     }
+
+    /**
+     * Error in ui
+     */
+    private fun showInternetError() {
+        binding.childProfileNoData.setData(
+            R.drawable.bg_login,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            binding.childProfileNoData.gone()
+            viewModel.getAvatars()
+        }
+        binding.childProfileNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.childProfileNoData.setData(
+            R.drawable.bg_server_error,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.childProfileNoData.gone()
+            viewModel.getAvatars()
+        }
+        binding.childProfileNoData.show()
+    }
+
+    private fun hideNoData() {
+        binding.childProfileNoData.gone()
+    }
+
+
 }

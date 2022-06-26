@@ -9,6 +9,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
@@ -34,6 +35,8 @@ class StoryListViewModel @Inject constructor(
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
+    val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
@@ -50,6 +53,7 @@ class StoryListViewModel @Inject constructor(
         if (!hasMoreStories)
             return
 
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         showLoading = false
         viewModelScope.launch {
@@ -72,17 +76,25 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    sendOpenListPageErrorEvent()
                     when (response.error) {
                         is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
                             // show noData
                             if (pageNum == 1)
-                                noVideosFound.value = true
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
                             else
                                 hasMoreStories = false
 
                         }
-                        else -> handleError(response.error)
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            handleError(response.error)
+                        }
                     }
                 }
             }

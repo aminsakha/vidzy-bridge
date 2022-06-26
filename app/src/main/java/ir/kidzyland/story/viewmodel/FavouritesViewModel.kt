@@ -7,6 +7,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.launch
@@ -20,9 +21,10 @@ class FavouritesViewModel @Inject constructor(
 
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
     private var storiesPageNum = 1
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
+     val favesListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     fun isFavStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
@@ -36,7 +38,6 @@ class FavouritesViewModel @Inject constructor(
     fun resetData() {
         stories.value = arrayListOf()
         storiesUpdated.value = arrayListOf()
-        noStoriesFound.value = false
         storiesPageNum = 1
 
         getFavouritesList()
@@ -46,13 +47,14 @@ class FavouritesViewModel @Inject constructor(
         if (isLoading())
             return
 
+        favesListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
             when (val response = favouriteRepositoryUseCase.getFavourites()
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        noStoriesFound.value = true
+                        favesListEmptyStateCause.postValue(EmptyStateCause.Data)
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         stories.value?.addAll(result)
@@ -61,10 +63,9 @@ class FavouritesViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                                noStoriesFound.value = true
-                        }
+                        is Error.Internet -> favesListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> favesListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> favesListEmptyStateCause.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }
@@ -84,7 +85,6 @@ class FavouritesViewModel @Inject constructor(
             isMute.value = false
         }
     }
-
 
 
 }

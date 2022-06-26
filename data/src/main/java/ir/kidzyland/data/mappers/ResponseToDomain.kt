@@ -124,6 +124,10 @@ internal fun StoryItem.toDomain(): SingleStory {
     )
 }
 
+internal fun StreamItemResponse.toDomain(userToken : String): StreamItem {
+    return StreamItem(userToken = userToken, link = progressiveLink, duration = size)
+}
+
 internal fun UserPostInfoItem.toDomain(): StoryInfo {
     return StoryInfo(
         favorite = favorite

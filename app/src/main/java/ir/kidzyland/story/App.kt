@@ -8,6 +8,7 @@ import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
 import dagger.hilt.android.HiltAndroidApp
 import ir.kidzy.logger.Logger
+import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.getImageSizeBaseOnDensity
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +22,6 @@ class App : Application() {
 
     companion object {
         var isApplicationUp = false
-        var hasInternetConnection = true
         var imageSize = ImageSize.ACTUAL
 
     }
@@ -29,6 +29,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        CheckConnectivityModule.initialize(applicationContext)
         imageSize = getImageSizeBaseOnDensity(this)
 
 
@@ -46,12 +47,6 @@ class App : Application() {
 
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
 
-
-        //observe network connectivity
-        ReactiveNetwork().observeNetworkConnectivity(this).onEach { connection ->
-            hasInternetConnection = connection.available
-            Logger.d("Has connection ? -> ${connection.available}")
-        }.launchIn(CoroutineScope(Dispatchers.Default))
     }
 
     inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {

@@ -3,6 +3,7 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -45,6 +46,12 @@ interface StoryApiService {
     @GET("/api/Story/GetMyFavoriteStories")
     suspend fun getMyFavoriteStories(
     ): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @GET("/api/Stream/RegisterFile")
+    suspend fun registerStory(
+        @Query("storyId") entityId: Long
+    ): GenericResponse<StreamItemResponse>
 
 
 }

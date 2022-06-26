@@ -13,9 +13,12 @@ import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.dialog.StoryDetailsDialog
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
@@ -25,8 +28,37 @@ import ir.kidzyland.story.viewmodel.MainViewModel
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    private fun showStoryDetailsDialog(
+        storyModel: StoryModel,
+        isLogin: Boolean,
+        isFav: Boolean,
+        onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit,
+    ) {
+        storyDetailsDialog?.dismiss()
+        storyDetailsDialog = DialogManager.showStoryDetailsDialog(
+            this,
+            storyModel,
+            isLogin,
+            isFav,
+            onFavClick,
+            onShareClick,
+            onOpenClick,
+        )
+
+    }
+
+    private fun hideStoryDetailsDialog() {
+        storyDetailsDialog?.dismiss()
+        if (storyDetailsDialog != null)
+            storyDetailsDialog = null
+    }
+
+
     // Deep Link Actions
     companion object {
+        var storyDetailsDialog: StoryDetailsDialog? = null
         private const val ACTION_OPEN_STORY = "stories"
         private const val ACTION_OPEN_STORY_DETAILS = "details"
         private const val ACTION_EDIT_PROFILE = "profile"
@@ -70,7 +102,7 @@ class MainActivity : BaseActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
-             dataUri?.lastPathSegment?.let {
+                dataUri?.lastPathSegment?.let {
                     try {
                         SingleStoryActivity.playStory(this, it.toLong())
                     } catch (e: NumberFormatException) {
@@ -130,6 +162,10 @@ class MainActivity : BaseActivity() {
         viewModel.stopMainInto()
     }
 
+    override fun onStop() {
+        hideStoryDetailsDialog()
+        super.onStop()
+    }
 
     private fun initView() {
         binding.apply {
@@ -212,41 +248,18 @@ class MainActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
-        viewModel.noConnectionError.observe(this) { noConnection ->
-            binding.homeNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                binding.homeNoData.gone()
-                viewModel.getAllAudioStoriesOfMainPage()
-            }
-            if (noConnection) {
-                if (!viewModel.isStoriesLoaded())
-                    binding.homeNoData.show()
-            } else {
-                // hide noData
-                binding.homeNoData.gone()
-            }
+        viewModel.homeDataEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isStoriesLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
+                }
+            else
+                hideNoData()
         }
 
-        viewModel.serverError.observe(this) { serverError ->
-            binding.homeNoData.setData(
-                R.drawable.bg_server_error,
-                R.string.error_server_unknown,
-                R.string.retry
-            ) {
-                binding.homeNoData.gone()
-                viewModel.getAllAudioStoriesOfMainPage()
-            }
-            if (serverError) {
-                if (!viewModel.isStoriesLoaded())
-                    binding.homeNoData.show()
-            } else {
-                // hide noData
-                binding.homeNoData.gone()
-            }
-        }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
@@ -272,8 +285,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.showPopUp.observe(this) { showPopUp ->
             if (showPopUp) {
-                DialogManager.showStoryDetailsDialog(
-                    this,
+                showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
                     viewModel.isFav.value!!,
@@ -288,24 +300,6 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.noStoriesFound.observe(this) {
-            binding.homeNoData.setData(
-                R.drawable.bg_server_error,
-                R.string.error_no_story_found,
-                R.string.retry
-            ) {
-                binding.homeNoData.gone()
-                viewModel.getAllAudioStoriesOfMainPage()
-            }
-            if (it) {
-                if (!viewModel.isStoriesLoaded())
-                    binding.homeNoData.show()
-            } else {
-                // hide noData
-                binding.homeNoData.gone()
-            }
-        }
-
 
         viewModel.isMute.observe(this)
         { isMute ->
@@ -314,6 +308,62 @@ class MainActivity : BaseActivity() {
 
     }
 
+    /**
+     * Error in ui
+     */
+    private fun showInternetError() {
+        binding.homeNoData.setData(
+            R.color.white_transparent_10,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            viewModel.getAllAudioStoriesOfMainPage()
+        }
+        binding.homeNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.homeNoData.setData(
+            R.drawable.bg_server_error,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            viewModel.getAllAudioStoriesOfMainPage()
+        }
+        binding.homeNoData.show()
+    }
+
+    private fun showNoDataView() {
+        binding.homeNoData.setData(
+            R.color.white_transparent_10,
+            R.string.error_no_story_found,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            viewModel.getAllAudioStoriesOfMainPage()
+        }
+        binding.homeNoData.show()
+    }
+
+    private fun hideNoData() {
+        binding.homeNoData.gone()
+    }
+
+    private fun hideSystemUi() {
+        binding.root.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+
+    /**
+     * animations
+     */
     private fun animateMainView() {
         if (binding.storiesParent.isFade())
             YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.storiesParent)
@@ -327,9 +377,9 @@ class MainActivity : BaseActivity() {
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
-            binding.playMute.setImageResource(R.drawable.ic_mute_music)
+            binding.playMute.setIcon(R.drawable.ic_mute_music)
         else
-            binding.playMute.setImageResource(R.drawable.ic_play_music)
+            binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 
     override fun onBackPressed() {

@@ -39,6 +39,7 @@ android {
 
 dependencies {
     api project(':domain')
+    api project(path: ':connectivitymanager')
     implementation project(path: ':logger')
     //implementation project(path: ':objectcache')
 

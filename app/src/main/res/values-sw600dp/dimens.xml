@@ -74,9 +74,9 @@
     <dimen name="dialog_content_bottom_padding">100dp</dimen>
 
     <!--Image button-->
-    <dimen name="image_button_toolbar_size">35dp</dimen>
-    <dimen name="image_button_small_size">50dp</dimen>
-    <dimen name="image_button_size">65dp</dimen>
+    <dimen name="image_button_toolbar_size">45dp</dimen>
+    <dimen name="image_button_small_size">60dp</dimen>
+    <dimen name="image_button_size">75dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
 
     <!--GuidLines-->
@@ -97,14 +97,14 @@
     <item name="dialog_large_right_guideline_percent" format="float" type="dimen">0.9</item>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.2</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.8</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.9</item>
     <item name="login_left_guideline_percent" format="float" type="dimen">0.1</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.9</item>
 
     <dimen name="login_mobile_field_width">290dp</dimen>
     <dimen name="login_age_list_width">350dp</dimen>
-    <dimen name="login_avatar_list_height">100dp</dimen>
+    <dimen name="login_avatar_list_height">120dp</dimen>
     <dimen name="login_age_list_height">60dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
     <dimen name="login_otp_view_size">60dp</dimen>
@@ -131,7 +131,7 @@
     <dimen name="toolbar_icon_size">40dp</dimen>
 
     <!--    Home-->
-    <dimen name="home_icons_size">80dp</dimen>
+    <dimen name="home_icons_size">60dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
     <dimen name="home_story_list_height">150dp</dimen>
     <dimen name="home_story_item_width">258dp</dimen>
@@ -155,7 +155,12 @@
     <dimen name="home_top_margin">35dp</dimen>
     <dimen name="main_page_small_story_size">120dp</dimen>
     <dimen name="story_main_corner_size">8dp</dimen>
-    <dimen name="home_icons_margin">14dp</dimen>
+    <dimen name="home_icons_margin">12dp</dimen>
+
+
+
+    <!-- story Details dialog-->
+    <dimen name="story_details_close_width">50dp</dimen>
 
 
     <!-- Story Details-->
@@ -177,7 +182,7 @@
     <dimen name="nodata_icon_size_height">230dp</dimen>
 
 
-    <dimen name="content_top_padding">20dp</dimen>
+    <dimen name="content_top_padding">22dp</dimen>
     <dimen name="profile_wheel_view_radius">440dp</dimen>
     <dimen name="story_details_dialog_image_width">250dp</dimen>
     <dimen name="profile_wheel_item_radius">40dp</dimen>
@@ -185,7 +190,8 @@
     <dimen name="bg_open_story_gradient_radius">70dp</dimen>
     <dimen name="single_story_progress_end_margin">220dp</dimen>
     <dimen name="no_data_top_padding">220dp</dimen>
-    <dimen name="fav_list_items_padding_top">250dp</dimen>
+    <dimen name="fav_list_items_padding_top">220dp</dimen>
+    <dimen name="fave_list_row_margin">180dp</dimen>
     <dimen name="login_enter_data_top_margin">50dp</dimen>
 
 

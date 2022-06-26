@@ -2,18 +2,19 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
     android:background="@color/black">
+
 
     <!--Player Image-->
     <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintDimensionRatio="16:9">
+        app:layout_constraintDimensionRatio="16:9"
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/storyImage"
@@ -25,9 +26,6 @@
             android:id="@+id/storiesSlider"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:focusable="false"
-            android:clickable="false"
-            android:focusableInTouchMode="false"
             android:visibility="gone"
             app:animateIndicators="false"
             app:hideIndicators="true"
@@ -37,25 +35,25 @@
     </RelativeLayout>
 
 
+
     <!--Player-->
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
         style="@style/Player"
-        android:background="@color/transparent"
-        app:time_bar_min_update_interval="1000"
+        app:hide_on_touch="true"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-
-<!--    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/videoLoading"
-        style="@style/LottieLoadingView"
-        android:layout_centerInParent="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />-->
+        app:surface_type="none"
+        app:time_bar_min_update_interval="1000" />
+
+    <!--    <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/videoLoading"
+            style="@style/LottieLoadingView"
+            android:layout_centerInParent="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />-->
 
 
     <!-- Story Text Parent-->
@@ -69,19 +67,18 @@
         android:elevation="@dimen/cardview_default_elevation"
         android:paddingTop="@dimen/margin_padding_xxNormal"
         android:paddingBottom="@dimen/margin_padding_xLarge"
-        android:visibility="invisible"
-        tools:alpha="0"
-        tools:visibility="visible">
+        android:visibility="gone">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyText"
             style="@style/Text.Bold"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:ellipsize="none"
             android:fadingEdge="vertical"
             android:fadingEdgeLength="@dimen/margin_padding_huge"
             android:gravity="right"
-            android:ellipsize="none"
+            android:paddingTop="@dimen/margin_padding_xxLarge"
             android:paddingRight="@dimen/margin_padding_xxNormal"
             android:requiresFadingEdge="vertical"
             android:scrollbars="vertical"
@@ -91,20 +88,16 @@
     </FrameLayout>
 
 
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnbackParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginLeft="@dimen/margin_padding_large"
-        android:layout_marginTop="@dimen/margin_padding_normal"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnback"
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_icon"
-            app:srcCompat="@drawable/ic_back" />
-    </com.gigamole.library.ShadowLayout>
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <TextView
@@ -121,44 +114,40 @@
         android:textSize="@dimen/text_size_header"
         app:layout_constraintTop_toTopOf="parent" />
 
-
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnStoryTextParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:elevation="@dimen/cardview_default_elevation"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent">
-
-
-    <androidx.appcompat.widget.AppCompatImageView
+    <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnStoryText"
         style="@style/ImageButton.Home"
-        android:background="@drawable/bg_icon"
-        app:srcCompat="@drawable/ic_story_text" />
-    </com.gigamole.library.ShadowLayout>
-
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_story_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnPrevPic"
-        style="@style/ImageButton.Home"
+        android:layout_width="@dimen/home_icons_size"
+        android:layout_height="@dimen/home_icons_size"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:padding="0dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/storyView"
+        app:layout_constraintBottom_toTopOf="@+id/btnStoryText"
         app:layout_constraintLeft_toLeftOf="parent"
         app:srcCompat="@drawable/ic_previous_pic" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/btnNextPic"
-        style="@style/ImageButton.Home"
+        android:layout_width="@dimen/home_icons_size"
+        android:layout_height="@dimen/home_icons_size"
         android:layout_marginRight="@dimen/margin_padding_xxNormal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:padding="0dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/storyView"
+        app:layout_constraintBottom_toTopOf="@+id/btnStoryText"
         app:layout_constraintRight_toRightOf="parent"
         app:srcCompat="@drawable/ic_next_pic" />
 

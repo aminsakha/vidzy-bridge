@@ -50,90 +50,70 @@
             app:layout_constraintTop_toTopOf="@+id/storyImage"
             tools:text="قصه مردی که لب نداشت" />
 
-
         <!-- Fav Story-->
-        <com.gigamole.library.ShadowLayout
-            android:id="@+id/btnFavStoryParent"
-            style="@style/ShadowLayout.Bottom.Wrap"
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnFavStory"
+            style="@style/ImageButton.Home"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            app:layout_constraintEnd_toEndOf="@+id/storyTitle"
-            app:layout_constraintTop_toBottomOf="@+id/storyTitle">
-
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/btnFavStory"
-                style="@style/ImageButton.Home"
-                android:background="@drawable/bg_icon"
-                android:padding="@dimen/home_icons_margin"
-                android:src="@drawable/ic_fav"
-                android:text="@string/dialog_update_profile_confirm_button" />
-
-        </com.gigamole.library.ShadowLayout>
-
-
-        <!-- Share-->
-        <com.gigamole.library.ShadowLayout
-            android:id="@+id/btnShareStoryParent"
-            style="@style/ShadowLayout.Bottom.Wrap"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/margin_padding_small"
-            app:layout_constraintEnd_toStartOf="@+id/btnFavStoryParent"
-            app:layout_constraintTop_toBottomOf="@+id/storyTitle">
+            android:padding="0dp"
+            app:ib_icon="@drawable/ic_fav"
+            app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
 
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/btnShareStory"
-                style="@style/ImageButton.Home"
-                android:background="@drawable/bg_icon"
-                android:padding="@dimen/home_icons_margin"
-                android:src="@drawable/ic_share"
-                android:text="@string/dialog_update_profile_confirm_button" />
-        </com.gigamole.library.ShadowLayout>
+<!--        &lt;!&ndash; Share&ndash;&gt;-->
+<!--        <ir.kidzyland.story.view.widget.ImageButton-->
+<!--            android:id="@+id/btnShareStory"-->
+<!--            style="@style/ImageButton.Home"-->
+<!--            android:layout_marginTop="@dimen/margin_padding_normal"-->
+<!--            android:layout_marginEnd="@dimen/margin_padding_small"-->
+<!--            android:padding="0dp"-->
+<!--            app:ib_icon="@drawable/ic_share"-->
+<!--            app:layout_constraintEnd_toStartOf="@+id/btnFavStory"-->
+<!--            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />-->
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
     <!--close button-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnbackParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnback"
-            style="@style/ImageButton.Home"
-            android:background="@drawable/bg_icon"
-            app:srcCompat="@drawable/ic_back" />
-    </com.gigamole.library.ShadowLayout>
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <!-- open story button-->
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnOpenStoryParent"
-        style="@style/ShadowLayout.Bottom"
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bgOpenStory"
         android:layout_width="@dimen/story_details_dialog_open_story"
         android:layout_height="@dimen/story_details_dialog_open_story"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:background="@drawable/bg_open_story_button_white"
-        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/dialogContent"
-        app:layout_constraintStart_toStartOf="@+id/dialogContent">
+        android:layout_marginBottom="@dimen/margin_padding_large"
+        app:srcCompat="@drawable/bg_open_story_button_white" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnOpenStory"
-            style="@style/ImageButton.Home"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_icon"
-            android:padding="12dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_play_story" />
-    </com.gigamole.library.ShadowLayout>
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnOpenStory"
+        style="@style/ImageButton.Big"
+        android:padding="0dp"
+        android:layout_marginTop="4dp"
+        app:ib_icon="@drawable/ic_play_story"
+        app:layout_constraintBottom_toBottomOf="@+id/bgOpenStory"
+        app:layout_constraintEnd_toEndOf="@+id/bgOpenStory"
+        app:layout_constraintStart_toStartOf="@+id/bgOpenStory"
+        app:layout_constraintTop_toTopOf="@+id/bgOpenStory" />
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

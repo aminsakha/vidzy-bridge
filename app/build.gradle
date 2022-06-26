@@ -9,9 +9,9 @@ plugins {
 }
 
 //app versioning
-def versionMajor = 0
-def versionMinor = 4
-def versionPatch = 2
+def versionMajor = 1
+def versionMinor = 0
+def versionPatch = 1
 def versionDebug = 1
 
 android {
@@ -22,9 +22,9 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Parandeh.${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
-        setProperty("archivesBaseName", "Parandeh_" + versionName + "_" + versionCode)
+        setProperty("archivesBaseName", versionName)
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
 
 
@@ -52,13 +52,12 @@ android {
             versionNameSuffix ".${versionDebug}.debug"
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
-
             manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
+            
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-//            manifestPlaceholders = [deepLinkRouterHost: DEEP_LINK_BASE_URL]
 //            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
 //            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
 //            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
@@ -70,6 +69,7 @@ android {
 
         release {
             manifestPlaceholders = [deepLinkRouterHost: "web.parandehapp.ir"]
+
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
@@ -200,11 +200,20 @@ dependencies {
     implementation deps.room.runtime
     kapt deps.room.compiler
 
+    //Exoplayer
     implementation deps.exo_player
+
+    //POD Offline Stream
+    implementation files('libs/offlinestreamsdk-core-1.0.3.aar')
+    implementation deps.retrofit.rxjava
+
 
     //Image Loading
     implementation deps.glide.runtime
     kapt deps.glide.compiler
+
+    // weak handler
+    implementation deps.weak_handler
 
 }
 
@@ -227,7 +236,6 @@ sonarqube {
 android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
-        def versionCode = variant.versionCode
-        outputFileName = "Parandeh_${versionCode}_${versionName}.apk"
+        outputFileName = "${versionName}.apk"
     }
 }

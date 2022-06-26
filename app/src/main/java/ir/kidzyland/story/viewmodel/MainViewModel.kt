@@ -12,12 +12,12 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -45,7 +45,7 @@ class MainViewModel @Inject constructor(
     private var timeStart = 0L
     private var timeEnd = 0L
 
-    val noStoriesFound: MutableLiveData<Boolean> = MutableLiveData()
+    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
@@ -55,7 +55,6 @@ class MainViewModel @Inject constructor(
         isMute.value = false
         stories.value = mutableListOf()
         showPopUp.value = false
-        noStoriesFound.value = false
     }
 
     fun getProfile() {
@@ -84,6 +83,7 @@ class MainViewModel @Inject constructor(
             return
 
         val tags = listOf("Homepage")
+        homeDataEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)
@@ -92,20 +92,28 @@ class MainViewModel @Inject constructor(
                     timeEnd = System.currentTimeMillis()
                     sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
-                        noStoriesFound.value = false
                         stories.value = result.data.map { it.toPresentation() }
                     } else {
-                        noStoriesFound.value = true
+                        homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }
                 }
                 is Result.Error -> {
-                    sendOpenHomePageErrorEvent()
                     when (result.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            noStoriesFound.value = true
+                        is Error.Internet -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
                         }
-                        else -> handleError(result.error)
+                        is Error.Unknown -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                        is Error.NotFound -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                        }
+                        else -> {
+                            sendOpenHomePageErrorEvent()
+                            handleError(result.error)
+                        }
                     }
                 }
             }
@@ -114,9 +122,6 @@ class MainViewModel @Inject constructor(
 
 
     fun favStory(id: Long) {
-        if (!hasConnection())
-            return
-
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return

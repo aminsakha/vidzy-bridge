@@ -251,9 +251,6 @@ class LoginViewModel @Inject constructor(
 
 
     fun getDependentUsers() {
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 
@@ -318,9 +315,6 @@ class LoginViewModel @Inject constructor(
         if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 
@@ -364,9 +358,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun confirmOtpCode() {
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 
@@ -480,7 +471,7 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun getAvatarsFromServer() {
-        if (!hasConnection() || isAvatarsLoading)
+        if (isAvatarsLoading)
             return
         viewModelScope.launch {
             isAvatarsLoading = true

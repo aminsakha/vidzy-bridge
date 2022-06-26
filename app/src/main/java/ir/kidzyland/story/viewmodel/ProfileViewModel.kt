@@ -6,12 +6,14 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -39,6 +41,8 @@ class ProfileViewModel @Inject constructor(
     val hashes: MutableList<String> = arrayListOf()
     var counter  = 0
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
+
+    val profileEmptyStateCause : MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
@@ -121,9 +125,6 @@ class ProfileViewModel @Inject constructor(
             return
         }*/
 
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 
@@ -156,16 +157,22 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun getAvatars() {
-        if (!hasConnection())
-            return
         startLoading()
+        profileEmptyStateCause.postValue(EmptyStateCause.None)
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.getAvatars().also { stopLoading() }) {
                 is Result.Success -> {
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
                 }
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.Internet -> profileEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> profileEmptyStateCause.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> profileEmptyStateCause.postValue(EmptyStateCause.Data)
+                        else -> handleError(result.error)
+                    }
+                }
             }
         }
     }
@@ -174,9 +181,6 @@ class ProfileViewModel @Inject constructor(
      * Log out
      */
     fun logout() {
-        if (!hasConnection())
-            return
-
         if (isLoading())
             return
 

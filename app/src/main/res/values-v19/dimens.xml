@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <dimen name="content_top_padding">24dp</dimen>
+    <dimen name="content_top_padding">30dp</dimen>
 
 
 </resources>

@@ -59,9 +59,6 @@ class StoryDetailsViewModel @Inject constructor(
 
 
     fun favStory(story: StoryModel) {
-        if (!hasConnection())
-            return
-
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
