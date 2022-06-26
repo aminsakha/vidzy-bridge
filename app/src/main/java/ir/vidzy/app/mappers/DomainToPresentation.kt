@@ -1,6 +1,7 @@
 package ir.vidzy.app.mappers
 
 import ir.vidzy.app.model.*
+import ir.vidzy.data.model.response.CharacterItem
 import ir.vidzy.domain.model.*
 
 /**
@@ -98,13 +99,30 @@ fun Subscription.toPresentation(): SubscriptionModel {
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink.toString())
+    return UpdateInfoModel(
+        isUpdateReady,
+        isForceUpdate,
+        title,
+        description,
+        link,
+        newFeatures,
+        podBoxLink.toString()
+    )
 }
 
 /**
  * Promotion
  */
 
-internal fun Promotion.toPresentation() : PromotionModel {
+internal fun Promotion.toPresentation(): PromotionModel {
     return PromotionModel(id, title, description, link, hash, type)
+
+
+}
+
+/**
+ * character
+ */
+internal fun Character.toPresentation(): CharacterModel {
+    return CharacterModel(title = title, image = image)
 }

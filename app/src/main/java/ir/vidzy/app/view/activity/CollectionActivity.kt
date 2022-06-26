@@ -1,10 +1,11 @@
 package ir.vidzy.app.view.activity
 
 import android.os.Bundle
-import android.util.Log
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
@@ -13,6 +14,7 @@ import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.view.adapter.CharactersAdapter
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
@@ -35,6 +37,7 @@ class CollectionActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
+
 
         viewModel.enterCollectionActivity()
         val rowCount = 5
@@ -70,6 +73,15 @@ class CollectionActivity : AppCompatActivity() {
                 }
             }
         })
+
+        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        charactersList.layoutManager = characterLayoutManager
+        charactersList.itemAnimator = DefaultItemAnimator()
+        charactersList.setHasFixedSize(true)
+        charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
+            // got to character page
+
+        })
     }
 
     private fun initObservers() {
@@ -79,6 +91,19 @@ class CollectionActivity : AppCompatActivity() {
 
         viewModel.serialsUpdated.observe(this) { videos ->
             collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
+        }
+
+        viewModel.charactersUpdated.observe(this) { characters ->
+            charactersList.adapter?.let { (it as CharactersAdapter).addAll(characters) }
+        }
+
+        viewModel.hasAnyCharacter.observe(this) {
+            if (!it) {
+                charactersList.visibility = View.GONE
+            } else {
+                charactersList.visibility = View.VISIBLE
+            }
+
         }
 
         viewModel.noVideosFound.observe(this) {

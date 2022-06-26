@@ -99,7 +99,9 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
 }
 
 internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
-    return VideoGroup(title, items = videos?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
+    return VideoGroup(
+        title,
+        items = videos?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
 }
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
@@ -208,3 +210,11 @@ internal fun PromotionResponse.toDomain(): Promotion? {
     return Promotion(entityId, name, description, link, hash, promotionType)
 
 }
+
+/**
+ * character
+ */
+internal fun CharacterItem.toDomain(): Character {
+    return Character(title = title, image = image)
+}
+
