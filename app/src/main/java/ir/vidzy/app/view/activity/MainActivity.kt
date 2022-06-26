@@ -1,36 +1,24 @@
 package ir.vidzy.app.view.activity
 
-import android.animation.Animator
-import android.animation.ValueAnimator
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.activity.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
-import ir.kidzy.logger.Logger.d
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
-import ir.vidzy.app.view.adapter.MainMenuAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -69,13 +57,7 @@ class MainActivity : BaseActivity() {
         handleIntentData(intent)
     }
 
-
     private fun initView() {
-        // main menu
-        initMainMenu()
-        btnMainMenu.setVidzyClickListener {
-            animateMainMenu()
-        }
 
         btnShowMore.setVidzyClickListener {
             homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
@@ -84,6 +66,11 @@ class MainActivity : BaseActivity() {
         // searchBox
         btnShowSearchBox.setVidzyClickListener {
             SearchActivity.showSearch(this)
+        }
+
+        // collection
+        btnShowCollection.setVidzyClickListener {
+            showCollectionActivity()
         }
 
         // favourites products
@@ -98,6 +85,10 @@ class MainActivity : BaseActivity() {
         //home lists
         initHomeList()
 
+    }
+
+    private fun showCollectionActivity() {
+        startActivity(Intent(this, CollectionActivity::class.java))
     }
 
     private fun initHomeList() {
@@ -121,6 +112,16 @@ class MainActivity : BaseActivity() {
         })
 
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0 ) {
+                    //send event to firebase
+                    viewModel.sendHomeScreenEndListEvent()
+                }
+            }
+
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
                 try {
@@ -129,23 +130,6 @@ class MainActivity : BaseActivity() {
                     }
                 } catch (e: Exception) {
                 }
-            }
-        })
-    }
-
-    private fun initMainMenu() {
-        val layoutManager = RtlGridLayoutManager(this, 4)
-        mainMenuGrid.layoutManager = layoutManager
-        mainMenuGrid.itemAnimator = DefaultItemAnimator()
-        mainMenuGrid.setHasFixedSize(true)
-        mainMenuGrid.adapter = MainMenuAdapter(arrayListOf(), onClick = { serial ->
-            closeMainMenuInstantly()
-            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
-        })
-        mainMenuGrid.addOnScrollListener(object : EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onLoadMore() {
-                //TODO: unComment this to activate pagination
-//                viewModel.getAllSerials()
             }
         })
     }
@@ -174,39 +158,16 @@ class MainActivity : BaseActivity() {
         homeNoData.hide()
     }
 
-    private fun showSerialNoInternetEmptyState() {
-        mainMenuNoData.setData(
-            R.drawable.ic_no_connection,
-            R.string.error_no_network,
-            R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
-        mainMenuNoData.show()
-    }
-
-    private fun showSerialServerEmptyState() {
-        mainMenuNoData.setData(
-            R.drawable.ic_no_connection,
-            R.string.error_server_timeout,
-            R.string.retry
-        ) {
-            hideSerialEmptyState()
-            viewModel.loadHomeData()
-        }
-        mainMenuNoData.show()
-    }
-
-    private fun hideSerialEmptyState() {
-        mainMenuNoData.hide()
-    }
-
     private fun changeShowMoreButtonState(show: Boolean) {
         if (show) {
             btnShowMore.show()
         } else {
             btnShowMore.hide()
+        }
+
+        homeLists.adapter?.let {
+            if (it.itemCount==0)
+                btnShowMore.hide()
         }
     }
 
@@ -238,6 +199,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn) {
+                setDefaultIconToAvatar()
                 userAvatar.setVidzyClickListener {
                     showLoginActivity(true)
                 }
@@ -256,24 +218,6 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.serialEmptyState.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.Internet -> showSerialNoInternetEmptyState()
-                EmptyStateCause.None -> hideSerialEmptyState()
-                else -> showSerialServerEmptyState()
-            }
-        }
-
-        // main menu (serials)
-        viewModel.serialsLoading.observe(this) { isLoading ->
-            hideSerialEmptyState()
-            mainMenuLoading.changeState(isLoading)
-        }
-
-        viewModel.serialsUpdated.observe(this) { serials ->
-            mainMenuGrid.adapter?.let { (it as MainMenuAdapter).addAll(serials) }
-        }
-
         // lists
         viewModel.homeVideos.observe(this) { videoGroups ->
             homeLists.adapter?.let {
@@ -285,7 +229,6 @@ class MainActivity : BaseActivity() {
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
             homeLoading.changeState(it)
-            btnShowMore.changeFadeState(!it)
             if (!it) {
                 homeLists.unFade()
             }
@@ -346,6 +289,7 @@ class MainActivity : BaseActivity() {
             homeLists.post {
                 try {
                     homeLists.scrollTo(0, 0)
+                    changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
                 } catch (e: Exception) {
                 }
             }
@@ -443,59 +387,6 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /**
-     *  MainMenu animations
-     */
-    private fun closeMainMenuInstantly() {
-        mainMenuParent.translationX =
-            resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
-        mainMenuVisible = false
-    }
-
-    private fun animateMainMenu() {
-        val mainMenuAnimator = if (mainMenuVisible) {
-            ValueAnimator.ofFloat(
-                0f,
-                resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat()
-            )
-        } else {
-            ValueAnimator.ofFloat(
-                resources.getDimensionPixelSize(R.dimen.home_main_menu_grid_translate_x).toFloat(),
-                0f
-            )
-        }
-
-        mainMenuAnimator?.apply {
-            duration = 500L
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { animation ->
-                try {
-                    mainMenuParent.translationX = animation.animatedValue as Float
-                } catch (e: Exception) {
-                }
-            }
-
-            addListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(p0: Animator?) {
-                }
-
-                override fun onAnimationEnd(p0: Animator?) {
-                    mainMenuVisible = !mainMenuVisible
-                }
-
-                override fun onAnimationCancel(p0: Animator?) {
-
-                }
-
-                override fun onAnimationRepeat(p0: Animator?) {
-                }
-
-            })
-
-            start()
-        }
-    }
-
     override fun onResume() {
         super.onResume()
 
@@ -511,13 +402,11 @@ class MainActivity : BaseActivity() {
             homeLists.scrollTo(0, 0)
         } catch (e: Exception) {
         }
-        closeMainMenuInstantly()
 
     }
 
     override fun onStop() {
         super.onStop()
-        closeMainMenuInstantly()
     }
 
     override fun onDestroy() {
@@ -526,9 +415,7 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (mainMenuVisible) {
-            animateMainMenu()
-        } else if (!backedOnce) {
+        if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
             Handler().postDelayed({
@@ -537,6 +424,10 @@ class MainActivity : BaseActivity() {
         } else {
             finish()
         }
+    }
+
+    private fun setDefaultIconToAvatar() {
+        userAvatar.setIcon(R.mipmap.ic_default_avatar)
     }
 
 }

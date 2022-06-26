@@ -37,7 +37,7 @@ class HomeVideosAdapter(objects: MutableList<VideoGroupModel>, val onClick: (Vid
                 layoutManager = LinearLayoutManager(
                     binding.videoList.context,
                     LinearLayoutManager.HORIZONTAL,
-                    false
+                    true
                 )
                 itemAnimator = null
                 itemAnimator?.changeDuration = 0

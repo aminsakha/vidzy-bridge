@@ -68,6 +68,9 @@ class ImageButton : FrameLayout{
             ButtonSize.SMALL -> {
                 resources.getDimensionPixelSize(R.dimen.image_button_small_size)
             }
+            ButtonSize.MAIN_MENU -> {
+                resources.getDimensionPixelSize(R.dimen.image_button_main_menu_size)
+            }
             else -> {
                 resources.getDimensionPixelSize(R.dimen.image_button_size)
             }
@@ -95,5 +98,6 @@ class ImageButton : FrameLayout{
 enum class ButtonSize {
     SMALL,
     NORMAL,
-    BIG
+    BIG,
+    MAIN_MENU
 }

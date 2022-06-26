@@ -18,7 +18,7 @@ interface IVideoRepository {
     /**
      * Video
      */
-    fun getDefaultQuality() : String
+    fun getDefaultQuality(): String
 
     suspend fun getVideo(videoId: Long): Result<Video>
 
@@ -30,11 +30,13 @@ interface IVideoRepository {
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
+    suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
+
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long) : Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long): Result<Stream>
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String) : Result<Stream>
+    suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
 }

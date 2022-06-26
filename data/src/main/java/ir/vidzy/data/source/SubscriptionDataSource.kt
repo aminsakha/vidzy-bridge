@@ -11,7 +11,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
-import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -163,12 +162,13 @@ class SubscriptionDataSource @Inject constructor(
                     for (subscription in subscriptionList) {
                         Logger.d("subscription price is : ${subscription.price} ")
                         if (subscription.price == 0) {
-                            if (requestFreePlans(subscription)) {
+                            return if (requestFreePlans(subscription)) {
                                 Logger.d(" free subscription is bought ! ")
-                                return Result.Success(true)
+                                getActiveSubscriptionPlan()
+                                Result.Success(true)
                             } else {
                                 Logger.d(" buying free subscription is failed ! ")
-                                return Result.Success(false)
+                                Result.Success(false)
                             }
                         }
                     }

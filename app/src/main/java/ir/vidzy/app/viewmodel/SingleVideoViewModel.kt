@@ -200,7 +200,7 @@ class SingleVideoViewModel @Inject constructor(
         videoErrorModel?.let {
             handleVideoError(it.errorCode)
         } ?: run {
-            if(videoIsPlaying.value == false) {
+            if (videoIsPlaying.value == false) {
                 eventManager.videoErrorEvent()
                 errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
             }
@@ -217,12 +217,6 @@ class SingleVideoViewModel @Inject constructor(
         when (errorCode) {
             HttpURLConnection.HTTP_UNAUTHORIZED -> {
                 refreshTokenAndSetMediaSource()
-            }
-            HttpURLConnection.HTTP_NOT_FOUND -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-            }
-            HttpURLConnection.HTTP_FORBIDDEN -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_forbidden))
             }
             else -> {
                 eventManager.videoErrorEvent()
@@ -380,11 +374,14 @@ class SingleVideoViewModel @Inject constructor(
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
+            sendIsBoughtSubscription()
             setVideo(videoModel)
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
             registerVideo(videoModel.entityId, true)
-        } else
+        } else {
+            sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+        }
 
     }
 
@@ -485,6 +482,14 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String) {
         eventManager.clickOnVideo(title)
+    }
+
+    private fun sendIsBoughtSubscription() {
+        eventManager.sendIsBoughtSubscription()
+    }
+
+    private fun sendPaymentIsNotSuccessful() {
+        eventManager.paymentIsNotSuccessful()
     }
 
 

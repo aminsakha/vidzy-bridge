@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
@@ -13,6 +15,9 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -36,10 +41,11 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
+
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
-        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
+        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
@@ -53,6 +59,7 @@ class SingleVideoActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        private const val TOAST_DELAY_TIME: Long = 1000
     }
 
 
@@ -98,7 +105,6 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
-
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
@@ -116,6 +122,11 @@ class SingleVideoActivity : BaseActivity() {
 
         // fav
         btnFav.setVidzyClickListener {
+            if (!viewModel.checkLoggedInStatus()) {
+                showLoginActivity(true)
+                return@setVidzyClickListener
+            }
+
             if (!isFullScreen)
                 viewModel.switchFavStatus()
         }
@@ -154,14 +165,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeNoData.hide()
     }
 
-    private fun shareUrl(): String {
-        return if (isBazaarVersion)
-            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
-        else
-            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
-
-
-    }
+    private fun shareUrl() = BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
         video?.let {
@@ -215,26 +219,48 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun checkPlayingVideoState() {
         if (viewModel.checkLoggedInStatus()) {
-            showBuySubscription()
+            showNeedToSubscriptionDialog()
         } else {
             showNeedToLogInDialog()
         }
     }
 
+    private fun showNeedToSubscriptionDialog() {
+
+        DialogManager.showNotFreeVideoDialog(this,
+            onActionLabel = getString(R.string.enter_to_subscription),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_subscription),
+            tittle = getString(R.string.finished_subscription),
+            onAction = {
+                showBuySubscription()
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+    }
+
     private fun showNeedToLogInDialog() {
-        DialogManager.showConfirmationDialog(this,getString(R.string.video_need_to_login),
-            onNegative = {
-                // dismiss the dialog
-            },
-            onPositive = {
+        DialogManager.showNotFreeVideoDialog(this,
+            onActionLabel = getString(R.string.login_in_new_user),
+            onFreeVideoLabel = getString(R.string.go_to_free_videos),
+            message = getString(R.string.video_need_to_login),
+            tittle = getString(R.string.gift_subscription),
+            onAction = {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
-            })
+            }, onFreeVideo = {
+                showFreeVideosActivity()
+            }, onClose = {})
+    }
+
+    private fun showFreeVideosActivity() {
+        val intent = Intent(this, FreeVideosActivity::class.java)
+        startActivity(intent)
     }
 
     private fun showBuySubscription() {
         viewModel.sendOpenSubscriptionFromSinglePage()
         SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-        Toaster.message(this,R.string.video_play_access_denied_error)
+        Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
 
@@ -283,6 +309,15 @@ class SingleVideoActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
     }
 
+    private fun removeSystemUi() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
     /**
      * Relative videos
      */
@@ -319,7 +354,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.messageEvent.observe(this) { messageEvent ->
             // set isFullScreen flag true because os can't
             // detect it and toast bot show in middle of screen
-            messageEvent.showToast(this, isFullScreen = true)
+            Handler(Looper.getMainLooper()).postDelayed({
+                messageEvent.showToast(this, isFullScreen = true)
+            }, Companion.TOAST_DELAY_TIME)
         }
 
         viewModel.videoIsLoading.observe(this) {
@@ -399,7 +436,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        hideSystemUi()
+        removeSystemUi()
         MusicManager.getInstance().pauseMusic()
         viewModel.checkForSubscription()
     }
@@ -449,6 +486,7 @@ class SingleVideoActivity : BaseActivity() {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
+                    removeSystemUi()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
@@ -477,11 +515,6 @@ class SingleVideoActivity : BaseActivity() {
             if (resultCode == RESULT_OK) {
                 // refresh the view
                 // free plan is activated
-            }
-            if (resultCode == RESULT_CANCELED) {
-
-                // need to buy a subscription
-                showBuySubscription()
             }
         }
     }

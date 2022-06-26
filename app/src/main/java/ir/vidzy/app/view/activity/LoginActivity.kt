@@ -1,8 +1,6 @@
 package ir.vidzy.app.view.activity
 
-import android.R.attr
 import android.app.Activity
-import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.widget.Toast
@@ -16,8 +14,6 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -85,10 +81,15 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    Toaster.message(this, R.string.login_successful_page_description)
-                    if (viewModel.isActivatedFreePlan.value!!) {
+                    if (viewModel.isActivatedFreePlan) {
+                        Toaster.message(
+                            this,
+                            R.string.free_subscription_plan_activated,
+                            Toast.LENGTH_LONG
+                        )
                         finishLoginActivity(Activity.RESULT_OK)
                     } else {
+                        Toaster.message(this, R.string.login_successful_page_description)
                         finishLoginActivity(Activity.RESULT_CANCELED)
                     }
                 }
@@ -137,11 +138,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
-        }
-
-        viewModel.isActivatedFreePlan.observe(this) {
-            if (it)
-                Toaster.message(this, R.string.free_subscription_plan_activated, Toast.LENGTH_LONG)
         }
 
     }
@@ -203,7 +199,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun showDependentUsersLoginFragment() {
-        btnLoginAction.text = getString(R.string.login_im_new_user)
+        btnLoginAction.text = getString(R.string.login_in_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 

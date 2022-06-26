@@ -39,6 +39,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.searchForVideo(page, videoName)
     }
 
+    override suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>> {
+        return videoDataSource.getFreeVideos(page,pageSize)
+    }
+
     override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId)
     }

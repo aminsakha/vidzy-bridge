@@ -59,6 +59,23 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
     </style>
 
+
+    <style name="GuideLine.Top.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Fit">
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_left_guideline_percent</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">
@@ -93,7 +110,8 @@
         <item name="android:shadowColor">@color/shadow</item>
         <item name="android:shadowRadius">3</item>
         <item name="android:shadowDy">4</item>
-        <item name="android:textSize">@dimen/text_size_xHeader</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
     </style>
@@ -126,6 +144,33 @@
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
+    </style>
+
+    <style name="HomeListHeader" parent="Text.White.Bold">
+        <item name="android:paddingLeft">4px</item>
+        <item name="android:paddingBottom">4px</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:shadowColor">#000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">0</item>
+        <item name="android:shadowRadius">20</item>
+    </style>
+
+    <style name="home_scrollbar_style">
+        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
+        <item name="android:scrollbarTrackVertical">@drawable/home_scrollbar_track</item>
+    </style>
+
+
+    <style name="collection_scrollbar_style">
+        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
     </style>
 
     <!--Loading view-->
@@ -167,6 +212,10 @@
 
     <style name="ImageButton.Big">
         <item name="ib_size">BIG</item>
+    </style>
+
+    <style name="ImageButton.MainMenu">
+        <item name="ib_size">MAIN_MENU</item>
     </style>
 
     <!--No Data-->
@@ -294,8 +343,8 @@
     </style>
 
     <style name="PremiumIcon">
-        <item name="android:layout_width">@dimen/iconSize_large</item>
-        <item name="android:layout_height">@dimen/iconSize_large</item>
+        <item name="android:layout_width">@dimen/iconSize_normal</item>
+        <item name="android:layout_height">@dimen/iconSize_normal</item>
         <item name="android:layout_margin">@dimen/margin_padding_tiny</item>
         <item name="srcCompat">@drawable/ic_premium</item>
     </style>
@@ -337,5 +386,7 @@
     <style name="Text.White.Bold.Voucher">
         <item name="android:textSize">@dimen/text_size_header</item>
     </style>
+
+    <declare-styleable name="CoustomTextView_strokeColor"/>
 
 </resources>

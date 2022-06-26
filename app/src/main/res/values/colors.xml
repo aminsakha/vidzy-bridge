@@ -22,6 +22,7 @@
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
+    <color name="dialog_bg_color_light">#b01679EF</color>
     <color name="dialog_stroke_color">#FFC738</color>
 
     <!--    buttons-->
@@ -32,6 +33,8 @@
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#711CFD</color>
+    <color name="scroll_bar_track">#9900057C</color>
+
 
     <!--    EditProfile-->
     <color name="fields_bg">#8C38E0</color>
@@ -89,6 +92,7 @@
     <color name="light_blue_500">#03A9F4</color>
     <color name="light_blue_700">#0288D1</color>
     <color name="light_blue_900">#01579B</color>
+
 
     <!--Blue-->
     <color name="blue_300">#64B5F6</color>
@@ -187,10 +191,8 @@
 
     <color name="profile_price_text">#6e6e6e</color>
     <color name="about_us_desc_text">#7e7e7e</color>
-
-
-
-
+    <color name="home_main_menu_end">#48B2FF</color>
+    <color name="home_main_menu_start">#4417C2</color>
 
 
 </resources>

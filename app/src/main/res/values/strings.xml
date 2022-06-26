@@ -70,7 +70,7 @@
     <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
     <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
-    <string name="login_im_new_user">ثبت نام</string>
+    <string name="login_in_new_user">ثبت نام</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
     <string name="login_username_field_title">نام فرزند خود را وارد نمایید</string>
@@ -126,8 +126,11 @@
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
     <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
-    <string name="video_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=vidzy&amp;redirectUrl=/films/</string>
-    <string name="video_need_to_login">اشتراک رایگان یک ماهه، هدیه اولین ورودت به ویدزیه. برای استفاده از این هدیه اول باید ثبت نام کنی</string>
+    <string name="video_need_to_login">اشتراک رایگان یک ماهه، هدیه اولین ورودت به ویدزیه. برای استفاده از این هدیه باید اول ثبت نام کنی</string>
+    <string name="video_need_to_subscription">در حال حاضر بسته اشتراک فعالی نداری! </string>
+    <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
+    <string name="enter_to_login">اشتراک هدیه</string>
+    <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
 
 
     <!--Subscription-->
@@ -164,5 +167,11 @@
     <string name="favourites_title">کارتون‌هایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
     <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
+    <string name="finished_subscription">اتمام اشتراک</string>
+    <string name="gift_subscription">اشتراک هدیه</string>
+
+    <!--free videos-->
+    <string name="free_videos_title">ویدیوهای رایگان</string>
+
 
 </resources>
