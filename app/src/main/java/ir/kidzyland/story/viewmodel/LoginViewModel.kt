@@ -53,9 +53,11 @@ class LoginViewModel @Inject constructor(
     var isNewUser: Boolean = true
 
     private var parentToken = ""
-    var ssoId : Long = 0
-    var mobileNumber = ""
+    var ssoId: Long = 0
+        private set
     var username = ""
+        private set
+    var mobileNumber = ""
     var nickname: MutableLiveData<String> = MutableLiveData("")
     var userAge = 0
     var userAvatar = ""
@@ -63,6 +65,11 @@ class LoginViewModel @Inject constructor(
 
     private var isUserExists = false
     private var deviceId = ""
+
+    fun setUserData (ssoId : Long , username : String){
+        this.ssoId = ssoId
+        this.username = username
+    }
 
     //timer
     var secondsToSendCodeAgain = 0
@@ -263,7 +270,6 @@ class LoginViewModel @Inject constructor(
      * Login api
      */
     fun getMyChildren() {
-        startLoading()
         viewModelScope.launch {
             when (val result = mobileNumber.let {
                 authRepositoryUseCase.getMyChildren(
@@ -272,6 +278,7 @@ class LoginViewModel @Inject constructor(
                 )
             }.also { stopLoading() }) {
                 is Result.Success -> {
+                    resetAndStartTimer()
                     sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
                         showEnterUserData()
@@ -339,6 +346,7 @@ class LoginViewModel @Inject constructor(
                     getMyChildren()
                 }
                 is Result.Error -> {
+                    stopLoading()
                     errorEvent.value = result.error.toEvent()
                 }
             }
@@ -375,7 +383,10 @@ class LoginViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.createChild(parentToken, nickname = nickname.value.toString())) {
+                authRepositoryUseCase.createChild(
+                    parentToken,
+                    nickname = nickname.value.toString()
+                )) {
                 is Result.Success -> {
                     result.data.let {
                         ssoId = it
@@ -383,27 +394,28 @@ class LoginViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
+                    stopLoading()
                     errorEvent.value = result.error.toEvent()
                 }
             }
-            stopLoading()
         }
     }
 
     fun childLogin() {
-        startLoading()
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.childLogin(
                     parentToken,
-                    mobileNumber = mobileNumber.toString(),
+                    mobileNumber = mobileNumber,
                     ssoId = ssoId,
                     nickname = nickname.value.toString(),
                     age = userAge,
                     avatar = userAvatar,
                     deviceId = deviceId,
                     isNewUser = isNewUser
-                )) {
+                ).also {
+                    stopLoading()
+                }) {
                 is Result.Success -> {
                     getTokenEvent()
                     showSuccessLogin()
@@ -412,7 +424,6 @@ class LoginViewModel @Inject constructor(
                     errorEvent.value = result.error.toEvent()
                 }
             }
-            stopLoading()
         }
     }
 
@@ -461,6 +472,7 @@ class LoginViewModel @Inject constructor(
 
         return false
     }
+
     /**
      * About Us & Privacy Policy
      */
