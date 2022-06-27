@@ -12,3 +12,15 @@ data class HomePageListItem(
     @SerializedName("products")
     val videos: MutableList<VideoItem>?
 )
+
+
+data class HomePageItem(
+    @SerializedName("orderNumber")
+    val order: Int,
+    @SerializedName("listType")
+    val type: String,
+    @SerializedName("persianListName")
+    val title: String,
+    @SerializedName("entities")
+    val homeItems: MutableList<HomeItem>?
+)

@@ -2,13 +2,12 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
-class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) : IVideoRepository {
+class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) :
+    IVideoRepository {
 
     override fun getToken(): String? {
         return videoDataSource.getToken()
@@ -33,15 +32,20 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getRelatedVideos(videoId, page)
     }
 
-    override suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> = videoDataSource.getHomePageVideos(page)
+    override suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> =
+        videoDataSource.getHomePageVideos(page)
 
     override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchForVideo(page, videoName)
     }
 
     override suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>> {
-        return videoDataSource.getFreeVideos(page,pageSize)
+        return videoDataSource.getFreeVideos(page, pageSize)
     }
+
+    override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
+        videoDataSource.getHomePageData(page)
+
 
     override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId)
