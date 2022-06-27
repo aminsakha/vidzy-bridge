@@ -402,6 +402,7 @@ class LoginViewModel @Inject constructor(
     }
 
     fun childLogin() {
+        startLoading()
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.childLogin(
@@ -413,9 +414,7 @@ class LoginViewModel @Inject constructor(
                     avatar = userAvatar,
                     deviceId = deviceId,
                     isNewUser = isNewUser
-                ).also {
-                    stopLoading()
-                }) {
+                )) {
                 is Result.Success -> {
                     getTokenEvent()
                     showSuccessLogin()
@@ -424,6 +423,7 @@ class LoginViewModel @Inject constructor(
                     errorEvent.value = result.error.toEvent()
                 }
             }
+            stopLoading()
         }
     }
 
