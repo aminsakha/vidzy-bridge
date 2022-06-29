@@ -11,13 +11,30 @@ interface AuthApiService {
     @GET("/api/Child/GetMyChildren")
     suspend fun getMyChildren(@Header("Authorization") parentToken: String): GenericResponse<ChildResponse>
 
+
+    @GET("api/Account/GetDependentUsers")
+    suspend fun getDependentUsers(
+        @Query("mobileNumber") mobileNumber: String
+    ): GenericResponse<DependentUsersResponse>
+
+
+
     /**
      * Request to send an OTP code to entered mobileNumber
-     * @param requestOTPBody  Must contain mobileNumber and UUID
+     * @param requestOTPBodyForParent  Must contain mobileNumber and UUID
      * @return return keyId, must be sent with verifyOtpForParent api
      */
     @POST("/api/Account/RequestOtpForParent")
-    suspend fun requestOTPForParent(@Body requestOTPBody: RequestOTPBody): GenericResponse<RequestOTPResponse>
+    suspend fun requestOTPForParent(@Body requestOTPBodyForParent: RequestOTPBodyForParent): GenericResponse<RequestOTPResponse>
+
+    /**
+     * Request to send an OTP code to entered mobileNumber
+     * @param requestOTPBody  Must contain mobileNumber and UUID
+     * @return return keyId, must be sent with confirm otp api
+     */
+    @POST("/api/Account/HandShake")
+    suspend fun requestOTP(@Body requestOTPBody: RequestOTPBody): GenericResponse<RequestOTPResponse>
+
 
     /**
      * Request to verify an OTP code
@@ -26,6 +43,15 @@ interface AuthApiService {
      */
     @POST("/api/Account/VerifyOtpForParent")
     suspend fun verifyOtpForParent(@Body verifyOtpForParentBody: VerifyOtpForParentBody): GenericResponse<VerifyOtpForParentResponse>
+
+    /**
+     * Send otpCode and keyId(that received from request otp code api) and sign user in!
+     * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
+     * @return user data
+     */
+    @POST("api/Account/AuthenticateHandShake")
+    suspend fun confirmOTP(@Body confirmOTPBody: ConfirmOTPBody): GenericResponse<ConfirmOTPResponse>
+
 
     /**
      * Request to create new child

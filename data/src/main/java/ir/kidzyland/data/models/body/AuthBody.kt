@@ -1,11 +1,16 @@
 package ir.kidzyland.data.models.body
 
-import com.google.gson.annotations.SerializedName
 import java.util.*
+
+data class RequestOTPBodyForParent(
+    val deviceUid: String = UUID.randomUUID().toString(),
+    val mobileNumber: String
+)
 
 data class RequestOTPBody(
     val deviceUid: String = UUID.randomUUID().toString(),
-    val mobileNumber: String
+    val mobileNumber: String,
+    val childUserName: String? = ""
 )
 
 data class VerifyOtpForParentBody(
@@ -14,10 +19,17 @@ data class VerifyOtpForParentBody(
     val mobileNumber: String
 )
 
+data class ConfirmOTPBody(
+    val code: String,
+    val keyId: String,
+    val mobileNumber: String,
+    val deviceId: String
+)
+
 data class ChildLoginBody(
     val idToken: String,
     val keyId: String,
-    val childSsoId : Long,
+    val childSsoId: Long,
     val deviceId: String,
 )
 

@@ -18,6 +18,7 @@ import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Child
+import ir.kidzyland.domain.models.DependentUser
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -32,9 +33,9 @@ class AuthDataSource @Inject constructor(
     private val eventManager: EventManager
 ) {
 
-    suspend fun getSavedMobileNumber(): String? = storyPref.loggedInMobileNumber
+    fun getSavedMobileNumber(): String? = storyPref.loggedInMobileNumber
 
-    suspend fun getSavedUserName(): String? = storyPref.loggedInUsername
+    fun getSavedUserName(): String? = storyPref.loggedInUsername
 
 
     suspend fun getMyChildren(parentToken: String, mobileNumber: String): Result<List<Child>> {
@@ -92,6 +93,60 @@ class AuthDataSource @Inject constructor(
         }
     }
 
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        // Check for tester mobile number
+        if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+            // get user access token
+            when (val response =
+                authApiService.refreshToken(RefreshTokenBody(BuildConfig.TESTER_REFRESH_TOKEN))) {
+                is NetworkResponse.Success -> {
+                    response.body.let { tokenResponse ->
+                        storyPref.updateToken(
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_REFRESH_TOKEN,
+                            tokenResponse.expiresIn
+                        )
+                        val userEntity = UserEntity(
+                            BuildConfig.TESTER_USER_ID.toLong(),
+                            BuildConfig.TESTER_SSO_ID,
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_USERNAME,
+                            null,
+                            null,
+                            null,
+                            null,
+                            0
+                        )
+                        getProfile(userEntity)
+                        return Result.Error(Error.TestUser)
+                    }
+                }
+                else -> {
+                    return Result.Error(Error.Unknown)
+                }
+            }
+        }
+
+        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
+            is NetworkResponse.Success -> {
+                val dependentUsers = response.body.entities
+                val dependentUsersItems = dependentUsers.map { it.toDomain() }
+                return Result.Success(dependentUsersItems)
+            }
+            is NetworkResponse.ApiError -> {
+                if (response.code == 426)
+                    Result.Error(Error.UpgradeRequiredClient(response.body.getJoinedErrorMessages()))
+                else
+                    Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 
     /**
      * Request to send a code to user's mobile number
@@ -102,7 +157,7 @@ class AuthDataSource @Inject constructor(
     suspend fun requestOTPForParent(mobileNumber: String): Result<Unit> {
         return when (val response =
             authApiService.requestOTPForParent(
-                RequestOTPBody(
+                RequestOTPBodyForParent(
                     mobileNumber = mobileNumber
                 )
             )) {
@@ -112,6 +167,36 @@ class AuthDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
+     * Request to send a code to user's mobile number
+     *
+     * @param mobileNumber User's mobile number
+     *
+     */
+    suspend fun requestOTP(childUserName: String, mobileNumber: String): Result<Unit> {
+        return when (val response =
+            authApiService.requestOTP(
+                RequestOTPBody(
+                    mobileNumber = mobileNumber,
+                    childUserName = childUserName
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                storyPref.keyId = response.body.keyId
+                Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
@@ -172,6 +257,56 @@ class AuthDataSource @Inject constructor(
             }
         }
     }
+
+    /**
+     * Confirm OTP code and Login user
+     *
+     * @param code OTP code that sent to user mobile number
+     * @param mobileNumber User's mobile number
+     *
+     */
+    suspend fun confirmOTP(
+        code: String,
+        mobileNumber: String,
+        name: String,
+        age: Int = 1,
+        avatar: String?,
+        deviceId: String,
+        isNewUser: Boolean
+    ): Result<Unit> {
+        // get key id from preferences
+        val keyId = storyPref.keyId!!
+        return when (val response =
+            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber, deviceId))) {
+            is NetworkResponse.Success -> {
+                Logger.d("confirmOTP : isNewUser =  $isNewUser")
+                response.body.let {
+                    storyPref.apply {
+                        loggedInMobileNumber = mobileNumber
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
+                    val userEntity = it.toDomain().toEntity()
+                    return if (!isNewUser) {
+                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                        getProfile(userEntity)
+                    } else {
+                        delay(2000)
+                        updateProfile(userEntity, name, age, avatar)
+                    }
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     /**
      * Confirm OTP code and Login user

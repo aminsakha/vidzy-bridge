@@ -33,12 +33,36 @@ internal fun ChildLoginResponse.toDomain(nickname: String): User {
     )
 }
 
+internal fun ConfirmOTPResponse.toDomain(): User {
+    return User(
+        userId = userId,
+        token = accessToken,
+        username = username,
+        nickName = null,
+        firstName = null,
+        lastName = null,
+        picture = null,
+        age = 0
+    )
+}
+
 /**
  * Child
  */
 internal fun ChildrenItem.toDomain(): Child {
     return Child(avatar, nickname, image, lastName, name, ssoId, type, typeDesc, userId, username)
 }
+internal fun DependentUserItem.toDomain(): DependentUser {
+    return DependentUser(
+        userId = userId,
+        ssoId = ssoId,
+        avatar = avatar,
+        nickname = nickname,
+        privateInfo = privateInfo,
+        username = username
+    )
+}
+
 
 
 /**

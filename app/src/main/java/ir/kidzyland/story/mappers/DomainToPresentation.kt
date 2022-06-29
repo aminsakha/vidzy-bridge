@@ -30,6 +30,17 @@ fun Child.toPresentation(): DependentUserModel {
     )
 }
 
+fun DependentUser.toPresentation(): DependentUserModel {
+    return DependentUserModel(
+        avatar = avatar.toString(),
+        nickname = nickname.toString(),
+        privateInfo = privateInfo,
+        ssoId = ssoId.toLong(),
+        userId = userId.toString(),
+        username = username
+    )
+}
+
 /**
  * Avatars
  */

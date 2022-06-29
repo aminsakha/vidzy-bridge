@@ -7,7 +7,14 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 
 fun Error.toEvent(): ErrorEvent {
     return when (this) {
-        is Error.ServerError -> ErrorEvent(text = this.message.toString())
+        is Error.ServerError -> {
+            message?.let { ErrorEvent(text = it) }
+                ?: kotlin.run { ErrorEvent(textRes = R.string.error_server_unknown) }
+        }
+        is Error.UpgradeRequiredClient -> {
+            message?.let { ErrorEvent(text = it) }
+                ?: kotlin.run { ErrorEvent(textRes = R.string.error_server_upgrade_required_client) }
+        }
         is Error.Internet -> ErrorEvent(textRes = R.string.error_no_network)
         is Error.TokenExpired -> ErrorEvent(textRes = R.string.error_token_expired)
         is Error.NotLoggedIn -> ErrorEvent(textRes = R.string.error_not_login)

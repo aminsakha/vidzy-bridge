@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginDependentUsersBinding
 import ir.kidzyland.story.view.adapter.DependentUsersAdapter
@@ -60,7 +59,10 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.setUserData(dependentUser.ssoId, dependentUser.username)
                 viewModel.nickname.value = dependentUser.nickname
                 viewModel.selectUserFromList()
-                viewModel.childLogin()
+                if (viewModel.childLoginProcess)
+                    viewModel.childLogin()
+                else
+                    viewModel.requestForOtp()
             }
         }
         binding.dependentUsersList.adapter = dependentUsersAdapter

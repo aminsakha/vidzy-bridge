@@ -29,6 +29,16 @@ data class ChildLoginResponse(
     val username: String
 )
 
+data class ConfirmOTPResponse(
+    val userId: Long,
+    val username: String,
+    val accessToken: String,
+    val refreshToken: String,
+    val expiresIn: Int,
+) {
+    val age: Int = 0
+}
+
 
 data class CreateChildResponse(
     val id: Long,
