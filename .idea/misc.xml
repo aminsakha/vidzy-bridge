@@ -105,7 +105,9 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_toaster.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/slider/src/main/res/drawable/ic_image_placeholder.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/slider/src/main/res/layout/row_slider.xml" value="0.176" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_icon.xml" value="0.1725" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_button_primary.xml" value="0.1685" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_button_secondary.xml" value="0.1685" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_icon.xml" value="0.2" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_main_page_story.xml" value="0.234" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_row_story.xml" value="0.107" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_story_details_dialog.xml" value="0.202" />

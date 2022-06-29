@@ -89,7 +89,7 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.story.observe(this) { story ->
             story?.let {
                 initView()
-                CoroutineScope(Dispatchers.IO).launch {
+                lifecycleScope.launch {
                     delay(500)
                     MusicManager.getInstance().playStoryTitle(story.audioTitle)
                 }
