@@ -121,16 +121,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }
 
-            btnShareStory.setStoryClickListener {
-                storyModel?.let {
-                    onShareClick(it.entityId, it.persianName.toString())
-                }
-                activity?.sharePost(
-                    getString(R.string.story_share_description, storyModel?.persianName)
-                            + "\r\n"
-                            + shareUrl()
-                )
-            }
+//            btnShareStory.setStoryClickListener {
+//                storyModel?.let {
+//                    onShareClick(it.entityId, it.persianName.toString())
+//                }
+//                activity?.sharePost(
+//                    getString(R.string.story_share_description, storyModel?.persianName)
+//                            + "\r\n"
+//                            + shareUrl()
+//                )
+//            }
 
 
             btnCloseDialog.setStoryClickListener {

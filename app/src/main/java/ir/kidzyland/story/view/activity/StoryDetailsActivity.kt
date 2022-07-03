@@ -155,17 +155,17 @@ class StoryDetailsActivity : BaseActivity() {
             }
 
 
-            btnShareStory.setStoryClickListener {
-                viewModel.sendClickOnShare()
-                sharePost(
-                    getString(
-                        R.string.story_share_description,
-                        viewModel.story.value?.persianName
-                    )
-                            + "\r\n"
-                            + shareUrl()
-                )
-            }
+//            btnShareStory.setStoryClickListener {
+//                viewModel.sendClickOnShare()
+//                sharePost(
+//                    getString(
+//                        R.string.story_share_description,
+//                        viewModel.story.value?.persianName
+//                    )
+//                            + "\r\n"
+//                            + shareUrl()
+//                )
+//            }
 
             btnBack.setStoryClickListener {
                 finish()

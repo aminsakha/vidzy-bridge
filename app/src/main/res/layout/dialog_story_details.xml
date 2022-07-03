@@ -85,17 +85,17 @@
             app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
 
 
-        <!-- Share-->
-        <ir.kidzyland.story.view.widget.ImageButton
-            android:id="@+id/btnShareStory"
-            style="@style/ImageButton.Home"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginEnd="@dimen/margin_padding_small"
-            android:padding="0dp"
-            app:ib_size="BIG"
-            app:ib_icon="@drawable/ic_share"
-            app:layout_constraintEnd_toStartOf="@+id/btnFavStory"
-            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
+<!--        &lt;!&ndash; Share&ndash;&gt;-->
+<!--        <ir.kidzyland.story.view.widget.ImageButton-->
+<!--            android:id="@+id/btnShareStory"-->
+<!--            style="@style/ImageButton.Home"-->
+<!--            android:layout_marginTop="@dimen/margin_padding_normal"-->
+<!--            android:layout_marginEnd="@dimen/margin_padding_small"-->
+<!--            android:padding="0dp"-->
+<!--            app:ib_size="BIG"-->
+<!--            app:ib_icon="@drawable/ic_share"-->
+<!--            app:layout_constraintEnd_toStartOf="@+id/btnFavStory"-->
+<!--            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />-->
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
