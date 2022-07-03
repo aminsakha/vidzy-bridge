@@ -29,7 +29,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_FIREBASE_TOKEN = "Pref_firebase_token"
 
 
-
         // rate in market
         private const val PREF_MARKET_RATE_COUNTER = "Pref_rate_counter"
         private const val PREF_MARKET_RATE_TIMER = "Pref_rate_timer"
@@ -79,7 +78,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
     }
 
 
-
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
     }
@@ -89,17 +87,16 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      */
 
     var loggedInUsername: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME,null)
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
         set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_USERNAME,value)
+            it.putString(PREF_LOGGED_IN_USERNAME, value)
         }
 
     var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER,null)
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
         set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER,value)
+            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
-
 
 
     /**
@@ -142,9 +139,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(PREF_FIREBASE_TOKEN, value)
         }
-
-
-
 
 
     /**

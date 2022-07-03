@@ -4,7 +4,7 @@ import ir.kidzyland.data.models.response.*
 import ir.kidzyland.domain.models.*
 
 
-internal fun ConfirmOTPResponse.toDomain(): User {
+internal fun VerifyOtpForParentResponse.toDomain(): User {
     return User(
         userId = userId,
         token = accessToken,
@@ -21,6 +21,37 @@ internal fun ConfirmOTPResponse.toDomain(): User {
 /**
  *  DependentUser
  */
+internal fun ChildLoginResponse.toDomain(nickname: String): User {
+    return User(
+        userId = userId,
+        username = username,
+        nickName = nickname,
+        firstName = null,
+        lastName = null,
+        picture = null,
+        age = 0
+    )
+}
+
+internal fun ConfirmOTPResponse.toDomain(): User {
+    return User(
+        userId = userId,
+        token = accessToken,
+        username = username,
+        nickName = null,
+        firstName = null,
+        lastName = null,
+        picture = null,
+        age = 0
+    )
+}
+
+/**
+ * Child
+ */
+internal fun ChildrenItem.toDomain(): Child {
+    return Child(avatar, nickname, image, lastName, name, ssoId, type, typeDesc, userId, username)
+}
 internal fun DependentUserItem.toDomain(): DependentUser {
     return DependentUser(
         userId = userId,
@@ -31,6 +62,7 @@ internal fun DependentUserItem.toDomain(): DependentUser {
         username = username
     )
 }
+
 
 
 /**
@@ -124,7 +156,7 @@ internal fun StoryItem.toDomain(): SingleStory {
     )
 }
 
-internal fun StreamItemResponse.toDomain(userToken : String): StreamItem {
+internal fun StreamItemResponse.toDomain(userToken: String): StreamItem {
     return StreamItem(userToken = userToken, link = progressiveLink, duration = size)
 }
 

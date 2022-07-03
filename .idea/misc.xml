@@ -105,7 +105,9 @@
         <entry key="..\:/AndroidProject/Story/app/src/main/res/layout/widget_toaster.xml" value="0.25416666666666665" />
         <entry key="..\:/AndroidProject/Story/slider/src/main/res/drawable/ic_image_placeholder.xml" value="0.176" />
         <entry key="..\:/AndroidProject/Story/slider/src/main/res/layout/row_slider.xml" value="0.176" />
-        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_icon.xml" value="0.1725" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_button_primary.xml" value="0.1685" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_button_secondary.xml" value="0.1685" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_icon.xml" value="0.2" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_main_page_story.xml" value="0.234" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_row_story.xml" value="0.107" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/drawable/bg_story_details_dialog.xml" value="0.202" />
@@ -123,6 +125,10 @@
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/dialog_base.xml" value="0.20521590423257802" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/dialog_confirmation.xml" value="0.1" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/dialog_story_details.xml" value="0.152" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/fragment_login_dependent_users.xml" value="0.20521590423257802" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/fragment_login_enter_data.xml" value="0.20521590423257802" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/fragment_login_enter_phone.xml" value="0.20521590423257802" />
+        <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/fragment_login_validate_code.xml" value="0.20521590423257802" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/player_control_view.xml" value="0.10400000000000001" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/row_grid_fav.xml" value="0.4" />
         <entry key="..\:/StudioProject/Parandeh/kidzy.story.android/app/src/main/res/layout/row_grid_story.xml" value="0.264" />

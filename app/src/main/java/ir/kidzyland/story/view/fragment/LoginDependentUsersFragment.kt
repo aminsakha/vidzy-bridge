@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginDependentUsersBinding
 import ir.kidzyland.story.view.adapter.DependentUsersAdapter
@@ -38,17 +37,13 @@ class LoginDependentUsersFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initDependentUserList()
-        initView()
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.username = ""
+        viewModel.setUserData(0, "")
     }
 
-    private fun initView() {
-
-    }
 
     private fun initDependentUserList() {
         binding.dependentUsersList.layoutManager =
@@ -57,10 +52,10 @@ class LoginDependentUsersFragment : BaseFragment() {
         val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.isNewUser = false
-                viewModel.username = dependentUser.username
-                Logger.d("dependentUser.username : ${dependentUser.username}")
+                viewModel.setUserData(dependentUser.ssoId, dependentUser.username)
+                viewModel.nickname.value = dependentUser.nickname
                 viewModel.selectUserFromList()
-                viewModel.requestForOtp()
+                viewModel.requestOtpOrLoginChild()
             }
         }
         binding.dependentUsersList.adapter = dependentUsersAdapter
