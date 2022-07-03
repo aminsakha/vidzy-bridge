@@ -28,4 +28,7 @@ sealed class Error {
 
     // voucher
     object AlreadyUsed : Error()
+
+    // voucher
+    object UpgradeNeed : Error()
 }

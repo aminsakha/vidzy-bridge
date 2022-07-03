@@ -43,14 +43,20 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
-                viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                viewModel.isEnterUserDataState() -> viewModel.chooseNewUseFlow()
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
                         viewModel.showEnterUserData()
                     } else
                         this.message(message = R.string.max_dependent_user_count)
                 }
-                else -> viewModel.confirmOtpCode()
+                else -> {
+                    if (!viewModel.isInNewLoginFlow) {
+                        viewModel.confirmOtpCode()
+                    } else {
+                        viewModel.confirmParentOtpCode()
+                    }
+                }
             }
         }
 
@@ -245,7 +251,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 showMainActivity()
             }
             else -> {
-                viewModel.backToTheLastState()
+                if (!viewModel.isInNewLoginFlow) {
+                    viewModel.backToTheLastState()
+                } else {
+                    viewModel.changeLoginState(LoginViewModel.LoginState.ENTER_PHONE_NUM)
+                }
             }
         }
     }

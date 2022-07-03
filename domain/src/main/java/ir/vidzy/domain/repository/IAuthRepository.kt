@@ -33,4 +33,25 @@ interface IAuthRepository {
         active: Boolean
     ): Result<DependentUser>
 
+    suspend fun requestOtpForParent(parentPhoneNumber: String , deviceId: String): Result<Unit>
+
+    suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<String>
+
+    suspend fun getParentChildren(): Result<List<DependentUser>>
+
+    suspend fun childLogin(
+        mobile: String,
+        parentIdToken: String,
+        childSSOId: Long,
+        isNewUser: Boolean,
+        deviceId: String
+    ): Result<Boolean>
+
+    suspend fun createChild(
+        age: Int,
+        nickname: String,
+        avatar: String,
+        gender: Int
+    ): Result<Long>
+
 }
