@@ -37,7 +37,6 @@ class LoginDependentUsersFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initDependentUserList()
-        initView()
     }
 
     override fun onResume() {
@@ -45,9 +44,6 @@ class LoginDependentUsersFragment : BaseFragment() {
         viewModel.setUserData(0, "")
     }
 
-    private fun initView() {
-
-    }
 
     private fun initDependentUserList() {
         binding.dependentUsersList.layoutManager =
@@ -59,10 +55,7 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.setUserData(dependentUser.ssoId, dependentUser.username)
                 viewModel.nickname.value = dependentUser.nickname
                 viewModel.selectUserFromList()
-                if (viewModel.childLoginProcess)
-                    viewModel.childLogin()
-                else
-                    viewModel.requestForOtp()
+                viewModel.requestOtpOrLoginChild()
             }
         }
         binding.dependentUsersList.adapter = dependentUsersAdapter

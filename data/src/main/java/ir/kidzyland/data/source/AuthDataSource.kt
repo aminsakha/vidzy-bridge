@@ -19,6 +19,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.ParentTokens
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
@@ -229,7 +230,7 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<String> {
+    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<ParentTokens> {
         // get key id from preferences
         val keyId = storyPref.keyId!!
         return when (val response =
@@ -241,11 +242,7 @@ class AuthDataSource @Inject constructor(
                 )
             )) {
             is NetworkResponse.Success -> {
-                response.body.let {
-                    storyPref.idToken = it.idToken
-                }
-
-                Result.Success(response.body.accessToken)
+                Result.Success(ParentTokens(response.body.accessToken, response.body.idToken))
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
@@ -319,6 +316,7 @@ class AuthDataSource @Inject constructor(
     suspend fun childLogin(
         parentToken: String,
         mobileNumber: String,
+        idToken : String,
         ssoId: Long,
         nickname: String,
         age: Int = 1,
@@ -328,7 +326,6 @@ class AuthDataSource @Inject constructor(
     ): Result<Unit> {
         // get key id from preferences
         val keyId = storyPref.keyId!!
-        val idToken = storyPref.idToken!!
         return when (val response =
             authApiService.childLogin(
                 "bearer $parentToken",

@@ -8,7 +8,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     companion object {
         private const val PREF_KEY_ID = "Pref_key_id"
-        private const val PREF_ID_TOKEN = "Pref_id_token"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
 
@@ -52,12 +51,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_KEY_ID, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_KEY_ID, value)
-        }
-
-    var idToken: String?
-        get() = sharedPreferences.getString(PREF_ID_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_ID_TOKEN, value)
         }
 
     var userToken: String?
