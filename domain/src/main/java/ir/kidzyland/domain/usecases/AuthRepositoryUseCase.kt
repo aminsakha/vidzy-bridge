@@ -23,13 +23,14 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
     suspend fun childLogin(
         parentToken: String,
         mobileNumber: String,
+        idToken : String,
         ssoId: Long,
         nickname : String,
         age: Int,
         avatar: String?,
         deviceId: String,
         isNewUser: Boolean
-    ) = authRepository.childLogin(parentToken, mobileNumber, ssoId, nickname, age, avatar, deviceId, isNewUser)
+    ) = authRepository.childLogin(parentToken, mobileNumber, idToken, ssoId, nickname, age, avatar, deviceId, isNewUser)
 
     suspend fun confirmOTP(
         code: String,

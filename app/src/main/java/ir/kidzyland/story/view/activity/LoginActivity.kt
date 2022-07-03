@@ -48,10 +48,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         viewModel.getDependentUsers()
                     }
                     viewModel.isEnterUserDataState() -> {
-                        if (viewModel.childLoginProcess)
-                            viewModel.createNewChild()
-                        else
-                            viewModel.sendOtpCode()
+                        viewModel.sendOtpOrCreateChild()
                     }
                     viewModel.isDependentUsersState() -> {
                         if (viewModel.canCreateNewUser()) {
@@ -61,10 +58,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             this@LoginActivity.message(message = R.string.max_dependent_user_count)
                     }
                     else -> {
-                        if (viewModel.childLoginProcess)
-                            viewModel.verifyOtpForParent()
-                        else
-                            viewModel.confirmOtpCode()
+                        viewModel.confirmOtpOrVerifyParent()
                     }
                 }
             }

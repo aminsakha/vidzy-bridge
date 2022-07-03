@@ -44,8 +44,7 @@ class LoginViewModel @Inject constructor(
     enum class LoginState { ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
 
 
-    var childLoginProcess: Boolean = false
-        private set
+    private var childLoginProcess: Boolean = false
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
@@ -56,6 +55,7 @@ class LoginViewModel @Inject constructor(
     var isNewUser: Boolean = true
 
     private var parentToken = ""
+    private var idToken = ""
     var ssoId: Long = 0
         private set
     var username = ""
@@ -105,6 +105,37 @@ class LoginViewModel @Inject constructor(
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
+    }
+
+    /**
+     * Handle flow of login
+     */
+    fun requestOtpOrLoginChild() {
+        if (childLoginProcess)
+            childLogin()
+        else
+            requestForOtp()
+    }
+
+    fun sendOtpOrCreateChild() {
+        if (childLoginProcess)
+            createNewChild()
+        else
+            sendOtpCode()
+    }
+
+    fun confirmOtpOrVerifyParent() {
+        if (childLoginProcess)
+            verifyOtpForParent()
+        else
+            confirmOtpCode()
+    }
+
+    fun requestOtpForChildOrParent() {
+        if (childLoginProcess)
+            requestForOtpForParent()
+        else
+            requestForOtp()
     }
 
     fun canCreateNewUser() = dependentUsers.value?.size!! < MAX_DEPENDENT_USERS_COUNT
@@ -426,7 +457,8 @@ class LoginViewModel @Inject constructor(
                     code = otpCode
                 )) {
                 is Result.Success -> {
-                    parentToken = result.data
+                    parentToken = result.data.parentToken
+                    idToken = result.data.idToken
                     getMyChildren()
                 }
                 is Result.Error -> {
@@ -550,8 +582,9 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.childLogin(
-                    parentToken,
+                    parentToken = parentToken,
                     mobileNumber = mobileNumber,
+                    idToken = idToken,
                     ssoId = ssoId,
                     nickname = nickname.value.toString(),
                     age = userAge,
