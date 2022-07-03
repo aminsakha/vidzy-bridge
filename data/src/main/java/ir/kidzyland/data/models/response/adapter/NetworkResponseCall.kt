@@ -2,6 +2,7 @@ package ir.kidzyland.data.models.response.adapter
 
 import android.util.Log
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
+import ir.kidzyland.domain.base.Error
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
@@ -15,6 +16,8 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     private val delegate: Call<S>,
     private val errorConverter: Converter<ResponseBody, E>
 ) : Call<NetworkResponse<S, E>> {
+
+    private final val UPGRADE_REQUIRED_CLIENT = 426
 
     override fun enqueue(callback: Callback<NetworkResponse<S, E>>) {
         return delegate.enqueue(object : Callback<S> {
@@ -64,6 +67,17 @@ internal class NetworkResponseCall<S : Any, E : Any>(
                                 )
                             )
                         }
+                        code == UPGRADE_REQUIRED_CLIENT -> {
+                            Log.d("Network", "426 error")
+                            callback.onResponse(
+                                this@NetworkResponseCall,
+                                Response.success(
+                                    NetworkResponse.UpgradeRequiredError(
+                                        null
+                                    )
+                                )
+                            )
+                        }
                         errorBody != null -> {
                             Log.d("Network", "error has body")
                             callback.onResponse(
@@ -83,11 +97,12 @@ internal class NetworkResponseCall<S : Any, E : Any>(
             }
 
             override fun onFailure(call: Call<S>, throwable: Throwable) {
-                val networkResponse = if (CheckConnectivityModule.checkHasConnectionAndInternet() == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-                    NetworkResponse.UnknownError(throwable)
-                } else {
-                    NetworkResponse.NetworkError(throwable)
-                }
+                val networkResponse =
+                    if (CheckConnectivityModule.checkHasConnectionAndInternet() == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                        NetworkResponse.UnknownError(throwable)
+                    } else {
+                        NetworkResponse.NetworkError(throwable)
+                    }
                 callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
             }
         })

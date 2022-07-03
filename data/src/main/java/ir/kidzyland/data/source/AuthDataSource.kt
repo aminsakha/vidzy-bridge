@@ -134,10 +134,10 @@ class AuthDataSource @Inject constructor(
                 return Result.Success(dependentUsersItems)
             }
             is NetworkResponse.ApiError -> {
-                if (response.code == 426)
-                    Result.Error(Error.UpgradeRequiredClient(response.body.getJoinedErrorMessages()))
-                else
-                    Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.UpgradeRequiredError ->{
+                Result.Error(Error.UpgradeRequiredClient)
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)

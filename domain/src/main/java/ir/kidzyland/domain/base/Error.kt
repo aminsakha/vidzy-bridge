@@ -7,7 +7,7 @@ sealed class Error {
 
     data class ServerError(val message: String?) : Error() // 4xx
 
-    data class UpgradeRequiredClient(val message: String?) : Error() //426
+    object UpgradeRequiredClient : Error() //426
 
     object Unknown : Error() // 5xx
 
