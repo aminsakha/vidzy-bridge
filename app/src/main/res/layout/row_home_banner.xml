@@ -11,31 +11,40 @@
     </data>
 
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/firstBorderView"
+    <androidx.cardview.widget.CardView
         android:layout_width="@dimen/home_banner_item_width"
         android:layout_height="@dimen/home_banner_item_height"
-        android:background="@drawable/bg_banner_pink"
-        android:layout_marginLeft="@dimen/margin_padding_tiny"
-        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
         android:layout_marginTop="@dimen/margin_padding_tiny"
-        android:padding="@dimen/home_banner_item_padding">
+        android:layout_marginRight="@dimen/margin_padding_xTiny"
+        app:cardElevation="30dp"
+        app:cardCornerRadius="@dimen/home_video_row_image_corner_radius">
 
-        <FrameLayout
-            android:id="@+id/secondBorderView"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/firstBorderView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="@dimen/home_video_item_padding"
-            android:background="@drawable/bg_banner">
+            android:background="@drawable/bg_banner_pink"
+            android:padding="@dimen/home_banner_item_padding">
+
+            <View
+                android:id="@+id/secondBorderView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_banner">
+
+            </View>
 
             <ImageView
                 android:id="@+id/bannerPicture"
+                cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
+                imageUrl="@{banner.image}"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                imageUrl="@{banner.image}"
-                cornerRadius="@{@dimen/home_video_row_image_corner_radius}" />
+                android:padding="@dimen/home_video_item_padding"/>
 
-        </FrameLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.cardview.widget.CardView>
 </layout>
