@@ -18,6 +18,7 @@
         android:clipToPadding="false"
         android:descendantFocusability="beforeDescendants"
         android:focusableInTouchMode="true"
+        android:layout_marginTop="@dimen/margin_padding_small"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
