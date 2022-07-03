@@ -17,6 +17,7 @@ import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.model.DependentUser
 import javax.inject.Inject
 
@@ -32,6 +33,9 @@ class AuthDataSource @Inject constructor(
     private val subscriptionRepository: SubscriptionRepository
 ) {
 
+    companion object {
+        const val PARENT_ACCESS_TOKEN = "parentAccessToken"
+    }
 
     suspend fun getSavedMobileNumber(): String? = vidzyPref.loggedInMobileNumber
 
@@ -69,10 +73,6 @@ class AuthDataSource @Inject constructor(
                         return Result.Error(Error.TestUser)
                     }
                 }
-
-                is NetworkResponse.UpgradeError -> {
-                    Result.Error(Error.UpgradeNeed)
-                }
             }
             Result.Error(Error.Unknown)
         }
@@ -86,16 +86,17 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                if (response.code == 426) {
+                    Result.Error(Error.UpgradeNeed)
+                } else {
+                    Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
             }
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
-            }
-            is NetworkResponse.UpgradeError -> {
-                Result.Error(Error.UpgradeNeed)
             }
             else -> {
                 Result.Error(Error.Unknown)
@@ -357,7 +358,7 @@ class AuthDataSource @Inject constructor(
     suspend fun confirmParentOtpCode(
         otpCode: String,
         phoneNumber: String
-    ): Result<String> {
+    ): Result<ConfirmOtpForParent> {
         val keyId: String = vidzyPref.keyId!!
         return when (val response = authApiService.confirmParentOtpCode(
             ConformOtpForParentBody(
@@ -367,11 +368,10 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
-                response.body.let {
-                    vidzyPref.parentAccessToken = it.singleResult?.accessToken
+                response.body?.let {
+                    return Result.Success(it.singleResult!!.toDomain())
                 }
-
-                Result.Success(response.body.singleResult!!.idToken)
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
@@ -385,9 +385,8 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    suspend fun getParentChildren(): Result<List<DependentUser>> {
-        val parentAccessToken = vidzyPref.parentAccessToken
-        return when (val response = authApiService.getParentChildren(parentAccessToken!!)) {
+    suspend fun getParentChildren(parentAccessToken: String): Result<List<DependentUser>> {
+        return when (val response = authApiService.getParentChildren(parentAccessToken)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let { dependentUsers ->
                     return Result.Success(dependentUsers.map { item -> item.toDomain() })
@@ -456,15 +455,15 @@ class AuthDataSource @Inject constructor(
 
 
     suspend fun createChild(
+        parentAccessToken: String,
         age: Int,
         nickname: String,
         avatar: String,
         gender: Int
     ): Result<Long> {
-        val parentAccessToken = vidzyPref.parentAccessToken
         return when (val response =
             authApiService.createChild(
-                parentAccessToken!!,
+                parentAccessToken,
                 CreateChildBody(age, nickname, avatar, gender)
             )) {
             is NetworkResponse.Success -> {

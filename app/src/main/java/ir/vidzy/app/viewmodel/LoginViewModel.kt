@@ -51,6 +51,7 @@ class LoginViewModel @Inject constructor(
      */
     var isInNewLoginFlow: Boolean
     private var parentToken: String = ""
+    private var parentAccessToken: String = ""
     private var ssoId: Long = 0
 
 
@@ -406,13 +407,6 @@ class LoginViewModel @Inject constructor(
         if (!isInNewLoginFlow) {
             requestForOtp()
         } else {
-            Log.d("dependentUserModel", "createChild   : keyId    :   ${vidzyPref.keyId}")
-            Log.d("dependentUserModel", "createChild   : user avatar     :   $userAvatar")
-            Log.d(
-                "dependentUserModel",
-                "createChild   : paraent access token     :   ${vidzyPref.parentAccessToken}"
-            )
-
             createChild(userAge, newName, userAvatar, 0)
         }
     }
@@ -426,7 +420,7 @@ class LoginViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.createChild(age, nickname, avatar, gender)
+                authRepositoryUseCase.createChild(parentAccessToken, age, nickname, avatar, gender)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     result.data.let { ssoId = it }
@@ -439,9 +433,23 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun requestForOtp() {
+    fun requestForOtpCode() {
+
         if (!canSendCodeAgain())
             return
+
+        startListeningForOtp.value = true
+
+        if (!isInNewLoginFlow) {
+            requestForOtp()
+        } else {
+            requestOtpForParent(mobileNumber)
+        }
+
+    }
+
+    fun requestForOtp() {
+
         val childUserName = when (isNewUser) {
             true -> {
                 ""
@@ -452,7 +460,6 @@ class LoginViewModel @Inject constructor(
         }
 
         Logger.d("requestForOtp : childUserName $childUserName")
-        startListeningForOtp.value = true
 
         viewModelScope.launch {
             when (val result =
@@ -650,13 +657,9 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.confirmParentOtpCode(otpCode, mobileNumber)
                     .also { stopLoading() }) {
                 is Result.Success -> {
+                    parentToken = response.data.parentTokenId
+                    parentAccessToken = response.data.parentAccessToken
 
-                    parentToken = response.data
-
-                    Log.d(
-                        "dependentUserModel",
-                        "confirmParentOtpCode   : parenttoken    :   $parentToken"
-                    )
                     getParentChildren()
                 }
                 is Result.Error -> {
@@ -670,7 +673,7 @@ class LoginViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.getParentChildren().also { stopLoading() }) {
+                authRepositoryUseCase.getParentChildren(parentAccessToken).also { stopLoading() }) {
                 is Result.Success -> {
                     sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
@@ -701,9 +704,6 @@ class LoginViewModel @Inject constructor(
             requestForOtp()
         } else {
             // log in
-            Log.d("dependentUserModel", "user ssoid     :     ${dependentUserModel.ssoId}")
-            Log.d("dependentUserModel", "parent token     :     $parentToken")
-            Log.d("dependentUserModel", "keyId     :     ${vidzyPref.keyId}")
             childLogin(dependentUserModel.ssoId)
         }
     }
@@ -728,6 +728,22 @@ class LoginViewModel @Inject constructor(
                     errorEvent.value = result.error.toEvent()
                 }
             }
+        }
+    }
+
+    fun confirmOtp() {
+        if (!isInNewLoginFlow) {
+            confirmOtpCode()
+        } else {
+            confirmParentOtpCode()
+        }
+    }
+
+    fun calculatePreviousState() {
+        if (!isInNewLoginFlow) {
+            backToTheLastState()
+        } else {
+            changeLoginState(LoginState.ENTER_PHONE_NUM)
         }
     }
 

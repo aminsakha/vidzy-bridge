@@ -51,11 +51,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         this.message(message = R.string.max_dependent_user_count)
                 }
                 else -> {
-                    if (!viewModel.isInNewLoginFlow) {
-                        viewModel.confirmOtpCode()
-                    } else {
-                        viewModel.confirmParentOtpCode()
-                    }
+                    viewModel.confirmOtp()
                 }
             }
         }
@@ -251,11 +247,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 showMainActivity()
             }
             else -> {
-                if (!viewModel.isInNewLoginFlow) {
-                    viewModel.backToTheLastState()
-                } else {
-                    viewModel.changeLoginState(LoginViewModel.LoginState.ENTER_PHONE_NUM)
-                }
+                viewModel.calculatePreviousState()
             }
         }
     }

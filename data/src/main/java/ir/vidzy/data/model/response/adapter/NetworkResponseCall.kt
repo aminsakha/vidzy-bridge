@@ -15,10 +15,6 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     private val delegate: Call<S>,
     private val errorConverter: Converter<ResponseBody, E>
 ) : Call<NetworkResponse<S, E>> {
-
-
-    private final val NEET_TO_UPGRADE_CLIENT = 426
-
     override fun enqueue(callback: Callback<NetworkResponse<S, E>>) {
         return delegate.enqueue(object : Callback<S> {
             override fun onResponse(call: Call<S>, response: Response<S>) {
@@ -57,12 +53,6 @@ internal class NetworkResponseCall<S : Any, E : Any>(
                                         code
                                     )
                                 )
-                            )
-                        }
-                        NEET_TO_UPGRADE_CLIENT -> {
-                            callback.onResponse(
-                                this@NetworkResponseCall,
-                                Response.success(NetworkResponse.UpgradeError(errorBody, code))
                             )
                         }
                         in HttpURLConnection.HTTP_BAD_REQUEST until HttpURLConnection.HTTP_INTERNAL_ERROR -> {

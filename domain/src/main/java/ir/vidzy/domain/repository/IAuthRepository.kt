@@ -1,6 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.model.DependentUser
 
 interface IAuthRepository {
@@ -35,9 +36,9 @@ interface IAuthRepository {
 
     suspend fun requestOtpForParent(parentPhoneNumber: String , deviceId: String): Result<Unit>
 
-    suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<String>
+    suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<ConfirmOtpForParent>
 
-    suspend fun getParentChildren(): Result<List<DependentUser>>
+    suspend fun getParentChildren(parentAccessToken : String): Result<List<DependentUser>>
 
     suspend fun childLogin(
         mobile: String,
@@ -48,6 +49,7 @@ interface IAuthRepository {
     ): Result<Boolean>
 
     suspend fun createChild(
+        parentAccessToken :String,
         age: Int,
         nickname: String,
         avatar: String,

@@ -45,8 +45,8 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
     suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String) =
         iAuthRepository.confirmParentOtpCode(otpCode, phoneNumber)
 
-    suspend fun getParentChildren() =
-        iAuthRepository.getParentChildren()
+    suspend fun getParentChildren(parentAccessToken: String) =
+        iAuthRepository.getParentChildren(parentAccessToken)
 
     suspend fun childLogin(
         mobile: String,
@@ -58,9 +58,10 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
         iAuthRepository.childLogin(mobile, parentIdToken, childSSOId, isNewUser, deviceId)
 
     suspend fun createChild(
+        parentAccessToken: String,
         age: Int,
         nickname: String,
         avatar: String,
         gender: Int
-    ): Result<Long> = iAuthRepository.createChild( age, nickname, avatar, gender)
+    ): Result<Long> = iAuthRepository.createChild(parentAccessToken, age, nickname, avatar, gender)
 }

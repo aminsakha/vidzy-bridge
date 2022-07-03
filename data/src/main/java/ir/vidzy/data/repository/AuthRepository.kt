@@ -2,6 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.AuthDataSource
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.model.DependentUser
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
@@ -63,12 +64,12 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     override suspend fun confirmParentOtpCode(
         otpCode: String,
         phoneNumber: String
-    ): Result<String> {
+    ): Result<ConfirmOtpForParent> {
         return authDataSource.confirmParentOtpCode(otpCode, phoneNumber)
     }
 
-    override suspend fun getParentChildren(): Result<List<DependentUser>> {
-        return authDataSource.getParentChildren()
+    override suspend fun getParentChildren(parentAccessToken : String): Result<List<DependentUser>> {
+        return authDataSource.getParentChildren(parentAccessToken)
     }
 
     override suspend fun childLogin(
@@ -82,12 +83,13 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     }
 
     override suspend fun createChild(
+        parentAccessToken :String,
         age: Int,
         nickname: String,
         avatar: String,
         gender: Int
     ): Result<Long> {
-        return authDataSource.createChild( age, nickname, avatar, gender)
+        return authDataSource.createChild( parentAccessToken,age, nickname, avatar, gender)
     }
 
 

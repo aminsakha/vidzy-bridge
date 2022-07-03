@@ -20,9 +20,6 @@ internal fun ConfirmOTPResponse.toDomain(): User {
     )
 }
 
-/**
- * Profile
- */
 
 internal fun ChildLoginResponse.toDomain(): User {
     return User(
@@ -46,6 +43,14 @@ internal fun DependentUsersResponse.toDomain(): DependentUser {
         nickname = nickname,
         privateInfo = privateInfo,
         userId = userId
+    )
+}
+
+internal fun ConfirmOtpForParentResponse.toDomain(): ConfirmOtpForParent {
+    return ConfirmOtpForParent(
+        parentAccessToken = accessToken,
+        parentRefreshToken = refreshToken,
+        parentTokenId = idToken
     )
 }
 
