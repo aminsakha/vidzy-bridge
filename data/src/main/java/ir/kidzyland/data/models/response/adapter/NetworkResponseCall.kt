@@ -17,8 +17,6 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     private val errorConverter: Converter<ResponseBody, E>
 ) : Call<NetworkResponse<S, E>> {
 
-    private final val UPGRADE_REQUIRED_CLIENT = 426
-
     override fun enqueue(callback: Callback<NetworkResponse<S, E>>) {
         return delegate.enqueue(object : Callback<S> {
             override fun onResponse(call: Call<S>, response: Response<S>) {
@@ -63,17 +61,6 @@ internal class NetworkResponseCall<S : Any, E : Any>(
                                     NetworkResponse.AuthenticationError(
                                         errorBody,
                                         code
-                                    )
-                                )
-                            )
-                        }
-                        code == UPGRADE_REQUIRED_CLIENT -> {
-                            Log.d("Network", "426 error")
-                            callback.onResponse(
-                                this@NetworkResponseCall,
-                                Response.success(
-                                    NetworkResponse.UpgradeRequiredError(
-                                        null
                                     )
                                 )
                             )

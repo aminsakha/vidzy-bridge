@@ -18,12 +18,6 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
      */
     data class AuthenticationError<U : Any>(val body: U?, val code: Int) : NetworkResponse<Nothing, U>()
 
-
-    /**
-     * need upgrade error , 426 error code
-     */
-    data class UpgradeRequiredError(val error: Throwable?) : NetworkResponse<Nothing, Nothing>()
-
     /**
      * Network error, such no internet connection
      */
