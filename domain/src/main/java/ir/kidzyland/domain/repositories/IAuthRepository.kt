@@ -1,6 +1,7 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.DependentUser
 
 interface IAuthRepository {
@@ -9,7 +10,11 @@ interface IAuthRepository {
 
     suspend fun getSavesUserName(): String?
 
+    suspend fun requestOTPForParent(mobileNumber: String): Result<Unit>
+
     suspend fun requestOTP(childName: String, mobileNumber: String): Result<Unit>
+
+    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<String>
 
     suspend fun confirmOTP(
         code: String,
@@ -21,8 +26,23 @@ interface IAuthRepository {
         isNewUser: Boolean
     ): Result<Unit>
 
+    suspend fun createChild(parentToken: String, nickname: String): Result<Long>
 
-    suspend fun getDependentUsers (mobileNumber: String) : Result<List<DependentUser>>
+    suspend fun childLogin(
+        parentToken: String,
+        mobileNumber: String,
+        ssoId: Long,
+        nickname: String,
+        age: Int,
+        avatar: String?,
+        deviceId: String,
+        isNewUser: Boolean
+    ): Result<Unit>
+
+
+    suspend fun getMyChildren(parentToken: String, mobileNumber: String): Result<List<Child>>
+
+    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>>
 
     suspend fun revokeAccessToken(refreshToken: String): Result<Unit>
 

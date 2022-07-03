@@ -44,8 +44,15 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         binding.apply {
             btnLoginAction.setStoryClickListener {
                 when {
-                    viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
-                    viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                    viewModel.isEnterPhoneNumState() -> {
+                        viewModel.getDependentUsers()
+                    }
+                    viewModel.isEnterUserDataState() -> {
+                        if (viewModel.childLoginProcess)
+                            viewModel.createNewChild()
+                        else
+                            viewModel.sendOtpCode()
+                    }
                     viewModel.isDependentUsersState() -> {
                         if (viewModel.canCreateNewUser()) {
                             viewModel.isNewUser = true
@@ -53,7 +60,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         } else
                             this@LoginActivity.message(message = R.string.max_dependent_user_count)
                     }
-                    else -> viewModel.confirmOtpCode()
+                    else -> {
+                        if (viewModel.childLoginProcess)
+                            viewModel.verifyOtpForParent()
+                        else
+                            viewModel.confirmOtpCode()
+                    }
                 }
             }
 
