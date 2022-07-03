@@ -6,6 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowHomeBannerBinding
 import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.util.extension.loadGif
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 
 class HorizontalBannerAdapter(
@@ -26,25 +28,16 @@ class HorizontalBannerAdapter(
     }
 
     override fun onBindViewHolder(holder: BannerViewHolder, position: Int) {
-        holder.bind(getItem(position), position)
+        holder.bind(getItem(position))
     }
 
 
     inner class BannerViewHolder(private val binding: RowHomeBannerBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(banner: HomeModel, position: Int) {
+        fun bind(banner: HomeModel) {
             binding.banner = banner
             binding.executePendingBindings()
-/*            if (position==0){
-                binding.txtListHeader.setPadding(
-                    0, binding.txtListHeader.context.resources.getDimensionPixelSize(
-                        R.dimen.home_video_list_padding_top
-                    ), 0, 0
-                )
-            }*/
-
-
             if (!banner.gifHash.isNullOrEmpty())
                 binding.bannerPicture.loadGif(
                     banner.gifHash,

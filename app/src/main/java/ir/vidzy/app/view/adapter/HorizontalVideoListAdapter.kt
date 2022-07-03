@@ -6,6 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class HorizontalVideoListAdapter(
     objects: MutableList<VideoModel>,
