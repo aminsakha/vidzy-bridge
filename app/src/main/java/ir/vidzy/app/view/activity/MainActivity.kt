@@ -141,7 +141,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+        homeNoData.setData(R.drawable.bg_connection_error_fullscreen, R.string.error_no_network, R.string.retry) {
             hideEmptyState()
             viewModel.loadHomeData()
         }
@@ -150,7 +150,7 @@ class MainActivity : BaseActivity() {
 
     private fun showServerEmptyState() {
         homeNoData.setData(
-            R.drawable.ic_no_connection,
+            R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry
         ) {

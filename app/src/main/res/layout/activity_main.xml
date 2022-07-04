@@ -114,7 +114,7 @@
 
     </FrameLayout>
 
-    <ir.vidzy.app.view.widget.NoData
+    <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/homeNoData"
         style="@style/NoData"
         android:alpha="1"
