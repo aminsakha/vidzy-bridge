@@ -78,8 +78,47 @@ fun Video.toPresentation(): VideoModel {
     )
 }
 
+fun Home.toPresentation(): HomeModel {
+    return HomeModel(
+        postId = postId,
+        entityId = entityId,
+        type = type!!,
+        title = name,
+        image = thumbnail,
+        videoHash = videoHash,
+        price = price,
+        hasSubscription = hasSubscription,
+        isFaved = isFaved,
+        jsonAnimationHash = jsonAnimationHash,
+        link = link,
+        gifHash = gifHash,
+        order = order
+    )
+}
+
+fun HomeModel.toVideoModel(): VideoModel {
+    return VideoModel(
+        entityId = entityId,
+        postId = postId,
+        type = type,
+        title = title,
+        image = image,
+        videoHash = videoHash,
+        price = price,
+        hasSubscription = hasSubscription,
+        isFaved = isFaved
+    )
+}
+
 fun VideoGroup.toPresentation(): VideoGroupModel {
     return VideoGroupModel(
+        title = title,
+        items = items.map { it.toPresentation() }.toMutableList()
+    )
+}
+
+fun HomeGroup.toPresentation(): HomeGroupModel {
+    return HomeGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList()
     )
@@ -98,13 +137,21 @@ fun Subscription.toPresentation(): SubscriptionModel {
  * Update
  */
 internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(isUpdateReady, isForceUpdate, title, description, link, newFeatures, podBoxLink.toString())
+    return UpdateInfoModel(
+        isUpdateReady,
+        isForceUpdate,
+        title,
+        description,
+        link,
+        newFeatures,
+        podBoxLink.toString()
+    )
 }
 
 /**
  * Promotion
  */
 
-internal fun Promotion.toPresentation() : PromotionModel {
+internal fun Promotion.toPresentation(): PromotionModel {
     return PromotionModel(id, title, description, link, hash, type)
 }

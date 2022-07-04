@@ -3,7 +3,7 @@ package ir.vidzy.domain.model
 sealed class Product {
     abstract val postId: Long
     abstract val entityId: Long
-    abstract val type: ProductType
+    abstract val type: ProductType?
     abstract val name: String
     abstract val description: String?
     abstract val price: Int
@@ -12,5 +12,5 @@ sealed class Product {
 }
 
 enum class ProductType {
-    Serial, Season, Episode, Film
+    Serial, Season, Episode, Film , Banner
 }

@@ -3,7 +3,7 @@ package ir.vidzy.data.model.response
 data class DependentUsersResponse(
     val username: String,
     val ssoId: Long,
-    val active : Boolean,
+    val active: Boolean,
     val nickname: String?,
     val avatar: String?,
     val userId: Int?,

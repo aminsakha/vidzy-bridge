@@ -50,7 +50,7 @@ class MainViewModel @Inject constructor(
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
-    val homeVideos: MutableLiveData<MutableList<VideoGroupModel>> = MutableLiveData()
+    val homeVideos: MutableLiveData<MutableList<HomeGroupModel>> = MutableLiveData()
     val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
@@ -96,7 +96,7 @@ class MainViewModel @Inject constructor(
             if (homeVideos.value.isNullOrEmpty()) {
                 hasMoreVideos = true
                 videosPageNumber = 1
-                getHomeVideos()
+                getHomeData()
             }
 
             delay(3000)
@@ -111,24 +111,26 @@ class MainViewModel @Inject constructor(
 
     fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
 
-    private fun getHomeVideos() {
+    private fun getHomeData() {
+
         if (!hasMoreVideos)
             return
 
         videosLoading.value = true
         videoEmptyState.postValue(EmptyStateCause.None)
+
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getHomePageVideos(videosPageNumber)) {
+            when (val response = videoRepositoryUseCase.getHomeData(1)) {
                 is Result.Success -> {
-                    if (!result.data.isNullOrEmpty()) {
-                        homeVideos.value = result.data.map { it.toPresentation() }.toMutableList()
+                    if (!response.data.isNullOrEmpty()) {
+                        homeVideos.value = response.data.map { it.toPresentation() }.toMutableList()
                         videosPageNumber += 1
-                    } else {
+                    }else{
                         handleNoVideo()
                     }
                 }
                 is Result.Error -> {
-                    handleNoVideo(result.error)
+                    handleNoVideo(response.error)
                 }
             }
             videosLoading.value = false

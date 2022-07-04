@@ -1,9 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.*
 
 
 interface IVideoRepository {
@@ -31,6 +29,8 @@ interface IVideoRepository {
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
+
+    suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
 
     /**
      * Stream

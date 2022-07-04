@@ -8,9 +8,7 @@ import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.*
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -97,6 +95,32 @@ class VideoDataSource @Inject constructor(
     suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> {
         return when (val response =
             videoApiService.getHomePageVideos(calculateOffsetFromPageNum(page))) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { listItem ->
+                    if (listItem.isNotEmpty()) {
+                        return Result.Success(listItem.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                    }
+                }
+                return Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
+     * Get the home page's data (banners and videos)
+     */
+    suspend fun getHomePageData(page: Int): Result<List<HomeGroup>> {
+        return when (val response =
+            videoApiService.getHomePageData(calculateOffsetFromPageNum(page))) {
             is NetworkResponse.Success -> {
                 response.body.result?.let { listItem ->
                     if (listItem.isNotEmpty()) {
