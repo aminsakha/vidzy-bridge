@@ -23,10 +23,17 @@ class HomeVideosAdapter(
 
     private lateinit var inflater: LayoutInflater
 
+    lateinit var myLayoutManager: LinearLayoutManager
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
+        myLayoutManager = LinearLayoutManager(
+            parent.context,
+            LinearLayoutManager.HORIZONTAL,
+            true
+        )
         return VideoListViewHolder(RowHomeVideosBinding.inflate(inflater, parent, false))
     }
 
@@ -49,13 +56,10 @@ class HomeVideosAdapter(
         fun bind(videoGroupModel: HomeGroupModel, position: Int) {
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
+
             if (!isBanner(position)) {
                 binding.videoList.apply {
-                    layoutManager = LinearLayoutManager(
-                        binding.videoList.context,
-                        LinearLayoutManager.HORIZONTAL,
-                        true
-                    )
+                    layoutManager = myLayoutManager
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -67,24 +71,11 @@ class HomeVideosAdapter(
                     adapter = horizontalAdapter
                 }
             } else {
-                //
-                binding.txtListHeader.visibility = View.GONE
-
-                val layoutParams = (binding.root?.layoutParams as? ViewGroup.MarginLayoutParams)
-                layoutParams?.setMargins(
-                    0,
-                    binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal),
-                    0,
-                    0
-                )
-                binding.root?.layoutParams = layoutParams
+                // banner list
+                binding.txtListHeader.visibility = View.INVISIBLE
 
                 binding.videoList.apply {
-                    layoutManager = LinearLayoutManager(
-                        binding.videoList.context,
-                        LinearLayoutManager.HORIZONTAL,
-                        true
-                    )
+                    layoutManager = myLayoutManager
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -94,16 +85,6 @@ class HomeVideosAdapter(
                         }
                     adapter = horizontalAdapter
                 }
-            }
-
-            if (position == 0) {
-                binding.txtListHeader.setPadding(
-                    0, binding.txtListHeader.context.resources.getDimensionPixelSize(
-                        R.dimen.home_video_list_padding_top
-                    ), 0, 0
-                )
-            } else {
-                binding.txtListHeader.setPadding(0, 0, 0, 0)
             }
         }
     }

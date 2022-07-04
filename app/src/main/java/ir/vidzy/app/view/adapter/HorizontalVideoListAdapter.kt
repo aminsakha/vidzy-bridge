@@ -26,19 +26,16 @@ class HorizontalVideoListAdapter(
     }
 
     override fun onBindViewHolder(holder: VideoViewHolder, position: Int) {
-        holder.bind(getItem(position), position)
+        holder.bind(getItem(position))
     }
 
 
     inner class VideoViewHolder(private val binding: RowVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel, position: Int) {
+        fun bind(video: VideoModel) {
             binding.video = video
             binding.executePendingBindings()
-            if (position == 0) {
-                binding.root.setMargins(rightMarginPx = binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_normal))
-            }
             binding.parent.setVidzyClickListener { onClick(video) }
         }
     }
