@@ -141,7 +141,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(R.drawable.bg_connection_error_fullscreen, R.string.error_no_network, R.string.retry) {
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
             hideEmptyState()
             viewModel.loadHomeData()
         }
@@ -172,7 +176,7 @@ class MainActivity : BaseActivity() {
         }
 
         homeLists.adapter?.let {
-            if (it.itemCount==0)
+            if (it.itemCount == 0)
                 btnShowMore.hide()
         }
     }
@@ -396,6 +400,8 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
+/*        val url = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/157954"
+        handleDeepLink(url, Uri.parse(url))*/
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
@@ -440,7 +446,7 @@ class MainActivity : BaseActivity() {
     private fun handleBannerAction(banner: HomeModel) {
         if (!banner.link.isNullOrEmpty()) {
             if (banner.link.contains(DEEPLINK_DOMAIN)) {
-                handleDeepLink(banner.link, null)
+                handleDeepLink(banner.link, Uri.parse(banner.link))
             } else {
                 openUrlInBrowser(banner.link)
             }
