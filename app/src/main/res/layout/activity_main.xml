@@ -99,15 +99,16 @@
         android:layout_width="@dimen/iconSize_xxLarge"
         android:layout_height="@dimen/iconSize_xxLarge"
         android:layout_marginBottom="@dimen/margin_padding_small"
-        android:alpha="0"
+        android:visibility="invisible"
         android:background="@drawable/bg_home_show_more"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
         app:layout_constraintStart_toStartOf="parent"
-        tools:alpha="1">
+        tools:visibility="visible">
 
         <com.airbnb.lottie.LottieAnimationView
             style="@style/Lottie"
+            android:layout_width="match_parent"
             android:paddingBottom="@dimen/margin_padding_tiny"
             app:lottie_rawRes="@raw/anim_show_more" />
 
