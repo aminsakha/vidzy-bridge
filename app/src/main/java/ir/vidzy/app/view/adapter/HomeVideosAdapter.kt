@@ -23,17 +23,10 @@ class HomeVideosAdapter(
 
     private lateinit var inflater: LayoutInflater
 
-    lateinit var myLayoutManager: LinearLayoutManager
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
-        myLayoutManager = LinearLayoutManager(
-            parent.context,
-            LinearLayoutManager.HORIZONTAL,
-            true
-        )
         return VideoListViewHolder(RowHomeVideosBinding.inflate(inflater, parent, false))
     }
 
@@ -59,7 +52,12 @@ class HomeVideosAdapter(
 
             if (!isBanner(position)) {
                 binding.videoList.apply {
-                    layoutManager = myLayoutManager
+                    layoutManager = LinearLayoutManager(
+                        binding.root.context,
+                        LinearLayoutManager.HORIZONTAL,
+                        true
+                    )
+
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -75,7 +73,12 @@ class HomeVideosAdapter(
                 binding.txtListHeader.visibility = View.INVISIBLE
 
                 binding.videoList.apply {
-                    layoutManager = myLayoutManager
+                    layoutManager = LinearLayoutManager(
+                        binding.root.context,
+                        LinearLayoutManager.HORIZONTAL,
+                        true
+                    )
+
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
