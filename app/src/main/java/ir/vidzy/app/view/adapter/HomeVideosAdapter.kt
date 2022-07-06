@@ -49,13 +49,15 @@ class HomeVideosAdapter(
         fun bind(videoGroupModel: HomeGroupModel, position: Int) {
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
+
             if (!isBanner(position)) {
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
-                        binding.videoList.context,
+                        binding.root.context,
                         LinearLayoutManager.HORIZONTAL,
                         true
                     )
+
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -67,24 +69,16 @@ class HomeVideosAdapter(
                     adapter = horizontalAdapter
                 }
             } else {
-                //
-                binding.txtListHeader.visibility = View.GONE
-
-                val layoutParams = (binding.root?.layoutParams as? ViewGroup.MarginLayoutParams)
-                layoutParams?.setMargins(
-                    0,
-                    binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal),
-                    0,
-                    0
-                )
-                binding.root?.layoutParams = layoutParams
+                // banner list
+                binding.txtListHeader.visibility = View.INVISIBLE
 
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
-                        binding.videoList.context,
+                        binding.root.context,
                         LinearLayoutManager.HORIZONTAL,
                         true
                     )
+
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -94,16 +88,6 @@ class HomeVideosAdapter(
                         }
                     adapter = horizontalAdapter
                 }
-            }
-
-            if (position == 0) {
-                binding.txtListHeader.setPadding(
-                    0, binding.txtListHeader.context.resources.getDimensionPixelSize(
-                        R.dimen.home_video_list_padding_top
-                    ), 0, 0
-                )
-            } else {
-                binding.txtListHeader.setPadding(0, 0, 0, 0)
             }
         }
     }
