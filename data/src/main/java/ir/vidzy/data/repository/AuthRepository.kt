@@ -2,6 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.AuthDataSource
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.model.DependentUser
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
@@ -26,7 +27,12 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
 
     override suspend fun confirmOTP(
         code: String,
-        mobileNumber: String, name: String, age: Int, avatar: String?, isNewUser: Boolean, deviceID: String?
+        mobileNumber: String,
+        name: String,
+        age: Int,
+        avatar: String?,
+        isNewUser: Boolean,
+        deviceID: String?
     ): Result<Boolean> {
         return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
     }
@@ -50,5 +56,41 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
             active = active
         )
     }
+
+    override suspend fun requestOtpForParent(parentPhoneNumber: String , deviceId: String): Result<Unit> {
+        return authDataSource.requestOTPForParent(parentPhoneNumber , deviceId)
+    }
+
+    override suspend fun confirmParentOtpCode(
+        otpCode: String,
+        phoneNumber: String
+    ): Result<ConfirmOtpForParent> {
+        return authDataSource.confirmParentOtpCode(otpCode, phoneNumber)
+    }
+
+    override suspend fun getParentChildren(parentAccessToken : String): Result<List<DependentUser>> {
+        return authDataSource.getParentChildren(parentAccessToken)
+    }
+
+    override suspend fun childLogin(
+        mobile: String,
+        parentIdToken: String,
+        childSSOId: Long,
+        isNewUser: Boolean,
+        deviceId: String
+    ): Result<Boolean> {
+        return authDataSource.childLogin(mobile, parentIdToken, childSSOId, isNewUser, deviceId)
+    }
+
+    override suspend fun createChild(
+        parentAccessToken :String,
+        age: Int,
+        nickname: String,
+        avatar: String,
+        gender: Int
+    ): Result<Long> {
+        return authDataSource.createChild( parentAccessToken,age, nickname, avatar, gender)
+    }
+
 
 }

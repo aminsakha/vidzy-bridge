@@ -6,7 +6,7 @@
 
         <variable
             name="videoGroup"
-            type="ir.vidzy.app.model.VideoGroupModel" />
+            type="ir.vidzy.app.model.HomeGroupModel" />
 
     </data>
 

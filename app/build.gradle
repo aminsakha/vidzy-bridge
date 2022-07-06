@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 1
-def versionMinor = 2
+def versionMinor = 3
 def versionPatch = 0
-def versionDebug = 4
+def versionDebug = 2
 
 
 android {
@@ -32,6 +32,8 @@ android {
         buildConfigField "String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE
         buildConfigField "String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL
         buildConfigField "String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL
+        // deeplink
+        buildConfigField "String", "OPEN_VIDEO_DEEP_LINK", OPEN_VIDEO_DEEP_LINK
 
         // svg support
         vectorDrawables {
@@ -60,9 +62,13 @@ android {
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
             buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
+
+
+/*            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL*/
         }
 
         release {
@@ -70,6 +76,7 @@ android {
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

@@ -165,14 +165,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeNoData.hide()
     }
 
-    private fun shareUrl(): String {
-        return if (isBazaarVersion)
-            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
-        else
-            getString(R.string.video_deep_link_url) + viewModel.videoModel.entityId
-
-
-    }
+    private fun shareUrl() = BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
         video?.let {

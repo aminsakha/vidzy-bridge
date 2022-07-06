@@ -29,6 +29,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
+    suspend fun getHomeData (page: Int) = iVideoRepository.getHomeData(page)
+
     suspend fun searchForVideo(page: Int, videoName: String) =
         iVideoRepository.searchForVideo(page, videoName)
 

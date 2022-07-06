@@ -33,4 +33,21 @@ data class VideoItem(
     val videoHash: String?
 ) : ProductItem()
 
+
+data class HomeItem(
+    override val postId: Long,
+    override val entityId: Long,
+    override val cmsProductTypeUniqueId: String,
+    override val name: String,
+    override val description: String?,
+    override val price: Int,
+    override val imageHash: String?,
+    val userPostInfo: UserPostInfo?,
+    val videoHash: String?,
+    val jsonAnimationHash: String?,
+    val link: String?,
+    val gifHash: String?,
+    val order : Long
+):ProductItem()
+
 data class UserPostInfo(val favorite: Boolean)

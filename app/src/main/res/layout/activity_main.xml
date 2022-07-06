@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,16 +10,19 @@
     <!--Lists-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/homeLists"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:layout_alignParentLeft="true"
         android:layout_marginRight="@dimen/home_main_menu_home_recyclerview"
-        android:layout_toLeftOf="@+id/menuShowItemsShadow"
         android:alpha="0"
         android:clipToPadding="false"
         android:descendantFocusability="beforeDescendants"
         android:focusableInTouchMode="true"
-        android:paddingBottom="@dimen/margin_padding_xxLarge" />
+        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <!--MainMenu-->
@@ -28,7 +31,9 @@
         style="@style/ShadowLayout.Left"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_alignParentEnd="true">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/menuShowItems"
@@ -82,7 +87,10 @@
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/homeLoading"
         style="@style/LottieLoadingView"
-        android:layout_centerInParent="true" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <!--ShowMore-->
@@ -90,27 +98,33 @@
         android:id="@+id/btnShowMore"
         android:layout_width="@dimen/iconSize_xxLarge"
         android:layout_height="@dimen/iconSize_xxLarge"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginLeft="@dimen/margin_padding_large"
-        android:layout_marginBottom="@dimen/margin_padding_xNormal"
-        android:alpha="0"
+        android:layout_marginBottom="@dimen/margin_padding_small"
+        android:visibility="invisible"
         android:background="@drawable/bg_home_show_more"
-        tools:alpha="1">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible">
 
         <com.airbnb.lottie.LottieAnimationView
             style="@style/Lottie"
-            android:paddingTop="@dimen/margin_padding_tiny"
+            android:layout_width="match_parent"
+            android:paddingBottom="@dimen/margin_padding_tiny"
             app:lottie_rawRes="@raw/anim_show_more" />
 
     </FrameLayout>
 
-    <ir.vidzy.app.view.widget.NoData
+    <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/homeNoData"
         style="@style/NoData"
-        android:layout_centerInParent="true"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:alpha="1"
-        android:visibility="invisible" />
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
-</RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

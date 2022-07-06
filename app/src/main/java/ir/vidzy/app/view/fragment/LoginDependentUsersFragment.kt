@@ -60,7 +60,7 @@ class LoginDependentUsersFragment : BaseFragment() {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.username = dependentUser.username
                 viewModel.selectUserFromList()
-                viewModel.requestForOtp()
+                viewModel.clickOnChild(dependentUser)
             }
         }
         dependentUsersList.adapter = dependentUsersAdapter

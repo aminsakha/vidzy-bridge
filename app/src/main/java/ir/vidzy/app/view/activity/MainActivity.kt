@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -36,6 +37,8 @@ class MainActivity : BaseActivity() {
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
         private const val TOAST_DELAY_TIME: Long = 1000
+        private const val DEEPLINK_DOMAIN = "kidzy.land"
+
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -100,7 +103,7 @@ class MainActivity : BaseActivity() {
         homeLists.itemAnimator = null
         homeLists.itemAnimator?.changeDuration = 0
 
-        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
+        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
                     viewModel.sendClickOnVideo(video.title)
@@ -109,6 +112,9 @@ class MainActivity : BaseActivity() {
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
+        }, onBannerClick = { banner ->
+            // open deep link
+            handleBannerAction(banner)
         })
 
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -116,7 +122,7 @@ class MainActivity : BaseActivity() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 super.onScrolled(recyclerView, dx, dy)
 
-                if (!recyclerView.canScrollVertically(1) && dy > 0 ) {
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
                     //send event to firebase
                     viewModel.sendHomeScreenEndListEvent()
                 }
@@ -135,7 +141,11 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
             hideEmptyState()
             viewModel.loadHomeData()
         }
@@ -144,7 +154,7 @@ class MainActivity : BaseActivity() {
 
     private fun showServerEmptyState() {
         homeNoData.setData(
-            R.drawable.ic_no_connection,
+            R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry
         ) {
@@ -163,6 +173,11 @@ class MainActivity : BaseActivity() {
             btnShowMore.show()
         } else {
             btnShowMore.hide()
+        }
+
+        homeLists.adapter?.let {
+            if (it.itemCount == 0)
+                btnShowMore.hide()
         }
     }
 
@@ -224,7 +239,6 @@ class MainActivity : BaseActivity() {
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
             homeLoading.changeState(it)
-            btnShowMore.changeFadeState(!it)
             if (!it) {
                 homeLists.unFade()
             }
@@ -285,6 +299,7 @@ class MainActivity : BaseActivity() {
             homeLists.post {
                 try {
                     homeLists.scrollTo(0, 0)
+                    changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
                 } catch (e: Exception) {
                 }
             }
@@ -385,6 +400,8 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
+/*        val url = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/157954"
+        handleDeepLink(url, Uri.parse(url))*/
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
@@ -423,6 +440,17 @@ class MainActivity : BaseActivity() {
 
     private fun setDefaultIconToAvatar() {
         userAvatar.setIcon(R.mipmap.ic_default_avatar)
+    }
+
+
+    private fun handleBannerAction(banner: HomeModel) {
+        if (!banner.link.isNullOrEmpty()) {
+            if (banner.link.contains(DEEPLINK_DOMAIN)) {
+                handleDeepLink(banner.link, Uri.parse(banner.link))
+            } else {
+                openUrlInBrowser(banner.link)
+            }
+        }
     }
 
 }

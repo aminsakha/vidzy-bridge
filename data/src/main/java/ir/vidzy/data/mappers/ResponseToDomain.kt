@@ -20,6 +20,20 @@ internal fun ConfirmOTPResponse.toDomain(): User {
     )
 }
 
+
+internal fun ChildLoginResponse.toDomain(): User {
+    return User(
+        userId = userId,
+        token = accessToken,
+        username = username,
+        nickName = null,
+        firstName = null,
+        lastName = null,
+        avatar = null,
+        age = 1
+    )
+}
+
 internal fun DependentUsersResponse.toDomain(): DependentUser {
     return DependentUser(
         ssoId = ssoId,
@@ -29,6 +43,14 @@ internal fun DependentUsersResponse.toDomain(): DependentUser {
         nickname = nickname,
         privateInfo = privateInfo,
         userId = userId
+    )
+}
+
+internal fun ConfirmOtpForParentResponse.toDomain(): ConfirmOtpForParent {
+    return ConfirmOtpForParent(
+        parentAccessToken = accessToken,
+        parentRefreshToken = refreshToken,
+        parentTokenId = idToken
     )
 }
 
@@ -103,6 +125,42 @@ internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
         title,
         items = videos?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
 }
+
+internal fun HomePageItem.toDomain(hasSubscription: Boolean): HomeGroup {
+    return HomeGroup(
+        title,
+        items = homeItems?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
+}
+
+internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
+    var productType: ProductType = ProductType.Banner
+    if (!cmsProductTypeUniqueId.isNullOrBlank()) {
+        productType = when (cmsProductTypeUniqueId) {
+            "serial" -> ProductType.Serial
+            "season" -> ProductType.Season
+            "episode" -> ProductType.Episode
+            else -> ProductType.Film
+        }
+    }
+
+    return Home(
+        postId = postId,
+        entityId = entityId,
+        type = productType,
+        name = name,
+        description = description,
+        price = price,
+        hasSubscription = hasSubscription,
+        thumbnail = imageHash,
+        isFaved = userPostInfo?.favorite ?: kotlin.run { false },
+        videoHash = videoHash,
+        jsonAnimationHash = jsonAnimationHash,
+        link = link,
+        gifHash = gifHash,
+        order = order
+    )
+}
+
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
     Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
