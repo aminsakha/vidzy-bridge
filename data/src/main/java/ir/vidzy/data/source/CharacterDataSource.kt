@@ -4,15 +4,23 @@ import android.util.Log
 import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Character
+import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
-class CharacterDataSource @Inject constructor(private val characterApiService: CharacterApiService) {
+class CharacterDataSource @Inject constructor(
+    private val characterApiService: CharacterApiService,
+    private val vidzyPreferences: VidzyPreferences
+) {
 
     suspend fun getCollectionCharacter(page: Int, pageSize: Int = 50): Result<List<Character>> {
-        return when (val response = characterApiService.getCollectionCharacter(calculateOffsetFromPageNum(page), pageSize)) {
+        return when (val response = characterApiService.getCollectionCharacter(
+            calculateOffsetFromPageNum(page),
+            pageSize
+        )) {
             is NetworkResponse.Success -> {
                 if (response.body.result != null) {
                     if (!response.body.result.isNullOrEmpty()) {
@@ -40,6 +48,39 @@ class CharacterDataSource @Inject constructor(private val characterApiService: C
             0
         } else {
             (page - 1) * pageSize
+        }
+    }
+
+    suspend fun getCharacterDataList(
+        characterName: String, page: Int, pageSize: Int = 50
+    ): Result<List<Video>> {
+        return when (val response = characterApiService.getCharacterDataList(
+            characterName, calculateOffsetFromPageNum(page),
+            pageSize
+        )) {
+            is NetworkResponse.Success -> {
+                if (response.body.result != null) {
+                    if (!response.body.result.isNullOrEmpty()) {
+                        return Result.Success(response.body.result.map { item ->
+                            item.toDomain(
+                                vidzyPreferences.hasSubscription()
+                            )
+                        })
+                    }
+                }
+                Result.Error(Error.Unknown)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+
         }
     }
 }

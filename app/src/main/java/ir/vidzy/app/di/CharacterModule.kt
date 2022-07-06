@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.CharacterApiService
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.CharacterRepository
 import ir.vidzy.data.source.CharacterDataSource
 import ir.vidzy.domain.repository.ICharacterRepository
@@ -32,7 +33,8 @@ class CharacterModule {
 
     @Provides
     fun provideCharacterDataSource(
-        characterApiService: CharacterApiService
-    ) = CharacterDataSource(characterApiService)
+        characterApiService: CharacterApiService,
+        vidzyPreferences: VidzyPreferences
+    ) = CharacterDataSource(characterApiService, vidzyPreferences)
 
 }

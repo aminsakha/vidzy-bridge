@@ -74,13 +74,13 @@ class CollectionActivity : AppCompatActivity() {
             }
         })
 
-        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
         charactersList.layoutManager = characterLayoutManager
         charactersList.itemAnimator = DefaultItemAnimator()
         charactersList.setHasFixedSize(true)
         charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
             // got to character page
-
+            CharacterVideosActivity.showItems(this, character.title)
         })
     }
 

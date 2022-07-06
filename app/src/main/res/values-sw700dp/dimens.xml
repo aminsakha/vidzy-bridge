@@ -193,5 +193,7 @@
     <dimen name="row_horizontal_avatar_padding_margin">4dp</dimen>
     <dimen name="ic_play_mute_margin_right">97dp</dimen>
     <dimen name="login_dependent_users_list_height">400dp</dimen>
+    <dimen name="collection_character_width">130dp</dimen>
+    <dimen name="collection_character_height">130dp</dimen>
 
 </resources>
