@@ -253,8 +253,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showFreeVideosActivity() {
-        val intent = Intent(this, FreeVideosActivity::class.java)
-        startActivity(intent)
+        VideoGridListActivity.showActivity(this,VideoGridListActivity.FREE_VIDEOS_ACTIVITY_TYPE)
     }
 
     private fun showBuySubscription() {

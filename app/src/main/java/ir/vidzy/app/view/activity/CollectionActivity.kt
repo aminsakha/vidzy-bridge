@@ -80,7 +80,7 @@ class CollectionActivity : AppCompatActivity() {
         charactersList.setHasFixedSize(true)
         charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
             // got to character page
-            CharacterVideosActivity.showItems(this, character.title)
+            VideoGridListActivity.showActivity(this, VideoGridListActivity.CHARACTER_DATA_ACTIVITY_TYPE,character.title)
         })
     }
 
