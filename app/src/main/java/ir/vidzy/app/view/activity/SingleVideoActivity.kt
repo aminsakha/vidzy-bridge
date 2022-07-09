@@ -236,7 +236,9 @@ class SingleVideoActivity : BaseActivity() {
                 showBuySubscription()
             }, onFreeVideo = {
                 showFreeVideosActivity()
-            }, onClose = {})
+            }, onClose = {
+                removeSystemUi()
+            })
     }
 
     private fun showNeedToLogInDialog() {
@@ -249,7 +251,9 @@ class SingleVideoActivity : BaseActivity() {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             }, onFreeVideo = {
                 showFreeVideosActivity()
-            }, onClose = {})
+            }, onClose = {
+                removeSystemUi()
+            })
     }
 
     private fun showFreeVideosActivity() {
@@ -476,7 +480,9 @@ class SingleVideoActivity : BaseActivity() {
 
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(@NonNull transition: Transition?) {}
+            override fun onTransitionStart(@NonNull transition: Transition?) {
+                removeSystemUi()
+            }
             override fun onTransitionEnd(@NonNull transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
@@ -486,7 +492,6 @@ class SingleVideoActivity : BaseActivity() {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
-                    removeSystemUi()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
