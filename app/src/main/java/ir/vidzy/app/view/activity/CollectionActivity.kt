@@ -20,7 +20,7 @@ import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.android.synthetic.main.activity_free_videos.btnBack
 
 @AndroidEntryPoint
-class CollectionActivity : AppCompatActivity() {
+class CollectionActivity : BaseActivity() {
 
     private val viewModel: CollectionViewModel by viewModels()
 

@@ -29,6 +29,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -236,9 +237,7 @@ class SingleVideoActivity : BaseActivity() {
                 showBuySubscription()
             }, onFreeVideo = {
                 showFreeVideosActivity()
-            }, onClose = {
-                removeSystemUi()
-            })
+            }, onClose = {})
     }
 
     private fun showNeedToLogInDialog() {
@@ -251,9 +250,7 @@ class SingleVideoActivity : BaseActivity() {
                 showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
             }, onFreeVideo = {
                 showFreeVideosActivity()
-            }, onClose = {
-                removeSystemUi()
-            })
+            }, onClose = {})
     }
 
     private fun showFreeVideosActivity() {
@@ -311,15 +308,6 @@ class SingleVideoActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-    }
-
-    private fun removeSystemUi() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
     }
 
     /**
@@ -440,7 +428,6 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi()
         MusicManager.getInstance().pauseMusic()
         viewModel.checkForSubscription()
     }
@@ -481,7 +468,7 @@ class SingleVideoActivity : BaseActivity() {
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
             override fun onTransitionStart(@NonNull transition: Transition?) {
-                removeSystemUi()
+                removeSystemUi(window)
             }
             override fun onTransitionEnd(@NonNull transition: Transition?) {
                 if (isFullScreen) {
