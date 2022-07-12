@@ -90,6 +90,7 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
         videoIsLoading.value = true
+        checkForSubscription()
         getRelativeVideos()
     }
 
