@@ -113,8 +113,12 @@ class MainActivity : BaseActivity() {
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
         }, onBannerClick = { banner ->
+            // send fire base
+            viewModel.sendClickOnHomeBanner(banner.title)
             // open deep link
             handleBannerAction(banner)
+        }, scrolledToEndBannerList = {
+            viewModel.sendHomeBannerEndList()
         })
 
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
