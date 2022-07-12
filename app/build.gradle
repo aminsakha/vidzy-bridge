@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 1
 def versionMinor = 3
 def versionPatch = 0
-def versionDebug = 2
+def versionDebug = 6
 
 
 android {
@@ -207,7 +207,7 @@ dependencies {
     implementation deps.eventbus
 
     //  stream
-    implementation deps.video_stream
+    implementation deps.pod_stream
 }
 
 
