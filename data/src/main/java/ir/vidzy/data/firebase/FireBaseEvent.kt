@@ -50,6 +50,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
         private const val FIREBASE_HOME_SCREEN_END_LIST = "home_screen_end_list"
         private const val FIREBASE_COLLECTION_SCREEN_END_LIST = "collection_screen_end_list"
+        private const val FIREBASE_CLICK_ON_HOME_BANNER = "click_on_home_banner"
+        private const val FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST = "home_banner_end_list"
 
 
         // AdTrace
@@ -275,6 +277,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         if (!BuildConfig.DEBUG) {
             firebaseAnalytics.logEvent(key, bundle)
         }
+    }
+
+    fun clickOnHomeBannerEvent(parameter: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, parameter) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_HOME_BANNER, bundle)
+    }
+
+    fun scrolledToEndHomeEndList() {
+        sendFirebaseEvent(FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST)
     }
 
 }

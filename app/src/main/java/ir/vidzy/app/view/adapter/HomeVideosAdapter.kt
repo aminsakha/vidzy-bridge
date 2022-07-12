@@ -12,12 +12,14 @@ import ir.vidzy.app.model.HomeGroupModel
 import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.domain.model.ProductType
+import kotlinx.android.synthetic.main.activity_main.*
 
 
 class HomeVideosAdapter(
     objects: MutableList<HomeGroupModel>,
     val onBannerClick: (HomeModel) -> Unit,
-    val onVideoClick: (VideoModel) -> Unit
+    val onVideoClick: (VideoModel) -> Unit ,
+    val scrolledToEndBannerList: () -> Unit
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
 
@@ -88,6 +90,17 @@ class HomeVideosAdapter(
                         }
                     adapter = horizontalAdapter
                 }
+
+                binding.videoList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                        super.onScrolled(recyclerView, dx, dy)
+
+                        if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                            //send event to firebase
+                            scrolledToEndBannerList()
+                        }
+                    }
+                })
             }
         }
     }
