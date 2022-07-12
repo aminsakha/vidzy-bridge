@@ -253,7 +253,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showFreeVideosActivity() {
-        VideoGridListActivity.showActivity(this,VideoGridListActivity.FREE_VIDEOS_ACTIVITY_TYPE)
+        GridVideoListActivity.showFreeVideosActivity(this,GridVideoListActivity.FREE_VIDEOS_ACTIVITY_TYPE)
     }
 
     private fun showBuySubscription() {

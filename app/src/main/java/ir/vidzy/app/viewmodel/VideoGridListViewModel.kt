@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -24,9 +25,9 @@ class VideoGridListViewModel @Inject constructor(
 
     var characterName = ""
 
-    enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA }
+    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA }
 
-    val activityType: MutableLiveData<ActivityType> = MutableLiveData()
+    private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
     private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val videosUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -35,9 +36,6 @@ class VideoGridListViewModel @Inject constructor(
     private var hasMoreVideos = true
     private val itemsSize = 100
 
-    init {
-        resetData()
-    }
 
 
     fun resetData() {
@@ -47,42 +45,43 @@ class VideoGridListViewModel @Inject constructor(
         videosPageNum = 1
         hasMoreVideos = true
 
-        getActivityData()
+        getVideoList()
     }
 
-    fun setActivityType(activityType: ActivityType) {
-        this.activityType.value = activityType
-    }
-
-    fun getActivityType(): ActivityType? {
-        return this.activityType.value
-    }
-
-    fun getActivityData() {
-        when (activityType.value) {
-            ActivityType.FAVOURITE -> {
-                getFavouritesList()
+    fun setActivityType(activityType: String) {
+        when (activityType) {
+            GridVideoListActivity.FAVOURITE_ACTIVITY_TYPE -> {
+                this.activityType.value = ActivityType.FAVOURITE
             }
-            ActivityType.FREE_VIDEOS -> {
-                getFreeVideos()
+            GridVideoListActivity.FREE_VIDEOS_ACTIVITY_TYPE -> {
+                this.activityType.value = ActivityType.FREE_VIDEOS
             }
-            ActivityType.CHARACTER_DATA -> {
-                getCharacterDataList()
+            GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
+                this.activityType.value = ActivityType.CHARACTER_DATA
             }
         }
     }
 
-    private fun getFavouritesList() {
+    fun getVideoList() {
         if (isLoading() || !hasMoreVideos)
             return
 
         startLoading()
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCase.getFavourites(
-                pageNum = videosPageNum,
-                pageSize = itemsSize
-            )
-                .also { stopLoading() }) {
+            when (val response = when (activityType.value) {
+                ActivityType.FAVOURITE -> {
+                    favouriteRepositoryUseCase.getFavourites(
+                        pageNum = videosPageNum,
+                        pageSize = itemsSize
+                    )
+                }
+                ActivityType.CHARACTER_DATA -> {
+                    characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
+                }
+                else -> {
+                    videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
+                }
+            }.also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
@@ -90,86 +89,6 @@ class VideoGridListViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         if (result.size < itemsSize)
                             hasMoreVideos = false
-                        videos.value?.addAll(result)
-                        videosUpdated.value = result.toMutableList()
-                        videosPageNum += 1
-                    }
-                }
-                is Result.Error -> {
-                    when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            if (videosPageNum == 1)
-                                noVideosFound.value = true
-                            else
-                                hasMoreVideos = false
-
-                        }
-                        else -> handleError(response.error)
-                    }
-                }
-            }
-        }
-    }
-
-    private fun getCharacterDataList() {
-
-        if (isLoading() || !hasMoreVideos)
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val response =
-                characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum).also {
-                    stopLoading()
-                }) {
-
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        hasMoreVideos = false
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-                        videos.value?.addAll(result)
-                        videosUpdated.value = result.toMutableList()
-
-                        if (result.size < itemsSize)
-                            hasMoreVideos = false
-
-                        videosPageNum += 1
-                    }
-                }
-
-                is Result.Error -> {
-                    when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            if (videosPageNum == 1)
-                                noVideosFound.value = true
-                            else
-                                hasMoreVideos = false
-
-                        }
-                        else -> handleError(response.error)
-                    }
-                }
-
-            }
-        }
-    }
-
-    fun getFreeVideos() {
-        if (isLoading() || !hasMoreVideos)
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
-                .also { stopLoading() }) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        hasMoreVideos = false
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
                         videos.value?.addAll(result)
                         videosUpdated.value = result.toMutableList()
                         videosPageNum += 1
@@ -202,7 +121,7 @@ class VideoGridListViewModel @Inject constructor(
                 eventManager.enterFavouriteActivity()
             }
             ActivityType.FREE_VIDEOS -> {
-
+                eventManager.enterFreeVideosActivity()
             }
             ActivityType.CHARACTER_DATA -> {
 

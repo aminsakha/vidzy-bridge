@@ -16,7 +16,7 @@ import ir.vidzy.app.viewmodel.VideoGridListViewModel
 import kotlinx.android.synthetic.main.activity_grid_video_list.*
 
 @AndroidEntryPoint
-class VideoGridListActivity : BaseActivity() {
+class GridVideoListActivity : BaseActivity() {
 
 
     companion object {
@@ -27,8 +27,24 @@ class VideoGridListActivity : BaseActivity() {
 
         private const val CHARACTER_NAME = "character_name"
 
-        fun showActivity(context: Context, activityType: String, characterName: String = "") {
-            val intent = Intent(context, VideoGridListActivity::class.java)
+        fun showFavouritesActivity(context: Context, activityType: String) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, activityType)
+            context.startActivity(intent)
+        }
+
+        fun showFreeVideosActivity(context: Context, activityType: String) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, activityType)
+            context.startActivity(intent)
+        }
+
+        fun showCharacterVideosActivity(
+            context: Context,
+            activityType: String,
+            characterName: String
+        ) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE, activityType)
             intent.putExtra(CHARACTER_NAME, characterName)
             context.startActivity(intent)
@@ -37,6 +53,8 @@ class VideoGridListActivity : BaseActivity() {
 
     private val viewModel: VideoGridListViewModel by viewModels()
 
+    private var currentActivityType: String = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_grid_video_list)
@@ -44,24 +62,25 @@ class VideoGridListActivity : BaseActivity() {
         handleActivityTypeIntent()
         initViews()
         initObservers()
+        viewModel.resetData()
     }
 
     private fun handleActivityTypeIntent() {
         intent.getStringExtra(ACTIVITY_TYPE).let {
+            viewModel.setActivityType(it!!)
+            currentActivityType = it
             when (it) {
                 FAVOURITE_ACTIVITY_TYPE -> {
-                    viewModel.setActivityType(VideoGridListViewModel.ActivityType.FAVOURITE)
                     pageTitle.text = resources.getString(R.string.favourites_title)
                     // noData
-                    favouritesNoData.setData(
+                    videosNoData.setData(
                         R.drawable.ic_no_video,
                         R.string.favourites_not_found_error
                     )
                 }
                 FREE_VIDEOS_ACTIVITY_TYPE -> {
-                    viewModel.setActivityType(VideoGridListViewModel.ActivityType.FREE_VIDEOS)
                     pageTitle.text = resources.getString(R.string.free_videos_title)
-                    favouritesNoData.setData(
+                    videosNoData.setData(
                         R.drawable.ic_no_video,
                         R.string.video_list_not_found
                     )
@@ -72,8 +91,7 @@ class VideoGridListActivity : BaseActivity() {
                         pageTitle.text =
                             getString(R.string.page_title_character_name, characterName)
                     }
-                    viewModel.setActivityType(VideoGridListViewModel.ActivityType.CHARACTER_DATA)
-                    favouritesNoData.setData(
+                    videosNoData.setData(
                         R.drawable.ic_no_video,
                         R.string.video_list_not_found
                     )
@@ -90,12 +108,12 @@ class VideoGridListActivity : BaseActivity() {
         // search list
         val rowCount = getListsGridSize()
         val layoutManager = RtlGridLayoutManager(this, rowCount)
-        favouritesList.layoutManager = layoutManager
-        favouritesList.itemAnimator = DefaultItemAnimator()
-        favouritesList.setHasFixedSize(true)
+        videosList.layoutManager = layoutManager
+        videosList.itemAnimator = DefaultItemAnimator()
+        videosList.setHasFixedSize(true)
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
-        favouritesList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
+        videosList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             viewModel.sendClickOnVideo(video.title)
 
             when {
@@ -104,10 +122,10 @@ class VideoGridListActivity : BaseActivity() {
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
         })
-        favouritesList.addOnScrollListener(object :
+        videosList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
-                viewModel.getActivityData()
+                viewModel.getVideoList()
             }
         })
 
@@ -118,23 +136,12 @@ class VideoGridListActivity : BaseActivity() {
 
     private fun initObservers() {
 
-        viewModel.activityType.observe(this) {
-            when (it) {
-                VideoGridListViewModel.ActivityType.FAVOURITE -> {
-                }
-                VideoGridListViewModel.ActivityType.FREE_VIDEOS -> {
-                }
-                VideoGridListViewModel.ActivityType.CHARACTER_DATA -> {
-                }
-            }
-        }
-
         viewModel.loading.observe(this) { isLoading ->
-            favouritesLoading.changeState(isLoading)
+            videosLoading.changeState(isLoading)
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (viewModel.getActivityType() == VideoGridListViewModel.ActivityType.FAVOURITE) {
+            if (currentActivityType == FAVOURITE_ACTIVITY_TYPE) {
                 if (notLoggedIn) {
                     goToLoginActivity()
                     finish()
@@ -144,14 +151,14 @@ class VideoGridListActivity : BaseActivity() {
         }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            favouritesList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
+            videosList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
         }
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                favouritesNoData.unFade()
+                videosNoData.unFade()
             } else {
-                favouritesNoData.fade()
+                videosNoData.fade()
             }
         }
     }
@@ -165,10 +172,8 @@ class VideoGridListActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        favouritesList.adapter?.let {
+        videosList.adapter?.let {
             (it as GridVideoListAdapter).clear()
         }
-
-        viewModel.resetData()
     }
 }

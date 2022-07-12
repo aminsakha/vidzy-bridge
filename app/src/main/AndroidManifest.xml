@@ -80,7 +80,7 @@
             android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
-            android:name=".view.activity.VideoGridListActivity"
+            android:name=".view.activity.GridVideoListActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG" />
         <activity
