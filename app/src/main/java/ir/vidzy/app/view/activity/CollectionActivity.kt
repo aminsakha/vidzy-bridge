@@ -82,6 +82,18 @@ class CollectionActivity : AppCompatActivity() {
             // got to character page
             GridVideoListActivity.showCharacterVideosActivity(this, GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE,character.title)
         })
+
+        charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                    //send event to firebase
+                    viewModel.sendCharactersScreenEndListEvent()
+                }
+            }
+        })
     }
 
     private fun initObservers() {

@@ -30,7 +30,8 @@ class CollectionViewModel @Inject constructor(
     private var hasMoreSerials = true
     private val itemsSize = 100
 
-    var canSendCollectionListEvent = true
+    private var canSendCollectionListEvent = true
+    private var canSendCharactersListEvent = true
 
     private val characters: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
     val charactersUpdated: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
@@ -157,6 +158,13 @@ class CollectionViewModel @Inject constructor(
         if (canSendCollectionListEvent) {
             eventManager.collectionScreenEndList()
             canSendCollectionListEvent = false
+        }
+    }
+
+    fun sendCharactersScreenEndListEvent() {
+        if (canSendCharactersListEvent) {
+            eventManager.charactersListEndList()
+            canSendCharactersListEvent = false
         }
     }
 }

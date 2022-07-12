@@ -37,7 +37,6 @@ class VideoGridListViewModel @Inject constructor(
     private val itemsSize = 100
 
 
-
     fun resetData() {
         videos.value = arrayListOf()
         videosUpdated.value = arrayListOf()
@@ -124,7 +123,7 @@ class VideoGridListViewModel @Inject constructor(
                 eventManager.enterFreeVideosActivity()
             }
             ActivityType.CHARACTER_DATA -> {
-
+                eventManager.enterCharacterDataActivity(characterName)
             }
         }
     }
