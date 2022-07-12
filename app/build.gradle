@@ -204,12 +204,10 @@ dependencies {
     implementation deps.exo_player
     implementation deps.exo_player_hls
 
-
-    //Stream
-//  implementation deps.pod_stream
-    implementation files('libs/sdk-stream-release-v1.4-1-SNAPSHOT.aar')
-
     implementation deps.eventbus
+
+    //  stream
+    implementation deps.video_stream
 }
 
 
