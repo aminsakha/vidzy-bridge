@@ -103,11 +103,13 @@ class CollectionActivity : BaseActivity() {
         collectionNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
-            R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.getAllSerials()
-        }
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            }
+        )
         collectionNoData.show()
     }
 
@@ -119,11 +121,13 @@ class CollectionActivity : BaseActivity() {
         collectionNoData.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
-            R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.getAllSerials()
-        }
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            })
+
         collectionNoData.show()
     }
 }

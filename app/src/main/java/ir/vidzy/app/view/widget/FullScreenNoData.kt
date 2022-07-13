@@ -16,6 +16,7 @@ import kotlinx.android.synthetic.main.widget_no_data_fullscreen.view.*
 class FullScreenNoData : FrameLayout {
 
     private var buttonClickListener: OnClickListener? = null
+    private var backClickListener: OnClickListener? = null
 
     constructor(context: Context?) : super(context!!) {
         initialView()
@@ -42,6 +43,10 @@ class FullScreenNoData : FrameLayout {
         btnNoDataAction.setVidzyClickListener {
             buttonClickListener?.onClick(btnNoDataAction)
         }
+
+        btnBack.setVidzyClickListener {
+            backClickListener?.onClick(btnBack)
+        }
     }
 
     /**
@@ -56,7 +61,8 @@ class FullScreenNoData : FrameLayout {
         @DrawableRes icon: Int,
         @StringRes title: Int,
         @StringRes buttonText: Int,
-        buttonClickListener: OnClickListener?
+        buttonClickListener: OnClickListener?,
+        backClickListener: OnClickListener?
     ) {
         imgBackground.visibility = VISIBLE
         imgBackground.setImageResource(icon)
@@ -65,5 +71,6 @@ class FullScreenNoData : FrameLayout {
         btnNoDataAction.text = context.getString(buttonText)
         btnNoDataAction.visibility = VISIBLE
         this.buttonClickListener = buttonClickListener
+        this.backClickListener = backClickListener
     }
 }

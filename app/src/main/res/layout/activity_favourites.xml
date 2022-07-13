@@ -1,41 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:paddingTop="@dimen/content_top_padding">
+    android:layout_height="match_parent">
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/ImageButton"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xxxNormal"
         app:ib_icon="@drawable/ic_back_button" />
+
 
     <TextView
         style="@style/Text.White.Bold"
         android:layout_width="match_parent"
-        android:layout_alignTop="@+id/btnBack"
-        android:layout_alignBottom="@+id/btnBack"
-        android:textSize="@dimen/text_size_header"
+        app:layout_constraintTop_toTopOf="@+id/btnBack"
+        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
+        android:gravity="center"
         android:text="@string/favourites_title"
-        android:gravity="center" />
+        android:textSize="@dimen/text_size_header" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/favouritesList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingTop="@dimen/margin_padding_large"
-        android:layout_below="@+id/btnBack" />
+        app:layout_constraintTop_toBottomOf="@id/btnBack"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"/>
+
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/favouritesLoading"
         style="@style/LottieLoadingView"
-        android:layout_centerInParent="true" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+
 
     <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/favNoData"
+        style="@style/NoData"
+        android:layout_centerInParent="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/favouritesNoData"
         style="@style/NoData"
-        android:layout_centerInParent="true" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="1"
+        android:visibility="invisible"
+        android:layout_centerInParent="true"/>
 
-</RelativeLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
