@@ -29,6 +29,7 @@
         android:textSize="@dimen/text_size_xNormal"
         android:layout_marginLeft="@dimen/nodata_side_margin"
         android:paddingTop="@dimen/content_top_padding"
+        android:gravity="center"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:layout_marginRight="@dimen/nodata_side_margin"
         app:layout_constraintEnd_toEndOf="parent"

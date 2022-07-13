@@ -15,7 +15,7 @@
     <dimen name="text_size_xLarge">26dp</dimen>
     <dimen name="text_size_xxLarge">28dp</dimen>
     <dimen name="text_size_huge">32dp</dimen>
-    <dimen name="text_size_dialog">16dp</dimen>
+    <dimen name="text_size_dialog">14dp</dimen>
     <dimen name="text_size_dialog_tittle">18dp</dimen>
     <dimen name="text_size_dialog_txt">14dp</dimen>
 
