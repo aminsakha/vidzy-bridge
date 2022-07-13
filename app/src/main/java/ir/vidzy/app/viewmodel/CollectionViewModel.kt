@@ -80,6 +80,7 @@ class CollectionViewModel @Inject constructor(
 
     private fun handleNoSerials(error: Error? = null) {
         if (serialPageNum == 1) {
+            noVideosFound.value = true
             serialEmptyState.postValue(
                 when (error) {
                     is Error.Internet -> EmptyStateCause.Internet
