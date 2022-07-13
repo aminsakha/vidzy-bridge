@@ -15,7 +15,7 @@ import kotlinx.android.synthetic.main.activity_free_videos.*
 
 
 @AndroidEntryPoint
-class FreeVideosActivity : AppCompatActivity() {
+class FreeVideosActivity : BaseActivity() {
 
 
     private val viewModel: FreeVideosViewModel by viewModels()
