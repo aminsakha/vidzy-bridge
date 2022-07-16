@@ -2,16 +2,17 @@ package ir.vidzy.app.view.activity
 
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FreeVideosViewModel
 import kotlinx.android.synthetic.main.activity_free_videos.*
+import kotlinx.android.synthetic.main.activity_free_videos.btnBack
 
 
 @AndroidEntryPoint
@@ -71,5 +72,47 @@ class FreeVideosActivity : BaseActivity() {
                 freeVideosNoData.fade()
             }
         }
+
+        viewModel.videoEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+    }
+
+    private fun showNoInternetEmptyState() {
+        freeVideosNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getFreeVideos()
+            }
+        )
+        freeVideosNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        freeVideosNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        freeVideosNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getFreeVideos()
+            }
+        )
+        freeVideosNoData.show()
     }
 }

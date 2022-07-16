@@ -8,11 +8,9 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
@@ -81,6 +79,16 @@ class CollectionActivity : BaseActivity() {
             collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
         }
 
+        viewModel.serialEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+
+
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 collectionNoData.unFade()
@@ -88,5 +96,38 @@ class CollectionActivity : BaseActivity() {
                 collectionNoData.fade()
             }
         }
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            }
+        )
+        collectionNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        collectionNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            })
+
+        collectionNoData.show()
     }
 }

@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
@@ -36,7 +37,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun initViews() {
         // noData
-        favouritesNoData.setData(R.drawable.ic_no_video, R.string.favourites_not_found_error)
+        favNoData.setData(R.drawable.ic_no_video, R.string.favourites_not_found_error)
 
         //firebase event
         viewModel.enterFavouriteActivity()
@@ -89,6 +90,17 @@ class FavouritesActivity : BaseActivity() {
                 favouritesNoData.fade()
             }
         }
+
+        viewModel.serialEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                EmptyStateCause.Data -> favNoData.unFade()
+                else -> showServerEmptyState()
+            }
+        }
+
+
     }
 
 
@@ -105,5 +117,40 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.resetData()
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        favouritesNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getFavouritesList()
+            }
+        )
+        favouritesNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        favouritesNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        favouritesNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getFavouritesList()
+            }
+        )
+        favouritesNoData.show()
     }
 }

@@ -149,10 +149,13 @@ class MainActivity : BaseActivity() {
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
             R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
         homeNoData.show()
     }
 
@@ -161,10 +164,13 @@ class MainActivity : BaseActivity() {
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
         homeNoData.show()
     }
 

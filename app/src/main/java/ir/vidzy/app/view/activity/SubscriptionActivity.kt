@@ -29,7 +29,11 @@ class SubscriptionActivity : BaseActivity() {
         private const val EXTRA_SELECTED_ID = "selected_id_extra"
 
 
-        fun showSubscription(context: Context, redirectUrl: String, selectedSubscriptionId: Long? = null) {
+        fun showSubscription(
+            context: Context,
+            redirectUrl: String,
+            selectedSubscriptionId: Long? = null
+        ) {
             val intent = Intent(context, SubscriptionActivity::class.java)
             intent.putExtra(EXTRA_SELECTED_ID, selectedSubscriptionId)
             intent.putExtra(EXTRA_REDIRECT_URL, redirectUrl)
@@ -114,8 +118,11 @@ class SubscriptionActivity : BaseActivity() {
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggin ->
-            if (notLoggin)
+            if (notLoggin){
+                viewModel.setSelectedPlan(null)
+                setActionButtonText(getString(R.string.subscription_plan_button_title))
                 showLoginActivity(true)
+            }
         }
 
         viewModel.paymentUrl.observe(this) { url ->
@@ -128,8 +135,11 @@ class SubscriptionActivity : BaseActivity() {
         }
 
         viewModel.paymentIsSuccessful.observe(this) { isSuccessful ->
-            if (isSuccessful){
-                DialogManager.showInformationDialog(this, getString(R.string.subscription_payment_link_send_to_parent)) {
+            if (isSuccessful) {
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.subscription_payment_link_send_to_parent)
+                ) {
                     finish()
                 }
             }
@@ -171,8 +181,8 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        if(viewModel.hasSubscription()) {
+        viewModel.loadSubscriptionsPlans()
+        if (viewModel.hasSubscription()) {
             Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
             finish()
         }

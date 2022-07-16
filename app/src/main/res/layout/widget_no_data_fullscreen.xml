@@ -14,12 +14,22 @@
         android:scaleType="centerCrop"
         android:layout_height="0dp" />
 
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xxxNormal"
+        app:ib_icon="@drawable/ic_back_button" />
+
     <TextView
         android:id="@+id/txtTitle"
         style="@style/Text.White.Bold"
         android:textSize="@dimen/text_size_xNormal"
         android:layout_marginLeft="@dimen/nodata_side_margin"
         android:paddingTop="@dimen/content_top_padding"
+        android:gravity="center"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:layout_marginRight="@dimen/nodata_side_margin"
         app:layout_constraintEnd_toEndOf="parent"
