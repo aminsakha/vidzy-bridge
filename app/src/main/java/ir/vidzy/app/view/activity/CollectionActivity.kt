@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -22,7 +24,7 @@ import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.android.synthetic.main.activity_free_videos.btnBack
 
 @AndroidEntryPoint
-class CollectionActivity : AppCompatActivity() {
+class CollectionActivity : BaseActivity() {
 
     private val viewModel: CollectionViewModel by viewModels()
 
@@ -37,7 +39,6 @@ class CollectionActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
-
 
         viewModel.enterCollectionActivity()
         val rowCount = 5
@@ -118,6 +119,16 @@ class CollectionActivity : AppCompatActivity() {
 
         }
 
+        viewModel.serialEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+
+
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 collectionNoData.unFade()
@@ -125,5 +136,38 @@ class CollectionActivity : AppCompatActivity() {
                 collectionNoData.fade()
             }
         }
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            }
+        )
+        collectionNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        collectionNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            })
+
+        collectionNoData.show()
     }
 }

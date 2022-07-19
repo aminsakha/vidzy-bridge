@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
@@ -73,6 +74,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         lifecycleScope.launch {
             MusicManager.getInstance().resumeMusic()
         }
+        removeSystemUi(window)
     }
 
     override fun onPause() {

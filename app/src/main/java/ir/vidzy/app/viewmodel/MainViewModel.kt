@@ -61,7 +61,8 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    var canSendHomeListEvent = true
+    private var canSendHomeListEvent = true
+    private var canSendBannerListEvent = true
 
 
     init {
@@ -125,7 +126,7 @@ class MainViewModel @Inject constructor(
                     if (!response.data.isNullOrEmpty()) {
                         homeVideos.value = response.data.map { it.toPresentation() }.toMutableList()
                         videosPageNumber += 1
-                    }else{
+                    } else {
                         handleNoVideo()
                     }
                 }
@@ -360,10 +361,31 @@ class MainViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
+
+    /**
+     * Firebase send events methods
+     */
     fun sendHomeScreenEndListEvent() {
         if (canSendHomeListEvent) {
             eventManager.homeScreenEndList()
             canSendHomeListEvent = false
+        }
+    }
+
+    /**
+     * Firebase send events methods
+     */
+    fun sendClickOnHomeBanner(parameter: String) {
+        eventManager.clickOnHomeBannerEvent(parameter)
+    }
+
+    /**
+     * Firebase send events methods
+     */
+    fun sendHomeBannerEndList() {
+        if (canSendBannerListEvent) {
+            eventManager.scrolledToEndHomeEndList()
+            canSendBannerListEvent = false
         }
     }
 

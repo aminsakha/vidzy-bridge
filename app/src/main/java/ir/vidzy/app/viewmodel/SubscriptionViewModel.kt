@@ -52,7 +52,6 @@ class SubscriptionViewModel @Inject constructor(
     init {
         paymentIsSuccessful.value = false
         showSelectPlanState()
-        loadSubscriptionsPlans()
     }
 
     /**
@@ -101,7 +100,7 @@ class SubscriptionViewModel @Inject constructor(
     fun selectedPlanName(): String? = selectedPlan?.name
 
 
-    private fun loadSubscriptionsPlans() {
+     fun loadSubscriptionsPlans() {
         if (isLoading())
             return
 
@@ -118,7 +117,7 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun setSelectedPlan(plan: SubscriptionModel) {
+    fun setSelectedPlan(plan: SubscriptionModel?) {
         voucher = ""
         selectedPlan = plan
         calculatePrices()

@@ -29,6 +29,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -308,15 +309,6 @@ class SingleVideoActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
     }
 
-    private fun removeSystemUi() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-    }
-
     /**
      * Relative videos
      */
@@ -435,9 +427,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi()
         MusicManager.getInstance().pauseMusic()
-        viewModel.checkForSubscription()
     }
 
     override fun onStop() {
@@ -475,7 +465,9 @@ class SingleVideoActivity : BaseActivity() {
 
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(@NonNull transition: Transition?) {}
+            override fun onTransitionStart(@NonNull transition: Transition?) {
+                removeSystemUi(window)
+            }
             override fun onTransitionEnd(@NonNull transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
@@ -485,7 +477,6 @@ class SingleVideoActivity : BaseActivity() {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
-                    removeSystemUi()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
