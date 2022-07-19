@@ -27,25 +27,24 @@ class GridVideoListActivity : BaseActivity() {
 
         private const val CHARACTER_NAME = "character_name"
 
-        fun showFavouritesActivity(context: Context, activityType: String) {
+        fun showFavouritesActivity(context: Context) {
             val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, activityType)
+            intent.putExtra(ACTIVITY_TYPE, FAVOURITE_ACTIVITY_TYPE)
             context.startActivity(intent)
         }
 
-        fun showFreeVideosActivity(context: Context, activityType: String) {
+        fun showFreeVideosActivity(context: Context) {
             val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, activityType)
+            intent.putExtra(ACTIVITY_TYPE, FREE_VIDEOS_ACTIVITY_TYPE)
             context.startActivity(intent)
         }
 
         fun showCharacterVideosActivity(
             context: Context,
-            activityType: String,
             characterName: String
         ) {
             val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, activityType)
+            intent.putExtra(ACTIVITY_TYPE, CHARACTER_DATA_ACTIVITY_TYPE)
             intent.putExtra(CHARACTER_NAME, characterName)
             context.startActivity(intent)
         }
