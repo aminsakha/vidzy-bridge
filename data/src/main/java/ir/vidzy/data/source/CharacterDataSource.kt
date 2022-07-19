@@ -68,7 +68,7 @@ class CharacterDataSource @Inject constructor(
                         })
                     }
                 }
-                Result.Error(Error.Unknown)
+                Result.Error(Error.NotFound)
             }
 
             is NetworkResponse.ApiError -> {

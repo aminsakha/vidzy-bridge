@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
@@ -14,6 +15,7 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
 import kotlinx.android.synthetic.main.activity_grid_video_list.*
+import kotlinx.android.synthetic.main.activity_grid_video_list.btnBack
 
 @AndroidEntryPoint
 class GridVideoListActivity : BaseActivity() {
@@ -153,11 +155,12 @@ class GridVideoListActivity : BaseActivity() {
             videosList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
         }
 
-        viewModel.noVideosFound.observe(this) {
-            if (it) {
-                videosNoData.unFade()
-            } else {
-                videosNoData.fade()
+        viewModel.videoEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                EmptyStateCause.Data -> videosNoData.unFade()
+                else -> showServerEmptyState()
             }
         }
     }
@@ -174,5 +177,40 @@ class GridVideoListActivity : BaseActivity() {
         videosList.adapter?.let {
             (it as GridVideoListAdapter).clear()
         }
+
+        viewModel.resetData()
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        videoFullScreenNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getVideoList()
+            }
+        )
+        videoFullScreenNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        videoFullScreenNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        videoFullScreenNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getVideoList()
+            }
+        )
+        videoFullScreenNoData.show()
     }
 }

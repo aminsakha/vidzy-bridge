@@ -47,7 +47,6 @@
 
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/videosNoData"
-        android:id="@+id/favNoData"
         style="@style/NoData"
         android:layout_centerInParent="true"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -56,7 +55,7 @@
         app:layout_constraintTop_toTopOf="parent"/>
 
     <ir.vidzy.app.view.widget.FullScreenNoData
-        android:id="@+id/favouritesNoData"
+        android:id="@+id/videoFullScreenNoData"
         style="@style/NoData"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
