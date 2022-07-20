@@ -22,7 +22,7 @@ data class HomeModel(
     val jsonAnimationHash: String?,
     val link: String?,
     val gifHash: String?,
-    val order : Long
+    val order: Long
 ) : Parcelable {
 
     fun isPremium(): Boolean = price > 0
@@ -37,6 +37,9 @@ data class HomeModel(
 
 }
 
-data class HomeGroupModel(val title: String, val items: MutableList<HomeModel>)
+data class HomeGroupModel(val title: String, val items: MutableList<HomeModel> , val type: ProductType  ){
+
+    fun isBannerGroup() :Boolean = type == ProductType.Banner
+}
 
 class HomeErrorModel(val errorMessage: String, val errorCode: Int)

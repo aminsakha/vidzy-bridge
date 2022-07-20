@@ -37,12 +37,6 @@ class HomeVideosAdapter(
             holder.bind(getItem(position), position)
     }
 
-    private fun isBanner(position: Int): Boolean {
-        if (getItem(position).items[0]?.type == ProductType.Banner) {
-            return true
-        }
-        return false
-    }
 
 
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
@@ -52,7 +46,7 @@ class HomeVideosAdapter(
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
 
-            if (!isBanner(position)) {
+            if (!videoGroupModel.isBannerGroup()) {
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
                         binding.root.context,
