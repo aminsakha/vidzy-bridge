@@ -482,7 +482,7 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.confirmOTP(
                     code = otpCode,
                     mobileNumber = mobileNumber,
-                    name = username,
+                    name = nickname.value.toString(),
                     age = userAge,
                     avatar = userAvatar,
                     deviceId = deviceId,
@@ -560,20 +560,22 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.createChild(
-                    parentToken,
-                    nickname = nickname.value.toString()
+                    parentToken = parentToken,
+                    mobileNumber = mobileNumber,
+                    nickname = nickname.value.toString(),
+                    idToken = idToken,
+                    deviceId = deviceId,
+                    avatar = userAvatar,
+                    age = userAge
                 )) {
                 is Result.Success -> {
-                    result.data.let {
-                        ssoId = it
-                        childLogin()
-                    }
+                    showSuccessLogin()
                 }
                 is Result.Error -> {
-                    stopLoading()
                     errorEvent.value = result.error.toEvent()
                 }
             }
+            stopLoading()
         }
     }
 
@@ -584,13 +586,9 @@ class LoginViewModel @Inject constructor(
                 authRepositoryUseCase.childLogin(
                     parentToken = parentToken,
                     mobileNumber = mobileNumber,
-                    idToken = idToken,
+                    tokenId = idToken,
                     ssoId = ssoId,
-                    nickname = nickname.value.toString(),
-                    age = userAge,
-                    avatar = userAvatar,
-                    deviceId = deviceId,
-                    isNewUser = isNewUser
+                    deviceId = deviceId
                 )) {
                 is Result.Success -> {
                     getTokenEvent()

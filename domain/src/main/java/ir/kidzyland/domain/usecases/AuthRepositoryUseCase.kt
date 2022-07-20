@@ -18,20 +18,29 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
     suspend fun verifyOtpForParent(code: String, mobileNumber: String) =
         authRepository.verifyOtpForParent(code, mobileNumber)
 
-    suspend fun createChild (parentToken : String, nickname : String) = authRepository.createChild(parentToken, nickname)
+    suspend fun createChild(
+        parentToken: String,
+        mobileNumber: String,
+        idToken: String,
+        deviceId: String,
+        nickname: String,
+        avatar: String?,
+        age: Int
+    ) = authRepository.createChild(parentToken, mobileNumber, idToken, deviceId, nickname, avatar, age)
 
     suspend fun childLogin(
         parentToken: String,
         mobileNumber: String,
-        idToken : String,
+        tokenId: String,
         ssoId: Long,
-        nickname : String,
-        age: Int,
-        avatar: String?,
         deviceId: String,
-        isNewUser: Boolean
-    ) = authRepository.childLogin(parentToken, mobileNumber, idToken, ssoId, nickname, age, avatar, deviceId, isNewUser)
-
+    ) = authRepository.childLogin(
+        parentToken,
+        mobileNumber,
+        tokenId,
+        ssoId,
+        deviceId,
+    )
     suspend fun confirmOTP(
         code: String,
         mobileNumber: String,

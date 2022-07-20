@@ -21,7 +21,7 @@ internal fun VerifyOtpForParentResponse.toDomain(): User {
 /**
  *  DependentUser
  */
-internal fun ChildLoginResponse.toDomain(nickname: String): User {
+internal fun ChildLoginResponse.toDomain(): User {
     return User(
         userId = userId,
         username = username,
@@ -29,7 +29,19 @@ internal fun ChildLoginResponse.toDomain(nickname: String): User {
         firstName = null,
         lastName = null,
         picture = null,
-        age = 0
+        age = age
+    )
+}
+
+internal fun CreateChildResponse.toDomain(): User {
+    return User(
+        userId = userId.toLong(),
+        username = username,
+        nickName = nickname,
+        firstName = null,
+        lastName = null,
+        picture = null,
+        age = age
     )
 }
 
