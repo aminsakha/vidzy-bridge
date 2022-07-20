@@ -16,6 +16,7 @@
 
 
     <TextView
+        android:id="@+id/pageTitle"
         style="@style/Text.White.Bold"
         android:layout_width="match_parent"
         app:layout_constraintTop_toTopOf="@+id/btnBack"
@@ -25,7 +26,7 @@
         android:textSize="@dimen/text_size_header" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/favouritesList"
+        android:id="@+id/videosList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
@@ -35,7 +36,7 @@
 
 
     <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/favouritesLoading"
+        android:id="@+id/videosLoading"
         style="@style/LottieLoadingView"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintRight_toRightOf="parent"
@@ -45,7 +46,7 @@
 
 
     <ir.vidzy.app.view.widget.NoData
-        android:id="@+id/favNoData"
+        android:id="@+id/videosNoData"
         style="@style/NoData"
         android:layout_centerInParent="true"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -54,7 +55,7 @@
         app:layout_constraintTop_toTopOf="parent"/>
 
     <ir.vidzy.app.view.widget.FullScreenNoData
-        android:id="@+id/favouritesNoData"
+        android:id="@+id/videoFullScreenNoData"
         style="@style/NoData"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

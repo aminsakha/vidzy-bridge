@@ -268,3 +268,11 @@ internal fun PromotionResponse.toDomain(): Promotion? {
     return Promotion(entityId, name, description, link, hash, promotionType)
 
 }
+
+/**
+ * character
+ */
+internal fun CharacterItem.toDomain(): Character {
+    return Character(title = title, image = image)
+}
+

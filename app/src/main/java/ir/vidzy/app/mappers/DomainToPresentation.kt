@@ -1,6 +1,7 @@
 package ir.vidzy.app.mappers
 
 import ir.vidzy.app.model.*
+import ir.vidzy.data.model.response.CharacterItem
 import ir.vidzy.domain.model.*
 
 /**
@@ -154,4 +155,13 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
 
 internal fun Promotion.toPresentation(): PromotionModel {
     return PromotionModel(id, title, description, link, hash, type)
+
+
+}
+
+/**
+ * character
+ */
+internal fun Character.toPresentation(): CharacterModel {
+    return CharacterModel(title = title, image = image)
 }

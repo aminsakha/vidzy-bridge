@@ -20,7 +20,10 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
-
+        <activity
+            android:name=".view.activity.CharacterVideosActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"/>
         <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
@@ -69,15 +72,15 @@
             android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.CrashActivity"
-            android:theme="@style/Vidzy.Transparent"
-            android:launchMode="singleInstance"/>
+            android:launchMode="singleInstance"
+            android:theme="@style/Vidzy.Transparent" />
         <activity
             android:name=".view.activity.SubscriptionActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
-            android:name=".view.activity.FavouritesActivity"
+            android:name=".view.activity.GridVideoListActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Vidzy.SimpleBG" />
         <activity
@@ -115,18 +118,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".view.activity.CollectionActivity"
             android:exported="false"
-            android:screenOrientation="landscape"/>
-
+            android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.FreeVideosActivity"
             android:exported="false"
-            android:screenOrientation="landscape" />
-
-        <!-- file provider -->
+            android:screenOrientation="landscape" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

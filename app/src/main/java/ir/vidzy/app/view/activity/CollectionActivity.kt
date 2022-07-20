@@ -1,16 +1,22 @@
 package ir.vidzy.app.view.activity
 
 import android.os.Bundle
-import android.util.Log
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.view.adapter.CharactersAdapter
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
@@ -68,6 +74,27 @@ class CollectionActivity : BaseActivity() {
                 }
             }
         })
+
+        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
+        charactersList.layoutManager = characterLayoutManager
+        charactersList.itemAnimator = DefaultItemAnimator()
+        charactersList.setHasFixedSize(true)
+        charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
+            // got to character page
+            GridVideoListActivity.showCharacterVideosActivity(this,character.title)
+        })
+
+        charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                    //send event to firebase
+                    viewModel.sendCharactersScreenEndListEvent()
+                }
+            }
+        })
     }
 
     private fun initObservers() {
@@ -77,6 +104,19 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.serialsUpdated.observe(this) { videos ->
             collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
+        }
+
+        viewModel.charactersUpdated.observe(this) { characters ->
+            charactersList.adapter?.let { (it as CharactersAdapter).addAll(characters) }
+        }
+
+        viewModel.hasAnyCharacter.observe(this) {
+            if (!it) {
+                charactersList.visibility = View.GONE
+            } else {
+                charactersList.visibility = View.VISIBLE
+            }
+
         }
 
         viewModel.serialEmptyState.observe(this) { state ->

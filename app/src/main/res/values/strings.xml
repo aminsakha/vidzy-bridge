@@ -170,12 +170,14 @@
     <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
 
 
-    <!--favourites-->
+    <!--grid video list activity -->
     <string name="favourites_title">کارتون‌هایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
     <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
     <string name="finished_subscription">اتمام اشتراک</string>
     <string name="gift_subscription">اشتراک هدیه</string>
+    <string name="video_list_not_found">هیچ ویدیویی یافت نشد ): </string>
+    <string name="page_title_character_name" formatted="false">ویدیوهای %s</string>
 
     <!--free videos-->
     <string name="free_videos_title">ویدیوهای رایگان</string>

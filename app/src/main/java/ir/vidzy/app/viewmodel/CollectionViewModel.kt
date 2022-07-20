@@ -5,21 +5,22 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SerialModel
-import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
+    private val characterRepositoryUseCase: CharacterRepositoryUseCase
 ) : BaseViewModel() {
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
@@ -29,7 +30,15 @@ class CollectionViewModel @Inject constructor(
     private var hasMoreSerials = true
     private val itemsSize = 100
 
-    var canSendCollectionListEvent = true
+    private var canSendCollectionListEvent = true
+    private var canSendCharactersListEvent = true
+
+    private val characters: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
+    val charactersUpdated: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
+    val hasAnyCharacter: MutableLiveData<Boolean> = MutableLiveData()
+    private var characterPageNum = 0
+    private var hasMoreCharacters = true
+    private val characterItemsSize = 100
 
 
     init {
@@ -44,7 +53,55 @@ class CollectionViewModel @Inject constructor(
         serialPageNum = 1
         hasMoreSerials = true
 
+        characters.value = arrayListOf()
+        charactersUpdated.value = arrayListOf()
+        hasAnyCharacter.value = false
+        characterPageNum = 1
+        hasMoreCharacters = true
+
         getAllSerials()
+
+        getAllCharacters()
+    }
+
+    private fun getAllCharacters() {
+
+        if (!hasMoreCharacters)
+            return
+
+        viewModelScope.launch {
+            when (val response = characterRepositoryUseCase.getCollectionCharacter(
+                page = characterPageNum,
+                characterItemsSize
+            )) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        handleNoCharacters()
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+
+                        if (result.size < characterItemsSize)
+                            hasMoreCharacters = false
+
+                        hasAnyCharacter.value = true
+                        characters.value?.addAll(result)
+                        charactersUpdated.value = result.toMutableList()
+                        serialPageNum += 1
+
+                        for (character in result) {
+                            Log.d("getAllCharacters", "  character name is  ${character.title} ")
+                        }
+                    }
+                }
+                is Result.Error -> {
+
+                }
+            }
+        }
+    }
+
+    private fun handleNoCharacters() {
+        hasAnyCharacter.value = false
     }
 
     fun getAllSerials() {
@@ -68,6 +125,7 @@ class CollectionViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         if (result.size < itemsSize)
                             hasMoreSerials = false
+
                         serials.value?.addAll(result)
                         serialsUpdated.value = result.toMutableList()
                         serialPageNum += 1
@@ -101,6 +159,13 @@ class CollectionViewModel @Inject constructor(
         if (canSendCollectionListEvent) {
             eventManager.collectionScreenEndList()
             canSendCollectionListEvent = false
+        }
+    }
+
+    fun sendCharactersScreenEndListEvent() {
+        if (canSendCharactersListEvent) {
+            eventManager.charactersListEndList()
+            canSendCharactersListEvent = false
         }
     }
 }

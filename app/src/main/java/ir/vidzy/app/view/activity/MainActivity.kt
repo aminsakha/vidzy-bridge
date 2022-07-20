@@ -78,7 +78,7 @@ class MainActivity : BaseActivity() {
 
         // favourites products
         userFavourites.setVidzyClickListener {
-            FavouritesActivity.showFavourites(this)
+            GridVideoListActivity.showFavouritesActivity(this)
         }
         // toggle bg song
         playMute.setVidzyClickListener {

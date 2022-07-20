@@ -31,7 +31,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideTokenRefresher(refreshTokenApiService: RefreshTokenApiService, vidzyPreferences: VidzyPreferences): TokenRefresher {
+    fun provideTokenRefresher(
+        refreshTokenApiService: RefreshTokenApiService,
+        vidzyPreferences: VidzyPreferences
+    ): TokenRefresher {
         return TokenRefresher(refreshTokenApiService, vidzyPreferences)
     }
 
@@ -43,7 +46,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(headerInterceptor: HeaderInterceptor, tokenAuthenticator: TokenAuthenticator): OkHttpClient {
+    fun provideOkHttpClient(
+        headerInterceptor: HeaderInterceptor,
+        tokenAuthenticator: TokenAuthenticator
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
@@ -134,6 +140,12 @@ object NetworkModule {
     @Singleton
     fun provideCrashApiService(retrofit: Retrofit): CrashApiService {
         return retrofit.create(CrashApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCharacterApiService(retrofit: Retrofit): CharacterApiService {
+        return retrofit.create(CharacterApiService::class.java)
     }
 
 }

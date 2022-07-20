@@ -12,7 +12,6 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class CollectionListAdapter (
     val itemWidth: Int, objects: MutableList<SerialModel>,
     val onClick: (SerialModel) -> Unit,
-    private var isSubsActivated: Boolean = false
 ) :
     BaseRecyclerAdapter<SerialModel, CollectionListAdapter.SearchVideoViewHolder>(objects) {
 
@@ -43,8 +42,4 @@ class CollectionListAdapter (
         }
     }
 
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
-    }
 }
