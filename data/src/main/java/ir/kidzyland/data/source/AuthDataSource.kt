@@ -209,11 +209,37 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    suspend fun createChild(parentToken: String, nickname: String): Result<Long> {
+    suspend fun createChild(
+        parentToken: String,
+        mobileNumber: String,
+        idToken: String,
+        deviceId: String,
+        nickname: String,
+        avatar: String?,
+        age: Int
+    ): Result<Unit> {
+        val keyId = storyPref.keyId!!
         return when (val response =
-            authApiService.createChild("bearer $parentToken", CreateChildBody(nickname))) {
+            authApiService.createChild(
+                "bearer $parentToken",
+                CreateChildBody(idToken, keyId, deviceId, nickname, avatar, age, 0)
+            )) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.id)
+                response.body.let {
+                    storyPref.apply {
+                        loggedInMobileNumber = mobileNumber
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
+                    val userEntity = it.toDomain().toEntity()
+                    eventManager.signupAsDependentUser()
+                    //override user data with meta data values
+                    userEntity.nickName = it.nickname
+                    userEntity.age = it.age
+                    userEntity.picture = it.avatar
+                    saveUserInDatabase(userEntity)
+                    return Result.Success(Unit)
+                }
+
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
@@ -316,13 +342,9 @@ class AuthDataSource @Inject constructor(
     suspend fun childLogin(
         parentToken: String,
         mobileNumber: String,
-        idToken : String,
+        idToken: String,
         ssoId: Long,
-        nickname: String,
-        age: Int = 1,
-        avatar: String?,
         deviceId: String,
-        isNewUser: Boolean
     ): Result<Unit> {
         // get key id from preferences
         val keyId = storyPref.keyId!!
@@ -337,20 +359,14 @@ class AuthDataSource @Inject constructor(
                 )
             )) {
             is NetworkResponse.Success -> {
-                Logger.d("confirmOTP : isNewUser =  $isNewUser")
                 response.body.let {
                     storyPref.apply {
                         loggedInMobileNumber = mobileNumber
                         updateToken(it.accessToken, it.refreshToken, it.expiresIn)
                     }
-                    val userEntity = it.toDomain(nickname).toEntity()
-                    return if (!isNewUser) {
-                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                        getProfile(userEntity)
-                    } else {
-                        delay(2000)
-                        updateProfile(userEntity, nickname, age, avatar)
-                    }
+                    val userEntity = it.toDomain().toEntity()
+                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                    getProfile(userEntity)
                 }
             }
             is NetworkResponse.ApiError -> {

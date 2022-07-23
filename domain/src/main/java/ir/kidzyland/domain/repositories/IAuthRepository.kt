@@ -27,18 +27,22 @@ interface IAuthRepository {
         isNewUser: Boolean
     ): Result<Unit>
 
-    suspend fun createChild(parentToken: String, nickname: String): Result<Long>
-
-    suspend fun childLogin(
+    suspend fun createChild(
         parentToken: String,
         mobileNumber: String,
-        idToken : String,
-        ssoId: Long,
-        nickname: String,
-        age: Int,
-        avatar: String?,
+        idToken: String,
         deviceId: String,
-        isNewUser: Boolean
+        nickname: String,
+        avatar: String?,
+        age: Int
+    ): Result<Unit>
+
+    suspend fun childLogin(
+        parentToken : String,
+        mobileNumber: String,
+        idToken: String,
+        ssoId: Long,
+        deviceId: String,
     ): Result<Unit>
 
 
