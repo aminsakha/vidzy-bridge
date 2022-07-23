@@ -18,7 +18,7 @@ import kotlinx.android.synthetic.main.activity_main.*
 class HomeVideosAdapter(
     objects: MutableList<HomeGroupModel>,
     val onBannerClick: (HomeModel) -> Unit,
-    val onVideoClick: (VideoModel) -> Unit ,
+    val onVideoClick: (VideoModel) -> Unit,
     val scrolledToEndBannerList: () -> Unit
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
@@ -36,7 +36,6 @@ class HomeVideosAdapter(
         if (holder is VideoListViewHolder)
             holder.bind(getItem(position), position)
     }
-
 
 
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
@@ -66,7 +65,7 @@ class HomeVideosAdapter(
                 }
             } else {
                 // banner list
-                binding.txtListHeader.visibility = View.INVISIBLE
+                binding.txtListHeader.visibility = View.GONE
 
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
