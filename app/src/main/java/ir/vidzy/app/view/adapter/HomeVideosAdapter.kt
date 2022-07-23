@@ -18,12 +18,14 @@ import kotlinx.android.synthetic.main.activity_main.*
 class HomeVideosAdapter(
     objects: MutableList<HomeGroupModel>,
     val onBannerClick: (HomeModel) -> Unit,
-    val onVideoClick: (VideoModel) -> Unit ,
+    val onVideoClick: (VideoModel) -> Unit,
     val scrolledToEndBannerList: () -> Unit
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
+
+    val viewPool =  RecyclerView.RecycledViewPool();
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (!::inflater.isInitialized) {
@@ -37,13 +39,6 @@ class HomeVideosAdapter(
             holder.bind(getItem(position), position)
     }
 
-    private fun isBanner(position: Int): Boolean {
-        if (getItem(position).items[0]?.type == ProductType.Banner) {
-            return true
-        }
-        return false
-    }
-
 
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -52,14 +47,13 @@ class HomeVideosAdapter(
             binding.videoGroup = videoGroupModel
             binding.executePendingBindings()
 
-            if (!isBanner(position)) {
+            if (!videoGroupModel.isBannerGroup()) {
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
                         binding.root.context,
                         LinearLayoutManager.HORIZONTAL,
                         true
                     )
-
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
@@ -70,9 +64,11 @@ class HomeVideosAdapter(
                         }
                     adapter = horizontalAdapter
                 }
+                binding.videoList.setItemViewCacheSize(20)
+                binding.videoList.setRecycledViewPool(viewPool)
             } else {
                 // banner list
-                binding.txtListHeader.visibility = View.INVISIBLE
+                binding.txtListHeader.visibility = View.GONE
 
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
@@ -90,6 +86,8 @@ class HomeVideosAdapter(
                         }
                     adapter = horizontalAdapter
                 }
+                binding.videoList.setItemViewCacheSize(20)
+                binding.videoList.setRecycledViewPool(viewPool)
 
                 binding.videoList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {

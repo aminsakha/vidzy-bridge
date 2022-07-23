@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -12,9 +13,9 @@
 
     </data>
 
-    <RelativeLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/parent"
-        android:layout_width="@dimen/home_video_item_width"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:layout_marginRight="@dimen/margin_padding_normal"
@@ -26,8 +27,12 @@
             android:id="@+id/videoPicture"
             cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
             imageUrl="@{video.image}"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/home_video_list_height" />
+            android:layout_width="@dimen/home_video_item_width"
+            android:layout_height="@dimen/home_video_list_height"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/premiumIcon"
@@ -37,14 +42,16 @@
             android:layout_marginBottom="90dp"
             android:layout_alignParentLeft="false"
             android:elevation="2dp"
-            android:visibility="@{video.premium ? View.VISIBLE : View.GONE}" />
+            android:visibility="@{video.premium ? View.VISIBLE : View.GONE}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"/>
 
         <TextView
             android:id="@+id/txtTitle"
             style="@style/Text.White"
             selectable="@{true}"
             android:layout_alignParentRight="true"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_alignRight="@+id/videoPicture"
             android:layout_alignBottom="@+id/videoPicture"
             android:layout_toRightOf="@+id/premiumIcon"
@@ -59,14 +66,18 @@
             android:singleLine="true"
             android:text="@{video.title}"
             android:textSize="@dimen/text_size_xNormal"
-            tools:text="خوک صورتی" />
+            tools:text="خوک صورتی"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/premiumIcon"/>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_alignLeft="@+id/videoPicture"
             android:layout_alignBottom="@+id/videoPicture"
-            android:background="@drawable/bg_text_row_video" />
+            android:background="@drawable/bg_text_row_video"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
-    </RelativeLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

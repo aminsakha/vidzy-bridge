@@ -121,7 +121,8 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
 fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
-        items = items.map { it.toPresentation() }.toMutableList()
+        items = items.map { it.toPresentation() }.toMutableList(),
+        type = if (items.isNotEmpty()) items[0].type!! else ProductType.Film
     )
 }
 

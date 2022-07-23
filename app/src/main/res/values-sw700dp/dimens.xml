@@ -37,6 +37,7 @@
     <dimen name="margin_padding_xxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">150dp</dimen>
     <dimen name="margin_padding_dialog">54dp</dimen>
+    <dimen name="margin_padding_promotion">100dp</dimen>
 
 
 
@@ -148,7 +149,6 @@
     <dimen name="home_banner_item_width">420dp</dimen>
     <dimen name="home_banner_item_height">220dp</dimen>
     <dimen name="home_banner_item_padding">9dp</dimen>
-    <dimen name="home_banner_top_padding">-25dp</dimen>
 
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">120dp</dimen>

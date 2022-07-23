@@ -3,16 +3,13 @@ package ir.vidzy.app.view.dialog
 import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
-import android.system.Os.link
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.airbnb.lottie.LottieAnimationView
-import com.airbnb.lottie.LottieDrawable
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import ir.vidzy.app.BuildConfig
@@ -22,6 +19,7 @@ import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.domain.model.PromotionType
 import kotlinx.android.synthetic.main.dialog_promotion.*
+import kotlin.math.roundToInt
 
 
 class PromotionDialog : BaseDialog() {
@@ -30,9 +28,16 @@ class PromotionDialog : BaseDialog() {
     private lateinit var onDismiss: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
 
-    private val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    private val params = FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.MATCH_PARENT
+    )
 
-    fun setValues(promotionModel: PromotionModel, onOpenLink: (String?) -> Unit, onDismiss: () -> Unit) : PromotionDialog {
+    fun setValues(
+        promotionModel: PromotionModel,
+        onOpenLink: (String?) -> Unit,
+        onDismiss: () -> Unit
+    ): PromotionDialog {
         this.promotionModel = promotionModel
         this.onOpenLink = onOpenLink
         this.onDismiss = onDismiss
@@ -73,26 +78,41 @@ class PromotionDialog : BaseDialog() {
 
         btnClose.setOnClickListener { dismiss() }
 
-        when(promotionModel?.type) {
+        when (promotionModel?.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()
             PromotionType.GIF -> addGifImageViewAndLoadGif()
             PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
             PromotionType.LOTTIE -> addLottieViewAndLoadAnimation()
         }
+
+
+        // create responsive dialog
+        val width =
+            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.margin_padding_promotion)
+        val params = promotionContent.layoutParams
+        params.width = width.roundToInt()
+        params.height = width.roundToInt()/2
+        promotionContent.layoutParams = params
     }
 
     private fun addImageViewAndLoadImage() {
         val imageView = ImageView(promotionContent.context)
         imageView.layoutParams = params
         promotionContent.addView(imageView)
-        imageView.loadImageWithRoundedCorners(promotionModel?.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+        imageView.loadImageWithRoundedCorners(
+            promotionModel?.hash,
+            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
+        )
     }
 
     private fun addGifImageViewAndLoadGif() {
         val imageView = ImageView(promotionContent.context)
         imageView.layoutParams = params
         promotionContent.addView(imageView)
-        imageView.loadGif(promotionModel?.hash, resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius))
+        imageView.loadGif(
+            promotionModel?.hash,
+            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
+        )
     }
 
     private fun addExoPlayerAndLoadVideo() {
@@ -111,7 +131,8 @@ class PromotionDialog : BaseDialog() {
         }
         playerView.clipToOutline = true
         promotionContent.addView(playerView)
-        val mediaItem: MediaItem = MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
+        val mediaItem: MediaItem =
+            MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
         val exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
         playerView.player = exoPlayer
         exoPlayer.setMediaItem(mediaItem)

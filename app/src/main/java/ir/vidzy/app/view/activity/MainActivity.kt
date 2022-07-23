@@ -102,6 +102,8 @@ class MainActivity : BaseActivity() {
         homeLists.setHasFixedSize(true)
         homeLists.itemAnimator = null
         homeLists.itemAnimator?.changeDuration = 0
+        homeLists.setItemViewCacheSize(20)
+
 
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
