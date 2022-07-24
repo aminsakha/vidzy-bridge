@@ -44,8 +44,6 @@ class MainActivity : BaseActivity() {
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
 
-    private var mainMenuVisible = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)

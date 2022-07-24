@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 10200,
-      "versionName": "Vidzy_1.2.0.playstore",
-      "outputFile": "Vidzy_1.2.0.playstore_10200.apk"
+      "versionCode": 10300,
+      "versionName": "Vidzy_1.3.0.playstore",
+      "outputFile": "Vidzy_1.3.0.playstore_10300.apk"
     }
   ],
   "elementType": "File"
