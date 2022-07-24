@@ -6,6 +6,12 @@
     android:fitsSystemWindows="true"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srcCompat="@drawable/bg_simple"
+        android:scaleType="centerCrop" />
+
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
         style="@style/GuideLine.Top.Login" />
