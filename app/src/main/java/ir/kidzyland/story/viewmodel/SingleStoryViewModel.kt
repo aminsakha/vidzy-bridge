@@ -1,6 +1,7 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
+import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
@@ -174,7 +175,7 @@ class SingleStoryViewModel @Inject constructor(
             dataSourceManager =
                 ProgressiveDataSourceHelper.init(
                     context,
-                    if (BuildConfig.DEBUG) ServerType.Constants.SANDBOX else ServerType.Constants.MAIN
+                    ServerType.Constants.MAIN
                 ).apply {
                     setListener(this@SingleStoryViewModel)
                     setStreamType(StreamType.ActConstants.REST_PROGRESSIVE_STREAMER)
@@ -263,7 +264,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun createStoryUrlFromHash(storyHash: String): String =
         BuildConfig.STORY_BASE_URL + storyHash
 
-    private fun addStoryToPlayer(userToken: String, link: String, size: Long) {
+    private fun addStoryToPlayer(userToken: String, link: String?, size: Long) {
         storyPlayer?.apply {
             stopPlayer()
             storyIsLoading.value = true
@@ -352,6 +353,10 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     result.data.let { streamItem ->
+                        if (TextUtils.isEmpty(streamItem.link)) {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            return@launch
+                        }
                         if (resetPlayer)
                             addStoryToPlayer(
                                 streamItem.userToken,
@@ -372,12 +377,15 @@ class SingleStoryViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pausePlayer()
                         }
+                        Error.Internet -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                        }
                         else -> {
                             eventManager.playStoryErrorEvent(
                                 storyModel.entityId,
                                 storyModel.audioTitle.toString()
                             )
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                         }
                     }
                 }

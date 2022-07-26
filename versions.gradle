@@ -58,7 +58,7 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-versions.pod_offline_stream = "1.0.1-SNAPSHOT"
+versions.pod_offline_stream = "1.0.3-SNAPSHOT"
 
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
@@ -176,7 +176,7 @@ deps.glide = glide
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 // POD offline stream
-deps.pod_offline_stream_core = "com.github.FanapSoft:offlinestreamsdk-core:$versions.pod_offline_stream"
+deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
 deps.pod_offline_stream_player = "com.github.FanapSoft:offlinestreamsdk-player:$versions.pod_offline_stream"
 deps.pod_offline_stream = "com.github.FanapSoft:stream:$versions.pod_offline_stream"
 
@@ -194,20 +194,16 @@ ext.versions = versions
 static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
-    handler.mavenLocal()
     handler.maven { url "https://jitpack.io" }
     handler.maven {
         url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
     }
 
-    // POD's stream
-/*    handler.maven {
-        url 'https://maven.pkg.github.com/FanapSoft/pod-stream-sdk'
-        credentials {
-            username = '29752412'
-            password = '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'
-        }
-    }*/
+    // POD' stream
+    handler.maven {
+        url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
+    }
+
 }
 
 ext.addRepos = this.&addRepos

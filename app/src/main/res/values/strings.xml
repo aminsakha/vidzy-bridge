@@ -16,6 +16,7 @@
     <string name="error_no_story_found">قصه ای یافت نشد لطفا بعدا تلاش کنید</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
+    <string name="error_server_upgrade_required_client">برای لاگین در اپلیکیشن و استفاده از امکانات بیشتر، باید نسخه جدید رو دانلود کنی.</string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
     <string name="error_not_login_open_story">برای شنیدن قصه ها، اول باید وارد بشی</string>
