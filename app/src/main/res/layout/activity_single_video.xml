@@ -6,6 +6,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srcCompat="@drawable/bg_simple"
+        android:scaleType="centerCrop" />
+
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
