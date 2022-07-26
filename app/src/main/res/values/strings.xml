@@ -121,6 +121,8 @@
     <!--Season-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
     <string name="season_not_found_error">برای این سریال ویدیویی ثبت نشده</string>
+    <string name="season_there_is_problem">مشکلی پیش آمده است ! نمی توانید این صفحه را مشاهده کنید. </string>
+
 
 
     <!--Single Video-->

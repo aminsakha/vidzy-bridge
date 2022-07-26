@@ -77,25 +77,20 @@
         <activity
             android:name=".view.activity.SubscriptionActivity"
             android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.GridVideoListActivity"
-            android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG" />
+            android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.SeasonActivity"
-            android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG" />
+            android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.ProfileActivity"
-            android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG" />
+            android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"
@@ -103,7 +98,6 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
-            android:theme="@style/Vidzy.SimpleBG"
             android:usesCleartextTraffic="true">
             <intent-filter android:label="@string/app_name">
 
