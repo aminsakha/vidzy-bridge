@@ -176,6 +176,11 @@ class SeasonActivity : BaseActivity() {
         viewModel.title.observe(this) {
             txtTitle.text = it
         }
+
+        viewModel.needToCloseActivity.observe(this) {
+            if (it)
+                finish()
+        }
     }
 
     private fun showNoConnectionView() {
