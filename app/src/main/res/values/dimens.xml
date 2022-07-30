@@ -111,6 +111,9 @@
     <!--Single-->
     <item name="single_top_guideline_percent" format="float" type="dimen">0.08</item>
     <item name="single_bottom_guideline_percent" format="float" type="dimen">0.8</item>
+    <dimen name="single_top_bottom_slider_margin">25dp</dimen>
+    <dimen name="single_left_right_slider_margin">50dp</dimen>
+    <dimen name="single_slider_margin">150dp</dimen>
 
     <dimen name="login_mobile_field_width">230dp</dimen>
     <dimen name="login_age_list_width">320dp</dimen>
