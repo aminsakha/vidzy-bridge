@@ -173,7 +173,11 @@ class SingleStoryActivity : BaseActivity() {
             else
                 viewModel.getStoryImage()?.let { image ->
                     binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
-                    binding.storiesSlider.gone()
+                    val imageList = listOf(image)
+                    binding.storiesSlider.addSlides(imageList.map {
+                        Slide(createImageUrlFromHash(image))
+                    })
+                    binding.storiesSlider.show()
                     binding.storyImage.show()
                 }
 
