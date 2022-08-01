@@ -39,10 +39,11 @@ class ProfileViewModel @Inject constructor(
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
     val hashes: MutableList<String> = arrayListOf()
-    var counter  = 0
+    var counter = 0
+    var wheelSize = hashes.size
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
 
-    val profileEmptyStateCause : MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
@@ -138,7 +139,8 @@ class ProfileViewModel @Inject constructor(
                 )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.profile_updated_successfully)
                     // set new age
                     val currentProfile = profile.value!!
                     currentProfile.age = getUserAge()
@@ -195,6 +197,12 @@ class ProfileViewModel @Inject constructor(
             }
             loading.value = false
         }
+    }
+
+    fun configWheelSize() {
+        wheelSize = hashes.size
+        if (wheelSize > 12)
+            wheelSize = 12
     }
 
 }
