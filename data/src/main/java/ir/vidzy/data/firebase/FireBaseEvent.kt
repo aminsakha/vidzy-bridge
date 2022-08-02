@@ -264,23 +264,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_SEND_OTP_CODE)
     }
 
-
-    private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
-        if (!BuildConfig.DEBUG) {
-            val adTraceEvent = AdTraceEvent(key)
-            hashMap?.forEach { map ->
-                adTraceEvent.addEventParameter(map.key, map.value)
-            }
-            AdTrace.trackEvent(adTraceEvent)
-        }
-    }
-
-    private fun sendFirebaseEvent(key: String, bundle: Bundle? = null) {
-        if (!BuildConfig.DEBUG) {
-            firebaseAnalytics.logEvent(key, bundle)
-        }
-    }
-
     fun enterCharacterDataActivity(characterName : String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, characterName) }
         sendFirebaseEvent(FIREBASE_ENTER_CHARACTER_DATA_ACTIVITY, bundle)
@@ -297,6 +280,23 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun scrolledToEndHomeEndList() {
         sendFirebaseEvent(FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST)
+    }
+
+
+    private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
+//        if (!BuildConfig.DEBUG) {
+//            val adTraceEvent = AdTraceEvent(key)
+//            hashMap?.forEach { map ->
+//                adTraceEvent.addEventParameter(map.key, map.value)
+//            }
+//            AdTrace.trackEvent(adTraceEvent)
+//        }
+    }
+
+    private fun sendFirebaseEvent(key: String, bundle: Bundle? = null) {
+        if (!BuildConfig.DEBUG) {
+            firebaseAnalytics.logEvent(key, bundle)
+        }
     }
 
 }
