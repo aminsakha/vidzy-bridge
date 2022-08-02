@@ -2,6 +2,7 @@ package ir.kidzyland.story.viewmodel
 
 import android.content.Context
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
@@ -51,6 +52,7 @@ class SingleStoryViewModel @Inject constructor(
     fun storyIsInitialized() = story.value != null
 
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
@@ -85,6 +87,7 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         timeStart = System.currentTimeMillis()
+        slideIsLoading.value = false
     }
 
     /**
@@ -323,10 +326,13 @@ class SingleStoryViewModel @Inject constructor(
      */
 
     fun getStory() {
+        slideIsLoading.value = true
         viewModelScope.launch {
             storyIsLoading.value = true
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
-            when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId)) {
+            when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
+                slideIsLoading.value = false
+            }) {
                 is Result.Success -> {
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
 

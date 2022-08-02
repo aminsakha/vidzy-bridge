@@ -93,8 +93,14 @@ class SingleStoryActivity : BaseActivity() {
         blurView.clipToOutline = true
         blurView.setupWith(playerParent)
             .setBlurAlgorithm(RenderScriptBlur(this))
-            .setBlurRadius(2f)
+            .setBlurRadius(4f)
             .setBlurAutoUpdate(true)
+
+        // set image to background
+        val picture = viewModel.storyModel.previewImage
+        if (!picture.isNullOrEmpty()) {
+            binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+        }
 
         // create responsive dialog
         val width =
@@ -117,14 +123,12 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-                val pictureList = viewModel.getStorySliders()
-
-                val position: Int = storiesSlider.getCurrentPosition()
+/*                 val pictureList = viewModel.getStorySliders()
+               val position: Int = storiesSlider.getCurrentPosition()
                 if (!pictureList.isNullOrEmpty() && position < pictureList.size && position > -1) {
                     val image = pictureList[position ]
                     binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
-                }
-
+                }*/
                 CoroutineScope(Dispatchers.Main).launch {
                     storyView.setShowMultiWindowTimeBar(false)
                 }
@@ -137,10 +141,12 @@ class SingleStoryActivity : BaseActivity() {
     private fun animateStoryTextParent() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
+            binding.storiesSlider.fade()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
+            binding.storiesSlider.unFade()
         }
     }
 
@@ -148,13 +154,6 @@ class SingleStoryActivity : BaseActivity() {
     private fun setStory(story: StoryModel?) {
         story?.let {
             viewModel.updateStory(it)
-
-            // set first Image to slider
-            val pictureList = viewModel.getStorySliders()
-            if (!pictureList.isNullOrEmpty()) {
-                val image = pictureList[0 ]
-                binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
-            }
 
             if (!TextUtils.isEmpty(viewModel.getStoryText())) {
                 viewModel.getStoryText()?.let { text ->
@@ -167,18 +166,20 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
-                    binding.storyImage.show()
-                    binding.storiesSlider.show()
+
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(storiesSlider)
+                    binding.storiesSlider.unFade()
                 }
             else
                 viewModel.getStoryImage()?.let { image ->
-                    binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
                     val imageList = listOf(image)
                     binding.storiesSlider.addSlides(imageList.map {
                         Slide(createImageUrlFromHash(image))
                     })
-                    binding.storiesSlider.show()
-                    binding.storyImage.show()
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(storiesSlider)
+                    binding.storiesSlider.unFade()
                 }
 
 
@@ -269,10 +270,22 @@ class SingleStoryActivity : BaseActivity() {
             messageEvent.showToast(this)
         }
 
-        viewModel.storyIsLoading.observe(this) {
+        viewModel.storyIsLoading.observe(this) { isLoading ->
             Logger.d("Story is Loading")
             //binding.videoLoading.changeState(it)
+
         }
+
+        viewModel.slideIsLoading.observe(this) { isLoading ->
+            Log.d("getStory", "isLoading   is :  $isLoading")
+
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+
 
         viewModel.needSubscription.observe(this) { locked ->
             if (locked) {
