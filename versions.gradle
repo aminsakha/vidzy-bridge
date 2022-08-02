@@ -73,6 +73,9 @@ versions.multidex = "2.0.1"
 // SonarQube
 versions.sonar = "3.3"
 
+//blur view
+versions.blur_view = "version-2.0.0"
+
 def build_versions = [:]
 build_versions.min_sdk = 21
 build_versions.compile_sdk = 31
@@ -186,6 +189,9 @@ deps.cache = "com.iainconnor:objectcache:$versions.cache"
 deps.logger = "com.orhanobut:logger:$versions.logger"
 
 deps.weak_handler = "com.github.badoo:android-weak-handler:$versions.weak_handler"
+
+// blur
+deps.blur_view = "com.github.Dimezis:BlurView:$versions.blur_view"
 
 ext.deps = deps
 ext.versions = versions

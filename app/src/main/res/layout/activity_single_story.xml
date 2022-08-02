@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
-    android:background="@color/black">
+    android:background="@color/white">
 
 
     <!--Player Image-->
@@ -20,13 +20,25 @@
             android:id="@+id/storyImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone" />
+            android:scaleType="centerCrop"
+            android:visibility="visible" />
+
+        <eightbitlab.com.blurview.BlurView
+            android:id="@+id/blurView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:blurOverlayColor="@color/transparent">
+        </eightbitlab.com.blurview.BlurView>
 
         <ir.kidzygame.slider.ui.Slider
             android:id="@+id/storiesSlider"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
+            android:layout_centerInParent="true"
+            android:layout_marginTop="@dimen/single_top_bottom_slider_margin"
+            android:layout_marginBottom="@dimen/single_top_bottom_slider_margin"
+            android:visibility="visible"
+            android:alpha="0"
             app:animateIndicators="false"
             app:hideIndicators="true"
             app:intervalSecond="10"
@@ -127,29 +139,6 @@
         app:layout_constraintRight_toRightOf="parent" />
 
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnPrevPic"
-        android:layout_width="@dimen/home_icons_size"
-        android:layout_height="@dimen/home_icons_size"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:padding="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/btnStoryText"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:srcCompat="@drawable/ic_previous_pic" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/btnNextPic"
-        android:layout_width="@dimen/home_icons_size"
-        android:layout_height="@dimen/home_icons_size"
-        android:layout_marginRight="@dimen/margin_padding_xxNormal"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:padding="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/btnStoryText"
-        app:layout_constraintRight_toRightOf="parent"
-        app:srcCompat="@drawable/ic_next_pic" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

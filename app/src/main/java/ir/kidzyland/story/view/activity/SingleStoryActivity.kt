@@ -5,12 +5,15 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
+import android.util.Log
 import android.view.View
+import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
@@ -25,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 
 @AndroidEntryPoint
@@ -84,6 +88,27 @@ class SingleStoryActivity : BaseActivity() {
 
 
     private fun initViews() {
+
+        blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+        blurView.clipToOutline = true
+        blurView.setupWith(playerParent)
+            .setBlurAlgorithm(RenderScriptBlur(this))
+            .setBlurRadius(4f)
+            .setBlurAutoUpdate(true)
+
+        // set image to background
+        val picture = viewModel.storyModel.previewImage
+        if (!picture.isNullOrEmpty()) {
+            binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+        }
+
+        // create responsive dialog
+        val width =
+            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
+        val params = storiesSlider.layoutParams
+        params.height = (width.roundToInt() / 1.78).roundToInt()
+        storiesSlider.layoutParams = params
+
         binding.apply {
             storyTitle.text = viewModel.getStoryTitle()
 
@@ -92,18 +117,18 @@ class SingleStoryActivity : BaseActivity() {
             }
             storyText.movementMethod = ScrollingMovementMethod()
 
-            btnPrevPic.setStoryClickListener {
-                storiesSlider.slideToPrevPage()
-            }
-            btnNextPic.setStoryClickListener {
-                storiesSlider.slideToNextPage()
-            }
 
             btnBack.setStoryClickListener {
                 onBackPressed()
             }
 
             storiesSlider.setOnPageChanged {
+/*                 val pictureList = viewModel.getStorySliders()
+               val position: Int = storiesSlider.getCurrentPosition()
+                if (!pictureList.isNullOrEmpty() && position < pictureList.size && position > -1) {
+                    val image = pictureList[position ]
+                    binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
+                }*/
                 CoroutineScope(Dispatchers.Main).launch {
                     storyView.setShowMultiWindowTimeBar(false)
                 }
@@ -116,10 +141,12 @@ class SingleStoryActivity : BaseActivity() {
     private fun animateStoryTextParent() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
+            binding.storiesSlider.fade()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
+            binding.storiesSlider.unFade()
         }
     }
 
@@ -139,18 +166,20 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
-                    binding.storyImage.gone()
-                    binding.storiesSlider.show()
-                    binding.btnPrevPic.show()
-                    binding.btnNextPic.show()
+
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(storiesSlider)
+                    binding.storiesSlider.unFade()
                 }
             else
                 viewModel.getStoryImage()?.let { image ->
-                    binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
-                    binding.storiesSlider.gone()
-                    binding.storyImage.show()
-                    binding.btnPrevPic.gone()
-                    binding.btnNextPic.gone()
+                    val imageList = listOf(image)
+                    binding.storiesSlider.addSlides(imageList.map {
+                        Slide(createImageUrlFromHash(image))
+                    })
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(storiesSlider)
+                    binding.storiesSlider.unFade()
                 }
 
 
@@ -241,10 +270,22 @@ class SingleStoryActivity : BaseActivity() {
             messageEvent.showToast(this)
         }
 
-        viewModel.storyIsLoading.observe(this) {
+        viewModel.storyIsLoading.observe(this) { isLoading ->
             Logger.d("Story is Loading")
             //binding.videoLoading.changeState(it)
+
         }
+
+        viewModel.slideIsLoading.observe(this) { isLoading ->
+            Log.d("getStory", "isLoading   is :  $isLoading")
+
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+
 
         viewModel.needSubscription.observe(this) { locked ->
             if (locked) {

@@ -33,6 +33,9 @@ android {
             useSupportLibrary = true
         }
 
+        renderscriptTargetApi 31
+        renderscriptSupportModeEnabled true
+
         multiDexEnabled true
     }
 
@@ -213,6 +216,9 @@ dependencies {
 
     // weak handler
     implementation deps.weak_handler
+
+    // blur view
+    implementation deps.blur_view
 
 }
 

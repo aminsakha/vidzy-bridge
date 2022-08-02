@@ -67,14 +67,15 @@ class ProfileActivity : BaseActivity() {
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
         avatars.forEach { avatarsModel ->
-            avatarsModel.categoryAvatars.subList(0, 4).forEach {
+            avatarsModel.categoryAvatars.forEach {
                 viewModel.hashes.add(it)
             }
         }
 
-        binding.wheelView.setWheelItemCount(viewModel.hashes.size)
-        loadAvatarToDrawable()
+        viewModel.configWheelSize()
 
+        binding.wheelView.setWheelItemCount(viewModel.wheelSize)
+        loadAvatarToDrawable()
 
     }
 
@@ -90,10 +91,10 @@ class ProfileActivity : BaseActivity() {
                 ) {
                     viewModel.avatarsDrawable.add(resource)
                     viewModel.counter += 1
-                    if (viewModel.counter == viewModel.hashes.size) {
+                    if (viewModel.counter == viewModel.wheelSize) {
                         viewModel.showAvatars.value = true
                     }
-                    if (viewModel.counter < viewModel.hashes.size)
+                    if (viewModel.counter < viewModel.wheelSize)
                         loadAvatarToDrawable()
                 }
 
