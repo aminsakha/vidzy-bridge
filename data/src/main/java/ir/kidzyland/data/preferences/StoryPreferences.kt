@@ -156,6 +156,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_KEY_ID)
             remove(PREF_USER_TOKEN)
             remove(PREF_REFRESH_TOKEN)
+            remove(PREF_TOKEN_EXPIRE_TIME)
+            remove(PREF_CHECKED_UPDATE_ONCE)
+            remove(PREF_FIREBASE_TOKEN)
         }.apply()
     }
 

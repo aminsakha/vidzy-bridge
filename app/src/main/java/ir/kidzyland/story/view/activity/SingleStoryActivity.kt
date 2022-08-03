@@ -61,6 +61,7 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        canPlayStory()
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -68,6 +69,11 @@ class SingleStoryActivity : BaseActivity() {
         handleIntentData()
         initViews()
         initObservers()
+    }
+
+    private fun canPlayStory() {
+        if (!viewModel.canPlayStory())
+            showLoginActivity(true)
     }
 
     private fun handleIntentData() {
@@ -257,10 +263,10 @@ class SingleStoryActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
-        viewModel.notLoggedIn.observe(this) { notLogin ->
+/*        viewModel.notLoggedIn.observe(this) { notLogin ->
             if (notLogin)
                 showLoginActivity(true)
-        }
+        }*/
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
@@ -300,13 +306,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                if (!viewModel.isUserLoggedIn()) {
-                    viewModel.pausePlayer()
-                    showLoginActivity(true)
-                } else {
-                    //binding.videoLoading.stop()
-                    storyView.show()
-                }
+                storyView.show()
                 keepScreenOn()
             } else {
                 disableKeepScreenOn()

@@ -1,8 +1,8 @@
 package ir.kidzyland.data.source
 
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
@@ -41,10 +41,17 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(
-            storyPreferences.isUserLoggedIn(), entityId)
+            storyPreferences.isUserLoggedIn(), entityId
+        )
 
-    suspend fun registerStory (entityId: Long) : Result<StreamItem> =
+    suspend fun registerStory(entityId: Long): Result<StreamItem> =
         remoteStoryDataSource.registerStory(entityId)
+
+    fun canPlayStory(): Boolean {
+        return if (BuildConfig.FLAVOR == "bazaar") {
+            true
+        } else storyPreferences.isUserLoggedIn()
+    }
 
 
 }
