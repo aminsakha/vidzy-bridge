@@ -72,8 +72,9 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun canPlayStory() {
-        if (!viewModel.canPlayStory())
-            showLoginActivity(true)
+        if (!viewModel.canPlayStory()) {
+            showLoginActivity(true, finish = true)
+        }
     }
 
     private fun handleIntentData() {
