@@ -12,6 +12,8 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
 
+        // for play free videos without login
+        buildConfigField "String", "GUEST_TOKEN", GUEST_TOKEN
 
         // default config
         buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
@@ -20,6 +22,38 @@ android {
         buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
         buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
 
+    }
+
+
+    flavorDimensions "version"
+    productFlavors {
+        bazaar {
+            dimension "version"
+            versionNameSuffix ".bazaar"
+            buildConfigField "String", "MARKET_PAGE", '"https://cafebazaar.ir/app/ir.kidzyland.story"'
+
+        }
+        myket {
+            dimension "version"
+            versionNameSuffix ".myket"
+            buildConfigField "String", "MARKET_PAGE", '"https://myket.ir/app/ir.kidzyland.story"'
+
+        }
+        podbox {
+            dimension "version"
+            versionNameSuffix ".podbox"
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/nzh/drive/downloadFile?hash=P8YUN9RN52PY9LRE"'
+        }
+        playstore {
+            dimension "version"
+            versionNameSuffix ".playstore"
+            buildConfigField "String", "MARKET_PAGE", '"https://play.google.com/store/apps/details?id=ir.kidzyland.story"'
+        }
+        direct {
+            dimension "version"
+            versionNameSuffix ".direct"
+            buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/T91DDTQJIY1CKETG"'
+        }
     }
 
     buildTypes {

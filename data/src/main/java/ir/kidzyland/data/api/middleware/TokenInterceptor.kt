@@ -1,6 +1,7 @@
 package ir.kidzyland.data.api.middleware
 
 import android.text.TextUtils
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -11,6 +12,11 @@ import retrofit2.Invocation
  */
 annotation class NeedAuthentication
 annotation class Version11
+
+/**
+ * some api need authentication but we want to use them in guest mode
+ */
+annotation class UseGuestToken
 
 
 /**
@@ -38,25 +44,34 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             }
 
         // check need authentication or not
-        original.tag(Invocation::class.java)?.method()
+        val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
-            ?: return chain.proceed(requestBuilder.build())
+
+
+        val useGuestTokenAnnotation = if (BuildConfig.FLAVOR == "bazaar") {
+            original.tag(Invocation::class.java)?.method()
+                ?.getAnnotation(UseGuestToken::class.java)
+        } else null
+
 
         // check expire time & refresh token if needed refresh it
-        if (storyPreferences.tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()) {
-            return chain.proceed(requestBuilder.build())
+        if (needAuthAnnotation != null) {
+            if (storyPreferences.tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()) {
+                return chain.proceed(requestBuilder.build())
+            }
         }
 
-        // if token is null or empty, returning
-        val accessToken = storyPreferences.userToken
-        val refreshToken = storyPreferences.refreshToken
-
-        // if both access token and refresh token are empty, cant do anything
-        if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(storyPreferences.refreshToken))
-            return chain.proceed(requestBuilder.build())
-
-        requestBuilder
-            .addHeader("Authorization", "Bearer $accessToken")
+        when {
+            useGuestTokenAnnotation != null -> {
+                requestBuilder.addHeader(
+                    "Authorization",
+                    storyPreferences.userToken
+                        ?: kotlin.run { "Bearer ${BuildConfig.GUEST_TOKEN}" })
+            }
+            needAuthAnnotation != null -> storyPreferences.userToken?.let {
+                requestBuilder.addHeader("Authorization", "Bearer $it")
+            }
+        }
 
         return chain.proceed(requestBuilder.build())
     }

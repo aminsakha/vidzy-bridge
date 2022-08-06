@@ -19,6 +19,7 @@ import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -442,6 +443,10 @@ class SingleStoryViewModel @Inject constructor(
 
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
+    }
+
+    fun canPlayStory() : Boolean {
+        return storyRepositoryUseCase.canPlayStory()
     }
 
 

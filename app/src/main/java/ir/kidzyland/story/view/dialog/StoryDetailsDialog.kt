@@ -95,18 +95,8 @@ class StoryDetailsDialog : BaseDialog() {
 
             btnOpenStory.setStoryClickListener {
                 storyModel?.let { story ->
-                    if (isLogin) {
-                        onOpenClick(story.entityId, story.persianName.toString())
-                        SingleStoryActivity.playStory(requireContext(), story)
-                    } else
-                        showLoginActivity(
-                            true,
-                            finish = true,
-                            notLoginText = getString(R.string.error_not_login_open_story)
-                        )
-                    lifecycleScope.launch {
-                        MusicManager.getInstance().stopStoryTitleSound()
-                    }
+                    onOpenClick(story.entityId, story.persianName.toString())
+                    SingleStoryActivity.playStory(requireContext(), story)
                 }
             }
 
@@ -163,7 +153,11 @@ class StoryDetailsDialog : BaseDialog() {
             binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
+            if (!BuildConfig.FLAVOR.equals("bazaar")) {
+                binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
+            } else {
+                binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
+            }
         }
     }
 

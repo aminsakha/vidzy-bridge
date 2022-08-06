@@ -27,6 +27,8 @@ interface IStoryRepository {
 
     suspend fun registerStory (entityId: Long) : Result<StreamItem>
 
+    fun canPlayStory() : Boolean
+
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 
 

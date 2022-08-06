@@ -34,5 +34,9 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.registerStory(entityId)
     }
 
+    override fun canPlayStory(): Boolean {
+        return storyDataSource.canPlayStory()
+    }
+
 
 }
