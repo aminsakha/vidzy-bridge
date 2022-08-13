@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -20,9 +21,10 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -95,27 +97,27 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun initViews() {
 
-        blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
-        blurView.clipToOutline = true
-        blurView.setupWith(playerParent)
-            .setBlurAlgorithm(RenderScriptBlur(this))
-            .setBlurRadius(4f)
-            .setBlurAutoUpdate(true)
-
-        // set image to background
-        val picture = viewModel.storyModel.previewImage
-        if (!picture.isNullOrEmpty()) {
-            binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
-        }
-
-        // create responsive dialog
-        val width =
-            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
-        val params = storiesSlider.layoutParams
-        params.height = (width.roundToInt() / 1.78).roundToInt()
-        storiesSlider.layoutParams = params
-
         binding.apply {
+            blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+            blurView.clipToOutline = true
+            blurView.setupWith(playerParent)
+                .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
+                .setBlurRadius(4f)
+                .setBlurAutoUpdate(true)
+
+            // set image to background
+            val picture = viewModel.storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+
+            // create responsive dialog
+            val width =
+                resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
+            val params = storiesSlider.layoutParams
+            params.height = (width.roundToInt() / 1.78).roundToInt()
+            storiesSlider.layoutParams = params
+
             storyTitle.text = viewModel.getStoryTitle()
 
             btnStoryText.setStoryClickListener {
@@ -139,6 +141,23 @@ class SingleStoryActivity : BaseActivity() {
                     storyView.setShowMultiWindowTimeBar(false)
                 }
             }
+
+            val rowCount = 5
+            val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
+            suggestedStoriesList.layoutManager = layoutManager
+            suggestedStoriesList.itemAnimator = DefaultItemAnimator()
+            suggestedStoriesList.setHasFixedSize(true)
+            val itemWidth =
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xNormal
+                )) / rowCount
+            suggestedStoriesList.adapter =
+                SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    hideSuggestedStories()
+                    setStory(story)
+                })
 
         }
 
@@ -167,6 +186,12 @@ class SingleStoryActivity : BaseActivity() {
                 }
             }
 
+            // set image to background
+            val picture = viewModel.storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
@@ -174,7 +199,7 @@ class SingleStoryActivity : BaseActivity() {
                     })
 
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                        .playOn(storiesSlider)
+                        .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
             else
@@ -184,7 +209,7 @@ class SingleStoryActivity : BaseActivity() {
                         Slide(createImageUrlFromHash(image))
                     })
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                        .playOn(storiesSlider)
+                        .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
 
@@ -291,7 +316,17 @@ class SingleStoryActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-
+        viewModel.showSuggestedView.observe(this) { isShow ->
+            if (isShow) {
+                binding.suggestedStoriesList.adapter?.let {
+                    if (viewModel.isSuggestedStoriesLoaded()) {
+                        (it as SuggestedStoryAdapter).clear()
+                        it.addAll(viewModel.suggestedStories)
+                    }
+                }
+                showSuggestedStories()
+            }
+        }
 
         viewModel.needSubscription.observe(this) { locked ->
             if (locked) {
@@ -306,7 +341,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                storyView.show()
+                binding.storyView.show()
                 keepScreenOn()
             } else {
                 disableKeepScreenOn()
@@ -315,6 +350,28 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.story.observe(this) {
             setStory(it)
+        }
+    }
+
+    private fun showSuggestedStories() {
+        try {
+            if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible()) {
+                binding.suggestedStoriesList.show()
+                binding.storiesSlider.fade()
+                YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.suggestedStoriesList)
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun hideSuggestedStories() {
+        try {
+            if (binding.suggestedStoriesList.isVisible()) {
+                YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.suggestedStoriesList)
+                binding.suggestedStoriesList.gone()
+                binding.storiesSlider.unFade()
+            }
+        } catch (e: Exception) {
         }
     }
 

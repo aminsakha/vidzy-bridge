@@ -80,6 +80,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+        viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)

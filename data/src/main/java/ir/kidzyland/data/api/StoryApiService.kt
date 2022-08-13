@@ -55,5 +55,12 @@ interface StoryApiService {
         @Query("storyId") entityId: Long
     ): GenericResponse<StreamItemResponse>
 
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("/api/Story/GetSuggestedStories")
+    suspend fun getSuggestedStories(
+    ): GenericResponse<StoryListResponse>
+
+
 
 }

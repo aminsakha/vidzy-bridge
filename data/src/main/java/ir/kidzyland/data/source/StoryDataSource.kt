@@ -47,6 +47,9 @@ class StoryDataSource @Inject constructor(
     suspend fun registerStory(entityId: Long): Result<StreamItem> =
         remoteStoryDataSource.registerStory(entityId)
 
+    suspend fun getSuggestedStories() : Result<List<SingleStory>> =
+        remoteStoryDataSource.getSuggestedStories()
+
     fun canPlayStory(): Boolean {
         return if (BuildConfig.FLAVOR == "bazaar") {
             true

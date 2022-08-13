@@ -27,8 +27,7 @@
             android:id="@+id/blurView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:blurOverlayColor="@color/transparent">
-        </eightbitlab.com.blurview.BlurView>
+            app:blurOverlayColor="@color/transparent"></eightbitlab.com.blurview.BlurView>
 
         <ir.kidzygame.slider.ui.Slider
             android:id="@+id/storiesSlider"
@@ -37,8 +36,8 @@
             android:layout_centerInParent="true"
             android:layout_marginTop="@dimen/single_top_bottom_slider_margin"
             android:layout_marginBottom="@dimen/single_top_bottom_slider_margin"
-            android:visibility="visible"
             android:alpha="0"
+            android:visibility="visible"
             app:animateIndicators="false"
             app:hideIndicators="true"
             app:intervalSecond="10"
@@ -53,8 +52,10 @@
         android:id="@+id/storyView"
         style="@style/Player"
         app:hide_on_touch="true"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         app:surface_type="none"
         app:time_bar_min_update_interval="1000" />
 
@@ -66,6 +67,21 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />-->
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/suggestedStoriesList"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/single_story_suggested_stories_height"
+        android:layout_marginBottom="@dimen/margin_padding_small"
+        android:fadingEdge="horizontal"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:alpha="0"
+        android:fadingEdgeLength="@dimen/margin_padding_small"
+        android:requiresFadingEdge="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 
     <!-- Story Text Parent-->
@@ -135,7 +151,7 @@
         android:elevation="@dimen/cardview_default_elevation"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_story_text"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintRight_toRightOf="parent" />
 
 
