@@ -29,9 +29,7 @@ import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.Dispatchers.IO
 import java.util.*
-import kotlin.concurrent.timerTask
 import kotlin.math.roundToInt
 
 
@@ -64,9 +62,13 @@ class SingleStoryActivity : BaseActivity() {
     private val viewModel: SingleStoryViewModel by viewModels()
 
     var viewTimer = Timer()
+    var sliderJob: Job? = null
+
     var isPermitToChangePage = true
     var isShowingState = true
     var pageTimer = Timer()
+    private val INTERVAL_HIDING_SLIDER: Long = 10000
+    private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,16 +116,16 @@ class SingleStoryActivity : BaseActivity() {
 
         binding.blurView.setOnClickListener() {
             toggleShowingPlayMode(true)
-            hidePlayerAfter10Sec()
+            createDelayForHidingSlider()
         }
 
         binding.storyTextParent.setOnClickListener() {
             toggleShowingPlayMode(true)
-            hidePlayerAfter10Sec()
+            createDelayForHidingSlider()
         }
         binding.storyText.setOnClickListener() {
             toggleShowingPlayMode(true)
-            hidePlayerAfter10Sec()
+            createDelayForHidingSlider()
         }
 
 
@@ -140,15 +142,13 @@ class SingleStoryActivity : BaseActivity() {
         params.height = (width.roundToInt() / 1.78).roundToInt()
         storiesSlider.layoutParams = params
 
-        goToNextPageAfterDelay()
-
         binding.apply {
             storyTitle.text = viewModel.getStoryTitle()
 
             btnStoryText.setStoryClickListener {
                 animateStoryTextParent()
                 toggleShowingPlayMode(true)
-                hidePlayerAfter10Sec()
+                createDelayForHidingSlider()
             }
             storyText.movementMethod = ScrollingMovementMethod()
 
@@ -162,19 +162,18 @@ class SingleStoryActivity : BaseActivity() {
                 CoroutineScope(Dispatchers.Main).launch {
                     storyView.setShowMultiWindowTimeBar(false)
                 }
-                goToNextPageAfterDelay()
             }
 
             storiesSlider.setItemClickListener({ adapterView, view, i, l ->
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
-                    hidePlayerAfter10Sec()
+                    createDelayForHidingSlider()
                 }
             })
 
         }
 
-        updateStoryPlayerUsingLoop()
+        updateSeekBarPlayer()
     }
 
     private fun animateStoryTextParent() {
@@ -316,8 +315,6 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
-            Log.d("getStory", "isLoading   is :  $isLoading")
-
             if (isLoading)
                 showLoadingDialog()
             else
@@ -341,7 +338,7 @@ class SingleStoryActivity : BaseActivity() {
             if (isPlaying) {
                 storyView.show()
                 keepScreenOn()
-                hidePlayerAfter10Sec()
+                createDelayForHidingSlider()
             } else {
                 disableKeepScreenOn()
             }
@@ -385,7 +382,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     fun toggleShowingPlayMode(show: Boolean) {
-        resize(binding.storiesSlider, show)
+        resizeSlider(binding.storiesSlider, show)
         if (show) {
             isShowingState = true
             binding.btnBack.unFade()
@@ -409,49 +406,9 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    fun hidePlayerAfter10Sec() {
-        // Delay by 10 seconds
-        if (isPermitToRunTimer) {
-            isPermitToRunTimer = false
-            viewTimer = Timer()
-            Log.d("hidePlayer", "hidePlayerAfter10Sec: ")
-            viewTimer.schedule(timerTask {
-                isPermitToRunTimer = true
-                lifecycleScope.launch {
-                    withContext(Dispatchers.Main) {
-                        Log.d("hidePlayer", "toggleShowingPlayMode: ")
-                        toggleShowingPlayMode(false)
-                    }
-                }
-            }, 10000)
-        } else {
-            viewTimer.cancel()
-            isPermitToRunTimer = true
-            hidePlayerAfter10Sec()
-        }
-    }
 
-    fun goToNextPageAfterDelay() {
-        // Delay by 10 seconds
-        if (isPermitToChangePage) {
-            isPermitToChangePage = false
-            pageTimer = Timer()
-            pageTimer.schedule(timerTask {
-                isPermitToChangePage = true
-                lifecycleScope.launch {
-                    withContext(Dispatchers.Main) {
-                        storiesSlider.slideToNextPage()
-                    }
-                }
-            }, 10000)
-        } else {
-            pageTimer.cancel()
-            isPermitToRunTimer = true
-//            goToNextPageAfterDelay()
-        }
-    }
-
-    private fun resize(view: View, showState: Boolean) {
+    // resize slider view
+    private fun resizeSlider(view: View, showState: Boolean) {
         var scaleX = 1.05f
         var scaleY = 1.02f
         if (showState) {
@@ -461,14 +418,32 @@ class SingleStoryActivity : BaseActivity() {
         view.animate().scaleX(scaleX).scaleY(scaleY)
     }
 
+    //preventing player seekbar from lagging after INTERVAL_UPDATING_SEEKBAR seconds
+    private fun updateSeekBarPlayer() {
+        lifecycleScope.launch() {
+            delay(INTERVAL_UPDATING_SEEKBAR)
 
-    private fun updateStoryPlayerUsingLoop() {
-        CoroutineScope(IO).launch {
-            delay(5000)
-            CoroutineScope(Dispatchers.Main).launch {
-                storyView.setShowMultiWindowTimeBar(false)
-                updateStoryPlayerUsingLoop()
+            storyView.setShowMultiWindowTimeBar(false)
+            updateSeekBarPlayer()
+
+        }
+    }
+
+
+    // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
+    private fun createDelayForHidingSlider() {
+        if (isPermitToRunTimer) {
+            isPermitToRunTimer = false
+            sliderJob = lifecycleScope.launch {
+                delay(INTERVAL_HIDING_SLIDER)
+                isPermitToRunTimer = true
+                // do your work
+                toggleShowingPlayMode(false)
             }
+        } else {
+            sliderJob?.cancel()
+            isPermitToRunTimer = true
+            createDelayForHidingSlider()
         }
     }
 

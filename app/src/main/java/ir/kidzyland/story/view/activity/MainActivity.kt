@@ -220,7 +220,7 @@ class MainActivity : BaseActivity() {
                     RelativeLayout.LayoutParams.WRAP_CONTENT,
                     RelativeLayout.LayoutParams.WRAP_CONTENT
                 )
-                stories.subList(0, 21).forEachIndexed { index, story ->
+                stories.forEachIndexed { index, story ->
                     val storyItem =
                         StoryImageView(this, story.previewImage, viewModel.positions[index])
 

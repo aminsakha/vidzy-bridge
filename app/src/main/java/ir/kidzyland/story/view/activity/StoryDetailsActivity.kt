@@ -138,7 +138,7 @@ class StoryDetailsActivity : BaseActivity() {
             )
 
             btnOpenStory.setStoryClickListener {
-                if (viewModel.isLoggedIn())
+                if (viewModel.canPlayStory())
                     viewModel.story.value?.let { story ->
                         viewModel.sendOpenStoryFromListPageEvent(
                             story.entityId,
