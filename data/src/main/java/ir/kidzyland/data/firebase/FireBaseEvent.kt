@@ -26,6 +26,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
         private const val FIREBASE_OPEN_HOME_PAGE_ERROR = "open_home_page_error"
+        private const val FIREBASE_REGISTER_STORY_ERROR = "register_story_error"
         private const val FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME = "open_home_page_screen_time"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
@@ -45,6 +46,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_STORY_FROM_LIST_PAGE = "sha9t0"
         private const val AD_TRACE_PLAY_STORY_ERROR = "t1cagw"
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
+        private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
         private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
         private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
@@ -142,6 +144,21 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_ERROR, hashMap)
+    }
+
+    fun registerStoryErrorEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :registerStoryErrorEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_REGISTER_STORY_ERROR, bundle)
+
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_REGISTER_STORY_ERROR, hashMap)
     }
 
     fun playStoryScreenTimeEvent(entityId: Long, title: String, screenTimeInMillis: Long) {

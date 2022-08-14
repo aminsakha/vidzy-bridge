@@ -2,7 +2,6 @@ package ir.kidzyland.story.viewmodel
 
 import android.content.Context
 import android.text.TextUtils
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
@@ -19,7 +18,6 @@ import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -29,8 +27,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
@@ -61,6 +57,7 @@ class SingleStoryViewModel @Inject constructor(
     private var dataSourceManager: ProgressiveDataSourceHelper? = null
     private var storyPlayer: SimpleExoPlayer? = null
 
+    private var sendPlayStoryErrorEventsOnce = true
 
     var timeStart = 0L
     var timeEnd = 0L
@@ -128,6 +125,7 @@ class SingleStoryViewModel @Inject constructor(
                     ErrorEvent(textRes = R.string.story_play_source_error_not_found)
             }
             else -> {
+                sendPlayStoryErrorEvent()
                 errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
             }
         }
@@ -217,7 +215,6 @@ class SingleStoryViewModel @Inject constructor(
                 override fun onPlayerError(error: PlaybackException) {
                     super.onPlayerError(error)
                     storyIsLoading.value = false
-                    sendPlayStoryErrorEvent()
                     error.cause?.let { it ->
                         if (it is HttpDataSource.InvalidResponseCodeException) {
                             when (it.responseCode) {
@@ -244,6 +241,7 @@ class SingleStoryViewModel @Inject constructor(
                             storyPlayer?.retry()
                         }
                     } ?: kotlin.run {
+                        sendPlayStoryErrorEvent()
                         errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
                     }
                 }
@@ -353,6 +351,7 @@ class SingleStoryViewModel @Inject constructor(
      */
 
     fun registerStory(entityId: Long, resetPlayer: Boolean) {
+        sendPlayStoryErrorEventsOnce = true
         viewModelScope.launch {
             storyIsLoading.value = true
             delay(2000)
@@ -388,10 +387,7 @@ class SingleStoryViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
                         }
                         else -> {
-                            eventManager.playStoryErrorEvent(
-                                storyModel.entityId,
-                                storyModel.audioTitle.toString()
-                            )
+                            registerStoryErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                         }
                     }
@@ -434,7 +430,19 @@ class SingleStoryViewModel @Inject constructor(
 
     private fun sendPlayStoryErrorEvent() {
         story.value?.entityId?.let {
-            eventManager.playStoryErrorEvent(
+            if (sendPlayStoryErrorEventsOnce) {
+                sendPlayStoryErrorEventsOnce = false
+                eventManager.playStoryErrorEvent(
+                    it,
+                    story.value?.persianName.toString()
+                )
+            }
+        }
+    }
+
+    private fun registerStoryErrorEvent() {
+        story.value?.entityId?.let {
+            eventManager.registerStoryErrorEvent(
                 it,
                 story.value?.persianName.toString()
             )
@@ -445,7 +453,7 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
 
-    fun canPlayStory() : Boolean {
+    fun canPlayStory(): Boolean {
         return storyRepositoryUseCase.canPlayStory()
     }
 
