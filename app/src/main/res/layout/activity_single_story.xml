@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
@@ -28,21 +30,24 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:blurOverlayColor="@color/transparent">
+
+            <ir.kidzygame.slider.ui.Slider
+                android:id="@+id/storiesSlider"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="@dimen/single_top_slider_margin"
+                android:layout_marginBottom="@dimen/single_bottom_slider_margin"
+                android:alpha="0"
+                android:visibility="visible"
+                app:animateIndicators="false"
+                app:hideIndicators="true"
+                app:intervalSecond="10"
+                app:loopSlides="true"
+                android:clickable="true"/>
+
         </eightbitlab.com.blurview.BlurView>
 
-        <ir.kidzygame.slider.ui.Slider
-            android:id="@+id/storiesSlider"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/single_top_bottom_slider_margin"
-            android:layout_marginBottom="@dimen/single_top_bottom_slider_margin"
-            android:visibility="visible"
-            android:alpha="0"
-            app:animateIndicators="false"
-            app:hideIndicators="true"
-            app:intervalSecond="10"
-            app:loopSlides="true" />
+
 
     </RelativeLayout>
 
@@ -52,10 +57,11 @@
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
         style="@style/Player"
-        app:hide_on_touch="true"
+        app:hide_on_touch="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:surface_type="none"
+        app:auto_show = "true"
         app:time_bar_min_update_interval="1000" />
 
     <!--    <com.airbnb.lottie.LottieAnimationView

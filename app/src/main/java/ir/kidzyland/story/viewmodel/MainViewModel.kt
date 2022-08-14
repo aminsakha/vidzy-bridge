@@ -234,5 +234,9 @@ class MainViewModel @Inject constructor(
         eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
+    fun canPlayStory() : Boolean {
+        return storyRepositoryUseCase.canPlayStory()
+    }
+
 
 }

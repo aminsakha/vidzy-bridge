@@ -177,7 +177,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        if (viewModel.isLoggedIn()) {
+        if (viewModel.canPlayStory()) {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
             binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {

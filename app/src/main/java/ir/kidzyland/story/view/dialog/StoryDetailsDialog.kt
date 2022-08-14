@@ -36,6 +36,7 @@ class StoryDetailsDialog : BaseDialog() {
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
+    private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
 
     fun setValues(
@@ -44,7 +45,8 @@ class StoryDetailsDialog : BaseDialog() {
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
-        isLogin: Boolean
+        isLogin: Boolean,
+        canPlay: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
@@ -52,6 +54,7 @@ class StoryDetailsDialog : BaseDialog() {
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
         this.onOpenClick = onOpenClick
+        this.canPlay = canPlay
         return this
     }
 
@@ -95,8 +98,18 @@ class StoryDetailsDialog : BaseDialog() {
 
             btnOpenStory.setStoryClickListener {
                 storyModel?.let { story ->
-                    onOpenClick(story.entityId, story.persianName.toString())
-                    SingleStoryActivity.playStory(requireContext(), story)
+                    if (canPlay) {
+                        onOpenClick(story.entityId, story.persianName.toString())
+                        SingleStoryActivity.playStory(requireContext(), story)
+                    } else
+                        showLoginActivity(
+                            true,
+                            finish = true,
+                            notLoginText = getString(R.string.error_not_login_open_story)
+                        )
+                    lifecycleScope.launch {
+                        MusicManager.getInstance().stopStoryTitleSound()
+                    }
                 }
             }
 
@@ -148,16 +161,12 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun initOpenStoryButton() {
-        if (isLogin) {
+        if (canPlay) {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
             binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
-            if (!BuildConfig.FLAVOR.equals("bazaar")) {
-                binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
-            } else {
-                binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
-            }
+            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
         }
     }
 

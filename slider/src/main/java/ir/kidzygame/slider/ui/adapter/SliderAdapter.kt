@@ -7,7 +7,9 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import androidx.viewpager.widget.PagerAdapter
 import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
@@ -24,13 +26,16 @@ import java.util.*
 
 class SliderAdapter(
     context: Context,
-    items: List<Slide>
+    items: List<Slide>,
+    itemClickListener: AdapterView.OnItemClickListener?
 ) : PagerAdapter() {
     private val layoutInflater: LayoutInflater
     private var items: List<Slide> = ArrayList()
     private var imageCorner = 0
     private val handler = WeakHandler()
     private var requestImageCounter = 0
+
+    private var itemClickListener: AdapterView.OnItemClickListener?
 
 
     override fun getCount(): Int {
@@ -47,6 +52,8 @@ class SliderAdapter(
         val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
+        val parent = view.findViewById(R.id.parent) as RelativeLayout
+        parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         return view
     }
 
@@ -117,5 +124,6 @@ class SliderAdapter(
         this.items = items
         layoutInflater = LayoutInflater.from(context)
         imageCorner = context.resources.getDimensionPixelSize(R.dimen.image_corners)
+        this.itemClickListener = itemClickListener
     }
 }
