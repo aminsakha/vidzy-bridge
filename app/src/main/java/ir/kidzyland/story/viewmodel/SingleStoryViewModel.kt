@@ -64,6 +64,10 @@ class SingleStoryViewModel @Inject constructor(
     private var dataSourceManager: ProgressiveDataSourceHelper? = null
     private var storyPlayer: SimpleExoPlayer? = null
 
+    fun showSuggested(){
+        showSuggestedView.value = true
+    }
+
 
     var timeStart = 0L
     var timeEnd = 0L
@@ -227,7 +231,7 @@ class SingleStoryViewModel @Inject constructor(
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
                         Player.STATE_ENDED -> {
                             storyIsPlaying.value = false
-                            showSuggestedView.value = true
+                            showSuggested()
                         }
                     }
                 }

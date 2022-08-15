@@ -92,6 +92,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         if (slideCount > 1) setupTimer()
     }
 
+
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
     override fun onPageSelected(position: Int) {
         currentPageNumber = position

@@ -3,6 +3,8 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
@@ -24,6 +26,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.CoroutineScope
@@ -59,6 +62,7 @@ class SingleStoryActivity : BaseActivity() {
 
 
     private val viewModel: SingleStoryViewModel by viewModels()
+    private var backedOnce = false
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +76,20 @@ class SingleStoryActivity : BaseActivity() {
         initViews()
         initObservers()
     }
+
+    override fun onBackPressed() {
+        if (binding.storyTextParent.isVisible())
+            animateStoryTextParent()
+        else
+            if (!backedOnce && viewModel.isSuggestedStoriesLoaded()) {
+                viewModel.showSuggested()
+                Toaster.message(this, getString(R.string.play_story_exit_description))
+                backedOnce = true
+            } else {
+                showMainActivity()
+            }
+    }
+
 
     private fun canPlayStory() {
         if (!viewModel.canPlayStory())
@@ -150,8 +168,10 @@ class SingleStoryActivity : BaseActivity() {
             val itemWidth =
                 (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
                     R.dimen.margin_padding_small
-                ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xNormal
+                ) - resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                ) - resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxLarge
                 )) / rowCount
             suggestedStoriesList.adapter =
                 SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
@@ -178,8 +198,9 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun setStory(story: StoryModel?) {
         story?.let {
+            backedOnce = false
             viewModel.updateStory(it)
-
+            binding.storyTitle.text = viewModel.getStoryTitle()
             if (!TextUtils.isEmpty(viewModel.getStoryText())) {
                 viewModel.getStoryText()?.let { text ->
                     binding.storyText.text = text.htmlToString()
@@ -354,8 +375,9 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun showSuggestedStories() {
+        viewModel.pausePlayer()
         try {
-            if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible()) {
+            if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
                 binding.suggestedStoriesList.show()
                 binding.storiesSlider.fade()
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.suggestedStoriesList)
@@ -398,13 +420,6 @@ class SingleStoryActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.releasePlayer()
         super.onDestroy()
-    }
-
-    override fun onBackPressed() {
-        if (binding.storyTextParent.isVisible())
-            animateStoryTextParent()
-        else
-            showMainActivity()
     }
 
 
