@@ -1,4 +1,4 @@
-image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v2.0.0
+image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v2.1.3
 
 stages:
   - code_quality
@@ -22,6 +22,8 @@ cache:
 
 checkingCode:
   stage: code_quality
+  only:
+    - develop
   script:
     - gradle sonarqube
   allow_failure: true
@@ -30,8 +32,10 @@ checkingCode:
 #Sandbox's builds
 assembleDebugBazaar:
   stage: sandbox
+  only:
+    - develop
   script:
-    - gradle --stacktrace assemblebazaarDebug
+    - gradle --stacktrace assembleBazaarDebug
   artifacts:
     paths:
       - app/build/outputs/
@@ -39,24 +43,30 @@ assembleDebugBazaar:
 
 assembleDebugPlayStore:
   stage: sandbox
+  only:
+    - develop
   script:
-    - gradle assembleplaystoreDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: always
-
-assembleDebugDirect:
-  stage: sandbox
-  script:
-    - gradle assembledirectDebug
+    - gradle assemblePlaystoreDebug
   artifacts:
     paths:
       - app/build/outputs/
   when: manual
 
+assembleDebugDirect:
+  stage: sandbox
+  only:
+    - develop
+  script:
+    - gradle assembleDirectDebug
+  artifacts:
+    paths:
+      - app/build/outputs/
+  when: always
+
 assembleDebugMyket:
   stage: sandbox
+  only:
+    - develop
   script:
     - gradle assemblemyketDebug
   artifacts:
@@ -89,4 +99,4 @@ deployBundlePlayStore:
   artifacts:
     paths:
       - app/build/outputs/
-  when: always
+  when: manual
