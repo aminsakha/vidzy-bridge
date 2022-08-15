@@ -31,6 +31,7 @@ class MainActivity : BaseActivity() {
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
+        canPlay: Boolean,
         isFav: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
@@ -41,6 +42,7 @@ class MainActivity : BaseActivity() {
             this,
             storyModel,
             isLogin,
+            canPlay,
             isFav,
             onFavClick,
             onShareClick,
@@ -221,6 +223,7 @@ class MainActivity : BaseActivity() {
                 stories.forEachIndexed { index, story ->
                     val storyItem =
                         StoryImageView(this, story.previewImage, viewModel.positions[index])
+
                     storyItem.setStoryClickListener {
                         viewModel.selectedStory = story
                         viewModel.getFavFromDb(story.id)
@@ -288,6 +291,7 @@ class MainActivity : BaseActivity() {
                 showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
+                    viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
                     onFavClick = {
                         viewModel.favStory(it)
