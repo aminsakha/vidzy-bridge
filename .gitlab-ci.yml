@@ -50,7 +50,7 @@ assembleDebugPlayStore:
   artifacts:
     paths:
       - app/build/outputs/
-  when: manual
+  when: always
 
 assembleDebugDirect:
   stage: sandbox
@@ -61,7 +61,7 @@ assembleDebugDirect:
   artifacts:
     paths:
       - app/build/outputs/
-  when: always
+  when: manual
 
 assembleDebugMyket:
   stage: sandbox
