@@ -114,4 +114,8 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.openStoryFromListPageEvent(entityId, persianName)
     }
 
+    fun canPlayStory():Boolean{
+        return storyRepositoryUseCase.canPlayStory()
+    }
+
 }

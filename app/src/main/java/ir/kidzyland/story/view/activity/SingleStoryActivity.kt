@@ -8,7 +8,11 @@ import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.Window
 import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -24,16 +28,15 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import java.util.*
 import kotlin.math.roundToInt
 
 
 @AndroidEntryPoint
 class SingleStoryActivity : BaseActivity() {
 
+    private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
 
     companion object {
@@ -58,6 +61,14 @@ class SingleStoryActivity : BaseActivity() {
 
     private val viewModel: SingleStoryViewModel by viewModels()
 
+    var viewTimer = Timer()
+    var sliderJob: Job? = null
+
+    var isPermitToChangePage = true
+    var isShowingState = true
+    var pageTimer = Timer()
+    private val INTERVAL_HIDING_SLIDER: Long = 10000
+    private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,8 +83,9 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun canPlayStory() {
-        if (!viewModel.canPlayStory())
-            showLoginActivity(true)
+        if (!viewModel.canPlayStory()) {
+            showLoginActivity(true, finish = true)
+        }
     }
 
     private fun handleIntentData() {
@@ -102,13 +114,28 @@ class SingleStoryActivity : BaseActivity() {
             .setBlurRadius(4f)
             .setBlurAutoUpdate(true)
 
+        binding.blurView.setOnClickListener() {
+            toggleShowingPlayMode(true)
+            createDelayForHidingSlider()
+        }
+
+        binding.storyTextParent.setOnClickListener() {
+            toggleShowingPlayMode(true)
+            createDelayForHidingSlider()
+        }
+        binding.storyText.setOnClickListener() {
+            toggleShowingPlayMode(true)
+            createDelayForHidingSlider()
+        }
+
+
         // set image to background
         val picture = viewModel.storyModel.previewImage
         if (!picture.isNullOrEmpty()) {
             binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
         }
 
-        // create responsive dialog
+        // create responsive slider
         val width =
             resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
         val params = storiesSlider.layoutParams
@@ -120,6 +147,8 @@ class SingleStoryActivity : BaseActivity() {
 
             btnStoryText.setStoryClickListener {
                 animateStoryTextParent()
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
             }
             storyText.movementMethod = ScrollingMovementMethod()
 
@@ -129,19 +158,22 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-/*                 val pictureList = viewModel.getStorySliders()
-               val position: Int = storiesSlider.getCurrentPosition()
-                if (!pictureList.isNullOrEmpty() && position < pictureList.size && position > -1) {
-                    val image = pictureList[position ]
-                    binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
-                }*/
+
                 CoroutineScope(Dispatchers.Main).launch {
                     storyView.setShowMultiWindowTimeBar(false)
                 }
             }
 
+            storiesSlider.setItemClickListener({ adapterView, view, i, l ->
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
+            })
+
         }
 
+        updateSeekBarPlayer()
     }
 
     private fun animateStoryTextParent() {
@@ -283,8 +315,6 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
-            Log.d("getStory", "isLoading   is :  $isLoading")
-
             if (isLoading)
                 showLoadingDialog()
             else
@@ -308,6 +338,7 @@ class SingleStoryActivity : BaseActivity() {
             if (isPlaying) {
                 storyView.show()
                 keepScreenOn()
+                createDelayForHidingSlider()
             } else {
                 disableKeepScreenOn()
             }
@@ -348,6 +379,72 @@ class SingleStoryActivity : BaseActivity() {
             animateStoryTextParent()
         else
             showMainActivity()
+    }
+
+    fun toggleShowingPlayMode(show: Boolean) {
+        resizeSlider(binding.storiesSlider, show)
+        if (show) {
+            isShowingState = true
+            binding.btnBack.unFade()
+            binding.storyView.show()
+            binding.btnStoryText.show()
+        } else {
+            isShowingState = false
+            binding.btnBack.fade()
+            binding.storyView.gone()
+            binding.btnStoryText.hide()
+        }
+        removeSystemUi(window)
+    }
+
+    fun removeSystemUi(window: Window) {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+
+    // resize slider view
+    private fun resizeSlider(view: View, showState: Boolean) {
+        var scaleX = 1.05f
+        var scaleY = 1.02f
+        if (showState) {
+            scaleX = 1f
+            scaleY = 1f
+        }
+        view.animate().scaleX(scaleX).scaleY(scaleY)
+    }
+
+    //preventing player seekbar from lagging after INTERVAL_UPDATING_SEEKBAR seconds
+    private fun updateSeekBarPlayer() {
+        lifecycleScope.launch() {
+            delay(INTERVAL_UPDATING_SEEKBAR)
+
+            storyView.setShowMultiWindowTimeBar(false)
+            updateSeekBarPlayer()
+
+        }
+    }
+
+
+    // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
+    private fun createDelayForHidingSlider() {
+        if (isPermitToRunTimer) {
+            isPermitToRunTimer = false
+            sliderJob = lifecycleScope.launch {
+                delay(INTERVAL_HIDING_SLIDER)
+                isPermitToRunTimer = true
+                // do your work
+                toggleShowingPlayMode(false)
+            }
+        } else {
+            sliderJob?.cancel()
+            isPermitToRunTimer = true
+            createDelayForHidingSlider()
+        }
     }
 
 

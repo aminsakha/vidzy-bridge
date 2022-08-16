@@ -100,8 +100,6 @@ public class LooperWrapViewPager extends ViewPager {
 
     public void setCurrentItem(int item, boolean smoothScroll) {
         super.setCurrentItem(item, smoothScroll);
-        if (mOuterPageChangeListener != null) {
-        }
     }
 
     @Override

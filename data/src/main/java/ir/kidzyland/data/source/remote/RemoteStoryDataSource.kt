@@ -1,5 +1,6 @@
 package ir.kidzyland.data.source.remote
 
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
@@ -115,7 +116,8 @@ class RemoteStoryDataSource @Inject constructor(
         return when (val response = storyApiService.registerStory(entityId)) {
             is NetworkResponse.Success -> {
                 response.body.let {
-                    val userToken = storyPreferences.userToken!!
+                    val userToken =
+                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "bazaar") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
                 }
             }
