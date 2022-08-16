@@ -82,6 +82,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+        viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
@@ -91,6 +92,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.currentItem = 0
 
         if (slideCount > 1) setupTimer()
+    }
+
+    fun deleteAllItems (){
+
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}

@@ -25,6 +25,7 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.delay
@@ -52,10 +53,16 @@ class SingleStoryViewModel @Inject constructor(
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val showSuggestedView : MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
+    val suggestedStories: MutableList<StoryModel> = arrayListOf()
 
     private var dataSourceManager: ProgressiveDataSourceHelper? = null
     private var storyPlayer: SimpleExoPlayer? = null
+
+    fun showSuggested(){
+        showSuggestedView.value = true
+    }
 
     private var sendPlayStoryErrorEventsOnce = true
 
@@ -77,6 +84,8 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isStoryLocked(): Boolean = storyModel.audioFile.isNullOrBlank()
+
+    fun isSuggestedStoriesLoaded() : Boolean = !suggestedStories.isNullOrEmpty()
 
     //fun isVStoryFaved(): Boolean = storyModel.isFaved
 
@@ -166,9 +175,26 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
-
+        showSuggestedView.value = false
         getPlayer()?.clearMediaItems()
         registerStory(storyModel.entityId, true)
+        getSuggestedStories()
+    }
+
+    private fun getSuggestedStories() {
+        suggestedStories.clear()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getSuggestedStories()) {
+                is Result.Success -> {
+                    if (!result.data.isNullOrEmpty()) {
+                        suggestedStories.addAll(result.data.map { it.toPresentation() })
+                    }
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
     }
 
 
@@ -203,9 +229,11 @@ class SingleStoryViewModel @Inject constructor(
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
                         Player.STATE_ENDED -> {
                             storyIsPlaying.value = false
+                            showSuggested()
                         }
                     }
                 }
+
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
