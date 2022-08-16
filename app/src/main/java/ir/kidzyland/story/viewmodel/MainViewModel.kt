@@ -192,7 +192,7 @@ class MainViewModel @Inject constructor(
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
-                MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
+                MusicManager.getInstance().play(context, R.raw.home_main_intro_new, true)
             }
         }
     }
