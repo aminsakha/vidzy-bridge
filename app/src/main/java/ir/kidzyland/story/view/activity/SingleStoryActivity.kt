@@ -148,6 +148,11 @@ class SingleStoryActivity : BaseActivity() {
                 onBackPressed()
             }
 
+            binding.storyView.exo_play.setOnClickListener {
+                hideSuggestedStories()
+                binding.storyView.player?.play()
+            }
+
             storiesSlider.setOnPageChanged {
 /*                 val pictureList = viewModel.getStorySliders()
                val position: Int = storiesSlider.getCurrentPosition()
@@ -156,7 +161,7 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storyImage.loadStoryImage(createImageUrlFromHash(image))
                 }*/
                 CoroutineScope(Dispatchers.Main).launch {
-                    storyView.setShowMultiWindowTimeBar(false)
+                    binding.storyView.setShowMultiWindowTimeBar(false)
                 }
             }
 
@@ -191,7 +196,8 @@ class SingleStoryActivity : BaseActivity() {
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
-            binding.storiesSlider.unFade()
+            if (viewModel.showSuggestedView.value == false)
+                binding.storiesSlider.unFade()
         }
     }
 
@@ -215,6 +221,7 @@ class SingleStoryActivity : BaseActivity() {
 
             if (!viewModel.getStorySliders().isNullOrEmpty())
                 viewModel.getStorySliders()?.let { slides ->
+                    binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
                     })
@@ -226,6 +233,7 @@ class SingleStoryActivity : BaseActivity() {
             else
                 viewModel.getStoryImage()?.let { image ->
                     val imageList = listOf(image)
+                    binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(imageList.map {
                         Slide(createImageUrlFromHash(image))
                     })
