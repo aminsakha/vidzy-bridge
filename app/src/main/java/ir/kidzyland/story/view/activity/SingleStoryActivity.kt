@@ -115,8 +115,10 @@ class SingleStoryActivity : BaseActivity() {
             .setBlurAutoUpdate(true)
 
         binding.blurView.setOnClickListener() {
-            toggleShowingPlayMode(true)
-            createDelayForHidingSlider()
+            toggleShowingPlayMode(!isShowingState)
+            if (isShowingState) {
+                createDelayForHidingSlider()
+            }
         }
 
         binding.storyTextParent.setOnClickListener() {
