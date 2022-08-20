@@ -146,6 +146,7 @@
     <dimen name="single_top_bottom_slider_margin_full_screen">25dp</dimen>
     <dimen name="single_left_right_slider_margin">50dp</dimen>
     <dimen name="single_slider_margin">150dp</dimen>
+    <dimen name="bg_single_shadow_bottom_height">100dp</dimen>
 
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">90dp</dimen>

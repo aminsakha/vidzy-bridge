@@ -138,8 +138,9 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         // create responsive slider
+        //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
         val width =
-            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
+            resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
         val params = storiesSlider.layoutParams
         params.height = (width.roundToInt() / 1.78).roundToInt()
         storiesSlider.layoutParams = params
@@ -387,14 +388,20 @@ class SingleStoryActivity : BaseActivity() {
         resizeSlider(binding.storiesSlider, show)
         if (show) {
             isShowingState = true
-            binding.btnBack.unFade()
+            binding.btnBack.show()
             binding.storyView.show()
             binding.btnStoryText.show()
+            binding.storyTitle.show()
+            binding.backGroundBottom.show()
+            binding.backGroundTop.show()
         } else {
             isShowingState = false
-            binding.btnBack.fade()
+            binding.btnBack.gone()
             binding.storyView.gone()
             binding.btnStoryText.hide()
+            binding.storyTitle.gone()
+            binding.backGroundBottom.gone()
+            binding.backGroundTop.gone()
         }
         removeSystemUi(window)
     }
@@ -411,8 +418,8 @@ class SingleStoryActivity : BaseActivity() {
 
     // resize slider view
     private fun resizeSlider(view: View, showState: Boolean) {
-        var scaleX = 1.05f
-        var scaleY = 1.02f
+        var scaleX = 1.1f
+        var scaleY = 1.1f
         if (showState) {
             scaleX = 1f
             scaleY = 1f
