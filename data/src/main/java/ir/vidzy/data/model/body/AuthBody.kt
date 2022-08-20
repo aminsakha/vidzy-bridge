@@ -43,5 +43,8 @@ data class CreateChildBody(
     val age: Int,
     val nickname: String,
     val avatar: String,
-    val gender: Int
+    val gender: Int,
+    val keyId :String,
+    val parentIdToken : String,
+    val mobile:String
 )

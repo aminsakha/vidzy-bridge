@@ -53,7 +53,10 @@ interface IAuthRepository {
         age: Int,
         nickname: String,
         avatar: String,
-        gender: Int
-    ): Result<Long>
+        gender: Int,
+        keyId: String,
+        parentIdToken: String,
+        mobile: String
+    ): Result<Boolean>
 
 }
