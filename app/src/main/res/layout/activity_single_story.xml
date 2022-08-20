@@ -25,6 +25,21 @@
             android:scaleType="centerCrop"
             android:visibility="visible" />
 
+        <View
+            android:id="@+id/backGroundBottom"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/bg_single_shadow_bottom_height"
+            android:layout_alignParentBottom="true"
+            android:background="@drawable/bg_text_single_story"/>
+
+
+        <View
+            android:id="@+id/backGroundTop"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/bg_single_shadow_bottom_height"
+            android:rotation="180"
+            android:background="@drawable/bg_text_single_story"/>
+
         <eightbitlab.com.blurview.BlurView
             android:id="@+id/blurView"
             android:layout_width="match_parent"
@@ -53,6 +68,7 @@
 
 
 
+
     <!--Player-->
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
@@ -62,6 +78,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:surface_type="none"
         app:auto_show = "true"
+        android:elevation="2dp"
         app:time_bar_min_update_interval="1000" />
 
     <!--    <com.airbnb.lottie.LottieAnimationView
