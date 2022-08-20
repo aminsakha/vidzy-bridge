@@ -56,11 +56,13 @@ class SingleStoryViewModel @Inject constructor(
     val showSuggestedView : MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
+    var suggestedIsShow = false
 
     private var dataSourceManager: ProgressiveDataSourceHelper? = null
     private var storyPlayer: SimpleExoPlayer? = null
 
     fun showSuggested(){
+        suggestedIsShow = true
         showSuggestedView.value = true
     }
 
@@ -176,9 +178,9 @@ class SingleStoryViewModel @Inject constructor(
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
         showSuggestedView.value = false
+        suggestedIsShow = false
         getPlayer()?.clearMediaItems()
         registerStory(storyModel.entityId, true)
-        getSuggestedStories()
     }
 
     private fun getSuggestedStories() {
@@ -386,6 +388,7 @@ class SingleStoryViewModel @Inject constructor(
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
+                    getSuggestedStories()
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))

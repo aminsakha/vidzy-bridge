@@ -3,11 +3,8 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
-import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
@@ -135,33 +132,33 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(4f)
                 .setBlurAutoUpdate(true)
 
-        binding.blurView.setOnClickListener() {
-            toggleShowingPlayMode(true)
-            createDelayForHidingSlider()
-        }
+            binding.blurView.setOnClickListener() {
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
 
-        binding.storyTextParent.setOnClickListener() {
-            toggleShowingPlayMode(true)
-            createDelayForHidingSlider()
-        }
-        binding.storyText.setOnClickListener() {
-            toggleShowingPlayMode(true)
-            createDelayForHidingSlider()
-        }
+            binding.storyTextParent.setOnClickListener() {
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
+            binding.storyText.setOnClickListener() {
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
 
 
-        // set image to background
-        val picture = viewModel.storyModel.previewImage
-        if (!picture.isNullOrEmpty()) {
-            binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
-        }
+            // set image to background
+            val picture = viewModel.storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
 
-        // create responsive slider
-        val width =
-            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
-        val params = storiesSlider.layoutParams
-        params.height = (width.roundToInt() / 1.78).roundToInt()
-        storiesSlider.layoutParams = params
+            // create responsive slider
+            val width =
+                resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
+            val params = storiesSlider.layoutParams
+            params.height = (width.roundToInt() / 1.78).roundToInt()
+            storiesSlider.layoutParams = params
 
             storyTitle.text = viewModel.getStoryTitle()
 
@@ -205,15 +202,16 @@ class SingleStoryActivity : BaseActivity() {
             suggestedStoriesList.adapter =
                 SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     hideSuggestedStories()
-                    setStory(story)
+                    viewModel.setStory(story)
+                    viewModel.getStory()
                 })
 
-            storiesSlider.setItemClickListener({ adapterView, view, i, l ->
+            storiesSlider.setItemClickListener { adapterView, view, i, l ->
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
                     createDelayForHidingSlider()
                 }
-            })
+            }
 
         }
 
@@ -228,7 +226,7 @@ class SingleStoryActivity : BaseActivity() {
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
-            if (viewModel.showSuggestedView.value == false)
+            if (!viewModel.suggestedIsShow)
                 binding.storiesSlider.unFade()
         }
     }
@@ -236,6 +234,7 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun setStory(story: StoryModel?) {
         story?.let {
+            createDelayForHidingSlider()
             backedOnce = false
             viewModel.updateStory(it)
             binding.storyTitle.text = viewModel.getStoryTitle()
@@ -426,6 +425,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun hideSuggestedStories() {
+        viewModel.suggestedIsShow = false
         try {
             if (binding.suggestedStoriesList.isVisible()) {
                 YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.suggestedStoriesList)
@@ -459,13 +459,6 @@ class SingleStoryActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.releasePlayer()
         super.onDestroy()
-    }
-
-    override fun onBackPressed() {
-        if (binding.storyTextParent.isVisible())
-            animateStoryTextParent()
-        else
-            showMainActivity()
     }
 
     fun toggleShowingPlayMode(show: Boolean) {
@@ -510,7 +503,7 @@ class SingleStoryActivity : BaseActivity() {
         lifecycleScope.launch() {
             delay(INTERVAL_UPDATING_SEEKBAR)
 
-            storyView.setShowMultiWindowTimeBar(false)
+            binding.storyView.setShowMultiWindowTimeBar(false)
             updateSeekBarPlayer()
 
         }
