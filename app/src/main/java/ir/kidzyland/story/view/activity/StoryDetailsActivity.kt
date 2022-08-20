@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,10 +15,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
@@ -46,6 +44,8 @@ class StoryDetailsActivity : BaseActivity() {
 
     }
 
+    private var btnOpenStoryClicked = false
+    private val TIME_CLICK_DELAY : Long = 500
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +64,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        btnOpenStoryClicked = false
         lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound()
         }
@@ -138,20 +139,31 @@ class StoryDetailsActivity : BaseActivity() {
             )
 
             btnOpenStory.setStoryClickListener {
-                if (viewModel.canPlayStory())
-                    viewModel.story.value?.let { story ->
-                        viewModel.sendOpenStoryFromListPageEvent(
-                            story.entityId,
-                            story.persianName.toString()
+
+                if (!btnOpenStoryClicked) {
+                    btnOpenStoryClicked = true
+
+                    if (viewModel.canPlayStory())
+                        viewModel.story.value?.let { story ->
+                            viewModel.sendOpenStoryFromListPageEvent(
+                                story.entityId,
+                                story.persianName.toString()
+                            )
+                            SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
+                        }
+                    else
+                        showLoginActivity(
+                            true,
+                            notLoginText = getString(R.string.error_not_login_open_story)
                         )
-                        SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
+
+                    MusicManager.getInstance().stopStoryTitleSound()
+
+                    lifecycleScope.launch {
+                        delay(TIME_CLICK_DELAY)
+                        btnOpenStoryClicked = false
                     }
-                else
-                    showLoginActivity(
-                        true,
-                        notLoginText = getString(R.string.error_not_login_open_story)
-                    )
-                MusicManager.getInstance().stopStoryTitleSound()
+                }
             }
 
 
