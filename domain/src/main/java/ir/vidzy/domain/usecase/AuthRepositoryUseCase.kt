@@ -33,14 +33,12 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
     suspend fun getDependentUsers(mobileNumber: String) =
         iAuthRepository.getDependentUsers(mobileNumber = mobileNumber)
 
-    suspend fun getUserInfoBySSOId(
-        ssoId: Long,
-        username: String,
-        active: Boolean
-    ) = iAuthRepository.getUserInfoBySSOId(ssoId, username, active)
 
-    suspend fun requestOtpForParent(parentPhoneNumber: String, deviceId: String) =
-        iAuthRepository.requestOtpForParent(parentPhoneNumber, deviceId)
+    /**
+     * New Login flow
+     */
+    suspend fun requestOtpForParent(parentPhoneNumber: String) =
+        iAuthRepository.requestOtpForParent(parentPhoneNumber)
 
     suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String) =
         iAuthRepository.confirmParentOtpCode(otpCode, phoneNumber)
@@ -52,19 +50,18 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
         mobile: String,
         parentIdToken: String,
         childSSOId: Long,
-        isNewUser: Boolean,
-        deviceId: String
+        deviceId: String?
     ): Result<Boolean> =
-        iAuthRepository.childLogin(mobile, parentIdToken, childSSOId, isNewUser, deviceId)
+        iAuthRepository.childLogin(mobile, parentIdToken, childSSOId, deviceId)
 
     suspend fun createChild(
-        parentAccessToken: String,
-        age: Int,
+        mobile: String,
+        deviceId: String?,
+        parentAccessToken :String,
+        parentIdToken: String,
         nickname: String,
         avatar: String,
-        gender: Int ,
-        keyId: String,
-        parentIdToken: String,
-        mobile: String
-    ): Result<Boolean> = iAuthRepository.createChild(parentAccessToken, age, nickname, avatar, gender,keyId, parentIdToken, mobile)
+        age: Int,
+        gender : Int = 0
+    ): Result<Boolean> = iAuthRepository.createChild(mobile, deviceId, parentAccessToken, parentIdToken, nickname, avatar, age, gender)
 }

@@ -34,7 +34,11 @@ interface IAuthRepository {
         active: Boolean
     ): Result<DependentUser>
 
-    suspend fun requestOtpForParent(parentPhoneNumber: String , deviceId: String): Result<Unit>
+    /**
+     * New login flow
+     */
+
+    suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Unit>
 
     suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<ConfirmOtpForParent>
 
@@ -44,19 +48,18 @@ interface IAuthRepository {
         mobile: String,
         parentIdToken: String,
         childSSOId: Long,
-        isNewUser: Boolean,
-        deviceId: String
+        deviceId: String?
     ): Result<Boolean>
 
     suspend fun createChild(
+        mobile: String,
+        deviceId: String?,
         parentAccessToken :String,
-        age: Int,
+        parentIdToken: String,
         nickname: String,
         avatar: String,
-        gender: Int,
-        keyId: String,
-        parentIdToken: String,
-        mobile: String
+        age: Int,
+        gender : Int
     ): Result<Boolean>
 
 }

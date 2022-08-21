@@ -7,8 +7,8 @@ import ir.vidzy.domain.model.DependentUser
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
 
-class AuthRepository @Inject constructor(private val authDataSource: AuthDataSource) :
-    IAuthRepository {
+class AuthRepository @Inject constructor(private val authDataSource: AuthDataSource) : IAuthRepository {
+
     override suspend fun getSavesMobileNumber(): String? {
         return authDataSource.getSavedMobileNumber()
     }
@@ -22,7 +22,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     }
 
     override suspend fun requestOTP(mobileNumber: String, childName: String): Result<Unit> {
-        return authDataSource.requestOTP(mobileNumber, childName)
+        return authDataSource.requestOTPForChild(mobileNumber, childName)
     }
 
     override suspend fun confirmOTP(
@@ -34,7 +34,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         isNewUser: Boolean,
         deviceID: String?
     ): Result<Boolean> {
-        return authDataSource.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
+        return authDataSource.confirmChildOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
     }
 
     override suspend fun revokeToken(): Result<Unit> {
@@ -57,14 +57,11 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         )
     }
 
-    override suspend fun requestOtpForParent(parentPhoneNumber: String , deviceId: String): Result<Unit> {
-        return authDataSource.requestOTPForParent(parentPhoneNumber , deviceId)
+    override suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Unit> {
+        return authDataSource.requestOTPForParent(parentPhoneNumber)
     }
 
-    override suspend fun confirmParentOtpCode(
-        otpCode: String,
-        phoneNumber: String
-    ): Result<ConfirmOtpForParent> {
+    override suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<ConfirmOtpForParent> {
         return authDataSource.confirmParentOtpCode(otpCode, phoneNumber)
     }
 
@@ -76,24 +73,21 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         mobile: String,
         parentIdToken: String,
         childSSOId: Long,
-        isNewUser: Boolean,
-        deviceId: String
+        deviceId: String?
     ): Result<Boolean> {
-        return authDataSource.childLogin(mobile, parentIdToken, childSSOId, isNewUser, deviceId)
+        return authDataSource.childLogin(mobile, parentIdToken, childSSOId, deviceId)
     }
 
     override suspend fun createChild(
+        mobile: String,
+        deviceId: String?,
         parentAccessToken :String,
-        age: Int,
+        parentIdToken: String,
         nickname: String,
         avatar: String,
-        gender: Int,
-        keyId: String,
-        parentIdToken: String,
-        mobile: String
+        age: Int,
+        gender : Int
     ): Result<Boolean> {
-        return authDataSource.createChild( parentAccessToken,age, nickname, avatar, gender,keyId, parentIdToken, mobile)
+        return authDataSource.createChild(mobile, deviceId, parentAccessToken, parentIdToken, nickname, avatar, age, gender)
     }
-
-
 }

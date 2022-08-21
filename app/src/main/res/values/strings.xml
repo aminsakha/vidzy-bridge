@@ -89,7 +89,7 @@
     <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
     <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
     <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با 09 وارد کنید</string>
-    <string name="login_username_error_empty">لطفا نام دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_empty">یادت رفت اسمت رو وارد کنی!</string>
     <string name="login_username_error_short">اسمت باید بیشتر از دو حرف داشته باشه!</string>
     <string name="login_user_age_error">لطفا سن را وارد کنید</string>
     <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
