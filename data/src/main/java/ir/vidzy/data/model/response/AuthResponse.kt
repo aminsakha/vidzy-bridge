@@ -54,7 +54,7 @@ data class ChildLoginResponse(
 data class CreateChildResponse(
     val accessToken: String,
     val age: Int,
-    val avatar: String,
+    val avatar: String?,
     val expiresIn: Int,
     val gender: Int,
     val nickname: String,

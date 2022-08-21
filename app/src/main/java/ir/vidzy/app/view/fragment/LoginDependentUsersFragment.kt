@@ -7,14 +7,11 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginDependentUsersBinding
-import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.DependentUsersAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.fragment_login_dependent_users.*
-import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
 class LoginDependentUsersFragment : BaseFragment() {
 
@@ -60,7 +57,7 @@ class LoginDependentUsersFragment : BaseFragment() {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.username = dependentUser.username
                 viewModel.selectUserFromList()
-                viewModel.clickOnChild(dependentUser)
+                viewModel.loginTheChild(dependentUser)
             }
         }
         dependentUsersList.adapter = dependentUsersAdapter

@@ -36,15 +36,16 @@ data class ChildLoginBody(
     val parentIdToken: String,
     val keyId: String,
     val childSSOId: Long,
-    val deviceId: String,
+    val deviceId: String?,
 )
 
 data class CreateChildBody(
-    val age: Int,
-    val nickname: String,
-    val avatar: String,
-    val gender: Int,
-    val keyId :String,
+    val mobile:String,
     val parentIdToken : String,
-    val mobile:String
+    val keyId :String,
+    val deviceId: String?,
+    val nickname: String?,
+    val avatar: String?,
+    val age: Int,
+    val gender: Int?
 )
