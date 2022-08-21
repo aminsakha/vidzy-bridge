@@ -29,6 +29,7 @@ import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
 import java.util.*
@@ -132,12 +133,12 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(4f)
                 .setBlurAutoUpdate(true)
 
-        binding.blurView.setOnClickListener() {
-            toggleShowingPlayMode(!isShowingState)
-            if (isShowingState) {
-                createDelayForHidingSlider()
+            binding.blurView.setOnClickListener() {
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
             }
-        }
 
             binding.storyTextParent.setOnClickListener() {
                 toggleShowingPlayMode(true)
@@ -155,13 +156,13 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-        // create responsive slider
-        //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
-        val width =
-            resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
-        val params = storiesSlider.layoutParams
-        params.height = (width.roundToInt() / 1.78).roundToInt()
-        storiesSlider.layoutParams = params
+            // create responsive slider
+            //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
+            val width =
+                resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
+            val params = storiesSlider.layoutParams
+            params.height = (width.roundToInt() / 1.78).roundToInt()
+            storiesSlider.layoutParams = params
 
             storyTitle.text = viewModel.getStoryTitle()
 
@@ -177,10 +178,6 @@ class SingleStoryActivity : BaseActivity() {
                 onBackPressed()
             }
 
-            binding.storyView.exo_play.setOnClickListener {
-                hideSuggestedStories()
-                binding.storyView.player?.play()
-            }
 
             storiesSlider.setOnPageChanged {
 
@@ -205,6 +202,8 @@ class SingleStoryActivity : BaseActivity() {
             suggestedStoriesList.adapter =
                 SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     hideSuggestedStories()
+                    toggleShowingPlayMode(true)
+                    removeSystemUi(window)
                     viewModel.setStory(story)
                     viewModel.getStory()
                 })
@@ -225,12 +224,22 @@ class SingleStoryActivity : BaseActivity() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
             binding.storiesSlider.fade()
+            suggestedStoriesList.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
             if (!viewModel.suggestedIsShow)
                 binding.storiesSlider.unFade()
+            else
+                binding.suggestedStoriesList.show()
+        }
+    }
+
+    private fun hideStoryTextParent (){
+        if(binding.storyTextParent.isVisible()){
+            YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
+            binding.storyTextParent.gone()
         }
     }
 
@@ -385,6 +394,7 @@ class SingleStoryActivity : BaseActivity() {
                         it.addAll(viewModel.suggestedStories)
                     }
                 }
+                hideStoryTextParent()
                 showSuggestedStories()
             }
         }
@@ -403,6 +413,7 @@ class SingleStoryActivity : BaseActivity() {
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
                 binding.storyView.show()
+                hideSuggestedStories()
                 keepScreenOn()
                 createDelayForHidingSlider()
             } else {
@@ -416,6 +427,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun showSuggestedStories() {
+        viewModel.suggestedIsShow = true
         viewModel.pausePlayer()
         try {
             if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
@@ -425,6 +437,7 @@ class SingleStoryActivity : BaseActivity() {
             }
         } catch (e: Exception) {
         }
+        removeSystemUi(window)
     }
 
     private fun hideSuggestedStories() {

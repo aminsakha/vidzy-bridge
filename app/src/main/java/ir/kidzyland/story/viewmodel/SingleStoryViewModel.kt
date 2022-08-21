@@ -62,7 +62,6 @@ class SingleStoryViewModel @Inject constructor(
     private var storyPlayer: SimpleExoPlayer? = null
 
     fun showSuggested(){
-        suggestedIsShow = true
         showSuggestedView.value = true
     }
 
