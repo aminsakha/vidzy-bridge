@@ -66,7 +66,7 @@ class StoryDetailsActivity : BaseActivity() {
         super.onPause()
         btnOpenStoryClicked = false
         lifecycleScope.launch {
-            MusicManager.getInstance().stopStoryTitleSound()
+            MusicManager.getInstance().stopStoryTitleSound(false)
         }
     }
 
@@ -157,7 +157,7 @@ class StoryDetailsActivity : BaseActivity() {
                             notLoginText = getString(R.string.error_not_login_open_story)
                         )
 
-                    MusicManager.getInstance().stopStoryTitleSound()
+                    MusicManager.getInstance().stopStoryTitleSound(false)
 
                     lifecycleScope.launch {
                         delay(TIME_CLICK_DELAY)

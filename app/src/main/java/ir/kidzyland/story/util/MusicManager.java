@@ -113,7 +113,7 @@ public class MusicManager {
         }
     }
 
-    public void stopStoryTitleSound() {
+    public void stopStoryTitleSound(Boolean allowBackgroundMusic) {
         // if there's an existing stream playing already
         if (audioTitlePlayer != null) {
             // stop the stream in case it's still playing
@@ -129,7 +129,9 @@ public class MusicManager {
             audioTitlePlayer = null;
         }
 
-        resumeMusic();
+        if (allowBackgroundMusic) {
+            resumeMusic();
+        }
     }
 
     public void stopMusic() {
