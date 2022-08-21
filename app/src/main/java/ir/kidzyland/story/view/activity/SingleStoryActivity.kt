@@ -133,18 +133,18 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(4f)
                 .setBlurAutoUpdate(true)
 
-            binding.blurView.setOnClickListener() {
+            blurView.setOnClickListener() {
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
                     createDelayForHidingSlider()
                 }
             }
 
-            binding.storyTextParent.setOnClickListener() {
+            storyTextParent.setOnClickListener() {
                 toggleShowingPlayMode(true)
                 createDelayForHidingSlider()
             }
-            binding.storyText.setOnClickListener() {
+            storyText.setOnClickListener() {
                 toggleShowingPlayMode(true)
                 createDelayForHidingSlider()
             }
@@ -209,6 +209,13 @@ class SingleStoryActivity : BaseActivity() {
                 })
 
             storiesSlider.setItemClickListener { adapterView, view, i, l ->
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
+            }
+
+            storiesSlider.setOnViewPagerClicked {
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
                     createDelayForHidingSlider()

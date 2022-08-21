@@ -16,13 +16,19 @@
 
 package ir.kidzygame.slider.ui.widget;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import android.util.AttributeSet;
 import android.util.Log;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.View;
 
 
 /**
@@ -51,7 +57,8 @@ public class LooperWrapViewPager extends ViewPager {
     OnPageChangeListener mOuterPageChangeListener;
     private PagerAdapter mAdapter;
     private boolean mBoundaryCaching = DEFAULT_BOUNDARY_CASHING;
-
+    @Nullable
+    private OnClickListener onClickListener;
 
     /**
      * helper function which may be used when implementing FragmentPagerAdapter
@@ -116,14 +123,51 @@ public class LooperWrapViewPager extends ViewPager {
 
     ;
 
+    @SuppressLint("ClickableViewAccessibility")
     public LooperWrapViewPager(Context context) {
         super(context);
         init();
+        final GestureDetector onSingleTapConfirmedGestureDetector =
+                new GestureDetector(context, new OnSingleTapConfirmedGestureListener(this));
+        setOnTouchListener((v, event) -> {
+            onSingleTapConfirmedGestureDetector.onTouchEvent(event);
+            return false;
+        });
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     public LooperWrapViewPager(Context context, AttributeSet attrs) {
         super(context, attrs);
         init();
+        final GestureDetector onSingleTapConfirmedGestureDetector =
+                new GestureDetector(context, new OnSingleTapConfirmedGestureListener(this));
+        setOnTouchListener((v, event) -> {
+            onSingleTapConfirmedGestureDetector.onTouchEvent(event);
+            return false;
+        });
+    }
+
+    @Override
+    public void setOnClickListener(@Nullable final OnClickListener onClickListener) {
+        this.onClickListener = onClickListener;
+    }
+
+    private class OnSingleTapConfirmedGestureListener extends GestureDetector.SimpleOnGestureListener {
+
+        @NonNull
+        private final View view;
+
+        public OnSingleTapConfirmedGestureListener(@NonNull final View view) {
+            this.view = view;
+        }
+
+        @Override
+        public boolean onSingleTapConfirmed(final MotionEvent e) {
+            if (onClickListener != null) {
+                onClickListener.onClick(view);
+            }
+            return true;
+        }
     }
 
     private void init() {
