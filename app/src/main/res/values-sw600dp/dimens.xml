@@ -158,6 +158,10 @@
     <dimen name="home_icons_margin">12dp</dimen>
 
 
+    <!--single activity -->
+    <dimen name="bg_single_shadow_bottom_height">90dp</dimen>
+
+
 
     <!-- story Details dialog-->
     <dimen name="story_details_close_width">50dp</dimen>

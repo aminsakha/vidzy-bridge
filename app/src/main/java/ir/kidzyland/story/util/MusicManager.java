@@ -128,6 +128,8 @@ public class MusicManager {
             // unset the reference
             audioTitlePlayer = null;
         }
+
+        resumeMusic();
     }
 
     public void stopMusic() {
