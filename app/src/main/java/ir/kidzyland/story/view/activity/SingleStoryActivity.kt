@@ -339,7 +339,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                storyView.show()
+//                storyView.show()
                 keepScreenOn()
                 createDelayForHidingSlider()
             } else {

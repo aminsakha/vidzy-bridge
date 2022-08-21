@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.dialog
 
-import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -108,7 +107,7 @@ class StoryDetailsDialog : BaseDialog() {
                             notLoginText = getString(R.string.error_not_login_open_story)
                         )
                     lifecycleScope.launch {
-                        MusicManager.getInstance().stopStoryTitleSound()
+                        MusicManager.getInstance().stopStoryTitleSound(false)
                     }
                 }
             }
@@ -140,12 +139,11 @@ class StoryDetailsDialog : BaseDialog() {
                 dismiss()
             }
 
-            dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-                } catch (e: Exception) {
-                }
-            }, 500)
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+            } catch (e: Exception) {
+            }
+
 
         }
     }
@@ -173,7 +171,7 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onPause() {
         super.onPause()
         lifecycleScope.launch {
-            MusicManager.getInstance().stopStoryTitleSound()
+            MusicManager.getInstance().stopStoryTitleSound(true)
         }
     }
 
