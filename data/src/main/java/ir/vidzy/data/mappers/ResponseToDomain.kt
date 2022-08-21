@@ -20,6 +20,19 @@ internal fun ConfirmOTPResponse.toDomain(): User {
     )
 }
 
+internal fun CreateChildResponse.toDomain():User{
+    return User(
+        userId = userId,
+        token = accessToken,
+        username = username,
+        nickName = null,
+        firstName = null,
+        lastName = null,
+        avatar = null,
+        age = 1
+    )
+}
+
 
 internal fun ChildLoginResponse.toDomain(): User {
     return User(

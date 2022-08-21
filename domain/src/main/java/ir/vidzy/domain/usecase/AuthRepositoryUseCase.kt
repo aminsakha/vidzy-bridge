@@ -62,6 +62,9 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
         age: Int,
         nickname: String,
         avatar: String,
-        gender: Int
-    ): Result<Long> = iAuthRepository.createChild(parentAccessToken, age, nickname, avatar, gender)
+        gender: Int ,
+        keyId: String,
+        parentIdToken: String,
+        mobile: String
+    ): Result<Boolean> = iAuthRepository.createChild(parentAccessToken, age, nickname, avatar, gender,keyId, parentIdToken, mobile)
 }

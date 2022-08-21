@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
@@ -459,17 +460,24 @@ class AuthDataSource @Inject constructor(
         age: Int,
         nickname: String,
         avatar: String,
-        gender: Int
-    ): Result<Long> {
+        gender: Int,
+        keyId: String,
+        parentIdToken: String,
+        mobile: String
+    ): Result<Boolean> {
         return when (val response =
             authApiService.createChild(
                 parentAccessToken,
-                CreateChildBody(age, nickname, avatar, gender)
+                CreateChildBody(age, nickname, avatar, gender,keyId,parentIdToken, mobile)
             )) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!)
+                response.body.singleResult.let {
+                    saveUserAccessToken(it!!.accessToken, it.refreshToken)
+                    val userEntity = it.toDomain().toEntity()
+                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                    getProfile(userEntity)
+                }
             }
-
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }

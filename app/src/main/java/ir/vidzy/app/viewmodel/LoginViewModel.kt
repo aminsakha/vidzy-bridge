@@ -407,7 +407,7 @@ class LoginViewModel @Inject constructor(
         if (!isInNewLoginFlow) {
             requestForOtp()
         } else {
-            createChild(userAge, newName, userAvatar, 0)
+            createChild(userAge, newName, userAvatar, 0,parentToken,mobileNumber)
         }
     }
 
@@ -415,16 +415,21 @@ class LoginViewModel @Inject constructor(
         age: Int,
         nickname: String,
         avatar: String,
-        gender: Int
+        gender: Int,
+        parentIdToken: String,
+        mobile: String
     ) {
         startLoading()
         viewModelScope.launch {
+            val keyId = vidzyPref.keyId
             when (val result =
-                authRepositoryUseCase.createChild(parentAccessToken, age, nickname, avatar, gender)
+                authRepositoryUseCase.createChild(parentAccessToken, age, nickname, avatar, gender,keyId!!, parentIdToken, mobile)
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    result.data.let { ssoId = it }
-                    childLogin(ssoId)
+                    if (result.data)
+                        isActivatedFreePlan = true
+
+                    showSuccessLogin()
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
@@ -659,7 +664,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
                     parentToken = response.data.parentTokenId
                     parentAccessToken = response.data.parentAccessToken
-
+                    response.data
                     getParentChildren()
                 }
                 is Result.Error -> {

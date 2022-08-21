@@ -146,8 +146,8 @@
     <dimen name="home_video_list_padding_top">110dp</dimen>
     <dimen name="home_video_row_image_corner_radius">22dp</dimen>
     <dimen name="home_video_item_padding">4dp</dimen>
-    <dimen name="home_banner_item_width">420dp</dimen>
-    <dimen name="home_banner_item_height">220dp</dimen>
+    <dimen name="home_banner_item_width">500dp</dimen>
+    <dimen name="home_banner_item_height">229dp</dimen>
     <dimen name="home_banner_item_padding">9dp</dimen>
 
     <!--    MainMenu-->

@@ -154,7 +154,7 @@
     <dimen name="home_main_menu_home_recyclerview">-7dp</dimen>
     <dimen name="home_video_item_padding">2dp</dimen>
     <dimen name="home_banner_item_width">310dp</dimen>
-    <dimen name="home_banner_item_height">165dp</dimen>
+    <dimen name="home_banner_item_height">142dp</dimen>
     <dimen name="home_banner_item_padding">6dp</dimen>
 
     <!--    MainMenu-->

@@ -113,6 +113,6 @@ interface AuthApiService {
     suspend fun createChild(
         @Header("parentAccessToken") parentToken: String,
         @Body createChildBody: CreateChildBody
-    ): GenericResponse<Long>
+    ): GenericResponse<CreateChildResponse>
 
 }

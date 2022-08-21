@@ -87,9 +87,12 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         age: Int,
         nickname: String,
         avatar: String,
-        gender: Int
-    ): Result<Long> {
-        return authDataSource.createChild( parentAccessToken,age, nickname, avatar, gender)
+        gender: Int,
+        keyId: String,
+        parentIdToken: String,
+        mobile: String
+    ): Result<Boolean> {
+        return authDataSource.createChild( parentAccessToken,age, nickname, avatar, gender,keyId, parentIdToken, mobile)
     }
 
 
