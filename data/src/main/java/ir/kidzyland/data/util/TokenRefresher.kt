@@ -37,8 +37,6 @@ class TokenRefresher @Inject constructor(
         if (counterHitLimit()) {
             resetCounter()
             storyPreferences.clearAll()
-
-            EventBus.getDefault().post(ForceLogoutEvent())
         }
 
 

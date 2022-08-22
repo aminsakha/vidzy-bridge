@@ -20,6 +20,7 @@ import java.util.*
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
+    private lateinit var onViewPagerClicked : () -> Unit
     private var itemClickListener: AdapterView.OnItemClickListener? = null
     private lateinit var onPageChanged: () -> Unit
 
@@ -82,6 +83,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+        viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
@@ -89,8 +91,15 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0
+        viewPager.setOnClickListener {
+            onViewPagerClicked()
+        }
 
         if (slideCount > 1) setupTimer()
+    }
+
+    fun deleteAllItems (){
+
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
@@ -132,6 +141,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     fun setOnPageChanged(onPageChanged: () -> Unit) {
         this.onPageChanged = onPageChanged
+    }
+
+    fun setOnViewPagerClicked(onViewPagerClicked: () -> Unit) {
+        this.onViewPagerClicked = onViewPagerClicked
     }
 
     fun slideToPrevPage() {

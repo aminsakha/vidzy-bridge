@@ -10,7 +10,6 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
-// FIXME : Use ListAdapter and diffUtil
 class GridFavListAdapter(
     val itemWidth: Int,
     objects: MutableList<StoryModel>,

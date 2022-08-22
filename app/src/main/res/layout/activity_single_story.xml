@@ -73,9 +73,12 @@
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
         style="@style/Player"
-        app:hide_on_touch="false"
+        app:hide_on_touch="true"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         app:surface_type="none"
         app:auto_show = "true"
         android:elevation="2dp"
@@ -89,6 +92,21 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />-->
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/suggestedStoriesList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/margin_padding_xxNormal"
+        android:paddingBottom="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxxLarge"
+        android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:alpha="0"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 
     <!-- Story Text Parent-->
@@ -158,7 +176,7 @@
         android:elevation="@dimen/cardview_default_elevation"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_story_text"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintRight_toRightOf="parent" />
 
 
