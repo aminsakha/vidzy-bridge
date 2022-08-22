@@ -7,9 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
 import com.fanap.android.offlinestream.data.model.FileSetup
 import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
-import com.fanap.android.offlinestream.progressivedatasource.ProgressiveDataSourceHelper
-import com.fanap.android.offlinestream.util.ServerType
-import com.fanap.android.offlinestream.util.StreamType
+import com.fanap.android.offlinestream.progressivedatasource.ProgressiveSourceHelper
+import com.fanap.android.offlinestream.util.Constants
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -17,7 +16,9 @@ import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -25,7 +26,6 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.delay
@@ -42,6 +42,11 @@ class SingleStoryViewModel @Inject constructor(
 ) : BaseViewModel(), EventListenerImp {
 
 
+    companion object {
+        private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
+        private const val SERVER_ADDRESS_SANDBOX = "http://offline-stream.pod.ir:80/"
+    }
+
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
 
@@ -53,15 +58,15 @@ class SingleStoryViewModel @Inject constructor(
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
-    val showSuggestedView : MutableLiveData<Boolean> = MutableLiveData()
+    val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
 
-    private var dataSourceManager: ProgressiveDataSourceHelper? = null
+    private var dataSourceManager: ProgressiveSourceHelper? = null
     private var storyPlayer: SimpleExoPlayer? = null
 
-    fun showSuggested(){
+    fun showSuggested() {
         showSuggestedView.value = true
     }
 
@@ -86,7 +91,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun isStoryLocked(): Boolean = storyModel.audioFile.isNullOrBlank()
 
-    fun isSuggestedStoriesLoaded() : Boolean = !suggestedStories.isNullOrEmpty()
+    fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty()
 
     //fun isVStoryFaved(): Boolean = storyModel.isFaved
 
@@ -127,16 +132,24 @@ class SingleStoryViewModel @Inject constructor(
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
         when (error?.errorCode?.toInt()) {
-            HttpURLConnection.HTTP_UNAUTHORIZED -> {
+            Constants.ERROR_CODE_UNAUTHORIZED -> {
                 refreshTokenAndSetMediaSource()
             }
-            HttpURLConnection.HTTP_NOT_FOUND -> {
-                errorEvent.value =
-                    ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+            Constants.ERROR_CODE_NOT_FOUND -> {
+                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+
+            }
+            Constants.ERROR_CODE_TIMEOUT -> {
+                dataSourceManager?.cancelTimeOutAndContinue()
+                Logger.d("SingleStoryViewModel","get timeout")
+                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                    Logger.d("SingleStoryViewModel","no internet")
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+                }
             }
             else -> {
                 sendPlayStoryErrorEvent()
-                errorEvent.value = ErrorEvent(textRes = R.string.story_play_unknown_error)
+                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
             }
         }
     }
@@ -202,17 +215,15 @@ class SingleStoryViewModel @Inject constructor(
     fun initialPlayer(context: Context) {
         if (dataSourceManager == null) {
             dataSourceManager =
-                ProgressiveDataSourceHelper.init(
-                    context,
-                    ServerType.Constants.MAIN
-                ).apply {
-                    setListener(this@SingleStoryViewModel)
-                    setStreamType(StreamType.ActConstants.REST_PROGRESSIVE_STREAMER)
-                    if (BuildConfig.DEBUG)
-                        activeLog()
-
-                }
+                ProgressiveSourceHelper.Factory(SERVER_ADDRESS_PRODUCTION)
+                    .setListener(this@SingleStoryViewModel)
+                    .createProgressiveDataSource()
         }
+        dataSourceManager?.let {
+            if (BuildConfig.DEBUG)
+                it.activeLog()
+        }
+
         if (storyPlayer == null) {
             storyPlayer = SimpleExoPlayer.Builder(context).build()
             storyPlayer?.addListener(object : Player.Listener {
