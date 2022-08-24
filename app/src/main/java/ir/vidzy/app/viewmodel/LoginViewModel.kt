@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.os.Handler
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -233,11 +234,16 @@ class LoginViewModel @Inject constructor(
 
     private fun isUsernameValid(): Boolean {
         when {
-            TextUtils.isEmpty(username) -> errorEvent.value = R.string.login_username_error_empty.toErrorEvent()
-            username.length < USERNAME_MIN_LENGTH -> errorEvent.value = R.string.login_username_error_short.toErrorEvent()
-            username.onlyContainNumber() -> errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            username.containPhoneNumber() -> errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            username.containForbiddenNames() -> errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
+            TextUtils.isEmpty(username) -> errorEvent.value =
+                R.string.login_username_error_empty.toErrorEvent()
+            username.length < USERNAME_MIN_LENGTH -> errorEvent.value =
+                R.string.login_username_error_short.toErrorEvent()
+            username.onlyContainNumber() -> errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
+            username.containPhoneNumber() -> errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
+            username.containForbiddenNames() -> errorEvent.value =
+                ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
             else -> {
                 usernameError.value = false
                 return true
@@ -395,7 +401,13 @@ class LoginViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.createChild(
-                mobileNumber, deviceId, parentAccessToken, parentTokenId, username, userAvatar, userAge
+                mobileNumber,
+                deviceId,
+                parentAccessToken,
+                parentTokenId,
+                username,
+                userAvatar,
+                userAge
             ).also { stopLoading() }) {
                 is Result.Success -> {
                     if (result.data)
@@ -403,7 +415,14 @@ class LoginViewModel @Inject constructor(
                     showSuccessLogin()
                 }
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    when (result.error) {
+                        is Error.CreateChild -> {
+                            getParentChildren()
+                        }
+                        else -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
                 }
             }
         }
@@ -450,7 +469,8 @@ class LoginViewModel @Inject constructor(
     private fun requestOtpForChild() {
         val childUserName = if (isNewUser) "" else username
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.requestOTP(mobileNumber, childUserName).also { stopLoading() }) {
+            when (val result = authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
+                .also { stopLoading() }) {
                 is Result.Success -> {
                     sendOtpCodeEvent()
                     if (!isValidateOtpState()) {

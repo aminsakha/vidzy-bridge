@@ -10,6 +10,7 @@ import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
+import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
@@ -166,7 +167,8 @@ class SingleVideoActivity : BaseActivity() {
         relativeNoData.hide()
     }
 
-    private fun shareUrl() = BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
+    private fun shareUrl() =
+        BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
         video?.let {
@@ -242,7 +244,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showNeedToLogInDialog() {
         DialogManager.showNotFreeVideoDialog(this,
-            onActionLabel = getString(R.string.login_in_new_user),
+            onActionLabel = getString(R.string.login_in_new_user_dialog),
             onFreeVideoLabel = getString(R.string.go_to_free_videos),
             message = getString(R.string.video_need_to_login),
             tittle = getString(R.string.gift_subscription),
@@ -259,7 +261,11 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showBuySubscription() {
         viewModel.sendOpenSubscriptionFromSinglePage()
-        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+        SubscriptionActivity.showSubscription(
+            this,
+            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL,
+            entityId = viewModel.videoModel.entityId.toString()
+        )
         Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
@@ -502,10 +508,7 @@ class SingleVideoActivity : BaseActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            if (resultCode == RESULT_OK) {
-                // refresh the view
-                // free plan is activated
-            }
+            setVideo(viewModel.videoModel)
         }
     }
 }
