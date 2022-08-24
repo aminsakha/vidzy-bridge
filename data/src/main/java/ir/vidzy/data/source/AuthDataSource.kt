@@ -36,6 +36,7 @@ class AuthDataSource @Inject constructor(
 
     companion object {
         const val NEW_LOGIN_FLOW_CODE = 426
+        const val NEW_LOGIN_CREATE_CHILD_ERROR = 418
     }
 
     suspend fun getSavedMobileNumber(): String? = vidzyPref.loggedInMobileNumber
@@ -361,7 +362,11 @@ class AuthDataSource @Inject constructor(
                 }
             }
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                if (response.code == NEW_LOGIN_CREATE_CHILD_ERROR) {
+                    Result.Error(Error.CreateChild)
+                } else {
+                    Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
