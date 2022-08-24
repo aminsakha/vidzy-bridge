@@ -371,7 +371,7 @@ class SingleVideoViewModel @Inject constructor(
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        val entityId :String?  = paymentUri?.getQueryParameter("entityId")
+        val entityId: String? = paymentUri?.getQueryParameter("entityId")
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
@@ -382,9 +382,7 @@ class SingleVideoViewModel @Inject constructor(
                 registerVideo(videoModel.entityId, true)
             } else {
                 entityId?.let {
-                    if (!entityId.isNullOrEmpty()) {
-                        getVideoData(entityId.toLong())
-                    }
+                    getVideoData(entityId.toLong())
                 }
             }
 

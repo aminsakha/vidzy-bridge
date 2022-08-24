@@ -7,7 +7,7 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
-    suspend fun getProfile() = profileRepository.getProfile()
+    suspend fun getProfile(needUpdated: Boolean) = profileRepository.getProfile(needUpdated)
 
     suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?) = profileRepository.updateProfile(newName, newAge, newAvatar)
 
@@ -15,5 +15,4 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     suspend fun getAvatarsForLogin() = profileRepository.getAvatarsForLogin()
 
-    suspend fun getRemoteProfile() = profileRepository.getRemoteProfile()
 }

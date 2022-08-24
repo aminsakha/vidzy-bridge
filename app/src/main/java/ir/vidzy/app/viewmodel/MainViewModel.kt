@@ -76,7 +76,7 @@ class MainViewModel @Inject constructor(
 
     fun getProfile() {
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+            when (val result = profileRepositoryUseCase.getProfile(true)) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()

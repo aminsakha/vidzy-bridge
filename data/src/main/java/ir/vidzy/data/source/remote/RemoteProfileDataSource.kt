@@ -4,7 +4,6 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.UpdateMetaDataBody
-import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.AvatarItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -13,10 +12,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Avatar
 import ir.vidzy.domain.model.AvatarCategory
-import ir.vidzy.domain.model.User
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(
@@ -26,23 +21,6 @@ class RemoteProfileDataSource @Inject constructor(
     private val profileApiService: ProfileApiService
 ) {
 
-    fun isLoggedIn(): Boolean {
-        return vidzyPreferences.isUserLoggedIn()
-    }
-
-    suspend fun getUserProfile(): Result<User> {
-        if (!vidzyPreferences.isUserLoggedIn()) {
-            userDAO.removeTable()
-            return Result.Error(Error.NotLoggedIn)
-        }
-
-        val user = userDAO.getUser()
-        user?.let {
-            return Result.Success(it.toDomain())
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
-        }
-    }
 
     suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit> {
         if (!vidzyPreferences.isUserLoggedIn())
@@ -120,25 +98,25 @@ class RemoteProfileDataSource @Inject constructor(
 
     }
 
-    suspend fun getRemoteProfile(): Result<User> {
+    suspend fun getRemoteProfile(): Boolean {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 //override user data with meta data values
                 response.body.singleResult?.let { metaData ->
-                    updateLocalUser(
+                    return updateLocalUser(
                         metaData.nickname!!,
                         age = metaData.age,
                         avatar = metaData.avatar
                     )
                 }
-                getUserProfile()
+                return false
             }
-            else -> getUserProfile()
+            else -> false
         }
     }
 
-    private suspend fun updateLocalUser(nickName: String, age: Int?, avatar: String?) {
-        userDAO.updateUser(nickName, age, avatar)
+    private suspend fun updateLocalUser(nickName: String, age: Int?, avatar: String?): Boolean {
+        return userDAO.updateUser(nickName, age, avatar) > -1
     }
 
 }

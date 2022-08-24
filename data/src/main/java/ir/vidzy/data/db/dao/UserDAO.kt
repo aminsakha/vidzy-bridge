@@ -22,6 +22,6 @@ interface UserDAO {
     suspend fun removeTable()
 
     @Query("UPDATE UserEntity SET nick_name = :nickName, age =:age, picture =:avatar")
-    suspend fun updateUser(nickName: String, age: Int?, avatar: String?)
+    suspend fun updateUser(nickName: String, age: Int?, avatar: String?) :Int
 
 }

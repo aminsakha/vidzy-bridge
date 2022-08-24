@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.AvatarsModel
@@ -15,6 +16,7 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -60,7 +62,7 @@ class ProfileViewModel @Inject constructor(
 
     fun getProfile() {
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+            when (val result = profileRepositoryUseCase.getProfile(false)) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profile.value = result.data.toPresentation()
@@ -182,21 +184,6 @@ class ProfileViewModel @Inject constructor(
 
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
-    }
-
-    fun getRemoteProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getRemoteProfile()) {
-                is Result.Success ->{
-                    notLoggedIn.value = false
-                    profile.value = result.data.toPresentation()
-                }
-                else ->{
-                    notLoggedIn.value = true
-                }
-
-            }
-        }
     }
 
 

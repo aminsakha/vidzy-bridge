@@ -39,8 +39,10 @@ class ProfileModule {
     @Provides
     fun provideProfileDataSource(
         remoteProfileDataSource: RemoteProfileDataSource,
-        cachedProfileDataSource: CachedProfileDataSource
-    ): ProfileDataSource = ProfileDataSource(remoteProfileDataSource, cachedProfileDataSource)
+        cachedProfileDataSource: CachedProfileDataSource,
+        vidzyPreferences: VidzyPreferences,
+        userDAO: UserDAO
+    ): ProfileDataSource = ProfileDataSource(remoteProfileDataSource, cachedProfileDataSource,vidzyPreferences,userDAO)
 
     @Provides
     fun provideRemoteProfileDataSource(

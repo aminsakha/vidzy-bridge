@@ -10,7 +10,7 @@ interface IProfileRepository {
 
     fun isLoggedIn(): Boolean
 
-    suspend fun getProfile(): Result<User>
+    suspend fun getProfile(needUpdated: Boolean): Result<User>
 
     suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit>
 
@@ -18,6 +18,5 @@ interface IProfileRepository {
 
     suspend fun getAvatarsForLogin(): Result<List<Avatar>>
 
-    suspend fun getRemoteProfile(): Result<User>
 
 }

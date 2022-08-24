@@ -13,8 +13,8 @@ class ProfileRepository @Inject constructor(private val profileDataSource: Profi
         return profileDataSource.isLoggedIn()
     }
 
-    override suspend fun getProfile(): Result<User> {
-        return profileDataSource.getProfile()
+    override suspend fun getProfile(needUpdated: Boolean): Result<User> {
+        return profileDataSource.getProfile(needUpdated)
     }
 
     override suspend fun updateProfile(
@@ -33,9 +33,6 @@ class ProfileRepository @Inject constructor(private val profileDataSource: Profi
         return profileDataSource.getAvatarsListForGuest()
     }
 
-    override suspend fun getRemoteProfile(): Result<User> {
-        return profileDataSource.getRemoteProfile()
-    }
 
 
 }
