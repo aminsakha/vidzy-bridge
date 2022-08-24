@@ -15,4 +15,5 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     suspend fun getAvatarsForLogin() = profileRepository.getAvatarsForLogin()
 
+    suspend fun getRemoteProfile() = profileRepository.getRemoteProfile()
 }

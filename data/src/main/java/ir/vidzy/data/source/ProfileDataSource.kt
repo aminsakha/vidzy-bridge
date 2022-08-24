@@ -20,7 +20,7 @@ class ProfileDataSource @Inject constructor(
         return remoteProfileDataSource.isLoggedIn()
     }
 
-    suspend fun getProfile() : Result<User> {
+    suspend fun getProfile(): Result<User> {
         return remoteProfileDataSource.getUserProfile()
     }
 
@@ -46,6 +46,9 @@ class ProfileDataSource @Inject constructor(
         return remoteProfileDataSource.getAvatarsListForGuest()
     }
 
+    suspend fun getRemoteProfile(): Result<User>{
+        return remoteProfileDataSource.getRemoteProfile()
+    }
 
 
 }

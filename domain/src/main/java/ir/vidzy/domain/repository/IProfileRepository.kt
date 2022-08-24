@@ -18,4 +18,6 @@ interface IProfileRepository {
 
     suspend fun getAvatarsForLogin(): Result<List<Avatar>>
 
+    suspend fun getRemoteProfile(): Result<User>
+
 }

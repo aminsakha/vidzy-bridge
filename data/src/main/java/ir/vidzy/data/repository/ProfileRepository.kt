@@ -33,5 +33,9 @@ class ProfileRepository @Inject constructor(private val profileDataSource: Profi
         return profileDataSource.getAvatarsListForGuest()
     }
 
+    override suspend fun getRemoteProfile(): Result<User> {
+        return profileDataSource.getRemoteProfile()
+    }
+
 
 }

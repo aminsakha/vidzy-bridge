@@ -120,4 +120,25 @@ class RemoteProfileDataSource @Inject constructor(
 
     }
 
+    suspend fun getRemoteProfile(): Result<User> {
+        return when (val response = profileApiService.getUserMetaData()) {
+            is NetworkResponse.Success -> {
+                //override user data with meta data values
+                response.body.singleResult?.let { metaData ->
+                    updateLocalUser(
+                        metaData.nickname!!,
+                        age = metaData.age,
+                        avatar = metaData.avatar
+                    )
+                }
+                getUserProfile()
+            }
+            else -> getUserProfile()
+        }
+    }
+
+    private suspend fun updateLocalUser(nickName: String, age: Int?, avatar: String?) {
+        userDAO.updateUser(nickName, age, avatar)
+    }
+
 }

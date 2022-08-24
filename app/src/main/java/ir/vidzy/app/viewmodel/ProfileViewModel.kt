@@ -42,7 +42,7 @@ class ProfileViewModel @Inject constructor(
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
-    fun setNewName(newName : String) {
+    fun setNewName(newName: String) {
         profile.value?.fullName = newName
     }
 
@@ -56,7 +56,6 @@ class ProfileViewModel @Inject constructor(
 
     init {
         profile.value = UserModel(0, null, null, 1)
-        getProfile()
     }
 
     fun getProfile() {
@@ -80,12 +79,11 @@ class ProfileViewModel @Inject constructor(
     fun getUserAvatar(): String? = profile.value?.avatar
 
 
-
     private fun isAgeOk(age: Int): Boolean = age > 0
 
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
-    fun updateProfile(loginSuccessString : String) {
+    fun updateProfile(loginSuccessString: String) {
         val newUserName = profile.value?.fullName ?: kotlin.run { "" }
         if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
@@ -116,7 +114,11 @@ class ProfileViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                profileRepositoryUseCase.updateProfile(newUserName, getUserAge(), getUserAvatar())) {
+                profileRepositoryUseCase.updateProfile(
+                    newUserName,
+                    getUserAge(),
+                    getUserAvatar()
+                )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     messageEvent.value = MessageEvent(text = loginSuccessString)
@@ -182,6 +184,20 @@ class ProfileViewModel @Inject constructor(
         eventManager.openSubscriptionFromProfilePage()
     }
 
+    fun getRemoteProfile() {
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.getRemoteProfile()) {
+                is Result.Success ->{
+                    notLoggedIn.value = false
+                    profile.value = result.data.toPresentation()
+                }
+                else ->{
+                    notLoggedIn.value = true
+                }
+
+            }
+        }
+    }
 
 
 }
