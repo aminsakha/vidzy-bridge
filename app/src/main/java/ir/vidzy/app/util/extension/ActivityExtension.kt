@@ -9,15 +9,17 @@ import android.text.TextUtils
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.widget.Toaster
+import kotlinx.coroutines.*
 
 
 /**
@@ -32,7 +34,11 @@ const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 /**
  * Show fragment in a container
  */
-fun FragmentActivity.showFragment(fragment: BaseFragment, @IdRes containerViewId: Int, hasAnim: Boolean = true) {
+fun FragmentActivity.showFragment(
+    fragment: BaseFragment,
+    @IdRes containerViewId: Int,
+    hasAnim: Boolean = true
+) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
     //in & out transitions
@@ -100,8 +106,16 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 }
 
 fun Activity.openUrlInBrowser(url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    startActivity(intent)
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        startActivity(intent)
+    } catch (e: Exception) {
+        Toaster.message(this, R.string.need_to_install_browser, Toast.LENGTH_LONG)
+        CoroutineScope(Dispatchers.IO).launch {
+            delay(1000)
+            openAppPageInMarket()
+        }
+    }
 }
 
 fun Activity.openUrlInChromeTab(url: String) {
