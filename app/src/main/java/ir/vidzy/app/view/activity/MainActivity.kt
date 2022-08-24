@@ -410,8 +410,6 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-/*        val url = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/157954"
-        handleDeepLink(url, Uri.parse(url))*/
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()

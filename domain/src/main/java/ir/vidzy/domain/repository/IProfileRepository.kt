@@ -4,13 +4,14 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Avatar
 import ir.vidzy.domain.model.AvatarCategory
 import ir.vidzy.domain.model.User
+import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
 
 
     fun isLoggedIn(): Boolean
 
-    suspend fun getProfile(needUpdated: Boolean): Result<User>
+    fun getProfile(needUpdated: Boolean): Flow<Result<User>>
 
     suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit>
 

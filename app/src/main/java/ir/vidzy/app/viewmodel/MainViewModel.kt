@@ -21,6 +21,8 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -37,15 +39,6 @@ class MainViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
-
-    //serials
-    val serialsLoading: MutableLiveData<Boolean> = MutableLiveData()
-    private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
-    val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
-    val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    private var serialPageNum = 1
-
-    private var hasMoreSerials = true
 
     //videos
     private var videosPageNumber = 1
@@ -69,23 +62,21 @@ class MainViewModel @Inject constructor(
         // set initial value
         isMute.value = false
         homeVideos.value = arrayListOf()
-        serials.value = arrayListOf()
-
     }
 
 
     fun getProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile(true)) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    profileUpdated.value = result.data.toPresentation()
+            profileRepositoryUseCase.getProfile(true).onEach { result ->
+                when (result) {
+                    is Result.Success -> {
+                        notLoggedIn.value = false
+                        profileUpdated.value = result.data.toPresentation()
+                    }
+                    is Result.Error -> {
+                        notLoggedIn.value = true
+                    }
                 }
-                is Result.Error -> {
-                    notLoggedIn.value = true
-                }
-            }
-        }
+            }.launchIn(viewModelScope)
     }
 
     /**
@@ -98,14 +89,6 @@ class MainViewModel @Inject constructor(
                 hasMoreVideos = true
                 videosPageNumber = 1
                 getHomeData()
-            }
-
-            delay(3000)
-
-            if (serials.value.isNullOrEmpty()) {
-                hasMoreSerials = true
-                serialPageNum = 1
-                getAllSerials()
             }
         }
     }
@@ -149,52 +132,6 @@ class MainViewModel @Inject constructor(
         } else {
             error?.let { handleError(it) }
             hasMoreVideos = false
-        }
-    }
-
-    /**
-     * Get main menu's items
-     */
-
-    private fun getAllSerials() {
-        serialsLoading.value?.let {
-            if (it)
-                return
-        }
-
-        if (!hasMoreSerials)
-            return
-
-        serialsLoading.value = true
-        viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getAllSerials(page = serialPageNum)
-                .also { serialsLoading.value = false }) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        handleNoSerials()
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-                        serials.value?.addAll(result)
-                        serialsUpdated.value = result.toMutableList()
-                        serialPageNum += 1
-                    }
-                }
-                is Result.Error -> handleNoSerials(response.error)
-            }
-        }
-    }
-
-    private fun handleNoSerials(error: Error? = null) {
-        if (serialPageNum == 1) {
-            serialEmptyState.postValue(
-                when (error) {
-                    is Error.Internet -> EmptyStateCause.Internet
-                    else -> EmptyStateCause.Server
-                }
-            )
-        } else {
-            error?.let { handleError(it) }
-            hasMoreSerials = false
         }
     }
 
