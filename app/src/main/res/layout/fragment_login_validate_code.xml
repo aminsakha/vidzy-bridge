@@ -45,7 +45,6 @@
             android:id="@+id/btnSendCodeAgain"
             style="@style/Button"
             android:onClick="@{() -> viewModel.requestForOtpCode()}"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             android:text="@string/login_validate_send_code_again"/>
 
     </LinearLayout>
