@@ -24,7 +24,6 @@ class VidzyApp : Application() {
 
         CheckConnectivityModule.initialize(applicationContext)
 
-        imageSize = getImageSizeBaseOnDensity(this)
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
