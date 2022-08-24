@@ -2,6 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.cache.CachedProfileDataSource
 import ir.vidzy.data.source.remote.RemoteProfileDataSource
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Avatar
 import ir.vidzy.domain.model.AvatarCategory
@@ -26,7 +27,9 @@ class ProfileRepository @Inject constructor(
     override fun getProfile(needUpdated: Boolean): Flow<Result<User>> = flow {
         val cachedData = cachedProfileDataSource.getUserProfile()
         emit(cachedData)
-        if (needUpdated && isLoggedIn()) {
+        if (needUpdated) {
+            if (!isLoggedIn())
+                emit(Result.Error(Error.NotLoggedIn))
             val remoteData = remoteProfileDataSource.getUserProfile()
             emit(remoteData)
         }

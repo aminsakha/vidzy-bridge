@@ -17,6 +17,7 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -72,7 +73,8 @@ class ProfileViewModel @Inject constructor(
                         profile.value = result.data.toPresentation()
                     }
                     is Result.Error -> {
-                        notLoggedIn.value = true
+                        if (result.error is Error.NotLoggedIn)
+                            notLoggedIn.value = true
                     }
                 }
             }.launchIn(viewModelScope)

@@ -73,7 +73,8 @@ class MainViewModel @Inject constructor(
                         profileUpdated.value = result.data.toPresentation()
                     }
                     is Result.Error -> {
-                        notLoggedIn.value = true
+                        if (result.error is Error.NotLoggedIn)
+                            notLoggedIn.value = true
                     }
                 }
             }.launchIn(viewModelScope)
