@@ -371,14 +371,24 @@ class SingleVideoViewModel @Inject constructor(
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        val entityId :String?  = paymentUri?.getQueryParameter("entityId")
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            setVideo(videoModel)
+            if (::videoModel.isInitialized) {
+                setVideo(videoModel)
+                registerVideo(videoModel.entityId, true)
+            } else {
+                entityId?.let {
+                    if (!entityId.isNullOrEmpty()) {
+                        getVideoData(entityId.toLong())
+                    }
+                }
+            }
+
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-            registerVideo(videoModel.entityId, true)
         } else {
             sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
