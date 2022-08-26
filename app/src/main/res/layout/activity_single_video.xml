@@ -115,6 +115,7 @@
             android:id="@+id/btnVideoAction"
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
+            android:visibility="gone"
             app:ib_icon="@drawable/ic_lock_button" />
 
         <com.airbnb.lottie.LottieAnimationView
