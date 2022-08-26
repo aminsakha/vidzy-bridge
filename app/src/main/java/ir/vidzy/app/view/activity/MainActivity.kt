@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -20,6 +21,8 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -435,15 +438,19 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
+
         if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
-            Handler().postDelayed({
+            lifecycleScope.launch {
+                delay(3000)
                 backedOnce = false
-            }, 3000)
+            }
         } else {
             finish()
         }
+
+
     }
 
     private fun setDefaultIconToAvatar() {

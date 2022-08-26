@@ -179,11 +179,11 @@ class SingleVideoActivity : BaseActivity() {
             }
 
             // check lock state
-            if (viewModel.isVideoLocked()) {
+/*            if (viewModel.isVideoLocked()) {
                 setLockedState()
             } else {
                 setNotLockedState()
-            }
+            }*/
 
             // check fav state
             setFavState()
