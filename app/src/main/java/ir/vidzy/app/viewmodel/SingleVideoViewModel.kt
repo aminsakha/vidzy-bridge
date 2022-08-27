@@ -404,10 +404,12 @@ class SingleVideoViewModel @Inject constructor(
             return
         }
 
-        if (isVideoFaved())
-            removeFromFavourites()
-        else
-            addToFavourites()
+        if (::videoModel.isInitialized) {
+            if (isVideoFaved())
+                removeFromFavourites()
+            else
+                addToFavourites()
+        }
     }
 
     private fun addToFavourites() {
