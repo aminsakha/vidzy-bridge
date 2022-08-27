@@ -60,8 +60,8 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
 
     private BitmapPool mBitmapPool;
     private int mRadius;
-    private int mDiameter;
-    private int mMargin;
+    private float mDiameter;
+    private float mMargin;
     private CornerType mCornerType;
 
     public RoundedCornersTransformations(Context context, int radius, int margin) {
@@ -81,8 +81,8 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
                                          CornerType cornerType) {
         mBitmapPool = pool;
         mRadius = radius;
-        mDiameter = mRadius * 2;
-        mMargin = margin;
+        mDiameter = (float) mRadius * 2;
+        mMargin = (float) margin;
         mCornerType = cornerType;
     }
 
