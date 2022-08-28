@@ -504,6 +504,8 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
+
+        btnFav.show()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
