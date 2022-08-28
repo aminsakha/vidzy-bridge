@@ -201,6 +201,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setFavState() {
+        btnFav.show()
         if (viewModel.isVideoFaved()) {
             btnFav.setIcon(R.drawable.ic_like_button)
         } else {
