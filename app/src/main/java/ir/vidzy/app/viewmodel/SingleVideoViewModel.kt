@@ -40,7 +40,6 @@ class SingleVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
-    private var registerJobIsCancelled: Boolean = false
     private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
@@ -248,18 +247,15 @@ class SingleVideoViewModel @Inject constructor(
 
     fun pauseVideo() {
         podStreamer?.pause()
-        if (lastRegisterJob != null) {
-            lastRegisterJob!!.cancel()
-            if (lastRegisterJob!!.isCancelled)
-                registerJobIsCancelled = true
-
-        }
+        lastRegisterJob?.cancel()
         videoIsPlaying.postValue(false)
     }
 
     fun resumeVideo() {
-        if (registerJobIsCancelled && ::videoModel.isInitialized) {
-            registerVideo(videoModel.entityId, true)
+        lastRegisterJob?.let {
+            if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
+                registerVideo(videoModel.entityId, true)
+            }
         }
     }
 
