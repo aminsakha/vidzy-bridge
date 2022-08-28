@@ -27,6 +27,7 @@
         style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
         app:ib_icon="@drawable/ic_not_like"
+        android:visibility="invisible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
