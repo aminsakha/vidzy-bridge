@@ -434,6 +434,7 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         MusicManager.getInstance().pauseMusic()
+        viewModel.resumeVideo()
     }
 
     override fun onStop() {

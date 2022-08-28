@@ -1,6 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -39,6 +40,7 @@ class SingleVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
+    private var registerJobIsCancelled: Boolean = false
     private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
@@ -246,7 +248,19 @@ class SingleVideoViewModel @Inject constructor(
 
     fun pauseVideo() {
         podStreamer?.pause()
+        if (lastRegisterJob != null) {
+            lastRegisterJob!!.cancel()
+            if (lastRegisterJob!!.isCancelled)
+                registerJobIsCancelled = true
+
+        }
         videoIsPlaying.postValue(false)
+    }
+
+    fun resumeVideo() {
+        if (registerJobIsCancelled && ::videoModel.isInitialized) {
+            registerVideo(videoModel.entityId, true)
+        }
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
