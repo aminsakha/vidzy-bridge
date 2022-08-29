@@ -201,6 +201,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setFavState() {
+        btnFav.show()
         if (viewModel.isVideoFaved()) {
             btnFav.setIcon(R.drawable.ic_like_button)
         } else {
@@ -434,6 +435,7 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         MusicManager.getInstance().pauseMusic()
+        viewModel.resumeVideo()
     }
 
     override fun onStop() {
@@ -502,6 +504,8 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
+
+        btnFav.show()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
