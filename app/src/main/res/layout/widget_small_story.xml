@@ -4,29 +4,39 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/userAvatarParent"
-    style="@style/ShadowLayout.Bottom.Wrap"
+    style="@style/ShadowLayout"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent">
 
-    <FrameLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="@dimen/main_page_small_story_size"
-            android:layout_height="@dimen/main_page_small_story_size"
-            app:srcCompat="@drawable/bg_main_page_story"
-            />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/storyImage"
+                android:layout_width="@dimen/main_page_small_story_size"
+                android:layout_height="@dimen/main_page_small_story_size"
+                android:padding="@dimen/home_item_margin"
+                android:background="@drawable/bg_home_item_white"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:src="@mipmap/test_image" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/storyImage"
-            android:layout_width="@dimen/main_page_small_story_size"
-            android:layout_height="@dimen/main_page_small_story_size"
-            android:padding="@dimen/margin_padding_xTiny"
-            tools:src="@mipmap/test_image" />
 
-    </FrameLayout>
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnOpenStory"
+            style="@style/ImageButton.Home"
+            app:ib_icon="@drawable/ic_play_story"
+            app:layout_constraintTop_toBottomOf="@+id/storyImage"
+            app:layout_constraintBottom_toBottomOf="@+id/storyImage"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:ib_size="SMALL" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 </com.gigamole.library.ShadowLayout>

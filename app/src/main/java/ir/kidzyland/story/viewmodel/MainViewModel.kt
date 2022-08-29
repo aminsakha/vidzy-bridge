@@ -86,7 +86,7 @@ class MainViewModel @Inject constructor(
         homeDataEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)
+            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 21, null, tags)
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     timeEnd = System.currentTimeMillis()
