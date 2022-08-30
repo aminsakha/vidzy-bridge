@@ -490,6 +490,10 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
+    fun clickOnSuggestedStoryEvent(entityId: Long, title: String){
+        eventManager.clickOnSuggestedStory(entityId, title)
+    }
+
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }

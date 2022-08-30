@@ -204,6 +204,7 @@ class SingleStoryActivity : BaseActivity() {
                     hideSuggestedStories()
                     toggleShowingPlayMode(true)
                     removeSystemUi(window)
+                    viewModel.clickOnSuggestedStoryEvent(story.entityId, story.persianName.toString())
                     viewModel.setStory(story)
                     viewModel.getStory()
                 })

@@ -38,6 +38,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
+        private const val FIREBASE_CLICK_ON_SUGGESTED_STORY = "click_on_suggested_story"
 
 
         // Ad trace
@@ -61,6 +62,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
+        private const val AD_TRACE_CLICK_ON_SUGGESTED_STORY = "w3ja5a"
+
 
     }
 
@@ -229,6 +232,20 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_CLICK_ON_SHARE, hashMap)
+    }
+
+    fun clickOnSuggestedStory(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :playStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SUGGESTED_STORY, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_CLICK_ON_SUGGESTED_STORY, hashMap)
     }
 
     fun sendMobileNumber() {
