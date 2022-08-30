@@ -53,11 +53,6 @@ class MainActivity : BaseActivity() {
 
     }
 
-    private fun hideStoryDetailsDialog() {
-        storyDetailsDialog?.dismiss()
-        if (storyDetailsDialog != null)
-            storyDetailsDialog = null
-    }
 
 
     // Deep Link Actions
@@ -164,11 +159,6 @@ class MainActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         viewModel.stopMainInto()
-    }
-
-    override fun onStop() {
-        hideStoryDetailsDialog()
-        super.onStop()
     }
 
     private fun initView() {
