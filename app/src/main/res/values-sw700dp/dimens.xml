@@ -139,7 +139,7 @@
     <dimen name="home_story_list_padding_top">90dp</dimen>
     <dimen name="home_story_row_image_corner_radius">4dp</dimen>
     <dimen name="home_story_row_bg_corner_radius">24dp</dimen>
-    <dimen name="home_item_margin">6dp</dimen>
+    <dimen name="home_item_margin">5dp</dimen>
 
     <!--Single-->
     <dimen name="single_bottom_slider_margin">50dp</dimen>

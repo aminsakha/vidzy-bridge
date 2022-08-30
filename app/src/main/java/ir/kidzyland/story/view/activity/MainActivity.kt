@@ -23,6 +23,8 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
+import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
 @AndroidEntryPoint
@@ -214,6 +216,7 @@ class MainActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
+                binding.scrollView.isSmoothScrollingEnabled = true
                 binding.scrollView.scrollToRight()
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -227,6 +230,9 @@ class MainActivity : BaseActivity() {
                     storyItem.setStoryClickListener {
                         viewModel.selectedStory = story
                         viewModel.getFavFromDb(story.id)
+                    }
+                    if(story.tags?.contains(MainViewModel.NEW_TAG) == true){
+                        storyItem.iconNew.show()
                     }
                     binding.storiesParent.addView(storyItem, params)
                 }
@@ -374,7 +380,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun definePositions() {
-        val xRatio = (binding.bgParent.width.toFloat() / 3700)
+        val xRatio = (binding.bgParent.width.toFloat() / 3707)
         val yRatio = binding.bgParent.height.toFloat() / 360
         viewModel.positions.addAll(StoryPosition.getHomeStoriesPosition(xRatio, yRatio))
     }

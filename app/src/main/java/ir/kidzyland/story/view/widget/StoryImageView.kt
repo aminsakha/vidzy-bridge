@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.AppCompatImageView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
+import ir.kidzyland.story.view.utils.extension.loadHomePageStoryImages
 
 @SuppressLint("ViewConstructor")
 class StoryImageView(
@@ -37,7 +37,7 @@ class StoryImageView(
         this.translationY = storyPosition.yPosition
 
         imageHash?.let {
-            storyImage.loadCircleImage(hash = it)
+            storyImage.loadHomePageStoryImages(hash = it)
         }
     }
 }
