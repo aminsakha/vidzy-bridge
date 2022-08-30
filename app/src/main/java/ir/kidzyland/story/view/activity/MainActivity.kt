@@ -173,15 +173,6 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
         binding.apply {
-            homeNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                homeNoData.gone()
-                viewModel.getAllAudioStoriesOfMainPage()
-            }
-
             // toggle bg song
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
@@ -323,7 +314,7 @@ class MainActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_network,
             R.string.retry
         ) {
@@ -347,7 +338,7 @@ class MainActivity : BaseActivity() {
 
     private fun showNoDataView() {
         binding.homeNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_story_found,
             R.string.retry
         ) {
