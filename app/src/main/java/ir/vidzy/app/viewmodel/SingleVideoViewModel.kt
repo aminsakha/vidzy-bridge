@@ -63,12 +63,6 @@ class SingleVideoViewModel @Inject constructor(
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val needInitializeStream: MutableLiveData<Boolean> = MutableLiveData()
-
-    init {
-        needInitializeStream.value = false
-    }
-
     fun getVideoTitle(): String = videoModel.title
 
     fun getVideoImage(): String? = videoModel.image
@@ -83,16 +77,12 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * Video player
      */
-
-    fun setVideo(videoModel: VideoModel, resetPlayer: Boolean = false) {
+    fun setVideo(videoModel: VideoModel, videoWebView: WebView) {
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
 
-        if (resetPlayer)
-            streamIsReady = false
-
-        needInitializeStream.value = resetPlayer
+        initialPlayer(videoWebView)
 
         this.videoModel = videoModel
         videoTitleChanged.value = videoModel.title
@@ -105,12 +95,9 @@ class SingleVideoViewModel @Inject constructor(
 
         videoIsLoading.value = true
 
-        getRelativeVideos()
+        registerAndGetRelativeVideos()
 
-        // register video for stream
-        registerVideo(videoModel.entityId, resetPlayer)
     }
-
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
@@ -128,6 +115,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun initialPlayer(videoWebView: WebView) {
+        streamIsReady = false
         podStreamer = PodStreamer(videoWebView, this)
     }
 
@@ -208,7 +196,6 @@ class SingleVideoViewModel @Inject constructor(
         return -1
     }
 
-
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
         val videoErrorModel: VideoErrorModel? = try {
@@ -271,7 +258,7 @@ class SingleVideoViewModel @Inject constructor(
     fun resumeVideo() {
         lastRegisterJob?.let {
             if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
-                registerVideo(videoModel.entityId, true)
+                    registerVideo(videoModel.entityId, true)
             }
         }
     }
@@ -284,7 +271,16 @@ class SingleVideoViewModel @Inject constructor(
     fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
     fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
 
-    fun getRelativeVideos() {
+    private fun registerAndGetRelativeVideos() {
+
+        // Its important to run getRelativeVideos firstly and then  registerVideo
+        viewModelScope.launch {
+            getRelativeVideos()
+            registerVideo(videoModel.entityId, false)
+        }
+    }
+
+    suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
         if (!hasMoreRelatedVideo)
@@ -295,27 +291,25 @@ class SingleVideoViewModel @Inject constructor(
                 return
         }
 
-        viewModelScope.launch {
-            relativeEmptyState.postValue(EmptyStateCause.None)
-            relativeVideosLoading.value = true
+        relativeEmptyState.postValue(EmptyStateCause.None)
+        relativeVideosLoading.value = true
 
-            when (val result = videoRepositoryUseCase.getRelatedVideos(
-                videoModel.entityId,
-                relativeVideosPageNumber
-            ).also {
-                relativeVideosLoading.value = false
-            }) {
-                is Result.Success ->
-                    if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
-                        relativeVideosPageNumber++
-                    } else {
-                        handleNoRelatedVideo()
-                    }
-                is Result.Error -> {
-                    handleNoRelatedVideo(result.error)
+        when (val result = videoRepositoryUseCase.getRelatedVideos(
+            videoModel.entityId,
+            relativeVideosPageNumber
+        ).also {
+            relativeVideosLoading.value = false
+        }) {
+            is Result.Success ->
+                if (result.data.isNotEmpty()) {
+                    relativeVideos.value =
+                        result.data.map { it.toPresentation() }.toMutableList()
+                    relativeVideosPageNumber++
+                } else {
+                    handleNoRelatedVideo()
                 }
+            is Result.Error -> {
+                handleNoRelatedVideo(result.error)
             }
         }
     }
@@ -388,15 +382,11 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun checkForSubscription() {
-        if (subscriptionRepositoryUseCase.hasSubscription() && videoModel.isLocked())
-            registerVideo(videoModel.entityId, true)
-    }
 
     /**
      * handle payment
      */
-    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+    fun extractionDataFromPaymentUri(paymentUri: Uri?, videoWebView: WebView) {
         Logger.d("paymentUri is :  ${paymentUri.toString()} ")
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
@@ -409,7 +399,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
-                setVideo(videoModel, true)
+                setVideo(videoModel, videoWebView)
             } else {
                 entityId?.let {
                     getVideoData(entityId.toLong())
