@@ -16,9 +16,7 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -36,6 +34,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -82,11 +81,6 @@ class SingleVideoActivity : BaseActivity() {
         initObservers()
     }
 
-    override fun onStart() {
-        super.onStart()
-        initializePlayer()
-    }
-
     private fun handleIntentData() {
         // get game data from intent
         intent?.extras?.apply {
@@ -114,7 +108,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it, videoView) }
             }
         }
     }
@@ -154,7 +148,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedNoInternetEmptyState() {
         relativeNoData.setData(R.string.error_no_network, R.string.retry) {
             hideRelatedEmptyState()
-            viewModel.getRelativeVideos()
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }
@@ -162,7 +156,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedServerEmptyState() {
         relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
             hideRelatedEmptyState()
-            viewModel.getRelativeVideos()
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }
@@ -174,9 +168,9 @@ class SingleVideoActivity : BaseActivity() {
     private fun shareUrl() =
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
-    private fun setVideo(video: VideoModel?, resetPlayer: Boolean = false) {
+    private fun setVideo(video: VideoModel?) {
         video?.let {
-            viewModel.setVideo(it, resetPlayer)
+            viewModel.setVideo(it, videoView)
             viewModel.getVideoImage()?.let { image ->
                 videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 videoImage.show()
@@ -280,13 +274,6 @@ class SingleVideoActivity : BaseActivity() {
         keepScreenOn()
     }
 
-    /**
-     * Player
-     */
-    private fun initializePlayer() {
-        viewModel.initialPlayer(videoView)
-        setPLayerRoundCorner()
-    }
 
     private fun setPLayerRoundCorner() {
         videoView.outlineProvider = object : ViewOutlineProvider() {
@@ -314,7 +301,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
                 viewModel.sendClickOnVideo(video.title)
-                setVideo(video, true)
+                setVideo(video)
             }
         })
     }
@@ -502,7 +489,7 @@ class SingleVideoActivity : BaseActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideo(viewModel.videoModel, true)
+            setVideo(viewModel.videoModel)
         }
     }
 }
