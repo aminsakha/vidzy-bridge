@@ -23,6 +23,8 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
+import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
 @AndroidEntryPoint
@@ -51,11 +53,6 @@ class MainActivity : BaseActivity() {
 
     }
 
-    private fun hideStoryDetailsDialog() {
-        storyDetailsDialog?.dismiss()
-        if (storyDetailsDialog != null)
-            storyDetailsDialog = null
-    }
 
 
     // Deep Link Actions
@@ -164,22 +161,8 @@ class MainActivity : BaseActivity() {
         viewModel.stopMainInto()
     }
 
-    override fun onStop() {
-        hideStoryDetailsDialog()
-        super.onStop()
-    }
-
     private fun initView() {
         binding.apply {
-            homeNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                homeNoData.gone()
-                viewModel.getAllAudioStoriesOfMainPage()
-            }
-
             // toggle bg song
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
@@ -214,6 +197,7 @@ class MainActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
+                binding.scrollView.isSmoothScrollingEnabled = true
                 binding.scrollView.scrollToRight()
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -227,6 +211,9 @@ class MainActivity : BaseActivity() {
                     storyItem.setStoryClickListener {
                         viewModel.selectedStory = story
                         viewModel.getFavFromDb(story.id)
+                    }
+                    if(story.tags?.contains(MainViewModel.NEW_TAG) == true){
+                        storyItem.iconNew.show()
                     }
                     binding.storiesParent.addView(storyItem, params)
                 }
@@ -317,7 +304,7 @@ class MainActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_network,
             R.string.retry
         ) {
@@ -341,7 +328,7 @@ class MainActivity : BaseActivity() {
 
     private fun showNoDataView() {
         binding.homeNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_story_found,
             R.string.retry
         ) {
@@ -374,7 +361,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun definePositions() {
-        val xRatio = (binding.bgParent.width.toFloat() / 3700)
+        val xRatio = (binding.bgParent.width.toFloat() / 3707)
         val yRatio = binding.bgParent.height.toFloat() / 360
         viewModel.positions.addAll(StoryPosition.getHomeStoriesPosition(xRatio, yRatio))
     }

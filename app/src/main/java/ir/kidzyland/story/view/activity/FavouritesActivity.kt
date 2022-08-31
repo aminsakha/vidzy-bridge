@@ -46,11 +46,6 @@ class FavouritesActivity : BaseActivity() {
 
         // noData
         binding.apply {
-            favouritesNoData.setData(
-                R.drawable.ic_no_fav_story,
-                R.string.favourites_not_found_error
-            )
-
             // search list
             val rowCount = getListsGridSize()
             val layoutManager = RtlGridLayoutManager(this@FavouritesActivity, rowCount)
@@ -140,7 +135,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.favouritesNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_network,
             R.string.retry
         ) {

@@ -225,9 +225,17 @@ fun ImageView.loadThumbNailWithRoundedCorners(hash: String?, cornerInPixel: Int)
                 RoundedCornersTransformations.CornerType.ALL
             )
         )
-        //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 
+}
+
+fun ImageView.loadHomePageStoryImages(hash: String?) {
+    Glide
+        .with(context)
+        .load(createThumbNailUrlFromHash(hash))
+        .circleCrop()
+        .placeholder(R.drawable.ic_image_placeholder)
+        .into(this)
 }
 
 /**
