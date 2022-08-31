@@ -77,10 +77,14 @@ class SingleVideoActivity : BaseActivity() {
 
         videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
 
-        initializePlayer()
         handleIntentData()
         initViews()
         initObservers()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        initializePlayer()
     }
 
     private fun handleIntentData() {
@@ -170,20 +174,13 @@ class SingleVideoActivity : BaseActivity() {
     private fun shareUrl() =
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
-    private fun setVideo(video: VideoModel?) {
+    private fun setVideo(video: VideoModel?, resetPlayer: Boolean = false) {
         video?.let {
-            viewModel.setVideo(it)
+            viewModel.setVideo(it, resetPlayer)
             viewModel.getVideoImage()?.let { image ->
                 videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 videoImage.show()
             }
-
-            // check lock state
-/*            if (viewModel.isVideoLocked()) {
-                setLockedState()
-            } else {
-                setNotLockedState()
-            }*/
 
             // check fav state
             setFavState()
@@ -214,7 +211,6 @@ class SingleVideoActivity : BaseActivity() {
         btnVideoAction.show()
         videoImage.show()
         btnVideoAction.setVidzyClickListener {
-//            showBuySubscriptionDialog()
             checkPlayingVideoState()
         }
         if (isFullScreen)
@@ -307,15 +303,6 @@ class SingleVideoActivity : BaseActivity() {
         videoView.clipToOutline = true
     }
 
-    private fun hideSystemUi() {
-        videoView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-    }
-
     /**
      * Relative videos
      */
@@ -327,7 +314,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
                 viewModel.sendClickOnVideo(video.title)
-                setVideo(video)
+                setVideo(video, true)
             }
         })
     }
@@ -427,6 +414,7 @@ class SingleVideoActivity : BaseActivity() {
                 hideRelatedEmptyState()
             }
         }
+
         viewModel.video.observe(this) {
             setVideo(it)
         }
@@ -458,6 +446,7 @@ class SingleVideoActivity : BaseActivity() {
         try {
             videoView.destroy()
         } catch (e: Exception) {
+            Logger.d(Log.getStackTraceString(e))
         }
     }
 
@@ -476,6 +465,7 @@ class SingleVideoActivity : BaseActivity() {
             override fun onTransitionStart(@NonNull transition: Transition?) {
                 removeSystemUi(window)
             }
+
             override fun onTransitionEnd(@NonNull transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
@@ -512,7 +502,7 @@ class SingleVideoActivity : BaseActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideo(viewModel.videoModel)
+            setVideo(viewModel.videoModel, true)
         }
     }
 }
