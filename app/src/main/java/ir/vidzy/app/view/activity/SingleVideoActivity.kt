@@ -330,6 +330,11 @@ class SingleVideoActivity : BaseActivity() {
             }
         }*/
 
+        viewModel.needInitializeStream.observe(this){
+            if (it)
+                initializePlayer()
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             // set isFullScreen flag true because os can't
             // detect it and toast bot show in middle of screen

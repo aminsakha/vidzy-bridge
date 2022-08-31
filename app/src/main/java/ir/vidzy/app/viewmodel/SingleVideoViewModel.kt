@@ -40,6 +40,7 @@ class SingleVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
+    private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
@@ -61,6 +62,13 @@ class SingleVideoViewModel @Inject constructor(
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
 
+
+    val needInitializeStream: MutableLiveData<Boolean> = MutableLiveData()
+
+    init {
+        needInitializeStream.value = false
+    }
+
     fun getVideoTitle(): String = videoModel.title
 
     fun getVideoImage(): String? = videoModel.image
@@ -80,6 +88,11 @@ class SingleVideoViewModel @Inject constructor(
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
+
+        if (resetPlayer)
+            streamIsReady = false
+
+        needInitializeStream.value = resetPlayer
 
         this.videoModel = videoModel
         videoTitleChanged.value = videoModel.title
@@ -115,9 +128,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun initialPlayer(videoWebView: WebView) {
-        if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this)
-        }
+        podStreamer = PodStreamer(videoWebView, this)
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
@@ -135,6 +146,7 @@ class SingleVideoViewModel @Inject constructor(
     override fun onStreamReady() {
         Logger.d("Stream Ready!")
         podStreamer?.setBaseUrl(if (BuildConfig.DEBUG) ServerType.SANDBOX else ServerType.MAIN)
+        streamIsReady = true
     }
 
     override fun onStreamerExpired() {
@@ -329,25 +341,30 @@ class SingleVideoViewModel @Inject constructor(
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {
-                        sendPlayVideoEvent(getVideoTitle())
-                        if (resetPlayer) {
-                            podStreamer?.resetAndNextMedia(
-                                userToken,
-                                videoHash,
-                                defaultQuality,
-                                consumeLink,
-                                produceLink,
-                                manifest
-                            )
+                        Logger.d("Video registered ")
+                        if (streamIsReady) {
+                            sendPlayVideoEvent(getVideoTitle())
+                            if (resetPlayer) {
+                                podStreamer?.resetAndNextMedia(
+                                    userToken,
+                                    videoHash,
+                                    defaultQuality,
+                                    consumeLink,
+                                    produceLink,
+                                    manifest
+                                )
+                            } else {
+                                podStreamer?.playMedia(
+                                    userToken,
+                                    videoHash,
+                                    defaultQuality,
+                                    consumeLink,
+                                    produceLink,
+                                    manifest
+                                )
+                            }
                         } else {
-                            podStreamer?.playMedia(
-                                userToken,
-                                videoHash,
-                                defaultQuality,
-                                consumeLink,
-                                produceLink,
-                                manifest
-                            )
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
                         }
                     }
                 }
@@ -373,7 +390,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun checkForSubscription() {
         if (subscriptionRepositoryUseCase.hasSubscription() && videoModel.isLocked())
-        registerVideo(videoModel.entityId, true)
+            registerVideo(videoModel.entityId, true)
     }
 
     /**

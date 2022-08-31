@@ -131,6 +131,7 @@
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
     <string name="video_share_description" formatted="false">سلام. من دارم یه کارتون می‌بینم که خیلی باحاله. اسمش اینه: %s. تو هم ویدزی رو نصب کن و بیا با هم ببینیم. تازه کلی کارتون دیگه هم اینجا هست.زودی بیاااا.</string>
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
+    <string name="video_player_is_not_ready">پخش کننده آماده نیست … </string>
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
