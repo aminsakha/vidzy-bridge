@@ -148,9 +148,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedNoInternetEmptyState() {
         relativeNoData.setData(R.string.error_no_network, R.string.retry) {
             hideRelatedEmptyState()
-            lifecycleScope.launch {
-                viewModel.getRelativeVideos()
-            }
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }
@@ -158,9 +156,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedServerEmptyState() {
         relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
             hideRelatedEmptyState()
-            lifecycleScope.launch {
-                viewModel.getRelativeVideos()
-            }
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }

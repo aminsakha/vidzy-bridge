@@ -280,6 +280,10 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    fun updateRelatedVideos() {
+        viewModelScope.launch { getRelativeVideos() }
+    }
+
     suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
