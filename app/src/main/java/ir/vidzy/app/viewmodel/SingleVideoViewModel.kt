@@ -76,7 +76,7 @@ class SingleVideoViewModel @Inject constructor(
      * Video player
      */
 
-    fun setVideo(videoModel: VideoModel) {
+    fun setVideo(videoModel: VideoModel, resetPlayer: Boolean = false) {
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
@@ -91,8 +91,11 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
         videoIsLoading.value = true
-        checkForSubscription()
+
         getRelativeVideos()
+
+        // register video for stream
+        registerVideo(videoModel.entityId, resetPlayer)
     }
 
 
@@ -126,6 +129,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onStartRegister(content: String) {
+        Logger.d("Stream onStartRegister!")
     }
 
     override fun onStreamReady() {
@@ -142,6 +146,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onRegister(content: String) {
+        Logger.d("video onRegister!")
     }
 
     override fun onVideoPlaying() {
@@ -300,8 +305,6 @@ class SingleVideoViewModel @Inject constructor(
                     handleNoRelatedVideo(result.error)
                 }
             }
-            // register video for stream
-            registerVideo(videoModel.entityId, false)
         }
     }
 
@@ -370,13 +373,14 @@ class SingleVideoViewModel @Inject constructor(
 
     fun checkForSubscription() {
         if (subscriptionRepositoryUseCase.hasSubscription() && videoModel.isLocked())
-            registerVideo(videoModel.entityId, true)
+        registerVideo(videoModel.entityId, true)
     }
 
     /**
      * handle payment
      */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        Logger.d("paymentUri is :  ${paymentUri.toString()} ")
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
@@ -388,8 +392,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
-                setVideo(videoModel)
-                registerVideo(videoModel.entityId, true)
+                setVideo(videoModel, true)
             } else {
                 entityId?.let {
                     getVideoData(entityId.toLong())
