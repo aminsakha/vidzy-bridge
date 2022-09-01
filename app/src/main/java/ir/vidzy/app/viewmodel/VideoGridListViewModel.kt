@@ -35,7 +35,6 @@ class VideoGridListViewModel @Inject constructor(
     val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var videosPageNum = 1
     private var hasMoreVideos = true
-    private val itemsSize = 100
 
 
     fun resetData() {
@@ -69,16 +68,13 @@ class VideoGridListViewModel @Inject constructor(
         viewModelScope.launch {
             when (val response = when (activityType.value) {
                 ActivityType.FAVOURITE -> {
-                    favouriteRepositoryUseCase.getFavourites(
-                        pageNum = videosPageNum,
-                        pageSize = itemsSize
-                    )
+                    favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum)
                 }
                 ActivityType.CHARACTER_DATA -> {
-                    characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum,itemsSize)
+                    characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
                 }
                 else -> {
-                    videoRepositoryUseCase.getFreeVideos(page = videosPageNum, itemsSize)
+                    videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
                 }
             }.also { stopLoading() }) {
                 is Result.Success -> {
@@ -87,8 +83,6 @@ class VideoGridListViewModel @Inject constructor(
                         videoEmptyState.value = EmptyStateCause.Data
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        if (result.size < itemsSize)
-                            hasMoreVideos = false
                         videos.value?.addAll(result)
                         videosUpdated.value = result.toMutableList()
                         videosPageNum += 1

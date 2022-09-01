@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
 
 
@@ -101,7 +100,7 @@ object DialogManager {
 
     }
 
-    fun showNotFreeVideoDialog(
+    fun showNeedSubscriptionDialog(
         context: Context,
         onActionLabel: String,
         onFreeVideoLabel: String,
@@ -113,7 +112,7 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            ActionNotFreeVideoDialog().setValues(
+            NeedSubscriptionDialog().setValues(
                 message,
                 onActionLabel,
                 onFreeVideoLabel,

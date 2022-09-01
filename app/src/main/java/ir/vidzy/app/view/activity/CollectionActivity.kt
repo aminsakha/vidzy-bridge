@@ -21,7 +21,6 @@ import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
 import kotlinx.android.synthetic.main.activity_collection.*
-import kotlinx.android.synthetic.main.activity_free_videos.btnBack
 
 @AndroidEntryPoint
 class CollectionActivity : BaseActivity() {
