@@ -16,7 +16,6 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -34,7 +33,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -221,7 +219,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showNeedToSubscriptionDialog() {
 
-        DialogManager.showNotFreeVideoDialog(this,
+        DialogManager.showNeedSubscriptionDialog(this,
             onActionLabel = getString(R.string.enter_to_subscription),
             onFreeVideoLabel = getString(R.string.go_to_free_videos),
             message = getString(R.string.video_need_to_subscription),
@@ -234,7 +232,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showNeedToLogInDialog() {
-        DialogManager.showNotFreeVideoDialog(this,
+        DialogManager.showNeedSubscriptionDialog(this,
             onActionLabel = getString(R.string.login_in_new_user_dialog),
             onFreeVideoLabel = getString(R.string.go_to_free_videos),
             message = getString(R.string.video_need_to_login),

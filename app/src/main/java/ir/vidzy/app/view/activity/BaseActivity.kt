@@ -48,8 +48,8 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
                         throwable.toString(),
                         getStackTrace(throwable)
                     )
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     startActivity(intent)
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -138,8 +138,8 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     fun resetApp() {
         lifecycleScope.launch {
             val intent = Intent(this@BaseActivity, SplashActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             startActivity(intent)
             finish()
         }
