@@ -3,6 +3,7 @@ package ir.vidzy.app.view.dialog
 import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
+import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -12,6 +13,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
@@ -72,7 +74,9 @@ class PromotionDialog : BaseDialog() {
 
     private fun initViews() {
         promotionContent.setOnClickListener {
-            onOpenLink(promotionModel?.link)
+            if (::onOpenLink.isInitialized) {
+                onOpenLink(promotionModel?.link)
+            }
             dismiss()
         }
 
@@ -91,7 +95,7 @@ class PromotionDialog : BaseDialog() {
             resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.margin_padding_promotion)
         val params = promotionContent.layoutParams
         params.width = width.roundToInt()
-        params.height = width.roundToInt()/2
+        params.height = width.roundToInt() / 2
         promotionContent.layoutParams = params
     }
 
@@ -143,7 +147,9 @@ class PromotionDialog : BaseDialog() {
         playerView.useController = false
 
         playerView.setOnClickListener {
-            onOpenLink(promotionModel?.link)
+            if (::onOpenLink.isInitialized) {
+                onOpenLink(promotionModel?.link)
+            }
             dismiss()
         }
     }
@@ -175,6 +181,7 @@ class PromotionDialog : BaseDialog() {
         try {
             onDismiss()
         } catch (e: Exception) {
+            Logger.d(Log.getStackTraceString(e))
         }
     }
 
