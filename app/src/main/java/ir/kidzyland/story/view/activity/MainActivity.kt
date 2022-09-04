@@ -212,7 +212,7 @@ class MainActivity : BaseActivity() {
                         viewModel.selectedStory = story
                         viewModel.getFavFromDb(story.id)
                     }
-                    if(story.tags?.contains(MainViewModel.NEW_TAG) == true){
+                    if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
                         storyItem.iconNew.show()
                     }
                     binding.storiesParent.addView(storyItem, params)

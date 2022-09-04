@@ -302,6 +302,7 @@ class SingleStoryActivity : BaseActivity() {
                  }*/
 
         }
+        removeSystemUi(window)
 
     }
 

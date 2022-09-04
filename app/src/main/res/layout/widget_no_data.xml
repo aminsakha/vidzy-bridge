@@ -20,7 +20,7 @@
         android:id="@+id/title"
         style="@style/Text.White.Bold"
         android:layout_marginLeft="@dimen/nodata_side_margin"
-        android:layout_marginTop="@dimen/margin_padding_xxxLarge"
+        android:layout_marginTop="@dimen/margin_padding_huge"
         android:layout_marginRight="@dimen/nodata_side_margin"
         android:shadowColor="@color/black_transparent_80"
         app:layout_constraintStart_toStartOf="parent"
@@ -35,12 +35,12 @@
         android:id="@+id/icon"
         android:layout_width="@dimen/nodata_icon_size_width"
         android:layout_height="@dimen/nodata_icon_size_height"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         android:background="?android:attr/selectableItemBackground"
         app:layout_constraintBottom_toBottomOf="parent"
-        />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.8" />
 
 
     <!--main button-->
