@@ -34,6 +34,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_MARKET_RATE_TIMER = "Pref_rate_timer"
         private const val PREF_MARKET_RATE_ONCE = "Pref_rate_once"
 
+        private val expireTolerance = 60 * 1000 // 1 min
 
     }
 
@@ -65,7 +66,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_REFRESH_TOKEN, value)
         }
 
-    var tokenExpireTimeStamp: Long
+    private var tokenExpireTimeStamp: Long
         get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
         private set(value) = sharedPreferences.edit {
             it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
@@ -160,6 +161,10 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_FIREBASE_TOKEN)
         }.apply()
+    }
+
+    fun isTokenExpired(): Boolean {
+        return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
     }
 
 }

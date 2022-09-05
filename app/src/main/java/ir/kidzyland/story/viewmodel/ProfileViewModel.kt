@@ -47,7 +47,7 @@ class ProfileViewModel @Inject constructor(
 
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-
+    fun profileIsLoaded() = profile.value != null
 
     fun setNewName(newName: String) {
         profile.value?.fullName = newName
@@ -62,7 +62,6 @@ class ProfileViewModel @Inject constructor(
     }
 
     init {
-        profile.value = UserModel(0, null, null, 1)
         showAvatars.value = false
         getProfile()
     }
@@ -162,7 +161,7 @@ class ProfileViewModel @Inject constructor(
         startLoading()
         profileEmptyStateCause.postValue(EmptyStateCause.None)
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars().also { stopLoading() }) {
+            when (val result = profileRepositoryUseCase.getAvatars()) {
                 is Result.Success -> {
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
@@ -176,6 +175,7 @@ class ProfileViewModel @Inject constructor(
                     }
                 }
             }
+            stopLoading()
         }
     }
 

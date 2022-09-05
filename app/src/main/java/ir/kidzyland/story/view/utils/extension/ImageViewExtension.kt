@@ -52,7 +52,7 @@ fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
 
 
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=MEDIUM"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
 }
 
 

@@ -199,6 +199,7 @@
     <dimen name="fave_list_row_margin">180dp</dimen>
     <dimen name="login_enter_data_top_margin">50dp</dimen>
     <dimen name="single_story_suggested_stories_height">200dp</dimen>
+    <dimen name="story_new_icon_width">40dp</dimen>
 
 
 </resources>

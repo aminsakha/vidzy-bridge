@@ -14,15 +14,11 @@ import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
-import ir.kidzyland.story.view.activity.MainActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
@@ -56,6 +52,10 @@ class StoryDetailsDialog : BaseDialog() {
         this.canPlay = canPlay
         return this
     }
+
+    private var btnOpenStoryClicked = false
+    private val TIME_CLICK_DELAY: Long = 500
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -96,18 +96,26 @@ class StoryDetailsDialog : BaseDialog() {
             )
 
             btnOpenStory.setStoryClickListener {
-                storyModel?.let { story ->
-                    if (canPlay) {
-                        onOpenClick(story.entityId, story.persianName.toString())
-                        SingleStoryActivity.playStory(requireContext(), story)
-                    } else
-                        showLoginActivity(
-                            true,
-                            finish = true,
-                            notLoginText = getString(R.string.error_not_login_open_story)
-                        )
-                    lifecycleScope.launch {
-                        MusicManager.getInstance().stopStoryTitleSound(false)
+                if (!btnOpenStoryClicked) {
+                    btnOpenStoryClicked = true
+
+                    storyModel?.let { story ->
+                        if (canPlay) {
+                            onOpenClick(story.entityId, story.persianName.toString())
+                            SingleStoryActivity.playStory(requireContext(), story)
+                        } else
+                            showLoginActivity(
+                                true,
+                                finish = true,
+                                notLoginText = getString(R.string.error_not_login_open_story)
+                            )
+                        lifecycleScope.launch {
+                            MusicManager.getInstance().stopStoryTitleSound(false)
+                        }
+                        lifecycleScope.launch {
+                            delay(TIME_CLICK_DELAY)
+                            btnOpenStoryClicked = false
+                        }
                     }
                 }
             }
@@ -119,7 +127,7 @@ class StoryDetailsDialog : BaseDialog() {
                         toggleFav()
                     }
                 } else {
-                    showLoginActivity(true)
+                    showLoginActivity(showToast = true, finish = true)
                 }
             }
 

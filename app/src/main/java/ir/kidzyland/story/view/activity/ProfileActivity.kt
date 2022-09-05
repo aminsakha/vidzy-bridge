@@ -11,6 +11,7 @@ import com.bumptech.glide.request.transition.Transition
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.lukedeighton.wheelview.adapter.WheelAdapter
+import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
@@ -76,7 +77,6 @@ class ProfileActivity : BaseActivity() {
 
         binding.wheelView.setWheelItemCount(viewModel.wheelSize)
         loadAvatarToDrawable()
-
     }
 
     private fun loadAvatarToDrawable() {
@@ -90,6 +90,8 @@ class ProfileActivity : BaseActivity() {
                     transition: Transition<in Drawable>?
                 ) {
                     viewModel.avatarsDrawable.add(resource)
+                    if(viewModel.profile.value?.avatar == viewModel.hashes[viewModel.counter])
+                        binding.wheelView.setSelected(viewModel.counter)
                     viewModel.counter += 1
                     if (viewModel.counter == viewModel.wheelSize) {
                         viewModel.showAvatars.value = true
@@ -169,10 +171,8 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-
-
-        viewModel.avatars.observe(this) { avatars ->
-            if (!avatars.isNullOrEmpty())
+        combineTuple(viewModel.avatars, viewModel.profile).observe(this){(avatars, profile) ->
+            if (!avatars.isNullOrEmpty() && viewModel.profileIsLoaded())
                 initWheelView(avatars)
         }
 

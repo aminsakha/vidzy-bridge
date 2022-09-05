@@ -211,5 +211,6 @@
     <dimen name="login_enter_data_top_margin">0dp</dimen>
     <dimen name="row_grid_story_width">200dp</dimen>
     <dimen name="single_story_suggested_stories_height">200dp</dimen>
+    <dimen name="story_new_icon_width">30dp</dimen>
 
 </resources>

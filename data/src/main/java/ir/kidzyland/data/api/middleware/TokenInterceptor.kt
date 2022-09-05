@@ -24,7 +24,6 @@ annotation class UseGuestToken
  */
 class HeaderInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
 
-    private val expireTolerance = 60 * 1000 // 1 min
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -58,7 +57,7 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
 
         // check expire time & refresh token if needed refresh it
         if (needAuthAnnotation != null && userToken != null) {
-            if (storyPreferences.tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()) {
+            if (storyPreferences.isTokenExpired()) {
                 return chain.proceed(requestBuilder.build())
             }
         }
