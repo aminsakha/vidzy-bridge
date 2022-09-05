@@ -175,7 +175,6 @@ class ProfileViewModel @Inject constructor(
                     }
                 }
             }
-            stopLoading()
         }
     }
 
