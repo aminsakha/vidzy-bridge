@@ -137,6 +137,7 @@ class ProfileActivity : BaseActivity() {
 
         viewModel.showAvatars.observe(this) { showAvatars ->
             if (showAvatars) {
+                viewModel.stopLoading()
                 binding.wheelView.adapter = object : WheelAdapter {
                     override fun getDrawable(position: Int): Drawable {
                         binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
