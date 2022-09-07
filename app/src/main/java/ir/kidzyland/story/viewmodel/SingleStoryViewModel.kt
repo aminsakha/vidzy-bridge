@@ -59,6 +59,7 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
+    val pausePlayer: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
@@ -133,6 +134,8 @@ class SingleStoryViewModel @Inject constructor(
         super.onError(error)
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
+                pausePlayer.postValue(true)
+                Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
                 refreshTokenAndSetMediaSource()
             }
             Constants.ERROR_CODE_NOT_FOUND -> {
@@ -141,9 +144,9 @@ class SingleStoryViewModel @Inject constructor(
             }
             Constants.ERROR_CODE_TIMEOUT -> {
                 dataSourceManager?.cancelTimeOutAndContinue()
-                Logger.d("SingleStoryViewModel","get timeout")
+                Logger.d("SingleStoryViewModel", "get timeout")
                 if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-                    Logger.d("SingleStoryViewModel","no internet")
+                    Logger.d("SingleStoryViewModel", "no internet")
                     errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
                 }
             }
@@ -259,7 +262,11 @@ class SingleStoryViewModel @Inject constructor(
                         if (it is HttpDataSource.InvalidResponseCodeException) {
                             when (it.responseCode) {
                                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                                    refreshTokenAndSetMediaSource()
+                                    Logger.d(
+                                        "Mehdi",
+                                        "onPlayerError : refreshTokenAndSetMediaSource()"
+                                    )
+                                    //refreshTokenAndSetMediaSource()
                                 }
                                 HttpURLConnection.HTTP_NOT_FOUND -> {
                                     errorEvent.value =
@@ -273,12 +280,12 @@ class SingleStoryViewModel @Inject constructor(
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error)
                                     storyPlayer?.let { player ->
-                                        player.retry()
+                                        player.prepare()
                                     }
                                 }
                             }
                         } else {
-                            storyPlayer?.retry()
+                            storyPlayer?.prepare()
                         }
                     } ?: kotlin.run {
                         sendPlayStoryErrorEvent()
@@ -411,6 +418,7 @@ class SingleStoryViewModel @Inject constructor(
                                 streamItem.duration
                             )
                         else {
+                            Logger.d("Mehdi", "registerStory : updateTokenAndResume()")
                             updateTokenAndResume(userToken = streamItem.userToken)
                         }
                     }
@@ -490,7 +498,7 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun clickOnSuggestedStoryEvent(entityId: Long, title: String){
+    fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
         eventManager.clickOnSuggestedStory(entityId, title)
     }
 
