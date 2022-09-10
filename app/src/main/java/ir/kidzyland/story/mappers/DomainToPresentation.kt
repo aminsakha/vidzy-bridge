@@ -16,17 +16,27 @@ fun User.toPresentation(): UserModel {
     )
 }
 
-
 /**
  * DependentUser
  */
+fun Child.toPresentation(): DependentUserModel {
+    return DependentUserModel(
+        avatar = avatar.toString(),
+        nickname = nickname.toString(),
+        privateInfo = true,
+        ssoId = ssoId,
+        userId = userId,
+        username = username
+    )
+}
+
 fun DependentUser.toPresentation(): DependentUserModel {
     return DependentUserModel(
         avatar = avatar.toString(),
         nickname = nickname.toString(),
         privateInfo = privateInfo,
-        ssoId = ssoId,
-        userId = userId,
+        ssoId = ssoId.toLong(),
+        userId = userId.toString(),
         username = username
     )
 }

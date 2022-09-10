@@ -34,5 +34,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.registerStory(entityId)
     }
 
+    override suspend fun getSuggestedStories(): Result<List<SingleStory>> {
+        return storyDataSource.getSuggestedStories()
+    }
+
+    override fun canPlayStory(): Boolean {
+        return storyDataSource.canPlayStory()
+    }
+
 
 }

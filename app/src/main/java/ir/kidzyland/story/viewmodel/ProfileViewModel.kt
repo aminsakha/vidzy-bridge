@@ -39,14 +39,15 @@ class ProfileViewModel @Inject constructor(
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
     val hashes: MutableList<String> = arrayListOf()
-    var counter  = 0
+    var counter = 0
+    var wheelSize = hashes.size
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
 
-    val profileEmptyStateCause : MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-
+    fun profileIsLoaded() = profile.value != null
 
     fun setNewName(newName: String) {
         profile.value?.fullName = newName
@@ -61,7 +62,6 @@ class ProfileViewModel @Inject constructor(
     }
 
     init {
-        profile.value = UserModel(0, null, null, 1)
         showAvatars.value = false
         getProfile()
     }
@@ -138,7 +138,8 @@ class ProfileViewModel @Inject constructor(
                 )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(textRes = R.string.profile_updated_successfully)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.profile_updated_successfully)
                     // set new age
                     val currentProfile = profile.value!!
                     currentProfile.age = getUserAge()
@@ -160,7 +161,7 @@ class ProfileViewModel @Inject constructor(
         startLoading()
         profileEmptyStateCause.postValue(EmptyStateCause.None)
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars().also { stopLoading() }) {
+            when (val result = profileRepositoryUseCase.getAvatars()) {
                 is Result.Success -> {
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
@@ -195,6 +196,12 @@ class ProfileViewModel @Inject constructor(
             }
             loading.value = false
         }
+    }
+
+    fun configWheelSize() {
+        wheelSize = hashes.size
+        if (wheelSize > 12)
+            wheelSize = 12
     }
 
 }

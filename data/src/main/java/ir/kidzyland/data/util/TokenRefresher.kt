@@ -2,9 +2,7 @@ package ir.kidzyland.data.util
 
 import ir.kidzyland.data.api.RefreshTokenApiService
 import ir.kidzyland.data.models.body.RefreshTokenBody
-import ir.kidzyland.data.models.event.ForceLogoutEvent
 import ir.kidzyland.data.preferences.StoryPreferences
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class TokenRefresher @Inject constructor(
@@ -18,7 +16,11 @@ class TokenRefresher @Inject constructor(
     /**
      * Refresh token and save it in preferences then return new token, return null if can't refresh token
      */
+    @Synchronized
     fun refreshToken(): String? {
+        if (!storyPreferences.isTokenExpired()) {
+            return storyPreferences.userToken
+        }
         retryCounter += 1
         val refreshToken = storyPreferences.refreshToken
         refreshToken?.let {
@@ -37,8 +39,6 @@ class TokenRefresher @Inject constructor(
         if (counterHitLimit()) {
             resetCounter()
             storyPreferences.clearAll()
-
-            EventBus.getDefault().post(ForceLogoutEvent())
         }
 
 

@@ -1,6 +1,7 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.StreamItemResponse
@@ -47,11 +48,19 @@ interface StoryApiService {
     suspend fun getMyFavoriteStories(
     ): GenericResponse<StoryListResponse>
 
+    @UseGuestToken
     @NeedAuthentication
     @GET("/api/Stream/RegisterFile")
     suspend fun registerStory(
         @Query("storyId") entityId: Long
     ): GenericResponse<StreamItemResponse>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("/api/Story/GetSuggestedStories")
+    suspend fun getSuggestedStories(
+    ): GenericResponse<StoryListResponse>
+
 
 
 }

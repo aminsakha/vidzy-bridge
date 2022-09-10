@@ -32,6 +32,8 @@ class MainViewModel @Inject constructor(
 
     companion object {
         const val MIN_RAM_REQUIRED = 1100
+        const val HOME_PAGE_TAG = "Homepage"
+        const val NEW_TAG = "New"
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -82,17 +84,18 @@ class MainViewModel @Inject constructor(
         if (isLoading())
             return
 
-        val tags = listOf("Homepage")
+        val tags = listOf(HOME_PAGE_TAG)
         homeDataEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 35, null, tags)
-                .also { stopLoading() }) {
+            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 50, null, tags)) {
                 is Result.Success -> {
                     timeEnd = System.currentTimeMillis()
                     sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
-                        stories.value = result.data.map { it.toPresentation() }
+                        stories.value = result.data.map { it.toPresentation() }.sortedBy {
+                            it.tags?.contains(NEW_TAG)
+                        }.reversed().subList(0,21)
                     } else {
                         homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }
@@ -117,6 +120,7 @@ class MainViewModel @Inject constructor(
                     }
                 }
             }
+            stopLoading()
         }
     }
 
@@ -232,6 +236,10 @@ class MainViewModel @Inject constructor(
 
     private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
         eventManager.openHomePageScreenTimeEvent(screenTime)
+    }
+
+    fun canPlayStory() : Boolean {
+        return storyRepositoryUseCase.canPlayStory()
     }
 
 

@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.dialog
 
-import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,15 +14,11 @@ import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
-import ir.kidzyland.story.view.activity.MainActivity
 import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
@@ -36,6 +31,7 @@ class StoryDetailsDialog : BaseDialog() {
     private var isFav: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
+    private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
 
     fun setValues(
@@ -44,7 +40,8 @@ class StoryDetailsDialog : BaseDialog() {
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
-        isLogin: Boolean
+        isLogin: Boolean,
+        canPlay: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
@@ -52,8 +49,13 @@ class StoryDetailsDialog : BaseDialog() {
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
         this.onOpenClick = onOpenClick
+        this.canPlay = canPlay
         return this
     }
+
+    private var btnOpenStoryClicked = false
+    private val TIME_CLICK_DELAY: Long = 500
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -94,18 +96,26 @@ class StoryDetailsDialog : BaseDialog() {
             )
 
             btnOpenStory.setStoryClickListener {
-                storyModel?.let { story ->
-                    if (isLogin) {
-                        onOpenClick(story.entityId, story.persianName.toString())
-                        SingleStoryActivity.playStory(requireContext(), story)
-                    } else
-                        showLoginActivity(
-                            true,
-                            finish = true,
-                            notLoginText = getString(R.string.error_not_login_open_story)
-                        )
-                    lifecycleScope.launch {
-                        MusicManager.getInstance().stopStoryTitleSound()
+                if (!btnOpenStoryClicked) {
+                    btnOpenStoryClicked = true
+
+                    storyModel?.let { story ->
+                        if (canPlay) {
+                            onOpenClick(story.entityId, story.persianName.toString())
+                            SingleStoryActivity.playStory(requireContext(), story)
+                        } else
+                            showLoginActivity(
+                                true,
+                                finish = true,
+                                notLoginText = getString(R.string.error_not_login_open_story)
+                            )
+                        lifecycleScope.launch {
+                            MusicManager.getInstance().stopStoryTitleSound(false)
+                        }
+                        lifecycleScope.launch {
+                            delay(TIME_CLICK_DELAY)
+                            btnOpenStoryClicked = false
+                        }
                     }
                 }
             }
@@ -117,7 +127,7 @@ class StoryDetailsDialog : BaseDialog() {
                         toggleFav()
                     }
                 } else {
-                    showLoginActivity(true)
+                    showLoginActivity(showToast = true, finish = true)
                 }
             }
 
@@ -137,12 +147,11 @@ class StoryDetailsDialog : BaseDialog() {
                 dismiss()
             }
 
-            dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-                } catch (e: Exception) {
-                }
-            }, 500)
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+            } catch (e: Exception) {
+            }
+
 
         }
     }
@@ -158,7 +167,7 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun initOpenStoryButton() {
-        if (isLogin) {
+        if (canPlay) {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
             binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
         } else {
@@ -170,7 +179,7 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onPause() {
         super.onPause()
         lifecycleScope.launch {
-            MusicManager.getInstance().stopStoryTitleSound()
+            MusicManager.getInstance().stopStoryTitleSound(true)
         }
     }
 

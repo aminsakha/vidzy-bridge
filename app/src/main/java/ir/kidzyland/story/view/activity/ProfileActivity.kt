@@ -11,6 +11,7 @@ import com.bumptech.glide.request.transition.Transition
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.lukedeighton.wheelview.adapter.WheelAdapter
+import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
@@ -67,15 +68,15 @@ class ProfileActivity : BaseActivity() {
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
         avatars.forEach { avatarsModel ->
-            avatarsModel.categoryAvatars.subList(0, 4).forEach {
+            avatarsModel.categoryAvatars.forEach {
                 viewModel.hashes.add(it)
             }
         }
 
-        binding.wheelView.setWheelItemCount(viewModel.hashes.size)
+        viewModel.configWheelSize()
+
+        binding.wheelView.setWheelItemCount(viewModel.wheelSize)
         loadAvatarToDrawable()
-
-
     }
 
     private fun loadAvatarToDrawable() {
@@ -89,11 +90,13 @@ class ProfileActivity : BaseActivity() {
                     transition: Transition<in Drawable>?
                 ) {
                     viewModel.avatarsDrawable.add(resource)
+                    if(viewModel.profile.value?.avatar == viewModel.hashes[viewModel.counter])
+                        binding.wheelView.setSelected(viewModel.counter)
                     viewModel.counter += 1
-                    if (viewModel.counter == viewModel.hashes.size) {
+                    if (viewModel.counter == viewModel.wheelSize) {
                         viewModel.showAvatars.value = true
                     }
-                    if (viewModel.counter < viewModel.hashes.size)
+                    if (viewModel.counter < viewModel.wheelSize)
                         loadAvatarToDrawable()
                 }
 
@@ -134,6 +137,7 @@ class ProfileActivity : BaseActivity() {
 
         viewModel.showAvatars.observe(this) { showAvatars ->
             if (showAvatars) {
+                viewModel.stopLoading()
                 binding.wheelView.adapter = object : WheelAdapter {
                     override fun getDrawable(position: Int): Drawable {
                         binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
@@ -168,10 +172,8 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-
-
-        viewModel.avatars.observe(this) { avatars ->
-            if (!avatars.isNullOrEmpty())
+        combineTuple(viewModel.avatars, viewModel.profile).observe(this){(avatars, profile) ->
+            if (!avatars.isNullOrEmpty() && viewModel.profileIsLoaded())
                 initWheelView(avatars)
         }
 

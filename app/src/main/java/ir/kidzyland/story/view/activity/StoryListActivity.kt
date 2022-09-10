@@ -59,16 +59,6 @@ class StoryListActivity : BaseActivity() {
 
         binding.apply {
 
-            storyListNoData.setData(
-                R.color.white_transparent_10,
-                R.string.error_no_network,
-                R.string.retry
-            ) {
-                storyListNoData.gone()
-                viewModel.getListOfStories()
-            }
-
-
             storyList.layoutManager = layoutManager
             storyList.itemAnimator = DefaultItemAnimator()
             storyList.setHasFixedSize(true)
@@ -198,7 +188,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.storyListNoData.setData(
-            R.color.white_transparent_10,
+            R.drawable.bg_transparent,
             R.string.error_no_network,
             R.string.retry
         ) {

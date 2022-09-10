@@ -29,12 +29,12 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_FIREBASE_TOKEN = "Pref_firebase_token"
 
 
-
         // rate in market
         private const val PREF_MARKET_RATE_COUNTER = "Pref_rate_counter"
         private const val PREF_MARKET_RATE_TIMER = "Pref_rate_timer"
         private const val PREF_MARKET_RATE_ONCE = "Pref_rate_once"
 
+        private val expireTolerance = 60 * 1000 // 1 min
 
     }
 
@@ -66,7 +66,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_REFRESH_TOKEN, value)
         }
 
-    var tokenExpireTimeStamp: Long
+    private var tokenExpireTimeStamp: Long
         get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
         private set(value) = sharedPreferences.edit {
             it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
@@ -79,7 +79,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
     }
 
 
-
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
     }
@@ -89,17 +88,16 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      */
 
     var loggedInUsername: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME,null)
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
         set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_USERNAME,value)
+            it.putString(PREF_LOGGED_IN_USERNAME, value)
         }
 
     var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER,null)
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
         set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER,value)
+            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
-
 
 
     /**
@@ -144,9 +142,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
 
-
-
-
     /**
      * Update
      */
@@ -162,7 +157,14 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_KEY_ID)
             remove(PREF_USER_TOKEN)
             remove(PREF_REFRESH_TOKEN)
+            remove(PREF_TOKEN_EXPIRE_TIME)
+            remove(PREF_CHECKED_UPDATE_ONCE)
+            remove(PREF_FIREBASE_TOKEN)
         }.apply()
+    }
+
+    fun isTokenExpired(): Boolean {
+        return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
     }
 
 }

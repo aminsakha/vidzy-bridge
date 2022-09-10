@@ -16,12 +16,19 @@
 
 package ir.kidzygame.slider.ui.widget;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
-import android.util.AttributeSet;
 
-import ir.kidzygame.slider.ui.adapter.LoopPagerAdapterWrapper;
+import android.util.AttributeSet;
+import android.util.Log;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.View;
 
 
 /**
@@ -48,15 +55,17 @@ public class LooperWrapViewPager extends ViewPager {
     private static final boolean DEFAULT_BOUNDARY_CASHING = false;
     private static final int VELOCITY = 200;
     OnPageChangeListener mOuterPageChangeListener;
-    private LoopPagerAdapterWrapper mAdapter;
+    private PagerAdapter mAdapter;
     private boolean mBoundaryCaching = DEFAULT_BOUNDARY_CASHING;
+    @Nullable
+    private OnClickListener onClickListener;
 
     /**
      * helper function which may be used when implementing FragmentPagerAdapter
      *
      * @param position
      * @param count
-     * @return (position-1)%count
+     * @return (position - 1)%count
      */
     public static int toRealPosition(int position, int count) {
         position = position - 1;
@@ -77,32 +86,27 @@ public class LooperWrapViewPager extends ViewPager {
     public void setBoundaryCaching(boolean flag) {
         mBoundaryCaching = flag;
         if (mAdapter != null) {
-            mAdapter.setBoundaryCaching(flag);
         }
     }
 
     @Override
     public void setAdapter(PagerAdapter adapter) {
-        mAdapter = new LoopPagerAdapterWrapper(adapter);
-        mAdapter.setBoundaryCaching(mBoundaryCaching);
-        super.setAdapter(mAdapter);
+        super.setAdapter(adapter);
         setCurrentItem(0, false);
     }
 
     @Override
     public PagerAdapter getAdapter() {
-        return mAdapter != null ? mAdapter.getRealAdapter() : mAdapter;
+        return mAdapter;
     }
 
     @Override
     public int getCurrentItem() {
-        return mAdapter != null ? mAdapter.toRealPosition(super.getCurrentItem()) : 0;
+        return super.getCurrentItem();
     }
 
     public void setCurrentItem(int item, boolean smoothScroll) {
-        int realItem = mAdapter.toInnerPosition(item);
-        if (mAdapter.getCount() > 1)
-            super.setCurrentItem(realItem, smoothScroll);
+        super.setCurrentItem(item, smoothScroll);
     }
 
     @Override
@@ -119,14 +123,51 @@ public class LooperWrapViewPager extends ViewPager {
 
     ;
 
+    @SuppressLint("ClickableViewAccessibility")
     public LooperWrapViewPager(Context context) {
         super(context);
         init();
+        final GestureDetector onSingleTapConfirmedGestureDetector =
+                new GestureDetector(context, new OnSingleTapConfirmedGestureListener(this));
+        setOnTouchListener((v, event) -> {
+            onSingleTapConfirmedGestureDetector.onTouchEvent(event);
+            return false;
+        });
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     public LooperWrapViewPager(Context context, AttributeSet attrs) {
         super(context, attrs);
         init();
+        final GestureDetector onSingleTapConfirmedGestureDetector =
+                new GestureDetector(context, new OnSingleTapConfirmedGestureListener(this));
+        setOnTouchListener((v, event) -> {
+            onSingleTapConfirmedGestureDetector.onTouchEvent(event);
+            return false;
+        });
+    }
+
+    @Override
+    public void setOnClickListener(@Nullable final OnClickListener onClickListener) {
+        this.onClickListener = onClickListener;
+    }
+
+    private class OnSingleTapConfirmedGestureListener extends GestureDetector.SimpleOnGestureListener {
+
+        @NonNull
+        private final View view;
+
+        public OnSingleTapConfirmedGestureListener(@NonNull final View view) {
+            this.view = view;
+        }
+
+        @Override
+        public boolean onSingleTapConfirmed(final MotionEvent e) {
+            if (onClickListener != null) {
+                onClickListener.onClick(view);
+            }
+            return true;
+        }
     }
 
     private void init() {
@@ -139,22 +180,33 @@ public class LooperWrapViewPager extends ViewPager {
 
         @Override
         public void onPageSelected(int position) {
-
-            int realPosition = mAdapter.toRealPosition(position);
+/*            int realPosition = toRealPosition(position);
             if (mPreviousPosition != realPosition) {
                 mPreviousPosition = realPosition;
                 if (mOuterPageChangeListener != null) {
                     mOuterPageChangeListener.onPageSelected(realPosition);
                 }
             }
+
+            if (mPreviousPosition != position) {
+                mPreviousPosition = position;
+                if (mOuterPageChangeListener != null) {
+                    mOuterPageChangeListener.onPageSelected(position);
+                }
+            }*/
+
+            if (mOuterPageChangeListener != null) {
+                mOuterPageChangeListener.onPageSelected(position);
+            }
         }
 
         @Override
         public void onPageScrolled(int position, float positionOffset,
                                    int positionOffsetPixels) {
-            int realPosition = position;
+
+/*            int realPosition = position;
             if (mAdapter != null) {
-                realPosition = mAdapter.toRealPosition(position);
+                realPosition = toRealPosition(position);
 
                 if (positionOffset == 0
                         && mPreviousOffset == 0
@@ -175,14 +227,14 @@ public class LooperWrapViewPager extends ViewPager {
                                 0, 0);
                     }
                 }
-            }
+            }*/
         }
 
         @Override
         public void onPageScrollStateChanged(int state) {
             if (mAdapter != null) {
                 int position = LooperWrapViewPager.super.getCurrentItem();
-                int realPosition = mAdapter.toRealPosition(position);
+                int realPosition = toRealPosition(position);
                 if (state == ViewPager.SCROLL_STATE_IDLE
                         && (position == 0 || position == mAdapter.getCount() - 1)) {
                     setCurrentItem(realPosition, false);
@@ -211,5 +263,21 @@ public class LooperWrapViewPager extends ViewPager {
 
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
+
+    public int toRealPosition(int position) {
+        int realCount = getRealCount();
+        if (realCount == 0)
+            return 0;
+        int realPosition = (position - 1) % realCount;
+        if (realPosition < 0)
+            realPosition += realCount;
+
+        return realPosition;
+    }
+
+    public int getRealCount() {
+        return mAdapter.getCount();
+    }
+
 
 }

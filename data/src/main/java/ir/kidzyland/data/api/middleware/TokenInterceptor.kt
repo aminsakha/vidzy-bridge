@@ -1,6 +1,7 @@
 package ir.kidzyland.data.api.middleware
 
 import android.text.TextUtils
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -12,13 +13,17 @@ import retrofit2.Invocation
 annotation class NeedAuthentication
 annotation class Version11
 
+/**
+ * some api need authentication but we want to use them in guest mode
+ */
+annotation class UseGuestToken
+
 
 /**
  * Add user token in the request's header if needed
  */
 class HeaderInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
 
-    private val expireTolerance = 60 * 1000 // 1 min
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -38,25 +43,36 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             }
 
         // check need authentication or not
-        original.tag(Invocation::class.java)?.method()
+        val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
-            ?: return chain.proceed(requestBuilder.build())
+
+
+        val useGuestTokenAnnotation = if (BuildConfig.FLAVOR == "bazaar") {
+            original.tag(Invocation::class.java)?.method()
+                ?.getAnnotation(UseGuestToken::class.java)
+        } else null
+
+
+        val userToken = storyPreferences.userToken
 
         // check expire time & refresh token if needed refresh it
-        if (storyPreferences.tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()) {
-            return chain.proceed(requestBuilder.build())
+        if (needAuthAnnotation != null && userToken != null) {
+            if (storyPreferences.isTokenExpired()) {
+                return chain.proceed(requestBuilder.build())
+            }
         }
 
-        // if token is null or empty, returning
-        val accessToken = storyPreferences.userToken
-        val refreshToken = storyPreferences.refreshToken
 
-        // if both access token and refresh token are empty, cant do anything
-        if (TextUtils.isEmpty(accessToken) && TextUtils.isEmpty(storyPreferences.refreshToken))
-            return chain.proceed(requestBuilder.build())
+        if (useGuestTokenAnnotation != null)
+            requestBuilder.header(
+                "Authorization",
+                userToken
+                    ?: kotlin.run { "Bearer ${BuildConfig.GUEST_TOKEN}" })
+        if (needAuthAnnotation != null)
+            userToken?.let {
+                requestBuilder.header("Authorization", "Bearer $it")
+            }
 
-        requestBuilder
-            .addHeader("Authorization", "Bearer $accessToken")
 
         return chain.proceed(requestBuilder.build())
     }

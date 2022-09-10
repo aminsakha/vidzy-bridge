@@ -194,6 +194,7 @@
 
     <color name="single_story_page_player_buffer">#6D2258</color>
     <color name="single_story_page_player_played">#FF00A8</color>
+    <color name="single_story_bg">#141533</color>
 
 
 </resources>

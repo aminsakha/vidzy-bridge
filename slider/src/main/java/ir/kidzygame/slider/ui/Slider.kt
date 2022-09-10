@@ -2,7 +2,9 @@ package ir.kidzygame.slider.ui
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.RelativeLayout
@@ -18,11 +20,12 @@ import java.util.*
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
+    private lateinit var onViewPagerClicked : () -> Unit
     private var itemClickListener: AdapterView.OnItemClickListener? = null
     private lateinit var onPageChanged: () -> Unit
 
     //Custom attributes
-    private var mustLoopSlides = false
+    private var mustLoopSlides = true
     private var slideShowInterval = 10000L
 
     private var slideCount = 0
@@ -47,7 +50,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             try {
                 mustLoopSlides = typedArray.getBoolean(R.styleable.BannerSlider_loopSlides, false)
                 val slideShowIntervalSecond =
-                    typedArray.getInt(R.styleable.BannerSlider_intervalSecond, 10)
+                    typedArray.getInt(R.styleable.BannerSlider_intervalSecond, 100000)
                 slideShowInterval = slideShowIntervalSecond * 1000L
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -80,15 +83,23 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+        viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
-        val adapter = SliderAdapter(context, slideList)
+        val adapter = SliderAdapter(context, slideList, itemClickListener)
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0
+        viewPager.setOnClickListener {
+            onViewPagerClicked()
+        }
 
         if (slideCount > 1) setupTimer()
+    }
+
+    fun deleteAllItems (){
+
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
@@ -132,6 +143,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         this.onPageChanged = onPageChanged
     }
 
+    fun setOnViewPagerClicked(onViewPagerClicked: () -> Unit) {
+        this.onViewPagerClicked = onViewPagerClicked
+    }
+
     fun slideToPrevPage() {
         try {
             if (currentPageNumber > 1)
@@ -150,7 +165,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 currentPageNumber += 1
             else
                 currentPageNumber = 1
-            viewPager.setCurrentItem(currentPageNumber - 1, true)
+            viewPager.setCurrentItem(currentPageNumber, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {
         }

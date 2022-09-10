@@ -139,6 +139,15 @@
     <dimen name="home_story_list_padding_top">90dp</dimen>
     <dimen name="home_story_row_image_corner_radius">4dp</dimen>
     <dimen name="home_story_row_bg_corner_radius">24dp</dimen>
+    <dimen name="home_item_margin">5dp</dimen>
+
+    <!--Single-->
+    <dimen name="single_bottom_slider_margin">50dp</dimen>
+    <dimen name="single_top_slider_margin">120dp</dimen>
+    <dimen name="single_top_bottom_slider_margin_full_screen">25dp</dimen>
+    <dimen name="single_left_right_slider_margin">50dp</dimen>
+    <dimen name="single_slider_margin">150dp</dimen>
+    <dimen name="bg_single_shadow_bottom_height">100dp</dimen>
 
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">90dp</dimen>
@@ -190,4 +199,5 @@
     <dimen name="fave_list_row_margin">180dp</dimen>
     <dimen name="fav_list_items_padding_top">220dp</dimen>
     <dimen name="login_enter_data_top_margin">70dp</dimen>
+    <dimen name="story_new_icon_width">50dp</dimen>
 </resources>

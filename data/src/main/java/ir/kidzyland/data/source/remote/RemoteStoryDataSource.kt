@@ -1,5 +1,6 @@
 package ir.kidzyland.data.source.remote
 
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
@@ -24,6 +25,9 @@ class RemoteStoryDataSource @Inject constructor(
 
 
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
+        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar"){
+            Result.Success(BuildConfig.GUEST_TOKEN)
+        }
         if (storyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
 
@@ -115,7 +119,8 @@ class RemoteStoryDataSource @Inject constructor(
         return when (val response = storyApiService.registerStory(entityId)) {
             is NetworkResponse.Success -> {
                 response.body.let {
-                    val userToken = storyPreferences.userToken!!
+                    val userToken =
+                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "bazaar") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
                 }
             }
@@ -128,6 +133,29 @@ class RemoteStoryDataSource @Inject constructor(
             }
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun getSuggestedStories(): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getSuggestedStories()) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 

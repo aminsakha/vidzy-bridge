@@ -4,9 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
@@ -109,28 +106,13 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
     }
 }
 
-/*
-fun view2Drawable(view: View?): Drawable? {
-    var mBitmapDrawable: BitmapDrawable? = null
-    try { */
-/* w  w  w .j a va2  s .c  o m*//*
-
-        val newbmp: Bitmap = view2Bitmap(view)
-        if (newbmp != null) {
-            mBitmapDrawable = BitmapDrawable(newbmp)
-        }
-    } catch (e: java.lang.Exception) {
-        e.printStackTrace()
-    }
-    return mBitmapDrawable
-}
-*/
-
 fun HorizontalScrollView.scrollToRight() {
     val lastChild = getChildAt(childCount - 1)
     val right = lastChild.right + paddingRight
-    val delta = right - (scrollX + width)
-    smoothScrollBy(delta, 0)
+    val animator = ObjectAnimator.ofInt(this, "scrollX", right)
+    animator.duration = 10000
+    animator.startDelay = 1000
+    animator.start()
 }
 
 @BindingAdapter("selectable")
