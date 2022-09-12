@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.UpdateInfoResponse
@@ -41,6 +40,7 @@ class UpdateDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
+                    vidzyPreferences.guestToken = it.guestToken
                     return handleUpdateResponse(it, currentVersionCode)
                 }
                 return Result.Error(Error.Unknown)
@@ -73,7 +73,7 @@ class UpdateDataSource @Inject constructor(
 
         // set default video quality
         vidzyPreferences.defaultVideoQuality =
-            updateInfo.defaultQuality ?: run { BuildConfig.GUEST_TOKEN }
+            updateInfo.defaultQuality ?: run { vidzyPreferences.guestToken!!}
         val info = updateInfo.toDomain(currentVersionCode, isForceUpdate)
         cacher.saveUpdateResponse(info)
 

@@ -12,6 +12,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
+        private const val PREF_GUEST_TOKEN = "Pref_guest_token"
 
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
@@ -65,6 +66,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(PREF_REFRESH_TOKEN, value)
         }
+
+    // for play free videos without login
+    var guestToken: String?
+        get() = sharedPreferences.getString(PREF_GUEST_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_GUEST_TOKEN, value)
+        }
+
+
 
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
