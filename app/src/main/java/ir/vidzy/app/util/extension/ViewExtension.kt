@@ -14,12 +14,14 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.MusicManager
 
 fun View.show() {
     try {
         this.visibility = View.VISIBLE
     } catch (e: Exception) {
+        Logger.e(e)
     }
 }
 
@@ -27,6 +29,7 @@ fun View.hide() {
     try {
         this.visibility = View.INVISIBLE
     } catch (e: Exception) {
+        Logger.e(e)
     }
 }
 
@@ -34,6 +37,7 @@ fun View.gone() {
     try {
         this.visibility = View.GONE
     } catch (e: Exception) {
+        Logger.e(e)
     }
 }
 
@@ -75,7 +79,7 @@ fun View.changeDrawableBackgroundColor(
         if (strokeWidthDp > 0)
             bgShape.setStroke(this.dpToPx(strokeWidthDp), strokeColor)
     } catch (e: Exception) {
-        e.printStackTrace()
+        Logger.e(e)
     }
 }
 
