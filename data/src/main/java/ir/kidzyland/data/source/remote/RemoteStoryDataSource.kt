@@ -26,13 +26,13 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar"){
-            Result.Success(BuildConfig.GUEST_TOKEN)
+            return Result.Success(BuildConfig.GUEST_TOKEN)
         }
         if (storyPreferences.refreshToken.isNullOrEmpty())
-            Result.Error(Error.Unknown)
+            return Result.Error(Error.Unknown)
 
         if(!storyPreferences.isTokenExpired()){
-             Result.Success(storyPreferences.userToken.toString())
+            return Result.Success(storyPreferences.userToken.toString())
         }
 
         return when (val response =

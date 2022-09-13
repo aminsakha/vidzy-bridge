@@ -338,7 +338,17 @@ class SingleStoryViewModel @Inject constructor(
     fun playStory() {
         getPlayer()?.apply {
             storyIsPlaying.value = true
-            play()
+            if (playbackState == Player.STATE_READY)
+                play()
+            else {
+                viewModelScope.launch {
+                    slideIsLoading.value = true
+                    delay(5000)
+                    slideIsLoading.value = false
+                    playWhenReady = true
+                    prepare()
+                }
+            }
         }
     }
 
