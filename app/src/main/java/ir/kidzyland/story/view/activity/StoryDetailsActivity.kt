@@ -15,6 +15,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -167,17 +168,17 @@ class StoryDetailsActivity : BaseActivity() {
             }
 
 
-//            btnShareStory.setStoryClickListener {
-//                viewModel.sendClickOnShare()
-//                sharePost(
-//                    getString(
-//                        R.string.story_share_description,
-//                        viewModel.story.value?.persianName
-//                    )
-//                            + "\r\n"
-//                            + shareUrl()
-//                )
-//            }
+            btnShareStory.setStoryClickListener {
+                viewModel.sendClickOnShare()
+                sharePost(
+                    getString(
+                        R.string.story_share_description,
+                        viewModel.story.value?.persianName
+                    )
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
 
             btnBack.setStoryClickListener {
                 finish()

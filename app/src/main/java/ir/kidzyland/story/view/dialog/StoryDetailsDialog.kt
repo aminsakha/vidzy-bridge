@@ -18,6 +18,7 @@ import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -131,16 +132,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }
 
-//            btnShareStory.setStoryClickListener {
-//                storyModel?.let {
-//                    onShareClick(it.entityId, it.persianName.toString())
-//                }
-//                activity?.sharePost(
-//                    getString(R.string.story_share_description, storyModel?.persianName)
-//                            + "\r\n"
-//                            + shareUrl()
-//                )
-//            }
+            btnShareStory.setStoryClickListener {
+                storyModel?.let {
+                    onShareClick(it.entityId, it.persianName.toString())
+                }
+                activity?.sharePost(
+                    getString(R.string.story_share_description, storyModel?.persianName)
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
 
 
             btnCloseDialog.setStoryClickListener {

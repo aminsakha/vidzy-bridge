@@ -353,18 +353,19 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun releasePlayer() {
-        getPlayer()?.apply {
-            timeEnd = System.currentTimeMillis()
-            sendPlayStoryScreenTimeEvent(
-                storyModel.entityId,
-                storyModel.persianName.toString(),
-                timeEnd - timeStart
-            )
+        viewModelScope.launch {
+            getPlayer()?.apply {
+                timeEnd = System.currentTimeMillis()
+                sendPlayStoryScreenTimeEvent(
+                    storyModel.entityId,
+                    storyModel.persianName.toString(),
+                    timeEnd - timeStart
+                )
+            }
+
+            dataSourceManager?.release()
+            storyPlayer?.release()
         }
-
-        dataSourceManager?.release()
-        storyPlayer?.release()
-
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
