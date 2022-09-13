@@ -31,6 +31,10 @@ class RemoteStoryDataSource @Inject constructor(
         if (storyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
 
+        if(!storyPreferences.isTokenExpired()){
+             Result.Success(storyPreferences.userToken.toString())
+        }
+
         return when (val response =
             storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }) {
             is NetworkResponse.Success -> {

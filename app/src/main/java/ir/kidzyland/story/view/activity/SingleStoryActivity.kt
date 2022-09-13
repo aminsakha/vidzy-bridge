@@ -395,12 +395,6 @@ class SingleStoryActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        viewModel.pausePlayer.observe(this){
-            if(it){
-                viewModel.pausePlayer()
-            }
-        }
-
         viewModel.showSuggestedView.observe(this) { isShow ->
             if (isShow) {
                 binding.suggestedStoriesList.adapter?.let {
