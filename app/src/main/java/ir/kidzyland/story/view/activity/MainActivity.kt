@@ -1,9 +1,12 @@
 package ir.kidzyland.story.view.activity
 
+import android.animation.ObjectAnimator
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.view.MotionEvent
 import android.view.View
 import android.widget.RelativeLayout
 import androidx.activity.viewModels
@@ -23,6 +26,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.widget_small_story.view.*
 
@@ -54,7 +58,6 @@ class MainActivity : BaseActivity() {
     }
 
 
-
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
@@ -77,6 +80,7 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleUiForLowMemoryDevices()
         FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
         binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
@@ -84,6 +88,21 @@ class MainActivity : BaseActivity() {
         initView()
         initObservers()
 
+    }
+
+    private fun handleUiForLowMemoryDevices() {
+        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
+            binding.bgAnim.stop()
+            binding.bgAnim.gone()
+            binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
+            binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
+            binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
+            binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
+        }
+        else{
+            binding.bgAnim.show()
+            binding.bgAnim.start()
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -197,8 +216,6 @@ class MainActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.stories.observe(this) { stories ->
             if (viewModel.isStoriesLoaded()) {
-                binding.scrollView.isSmoothScrollingEnabled = true
-                binding.scrollView.scrollToRight()
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
                     RelativeLayout.LayoutParams.WRAP_CONTENT,
@@ -218,6 +235,7 @@ class MainActivity : BaseActivity() {
                     binding.storiesParent.addView(storyItem, params)
                 }
                 animateMainView()
+                animateScreenForFirstTime()
             }
         }
 
@@ -297,6 +315,34 @@ class MainActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun animateScreenForFirstTime() {
+        if (viewModel.runAnimateForFirstTime) {
+            viewModel.runAnimateForFirstTime = false
+            binding.scrollView.apply {
+                isSmoothScrollingEnabled = true
+                val lastChild = getChildAt(childCount - 1)
+                val right = lastChild.right + paddingRight
+                val animator = ObjectAnimator.ofInt(this, "scrollX", right)
+                animator.duration = 10000
+                animator.startDelay = 1000
+                animator.start()
+                binding.storiesParent.setOnTouchListener { v, event ->
+                    when (event?.action) {
+                        MotionEvent.ACTION_DOWN -> {
+                            if (!viewModel.touchScreenForFirstTime) {
+                                viewModel.touchScreenForFirstTime = true
+                                animator.cancel()
+                            }
+                        }
+                    }
+
+                    v?.onTouchEvent(event) ?: true
+                }
+            }
+        }
     }
 
     /**

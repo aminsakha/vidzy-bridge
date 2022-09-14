@@ -59,7 +59,6 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
-    val pausePlayer: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
@@ -134,7 +133,6 @@ class SingleStoryViewModel @Inject constructor(
         super.onError(error)
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
-                pausePlayer.postValue(true)
                 Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
                 refreshTokenAndSetMediaSource()
             }
@@ -159,6 +157,7 @@ class SingleStoryViewModel @Inject constructor(
 
     override fun onLog(logMessage: String?) {
         super.onLog(logMessage)
+        Logger.d("onLog Offline SDK : ", "$logMessage")
     }
 
     fun setStory(storyModel: StoryModel) {
@@ -301,7 +300,10 @@ class SingleStoryViewModel @Inject constructor(
             storyIsLoading.value = true
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    registerStory(storyModel.entityId, false)
+                    storyRepositoryUseCase.getToken()?.let {
+                        updateTokenAndResume(it)
+                    }
+                    //registerStory(storyModel.entityId, false)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -336,7 +338,17 @@ class SingleStoryViewModel @Inject constructor(
     fun playStory() {
         getPlayer()?.apply {
             storyIsPlaying.value = true
-            play()
+            if (playbackState == Player.STATE_READY)
+                play()
+            else {
+                viewModelScope.launch {
+                    slideIsLoading.value = true
+                    delay(5000)
+                    slideIsLoading.value = false
+                    playWhenReady = true
+                    prepare()
+                }
+            }
         }
     }
 
@@ -351,18 +363,19 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun releasePlayer() {
-        getPlayer()?.apply {
-            timeEnd = System.currentTimeMillis()
-            sendPlayStoryScreenTimeEvent(
-                storyModel.entityId,
-                storyModel.persianName.toString(),
-                timeEnd - timeStart
-            )
+        viewModelScope.launch {
+            getPlayer()?.apply {
+                timeEnd = System.currentTimeMillis()
+                sendPlayStoryScreenTimeEvent(
+                    storyModel.entityId,
+                    storyModel.persianName.toString(),
+                    timeEnd - timeStart
+                )
+            }
+
+            dataSourceManager?.release()
+            storyPlayer?.release()
         }
-
-        dataSourceManager?.release()
-        storyPlayer?.release()
-
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true

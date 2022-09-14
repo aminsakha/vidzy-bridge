@@ -317,15 +317,6 @@ class SingleStoryActivity : BaseActivity() {
 
     }
 
-    private fun playStory() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.playStory()
-            binding.storyView.setBackgroundResource(R.color.transparent)
-        } else {
-            showLoginActivity(true)
-        }
-    }
-
     private fun setNotPlayVideo() {
         binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
@@ -349,6 +340,10 @@ class SingleStoryActivity : BaseActivity() {
             player = viewModel.getPlayer()
             exo_stop.setOnClickListener {
                 viewModel.stopPlayer()
+            }
+
+            exo_play.setOnClickListener {
+                viewModel.playStory()
             }
 
         }
@@ -391,13 +386,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.slideIsLoading.observe(this) { isLoading ->
             if (isLoading)
                 showLoadingDialog()
-            else
+            else {
                 hideLoadingDialog()
-        }
-
-        viewModel.pausePlayer.observe(this){
-            if(it){
-                viewModel.pausePlayer()
+                removeSystemUi(window)
             }
         }
 
