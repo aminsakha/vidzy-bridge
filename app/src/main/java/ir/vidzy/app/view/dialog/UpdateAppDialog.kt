@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.UpdateFeaturesAdapter
@@ -88,6 +89,7 @@ class UpdateAppDialog : BaseDialog() {
         try {
             onDismiss()
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 

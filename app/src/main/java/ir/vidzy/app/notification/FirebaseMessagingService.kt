@@ -22,8 +22,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
 
-//    @Inject
-//    lateinit var profileRepositoryUseCase: ProfileRepositoryUseCase
 
     companion object {
         // Types

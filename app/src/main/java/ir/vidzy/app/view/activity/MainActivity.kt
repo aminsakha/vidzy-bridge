@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PersistableBundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -46,6 +47,7 @@ class MainActivity : BaseActivity() {
 
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
+    private var allowToShowPromotionDialog = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,8 +153,7 @@ class MainActivity : BaseActivity() {
         homeNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
-            R.string.retry
-            , backClickListener = {
+            R.string.retry, backClickListener = {
                 finish()
             }, buttonClickListener = {
                 hideEmptyState()
@@ -166,8 +167,7 @@ class MainActivity : BaseActivity() {
         homeNoData.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
-            R.string.retry
-            , backClickListener = {
+            R.string.retry, backClickListener = {
                 finish()
             }, buttonClickListener = {
                 hideEmptyState()
@@ -284,18 +284,20 @@ class MainActivity : BaseActivity() {
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
-            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                if (viewModel.isUserLoggedIn()) {
-                    // go to subscription activity
-                    viewModel.showSubscriptionActivity(this)
-                } else {
-                    // got to login activity
-                    showLoginActivity()
-                }
-                viewModel.sendBannerClickedEvent()
-            }, onDismiss = {
-                // do nothing
-            })
+            if (allowToShowPromotionDialog) {
+                DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                    if (viewModel.isUserLoggedIn()) {
+                        // go to subscription activity
+                        viewModel.showSubscriptionActivity(this)
+                    } else {
+                        // got to login activity
+                        showLoginActivity()
+                    }
+                    viewModel.sendBannerClickedEvent()
+                }, onDismiss = {
+                    // do nothing
+                })
+            }
 
         }
 
@@ -413,6 +415,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
+        allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
@@ -430,11 +433,18 @@ class MainActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
+        allowToShowPromotionDialog = false
+    }
+
+    override fun onPause() {
+        super.onPause()
+        allowToShowPromotionDialog = false
     }
 
     override fun onDestroy() {
         super.onDestroy()
         viewModel.stopMainInto()
+        allowToShowPromotionDialog = false
     }
 
     override fun onBackPressed() {
@@ -455,6 +465,10 @@ class MainActivity : BaseActivity() {
 
     private fun setDefaultIconToAvatar() {
         userAvatar.setIcon(R.mipmap.ic_default_avatar)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
+//        super.onSaveInstanceState(outState, outPersistentState)
     }
 
 

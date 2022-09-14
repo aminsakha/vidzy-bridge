@@ -173,14 +173,19 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
+                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
 
-                    return Result.Success(
-                        item.toDomain(
-                            userToken,
-                            vidzyPreferences.defaultVideoQuality
+                    userToken?.let {
+                        return Result.Success(
+                            item.toDomain(
+                                it,
+                                vidzyPreferences.defaultVideoQuality
+                            )
                         )
-                    )
+                    } ?: kotlin.run {
+                        return Result.Error(Error.Unknown)
+                    }
+
                 }
                 Result.Error(Error.Unknown)
             }
@@ -201,13 +206,18 @@ class VideoDataSource @Inject constructor(
             videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
-                    return Result.Success(
-                        item.toDomain(
-                            userToken,
-                            vidzyPreferences.defaultVideoQuality
+                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
+
+                    userToken?.let {
+                        return Result.Success(
+                            item.toDomain(
+                                it,
+                                vidzyPreferences.defaultVideoQuality
+                            )
                         )
-                    )
+                    } ?: kotlin.run {
+                        return Result.Error(Error.Unknown)
+                    }
                 }
                 Result.Error(Error.Unknown)
             }

@@ -132,9 +132,10 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
-                if (!isBazaarVersion || viewModel.paidByWallet)
+                if (!isBazaarVersion || viewModel.paidByWallet) {
                     openUrlInBrowser(url)
-                else
+                    finish()
+                } else
                     viewModel.payThePrice(true) // send payment link to the parent's phone
             }
         }
