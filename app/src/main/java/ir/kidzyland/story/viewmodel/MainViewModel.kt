@@ -31,7 +31,7 @@ class MainViewModel @Inject constructor(
     BaseViewModel() {
 
     companion object {
-        const val MIN_RAM_REQUIRED = 1100
+        const val MIN_RAM_REQUIRED = 3200
         const val HOME_PAGE_TAG = "Homepage"
         const val NEW_TAG = "New"
     }
@@ -46,6 +46,9 @@ class MainViewModel @Inject constructor(
     var selectedStory: StoryModel? = null
     private var timeStart = 0L
     private var timeEnd = 0L
+
+    var runAnimateForFirstTime = true
+    var touchScreenForFirstTime = false
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 

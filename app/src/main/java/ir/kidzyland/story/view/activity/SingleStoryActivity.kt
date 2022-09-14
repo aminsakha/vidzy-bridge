@@ -386,8 +386,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.slideIsLoading.observe(this) { isLoading ->
             if (isLoading)
                 showLoadingDialog()
-            else
+            else {
                 hideLoadingDialog()
+                removeSystemUi(window)
+            }
         }
 
         viewModel.showSuggestedView.observe(this) { isShow ->
