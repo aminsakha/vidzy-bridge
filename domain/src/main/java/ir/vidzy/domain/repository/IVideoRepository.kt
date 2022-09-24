@@ -20,6 +20,8 @@ interface IVideoRepository {
 
     suspend fun getVideo(videoId: Long): Result<Video>
 
+    suspend fun getNextVideo(videoId: Long): Result<Video>
+
     suspend fun createPlayEvent(entityId: Long, postId: Long)
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>

@@ -84,6 +84,26 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun getNextVideo(videoId: Long): Result<Video> {
+        return when (val response = videoApiService.getNextVideo(videoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     suspend fun createPlayedEvent(entityId: Long, postId: Long) {
         videoApiService.createPlayEvent(entityId, postId)
     }
