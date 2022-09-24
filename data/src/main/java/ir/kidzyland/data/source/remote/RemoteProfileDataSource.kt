@@ -160,7 +160,7 @@ class RemoteProfileDataSource @Inject constructor(
                     cachedProfileDataSource.saveAvatars(avatarList)
                     return Result.Success(avatarList)
                 } ?: kotlin.run {
-                    return Result.Success(arrayListOf())
+                    return Result.Error(Error.NotFound)
                 }
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
