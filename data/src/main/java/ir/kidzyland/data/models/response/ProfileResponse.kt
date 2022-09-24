@@ -13,8 +13,7 @@ data class Profile(
     val gender: String?,
     val profileImage: String?,
     val email: String?,
-    val phoneNumber: String?,
-    private val birthDate: String?
+    val phoneNumber: String?
 ) {
     val age: Int = 0
 }

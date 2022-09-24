@@ -13,6 +13,9 @@ import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -40,25 +43,16 @@ class ProfileDataSource @Inject constructor(
     /**
      * Profile
      */
-    suspend fun getProfile(updateFromServer: Boolean): Result<User> {
-        if (!storyPreferences.isUserLoggedIn()) {
-            userDAO.removeTable()
-            return Result.Error(Error.NotLoggedIn)
-        }
-
-        val user = userDAO.getUser()
-        user?.let {
-            // first update profile
-            if (updateFromServer)
-                CoroutineScope(Dispatchers.IO).launch {
-                    remoteProfileDataSource.getUserProfile(
-                        storyPreferences.userToken!!,
-                        userDAO
-                    )
-                }
-            return Result.Success(it.toDomain())
-        } ?: kotlin.run {
-            return remoteProfileDataSource.getUserProfile(storyPreferences.userToken!!, userDAO)
+    fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
+        return flow {
+            val cachedData = cachedProfileDataSource.getUserProfile()
+            emit(cachedData)
+            if (updateFromServer) {
+                if (!isLoggedIn())
+                    emit(Result.Error(Error.NotLoggedIn))
+                val remoteData = remoteProfileDataSource.getUserProfile()
+                emit(remoteData)
+            }
         }
     }
 

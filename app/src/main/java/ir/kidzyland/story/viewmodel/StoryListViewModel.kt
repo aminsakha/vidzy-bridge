@@ -13,6 +13,8 @@ import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -102,17 +104,18 @@ class StoryListViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+        profileRepositoryUseCase.getProfile(true).onEach { result ->
+            when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
-                    notLoggedIn.value = true
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
                 }
             }
-        }
+        }.launchIn(viewModelScope)
     }
 
     /**

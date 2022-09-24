@@ -4,6 +4,7 @@ import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.*
 import ir.kidzyland.domain.repositories.IProfileRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class ProfileRepository @Inject constructor(
@@ -18,7 +19,7 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.isMe(userId)
     }
 
-    override suspend fun getProfile(updateFromServer: Boolean): Result<User> {
+    override fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
         return profileDataSource.getProfile(updateFromServer)
     }
 
