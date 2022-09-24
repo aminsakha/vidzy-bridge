@@ -4,7 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_background"
     android:animateLayoutChanges="true">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srcCompat="@drawable/bg_background"
+        android:scaleType="centerCrop"/>
 
 
     <!--Lists-->
@@ -114,9 +121,11 @@
 
     </FrameLayout>
 
-    <ir.vidzy.app.view.widget.NoData
+    <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/homeNoData"
         style="@style/NoData"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:alpha="1"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"

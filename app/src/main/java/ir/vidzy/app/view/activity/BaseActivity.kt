@@ -8,9 +8,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
@@ -39,18 +41,20 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
 
         if (!BuildConfig.DEBUG)
             Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                Logger.d("Thread exception called!!!")
                 try {
-                    startActivity(
-                        CrashActivity.createIntent(
-                            this@BaseActivity,
-                            throwable.toString(),
-                            getStackTrace(throwable)
-                        )
+                    val intent = CrashActivity.createIntent(
+                        this@BaseActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable)
                     )
-                    exitProcess(0)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    startActivity(intent)
                 } catch (e: Exception) {
-                    exitProcess(0)
+                    e.printStackTrace()
                 }
+                exitProcess(0)
             }
     }
 
@@ -73,6 +77,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         lifecycleScope.launch {
             MusicManager.getInstance().resumeMusic()
         }
+        removeSystemUi(window)
     }
 
     override fun onPause() {
@@ -133,8 +138,8 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     fun resetApp() {
         lifecycleScope.launch {
             val intent = Intent(this@BaseActivity, SplashActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             startActivity(intent)
             finish()
         }

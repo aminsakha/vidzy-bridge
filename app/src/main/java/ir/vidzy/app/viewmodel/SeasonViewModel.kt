@@ -3,11 +3,13 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.initOnce
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -29,24 +31,26 @@ class SeasonViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    private var serialId: Long by initOnce()
-    private var seasonId: Long by initOnce()
-    private var isSerial : Boolean = false
-    private var isSeason : Boolean = false
+    private var serialId: Long? = null
+    private var seasonId: Long? = null
+    private var isSerial: Boolean = false
+    private var isSeason: Boolean = false
     val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
     val newSeasons: MutableLiveData<SeasonModel> = MutableLiveData()
     val episodes: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val videosEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val title : MutableLiveData<String> = MutableLiveData()
+    val title: MutableLiveData<String> = MutableLiveData()
+
+    val needToCloseActivity: MutableLiveData<Boolean> = MutableLiveData()
 
     private var subscriptionTimeEnds: Long = 0
     val subscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
-    fun isDataLoaded () = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
+    fun isDataLoaded() = !seasons.value.isNullOrEmpty() || !episodes.value.isNullOrEmpty()
 
     init {
         seasons.value = arrayListOf()
-
+        needToCloseActivity.value = false
         EventBus.getDefault().register(this)
     }
 
@@ -64,11 +68,10 @@ class SeasonViewModel @Inject constructor(
         getAllEpisodes()
     }
 
-    fun reloadData (){
-        if(isSerial){
+    fun reloadData() {
+        if (isSerial) {
             getAllSeasonsAndEpisodes()
-        }
-        else{
+        } else {
             getAllEpisodes()
         }
     }
@@ -83,36 +86,43 @@ class SeasonViewModel @Inject constructor(
             subscriptionActivated.value = true
     }
 
-    fun isSubscriptionActivated() : Boolean = (subscriptionTimeEnds - System.currentTimeMillis() > 0)
+    fun isSubscriptionActivated(): Boolean = (subscriptionTimeEnds - System.currentTimeMillis() > 0)
 
     private fun getAllSeasonsAndEpisodes() {
         if (isLoading())
             return
-
-        startLoading()
-        videosEmptyState.postValue(EmptyStateCause.None)
-        viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId).also { stopLoading() }) {
-                is Result.Success -> {
-                    title.value?.let {
-                        sendOpenCollectionEvent(title = it)
+        if (serialId != null) {
+            startLoading()
+            videosEmptyState.postValue(EmptyStateCause.None)
+            viewModelScope.launch {
+                when (val response =
+                    serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId!!)
+                        .also { stopLoading() }) {
+                    is Result.Success -> {
+                        title.value?.let {
+                            sendOpenCollectionEvent(title = it)
+                        }
+                        if (response.data.isNullOrEmpty()) {
+                            if (seasons.value.isNullOrEmpty())
+                                videosEmptyState.postValue(EmptyStateCause.Data)
+                        } else {
+                            seasons.value =
+                                response.data.map { it.toPresentation() }.toMutableList()
+                        }
                     }
-                    if (response.data.isNullOrEmpty()) {
-                        if (seasons.value.isNullOrEmpty())
-                            videosEmptyState.postValue(EmptyStateCause.Data)
-                    } else {
-                        seasons.value = response.data.map { it.toPresentation() }.toMutableList()
-                    }
-                }
-                is Result.Error -> {
-                    when(response.error) {
-                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
-                        else -> handleError(response.error)
+                    is Result.Error -> {
+                        when (response.error) {
+                            is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                            is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                            is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
+                            else -> handleError(response.error)
+                        }
                     }
                 }
             }
+        } else {
+            errorEvent.value = ErrorEvent("", R.string.season_there_is_problem)
+            needToCloseActivity.value = true
         }
     }
 
@@ -143,30 +153,37 @@ class SeasonViewModel @Inject constructor(
     private fun getAllEpisodes() {
         if (isLoading())
             return
-
-        startLoading()
-        videosEmptyState.postValue(EmptyStateCause.None)
-        viewModelScope.launch {
-            when (val response = serialRepositoryUseCase.getEpisodesOfSeason(seasonId).also { stopLoading() }) {
-                is Result.Success -> {
-                    title.value?.let {
-                        sendOpenSeasonEpisodesEvent(title = it)
+        if (seasonId != null) {
+            startLoading()
+            videosEmptyState.postValue(EmptyStateCause.None)
+            viewModelScope.launch {
+                when (val response =
+                    serialRepositoryUseCase.getEpisodesOfSeason(seasonId!!)
+                        .also { stopLoading() }) {
+                    is Result.Success -> {
+                        title.value?.let {
+                            sendOpenSeasonEpisodesEvent(title = it)
+                        }
+                        if (response.data.isNullOrEmpty()) {
+                            videosEmptyState.postValue(EmptyStateCause.Data)
+                        } else {
+                            episodes.value =
+                                response.data.map { it.toPresentation() }.toMutableList()
+                        }
                     }
-                    if (response.data.isNullOrEmpty()) {
-                        videosEmptyState.postValue(EmptyStateCause.Data)
-                    } else {
-                        episodes.value = response.data.map { it.toPresentation() }.toMutableList()
-                    }
-                }
-                is Result.Error -> {
-                    when(response.error) {
-                        is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
-                        else -> handleError(response.error)
+                    is Result.Error -> {
+                        when (response.error) {
+                            is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
+                            is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
+                            is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
+                            else -> handleError(response.error)
+                        }
                     }
                 }
             }
+        } else {
+            errorEvent.value = ErrorEvent("", R.string.season_there_is_problem)
+            needToCloseActivity.value = true
         }
 
     }
@@ -183,15 +200,13 @@ class SeasonViewModel @Inject constructor(
         eventManager.clickOnVideo(title)
     }
 
-    private fun sendOpenCollectionEvent (title : String){
+    private fun sendOpenCollectionEvent(title: String) {
         eventManager.openCollectionEvent(title)
     }
 
-    private fun sendOpenSeasonEpisodesEvent (title : String){
+    private fun sendOpenSeasonEpisodesEvent(title: String) {
         eventManager.openSeasonEvent(title)
     }
-
-
 
 
 }

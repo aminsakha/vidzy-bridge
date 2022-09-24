@@ -1,6 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -39,6 +40,7 @@ class SingleVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel(), EventListener {
 
+    private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
 
     lateinit var videoModel: VideoModel
@@ -60,6 +62,7 @@ class SingleVideoViewModel @Inject constructor(
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
 
+
     fun getVideoTitle(): String = videoModel.title
 
     fun getVideoImage(): String? = videoModel.image
@@ -74,11 +77,12 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * Video player
      */
-
-    fun setVideo(videoModel: VideoModel) {
+    fun setVideo(videoModel: VideoModel, videoWebView: WebView) {
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
+
+        initialPlayer(videoWebView)
 
         this.videoModel = videoModel
         videoTitleChanged.value = videoModel.title
@@ -90,9 +94,10 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
         videoIsLoading.value = true
-        getRelativeVideos()
-    }
 
+        registerAndGetRelativeVideos()
+
+    }
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
@@ -110,9 +115,8 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun initialPlayer(videoWebView: WebView) {
-        if (podStreamer == null) {
-            podStreamer = PodStreamer(videoWebView, this)
-        }
+        streamIsReady = false
+        podStreamer = PodStreamer(videoWebView, this)
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
@@ -124,11 +128,13 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onStartRegister(content: String) {
+        Logger.d("Stream onStartRegister!")
     }
 
     override fun onStreamReady() {
         Logger.d("Stream Ready!")
         podStreamer?.setBaseUrl(if (BuildConfig.DEBUG) ServerType.SANDBOX else ServerType.MAIN)
+        streamIsReady = true
     }
 
     override fun onStreamerExpired() {
@@ -140,6 +146,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onRegister(content: String) {
+        Logger.d("video onRegister!")
     }
 
     override fun onVideoPlaying() {
@@ -188,7 +195,6 @@ class SingleVideoViewModel @Inject constructor(
         }
         return -1
     }
-
 
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
@@ -245,7 +251,16 @@ class SingleVideoViewModel @Inject constructor(
 
     fun pauseVideo() {
         podStreamer?.pause()
+        lastRegisterJob?.cancel()
         videoIsPlaying.postValue(false)
+    }
+
+    fun resumeVideo() {
+        lastRegisterJob?.let {
+            if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
+                    registerVideo(videoModel.entityId, true)
+            }
+        }
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
@@ -256,7 +271,20 @@ class SingleVideoViewModel @Inject constructor(
     fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
     fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
 
-    fun getRelativeVideos() {
+    private fun registerAndGetRelativeVideos() {
+
+        // Its important to run getRelativeVideos firstly and then  registerVideo
+        viewModelScope.launch {
+            getRelativeVideos()
+            registerVideo(videoModel.entityId, false)
+        }
+    }
+
+    fun updateRelatedVideos() {
+        viewModelScope.launch { getRelativeVideos() }
+    }
+
+    suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
         if (!hasMoreRelatedVideo)
@@ -267,30 +295,26 @@ class SingleVideoViewModel @Inject constructor(
                 return
         }
 
-        viewModelScope.launch {
-            relativeEmptyState.postValue(EmptyStateCause.None)
-            relativeVideosLoading.value = true
+        relativeEmptyState.postValue(EmptyStateCause.None)
+        relativeVideosLoading.value = true
 
-            when (val result = videoRepositoryUseCase.getRelatedVideos(
-                videoModel.entityId,
-                relativeVideosPageNumber
-            ).also {
-                relativeVideosLoading.value = false
-            }) {
-                is Result.Success ->
-                    if (result.data.isNotEmpty()) {
-                        relativeVideos.value =
-                            result.data.map { it.toPresentation() }.toMutableList()
-                        relativeVideosPageNumber++
-                    } else {
-                        handleNoRelatedVideo()
-                    }
-                is Result.Error -> {
-                    handleNoRelatedVideo(result.error)
+        when (val result = videoRepositoryUseCase.getRelatedVideos(
+            videoModel.entityId,
+            relativeVideosPageNumber
+        ).also {
+            relativeVideosLoading.value = false
+        }) {
+            is Result.Success ->
+                if (result.data.isNotEmpty()) {
+                    relativeVideos.value =
+                        result.data.map { it.toPresentation() }.toMutableList()
+                    relativeVideosPageNumber++
+                } else {
+                    handleNoRelatedVideo()
                 }
+            is Result.Error -> {
+                handleNoRelatedVideo(result.error)
             }
-            // register video for stream
-            registerVideo(videoModel.entityId, false)
         }
     }
 
@@ -315,25 +339,30 @@ class SingleVideoViewModel @Inject constructor(
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     result.data.apply {
-                        sendPlayVideoEvent(getVideoTitle())
-                        if (resetPlayer) {
-                            podStreamer?.resetAndNextMedia(
-                                userToken,
-                                videoHash,
-                                defaultQuality,
-                                consumeLink,
-                                produceLink,
-                                manifest
-                            )
+                        Logger.d("Video registered ")
+                        if (streamIsReady) {
+                            sendPlayVideoEvent(getVideoTitle())
+                            if (resetPlayer) {
+                                podStreamer?.resetAndNextMedia(
+                                    userToken,
+                                    videoHash,
+                                    defaultQuality,
+                                    consumeLink,
+                                    produceLink,
+                                    manifest
+                                )
+                            } else {
+                                podStreamer?.playMedia(
+                                    userToken,
+                                    videoHash,
+                                    defaultQuality,
+                                    consumeLink,
+                                    produceLink,
+                                    manifest
+                                )
+                            }
                         } else {
-                            podStreamer?.playMedia(
-                                userToken,
-                                videoHash,
-                                defaultQuality,
-                                consumeLink,
-                                produceLink,
-                                manifest
-                            )
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
                         }
                     }
                 }
@@ -357,27 +386,31 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun checkForSubscription() {
-        if (subscriptionRepositoryUseCase.hasSubscription() && videoModel.isLocked())
-            registerVideo(videoModel.entityId, true)
-    }
 
     /**
      * handle payment
      */
-    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+    fun extractionDataFromPaymentUri(paymentUri: Uri?, videoWebView: WebView) {
+        Logger.d("paymentUri is :  ${paymentUri.toString()} ")
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        val entityId: String? = paymentUri?.getQueryParameter("entityId")
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            setVideo(videoModel)
+            if (::videoModel.isInitialized) {
+                setVideo(videoModel, videoWebView)
+            } else {
+                entityId?.let {
+                    getVideoData(entityId.toLong())
+                }
+            }
+
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-            registerVideo(videoModel.entityId, true)
         } else {
             sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
@@ -395,10 +428,12 @@ class SingleVideoViewModel @Inject constructor(
             return
         }
 
-        if (isVideoFaved())
-            removeFromFavourites()
-        else
-            addToFavourites()
+        if (::videoModel.isInitialized) {
+            if (isVideoFaved())
+                removeFromFavourites()
+            else
+                addToFavourites()
+        }
     }
 
     private fun addToFavourites() {

@@ -75,6 +75,7 @@
     <dimen name="home_video_item_padding">4dp</dimen>
     <dimen name="home_video_item_width">260dp</dimen>
     <dimen name="home_video_list_height">170dp</dimen>
+    <dimen name="home_banner_item_padding">6dp</dimen>
 
 
     <!--Collection-->
@@ -90,6 +91,8 @@
     <dimen name="edit_text_height">65dp</dimen>
 
     <dimen name="right_arrow_icon_size">30dp</dimen>
+    <dimen name="collection_character_width">60dp</dimen>
+    <dimen name="collection_character_height">60dp</dimen>
 
 
 </resources>

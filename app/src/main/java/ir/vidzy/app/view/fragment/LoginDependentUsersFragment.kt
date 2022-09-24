@@ -4,17 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.databinding.FragmentLoginDependentUsersBinding
-import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.DependentUsersAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.fragment_login_dependent_users.*
-import kotlinx.android.synthetic.main.fragment_login_enter_data.*
 
 class LoginDependentUsersFragment : BaseFragment() {
 
@@ -28,13 +23,7 @@ class LoginDependentUsersFragment : BaseFragment() {
         savedInstanceState: Bundle?
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
-
-        val binding: FragmentLoginDependentUsersBinding = DataBindingUtil.inflate(
-            inflater,
-            R.layout.fragment_login_dependent_users, container, false
-        )
-        binding.loginViewModel = viewModel
-        return binding.root
+        return inflater.inflate(R.layout.fragment_login_dependent_users, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -48,7 +37,6 @@ class LoginDependentUsersFragment : BaseFragment() {
     }
 
     private fun initView() {
-//        btnRegister.setVidzyClickListener { viewModel.showEnterUserData() }
         initDependentUserList()
     }
 
@@ -60,27 +48,10 @@ class LoginDependentUsersFragment : BaseFragment() {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.username = dependentUser.username
                 viewModel.selectUserFromList()
-                viewModel.requestForOtp()
+                viewModel.loginTheChild(dependentUser)
             }
         }
         dependentUsersList.adapter = dependentUsersAdapter
-
-        dependentUsersRightArrow.setOnClickListener {
-            val linearLayoutManager = (dependentUsersList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < dependentUsersAdapter?.itemCount?.minus(1)!!) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
-                )
-            }
-        }
-        dependentUsersLeftArrow.setOnClickListener {
-            val linearLayoutManager = (dependentUsersList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
-                )
-            }
-        }
     }
 
 

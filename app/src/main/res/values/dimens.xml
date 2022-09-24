@@ -15,7 +15,7 @@
     <dimen name="text_size_xLarge">26dp</dimen>
     <dimen name="text_size_xxLarge">28dp</dimen>
     <dimen name="text_size_huge">32dp</dimen>
-    <dimen name="text_size_dialog">16dp</dimen>
+    <dimen name="text_size_dialog">14dp</dimen>
     <dimen name="text_size_dialog_tittle">18dp</dimen>
     <dimen name="text_size_dialog_txt">14dp</dimen>
 
@@ -36,6 +36,7 @@
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
+    <dimen name="margin_padding_promotion">100dp</dimen>
 
 
     <!--Icon Size-->
@@ -151,7 +152,11 @@
     <dimen name="home_video_row_image_corner_radius">17dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>
     <dimen name="home_main_menu_home_recyclerview">-7dp</dimen>
-    <dimen name="home_video_item_padding">4dp</dimen>
+    <dimen name="home_video_item_padding">2dp</dimen>
+    <dimen name="home_banner_item_width">310dp</dimen>
+    <dimen name="home_banner_item_height">142dp</dimen>
+    <dimen name="home_banner_item_padding">6dp</dimen>
+
     <!--    MainMenu-->
     <dimen name="home_main_menu_size">90dp</dimen>
     <dimen name="home_main_menu_grid_left_margin">-45dp</dimen>
@@ -209,5 +214,7 @@
     <dimen name="ic_play_mute_margin_right">49dp</dimen>
     <dimen name="login_dependent_users_list_height">100dp</dimen>
     <dimen name="dependent_users_avatar_width">60dp</dimen>
+    <dimen name="collection_character_width">80dp</dimen>
+    <dimen name="collection_character_height">80dp</dimen>
 
 </resources>

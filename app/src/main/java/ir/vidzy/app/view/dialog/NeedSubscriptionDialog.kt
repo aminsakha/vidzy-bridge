@@ -8,10 +8,9 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.android.synthetic.main.dialog_action_not_free_video.*
+import kotlinx.android.synthetic.main.dialog_need_subscription.*
 
-class ActionNotFreeVideoDialog : BaseDialog() {
+class NeedSubscriptionDialog : BaseDialog() {
 
     private var message: String? = null
     private var tittle: String? = null
@@ -29,7 +28,7 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         onFreeVideos: () -> Unit,
         onAction: () -> Unit,
         onClose: () -> Unit
-    ): ActionNotFreeVideoDialog {
+    ): NeedSubscriptionDialog {
         this.message = message
         this.onFreeVideos = onFreeVideos
         this.onAction = onAction
@@ -45,7 +44,7 @@ class ActionNotFreeVideoDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_action_not_free_video, container)
+        return inflater.inflate(R.layout.dialog_need_subscription, container)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -5,13 +5,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.CrashViewModel
 
 @AndroidEntryPoint
-class CrashActivity : BaseActivity() {
+class CrashActivity : AppCompatActivity() {
 
     companion object {
 
@@ -47,7 +48,11 @@ class CrashActivity : BaseActivity() {
     private fun showDialog() {
         DialogManager.showConfirmationDialog(this, getString(R.string.exception_catch_detail),
             onPositive = {
-                this.resetApp()
+                val intent = Intent(this, SplashActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                finish()
             }, onNegative = {
                 finish()
             })

@@ -10,14 +10,12 @@ import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
+import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,6 +27,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -75,7 +74,6 @@ class SingleVideoActivity : BaseActivity() {
 
         videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
 
-        initializePlayer()
         handleIntentData()
         initViews()
         initObservers()
@@ -108,7 +106,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it, videoView) }
             }
         }
     }
@@ -148,7 +146,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedNoInternetEmptyState() {
         relativeNoData.setData(R.string.error_no_network, R.string.retry) {
             hideRelatedEmptyState()
-            viewModel.getRelativeVideos()
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }
@@ -156,7 +154,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun showRelatedServerEmptyState() {
         relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
             hideRelatedEmptyState()
-            viewModel.getRelativeVideos()
+            viewModel.updateRelatedVideos()
         }
         relativeNoData.show()
     }
@@ -165,21 +163,15 @@ class SingleVideoActivity : BaseActivity() {
         relativeNoData.hide()
     }
 
-    private fun shareUrl() = BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
+    private fun shareUrl() =
+        BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
         video?.let {
-            viewModel.setVideo(it)
+            viewModel.setVideo(it, videoView)
             viewModel.getVideoImage()?.let { image ->
                 videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 videoImage.show()
-            }
-
-            // check lock state
-            if (viewModel.isVideoLocked()) {
-                setLockedState()
-            } else {
-                setNotLockedState()
             }
 
             // check fav state
@@ -198,6 +190,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setFavState() {
+        btnFav.show()
         if (viewModel.isVideoFaved()) {
             btnFav.setIcon(R.drawable.ic_like_button)
         } else {
@@ -210,7 +203,6 @@ class SingleVideoActivity : BaseActivity() {
         btnVideoAction.show()
         videoImage.show()
         btnVideoAction.setVidzyClickListener {
-//            showBuySubscriptionDialog()
             checkPlayingVideoState()
         }
         if (isFullScreen)
@@ -227,7 +219,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun showNeedToSubscriptionDialog() {
 
-        DialogManager.showNotFreeVideoDialog(this,
+        DialogManager.showNeedSubscriptionDialog(this,
             onActionLabel = getString(R.string.enter_to_subscription),
             onFreeVideoLabel = getString(R.string.go_to_free_videos),
             message = getString(R.string.video_need_to_subscription),
@@ -240,8 +232,8 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showNeedToLogInDialog() {
-        DialogManager.showNotFreeVideoDialog(this,
-            onActionLabel = getString(R.string.login_in_new_user),
+        DialogManager.showNeedSubscriptionDialog(this,
+            onActionLabel = getString(R.string.login_in_new_user_dialog),
             onFreeVideoLabel = getString(R.string.go_to_free_videos),
             message = getString(R.string.video_need_to_login),
             tittle = getString(R.string.gift_subscription),
@@ -253,13 +245,16 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showFreeVideosActivity() {
-        val intent = Intent(this, FreeVideosActivity::class.java)
-        startActivity(intent)
+        GridVideoListActivity.showFreeVideosActivity(this)
     }
 
     private fun showBuySubscription() {
         viewModel.sendOpenSubscriptionFromSinglePage()
-        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+        SubscriptionActivity.showSubscription(
+            this,
+            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL,
+            entityId = viewModel.videoModel.entityId.toString()
+        )
         Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
@@ -277,13 +272,6 @@ class SingleVideoActivity : BaseActivity() {
         keepScreenOn()
     }
 
-    /**
-     * Player
-     */
-    private fun initializePlayer() {
-        viewModel.initialPlayer(videoView)
-        setPLayerRoundCorner()
-    }
 
     private fun setPLayerRoundCorner() {
         videoView.outlineProvider = object : ViewOutlineProvider() {
@@ -298,24 +286,6 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
         videoView.clipToOutline = true
-    }
-
-    private fun hideSystemUi() {
-        videoView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-    }
-
-    private fun removeSystemUi() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
     }
 
     /**
@@ -429,6 +399,7 @@ class SingleVideoActivity : BaseActivity() {
                 hideRelatedEmptyState()
             }
         }
+
         viewModel.video.observe(this) {
             setVideo(it)
         }
@@ -436,9 +407,8 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi()
         MusicManager.getInstance().pauseMusic()
-        viewModel.checkForSubscription()
+        viewModel.resumeVideo()
     }
 
     override fun onStop() {
@@ -461,6 +431,7 @@ class SingleVideoActivity : BaseActivity() {
         try {
             videoView.destroy()
         } catch (e: Exception) {
+            Logger.d(Log.getStackTraceString(e))
         }
     }
 
@@ -476,7 +447,10 @@ class SingleVideoActivity : BaseActivity() {
 
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(@NonNull transition: Transition?) {}
+            override fun onTransitionStart(@NonNull transition: Transition?) {
+                removeSystemUi(window)
+            }
+
             override fun onTransitionEnd(@NonNull transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
@@ -486,7 +460,6 @@ class SingleVideoActivity : BaseActivity() {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
                     setPLayerRoundCorner()
-                    removeSystemUi()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
@@ -506,16 +479,15 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
+
+        btnFav.show()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            if (resultCode == RESULT_OK) {
-                // refresh the view
-                // free plan is activated
-            }
+            setVideo(viewModel.videoModel)
         }
     }
 }

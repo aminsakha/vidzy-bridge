@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,12 +14,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -36,12 +40,12 @@ class MainActivity : BaseActivity() {
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
         private const val TOAST_DELAY_TIME: Long = 1000
+        private const val DEEPLINK_DOMAIN = "kidzy.land"
+
     }
 
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
-
-    private var mainMenuVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +79,7 @@ class MainActivity : BaseActivity() {
 
         // favourites products
         userFavourites.setVidzyClickListener {
-            FavouritesActivity.showFavourites(this)
+            GridVideoListActivity.showFavouritesActivity(this)
         }
         // toggle bg song
         playMute.setVidzyClickListener {
@@ -99,8 +103,10 @@ class MainActivity : BaseActivity() {
         homeLists.setHasFixedSize(true)
         homeLists.itemAnimator = null
         homeLists.itemAnimator?.changeDuration = 0
+        homeLists.setItemViewCacheSize(20)
 
-        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onClick = { video ->
+
+        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
                     viewModel.sendClickOnVideo(video.title)
@@ -109,6 +115,13 @@ class MainActivity : BaseActivity() {
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
+        }, onBannerClick = { banner ->
+            // send fire base
+            viewModel.sendClickOnHomeBanner(banner.title)
+            // open deep link
+            handleBannerAction(banner)
+        }, scrolledToEndBannerList = {
+            viewModel.sendHomeBannerEndList()
         })
 
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -116,7 +129,7 @@ class MainActivity : BaseActivity() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 super.onScrolled(recyclerView, dx, dy)
 
-                if (!recyclerView.canScrollVertically(1) && dy > 0 ) {
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
                     //send event to firebase
                     viewModel.sendHomeScreenEndListEvent()
                 }
@@ -135,22 +148,32 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(R.drawable.ic_no_connection, R.string.error_no_network, R.string.retry) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
         homeNoData.show()
     }
 
     private fun showServerEmptyState() {
         homeNoData.setData(
-            R.drawable.ic_no_connection,
+            R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry
-        ) {
-            hideEmptyState()
-            viewModel.loadHomeData()
-        }
+            , backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
         homeNoData.show()
     }
 
@@ -166,7 +189,7 @@ class MainActivity : BaseActivity() {
         }
 
         homeLists.adapter?.let {
-            if (it.itemCount==0)
+            if (it.itemCount == 0)
                 btnShowMore.hide()
         }
     }
@@ -415,19 +438,34 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
+
         if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
-            Handler().postDelayed({
+            lifecycleScope.launch {
+                delay(3000)
                 backedOnce = false
-            }, 3000)
+            }
         } else {
             finish()
         }
+
+
     }
 
     private fun setDefaultIconToAvatar() {
         userAvatar.setIcon(R.mipmap.ic_default_avatar)
+    }
+
+
+    private fun handleBannerAction(banner: HomeModel) {
+        if (!banner.link.isNullOrEmpty()) {
+            if (banner.link.contains(DEEPLINK_DOMAIN)) {
+                handleDeepLink(banner.link, Uri.parse(banner.link))
+            } else {
+                openUrlInBrowser(banner.link)
+            }
+        }
     }
 
 }

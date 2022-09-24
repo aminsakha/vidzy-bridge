@@ -7,6 +7,7 @@ import android.animation.ObjectAnimator
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.annotation.ColorInt
@@ -102,6 +103,22 @@ fun View.setVidzyClickListener(onClick: () -> Unit) {
             }
         })
         scaleDown.start()
+    }
+}
+
+fun View.setMargins(
+    leftMarginPx: Int? = null,
+    topMarginPx: Int? = null,
+    rightMarginPx: Int? = null,
+    bottomMarginPx: Int? = null
+) {
+    if (layoutParams is ViewGroup.MarginLayoutParams) {
+        val params = layoutParams as ViewGroup.MarginLayoutParams
+        leftMarginPx?.run { params.leftMargin = leftMarginPx }
+        topMarginPx?.run { params.topMargin = topMarginPx }
+        rightMarginPx?.run { params.rightMargin = rightMarginPx }
+        bottomMarginPx?.run { params.bottomMargin = bottomMarginPx }
+        requestLayout()
     }
 }
 

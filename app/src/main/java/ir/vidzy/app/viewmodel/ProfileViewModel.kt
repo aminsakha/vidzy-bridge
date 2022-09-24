@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.AvatarsModel
@@ -15,10 +16,14 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -42,7 +47,7 @@ class ProfileViewModel @Inject constructor(
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
-    fun setNewName(newName : String) {
+    fun setNewName(newName: String) {
         profile.value?.fullName = newName
     }
 
@@ -56,20 +61,23 @@ class ProfileViewModel @Inject constructor(
 
     init {
         profile.value = UserModel(0, null, null, 1)
-        getProfile()
     }
 
     fun getProfile() {
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    profile.value = result.data.toPresentation()
+            // no need to update from remote because updated in home page
+            profileRepositoryUseCase.getProfile(false).onEach { result ->
+                when (result) {
+                    is Result.Success -> {
+                        notLoggedIn.value = false
+                        profile.value = result.data.toPresentation()
+                    }
+                    is Result.Error -> {
+                        if (result.error is Error.NotLoggedIn)
+                            notLoggedIn.value = true
+                    }
                 }
-                is Result.Error -> {
-                    notLoggedIn.value = true
-                }
-            }
+            }.launchIn(viewModelScope)
         }
     }
 
@@ -80,12 +88,11 @@ class ProfileViewModel @Inject constructor(
     fun getUserAvatar(): String? = profile.value?.avatar
 
 
-
     private fun isAgeOk(age: Int): Boolean = age > 0
 
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
-    fun updateProfile(loginSuccessString : String) {
+    fun updateProfile(loginSuccessString: String) {
         val newUserName = profile.value?.fullName ?: kotlin.run { "" }
         if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
@@ -116,7 +123,11 @@ class ProfileViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                profileRepositoryUseCase.updateProfile(newUserName, getUserAge(), getUserAvatar())) {
+                profileRepositoryUseCase.updateProfile(
+                    newUserName,
+                    getUserAge(),
+                    getUserAvatar()
+                )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     messageEvent.value = MessageEvent(text = loginSuccessString)
@@ -181,7 +192,6 @@ class ProfileViewModel @Inject constructor(
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }
-
 
 
 }

@@ -2,6 +2,7 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.api.middleware.UseGuestToken
+import ir.vidzy.data.model.response.HomePageItem
 import ir.vidzy.data.model.response.HomePageListItem
 import ir.vidzy.data.model.response.StreamItem
 import ir.vidzy.data.model.response.VideoItem
@@ -21,6 +22,14 @@ interface VideoApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
     ): GenericResponse<HomePageListItem>
+
+
+    @NeedAuthentication
+    @GET("api/product/getAggregatedHomePageData/v2")
+    suspend fun getHomePageData(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50
+    ): GenericResponse<HomePageItem>
 
     /**
      * Get a videos of a 'query' that must be loaded in the main page

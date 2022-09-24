@@ -1,26 +1,29 @@
 package ir.vidzy.app.view.activity
 
 import android.os.Bundle
-import android.util.Log
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.view.adapter.CharactersAdapter
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
 import kotlinx.android.synthetic.main.activity_collection.*
-import kotlinx.android.synthetic.main.activity_free_videos.btnBack
 
 @AndroidEntryPoint
-class CollectionActivity : AppCompatActivity() {
+class CollectionActivity : BaseActivity() {
 
     private val viewModel: CollectionViewModel by viewModels()
 
@@ -70,6 +73,27 @@ class CollectionActivity : AppCompatActivity() {
                 }
             }
         })
+
+        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
+        charactersList.layoutManager = characterLayoutManager
+        charactersList.itemAnimator = DefaultItemAnimator()
+        charactersList.setHasFixedSize(true)
+        charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
+            // got to character page
+            GridVideoListActivity.showCharacterVideosActivity(this,character.title)
+        })
+
+        charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                    //send event to firebase
+                    viewModel.sendCharactersScreenEndListEvent()
+                }
+            }
+        })
     }
 
     private fun initObservers() {
@@ -81,6 +105,29 @@ class CollectionActivity : AppCompatActivity() {
             collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
         }
 
+        viewModel.charactersUpdated.observe(this) { characters ->
+            charactersList.adapter?.let { (it as CharactersAdapter).addAll(characters) }
+        }
+
+        viewModel.hasAnyCharacter.observe(this) {
+            if (!it) {
+                charactersList.visibility = View.GONE
+            } else {
+                charactersList.visibility = View.VISIBLE
+            }
+
+        }
+
+        viewModel.serialEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+
+
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 collectionNoData.unFade()
@@ -88,5 +135,38 @@ class CollectionActivity : AppCompatActivity() {
                 collectionNoData.fade()
             }
         }
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            }
+        )
+        collectionNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        collectionNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        collectionNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllSerials()
+            })
+
+        collectionNoData.show()
     }
 }

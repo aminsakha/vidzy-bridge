@@ -43,14 +43,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
-                viewModel.isEnterUserDataState() -> viewModel.sendOtpCode()
+                viewModel.isEnterUserDataState() -> viewModel.registerNewChild()
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
                         viewModel.showEnterUserData()
                     } else
                         this.message(message = R.string.max_dependent_user_count)
                 }
-                else -> viewModel.confirmOtpCode()
+                else -> {
+                    viewModel.confirmOtp()
+                }
             }
         }
 
@@ -172,7 +174,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         otp?.let {
             val otpCodeString = it.substring(0, 6)
             val otpCode = otpCodeString.toIntOrNull()
-            otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+            otpCode?.let { code -> viewModel.setRetrivedOtpCode(code.toString()) }
         }
 
         smsReceiver?.let {
@@ -245,7 +247,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 showMainActivity()
             }
             else -> {
-                viewModel.backToTheLastState()
+                viewModel.calculatePreviousState()
             }
         }
     }

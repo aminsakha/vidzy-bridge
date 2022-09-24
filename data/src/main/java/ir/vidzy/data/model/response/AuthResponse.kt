@@ -28,3 +28,39 @@ data class RefreshTokenResponse(
     var accessToken: String,
     val refreshToken: String,
 )
+
+data class ConfirmOtpForParentResponse(
+    val accessToken: String,
+    val refreshToken: String,
+    val expiresIn: Int,
+    val idToken: String,
+    val ssoId: String,
+    val userId: Long,
+    val username: String
+)
+
+data class ChildLoginResponse(
+    val accessToken: String,
+    val refreshToken: String,
+    val expiresIn: Int,
+    val age: Int,
+    val avatar: String,
+    val nickname: String,
+    val ssoId: String,
+    val userId: Long,
+    val username: String
+)
+
+data class CreateChildResponse(
+    val accessToken: String,
+    val age: Int,
+    val avatar: String?,
+    val expiresIn: Int,
+    val gender: Int,
+    val nickname: String,
+    val refreshToken: String,
+    val ssoId: String,
+    val userId: Long,
+    val username: String
+)
+

@@ -12,6 +12,8 @@ java {
 dependencies {
     //kotlin
     implementation deps.kotlin
+    //Async
+    implementation deps.coroutines.core
 
     //DI
     implementation deps.hilt.core

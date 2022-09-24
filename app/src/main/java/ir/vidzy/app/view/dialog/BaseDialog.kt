@@ -1,13 +1,17 @@
 package ir.vidzy.app.view.dialog
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
+import ir.vidzy.app.util.removeSystemUi
 
 open class BaseDialog : DialogFragment() {
+
+    var myWindow: Window? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -15,7 +19,6 @@ open class BaseDialog : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         try {
-
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.requestFeature(Window.FEATURE_NO_TITLE)
@@ -32,6 +35,11 @@ open class BaseDialog : DialogFragment() {
             e.printStackTrace()
         }
         return super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        myWindow = activity?.window
     }
 
     override fun onActivityCreated(arg0: Bundle?) {
@@ -75,6 +83,10 @@ open class BaseDialog : DialogFragment() {
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+
+        myWindow?.let {
+            removeSystemUi(it)
         }
         super.onDestroy()
     }

@@ -9,6 +9,7 @@ import retrofit2.http.Query
 
 interface SubscriptionApiService {
 
+    @NeedAuthentication
     @GET("api/subscriptionplan/getAllCashSubscriptionPlans")
     suspend fun getAllSubscriptionPlans(
         @Query("offset") offset: Int,

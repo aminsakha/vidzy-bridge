@@ -49,10 +49,11 @@ class SubscriptionViewModel @Inject constructor(
     var total = 0
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
+    var entityId: String? = ""
+
     init {
         paymentIsSuccessful.value = false
         showSelectPlanState()
-        loadSubscriptionsPlans()
     }
 
     /**
@@ -92,7 +93,7 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun hasSubscription() : Boolean = subscriptionRepositoryUseCase.hasSubscription()
+    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
     /**
      * Selected plan
@@ -101,7 +102,7 @@ class SubscriptionViewModel @Inject constructor(
     fun selectedPlanName(): String? = selectedPlan?.name
 
 
-    private fun loadSubscriptionsPlans() {
+    fun loadSubscriptionsPlans() {
         if (isLoading())
             return
 
@@ -118,7 +119,7 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun setSelectedPlan(plan: SubscriptionModel) {
+    fun setSelectedPlan(plan: SubscriptionModel?) {
         voucher = ""
         selectedPlan = plan
         calculatePrices()
@@ -194,9 +195,9 @@ class SubscriptionViewModel @Inject constructor(
             }
             else -> {
                 redirectUrl?.let {
-                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId"
                 } ?: kotlin.run {
-                    return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                    return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId"
                 }
             }
         }

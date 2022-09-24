@@ -48,7 +48,7 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=${VidzyApp.imageSize}"
+    return BuildConfig.IMAGE_BASE_URL + imageHsh
 }
 
 fun createFileUrlFromHash(fileHash: String?): String {

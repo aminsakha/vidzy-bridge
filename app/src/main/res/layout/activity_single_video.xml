@@ -6,6 +6,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/imageViewBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srcCompat="@drawable/bg_simple"
+        android:scaleType="centerCrop" />
+
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
@@ -19,7 +26,8 @@
         android:id="@+id/btnFav"
         style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
-        app:ib_icon="@drawable/ic_like_button"
+        app:ib_icon="@drawable/ic_not_like"
+        android:visibility="invisible"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -108,6 +116,7 @@
             android:id="@+id/btnVideoAction"
             style="@style/ImageButton.Big"
             android:layout_centerInParent="true"
+            android:visibility="gone"
             app:ib_icon="@drawable/ic_lock_button" />
 
         <com.airbnb.lottie.LottieAnimationView
