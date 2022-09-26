@@ -93,6 +93,7 @@
         style="@style/ImageButton.Home"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:visibility="invisible"
         app:ib_icon="@drawable/ic_profile"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -119,7 +120,7 @@
             android:padding="4dp"
             android:layout_width="@dimen/home_icons_size"
             android:layout_height="@dimen/home_icons_size"
-            tools:src="@mipmap/ic_default_avatar" />
+            app:srcCompat="@drawable/ic_placeholder_avatar" />
     </com.gigamole.library.ShadowLayout>
 
 

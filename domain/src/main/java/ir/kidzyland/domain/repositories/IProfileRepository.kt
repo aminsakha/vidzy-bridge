@@ -4,6 +4,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.User
+import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
 
@@ -14,7 +15,7 @@ interface IProfileRepository {
 
     suspend fun isMe(userId: Long): Boolean
 
-    suspend fun getProfile(updateFromServer: Boolean): Result<User>
+    fun getProfile(updateFromServer: Boolean): Flow<Result<User>>
 
     suspend fun updateProfile(): Result<Unit>
 

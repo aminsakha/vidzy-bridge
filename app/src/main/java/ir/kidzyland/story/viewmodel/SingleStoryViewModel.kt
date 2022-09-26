@@ -1,6 +1,8 @@
 package ir.kidzyland.story.viewmodel
 
+import android.app.Activity
 import android.content.Context
+import android.media.session.PlaybackState
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -214,11 +216,12 @@ class SingleStoryViewModel @Inject constructor(
     }
 
 
-    fun initialPlayer(context: Context) {
+    fun initialPlayer(activity: Activity) {
         if (dataSourceManager == null) {
             dataSourceManager =
                 ProgressiveSourceHelper.Factory(SERVER_ADDRESS_PRODUCTION)
                     .setListener(this@SingleStoryViewModel)
+                    .setActivity(activity)
                     .createProgressiveDataSource()
         }
         dataSourceManager?.let {
@@ -227,7 +230,7 @@ class SingleStoryViewModel @Inject constructor(
         }
 
         if (storyPlayer == null) {
-            storyPlayer = SimpleExoPlayer.Builder(context).build()
+            storyPlayer = SimpleExoPlayer.Builder(activity).build()
             storyPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
@@ -303,7 +306,6 @@ class SingleStoryViewModel @Inject constructor(
                     storyRepositoryUseCase.getToken()?.let {
                         updateTokenAndResume(it)
                     }
-                    //registerStory(storyModel.entityId, false)
                 }
                 is Result.Error -> {
                     handleError(result.error)
@@ -338,16 +340,17 @@ class SingleStoryViewModel @Inject constructor(
     fun playStory() {
         getPlayer()?.apply {
             storyIsPlaying.value = true
-            if (playbackState == Player.STATE_READY)
-                play()
-            else {
-                viewModelScope.launch {
-                    slideIsLoading.value = true
-                    delay(5000)
-                    slideIsLoading.value = false
+            when (playbackState) {
+                PlaybackState.STATE_STOPPED -> {
                     playWhenReady = true
                     prepare()
                 }
+                PlaybackState.STATE_FAST_FORWARDING ->{
+                    seekTo(0)
+                    playWhenReady = true
+                    prepare()
+                }
+                else -> play()
             }
         }
     }

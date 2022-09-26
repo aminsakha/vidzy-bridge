@@ -82,7 +82,7 @@ class MainActivity : BaseActivity() {
         setContentView(binding.root)
         handleUiForLowMemoryDevices()
         FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
-        binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
+        //binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
 
         initView()

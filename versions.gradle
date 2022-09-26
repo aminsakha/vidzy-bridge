@@ -31,7 +31,7 @@ versions.recyclerview = "1.2.1"
 versions.viewpager = "1.0.0"
 versions.constraint_layout = "2.1.2"
 versions.otp_view = "2.1.2"
-versions.lottie = "4.2.2"
+versions.lottie = "5.1.1"
 versions.shadow_layout = "1.0.1"
 versions.carousel_recyclerview = "1.2.4"
 versions.wheel_view = "0.4.2"
@@ -58,7 +58,7 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-versions.pod_offline_stream = "1.0.3.1-SNAPSHOT"
+versions.pod_offline_stream = "1.2.0-SNAPSHOT"
 
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
@@ -179,7 +179,7 @@ deps.glide = glide
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 // POD offline stream
-deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
+deps.pod_offline_stream_core = "io.github.ahd2254:offline-stream-progressive-core:$versions.pod_offline_stream"
 deps.pod_offline_stream_player = "com.github.FanapSoft:offlinestreamsdk-player:$versions.pod_offline_stream"
 deps.pod_offline_stream = "com.github.FanapSoft:stream:$versions.pod_offline_stream"
 
@@ -200,15 +200,22 @@ ext.versions = versions
 static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
+    handler.maven {
+        url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
+    }
+
     handler.maven { url "https://jitpack.io" }
     handler.maven {
         url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
     }
 
+
     // POD' stream
-    handler.maven {
+/*    handler.maven {
         url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-    }
+    }*/
+
+
 
 }
 

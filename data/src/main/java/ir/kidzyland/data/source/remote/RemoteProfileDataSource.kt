@@ -3,7 +3,6 @@ package ir.kidzyland.data.source.remote
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.AvatarItem
@@ -30,12 +29,13 @@ class RemoteProfileDataSource @Inject constructor(
      * @param accessToken Received from requestSSOTokenAndGetUser api
      *
      */
-    suspend fun getUserProfile(accessToken: String, userDAO: UserDAO): Result<User> {
-        return when (val response = profileApiService.getUserProfile()) {
+    suspend fun getUserProfile(): Result<User> {
+        return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
-                val user = response.body.toDomain(accessToken)
-                val userEntity = user.toEntity()
-                return getUserMetaData(userEntity, userDAO)
+                response.body.entity?.let {
+                    return cachedProfileDataSource.saveUserProfile(it.nickname, it.age, it.avatar)
+                }
+                Result.Error(Error.Unknown)
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
@@ -160,7 +160,7 @@ class RemoteProfileDataSource @Inject constructor(
                     cachedProfileDataSource.saveAvatars(avatarList)
                     return Result.Success(avatarList)
                 } ?: kotlin.run {
-                    return Result.Success(arrayListOf())
+                    return Result.Error(Error.NotFound)
                 }
             }
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))

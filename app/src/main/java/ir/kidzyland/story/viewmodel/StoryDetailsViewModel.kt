@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -12,6 +13,8 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,16 +33,17 @@ class StoryDetailsViewModel @Inject constructor(
 
 
     fun getProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+        profileRepositoryUseCase.getProfile(false).onEach { result ->
+            when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                 }
                 is Result.Error -> {
-                    notLoggedIn.value = true
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
                 }
             }
-        }
+        }.launchIn(viewModelScope)
     }
 
     fun getOneStory(entityId: Long) {

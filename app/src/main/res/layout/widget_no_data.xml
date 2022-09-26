@@ -40,7 +40,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.8" />
+        app:layout_constraintVertical_bias="0.7" />
 
 
     <!--main button-->
@@ -48,9 +48,8 @@
     <com.gigamole.library.ShadowLayout
         android:id="@+id/btnLoginActionParent"
         style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginTop="@dimen/margin_padding_xxxLarge"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
-        app:layout_constraintTop_toBottomOf="@id/icon"
+        android:layout_marginBottom="@dimen/margin_padding_xxLarge"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:padding="0dp">

@@ -13,7 +13,7 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     suspend fun isMe(userId: Long) = profileRepository.isMe(userId)
 
-    suspend fun getProfile(updateFromServer: Boolean = false) =
+    fun getProfile(updateFromServer: Boolean = false) =
         profileRepository.getProfile(updateFromServer)
 
 

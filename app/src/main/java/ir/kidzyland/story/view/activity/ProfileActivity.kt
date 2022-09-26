@@ -172,7 +172,7 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        combineTuple(viewModel.avatars, viewModel.profile).observe(this){(avatars, profile) ->
+        combineTuple(viewModel.avatars, viewModel.profile).observe(this){(avatars, _) ->
             if (!avatars.isNullOrEmpty() && viewModel.profileIsLoaded())
                 initWheelView(avatars)
         }
