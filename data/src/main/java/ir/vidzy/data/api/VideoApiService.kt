@@ -53,6 +53,16 @@ interface VideoApiService {
         @Query("entityId") entityId: Long,
     ): GenericResponse<VideoItem>
 
+
+    /**
+     * Get next video
+     */
+    @NeedAuthentication
+    @GET("api/product/getNextVideoByEntityId")
+    suspend fun getNextVideo(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<VideoItem>
+
     /**
      * Related videos
      */

@@ -114,6 +114,48 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    private fun getNextVideoData(videoId: Long) {
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
+                is Result.Success -> {
+                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    favedStateSwitched.value = result.data.isFaved
+                    video.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    playRelativeVideo()
+                }
+            }
+        }
+    }
+
+    private fun playRelativeVideo() {
+        relativeVideos.value?.let { playList ->
+            val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoModel.videoHash!!)
+            Logger.d("currently played video is $currentlyPlayedVideo and playlist last index is : ${playList.lastIndex}")
+            val nextVideo = if (currentlyPlayedVideo >= 0) {
+                if (currentlyPlayedVideo > playList.lastIndex)
+                    null
+                else
+                    playList[currentlyPlayedVideo + 1]
+            } else {
+                // play first related video
+                playList[0]
+            }
+
+            nextVideo?.let {
+                playNextVideo(nextVideo)
+            } ?: kotlin.run {
+                // exit fullscreen and stop loading
+                videoIsLoading.value = false
+                videoIsPlaying.value = false
+                pauseVideo()
+                fullscreenStateChanged.postValue(false)
+
+            }
+        }
+    }
+
     fun initialPlayer(videoWebView: WebView) {
         streamIsReady = false
         podStreamer = PodStreamer(videoWebView, this)
@@ -159,31 +201,9 @@ class SingleVideoViewModel @Inject constructor(
         Logger.d("video End, videoHash is: $content")
         eventManager.videoEndEvent()
         videoIsPlaying.postValue(false)
+
         // play next video
-        relativeVideos.value?.let { playList ->
-            val currentlyPlayedVideo = findVideoHashInRelatedVideos(content)
-            Logger.d("currently played video is $currentlyPlayedVideo and playlist last index is : ${playList.lastIndex}")
-            val nextVideo = if (currentlyPlayedVideo >= 0) {
-                if (currentlyPlayedVideo > playList.lastIndex)
-                    null
-                else
-                    playList[currentlyPlayedVideo + 1]
-            } else {
-                // play first related video
-                playList[0]
-            }
-
-            nextVideo?.let {
-                playNextVideo(nextVideo)
-            } ?: kotlin.run {
-                // exit fullscreen and stop loading
-                videoIsLoading.value = false
-                videoIsPlaying.value = false
-                pauseVideo()
-                fullscreenStateChanged.postValue(false)
-
-            }
-        }
+        getNextVideoData(videoModel.entityId  )
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
@@ -258,7 +278,7 @@ class SingleVideoViewModel @Inject constructor(
     fun resumeVideo() {
         lastRegisterJob?.let {
             if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
-                    registerVideo(videoModel.entityId, true)
+                registerVideo(videoModel.entityId, true)
             }
         }
     }
