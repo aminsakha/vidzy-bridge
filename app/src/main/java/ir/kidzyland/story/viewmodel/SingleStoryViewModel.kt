@@ -139,8 +139,7 @@ class SingleStoryViewModel @Inject constructor(
                 refreshTokenAndSetMediaSource()
             }
             Constants.ERROR_CODE_NOT_FOUND -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-
+                registerStory(storyModel.entityId, false)
             }
             Constants.ERROR_CODE_TIMEOUT -> {
                 dataSourceManager?.cancelTimeOutAndContinue()
@@ -337,6 +336,12 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
+
+    private fun updateProgressiveLinkAndResume(link: String) {
+        storyIsLoading.value = true
+        dataSourceManager?.updateProgressiveLinkAndContinue(link)
+    }
+
     fun playStory() {
         getPlayer()?.apply {
             storyIsPlaying.value = true
@@ -345,7 +350,7 @@ class SingleStoryViewModel @Inject constructor(
                     playWhenReady = true
                     prepare()
                 }
-                PlaybackState.STATE_FAST_FORWARDING ->{
+                PlaybackState.STATE_FAST_FORWARDING -> {
                     seekTo(0)
                     playWhenReady = true
                     prepare()
@@ -427,15 +432,15 @@ class SingleStoryViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
+                        addStoryToPlayer(
+                            streamItem.userToken,
+                            streamItem.link,
+                            streamItem.duration
+                        )
                         if (resetPlayer)
-                            addStoryToPlayer(
-                                streamItem.userToken,
-                                streamItem.link,
-                                streamItem.duration
-                            )
                         else {
-                            Logger.d("Mehdi", "registerStory : updateTokenAndResume()")
-                            updateTokenAndResume(userToken = streamItem.userToken)
+                            Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
+                            streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
                         }
                     }
                 }
