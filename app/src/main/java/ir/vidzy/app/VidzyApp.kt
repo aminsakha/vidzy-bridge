@@ -8,6 +8,7 @@ import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.extension.ImageSize
 import ir.vidzy.app.util.extension.getImageSizeBaseOnDensity
 
@@ -42,9 +43,11 @@ class VidzyApp : Application() {
 
     inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {
         override fun onActivityCreated(p0: Activity, p1: Bundle?) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityCreated")
         }
 
         override fun onActivityStarted(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityStarted")
         }
 
         override fun onActivityResumed(activity: Activity) {
@@ -56,12 +59,15 @@ class VidzyApp : Application() {
         }
 
         override fun onActivityStopped(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityStopped")
         }
 
         override fun onActivitySaveInstanceState(p0: Activity, p1: Bundle) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivitySaveInstanceState")
         }
 
         override fun onActivityDestroyed(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityDestroyed")
         }
     }
 

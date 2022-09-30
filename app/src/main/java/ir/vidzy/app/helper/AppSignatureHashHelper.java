@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class AppSignatureHashHelper extends ContextWrapper {
     public static final String TAG = AppSignatureHashHelper.class.getSimpleName();
@@ -30,13 +31,13 @@ public class AppSignatureHashHelper extends ContextWrapper {
      *
      * @return
      */
-    public ArrayList<String> getAppSignatures() {
+    public List<String> getAppSignatures() {
         ArrayList<String> appSignaturesHashs = new ArrayList<>();
 
         try {
             // Get all package details
             String packageName = getPackageName();
-            PackageManager packageManager = getPackageManager();
+            var packageManager = getPackageManager();
             Signature[] signatures = packageManager.getPackageInfo(packageName,
                     PackageManager.GET_SIGNATURES).signatures;
 
@@ -63,7 +64,7 @@ public class AppSignatureHashHelper extends ContextWrapper {
             // truncated into NUM_HASHED_BYTES
             hashSignature = Arrays.copyOfRange(hashSignature, 0, NUM_HASHED_BYTES);
             // encode into Base64
-            String base64Hash = Base64.encodeToString(hashSignature, Base64.NO_PADDING | Base64.NO_WRAP);
+            var base64Hash = Base64.encodeToString(hashSignature, Base64.NO_PADDING | Base64.NO_WRAP);
             base64Hash = base64Hash.substring(0, NUM_BASE64_CHAR);
 
             return base64Hash;

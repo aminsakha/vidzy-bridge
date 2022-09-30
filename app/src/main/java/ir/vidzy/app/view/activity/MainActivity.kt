@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
@@ -144,6 +145,7 @@ class MainActivity : BaseActivity() {
                         changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
                     }
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }
         })
@@ -316,9 +318,11 @@ class MainActivity : BaseActivity() {
                     homeLists.scrollTo(0, 0)
                     changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 
@@ -344,11 +348,13 @@ class MainActivity : BaseActivity() {
                     try {
                         subscriptionId = it.toLong()
                     } catch (e: NumberFormatException) {
+                        Logger.e(e)
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
                         subscriptionId = it.toLong()
                     } catch (e: NumberFormatException) {
+                        Logger.e(e)
                     }
                 }
 
@@ -427,6 +433,7 @@ class MainActivity : BaseActivity() {
         try {
             homeLists.scrollTo(0, 0)
         } catch (e: Exception) {
+            Logger.e(e)
         }
 
     }
