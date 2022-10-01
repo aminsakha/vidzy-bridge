@@ -142,6 +142,7 @@
     <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
     <string name="enter_to_login">اشتراک هدیه</string>
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
+    <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
 
 
     <!--Subscription-->
