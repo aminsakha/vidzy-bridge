@@ -56,12 +56,6 @@ class MainActivity : BaseActivity() {
         handleIntentData(intent)
         initView()
         initObservers()
-
-        lifecycleScope.launch {
-            delay(5000)
-            val text : String? = null
-            text!!.length
-        }
     }
 
     override fun onNewIntent(intent: Intent?) {
