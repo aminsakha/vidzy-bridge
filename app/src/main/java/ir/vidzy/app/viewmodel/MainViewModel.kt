@@ -188,7 +188,7 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-//                    getPromotionBanner()
+                    Logger.d("Error in checking for update ")
                 }
             }
             updateActiveSubscriptionStatus()
