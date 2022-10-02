@@ -2,11 +2,14 @@ package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
+import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface StoryApiService {
@@ -20,6 +23,16 @@ interface StoryApiService {
         @Query("tags") tags: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
+
+    /**
+     * Add user story playing time
+     * @return Unit
+     */
+    @NeedAuthentication
+    @POST("/api/Story/CreateUserStoryInfo")
+    suspend fun createUserGameInfo(
+        @Body body: AddPlayingTimeBody
+    ): GenericResponse<Unit>
 
     @GET("/api/Story/GetAllAudioStoriesForGuest")
     suspend fun getAllAudioStoriesForGuest(

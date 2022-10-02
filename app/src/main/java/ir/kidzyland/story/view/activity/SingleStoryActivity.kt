@@ -30,6 +30,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
+import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
 import java.util.*
@@ -205,6 +206,7 @@ class SingleStoryActivity : BaseActivity() {
                     toggleShowingPlayMode(true)
                     removeSystemUi(window)
                     viewModel.clickOnSuggestedStoryEvent(story.entityId, story.persianName.toString())
+                    viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
                     viewModel.setStory(story)
                     viewModel.getStory()
                 })
@@ -479,7 +481,7 @@ class SingleStoryActivity : BaseActivity() {
 
 
     override fun onDestroy() {
-        viewModel.releasePlayer()
+        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
         super.onDestroy()
     }
 

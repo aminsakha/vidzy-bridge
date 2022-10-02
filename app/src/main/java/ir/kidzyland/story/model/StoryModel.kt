@@ -28,7 +28,8 @@ data class StoryModel(
     val summaryFile: String?,
     val text: String?,
     val type: ProductType = ProductType.SingleStory,
-    var isFaved: Boolean = false
+    var isFaved: Boolean = false,
+    val durationTime : String?
 ) : Parcelable {
 
     //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
