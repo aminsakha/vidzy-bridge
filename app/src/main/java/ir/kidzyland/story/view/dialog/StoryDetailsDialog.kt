@@ -34,6 +34,7 @@ class StoryDetailsDialog : BaseDialog() {
     private var isLogin: Boolean = false
     private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
+    private var playTitleOnce: Boolean = false
 
     fun setValues(
         storyModel: StoryModel,
@@ -75,9 +76,12 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onResume() {
         super.onResume()
 
-        lifecycleScope.launch {
-            delay(500)
-            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+        if (!playTitleOnce) {
+            playTitleOnce = true
+            lifecycleScope.launch {
+                delay(500)
+                MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+            }
         }
     }
 
