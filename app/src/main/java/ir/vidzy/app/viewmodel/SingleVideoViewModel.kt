@@ -22,6 +22,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -358,33 +359,7 @@ class SingleVideoViewModel @Inject constructor(
             delay(2000)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
-                    result.data.apply {
-                        Logger.d("Video registered ")
-                        if (streamIsReady) {
-                            sendPlayVideoEvent(getVideoTitle())
-                            if (resetPlayer) {
-                                podStreamer?.resetAndNextMedia(
-                                    userToken,
-                                    videoHash,
-                                    defaultQuality,
-                                    consumeLink,
-                                    produceLink,
-                                    manifest
-                                )
-                            } else {
-                                podStreamer?.playMedia(
-                                    userToken,
-                                    videoHash,
-                                    defaultQuality,
-                                    consumeLink,
-                                    produceLink,
-                                    manifest
-                                )
-                            }
-                        } else {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
-                        }
-                    }
+                    checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
                 is Result.Error -> {
                     when (result.error) {
@@ -404,6 +379,39 @@ class SingleVideoViewModel @Inject constructor(
             }
             videoIsLoading.postValue(false)
         }
+    }
+
+
+    private suspend fun checkStreamAndPlayVideo(stream: Stream, resetPlayer: Boolean) {
+        stream.apply {
+            if (streamIsReady) {
+                sendPlayVideoEvent(getVideoTitle())
+                if (resetPlayer) {
+                    podStreamer?.resetAndNextMedia(
+                        userToken,
+                        videoHash,
+                        defaultQuality,
+                        consumeLink,
+                        produceLink,
+                        manifest
+                    )
+                } else {
+                    podStreamer?.playMedia(
+                        userToken,
+                        videoHash,
+                        defaultQuality,
+                        consumeLink,
+                        produceLink,
+                        manifest
+                    )
+                }
+            } else {
+                Logger.e("Stream not READY! , wait for 1 second and try again!")
+                delay(1000)
+                checkStreamAndPlayVideo(stream, resetPlayer)
+            }
+        }
+
     }
 
 
