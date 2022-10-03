@@ -11,6 +11,7 @@ import com.fanap.android.offlinestream.data.model.FileSetup
 import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
 import com.fanap.android.offlinestream.progressivedatasource.ProgressiveSourceHelper
 import com.fanap.android.offlinestream.util.Constants
+import com.google.android.exoplayer2.DefaultLoadControl
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -236,7 +237,9 @@ class SingleStoryViewModel @Inject constructor(
         }
 
         if (storyPlayer == null) {
-            storyPlayer = ExoPlayer.Builder(activity).build()
+            val builder = DefaultLoadControl.Builder()
+            builder.setBackBuffer(1000, true)
+            storyPlayer = ExoPlayer.Builder(activity).setLoadControl(builder.build()).build()
             storyPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
