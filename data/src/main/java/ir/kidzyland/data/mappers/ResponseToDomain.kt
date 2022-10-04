@@ -164,7 +164,8 @@ internal fun StoryItem.toDomain(): SingleStory {
         studio = fields.studio?.value,
         summaryFile = fields.summaryFile?.value,
         text = fields.text?.value,
-        isFaved = userPostInfo?.favorite ?: kotlin.run { false }
+        isFaved = userPostInfo?.favorite ?: kotlin.run { false },
+        durationTime = fields.durationTime?.value
     )
 }
 

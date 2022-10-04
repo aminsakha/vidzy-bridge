@@ -91,7 +91,7 @@
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد کد</string>
     <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">به پرنده خوش اومدی!</string>
-    <string name="login_successful_page_description">به پرنده خوش اومدی!</string>
+    <string name="login_successful_page_description">به پرنده خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_parent_my_dad">بابام</string>

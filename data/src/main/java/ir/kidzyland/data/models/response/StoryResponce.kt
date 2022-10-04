@@ -29,6 +29,7 @@ data class Fields(
     val studio: FieldValue?,
     val summaryFile: FieldValue?,
     val text: FieldValue?,
+    val durationTime : FieldValue?
 )
 
 data class UserPostInfoItem(

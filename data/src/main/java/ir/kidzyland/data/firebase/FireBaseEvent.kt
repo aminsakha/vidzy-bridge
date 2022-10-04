@@ -235,7 +235,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSuggestedStory(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryEvent(), title :$title")
+        Logger.d(ANALYTICS_EVENTS, " :clickOnSuggestedStory(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)

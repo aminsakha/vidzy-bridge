@@ -1,10 +1,13 @@
 package ir.kidzyland.data.source.remote
 
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
+import ir.kidzyland.data.models.body.Timestamp
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -186,6 +189,53 @@ class RemoteStoryDataSource @Inject constructor(
                 tags = tags
             )
     }
+
+    /**
+     * Add user playing story time
+     *
+     * @param
+     * @param startTimeSeconds
+     * @param endTimeSeconds
+     *
+     */
+    suspend fun createUserGameInfo(
+        entityId: Long,
+        storyName : String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime : Long
+    ): Result<Unit> {
+
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+
+        return when (val response =
+            storyApiService.createUserGameInfo(
+                AddPlayingTimeBody(
+                    entityId,
+                    storyName,
+                    Timestamp(startTimeSeconds),
+                    Timestamp(endTimeSeconds),
+                    storyDurationTime
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                Logger.d("Mehdi", "storyName =$storyName , duration = $storyDurationTime")
+                Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     private suspend fun getSingleStoryResponseByAuthStatus(
         isLoggedIn: Boolean,

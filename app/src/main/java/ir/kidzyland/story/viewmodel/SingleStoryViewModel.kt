@@ -11,16 +11,16 @@ import com.fanap.android.offlinestream.data.model.FileSetup
 import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
 import com.fanap.android.offlinestream.progressivedatasource.ProgressiveSourceHelper
 import com.fanap.android.offlinestream.util.Constants
+import com.google.android.exoplayer2.DefaultLoadControl
+import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.upstream.HttpDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -30,10 +30,13 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 
 @HiltViewModel
@@ -51,12 +54,15 @@ class SingleStoryViewModel @Inject constructor(
 
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
-
     fun storyModelIsInitialized() = ::storyModel.isInitialized
+
 
     fun storyIsInitialized() = story.value != null
 
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+
+    private var startPlayingTime: Long = 0
+    private var storyDurationTime: Long = 0
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
@@ -66,7 +72,7 @@ class SingleStoryViewModel @Inject constructor(
     var suggestedIsShow = false
 
     private var dataSourceManager: ProgressiveSourceHelper? = null
-    private var storyPlayer: SimpleExoPlayer? = null
+    private var storyPlayer: ExoPlayer? = null
 
     fun showSuggested() {
         showSuggestedView.value = true
@@ -101,7 +107,6 @@ class SingleStoryViewModel @Inject constructor(
 
 
     init {
-        timeStart = System.currentTimeMillis()
         slideIsLoading.value = false
     }
 
@@ -110,7 +115,7 @@ class SingleStoryViewModel @Inject constructor(
      */
     fun isStoryReady(): Boolean = !storyModel.audioFile.isNullOrBlank()
 
-    fun getPlayer(): SimpleExoPlayer? = storyPlayer
+    fun getPlayer(): ExoPlayer? = storyPlayer
 
     fun stopPlayer() {
         getPlayer()?.apply {
@@ -122,6 +127,8 @@ class SingleStoryViewModel @Inject constructor(
 
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
+        if (startPlayingTime == 0L)
+            startPlaying()
         storyPlayer?.let {
             mediaSource?.let { it1 ->
                 it.addMediaSource(it1)
@@ -139,8 +146,8 @@ class SingleStoryViewModel @Inject constructor(
                 refreshTokenAndSetMediaSource()
             }
             Constants.ERROR_CODE_NOT_FOUND -> {
-                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-
+                Logger.d("Mehdi", "onError SDK : updateProgressiveLinkAndResume()")
+                registerStory(storyModel.entityId, false)
             }
             Constants.ERROR_CODE_TIMEOUT -> {
                 dataSourceManager?.cancelTimeOutAndContinue()
@@ -230,7 +237,9 @@ class SingleStoryViewModel @Inject constructor(
         }
 
         if (storyPlayer == null) {
-            storyPlayer = SimpleExoPlayer.Builder(activity).build()
+            val builder = DefaultLoadControl.Builder()
+            builder.setBackBuffer(1000, true)
+            storyPlayer = ExoPlayer.Builder(activity).setLoadControl(builder.build()).build()
             storyPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
@@ -268,7 +277,6 @@ class SingleStoryViewModel @Inject constructor(
                                         "Mehdi",
                                         "onPlayerError : refreshTokenAndSetMediaSource()"
                                     )
-                                    //refreshTokenAndSetMediaSource()
                                 }
                                 HttpURLConnection.HTTP_NOT_FOUND -> {
                                     errorEvent.value =
@@ -281,13 +289,12 @@ class SingleStoryViewModel @Inject constructor(
                                 else -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error)
-                                    storyPlayer?.let { player ->
-                                        player.prepare()
-                                    }
+                                    storyPlayer?.retry()
                                 }
                             }
                         } else {
-                            storyPlayer?.prepare()
+                            Logger.d("Mehdi", "onPlayerError : source Error")
+                            storyPlayer?.retry()
                         }
                     } ?: kotlin.run {
                         sendPlayStoryErrorEvent()
@@ -331,9 +338,17 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun updateTokenAndResume(userToken: String) {
-        storyPlayer?.apply {
-            storyIsLoading.value = true
-            dataSourceManager?.updateTokenAndContinue(userToken)
+        storyIsLoading.value = true
+        dataSourceManager?.let {
+            it.updateTokenAndContinue(userToken)
+        }
+    }
+
+
+    private fun updateProgressiveLinkAndResume(link: String) {
+        storyIsLoading.value = true
+        dataSourceManager?.let {
+          it.updateProgressiveLinkAndContinue(link)
         }
     }
 
@@ -345,7 +360,7 @@ class SingleStoryViewModel @Inject constructor(
                     playWhenReady = true
                     prepare()
                 }
-                PlaybackState.STATE_FAST_FORWARDING ->{
+                PlaybackState.STATE_FAST_FORWARDING -> {
                     seekTo(0)
                     playWhenReady = true
                     prepare()
@@ -365,20 +380,55 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun releasePlayer() {
+    fun releasePlayer(duration: Long) {
+        sendUserStoryInfo(duration)
         viewModelScope.launch {
-            getPlayer()?.apply {
-                timeEnd = System.currentTimeMillis()
-                sendPlayStoryScreenTimeEvent(
-                    storyModel.entityId,
-                    storyModel.persianName.toString(),
-                    timeEnd - timeStart
-                )
-            }
-
             dataSourceManager?.release()
             storyPlayer?.release()
         }
+    }
+
+    /**
+     * Save plying time
+     */
+
+    private fun startPlaying() {
+        timeStart = System.currentTimeMillis()
+        startPlayingTime = System.currentTimeMillis() / 1000
+    }
+
+    private fun createUserStoryInfo() {
+        val endPlayingTime = System.currentTimeMillis() / 1000
+        CoroutineScope(Dispatchers.IO).launch {
+            storyRepositoryUseCase.createUserStoryInfo(
+                storyModel.entityId,
+                storyModel.persianName.toString(),
+                startPlayingTime,
+                endPlayingTime,
+                storyDurationTime
+            )
+        }
+    }
+
+    fun sendUserStoryInfo(duration : Long) {
+        storyDurationTime = storyModel.durationTime?.toLong()?:duration
+        if (startPlayingTime > 0) {
+            createUserStoryInfo()
+            startPlayingTime = 0
+        }
+        if (timeStart > 0) {
+            sendScreenTimeEvent()
+            timeStart = 0
+        }
+    }
+
+    private fun sendScreenTimeEvent() {
+        timeEnd = System.currentTimeMillis()
+        sendPlayStoryScreenTimeEvent(
+            storyModel.entityId,
+            storyModel.persianName.toString(),
+            timeEnd - timeStart
+        )
     }
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
@@ -427,15 +477,15 @@ class SingleStoryViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
-                        if (resetPlayer)
+                        if (resetPlayer) {
                             addStoryToPlayer(
                                 streamItem.userToken,
                                 streamItem.link,
                                 streamItem.duration
                             )
-                        else {
-                            Logger.d("Mehdi", "registerStory : updateTokenAndResume()")
-                            updateTokenAndResume(userToken = streamItem.userToken)
+                        } else {
+                            Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
+                            streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
                         }
                     }
                 }
