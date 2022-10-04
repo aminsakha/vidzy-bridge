@@ -148,7 +148,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(
+/*        homeNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
             R.string.retry
@@ -159,15 +159,16 @@ class MainActivity : BaseActivity() {
                 viewModel.loadHomeData()
             }
         )
-        homeNoData.show()
+        homeNoData.show()*/
+        GridVideoListActivity.showDownloadedVideosActivity(this)
+
     }
 
     private fun showServerEmptyState() {
         homeNoData.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
-            R.string.retry
-            , backClickListener = {
+            R.string.retry, backClickListener = {
                 finish()
             }, buttonClickListener = {
                 hideEmptyState()

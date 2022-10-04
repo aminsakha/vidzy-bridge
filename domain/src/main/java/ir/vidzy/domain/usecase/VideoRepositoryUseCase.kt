@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -29,13 +30,19 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
-    suspend fun getHomeData (page: Int) = iVideoRepository.getHomeData(page)
+    suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) =
         iVideoRepository.searchForVideo(page, videoName)
 
     suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
         iVideoRepository.getFreeVideos(page, pageSize)
+
+    suspend fun saveVideo(video: Video) = iVideoRepository.saveVideo(video)
+
+    suspend fun getAllCachedVideo() = iVideoRepository.getAllCachedVideo()
+
+    suspend fun isVideoExist(entityId: Long) = iVideoRepository.isVideoExist(entityId)
 
 
     /**
@@ -46,4 +53,10 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)
+
+
+    /**
+     * Files path
+     */
+    fun getRootDirPath() = iVideoRepository.getRootDirPath()
 }

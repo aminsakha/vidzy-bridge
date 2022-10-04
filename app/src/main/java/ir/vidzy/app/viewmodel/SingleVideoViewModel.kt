@@ -1,31 +1,42 @@
 package ir.vidzy.app.viewmodel
 
+import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.downloader.*
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ui.PlayerControlView
+import com.google.android.exoplayer2.ui.PlayerView
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoErrorModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.*
+import ir.vidzy.app.notification.NotificationManager
+import ir.vidzy.data.util.initializeDownloader
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -61,6 +72,34 @@ class SingleVideoViewModel @Inject constructor(
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsDownloaded: MutableLiveData<Boolean> = MutableLiveData()
+
+    var downloadId: Int? = null
+
+    private enum class SingleActivityType { ONLINE, OFFLINE }
+
+    private var activityType: SingleActivityType = SingleActivityType.ONLINE
+    private var exoPlayer: SimpleExoPlayer? = null
+
+
+    init {
+        videoIsDownloading.value = false
+//        videoIsDownloaded.value = false
+    }
+
+    fun setSingleActivityType(activityType: String) {
+        when (activityType) {
+            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.ONLINE
+            }
+            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.OFFLINE
+            }
+        }
+    }
+
+    fun getRootPath() = videoRepositoryUseCase.getRootDirPath()
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -77,27 +116,47 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * Video player
      */
-    fun setVideo(videoModel: VideoModel, videoWebView: WebView) {
-        lastRegisterJob?.cancel()
-        stopLoading()
-        podStreamer?.pause()
+    fun setVideo(
+        context: Context?,
+        videoModel: VideoModel,
+        videoWebView: WebView?,
+        exoController: PlayerControlView?,
+        offlineVideoView: PlayerView?
+    ) {
+        if (activityType == SingleActivityType.ONLINE) {
+            lastRegisterJob?.cancel()
+            stopLoading()
+            podStreamer?.pause()
 
-        initialPlayer(videoWebView)
+            initialPlayer(videoWebView!!)
+            this.videoModel = videoModel
+            videoTitleChanged.value = videoModel.title
+            getFavFromDb()
 
-        this.videoModel = videoModel
-        videoTitleChanged.value = videoModel.title
-        getFavFromDb()
+            // reload related videos
+            relativeVideosPageNumber = 1
+            hasMoreRelatedVideo = true
+            relativeVideos.value?.clear()
 
-        // reload related videos
-        relativeVideosPageNumber = 1
-        hasMoreRelatedVideo = true
-        relativeVideos.value?.clear()
+            videoIsLoading.value = true
 
-        videoIsLoading.value = true
+            registerAndGetRelativeVideos()
 
-        registerAndGetRelativeVideos()
+            isVideoExist(videoModel.entityId)
+        } else {
 
+            this.videoModel = videoModel
+            context?.let {
+                initializeExoPlayer(
+                    it,
+                    videoModel,
+                    exoController = exoController!!,
+                    offlineVideoView!!
+                )
+            }
+        }
     }
+
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
@@ -258,7 +317,7 @@ class SingleVideoViewModel @Inject constructor(
     fun resumeVideo() {
         lastRegisterJob?.let {
             if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
-                    registerVideo(videoModel.entityId, true)
+                registerVideo(videoModel.entityId, true)
             }
         }
     }
@@ -403,7 +462,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
-                setVideo(videoModel, videoWebView)
+                setVideo(null,videoModel, videoWebView, null, null)
             } else {
                 entityId?.let {
                     getVideoData(entityId.toLong())
@@ -525,6 +584,163 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
+    }
+
+    fun downloadVideoFile(context: Context) {
+
+        val dirPath = videoRepositoryUseCase.getRootDirPath()
+        val fileName = "${videoModel.title}.mp4"
+        val url =
+            if (!BuildConfig.DEBUG) "https://podspace.pod.ir/api/files/${videoModel.videoHash}"
+            else "https://sandbox.podspace.ir:8443/api/files/${videoModel.videoHash}"
+
+
+        downloadId?.let {
+            if (Status.RUNNING == PRDownloader.getStatus(it)) {
+                PRDownloader.pause(it)
+                return
+            }
+
+
+            if (Status.PAUSED == PRDownloader.getStatus(it)) {
+                PRDownloader.resume(it)
+                return
+            }
+        }
+
+        NotificationManager.showNotification(
+            context,
+            NotificationModel(
+                NotificationType.ALERT,
+                12,
+                1,
+                "",
+                "${videoModel.title} در حال دانلود ... ",
+                null,
+                null,
+                123
+            )
+        )
+
+
+        downloadId = PRDownloader.download(url, dirPath, fileName)
+            .build()
+            .setOnStartOrResumeListener {
+                videoIsDownloading.value = true
+            }
+            .setOnPauseListener {
+                videoIsDownloading.value = false
+
+            }
+            .setOnCancelListener {
+                videoIsDownloading.value = false
+            }
+            .setOnProgressListener {
+                val progressPercent: Long = it.currentBytes * 100 / it.totalBytes
+                NotificationManager.updateNotificationProgressBar(progressPercent.toInt())
+            }
+            .start(object : OnCancelListener, OnDownloadListener {
+                override fun onCancel() {
+                }
+
+                override fun onDownloadComplete() {
+                    videoIsDownloading.value = false
+                    videoIsDownloaded.value = true
+
+                    NotificationManager.cancelNotification()
+                    NotificationManager.showNotification(
+                        context,
+                        NotificationModel(
+                            NotificationType.ALERT,
+                            12,
+                            1,
+                            "",
+                            context.getString(R.string.single_video_is_downloaded),
+                            null,
+                            null,
+                            123
+                        )
+                    )
+
+                    saveUser(
+                        Video(
+                            videoModel.postId,
+                            videoModel.entityId,
+                            ProductType.Episode,
+                            videoModel.title,
+                            null,
+                            0,
+                            false,
+                            videoModel.image,
+                            false,
+                            videoModel.videoHash,
+                        )
+                    )
+                }
+
+                override fun onError(error: com.downloader.Error?) {
+                    videoIsDownloading.value = false
+                }
+
+            })
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        downloadId?.let {
+            PRDownloader.cancel(it)
+        }
+    }
+
+    private fun saveUser(video: Video) {
+        viewModelScope.launch(Dispatchers.IO) {
+            videoRepositoryUseCase.saveVideo(video)
+        }
+    }
+
+    private fun isVideoExist(entityId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = videoRepositoryUseCase.isVideoExist(entityId)
+            videoIsDownloaded.postValue(result)
+        }
+    }
+
+    fun initializeVideoDownloader(context: Context) {
+        initializeDownloader(context)
+    }
+
+    fun refreshLiveData() {
+        videoIsDownloaded.value = videoIsDownloaded.value
+    }
+
+    fun initializeExoPlayer(
+        context: Context,
+        video: VideoModel?,
+        exoController: PlayerControlView,
+        offlineVideoView: PlayerView
+    ) {
+        video?.let {
+            exoPlayer = SimpleExoPlayer.Builder(context).build()
+            offlineVideoView.clipToOutline = true
+            offlineVideoView.player = exoPlayer
+            exoController.player = exoPlayer
+
+            val path =
+                "${getRootPath()}/${it.title}.mp4"
+
+            val mediaItem: MediaItem =
+                MediaItem.fromUri(path)
+
+            exoPlayer!!.setMediaItem(mediaItem)
+            exoPlayer!!.prepare()
+            exoPlayer!!.playWhenReady = true
+            offlineVideoView.controllerAutoShow = true
+            offlineVideoView.useController = true
+        }
+    }
+
+    fun releaseExo() {
+        exoPlayer?.release()
     }
 
 

@@ -69,6 +69,9 @@ versions.eventbus = "3.3.1"
 //Image Loading
 versions.glide = "4.12.0"
 
+// pr downloader
+versions.pr_downloader = "0.6.0"
+
 //Crash Reporting library
 versions.crash_reporter = "1.1.0"
 // Logger
@@ -151,6 +154,8 @@ deps.exo_player_hls = "com.google.android.exoplayer:exoplayer-hls:$versions.exo_
 deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layout"
 
 deps.pod_stream = "io.github.fanapsoft:offline-stream-dash:$versions.pod_stream"
+
+deps.pr_downloader = "com.mindorks.android:prdownloader:$versions.pr_downloader"
 
 deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
 deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"

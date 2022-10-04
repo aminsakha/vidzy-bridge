@@ -79,4 +79,7 @@ dependencies {
 
     // cache
     implementation deps.cache
+
+    // pr downloader
+    implementation 'com.mindorks.android:prdownloader:0.6.0'
 }

@@ -142,6 +142,7 @@
     <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
     <string name="enter_to_login">اشتراک هدیه</string>
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
+    <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
 
 
     <!--Subscription-->
@@ -181,6 +182,8 @@
     <string name="finished_subscription">اتمام اشتراک</string>
     <string name="gift_subscription">اشتراک هدیه</string>
     <string name="video_list_not_found">هیچ ویدیویی یافت نشد ): </string>
+    <string name="video_list_not_downloaded_found">هنوز ویدیویی را دانلود نکرده اید ): </string>
+    <string name="video_downloaded_list_page_name">ویدیوهای دانلود شده </string>
     <string name="page_title_character_name" formatted="false">ویدیوهای %s</string>
 
     <!--free videos-->

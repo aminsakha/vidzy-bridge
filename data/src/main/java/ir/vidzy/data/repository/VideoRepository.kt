@@ -46,6 +46,14 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
         videoDataSource.getHomePageData(page)
 
+    override suspend fun saveVideo(video: Video): Boolean {
+        return videoDataSource.saveVideo(video)
+    }
+
+    override suspend fun getAllCachedVideo(): Result<List<Video>> {
+        return videoDataSource.getAllCachedVideo()
+    }
+
 
     override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId)
@@ -53,6 +61,14 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream> {
         return videoDataSource.changeVideoForStream(produceLink, videoId)
+    }
+
+    override suspend fun isVideoExist(entityId: Long): Boolean {
+        return videoDataSource.isVideoExist(entityId)
+    }
+
+    override fun getRootDirPath(): String? {
+        return videoDataSource.getRootDirPath()
     }
 
 }

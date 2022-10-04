@@ -27,6 +27,7 @@ object NotificationManager {
     private const val DAILY_NOTIFICATION_ID = 1
 
     private lateinit var notificationManager: NotificationManager
+    private lateinit var notification: NotificationCompat.Builder
 
     /**
      *  init notification manager and create channel if not exists
@@ -91,14 +92,29 @@ object NotificationManager {
     ) {
         createNotificationChannel(context)
 
-        val notification = buildNotification(
+        notification = buildNotification(
             context = context,
             title = notificationModel.title,
             message = notificationModel.message,
             largeIcon = notificationModel.image,
             pendingIntent = createIntentFormNotification(context, notificationModel)
-        ).build()
-        notificationManager.notify(DAILY_NOTIFICATION_ID, notification)
+        )
+
+
+
+        notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build())
+    }
+
+    fun cancelNotification(){
+        notificationManager.cancel(DAILY_NOTIFICATION_ID)
+    }
+
+    fun updateNotificationProgressBar(updatedValue: Int) {
+        if (::notificationManager.isInitialized && ::notification.isInitialized) {
+            notification.setProgress(100, updatedValue, false)
+                        .setOnlyAlertOnce(true)
+            notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build());
+        }
     }
 
     private fun createIntentFormNotification(

@@ -40,6 +40,9 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
+        private const val PLAYER_TYPE = "player_type"
+        const val ONLINE_PLAYER_TYPE = "online_player_type"
+        const val OFFLINE_PLAYER_TYPE = "offline_player_type"
 
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
@@ -49,12 +52,21 @@ class SingleVideoActivity : BaseActivity() {
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
+            intent.putExtra(PLAYER_TYPE, ONLINE_PLAYER_TYPE)
             context.startActivity(intent)
         }
 
         fun showVideo(context: Context, videoId: Long) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            intent.putExtra(PLAYER_TYPE, ONLINE_PLAYER_TYPE)
+            context.startActivity(intent)
+        }
+
+        fun showDownloadedVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, SingleVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            intent.putExtra(PLAYER_TYPE, OFFLINE_PLAYER_TYPE)
             context.startActivity(intent)
         }
 
@@ -68,6 +80,9 @@ class SingleVideoActivity : BaseActivity() {
 
     private var videoViewCornerSize = 35
 
+    private var currentActivityType = ONLINE_PLAYER_TYPE
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
@@ -75,18 +90,28 @@ class SingleVideoActivity : BaseActivity() {
         videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
 
         handleIntentData()
+        viewModel.initializeVideoDownloader(applicationContext)
         initViews()
         initObservers()
     }
 
     private fun handleIntentData() {
+
+
         // get game data from intent
         intent?.extras?.apply {
+
+            if (containsKey(PLAYER_TYPE)) {
+                currentActivityType = getString(PLAYER_TYPE)!!
+                viewModel.setSingleActivityType(currentActivityType)
+            }
+
             if (containsKey(EXTRA_VIDEO)) {
                 setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
                 viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
             }
+
         }
 
         // check for payment or deep link data
@@ -112,7 +137,9 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
         setPLayerRoundCorner()
+
         btnBack.setVidzyClickListener {
             if (!isFullScreen)
                 onBackPressed()
@@ -141,6 +168,11 @@ class SingleVideoActivity : BaseActivity() {
 
         // relative videos
         initRelativeVideosList()
+
+        // download
+        downloadBtn.setVidzyClickListener {
+            viewModel.downloadVideoFile(applicationContext)
+        }
     }
 
     private fun showRelatedNoInternetEmptyState() {
@@ -167,18 +199,38 @@ class SingleVideoActivity : BaseActivity() {
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
-        video?.let {
-            viewModel.setVideo(it, videoView)
-            viewModel.getVideoImage()?.let { image ->
-                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                videoImage.show()
+        if (currentActivityType == SingleVideoActivity.ONLINE_PLAYER_TYPE) {
+            video?.let {
+                viewModel.setVideo(null, it, videoView, null, null)
+                viewModel.getVideoImage()?.let { image ->
+                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                    videoImage.show()
+                }
+
+                // check fav state
+                setFavState()
+                clearRelativeAdapter()
+                isFullScreenForFirstTime = false
+                videoTitle.unFade()
+            }
+        } else {
+            //
+            removeSystemUi(window)
+            offlinePlayerParent.show()
+            btnFav.gone()
+            videoView.gone()
+            downloadBtn.gone()
+            playerParent.gone()
+            video?.let {
+                viewModel.setVideo(
+                    applicationContext,
+                    video,
+                    videoView,
+                    exoController,
+                    offlineVideoView
+                )
             }
 
-            // check fav state
-            setFavState()
-            clearRelativeAdapter()
-            isFullScreenForFirstTime = false
-            videoTitle.unFade()
         }
 
     }
@@ -403,6 +455,28 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.video.observe(this) {
             setVideo(it)
         }
+
+        //download icon src
+        viewModel.videoIsDownloading.observe(this) {
+            if (currentActivityType == ONLINE_PLAYER_TYPE) {
+                if (it)
+                    downloadBtn.setIcon(R.drawable.ic_download_off)
+                else
+                    downloadBtn.setIcon(R.drawable.ic_download)
+            }
+        }
+
+        //download icon visibility
+        viewModel.videoIsDownloaded.observe(this) {
+            if (currentActivityType == ONLINE_PLAYER_TYPE) {
+                if (it)
+                    downloadBtn.gone()
+                else
+                    downloadBtn.show()
+            }
+        }
+
+
     }
 
     override fun onResume() {
@@ -430,6 +504,7 @@ class SingleVideoActivity : BaseActivity() {
 
         try {
             videoView.destroy()
+            viewModel.releaseExo()
         } catch (e: Exception) {
             Logger.d(Log.getStackTraceString(e))
         }
@@ -479,7 +554,7 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
-
+        viewModel.refreshLiveData()
         btnFav.show()
     }
 

@@ -32,11 +32,24 @@ interface IVideoRepository {
 
     suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
 
+    suspend fun saveVideo(video: Video) : Boolean
+
+    suspend fun getAllCachedVideo() : Result<List<Video>>
+
     /**
      * Stream
      */
     suspend fun registerVideoForStream(videoId: Long): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
+
+    suspend fun isVideoExist(entityId : Long):Boolean
+
+
+
+    /**
+     * Files path
+     */
+    fun getRootDirPath(): String?
 
 }

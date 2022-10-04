@@ -25,8 +25,7 @@ class VideoGridListViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     var characterName = ""
-
-    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA }
+    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA, DOWNLOADED_VIDEOS }
 
     private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
@@ -57,6 +56,9 @@ class VideoGridListViewModel @Inject constructor(
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.CHARACTER_DATA
             }
+            GridVideoListActivity.DOWNLOADED_VIDEOS_ACTIVITY_TYPE -> {
+                this.activityType.value = ActivityType.DOWNLOADED_VIDEOS
+            }
         }
     }
 
@@ -72,6 +74,9 @@ class VideoGridListViewModel @Inject constructor(
                 }
                 ActivityType.CHARACTER_DATA -> {
                     characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
+                }
+                ActivityType.DOWNLOADED_VIDEOS -> {
+                    videoRepositoryUseCase.getAllCachedVideo()
                 }
                 else -> {
                     videoRepositoryUseCase.getFreeVideos(page = videosPageNum)

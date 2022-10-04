@@ -3,19 +3,25 @@ package ir.vidzy.data.source
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.db.dao.VideoDAO
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.FileUtil
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
+import java.io.File
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
     private val videoApiService: VideoApiService,
     private val authApiService: AuthApiService,
-    private val vidzyPreferences: VidzyPreferences
+    private val vidzyPreferences: VidzyPreferences,
+    private val videoDAO: VideoDAO,
+    private val fileUtil: FileUtil
 ) {
 
     fun getToken(): String? = vidzyPreferences.userToken
@@ -260,5 +266,38 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun saveVideo(video: Video): Boolean {
+        //save video model to db
+        videoDAO.saveVideo(video.toEntity())
+        //delete extra files
+        deleteExtraDownloadedVideos()
+        //delete extra records
+        videoDAO.necessaryRemove()
+        return true
+    }
+
+    private suspend fun deleteExtraDownloadedVideos() {
+        val result = videoDAO.getExtraVideos()
+        for (item in result) {
+            fileUtil.deleteFile("${item.name}.mp4")
+        }
+    }
+
+    suspend fun getAllCachedVideo(): Result<List<Video>> {
+        val result = videoDAO.getAll()
+        return result?.let {
+            Result.Success(result.map { item -> item.toDomain() })
+        } ?: kotlin.run {
+            Result.Error(Error.NotFound)
+        }
+    }
+
+    suspend fun isVideoExist(entityId: Long): Boolean {
+        return videoDAO.isVideoExist(entityId)
+    }
+
+    fun getRootDirPath(): String? {
+        return fileUtil.getRootDirPath()
+    }
 
 }
