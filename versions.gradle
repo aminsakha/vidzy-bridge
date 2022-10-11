@@ -151,7 +151,7 @@ deps.exo_player_hls = "com.google.android.exoplayer:exoplayer-hls:$versions.exo_
 deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layout"
 
 
-deps.pod_stream = "io.github.ahd2254:offline-stream-dash:$versions.pod_stream"
+deps.pod_stream = "io.github.fanapsoft:offline-stream-dash:$versions.pod_stream"
 
 deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
 deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"

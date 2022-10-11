@@ -16,7 +16,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
         // token expiration interval time
-        private const val EXPIRE_TIME_INTERVAL = 900
+        private const val EXPIRE_TIME_INTERVAL = 870
 
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
