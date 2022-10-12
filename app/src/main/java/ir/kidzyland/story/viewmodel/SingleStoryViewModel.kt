@@ -49,7 +49,7 @@ class SingleStoryViewModel @Inject constructor(
 
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
-        private const val SERVER_ADDRESS_SANDBOX = "http://offline-stream.pod.ir:80/"
+        private const val SERVER_ADDRESS_SANDBOX = "http://sandbox-offline-stream.pod.ir"
     }
 
     lateinit var storyModel: StoryModel
@@ -226,7 +226,11 @@ class SingleStoryViewModel @Inject constructor(
     fun initialPlayer(activity: Activity) {
         if (dataSourceManager == null) {
             dataSourceManager =
-                ProgressiveSourceHelper.Factory(SERVER_ADDRESS_PRODUCTION)
+                ProgressiveSourceHelper.Factory(
+                    if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
+                    else
+                        SERVER_ADDRESS_PRODUCTION
+                )
                     .setListener(this@SingleStoryViewModel)
                     .setActivity(activity)
                     .createProgressiveDataSource()
@@ -311,10 +315,12 @@ class SingleStoryViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     storyRepositoryUseCase.getToken()?.let {
+                        Logger.d("Mehdi", "refreshToken() NewToken = $it")
                         updateTokenAndResume(it)
                     }
                 }
                 is Result.Error -> {
+                    Logger.d("Mehdi", "refreshToken() Error = ${result.error}")
                     handleError(result.error)
                 }
             }
@@ -340,6 +346,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun updateTokenAndResume(userToken: String) {
         storyIsLoading.value = true
         dataSourceManager?.let {
+            Logger.d("Mehdi", "updateTokenAndResume() New Token = $userToken")
             it.updateTokenAndContinue(userToken)
         }
     }
@@ -348,7 +355,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun updateProgressiveLinkAndResume(link: String) {
         storyIsLoading.value = true
         dataSourceManager?.let {
-          it.updateProgressiveLinkAndContinue(link)
+            it.updateProgressiveLinkAndContinue(link)
         }
     }
 
