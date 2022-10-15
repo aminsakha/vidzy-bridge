@@ -3,6 +3,7 @@ package ir.vidzy.app.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.databinding.RowDependentUserBinding
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.loadAvatar
@@ -53,6 +54,7 @@ class DependentUsersAdapter(
             allItems[position].selected = true
             notifyDataSetChanged()
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 

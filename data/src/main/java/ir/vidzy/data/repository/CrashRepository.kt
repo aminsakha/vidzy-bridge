@@ -11,7 +11,7 @@ class CrashRepository @Inject constructor(private val crashDataSource: CrashData
     override suspend fun reportCrash(
         title: String,
         stacktrace: String,
-        appVersion: String?,
+        appVersion: String,
         androidVersion: String?,
         deviceModel: String?,
         deviceBrand: String?

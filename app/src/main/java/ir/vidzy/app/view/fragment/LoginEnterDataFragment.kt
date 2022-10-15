@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterDataBinding
 import ir.vidzy.app.util.extension.start
@@ -104,6 +105,7 @@ class LoginEnterDataFragment : BaseFragment() {
         try {
             avatarsLoading.stop()
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 }

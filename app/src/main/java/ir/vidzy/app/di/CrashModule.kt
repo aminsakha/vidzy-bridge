@@ -34,8 +34,6 @@ class CrashModule {
 
     @Provides
     fun provideCrashDataSource(
-        crashApiService: CrashApiService,
-        userDAO: UserDAO
-    ): CrashDataSource =
-        CrashDataSource(crashApiService, userDAO)
+        crashApiService: CrashApiService
+    ): CrashDataSource = CrashDataSource(crashApiService)
 }

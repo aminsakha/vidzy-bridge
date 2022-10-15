@@ -471,9 +471,15 @@ class SingleVideoActivity : BaseActivity() {
                 }
             }
 
-            override fun onTransitionCancel(@NonNull transition: Transition?) {}
-            override fun onTransitionPause(@NonNull transition: Transition?) {}
-            override fun onTransitionResume(@NonNull transition: Transition?) {}
+            override fun onTransitionCancel(@NonNull transition: Transition?) {
+                // it is not used
+            }
+            override fun onTransitionPause(@NonNull transition: Transition?) {
+                // it is not used
+            }
+            override fun onTransitionResume(@NonNull transition: Transition?) {
+                // it is not used
+            }
         })
         TransitionManager.beginDelayedTransition(root, transition)
         val constraint = if (isFullScreen) constraint1 else constraint2

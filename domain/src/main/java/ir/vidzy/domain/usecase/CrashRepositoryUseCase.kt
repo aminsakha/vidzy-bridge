@@ -7,7 +7,7 @@ class CrashRepositoryUseCase @Inject constructor(private val iCrashRepository: I
 
     suspend fun reportCrash(title: String,
                             stacktrace: String,
-                            appVersion: String?,
+                            appVersion: String,
                             androidVersion: String?,
                             deviceModel: String?,
                             deviceBrand: String?) = iCrashRepository.reportCrash(title, stacktrace, appVersion, androidVersion, deviceModel, deviceBrand)

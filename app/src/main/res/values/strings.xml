@@ -76,8 +76,7 @@
     <string name="login_choose_parent_my_mom">مامانم</string>
     <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
-    <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
-    <string name="login_in_new_user">ثبت نام</string>
+    <string name="login_in_new_user">ایجاد حساب کاربری جدید</string>
     <string name="login_in_new_user_dialog">دریافت اشتراک ویژه</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>

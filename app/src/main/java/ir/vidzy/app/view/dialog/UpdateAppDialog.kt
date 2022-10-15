@@ -67,9 +67,11 @@ class UpdateAppDialog : BaseDialog() {
                 try {
                     YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }, 500)
         } catch (e: Exception) {
+            Logger.e(e)
         }
 
 

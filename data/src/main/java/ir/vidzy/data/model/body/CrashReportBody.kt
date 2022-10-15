@@ -1,26 +1,18 @@
 package ir.vidzy.data.model.body
 
-import com.google.gson.annotations.SerializedName
-
 data class CrashReportBody (
-    @SerializedName("crashTitle")
     val title: String,
-    @SerializedName("crashStackTrace")
-    val stacktrace: String,
-    @SerializedName("podUserID")
-    val userID: String? = "unknown",
-    val appVersion: String? = "unknown",
-    @SerializedName("osVersion")
-    val androidVersion: String? = "unknown",
-    val deviceModel: String? = "unknown",
-    val deviceBrand: String?= "unknown",
-    @SerializedName("osOrientation")
-    val orientation: String? = "unknown",
-    @SerializedName("deviceOrientation")
-    val deviceOrientation: String? = "unknown",
-    val ramFree: String? = "unknown",
-    val diskFree: String? = "unknown",
-    @SerializedName("osRooted")
-    val rooted: Boolean = false
+    val body: String,
+    val appVersion: String,
+    val _androidVersion: String? = "unknown",
+    val _deviceModel: String? = "unknown",
+    val _deviceBrand: String? = "unknown",
 ) {
+    private val metadata: Map<String, String> = mapOf(
+        Pair("messageType", "crash"),
+        Pair("androidVersion",_androidVersion ?: kotlin.run { "Empty" }),
+        Pair("deviceModel", _deviceModel ?: kotlin.run { "Empty" }),
+        Pair("deviceBrand", _deviceBrand ?: kotlin.run { "Empty" })
+    )
+
 }
