@@ -43,6 +43,16 @@ class StoryDataSource @Inject constructor(
         )
     }
 
+    /**
+     * Get searched stories
+     * @param page page number
+     */
+    suspend fun searchForStory(
+        page: Int, name: String
+    ): Result<List<SingleStory>> {
+        return remoteStoryDataSource.searchForStory(page, name)
+    }
+
 
     suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(

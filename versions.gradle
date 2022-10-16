@@ -181,8 +181,8 @@ deps.glide = glide
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 // POD offline stream
-//deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
-deps.pod_offline_stream_core = "io.github.ahd2254:offline-stream-progressive-core:$versions.pod_offline_stream"
+deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
+//deps.pod_offline_stream_core = "io.github.ahd2254:offline-stream-progressive-core:$versions.pod_offline_stream"
 
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"

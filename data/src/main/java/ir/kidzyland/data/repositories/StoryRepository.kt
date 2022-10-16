@@ -36,6 +36,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
     ): Result<List<SingleStory>> =
         storyDataSource.getStories(page = page, pageSize = pageSize, query = query, tags = tags)
 
+    override suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>> {
+        return storyDataSource.searchForStory(page, storyName)
+    }
+
     override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
         return storyDataSource.getStory(entityId)
     }
