@@ -23,6 +23,8 @@
             style="@style/ShadowLayout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:sl_shadow_radius="10dp"
+            app:sl_shadow_distance="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -57,7 +59,7 @@
                     android:layout_marginBottom="@dimen/margin_padding_small"
                     android:ellipsize="marquee"
                     android:gravity="center"
-                    android:marqueeRepeatLimit="5"
+                    android:marqueeRepeatLimit="marquee_forever"
                     android:singleLine="true"
                     android:text="@{story.persianName}"
                     app:layout_constraintBottom_toBottomOf="@id/btnOpenStory"

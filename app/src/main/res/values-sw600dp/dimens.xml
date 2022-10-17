@@ -202,7 +202,7 @@
     <dimen name="story_new_icon_width">40dp</dimen>
 
     <!-- Search-->
-    <dimen name="search_box_height">55dp</dimen>
+    <dimen name="search_box_height">40dp</dimen>
     <dimen name="row_search_story_bottom_height">20dp</dimen>
     <dimen name="search_item_height">250dp</dimen>
     <dimen name="search_item_width">185dp</dimen>
