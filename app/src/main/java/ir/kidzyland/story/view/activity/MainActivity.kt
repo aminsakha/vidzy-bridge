@@ -188,12 +188,16 @@ class MainActivity : BaseActivity() {
             }
 
             btnStoryList.setStoryClickListener {
-                startActivity(Intent(this@MainActivity, StoryListActivity::class.java))
+                StoryListActivity.showList(this@MainActivity)
+            }
+
+            btnSearch.setStoryClickListener {
+                SearchActivity.showSearch(this@MainActivity)
             }
 
             btnFavList.setStoryClickListener {
                 if (viewModel.isLoggedIn()) {
-                    startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
+                    FavouritesActivity.showFaves(this@MainActivity)
                 } else {
                     showLoginActivity(
                         true,
