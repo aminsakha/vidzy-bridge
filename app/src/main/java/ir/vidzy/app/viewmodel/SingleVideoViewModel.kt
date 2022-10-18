@@ -50,6 +50,9 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
+    var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
+
+
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -63,6 +66,10 @@ class SingleVideoViewModel @Inject constructor(
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+
+    init {
+        needRegisterAgain.value = false
+    }
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -216,7 +223,7 @@ class SingleVideoViewModel @Inject constructor(
         videoIsPlaying.postValue(false)
 
         // play next video
-        getNextVideoData(videoModel.entityId  )
+        getNextVideoData(videoModel.entityId)
     }
 
     override fun onError(errorMessage: String, errorCode: Number) {
@@ -370,12 +377,13 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
+    fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
-                   checkStreamAndPlayVideo(result.data, resetPlayer)
+                    needRegisterAgain.value = false
+                    checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
                 is Result.Error -> {
                     when (result.error) {
@@ -387,6 +395,7 @@ class SingleVideoViewModel @Inject constructor(
                             needSubscription.postValue(true)
                         }
                         else -> {
+                            needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }

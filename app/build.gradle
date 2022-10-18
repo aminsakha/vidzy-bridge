@@ -40,6 +40,9 @@ android {
             useSupportLibrary = true
         }
 
+        renderscriptTargetApi 31
+        renderscriptSupportModeEnabled true
+
     }
 
     signingConfigs {
@@ -208,6 +211,9 @@ dependencies {
 
     //  stream
     implementation deps.pod_stream
+
+    //blur view
+    implementation deps.blur_view
 }
 
 
