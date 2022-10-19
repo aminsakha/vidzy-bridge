@@ -220,5 +220,6 @@
     <dimen name="search_item_width">140dp</dimen>
     <dimen name="search_list_margin_top">40dp</dimen>
     <dimen name="search_play_button_margin_top">2dp</dimen>
+    <dimen name="single_story_retry_width">90dp</dimen>
 
 </resources>

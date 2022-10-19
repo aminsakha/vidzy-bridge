@@ -11,7 +11,7 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_base" />
+        app:srcCompat="@drawable/bg_search_base" />
 
 
     <eightbitlab.com.blurview.BlurView

@@ -50,6 +50,7 @@ class SingleStoryViewModel @Inject constructor(
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
         private const val SERVER_ADDRESS_SANDBOX = "http://sandbox-offline-stream.pod.ir"
+        private const val REFRESH_TOKEN_MAX_COUNTER = 3
     }
 
     lateinit var storyModel: StoryModel
@@ -60,6 +61,10 @@ class SingleStoryViewModel @Inject constructor(
     fun storyIsInitialized() = story.value != null
 
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val registerError: MutableLiveData<Boolean> = MutableLiveData()
+    val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
+    var resetPlayer = true
+    private var refreshTokenCounter = 0
 
     private var startPlayingTime: Long = 0
     private var storyDurationTime: Long = 0
@@ -147,7 +152,8 @@ class SingleStoryViewModel @Inject constructor(
             }
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("Mehdi", "onError SDK : updateProgressiveLinkAndResume()")
-                registerStory(storyModel.entityId, false)
+                resetPlayer = false
+                registerStory(storyModel.entityId, resetPlayer)
             }
             Constants.ERROR_CODE_TIMEOUT -> {
                 dataSourceManager?.cancelTimeOutAndContinue()
@@ -200,10 +206,11 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
+        resetPlayer = true
         showSuggestedView.value = false
         suggestedIsShow = false
         getPlayer()?.clearMediaItems()
-        registerStory(storyModel.entityId, true)
+        registerStory(storyModel.entityId, resetPlayer)
     }
 
     private fun getSuggestedStories() {
@@ -227,9 +234,9 @@ class SingleStoryViewModel @Inject constructor(
         if (dataSourceManager == null) {
             dataSourceManager =
                 ProgressiveSourceHelper.Factory(
-                    if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
-                    else
-                        SERVER_ADDRESS_PRODUCTION
+                    /*if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
+                    else*/
+                    SERVER_ADDRESS_PRODUCTION
                 )
                     .setListener(this@SingleStoryViewModel)
                     .setActivity(activity)
@@ -312,8 +319,12 @@ class SingleStoryViewModel @Inject constructor(
     private fun refreshTokenAndSetMediaSource() {
         viewModelScope.launch {
             storyIsLoading.value = true
-            when (val result = storyRepositoryUseCase.refreshToken()) {
+            slideIsLoading.value = true
+            when (val result = storyRepositoryUseCase.refreshToken().also {
+                slideIsLoading.value = false
+            }) {
                 is Result.Success -> {
+                    refreshTokenCounter = 0
                     storyRepositoryUseCase.getToken()?.let {
                         Logger.d("Mehdi", "refreshToken() NewToken = $it")
                         updateTokenAndResume(it)
@@ -321,7 +332,11 @@ class SingleStoryViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     Logger.d("Mehdi", "refreshToken() Error = ${result.error}")
-                    handleError(result.error)
+                    refreshTokenCounter++
+                    if (refreshTokenCounter <= REFRESH_TOKEN_MAX_COUNTER) {
+                        refreshTokenAndSetMediaSource()
+                    } else
+                        handleError(result.error)
                 }
             }
         }
@@ -417,8 +432,8 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun sendUserStoryInfo(duration : Long) {
-        storyDurationTime = storyModel.durationTime?.toLong()?:duration
+    fun sendUserStoryInfo(duration: Long) {
+        storyDurationTime = storyModel.durationTime?.toLong() ?: duration
         if (startPlayingTime > 0) {
             createUserStoryInfo()
             startPlayingTime = 0
@@ -446,6 +461,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStory() {
         slideIsLoading.value = true
+        getStoryError.value = false
         viewModelScope.launch {
             storyIsLoading.value = true
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
@@ -453,12 +469,14 @@ class SingleStoryViewModel @Inject constructor(
                 slideIsLoading.value = false
             }) {
                 is Result.Success -> {
+                    getStoryError.value = false
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
                     //if (!storyModel.audioFile.isNullOrBlank())
                     story.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
+                    getStoryError.value = true
                     storyIsLoading.value = false
                     handleError(result.error)
                 }
@@ -474,6 +492,7 @@ class SingleStoryViewModel @Inject constructor(
         sendPlayStoryErrorEventsOnce = true
         viewModelScope.launch {
             storyIsLoading.value = true
+            registerError.value = false
             delay(2000)
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
@@ -507,10 +526,12 @@ class SingleStoryViewModel @Inject constructor(
                         }
                         Error.Internet -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                            registerError.value = true
                         }
                         else -> {
                             registerStoryErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            registerError.value = true
                         }
                     }
                 }

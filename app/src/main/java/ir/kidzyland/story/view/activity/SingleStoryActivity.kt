@@ -134,6 +134,13 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(4f)
                 .setBlurAutoUpdate(true)
 
+            retryBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+            retryBlurView.clipToOutline = true
+            retryBlurView.setupWith(retryBlurView)
+                .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
+                .setBlurRadius(20f)
+                .setBlurAutoUpdate(true)
+
             blurView.setOnClickListener() {
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
@@ -205,7 +212,10 @@ class SingleStoryActivity : BaseActivity() {
                     hideSuggestedStories()
                     toggleShowingPlayMode(true)
                     removeSystemUi(window)
-                    viewModel.clickOnSuggestedStoryEvent(story.entityId, story.persianName.toString())
+                    viewModel.clickOnSuggestedStoryEvent(
+                        story.entityId,
+                        story.persianName.toString()
+                    )
                     viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
                     viewModel.setStory(story)
                     viewModel.getStory()
@@ -246,8 +256,8 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    private fun hideStoryTextParent (){
-        if(binding.storyTextParent.isVisible()){
+    private fun hideStoryTextParent() {
+        if (binding.storyTextParent.isVisible()) {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
         }
@@ -374,6 +384,30 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
+
+        viewModel.registerError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
+
+        viewModel.getStoryError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.getStory()
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
