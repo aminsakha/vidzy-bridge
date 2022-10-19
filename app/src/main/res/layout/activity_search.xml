@@ -69,7 +69,7 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="@dimen/search_list_margin_top"
                 android:fadingEdge="horizontal"
-                android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
+                android:fadingEdgeLength="@dimen/margin_padding_large"
                 app:layout_constraintTop_toBottomOf="@id/searchBox"
                 android:requiresFadingEdge="horizontal"
                 app:layout_constraintBottom_toBottomOf="parent"

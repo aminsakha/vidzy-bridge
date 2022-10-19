@@ -1,7 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
 import android.app.Activity
-import android.content.Context
 import android.media.session.PlaybackState
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
@@ -36,7 +35,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 
 @HiltViewModel
@@ -234,9 +232,9 @@ class SingleStoryViewModel @Inject constructor(
         if (dataSourceManager == null) {
             dataSourceManager =
                 ProgressiveSourceHelper.Factory(
-                    /*if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
-                    else*/
-                    SERVER_ADDRESS_PRODUCTION
+                    if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
+                    else
+                        SERVER_ADDRESS_PRODUCTION
                 )
                     .setListener(this@SingleStoryViewModel)
                     .setActivity(activity)

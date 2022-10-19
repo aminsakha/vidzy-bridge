@@ -60,6 +60,7 @@ class SearchActivity : BaseActivity() {
             // search list
             val layoutManager =
                 LinearLayoutManager(this@SearchActivity, LinearLayoutManager.HORIZONTAL, false)
+            layoutManager.reverseLayout = true
             searchList.layoutManager = layoutManager
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
