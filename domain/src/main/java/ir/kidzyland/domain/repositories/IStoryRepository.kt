@@ -31,6 +31,9 @@ interface IStoryRepository {
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
+    suspend fun searchForStory(page: Int, storyName: String) : Result<List<SingleStory>>
+
+
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
     suspend fun registerStory(entityId: Long): Result<StreamItem>

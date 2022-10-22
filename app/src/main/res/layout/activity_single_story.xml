@@ -102,7 +102,6 @@
         android:layout_marginRight="@dimen/margin_padding_xxxLarge"
         android:layout_marginLeft="@dimen/margin_padding_xxLarge"
         android:visibility="gone"
-        tools:visibility="visible"
         android:alpha="0"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -178,6 +177,27 @@
         app:ib_icon="@drawable/ic_story_text"
         app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintRight_toRightOf="parent" />
+
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/retryBlurView"
+        android:layout_width="@dimen/single_story_retry_width"
+        android:layout_height="@dimen/single_story_retry_width"
+        app:blurOverlayColor="@color/transparent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:visibility="gone"
+        android:background="@drawable/bg_retry"
+        >
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="@dimen/single_story_retry_width"
+        android:layout_height="@dimen/single_story_retry_width"
+        app:srcCompat="@drawable/ic_retry"
+        />
+    </eightbitlab.com.blurview.BlurView>
 
 
 

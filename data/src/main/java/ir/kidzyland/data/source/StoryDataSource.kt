@@ -13,7 +13,12 @@ class StoryDataSource @Inject constructor(
     private val remoteStoryDataSource: RemoteStoryDataSource
 ) {
 
-    fun getToken(): String? = storyPreferences.userToken
+    fun getToken(): String? {
+        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar")
+            BuildConfig.GUEST_TOKEN
+        else
+            storyPreferences.userToken
+    }
 
     suspend fun refreshToken(): Result<String> =
         remoteStoryDataSource.refreshToken(storyPreferences)
@@ -38,6 +43,16 @@ class StoryDataSource @Inject constructor(
         )
     }
 
+    /**
+     * Get searched stories
+     * @param page page number
+     */
+    suspend fun searchForStory(
+        page: Int, name: String
+    ): Result<List<SingleStory>> {
+        return remoteStoryDataSource.searchForStory(page, name)
+    }
+
 
     suspend fun getStory(entityId: Long): Result<SingleStory> =
         remoteStoryDataSource.getStory(
@@ -55,7 +70,7 @@ class StoryDataSource @Inject constructor(
         storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime : Long
+        storyDurationTime: Long
     ): Result<Unit> =
         remoteStoryDataSource.createUserGameInfo(
             entityId,

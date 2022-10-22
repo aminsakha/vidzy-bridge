@@ -172,6 +172,17 @@
         app:layout_constraintEnd_toStartOf="@id/btnFavList"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Search-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSearch"
+        style="@style/ImageButton.Home"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_search"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/homeNoData"

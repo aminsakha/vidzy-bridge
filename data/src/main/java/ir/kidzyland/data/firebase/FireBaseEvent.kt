@@ -39,6 +39,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
         private const val FIREBASE_CLICK_ON_SUGGESTED_STORY = "click_on_suggested_story"
+        private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
+        private const val FIREBASE_OPEN_STORY_FROM_SEARCH_PAGE = "open_story_from_search_page"
 
 
         // Ad trace
@@ -63,6 +65,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
         private const val AD_TRACE_CLICK_ON_SUGGESTED_STORY = "w3ja5a"
+        private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
+        private const val AD_TRACE_OPEN_STORY_FROM_SEARCH_PAGE = "4vi7j2"
 
 
     }
@@ -279,6 +283,27 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :getToken()")
         sendFirebaseEvent(FIREBASE_GET_TOKEN)
         sendAdTraceEvent(AD_TRACE_GET_TOKEN)
+    }
+
+    fun openStoryFromSearchPageEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :openStoryFromSearchPageEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_OPEN_STORY_FROM_SEARCH_PAGE, bundle)
+
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_OPEN_STORY_FROM_SEARCH_PAGE, hashMap)
+    }
+
+    fun openSearchPage() {
+        Logger.d(ANALYTICS_EVENTS, " :openSearchPage()")
+        sendFirebaseEvent(FIREBASE_OPEN_SEARCH_PAGE)
+        sendAdTraceEvent(AD_TRACE_OPEN_SEARCH_PAGE)
     }
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {

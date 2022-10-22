@@ -98,8 +98,7 @@ class MainActivity : BaseActivity() {
             binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
             binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
             binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
-        }
-        else{
+        } else {
             binding.bgAnim.show()
             binding.bgAnim.start()
         }
@@ -183,17 +182,22 @@ class MainActivity : BaseActivity() {
     private fun initView() {
         binding.apply {
             // toggle bg song
+
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
             }
 
             btnStoryList.setStoryClickListener {
-                startActivity(Intent(this@MainActivity, StoryListActivity::class.java))
+                StoryListActivity.showList(this@MainActivity)
+            }
+
+            btnSearch.setStoryClickListener {
+                SearchActivity.showSearch(this@MainActivity)
             }
 
             btnFavList.setStoryClickListener {
                 if (viewModel.isLoggedIn()) {
-                    startActivity(Intent(this@MainActivity, FavouritesActivity::class.java))
+                    FavouritesActivity.showFaves(this@MainActivity)
                 } else {
                     showLoginActivity(
                         true,
@@ -211,6 +215,19 @@ class MainActivity : BaseActivity() {
             }
         }
 
+    }
+
+
+    private fun animateStoryListButton() {
+        try {
+            YoYo.with(Techniques.Tada)
+                .delay(10000)
+                .duration(1500)
+                .repeat(5)
+                .playOn(binding.btnStoryList)
+        } catch (e: Exception) {
+
+        }
     }
 
     private fun initObservers() {
@@ -320,6 +337,7 @@ class MainActivity : BaseActivity() {
     @SuppressLint("ClickableViewAccessibility")
     private fun animateScreenForFirstTime() {
         if (viewModel.runAnimateForFirstTime) {
+            animateStoryListButton()
             viewModel.runAnimateForFirstTime = false
             binding.scrollView.apply {
                 isSmoothScrollingEnabled = true

@@ -30,6 +30,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
+
+    suspend fun searchForStory(page: Int, storyName: String) =
+        iStoryRepository.searchForStory(page, storyName)
+
+
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
     suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)

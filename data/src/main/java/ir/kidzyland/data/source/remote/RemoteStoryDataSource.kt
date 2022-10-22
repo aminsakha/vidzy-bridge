@@ -170,9 +170,9 @@ class RemoteStoryDataSource @Inject constructor(
     private suspend fun getStoriesResponseByAuthStatus(
         isLoggedIn: Boolean,
         page: Int,
-        pageSize: Int,
-        query: String?,
-        tags: List<String>?
+        pageSize: Int = 9,
+        query: String? = null,
+        tags: List<String>? = null
     ): GenericResponse<StoryListResponse> {
         return if (isLoggedIn)
             storyApiService.getAllAudioStories(
@@ -226,6 +226,38 @@ class RemoteStoryDataSource @Inject constructor(
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * Search For stories
+     */
+    suspend fun searchForStory(page: Int, name: String): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                isLoggedIn = storyPreferences.isUserLoggedIn(),
+                page = page,
+                query = name
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
             }
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)

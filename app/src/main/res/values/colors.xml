@@ -94,6 +94,7 @@
     <!--Blue-->
     <color name="blue_300">#64B5F6</color>
     <color name="blue_500">#2196F3</color>
+    <color name="blue_600">#2E82DA</color>
     <color name="blue_700">#1976D2</color>
     <color name="blue_900">#0D47A1</color>
 
