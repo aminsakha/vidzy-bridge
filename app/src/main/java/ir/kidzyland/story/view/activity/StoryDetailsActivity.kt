@@ -17,8 +17,7 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.URLEncoder
 
 @AndroidEntryPoint
@@ -91,7 +90,7 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.story.observe(this) { story ->
             story?.let {
                 initView()
-                lifecycleScope.launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     delay(500)
                     MusicManager.getInstance().playStoryTitle(story.audioTitle)
                 }
