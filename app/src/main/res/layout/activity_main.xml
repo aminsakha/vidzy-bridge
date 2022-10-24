@@ -13,6 +13,17 @@
         app:srcCompat="@drawable/bg_background"
         android:scaleType="centerCrop"/>
 
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/downloadList"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/margin_padding_small"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:background="@color/black_transparent_30"
+        app:ib_icon="@drawable/ic_download_files"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
 
     <!--Lists-->
     <androidx.recyclerview.widget.RecyclerView

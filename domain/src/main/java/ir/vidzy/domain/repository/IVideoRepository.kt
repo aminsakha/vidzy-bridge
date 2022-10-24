@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
+import kotlinx.coroutines.flow.Flow
 
 
 interface IVideoRepository {
@@ -30,11 +31,19 @@ interface IVideoRepository {
 
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
-    suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
+    suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
 
-    suspend fun saveVideo(video: Video) : Boolean
+    suspend fun saveVideo(video: Video): Boolean
 
-    suspend fun getAllCachedVideo() : Result<List<Video>>
+    suspend fun getAllCachedVideo(): Result<List<Video>>
+
+    suspend fun getVideoDownloadingId(entityId: Long): Int?
+
+    fun getAllDownloadVideo(): Flow<List<Video>>
+
+    suspend fun removeVideo(video: Video):Boolean
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
 
     /**
      * Stream
@@ -43,8 +52,7 @@ interface IVideoRepository {
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
-    suspend fun isVideoExist(entityId : Long):Boolean
-
+    suspend fun isVideoExist(entityId: Long): Boolean
 
 
     /**

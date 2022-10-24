@@ -17,6 +17,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.view.activity.SplashActivity
+import javax.annotation.meta.TypeQualifierNickname
 
 object NotificationManager {
 
@@ -105,15 +106,18 @@ object NotificationManager {
         notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build())
     }
 
-    fun cancelNotification(){
+    fun cancelNotification() {
         notificationManager.cancel(DAILY_NOTIFICATION_ID)
     }
 
-    fun updateNotificationProgressBar(updatedValue: Int) {
+    fun updateNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long) {
         if (::notificationManager.isInitialized && ::notification.isInitialized) {
             notification.setProgress(100, updatedValue, false)
-                        .setOnlyAlertOnce(true)
+                .setOnlyAlertOnce(true)
             notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build());
+
+            val show = "${downloaded/(1024*1024)} / ${all/(1024*1024)} MB"
+            notification.setContentTitle(show)
         }
     }
 

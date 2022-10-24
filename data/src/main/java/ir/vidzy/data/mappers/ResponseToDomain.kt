@@ -20,7 +20,7 @@ internal fun ConfirmOTPResponse.toDomain(): User {
     )
 }
 
-internal fun CreateChildResponse.toDomain():User{
+internal fun CreateChildResponse.toDomain(): User {
     return User(
         userId = userId,
         token = accessToken,
@@ -129,7 +129,9 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        videoHash = videoHash
+        videoHash = videoHash,
+        null,
+        null, null,
     )
 }
 
@@ -177,6 +179,10 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
     Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
+
+internal fun DownloadItem.toDomain(token:String): DownloadStream {
+    return DownloadStream(progressiveLink, videoHash, size,token)
+}
 
 /**
  * Update App

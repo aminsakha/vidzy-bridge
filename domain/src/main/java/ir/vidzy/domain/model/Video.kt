@@ -12,6 +12,11 @@ data class Video(
     override val thumbnail: String?,
     val isFaved: Boolean,
     val videoHash: String?,
+    val downloadId: Int?,
+    val isDownloaded: Boolean?,
+    val downloadedBytes: Long? = 0,
+    val allBytes: Long? = 0,
+    val downloadLink: String? = null
 ) : Product()
 
 data class VideoGroup(val title: String, val items: List<Video>)

@@ -90,7 +90,6 @@ class SingleVideoActivity : BaseActivity() {
         videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
 
         handleIntentData()
-        viewModel.initializeVideoDownloader(applicationContext)
         initViews()
         initObservers()
     }
@@ -171,7 +170,9 @@ class SingleVideoActivity : BaseActivity() {
 
         // download
         downloadBtn.setVidzyClickListener {
-            viewModel.downloadVideoFile(applicationContext)
+            Log.d("downloadVideoFile", "setVidzyClickListener ")
+
+            viewModel.getDownloadDetail(this)
         }
     }
 
@@ -494,6 +495,7 @@ class SingleVideoActivity : BaseActivity() {
         if (isFullScreen) {
             animateVideoToFullscreenAndBack()
         } else {
+            viewModel.onBackHandle()
             showMainActivity()
         }
 

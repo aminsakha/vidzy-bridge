@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -75,6 +76,10 @@ class MainActivity : BaseActivity() {
         // collection
         btnShowCollection.setVidzyClickListener {
             showCollectionActivity()
+        }
+
+        downloadList.setVidzyClickListener {
+            startActivity(Intent(this, DownloadVideoActivity::class.java))
         }
 
         // favourites products

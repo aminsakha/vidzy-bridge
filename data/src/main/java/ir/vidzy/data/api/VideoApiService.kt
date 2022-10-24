@@ -2,10 +2,7 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.api.middleware.UseGuestToken
-import ir.vidzy.data.model.response.HomePageItem
-import ir.vidzy.data.model.response.HomePageListItem
-import ir.vidzy.data.model.response.StreamItem
-import ir.vidzy.data.model.response.VideoItem
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -93,7 +90,7 @@ interface VideoApiService {
      */
     @GET("api/product/getAllProducts")
     suspend fun getFreeVideos(
-        @Query("offset") offset: Int ,
+        @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("priceFrom") priceFrom: Int,
         @Query("priceTo") priceTo: Int
@@ -106,7 +103,7 @@ interface VideoApiService {
     @GET("api/product/getUserProductFavoriteList")
     suspend fun getFavourites(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int= 50,
+        @Query("size") pageSize: Int = 50,
     ): GenericResponse<VideoItem>
 
     @NeedAuthentication
@@ -148,4 +145,12 @@ interface VideoApiService {
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
     ): GenericResponse<StreamItem>
+
+
+    @NeedAuthentication
+    @GET("api/stream/download-request")
+    suspend fun downloadRequest(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") videoQuality: Int
+    ) : GenericResponse<DownloadItem>
 }

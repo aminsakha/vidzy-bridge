@@ -30,6 +30,11 @@ internal fun VideoEntity.toDomain(): Video {
         hasSubscription,
         thumbnail,
         false,
-        videoHash
+        videoHash,
+        downloadId,
+        isDownloaded,
+        downloadedBytes = downloadedBytes,
+        allBytes,
+        downloadLink
     )
 }

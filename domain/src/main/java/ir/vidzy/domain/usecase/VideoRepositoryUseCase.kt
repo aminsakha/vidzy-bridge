@@ -42,7 +42,16 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getAllCachedVideo() = iVideoRepository.getAllCachedVideo()
 
+    operator fun invoke() = iVideoRepository.getAllDownloadVideo()
+
     suspend fun isVideoExist(entityId: Long) = iVideoRepository.isVideoExist(entityId)
+
+    suspend fun getVideoDownloadingId(entityId: Long) =
+        iVideoRepository.getVideoDownloadingId(entityId)
+
+    suspend fun removeVideo(video: Video) = iVideoRepository.removeVideo(video)
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int) = iVideoRepository.downloadRequest(entityId, videoQuality)
 
 
     /**

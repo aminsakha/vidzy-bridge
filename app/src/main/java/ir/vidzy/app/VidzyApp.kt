@@ -8,6 +8,7 @@ import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
+import ir.vidzy.app.helper.DownloadHelper
 import ir.vidzy.app.util.extension.ImageSize
 import ir.vidzy.app.util.extension.getImageSizeBaseOnDensity
 
@@ -23,7 +24,7 @@ class VidzyApp : Application() {
         super.onCreate()
 
         CheckConnectivityModule.initialize(applicationContext)
-
+        DownloadHelper.initializeDownloader(applicationContext)
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
@@ -40,7 +41,7 @@ class VidzyApp : Application() {
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
     }
 
-    inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {
+    inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {
         override fun onActivityCreated(p0: Activity, p1: Bundle?) {
         }
 

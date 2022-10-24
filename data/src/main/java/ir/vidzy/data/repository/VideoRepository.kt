@@ -4,6 +4,7 @@ import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) :
@@ -52,6 +53,25 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun getAllCachedVideo(): Result<List<Video>> {
         return videoDataSource.getAllCachedVideo()
+    }
+
+    override fun getAllDownloadVideo(): Flow<List<Video>> {
+        return videoDataSource.getAllDownloadVideo()
+    }
+
+    override suspend fun removeVideo(video: Video):Boolean {
+        return videoDataSource.removeVideo(video)
+    }
+
+    override suspend fun downloadRequest(
+        entityId: Long,
+        videoQuality: Int
+    ): Result<DownloadStream> {
+        return videoDataSource.downloadRequest(entityId, videoQuality)
+    }
+
+    override suspend fun getVideoDownloadingId(entityId: Long): Int? {
+        return videoDataSource.getVideoDownloadingId(entityId)
     }
 
 

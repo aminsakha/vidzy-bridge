@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import ir.vidzy.data.model.entity.VideoEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface VideoDAO {
@@ -12,8 +13,11 @@ interface VideoDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveVideo(videoEntity: VideoEntity)
 
+    @Query("SELECT * FROM VideoEntity WHERE isDownloaded = 1")
+    suspend fun getAllDownloadedVideos(): List<VideoEntity>?
+
     @Query("SELECT * FROM VideoEntity")
-    suspend fun getAll(): List<VideoEntity>?
+    fun getAllVideos(): Flow<List<VideoEntity>?>
 
     @Query("DELETE FROM VideoEntity WHERE videoHash = :videoHash")
     suspend fun remove(videoHash: String)
@@ -23,9 +27,13 @@ interface VideoDAO {
     suspend fun necessaryRemove()
 
     @Query("SELECT EXISTS(SELECT * FROM videoentity WHERE entityId = :entityId)")
-    fun isVideoExist(entityId : Long) : Boolean
+    fun isVideoExist(entityId: Long): Boolean
 
     @Query("SELECT * FROM videoentity WHERE id NOT IN (SELECT id from videoentity ORDER BY id DESC LIMIT 5)")
-    suspend fun getExtraVideos() :List<VideoEntity>
+    suspend fun getExtraVideos(): List<VideoEntity>
+
+    @Query("SELECT downloadId FROM videoentity WHERE entityId = :entityId AND isDownloaded=:isDownloaded LIMIT 1")
+    fun getVideoDownloadingId(entityId: Long, isDownloaded: Boolean = false): Int?
+
 
 }

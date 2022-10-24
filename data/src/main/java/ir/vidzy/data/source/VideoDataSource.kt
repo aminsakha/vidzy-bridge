@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import android.util.Log
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
@@ -12,7 +13,8 @@ import ir.vidzy.data.util.FileUtil
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
-import java.io.File
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -202,6 +204,35 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
+        Log.d(
+            "DownloadHelper",
+            "entity id is :  $entityId   , token is  :  ${vidzyPreferences.userToken}"
+        )
+        return when (val response =
+            videoApiService.downloadRequest(entityId, videoQuality)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { item ->
+                    return vidzyPreferences.userToken?.let {
+                        Result.Success(item.toDomain(it))
+                    } ?: kotlin.run {
+                        Result.Error(Error.NotLoggedIn)
+                    }
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
     suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
         return when (val response =
             videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
@@ -270,9 +301,15 @@ class VideoDataSource @Inject constructor(
         //save video model to db
         videoDAO.saveVideo(video.toEntity())
         //delete extra files
-        deleteExtraDownloadedVideos()
+//        deleteExtraDownloadedVideos()
         //delete extra records
-        videoDAO.necessaryRemove()
+//        videoDAO.necessaryRemove()
+        return true
+    }
+
+    suspend fun removeVideo(video: Video): Boolean {
+        videoDAO.remove(video.videoHash!!)
+        fileUtil.deleteFile("${video.name}.mp4")
         return true
     }
 
@@ -284,12 +321,17 @@ class VideoDataSource @Inject constructor(
     }
 
     suspend fun getAllCachedVideo(): Result<List<Video>> {
-        val result = videoDAO.getAll()
+        val result = videoDAO.getAllDownloadedVideos()
         return result?.let {
             Result.Success(result.map { item -> item.toDomain() })
         } ?: kotlin.run {
             Result.Error(Error.NotFound)
         }
+    }
+
+    fun getAllDownloadVideo(): Flow<List<Video>> {
+        return videoDAO.getAllVideos().map { list -> list!!.map { item -> item.toDomain() } }
+
     }
 
     suspend fun isVideoExist(entityId: Long): Boolean {
@@ -298,6 +340,10 @@ class VideoDataSource @Inject constructor(
 
     fun getRootDirPath(): String? {
         return fileUtil.getRootDirPath()
+    }
+
+    suspend fun getVideoDownloadingId(entityId: Long): Int? {
+        return videoDAO.getVideoDownloadingId(entityId)
     }
 
 }

@@ -20,6 +20,9 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
+        <activity
+            android:name=".view.activity.DownloadVideoActivity"
+            android:exported="false" />
         <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
@@ -36,7 +39,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".view.activity.MainActivity"
             android:exported="true"
@@ -112,9 +114,7 @@
         <activity
             android:name=".view.activity.CollectionActivity"
             android:exported="false"
-            android:screenOrientation="landscape" />
-
-        <!-- file provider -->
+            android:screenOrientation="landscape" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -123,9 +123,7 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
-        </provider>
-
-        <!-- firebase -->
+        </provider> <!-- firebase -->
         <service
             android:name=".notification.FirebaseMessagingService"
             android:enabled="true"
@@ -133,19 +131,13 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service>
-
-        <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
+        </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_notification_small" />
-
-        <!-- Set color used with incoming notification messages -->
+            android:resource="@mipmap/ic_notification_small" /> <!-- Set color used with incoming notification messages -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/color_accent" />
-
-        <!-- AdTrace -->
+            android:resource="@color/color_accent" /> <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
             android:exported="true"

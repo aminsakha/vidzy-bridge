@@ -1,10 +1,11 @@
 package ir.vidzy.data.model.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 
-@Entity(tableName = "VideoEntity")
+@Entity(tableName = "VideoEntity", indices = [Index(value = ["entityId"], unique = true)])
 data class VideoEntity(
     val postId: Long,
     val entityId: Long,
@@ -13,6 +14,11 @@ data class VideoEntity(
     val hasSubscription: Boolean,
     val thumbnail: String?,
     val videoHash: String?,
+    val downloadId: Int,
+    val isDownloaded: Boolean,
+    val downloadedBytes: Long,
+    val allBytes: Long,
+    val downloadLink: String?,
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
 )

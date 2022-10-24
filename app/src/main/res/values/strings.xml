@@ -125,7 +125,6 @@
     <string name="season_there_is_problem">مشکلی پیش آمده است ! نمی توانید این صفحه را مشاهده کنید. </string>
 
 
-
     <!--Single Video-->
     <string name="video_added_to_favourite">رفت تو لیست کارتون‌هایی که دوست داری</string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
@@ -189,6 +188,7 @@
     <!--free videos-->
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
+    <string name="downdoads">دانلودها</string>
 
 
 </resources>

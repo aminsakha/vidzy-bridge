@@ -20,6 +20,16 @@ internal fun User.toEntity(): UserEntity {
 
 internal fun Video.toEntity(): VideoEntity {
     return VideoEntity(
-        postId, entityId, name, description, hasSubscription, thumbnail, videoHash
+        postId,
+        entityId,
+        name,
+        description,
+        hasSubscription,
+        thumbnail,
+        videoHash,
+        downloadId!!,
+        isDownloaded!!,
+        downloadedBytes!!,
+        allBytes!!, downloadLink
     )
 }
