@@ -40,6 +40,9 @@ android {
             useSupportLibrary = true
         }
 
+        renderscriptTargetApi 31
+        renderscriptSupportModeEnabled true
+
     }
 
     signingConfigs {
@@ -59,16 +62,16 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
+            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
-            buildConfigField "String", "BASE_URL", BASE_URL
+/*            buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL*/
         }
 
         release {
@@ -208,6 +211,9 @@ dependencies {
 
     //  stream
     implementation deps.pod_stream
+
+    //blur view
+    implementation deps.blur_view
 }
 
 

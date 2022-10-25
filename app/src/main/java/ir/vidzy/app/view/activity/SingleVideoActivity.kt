@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -112,6 +113,22 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        //register blur view
+        registerBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+        registerBlurView.clipToOutline = true
+        registerBlurView.setupWith(playerParent)
+            .setBlurAlgorithm(RenderScriptBlur(this))
+            .setBlurRadius(4f)
+            .setBlurEnabled(true)
+            .setBlurAutoUpdate(true)
+
+        registerBtn.setVidzyClickListener {
+            viewModel.registerVideo(viewModel.videoModel.entityId, false)
+            registerBlurView.gone()
+        }
+
+
         setPLayerRoundCorner()
         btnBack.setVidzyClickListener {
             if (!isFullScreen)
@@ -331,8 +348,10 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.videoIsLoading.observe(this) {
             videoLoading.changeState(it)
-            if (it)
+            if (it){
                 btnVideoAction.hide()
+                registerBlurView.gone()
+            }
         }
 
         viewModel.needSubscription.observe(this) { locked ->
@@ -350,6 +369,14 @@ class SingleVideoActivity : BaseActivity() {
             } else {
                 if (!viewModel.isVideoLoading())
                     disableKeepScreenOn()
+            }
+        }
+
+        viewModel.needRegisterAgain.observe(this) { state ->
+            if (state) {
+                registerBlurView.show()
+            } else {
+                registerBlurView.gone()
             }
         }
 
@@ -474,9 +501,11 @@ class SingleVideoActivity : BaseActivity() {
             override fun onTransitionCancel(@NonNull transition: Transition?) {
                 // it is not used
             }
+
             override fun onTransitionPause(@NonNull transition: Transition?) {
                 // it is not used
             }
+
             override fun onTransitionResume(@NonNull transition: Transition?) {
                 // it is not used
             }

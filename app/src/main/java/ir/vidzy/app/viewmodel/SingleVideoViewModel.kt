@@ -8,14 +8,12 @@ import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
-import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -43,6 +41,7 @@ class SingleVideoViewModel @Inject constructor(
 
     private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
+    private lateinit var refreshTokenJob: Job
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
@@ -51,6 +50,9 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
+    var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
+
+
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -59,9 +61,15 @@ class SingleVideoViewModel @Inject constructor(
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
+    private var isAllowedRefreshToken = true
+
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+
+    init {
+        needRegisterAgain.value = false
+    }
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -82,7 +90,7 @@ class SingleVideoViewModel @Inject constructor(
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
-
+        podStreamer?.stop()
         initialPlayer(videoWebView)
 
         this.videoModel = videoModel
@@ -198,13 +206,29 @@ class SingleVideoViewModel @Inject constructor(
         videoIsPlaying.postValue(true)
     }
 
+    override fun onConnectionFailed() {
+//        errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network))
+
+    }
+
+    override fun onConnectionSuccess() {
+//        messageEvent.value = MessageEvent(textRes = R.string.video_internet_is_connected)
+
+    }
+
     override fun onEndVideo(content: String) {
         Logger.d("video End, videoHash is: $content")
+
         eventManager.videoEndEvent()
         videoIsPlaying.postValue(false)
 
         // play next video
-        getNextVideoData(videoModel.entityId  )
+        getNextVideoData(videoModel.entityId)
+    }
+
+    override fun onError(errorMessage: String, errorCode: Number) {
+        handleVideoError(errorCode.toInt())
+        videoIsLoading.postValue(false)
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
@@ -219,20 +243,6 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
-        val videoErrorModel: VideoErrorModel? = try {
-            Gson().fromJson(content, VideoErrorModel::class.java)
-        } catch (e: java.lang.Exception) {
-            null
-        }
-        videoErrorModel?.let {
-            handleVideoError(it.errorCode)
-        } ?: run {
-            if (videoIsPlaying.value == false) {
-                eventManager.videoErrorEvent()
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
-            }
-        }
-        videoIsLoading.postValue(false)
     }
 
     override fun onFullScreenChange(isFullScreen: Boolean) {
@@ -243,7 +253,8 @@ class SingleVideoViewModel @Inject constructor(
     private fun handleVideoError(errorCode: Int) {
         when (errorCode) {
             HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                refreshTokenAndSetMediaSource()
+//                refreshTokenAndSetMediaSource()
+                refreshTokenChecking()
             }
             else -> {
                 eventManager.videoErrorEvent()
@@ -253,16 +264,29 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun refreshTokenAndSetMediaSource() {
-        viewModelScope.launch {
-            videoIsLoading.value = true
-            when (val result = videoRepositoryUseCase.refreshToken()) {
+        val token = videoRepositoryUseCase.getToken()
+        refreshTokenJob = viewModelScope.launch {
+            when (val result =
+                videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    registerVideo(videoModel.entityId, true)
+                    if (result.data != token) {
+                        podStreamer?.setToken(result.data)
+                    }
                 }
                 is Result.Error -> {
                     handleError(result.error)
                 }
             }
+        }
+    }
+
+    private fun refreshTokenChecking() {
+        if (::refreshTokenJob.isInitialized) {
+            if (!refreshTokenJob.isActive) {
+                refreshTokenAndSetMediaSource()
+            }
+        } else {
+            refreshTokenAndSetMediaSource()
         }
     }
 
@@ -353,12 +377,12 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
+    fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
-            delay(2000)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
+                    needRegisterAgain.value = false
                     checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
                 is Result.Error -> {
@@ -371,6 +395,7 @@ class SingleVideoViewModel @Inject constructor(
                             needSubscription.postValue(true)
                         }
                         else -> {
+                            needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }
@@ -380,7 +405,6 @@ class SingleVideoViewModel @Inject constructor(
             videoIsLoading.postValue(false)
         }
     }
-
 
     private suspend fun checkStreamAndPlayVideo(stream: Stream, resetPlayer: Boolean) {
         stream.apply {
