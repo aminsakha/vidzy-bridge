@@ -119,22 +119,12 @@
             android:visibility="gone"
             app:ib_icon="@drawable/ic_lock_button" />
 
-<!--        <View
-            android:id="@+id/registerHolder"
-            android:layout_width="90dp"
-            android:layout_height="90dp"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/registerView"
+            android:layout_width="@dimen/single_register_again_width"
+            android:layout_height="@dimen/single_register_again_height"
             android:layout_centerInParent="true"
-            android:background="@drawable/bg_selected_avatar" />-->
-
-        <eightbitlab.com.blurview.BlurView
-            android:id="@+id/registerBlurView"
-            android:layout_width="90dp"
-            android:layout_height="90dp"
-            android:layout_centerInParent="true"
-            android:padding="10dp"
-            android:visibility="gone"
-            android:background="@drawable/bg_selected_avatar"
-            app:blurOverlayColor="@color/transparent">
+            android:background="@drawable/bg_selected_avatar" >
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/registerBtn"
@@ -142,7 +132,7 @@
                 android:layout_height="match_parent"
                 android:src="@drawable/ic_register_retry" />
 
-        </eightbitlab.com.blurview.BlurView>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
 
         <com.airbnb.lottie.LottieAnimationView
