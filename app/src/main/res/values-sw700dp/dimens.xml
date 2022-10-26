@@ -178,6 +178,8 @@
     <dimen name="single_video_relative_videos_holder_width">308dp</dimen>
     <dimen name="single_video_relative_videos_holder_padding">6dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
+    <dimen name="single_register_again_width">140dp</dimen>
+    <dimen name="single_register_again_height">140dp</dimen>
 
     <!--Search-->
     <dimen name="search_box_height">70dp</dimen>

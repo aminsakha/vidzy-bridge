@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -114,18 +113,9 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
-        //register blur view
-        registerBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
-        registerBlurView.clipToOutline = true
-        registerBlurView.setupWith(playerParent)
-            .setBlurAlgorithm(RenderScriptBlur(this))
-            .setBlurRadius(4f)
-            .setBlurEnabled(true)
-            .setBlurAutoUpdate(true)
-
         registerBtn.setVidzyClickListener {
             viewModel.registerVideo(viewModel.videoModel.entityId, false)
-            registerBlurView.gone()
+            registerView.gone()
         }
 
 
@@ -284,6 +274,7 @@ class SingleVideoActivity : BaseActivity() {
         if (!isFullScreen && !isFullScreenForFirstTime)
             animateVideoToFullscreenAndBack()
         videoImage.gone()
+        registerView.gone()
         videoLoading.stop()
         btnVideoAction.hide()
         keepScreenOn()
@@ -350,7 +341,7 @@ class SingleVideoActivity : BaseActivity() {
             videoLoading.changeState(it)
             if (it){
                 btnVideoAction.hide()
-                registerBlurView.gone()
+                registerView.gone()
             }
         }
 
@@ -374,9 +365,9 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.needRegisterAgain.observe(this) { state ->
             if (state) {
-                registerBlurView.show()
+                registerView.show()
             } else {
-                registerBlurView.gone()
+                registerView.gone()
             }
         }
 
