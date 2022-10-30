@@ -14,6 +14,14 @@ interface IStoryRepository {
     suspend fun refreshToken(): Result<String>
 
 
+    suspend fun createUserStoryInfo(
+        entityId: Long,
+        storyName: String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime: Long
+    ): Result<Unit>
+
     suspend fun getAllAudioStories(
         page: Int,
         pageSize: Int,
@@ -23,13 +31,16 @@ interface IStoryRepository {
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
+    suspend fun searchForStory(page: Int, storyName: String) : Result<List<SingleStory>>
+
+
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
-    suspend fun registerStory (entityId: Long) : Result<StreamItem>
+    suspend fun registerStory(entityId: Long): Result<StreamItem>
 
-    suspend fun getSuggestedStories() : Result<List<SingleStory>>
+    suspend fun getSuggestedStories(): Result<List<SingleStory>>
 
-    fun canPlayStory() : Boolean
+    fun canPlayStory(): Boolean
 
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 

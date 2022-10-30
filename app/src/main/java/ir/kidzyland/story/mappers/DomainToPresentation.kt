@@ -97,6 +97,7 @@ internal fun SingleStory.toPresentation(): StoryModel {
         studio = studio,
         summaryFile = summaryFile,
         text = text,
-        isFaved = isFaved
+        isFaved = isFaved,
+        durationTime = durationTime
     )
 }

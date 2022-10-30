@@ -63,6 +63,6 @@ class ProfileModule {
         )
 
     @Provides
-    fun provideCachedProfileDataSource(cacher: Cacher): CachedProfileDataSource =
-        CachedProfileDataSource(cacher)
+    fun provideCachedProfileDataSource(cacher: Cacher, storyPreferences: StoryPreferences, userDAO: UserDAO): CachedProfileDataSource =
+        CachedProfileDataSource(cacher, storyPreferences, userDAO)
 }

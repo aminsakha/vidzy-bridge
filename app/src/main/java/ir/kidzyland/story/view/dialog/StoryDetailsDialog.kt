@@ -18,7 +18,10 @@ import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
@@ -33,6 +36,7 @@ class StoryDetailsDialog : BaseDialog() {
     private var isLogin: Boolean = false
     private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
+    private var playTitleOnce: Boolean = false
 
     fun setValues(
         storyModel: StoryModel,
@@ -74,9 +78,12 @@ class StoryDetailsDialog : BaseDialog() {
     override fun onResume() {
         super.onResume()
 
-        lifecycleScope.launch {
-            delay(500)
-            MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+        if (!playTitleOnce) {
+            playTitleOnce = true
+            CoroutineScope(Dispatchers.IO).launch {
+                delay(500)
+                MusicManager.getInstance().playStoryTitle(storyModel?.audioTitle)
+            }
         }
     }
 
@@ -131,16 +138,16 @@ class StoryDetailsDialog : BaseDialog() {
                 }
             }
 
-//            btnShareStory.setStoryClickListener {
-//                storyModel?.let {
-//                    onShareClick(it.entityId, it.persianName.toString())
-//                }
-//                activity?.sharePost(
-//                    getString(R.string.story_share_description, storyModel?.persianName)
-//                            + "\r\n"
-//                            + shareUrl()
-//                )
-//            }
+            btnShareStory.setStoryClickListener {
+                storyModel?.let {
+                    onShareClick(it.entityId, it.persianName.toString())
+                }
+                activity?.sharePost(
+                    getString(R.string.story_share_description, storyModel?.persianName)
+                            + "\r\n"
+                            + shareUrl()
+                )
+            }
 
 
             btnCloseDialog.setStoryClickListener {

@@ -30,6 +30,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.*
+import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
 import java.util.*
@@ -133,6 +134,13 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(4f)
                 .setBlurAutoUpdate(true)
 
+            retryBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+            retryBlurView.clipToOutline = true
+            retryBlurView.setupWith(retryBlurView)
+                .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
+                .setBlurRadius(20f)
+                .setBlurAutoUpdate(true)
+
             blurView.setOnClickListener() {
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
@@ -204,7 +212,11 @@ class SingleStoryActivity : BaseActivity() {
                     hideSuggestedStories()
                     toggleShowingPlayMode(true)
                     removeSystemUi(window)
-                    viewModel.clickOnSuggestedStoryEvent(story.entityId, story.persianName.toString())
+                    viewModel.clickOnSuggestedStoryEvent(
+                        story.entityId,
+                        story.persianName.toString()
+                    )
+                    viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
                     viewModel.setStory(story)
                     viewModel.getStory()
                 })
@@ -244,8 +256,8 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    private fun hideStoryTextParent (){
-        if(binding.storyTextParent.isVisible()){
+    private fun hideStoryTextParent() {
+        if (binding.storyTextParent.isVisible()) {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
         }
@@ -317,15 +329,6 @@ class SingleStoryActivity : BaseActivity() {
 
     }
 
-    private fun playStory() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.playStory()
-            binding.storyView.setBackgroundResource(R.color.transparent)
-        } else {
-            showLoginActivity(true)
-        }
-    }
-
     private fun setNotPlayVideo() {
         binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
@@ -349,6 +352,10 @@ class SingleStoryActivity : BaseActivity() {
             player = viewModel.getPlayer()
             exo_stop.setOnClickListener {
                 viewModel.stopPlayer()
+            }
+
+            exo_play.setOnClickListener {
+                viewModel.playStory()
             }
 
         }
@@ -378,6 +385,30 @@ class SingleStoryActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
+        viewModel.registerError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
+
+        viewModel.getStoryError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.getStory()
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
+
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }
@@ -391,13 +422,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.slideIsLoading.observe(this) { isLoading ->
             if (isLoading)
                 showLoadingDialog()
-            else
+            else {
                 hideLoadingDialog()
-        }
-
-        viewModel.pausePlayer.observe(this){
-            if(it){
-                viewModel.pausePlayer()
+                removeSystemUi(window)
             }
         }
 
@@ -488,7 +515,7 @@ class SingleStoryActivity : BaseActivity() {
 
 
     override fun onDestroy() {
-        viewModel.releasePlayer()
+        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
         super.onDestroy()
     }
 

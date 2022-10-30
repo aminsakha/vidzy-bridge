@@ -20,6 +20,8 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.extension.containForbiddenNames
 import ir.kidzyland.story.view.utils.extension.containPhoneNumber
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -67,17 +69,18 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+        profileRepositoryUseCase.getProfile(false).onEach { result ->
+            when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profile.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
-                    notLoggedIn.value = true
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
                 }
             }
-        }
+        }.launchIn(viewModelScope)
     }
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)

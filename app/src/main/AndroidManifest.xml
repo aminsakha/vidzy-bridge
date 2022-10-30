@@ -26,7 +26,6 @@
     <activity
             android:name=".view.activity.StoryDetailsActivity"
             android:exported="false"
-            android:launchMode="singleTop"
             android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.ProfileActivity"
@@ -44,7 +43,7 @@
 
         <activity
             android:name=".view.activity.MainActivity"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:exported="true">
 
@@ -79,6 +78,12 @@
             </intent-filter>
 
         </activity>
+
+        <activity
+            android:name=".view.activity.SearchActivity"
+            android:screenOrientation="landscape"
+            />
+
         <activity
             android:name=".view.activity.CrashActivity"
             android:exported="false"

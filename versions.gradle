@@ -58,7 +58,9 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-versions.pod_offline_stream = "1.0.3.1-SNAPSHOT"
+//versions.pod_offline_stream = "1.0.4.3-SNAPSHOT"
+versions.pod_offline_stream = "1.0.3.4-SNAPSHOT"
+
 
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
@@ -117,7 +119,7 @@ deps.carousel_recyclerview = "com.github.sparrow007:carouselrecyclerview:$versio
 deps.wheel_view = "com.github.lukedeighton:wheelview:$versions.wheel_view"
 
 //Exo PLayer
-versions.exo_player = "2.17.0"
+versions.exo_player = "2.18.1"
 
 deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
 deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
@@ -180,8 +182,7 @@ deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 
 // POD offline stream
 deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
-deps.pod_offline_stream_player = "com.github.FanapSoft:offlinestreamsdk-player:$versions.pod_offline_stream"
-deps.pod_offline_stream = "com.github.FanapSoft:stream:$versions.pod_offline_stream"
+//deps.pod_offline_stream_core = "io.github.ahd2254:offline-stream-progressive-core:$versions.pod_offline_stream"
 
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"
@@ -200,15 +201,19 @@ ext.versions = versions
 static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
+    handler.mavenLocal()
     handler.maven { url "https://jitpack.io" }
     handler.maven {
         url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
     }
 
+
     // POD' stream
     handler.maven {
         url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
     }
+
+
 
 }
 

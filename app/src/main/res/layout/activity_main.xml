@@ -69,12 +69,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:adjustViewBounds="true"
-                android:visibility="visible"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:lottie_autoPlay="true"
                 app:lottie_loop="true"
                 app:lottie_rawRes="@raw/just_motion" />
 
@@ -108,6 +107,7 @@
         style="@style/ImageButton.Home"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:visibility="invisible"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_profile"
         app:layout_constraintEnd_toEndOf="parent"
@@ -135,7 +135,7 @@
             android:layout_width="@dimen/home_icons_size"
             android:layout_height="@dimen/home_icons_size"
             android:padding="4dp"
-            tools:src="@mipmap/ic_default_avatar" />
+            app:srcCompat="@drawable/ic_placeholder_avatar" />
     </com.gigamole.library.ShadowLayout>
 
 
@@ -172,12 +172,23 @@
         app:layout_constraintEnd_toStartOf="@id/btnFavList"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Search-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSearch"
+        style="@style/ImageButton.Home"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_search"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/homeNoData"
         style="@style/NoData"
         android:alpha="1"
-        android:visibility="invisible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

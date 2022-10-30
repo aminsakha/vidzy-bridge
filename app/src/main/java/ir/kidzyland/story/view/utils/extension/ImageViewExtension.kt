@@ -212,6 +212,28 @@ fun ImageView.loadImageWithRoundedCornersLargeForList(
 
 }
 
+fun ImageView.loadImageWithRoundedCornersLargeForSearch(
+    hash: String?,
+    cornerInPixel: Int,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+) {
+    Glide
+        .with(context)
+        .load(createThumbNailUrlFromHashForDetails(hash))
+        .transforms(
+            CenterCrop(),
+            RoundedCornersTransformations(
+                context,
+                cornerInPixel,
+                0,
+                RoundedCornersTransformations.CornerType.TOP
+            )
+        )
+        .placeholder(placeholder)
+        .into(this)
+
+}
+
 fun ImageView.loadThumbNailWithRoundedCorners(hash: String?, cornerInPixel: Int) {
     Glide
         .with(context)

@@ -18,6 +18,8 @@ import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -31,7 +33,7 @@ class MainViewModel @Inject constructor(
     BaseViewModel() {
 
     companion object {
-        const val MIN_RAM_REQUIRED = 1100
+        const val MIN_RAM_REQUIRED = 3200
         const val HOME_PAGE_TAG = "Homepage"
         const val NEW_TAG = "New"
     }
@@ -47,6 +49,9 @@ class MainViewModel @Inject constructor(
     private var timeStart = 0L
     private var timeEnd = 0L
 
+    var runAnimateForFirstTime = true
+    var touchScreenForFirstTime = false
+
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
@@ -60,17 +65,18 @@ class MainViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getProfile()) {
+        profileRepositoryUseCase.getProfile(true).onEach { result ->
+            when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
                 }
                 is Result.Error -> {
-                    notLoggedIn.value = true
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
                 }
             }
-        }
+        }.launchIn(viewModelScope)
     }
 
     fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)

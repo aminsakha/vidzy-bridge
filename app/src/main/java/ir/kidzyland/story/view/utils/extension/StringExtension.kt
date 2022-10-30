@@ -34,3 +34,10 @@ fun String.htmlToString(): Spanned {
         Html.fromHtml(this)
     }
 }
+
+fun String.toSeconds() : Long {
+    val h1 = split(":").toTypedArray()
+    val minute = h1[0].toInt()
+    val second = h1[1].toInt()
+    return (second + 60 * minute).toLong()
+}

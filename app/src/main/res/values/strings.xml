@@ -13,7 +13,7 @@
 
     <!--errors-->
     <string name="error_no_network">اینترنت رو چک کن</string>
-    <string name="error_no_story_found">قصه ای یافت نشد لطفا بعدا تلاش کنید</string>
+    <string name="error_no_story_found">یه قسمتی از اسم قصه رو وارد کن</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
     <string name="error_server_upgrade_required_client">برای لاگین در اپلیکیشن و استفاده از امکانات بیشتر، باید نسخه جدید رو دانلود کنی.</string>
@@ -91,7 +91,7 @@
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد کد</string>
     <string name="login_validate_send_code_again">ارسال مجدد</string>
     <string name="login_successful_page_title">به پرنده خوش اومدی!</string>
-    <string name="login_successful_page_description">به پرنده خوش اومدی!</string>
+    <string name="login_successful_page_description">به پرنده خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_parent_my_dad">بابام</string>
@@ -143,5 +143,10 @@
 
     <string name="text_story_text">از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد</string>
     <string name="play_story_exit_description">"یه بار دیگه بازگشت رو بزن تا بری بیرون"</string>
+
+    <!-- Search-->
+    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
+
 
 </resources>

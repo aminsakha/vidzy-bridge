@@ -1,10 +1,13 @@
 package ir.kidzyland.data.source.remote
 
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
+import ir.kidzyland.data.models.body.Timestamp
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -26,10 +29,14 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar"){
-            Result.Success(BuildConfig.GUEST_TOKEN)
+            return Result.Success(BuildConfig.GUEST_TOKEN)
         }
         if (storyPreferences.refreshToken.isNullOrEmpty())
-            Result.Error(Error.Unknown)
+            return Result.Error(Error.Unknown)
+
+        if(!storyPreferences.isTokenExpired()){
+            return Result.Success(storyPreferences.userToken.toString())
+        }
 
         return when (val response =
             storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }) {
@@ -163,9 +170,9 @@ class RemoteStoryDataSource @Inject constructor(
     private suspend fun getStoriesResponseByAuthStatus(
         isLoggedIn: Boolean,
         page: Int,
-        pageSize: Int,
-        query: String?,
-        tags: List<String>?
+        pageSize: Int = 9,
+        query: String? = null,
+        tags: List<String>? = null
     ): GenericResponse<StoryListResponse> {
         return if (isLoggedIn)
             storyApiService.getAllAudioStories(
@@ -182,6 +189,85 @@ class RemoteStoryDataSource @Inject constructor(
                 tags = tags
             )
     }
+
+    /**
+     * Add user playing story time
+     *
+     * @param
+     * @param startTimeSeconds
+     * @param endTimeSeconds
+     *
+     */
+    suspend fun createUserGameInfo(
+        entityId: Long,
+        storyName : String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime : Long
+    ): Result<Unit> {
+
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+
+        return when (val response =
+            storyApiService.createUserGameInfo(
+                AddPlayingTimeBody(
+                    entityId,
+                    storyName,
+                    Timestamp(startTimeSeconds),
+                    Timestamp(endTimeSeconds),
+                    storyDurationTime
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                Logger.d("Mehdi", "storyName =$storyName , duration = $storyDurationTime")
+                Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * Search For stories
+     */
+    suspend fun searchForStory(page: Int, name: String): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                isLoggedIn = storyPreferences.isUserLoggedIn(),
+                page = page,
+                query = name
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     private suspend fun getSingleStoryResponseByAuthStatus(
         isLoggedIn: Boolean,

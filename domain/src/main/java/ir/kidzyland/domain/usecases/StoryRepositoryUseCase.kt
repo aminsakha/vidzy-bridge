@@ -14,16 +14,32 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     suspend fun refreshToken() = iStoryRepository.refreshToken()
 
 
+    suspend fun createUserStoryInfo(
+        entityId: Long,
+        storyName: String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime: Long
+    ) =
+        iStoryRepository.createUserStoryInfo(
+            entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime)
+
+
     suspend fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
+
+    suspend fun searchForStory(page: Int, storyName: String) =
+        iStoryRepository.searchForStory(page, storyName)
+
+
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
-    suspend fun registerStory (entityId: Long) = iStoryRepository.registerStory(entityId)
+    suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
 
-    suspend fun getSuggestedStories () = iStoryRepository.getSuggestedStories()
+    suspend fun getSuggestedStories() = iStoryRepository.getSuggestedStories()
 
     fun canPlayStory() = iStoryRepository.canPlayStory()
 
