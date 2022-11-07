@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
-import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -90,7 +89,6 @@ class SingleVideoViewModel @Inject constructor(
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
-        podStreamer?.stop()
         initialPlayer(videoWebView)
 
         this.videoModel = videoModel
@@ -208,12 +206,10 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onConnectionFailed() {
 //        errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network))
-
     }
 
     override fun onConnectionSuccess() {
 //        messageEvent.value = MessageEvent(textRes = R.string.video_internet_is_connected)
-
     }
 
     override fun onEndVideo(content: String) {
