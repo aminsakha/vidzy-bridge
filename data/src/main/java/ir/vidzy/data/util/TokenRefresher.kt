@@ -26,7 +26,7 @@ class TokenRefresher @Inject constructor(
                 tokenResponse.body()?.singleResult?.let { result ->
                     vidzyPreferences.userToken = result.accessToken
                     vidzyPreferences.refreshToken = result.refreshToken
-
+                    vidzyPreferences.updateTokenTime()
                     return result.accessToken
                 }
             }

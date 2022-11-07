@@ -24,17 +24,26 @@ class VideoDataSource @Inject constructor(
         if (vidzyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
 
-        return when (val response =
-            vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    vidzyPreferences.userToken = it.accessToken
-                    vidzyPreferences.refreshToken = it.refreshToken
-                    return Result.Success(it.accessToken)
+        if (vidzyPreferences.isTokenExpired()) {
+            return when (val response =
+                vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
+                is NetworkResponse.Success -> {
+                    response.body.singleResult?.let {
+                        vidzyPreferences.userToken = it.accessToken
+                        vidzyPreferences.refreshToken = it.refreshToken
+                        vidzyPreferences.updateTokenTime()
+                        return Result.Success(it.accessToken)
+                    }
+                    Result.Error(Error.NotLoggedIn)
                 }
-                Result.Error(Error.NotLoggedIn)
+                else -> {
+                    Result.Error(Error.NotLoggedIn)
+                }
             }
-            else -> {
+        } else {
+            return vidzyPreferences.userToken?.let {
+                Result.Success(it)
+            } ?: kotlin.run {
                 Result.Error(Error.NotLoggedIn)
             }
         }

@@ -112,6 +112,13 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        registerBtn.setVidzyClickListener {
+            viewModel.registerVideo(viewModel.videoModel.entityId, false)
+            registerView.gone()
+        }
+
+
         setPLayerRoundCorner()
         btnBack.setVidzyClickListener {
             if (!isFullScreen)
@@ -267,6 +274,7 @@ class SingleVideoActivity : BaseActivity() {
         if (!isFullScreen && !isFullScreenForFirstTime)
             animateVideoToFullscreenAndBack()
         videoImage.gone()
+        registerView.gone()
         videoLoading.stop()
         btnVideoAction.hide()
         keepScreenOn()
@@ -331,8 +339,10 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.videoIsLoading.observe(this) {
             videoLoading.changeState(it)
-            if (it)
+            if (it){
                 btnVideoAction.hide()
+                registerView.gone()
+            }
         }
 
         viewModel.needSubscription.observe(this) { locked ->
@@ -350,6 +360,14 @@ class SingleVideoActivity : BaseActivity() {
             } else {
                 if (!viewModel.isVideoLoading())
                     disableKeepScreenOn()
+            }
+        }
+
+        viewModel.needRegisterAgain.observe(this) { state ->
+            if (state) {
+                registerView.show()
+            } else {
+                registerView.gone()
             }
         }
 
@@ -474,9 +492,11 @@ class SingleVideoActivity : BaseActivity() {
             override fun onTransitionCancel(@NonNull transition: Transition?) {
                 // it is not used
             }
+
             override fun onTransitionPause(@NonNull transition: Transition?) {
                 // it is not used
             }
+
             override fun onTransitionResume(@NonNull transition: Transition?) {
                 // it is not used
             }
