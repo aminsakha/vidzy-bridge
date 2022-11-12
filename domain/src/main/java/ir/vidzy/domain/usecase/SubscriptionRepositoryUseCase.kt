@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
@@ -23,17 +24,36 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         iSubscriptionRepository.checkVoucher(voucherHash)
 
     suspend fun activeSubscriptionPlan(
-        planId: Long,
+        selectedPlan: Subscription,
         voucher: String,
         redirectUri: String,
         sendLinkToParent: Boolean
     ) = iSubscriptionRepository.activeSubscriptionPlan(
-        planId,
+        selectedPlan.productId,
         voucher,
         redirectUri,
         sendLinkToParent
     )
 
     suspend fun activeFreeSubscriptionPlan() = iSubscriptionRepository.activeFreeSubscriptionPlan()
+
+    suspend fun validateBazarPaymentAndActivatePodSubscription(
+        id: Long,
+        cafeBazarProductId: String,
+        purchaseToken: String,
+        voucher: String
+    ) = iSubscriptionRepository.validateBazarPaymentAndActivatePodSubscription(
+        id,
+        cafeBazarProductId,
+        purchaseToken,
+        voucher
+    )
+
+    suspend fun getBazaarJWT(
+        subscriptionPlanId: Long,
+        bazarProductId: String,
+        voucher: String
+    ): String? = iSubscriptionRepository.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
+
 
 }

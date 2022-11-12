@@ -1,0 +1,47 @@
+package ir.vidzy.app.view.widget
+
+import android.content.Context
+import androidx.activity.result.ActivityResultRegistry
+import androidx.lifecycle.MutableLiveData
+import ir.vidzy.app.mappers.toDomain
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.Voucher
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import javax.inject.Inject
+
+
+//playstore
+class BuySubscription @Inject constructor(
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+) : IBuySubscription {
+    override suspend fun activeSubscriptionPlan(
+        selectedPlan: SubscriptionModel,
+        voucher: String,
+        redirectUri: String,
+        sendLinkToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+    ): Result<SubscriptionRequest> {
+        return subscriptionRepositoryUseCase.activeSubscriptionPlan(
+            selectedPlan.toDomain(),
+            voucher,
+            redirectUri,
+            sendLinkToParent
+        )
+    }
+
+    override suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
+        return subscriptionRepositoryUseCase.checkVoucher(voucherHash)
+    }
+
+    fun getMarketPurchaseToken(): MutableLiveData<String?> {
+
+    }
+
+
+
+
+}

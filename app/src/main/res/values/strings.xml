@@ -171,6 +171,8 @@
     <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
     <string name="subscription_not_end">شما اشتراک فعال دارید</string>
     <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
+    <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
+    <string name="subscription_purchase_not_successful">مشکلی در فرایند پرداخت به وجود آمده است ! </string>
 
 
     <!--grid video list activity -->

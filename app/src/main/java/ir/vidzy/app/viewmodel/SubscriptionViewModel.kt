@@ -1,10 +1,13 @@
 package ir.vidzy.app.viewmodel
 
+import android.content.Context
 import android.text.TextUtils
 import android.util.Log
+import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -12,6 +15,8 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SubscriptionActivity
+import ir.vidzy.app.view.widget.BuySubscription
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -24,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SubscriptionViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
     private val walletRepositoryUseCase: WalletRepositoryUseCase
 ) : BaseViewModel() {
@@ -49,6 +55,8 @@ class SubscriptionViewModel @Inject constructor(
     var total = 0
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
+    val marketConsumptionCompleted: MutableLiveData<Boolean> = MutableLiveData()
+
     var entityId: String? = ""
 
     init {
@@ -68,11 +76,15 @@ class SubscriptionViewModel @Inject constructor(
 
     fun isSetVoucherState(): Boolean = currentState.value == SubscriptionState.SET_VOUCHER
 
-    fun showSetVoucherState() {
+    fun showSetVoucherState(
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?
+    ) {
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
             if (it.isFree()) {
-                payThePrice(false)
+                payThePrice(false, productId, context, activityResultRegistry)
             } else {
                 changeState(SubscriptionState.SET_VOUCHER)
             }
@@ -203,7 +215,12 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun payThePrice(sendLikToParent: Boolean) {
+    fun payThePrice(
+        sendLikToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?
+    ) {
         if (isLoading())
             return
 
@@ -212,41 +229,105 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             sendClickOnBuySubscriptionButton()
-            when (val response = subscriptionRepositoryUseCase.activeSubscriptionPlan(
-                selectedPlan!!.id,
+            when (val response = buySubscription.activeSubscriptionPlan(
+                selectedPlan!!,
                 voucher,
                 createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree(), sendLikToParent),
-                sendLikToParent
+                sendLikToParent,
+                productId,
+                context,
+                activityResultRegistry,
             )) {
                 is Result.Success -> {
                     response.data.apply {
-                        when {
-                            sendLikToParent -> {
-                                stopLoading()
-                                paymentIsSuccessful.value = true
-                            }
-                            isActivated -> {
-                                // it is a free plan, so activated
-                                sendSuccessfulPayments()
-                                paidByWallet = true
-                                paymentUrl.value = createRedirectUrl(seconds, true, sendLikToParent)
-                                stopLoading()
-                            }
-                            else -> {
-                                // try with wallet
-                                payWithWallet(this)
+                        if (BuildConfig.FLAVOR == SubscriptionActivity.PLAYSTORE_VERSION) {
+                            when {
+                                sendLikToParent -> {
+                                    stopLoading()
+                                    paymentIsSuccessful.value = true
+                                }
+                                isActivated -> {
+                                    // it is a free plan, so activated
+                                    sendSuccessfulPayments()
+                                    paidByWallet = true
+                                    paymentUrl.value =
+                                        createRedirectUrl(seconds, true, sendLikToParent)
+                                    stopLoading()
+                                }
+                                else -> {
+                                    // try with wallet
+                                    payWithWallet(this)
+                                }
                             }
                         }
                     }
                 }
                 is Result.Error -> {
                     stopLoading()
-                    sendFailedPayments()
-                    handleError(response.error)
+                    if (BuildConfig.FLAVOR == SubscriptionActivity.PLAYSTORE_VERSION) {
+                        sendFailedPayments()
+                        handleError(response.error)
+                    }
+
                 }
             }
         }
 
+    }
+
+    fun getMarketPurchaseToken(): MutableLiveData<String?> {
+        return buySubscription.getMarketPurchaseToken()
+    }
+
+    fun handleMarketPurchaseVerification(
+        context: Context,
+        purchaseToken: String
+    ) {
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
+                    selectedPlan!!.id,
+                    selectedPlan!!.cafeBazarProductId,
+                    purchaseToken,
+                    voucher
+                )) {
+                is Result.Success -> {
+
+                    if (result.data) {
+                        consumeProduct(
+                            context = context,
+                            purchaseToken
+                        )
+                    } else {
+                        Logger.d("bazaar validation api response is false !")
+                    }
+                }
+                else -> {
+                    stopLoading()
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.subscription_purchase_not_successful)
+                }
+
+            }
+        }
+    }
+
+    private fun consumeProduct(context: Context, purchaseBazaarToken: String) {
+        if (buySubscription.payment == null)
+            buySubscription.initializeBazaarPayment(context)
+
+        buySubscription.payment?.consumeProduct(purchaseBazaarToken) {
+            consumeSucceed {
+                Logger.d("bazaar consume is succeed !")
+                loading.postValue(false)
+                marketConsumptionCompleted.setValue(true)
+            }
+            consumeFailed { throwable ->
+                Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
+                loading.postValue(false)
+            }
+        }
     }
 
     private fun payWithWallet(subscriptionRequest: SubscriptionRequest) {
@@ -294,6 +375,10 @@ class SubscriptionViewModel @Inject constructor(
 
     private fun sendClickOnBuySubscriptionButton() {
         eventManager.clickOnBuySubscriptionButton()
+    }
+
+    fun getProductId(): String? {
+        return selectedPlan?.id.toString()
     }
 
 }

@@ -181,4 +181,56 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+
+    suspend fun validateBazarPaymentAndActivatePodSubscription(
+        id: Long,
+        cafeBazarProductId: String,
+        purchaseToken: String,
+        vouchers: String?
+    ): Result<Boolean> {
+        val voucher = arrayOf(vouchers)
+        val token = vidzyPreferences.userToken
+        return when (val response =
+            subscriptionApiService.validateBazarPaymentAndActivatePodSubscription(
+                id,
+                cafeBazarProductId,
+                purchaseToken,
+                voucher
+            )) {
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.singleResult!!)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getBazaarJWT(
+        subscriptionPlanId: Long,
+        bazarProductId: String,
+        voucher: String
+    ): String? {
+        val vouchers = arrayOf(voucher)
+
+        Log.d("initializeBazaar", "user token :   ${vidzyPreferences.userToken}")
+
+        return when (val result =
+            subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)) {
+            is NetworkResponse.Success -> {
+                Log.d("initializeBazaar", " jwt token  :   ${result.body.singleResult!!}")
+                result.body.singleResult!!
+            }
+            else -> {
+                null
+            }
+        }
+    }
+
 }

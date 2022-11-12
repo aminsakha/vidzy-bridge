@@ -28,6 +28,7 @@ class SubscriptionActivity : BaseActivity() {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
         private const val EXTRA_SELECTED_ID = "selected_id_extra"
         private const val ENTITY_ID = "entityId"
+        const val PLAYSTORE_VERSION = "playstore"
 
 
         fun showSubscription(
@@ -70,8 +71,17 @@ class SubscriptionActivity : BaseActivity() {
     private fun initView() {
         btnSubscriptionAction.setVidzyClickListener {
             when {
-                viewModel.isSelectPlanState() -> viewModel.showSetVoucherState()
-                viewModel.isSetVoucherState() -> viewModel.payThePrice(false)
+                viewModel.isSelectPlanState() -> viewModel.showSetVoucherState(
+                    viewModel.getProductId(),
+                    this,
+                    activityResultRegistry
+                )
+                viewModel.isSetVoucherState() -> viewModel.payThePrice(
+                    false,
+                    "",
+                    this,
+                    activityResultRegistry
+                )
             }
         }
 
@@ -89,6 +99,25 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initObserver() {
+
+        viewModel.getMarketPurchaseToken().observe(this) {
+            it?.let { token ->
+                if (token.isNotEmpty())
+                    viewModel.handleMarketPurchaseVerification(this, it)
+            }
+        }
+
+        viewModel.marketConsumptionCompleted.observe(this){
+            if (it){
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.subscription_purchase_successful)
+                ) {
+                    finish()
+                }
+            }
+        }
+
         viewModel.currentState.observe(this) { state ->
             when (state) {
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> showSelectPlanFragment()
@@ -136,7 +165,12 @@ class SubscriptionActivity : BaseActivity() {
                     openUrlInBrowser(url)
                     finish()
                 } else
-                    viewModel.payThePrice(true) // send payment link to the parent's phone
+                    viewModel.payThePrice(
+                        true,
+                        "",
+                        this,
+                        activityResultRegistry
+                    ) // send payment link to the parent's phone
             }
         }
 
@@ -192,6 +226,68 @@ class SubscriptionActivity : BaseActivity() {
             Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
             finish()
         }
+    }
+
+/*
+    private fun initializeBazaar() {
+        val bazaarRSAKey =
+            "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDMBNyPaH/nWeq5XeXJH0HgYxCYo51GMgDIFa3zv8X6dWnBiJCM6HioFcz4fqAUBrQB4tWwDU9GIAqb6IQYw2RawMDnqHA1Gy9d+w9tXf6rsoRdm1lcvlexObqtuGuom0tCV/WLMLPiyY11ScxR4IIUPLNosyUaEH65mSl/8kd1kSRLYwxu/SY2USuOuFaBVoSDT31DOmZaWwkIJOvHL+w3+7g93XZLEsi5U7Wtp5ECAwEAAQ=="
+        val localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = bazaarRSAKey)
+        val paymentConfiguration = PaymentConfiguration(localSecurityCheck = localSecurityCheck)
+        val payment = Payment(context = this, config = paymentConfiguration)
+
+        val paymentConnection = payment.connect {
+            connectionSucceed {
+                Log.d("initializeBazaar", "connectionSucceed: ")
+
+                val purchaseRequest = PurchaseRequest(
+                    productId = "kidzy_vidzy_789",
+                    payload = "kidzy_vidzy"
+                )
+
+                payment.purchaseProduct(activityResultRegistry, purchaseRequest) {
+                    purchaseFlowBegan {
+                        Log.d("initializeBazaar", "purchaseFlowBegan")
+                    }
+                    failedToBeginFlow { throwable ->
+                        Log.d("initializeBazaar", "failedToBeginFlow")
+                    }
+                    purchaseSucceed { purchaseEntity ->
+                        Log.d("initializeBazaar", "purchaseSucceed")
+                    }
+                    purchaseCanceled {
+                        Log.d("initializeBazaar", "purchaseCanceled")
+                    }
+                    purchaseFailed { throwable ->
+                        Log.d("initializeBazaar", "purchaseFailed")
+                    }
+                }
+
+                payment.getPurchasedProducts {
+                    querySucceed { purchasedProducts ->
+                        for (purchaseInfo in purchasedProducts)
+                            Log.d("initializeBazaar", "${purchaseInfo.purchaseToken}: ")
+                    }
+                    queryFailed { throwable ->
+                        Log.d("initializeBazaar", "connectionSucceed: ")
+                    }
+                }
+            }
+            connectionFailed { throwable ->
+                Log.d("initializeBazaar", "throwable   :  ${throwable.message}")
+            }
+            disconnected {
+                Log.d("initializeBazaar", "disconnected  ")
+            }
+        }
+
+
+    }
+*/
+
+    override fun onDestroy() {
+//        paymentConnection.disconnect()
+        super.onDestroy()
     }
 
 }

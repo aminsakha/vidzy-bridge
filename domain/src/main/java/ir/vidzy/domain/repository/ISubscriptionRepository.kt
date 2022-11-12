@@ -29,4 +29,17 @@ interface ISubscriptionRepository {
         sendLinkToParent: Boolean
     ): Result<SubscriptionRequest>
 
+    suspend fun validateBazarPaymentAndActivatePodSubscription(
+        id: Long,
+        cafeBazarProductId: String,
+        purchaseToken: String,
+        vouchers: String?
+    ): Result<Boolean>
+
+    suspend fun getBazaarJWT(
+        subscriptionPlanId: Long,
+        bazarProductId: String,
+        voucher: String
+    ): String?
+
 }
