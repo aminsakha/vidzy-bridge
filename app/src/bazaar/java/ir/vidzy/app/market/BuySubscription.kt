@@ -1,7 +1,6 @@
-package ir.vidzy.app.view.widget
+package ir.vidzy.app.market
 
 import android.content.Context
-import android.util.Log
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import ir.cafebazaar.poolakey.Connection
@@ -11,6 +10,7 @@ import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest

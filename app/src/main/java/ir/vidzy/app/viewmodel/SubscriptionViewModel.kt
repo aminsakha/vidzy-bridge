@@ -2,7 +2,6 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.text.TextUtils
-import android.util.Log
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -11,12 +10,12 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.market.BuySubscription
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SubscriptionActivity
-import ir.vidzy.app.view.widget.BuySubscription
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result

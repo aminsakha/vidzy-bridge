@@ -1,18 +1,18 @@
-package ir.vidzy.app.view.widget
+package ir.vidzy.app.market
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
-//playstore
+//podbox
 class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {

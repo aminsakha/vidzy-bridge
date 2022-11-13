@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.widget
+package ir.vidzy.app.market
 
 import android.app.Activity
 import android.content.Context
@@ -13,7 +13,7 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
-//myekt
+//myket
 class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) {
