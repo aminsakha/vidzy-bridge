@@ -55,7 +55,6 @@ class SubscriptionViewModel @Inject constructor(
     var total = 0
     val pricesChanged: MutableLiveData<Boolean> = MutableLiveData()
 
-    val marketConsumptionCompleted: MutableLiveData<Boolean> = MutableLiveData()
 
     var entityId: String? = ""
 
@@ -295,7 +294,7 @@ class SubscriptionViewModel @Inject constructor(
                 is Result.Success -> {
 
                     if (result.data) {
-                        consumeProduct(
+                        buySubscription.consumeProduct(
                             context = context,
                             purchaseToken
                         )
@@ -309,23 +308,6 @@ class SubscriptionViewModel @Inject constructor(
                         MessageEvent(textRes = R.string.subscription_purchase_not_successful)
                 }
 
-            }
-        }
-    }
-
-    private fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-        if (buySubscription.payment == null)
-            buySubscription.initializeBazaarPayment(context)
-
-        buySubscription.payment?.consumeProduct(purchaseBazaarToken) {
-            consumeSucceed {
-                Logger.d("bazaar consume is succeed !")
-                loading.postValue(false)
-                marketConsumptionCompleted.setValue(true)
-            }
-            consumeFailed { throwable ->
-                Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
-                loading.postValue(false)
             }
         }
     }
@@ -355,6 +337,14 @@ class SubscriptionViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+
+    fun getMarketConsumptionFinished(): MutableLiveData<Boolean?> {
+        buySubscription.getMarketConsumptionCompleted().value?.let {
+            loading.value = !it
+        }
+        return buySubscription.getMarketConsumptionCompleted()
     }
 
     /**

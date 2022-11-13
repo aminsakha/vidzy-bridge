@@ -2,6 +2,7 @@ package ir.vidzy.app.view.widget
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
+import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
@@ -17,5 +18,9 @@ interface IBuySubscription {
         context: Context?,
         activityResultRegistry: ActivityResultRegistry?,
     ): Result<SubscriptionRequest>
+
+    fun consumeProduct(context: Context, purchaseBazaarToken: String)
+
+    fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?>
 
 }

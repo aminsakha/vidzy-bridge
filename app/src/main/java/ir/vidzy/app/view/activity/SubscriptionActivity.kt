@@ -107,13 +107,15 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        viewModel.marketConsumptionCompleted.observe(this){
-            if (it){
-                DialogManager.showInformationDialog(
-                    this,
-                    getString(R.string.subscription_purchase_successful)
-                ) {
-                    finish()
+        viewModel.getMarketConsumptionFinished().observe(this) { result ->
+            result?.let {
+                if (it) {
+                    DialogManager.showInformationDialog(
+                        this,
+                        getString(R.string.subscription_purchase_successful)
+                    ) {
+                        finish()
+                    }
                 }
             }
         }
@@ -228,65 +230,8 @@ class SubscriptionActivity : BaseActivity() {
         }
     }
 
-/*
-    private fun initializeBazaar() {
-        val bazaarRSAKey =
-            "MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDMBNyPaH/nWeq5XeXJH0HgYxCYo51GMgDIFa3zv8X6dWnBiJCM6HioFcz4fqAUBrQB4tWwDU9GIAqb6IQYw2RawMDnqHA1Gy9d+w9tXf6rsoRdm1lcvlexObqtuGuom0tCV/WLMLPiyY11ScxR4IIUPLNosyUaEH65mSl/8kd1kSRLYwxu/SY2USuOuFaBVoSDT31DOmZaWwkIJOvHL+w3+7g93XZLEsi5U7Wtp5ECAwEAAQ=="
-        val localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = bazaarRSAKey)
-        val paymentConfiguration = PaymentConfiguration(localSecurityCheck = localSecurityCheck)
-        val payment = Payment(context = this, config = paymentConfiguration)
-
-        val paymentConnection = payment.connect {
-            connectionSucceed {
-                Log.d("initializeBazaar", "connectionSucceed: ")
-
-                val purchaseRequest = PurchaseRequest(
-                    productId = "kidzy_vidzy_789",
-                    payload = "kidzy_vidzy"
-                )
-
-                payment.purchaseProduct(activityResultRegistry, purchaseRequest) {
-                    purchaseFlowBegan {
-                        Log.d("initializeBazaar", "purchaseFlowBegan")
-                    }
-                    failedToBeginFlow { throwable ->
-                        Log.d("initializeBazaar", "failedToBeginFlow")
-                    }
-                    purchaseSucceed { purchaseEntity ->
-                        Log.d("initializeBazaar", "purchaseSucceed")
-                    }
-                    purchaseCanceled {
-                        Log.d("initializeBazaar", "purchaseCanceled")
-                    }
-                    purchaseFailed { throwable ->
-                        Log.d("initializeBazaar", "purchaseFailed")
-                    }
-                }
-
-                payment.getPurchasedProducts {
-                    querySucceed { purchasedProducts ->
-                        for (purchaseInfo in purchasedProducts)
-                            Log.d("initializeBazaar", "${purchaseInfo.purchaseToken}: ")
-                    }
-                    queryFailed { throwable ->
-                        Log.d("initializeBazaar", "connectionSucceed: ")
-                    }
-                }
-            }
-            connectionFailed { throwable ->
-                Log.d("initializeBazaar", "throwable   :  ${throwable.message}")
-            }
-            disconnected {
-                Log.d("initializeBazaar", "disconnected  ")
-            }
-        }
-
-
-    }
-*/
 
     override fun onDestroy() {
-//        paymentConnection.disconnect()
         super.onDestroy()
     }
 

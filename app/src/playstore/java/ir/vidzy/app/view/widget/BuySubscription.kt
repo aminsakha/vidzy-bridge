@@ -16,6 +16,8 @@ import javax.inject.Inject
 class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {
+
+
     override suspend fun activeSubscriptionPlan(
         selectedPlan: SubscriptionModel,
         voucher: String,
@@ -33,15 +35,19 @@ class BuySubscription @Inject constructor(
         )
     }
 
-    override suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
-        return subscriptionRepositoryUseCase.checkVoucher(voucherHash)
+    override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
+        // do nothing ...
     }
+
 
     fun getMarketPurchaseToken(): MutableLiveData<String?> {
-
+        return MutableLiveData(null)
     }
 
 
+    override fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?> {
+        return MutableLiveData(null)
+    }
 
 
 }

@@ -219,12 +219,10 @@ class SubscriptionDataSource @Inject constructor(
     ): String? {
         val vouchers = arrayOf(voucher)
 
-        Log.d("initializeBazaar", "user token :   ${vidzyPreferences.userToken}")
 
         return when (val result =
             subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)) {
             is NetworkResponse.Success -> {
-                Log.d("initializeBazaar", " jwt token  :   ${result.body.singleResult!!}")
                 result.body.singleResult!!
             }
             else -> {

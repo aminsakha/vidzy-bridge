@@ -28,6 +28,7 @@ class BuySubscription @Inject constructor(
     var payment: Payment? = null
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
+    private val marketConsumptionCompleted: MutableLiveData<Boolean?> = MutableLiveData()
 
 
     override suspend fun activeSubscriptionPlan(
@@ -100,14 +101,37 @@ class BuySubscription @Inject constructor(
         return Result.Error(Error.Unknown)
     }
 
-    fun initializeBazaarPayment(context: Context) {
+    private fun initializeBazaarPayment(context: Context) {
         val localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = bazaarRSAKey)
         val paymentConfiguration = PaymentConfiguration(localSecurityCheck = localSecurityCheck)
-        payment = Payment(context = context!!, config = paymentConfiguration)
+        payment = Payment(context = context, config = paymentConfiguration)
     }
 
 
     fun getMarketPurchaseToken(): MutableLiveData<String?> {
         return purchaseToken
     }
+
+    override fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?> {
+        return marketConsumptionCompleted
+    }
+
+
+    override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
+        if (payment == null)
+            initializeBazaarPayment(context)
+
+        payment?.consumeProduct(purchaseBazaarToken) {
+            consumeSucceed {
+                Logger.d("bazaar consume is succeed !")
+                marketConsumptionCompleted.setValue(true)
+            }
+            consumeFailed { throwable ->
+                Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
+                marketConsumptionCompleted.setValue(false)
+            }
+        }
+    }
+
+
 }

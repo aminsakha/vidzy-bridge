@@ -56,6 +56,7 @@ android {
     buildTypes {
         debug {
             versionNameSuffix ".debug.${versionDebug}"
+            applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
