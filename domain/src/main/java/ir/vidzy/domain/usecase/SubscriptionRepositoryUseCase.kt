@@ -29,7 +29,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         redirectUri: String,
         sendLinkToParent: Boolean
     ) = iSubscriptionRepository.activeSubscriptionPlan(
-        selectedPlan.productId,
+        selectedPlan.id,
         voucher,
         redirectUri,
         sendLinkToParent

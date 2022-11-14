@@ -341,7 +341,7 @@ class SubscriptionViewModel @Inject constructor(
 
     fun getMarketConsumptionFinished(): MutableLiveData<Boolean?> {
         buySubscription.getMarketConsumptionCompleted().value?.let {
-            loading.value = !it
+            loading.value = false
         }
         return buySubscription.getMarketConsumptionCompleted()
     }

@@ -110,12 +110,14 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.getMarketConsumptionFinished().observe(this) { result ->
             result?.let {
                 if (it) {
-                    DialogManager.showInformationDialog(
+                    Toaster.message(
                         this,
-                        getString(R.string.subscription_purchase_successful)
-                    ) {
-                        finish()
-                    }
+                        messageRes = R.string.subscription_plan_activated,
+                        Toast.LENGTH_LONG,
+                        false
+                    )
+
+                    finish()
                 }
             }
         }
