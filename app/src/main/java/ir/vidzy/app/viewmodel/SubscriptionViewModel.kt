@@ -12,6 +12,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.market.BuySubscription
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -45,6 +46,7 @@ class SubscriptionViewModel @Inject constructor(
     var redirectUrl: String? = null
     var initialSelectedSubscription: Long? = null
 
+    var needObservePlans: Boolean = true
 
     private var lastState: SubscriptionState? = null
     var voucher = ""
@@ -112,15 +114,16 @@ class SubscriptionViewModel @Inject constructor(
     fun selectedPlanName(): String? = selectedPlan?.name
 
 
-    fun loadSubscriptionsPlans() {
-        if (isLoading())
-            return
-
+    fun loadSubscriptionsPlans(needObserve: Boolean) {
+        /*if (isLoading())
+            return*/
+        needObservePlans = needObserve
         viewModelScope.launch {
             startLoading()
 
             when (val response =
-                subscriptionRepositoryUseCase.getAllSubscriptionPlans().also { stopLoading() }) {
+                subscriptionRepositoryUseCase.getAllSubscriptionPlans()
+                    .also { stopLoading() }) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
                 }
@@ -277,6 +280,16 @@ class SubscriptionViewModel @Inject constructor(
         return buySubscription.getMarketPurchaseToken()
     }
 
+    fun getMarketSelectedModel(){
+        buySubscription.getSelectedPlan()?.let {
+            selectedPlan = it
+        }
+    }
+
+    private fun setMarketModelToNull(){
+        buySubscription.setMarketModelToNull()
+    }
+
     fun handleMarketPurchaseVerification(
         context: Context,
         purchaseToken: String
@@ -291,20 +304,21 @@ class SubscriptionViewModel @Inject constructor(
                     voucher
                 )) {
                 is Result.Success -> {
-
+                    setMarketModelToNull()
                     if (result.data) {
                         buySubscription.consumeProduct(
                             context = context,
                             purchaseToken
                         )
                     } else {
+                        buySubscription.setMarketConsumptionCompleted(false)
                         Logger.d("bazaar validation api response is false !")
                     }
                 }
                 else -> {
                     stopLoading()
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.subscription_purchase_not_successful)
+                    setMarketModelToNull()
+                    buySubscription.setMarketConsumptionCompleted(false)
                 }
 
             }
@@ -338,12 +352,15 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-
     fun getMarketConsumptionFinished(): MutableLiveData<Boolean?> {
         buySubscription.getMarketConsumptionCompleted().value?.let {
             loading.value = false
         }
         return buySubscription.getMarketConsumptionCompleted()
+    }
+
+    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return buySubscription.getCheckMarketPurchaseState()
     }
 
     /**
@@ -368,6 +385,16 @@ class SubscriptionViewModel @Inject constructor(
 
     fun getProductId(): String? {
         return selectedPlan?.id.toString()
+    }
+
+
+    fun checkMarketPurchase(context: Context) {
+        viewModelScope.launch {
+            subscriptionPlans.value?.let {
+                if (it.isNotEmpty())
+                    buySubscription.checkMarketPurchase(context, it)
+            }
+        }
     }
 
 }

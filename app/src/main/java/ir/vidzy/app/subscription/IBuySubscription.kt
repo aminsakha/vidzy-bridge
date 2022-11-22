@@ -23,4 +23,14 @@ interface IBuySubscription {
 
     fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?>
 
+    fun setMarketConsumptionCompleted(state: Boolean)
+
+    suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>)
+
+    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?>
+
+    fun getSelectedPlan(): SubscriptionModel?
+
+    fun setMarketModelToNull()
+
 }

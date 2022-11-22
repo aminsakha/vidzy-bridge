@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -17,6 +18,8 @@ class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {
 
+
+    private var selectedPlan: SubscriptionModel? = null
 
     override suspend fun activeSubscriptionPlan(
         selectedPlan: SubscriptionModel,
@@ -47,6 +50,26 @@ class BuySubscription @Inject constructor(
 
     override fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?> {
         return MutableLiveData(null)
+    }
+
+    override fun setMarketConsumptionCompleted(state: Boolean) {
+        // do nothing ...
+    }
+
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+        //do nothing
+    }
+
+    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return MutableLiveData(null)
+    }
+
+    override fun getSelectedPlan(): SubscriptionModel? {
+        return null
+    }
+
+    override fun setMarketModelToNull() {
+        selectedPlan = null
     }
 
 

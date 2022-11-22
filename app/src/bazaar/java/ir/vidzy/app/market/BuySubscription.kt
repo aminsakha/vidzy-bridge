@@ -7,10 +7,12 @@ import ir.cafebazaar.poolakey.Connection
 import ir.cafebazaar.poolakey.Payment
 import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
+import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
@@ -29,6 +31,9 @@ class BuySubscription @Inject constructor(
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val marketConsumptionCompleted: MutableLiveData<Boolean?> = MutableLiveData()
+    private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
+
+    private var selectedPlan: SubscriptionModel? = null
 
 
     override suspend fun activeSubscriptionPlan(
@@ -104,7 +109,8 @@ class BuySubscription @Inject constructor(
     private fun initializeBazaarPayment(context: Context) {
         val localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = bazaarRSAKey)
         val paymentConfiguration = PaymentConfiguration(localSecurityCheck = localSecurityCheck)
-        payment = Payment(context = context, config = paymentConfiguration)
+        if (payment == null)
+            payment = Payment(context = context, config = paymentConfiguration)
     }
 
 
@@ -116,6 +122,10 @@ class BuySubscription @Inject constructor(
         return marketConsumptionCompleted
     }
 
+    override fun setMarketConsumptionCompleted(state: Boolean) {
+        marketConsumptionCompleted.value = state
+    }
+
 
     override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
         if (payment == null)
@@ -125,12 +135,73 @@ class BuySubscription @Inject constructor(
             consumeSucceed {
                 Logger.d("bazaar consume is succeed !")
                 marketConsumptionCompleted.setValue(true)
+                checkMarketPurchase.setValue(MarketPurchaseState.CONSUMED)
             }
             consumeFailed { throwable ->
                 Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
                 marketConsumptionCompleted.setValue(false)
+                checkMarketPurchase.setValue(MarketPurchaseState.FAILED_CONSUMED)
             }
         }
+    }
+
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+        initializeBazaarPayment(context)
+        checkMarketPurchase.setValue(MarketPurchaseState.LOADING)
+        paymentConnection = payment?.connect {
+            connectionSucceed {
+                Logger.d("bazaar connection successful")
+                payment?.getPurchasedProducts {
+                    querySucceed { purchases ->
+                        if (!purchases.isNullOrEmpty()) {
+                            val subscription = calculateSelectedPlan(plans, purchases[0])
+                            subscription?.let {
+                                selectedPlan = subscription
+                                purchaseToken.value = purchases[0].purchaseToken
+                            }
+                        } else {
+                            checkMarketPurchase.setValue(MarketPurchaseState.EMPTY)
+                        }
+                    }
+                    queryFailed { throwable ->
+                        Logger.d(" queryFailed : throwable is : ${throwable.message}")
+                        checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                    }
+                }
+            }
+            connectionFailed { throwable ->
+                Logger.d("token : throwable is : ${throwable.message}")
+                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+            }
+            disconnected {
+                Logger.d("bazaar disconnected ! ")
+                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+            }
+        }
+
+    }
+
+    private fun calculateSelectedPlan(
+        plans: List<SubscriptionModel>,
+        purchase: PurchaseInfo
+    ): SubscriptionModel? {
+        for (plan in plans)
+            if (plan.cafeBazarProductId == purchase.productId)
+                return plan
+
+        return null
+    }
+
+    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return checkMarketPurchase
+    }
+
+    override fun getSelectedPlan(): SubscriptionModel? {
+        return selectedPlan
+    }
+
+    override fun setMarketModelToNull() {
+        selectedPlan = null
     }
 
 

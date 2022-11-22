@@ -49,5 +49,25 @@ class BuySubscription @Inject constructor(
         return MutableLiveData(null)
     }
 
+    override fun setMarketConsumptionCompleted(state: Boolean) {
+        // do nothing ...
+    }
+
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+        //do nothing
+    }
+
+    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return MutableLiveData(null)
+    }
+
+    override fun getSelectedPlan(): SubscriptionModel? {
+        return null
+    }
+
+    override fun setMarketModelToNull() {
+        selectedPlan = null
+    }
+
 
 }
