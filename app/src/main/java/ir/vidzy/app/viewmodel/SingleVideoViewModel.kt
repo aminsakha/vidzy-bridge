@@ -60,6 +60,8 @@ class SingleVideoViewModel @Inject constructor(
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
+    private var resetStreamPlayer = false
+
     private var isAllowedRefreshToken = true
 
 
@@ -173,7 +175,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId, true)
+        registerVideo(videoModel.entityId, resetStreamPlayer)
     }
 
     override fun onStartRegister(content: String) {
@@ -204,12 +206,12 @@ class SingleVideoViewModel @Inject constructor(
         videoIsPlaying.postValue(true)
     }
 
-    override fun onConnectionFailed() {
-//        errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network))
+    override fun onConnectionConnected() {
+        Logger.d("onConnection Connected")
     }
 
-    override fun onConnectionSuccess() {
-//        messageEvent.value = MessageEvent(textRes = R.string.video_internet_is_connected)
+    override fun onConnectionLost() {
+        Logger.d("onConnection Lost")
     }
 
     override fun onEndVideo(content: String) {
@@ -299,7 +301,7 @@ class SingleVideoViewModel @Inject constructor(
     fun resumeVideo() {
         lastRegisterJob?.let {
             if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
-                registerVideo(videoModel.entityId, true)
+                registerVideo(videoModel.entityId, resetStreamPlayer)
             }
         }
     }
@@ -317,7 +319,7 @@ class SingleVideoViewModel @Inject constructor(
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
             getRelativeVideos()
-            registerVideo(videoModel.entityId, false)
+            registerVideo(videoModel.entityId, resetStreamPlayer)
         }
     }
 
@@ -416,6 +418,7 @@ class SingleVideoViewModel @Inject constructor(
                         manifest
                     )
                 } else {
+                    resetStreamPlayer = true
                     podStreamer?.playMedia(
                         userToken,
                         videoHash,
