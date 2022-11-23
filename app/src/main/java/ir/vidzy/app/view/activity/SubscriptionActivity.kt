@@ -345,7 +345,6 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun openBazaarLoginPage() {
-        Toaster.message(this, R.string.subscription_must_login_to_bazaar)
         val intent = Intent(Intent.ACTION_VIEW)
         intent.data = Uri.parse("bazaar://login")
         intent.setPackage("com.farsitel.bazaar")
@@ -357,8 +356,16 @@ class SubscriptionActivity : BaseActivity() {
             if (it)
                 viewModel.checkMarketPurchase(this@SubscriptionActivity)
             else
-                openBazaarLoginPage()
+                showLoginToBazaarLogin()
         }
+    }
+
+    private fun showLoginToBazaarLogin() {
+        DialogManager.showConfirmationDialog(this,getString(R.string.subscription_must_login_to_bazaar),{
+            openBazaarLoginPage()
+        },{
+            finish()
+        })
     }
 
 
