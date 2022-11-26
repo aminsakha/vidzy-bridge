@@ -139,7 +139,9 @@ class SubscriptionActivity : BaseActivity() {
                     finish()
                 }
                 MarketPurchaseState.LOADING -> {
-                    viewModel.startLoading()
+                    if (!viewModel.isLoading()) {
+                        viewModel.startLoading()
+                    }
                 }
                 else -> {
                     viewModel.loadSubscriptionsPlans(true)
@@ -150,7 +152,7 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.getMarketPurchaseToken().observe(this) {
             it?.let { token ->
-                if (token.isNotEmpty()){
+                if (token.isNotEmpty()) {
                     viewModel.getMarketSelectedModel()
                     viewModel.handleMarketPurchaseVerification(this, it)
                 }
@@ -159,6 +161,7 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.getMarketConsumptionFinished().observe(this) { result ->
             result?.let {
+                viewModel.stopLoading()
                 if (it) {
                     Toaster.message(
                         this,
@@ -283,10 +286,12 @@ class SubscriptionActivity : BaseActivity() {
 //        viewModel.loadSubscriptionsPlans()
 //        viewModel.checkMarketPurchase(this)
 
-        if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
-            viewModel.loadSubscriptionsPlans(false)
-        } else {
-            viewModel.loadSubscriptionsPlans(true)
+        if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
+            if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
+                viewModel.loadSubscriptionsPlans(false)
+            } else {
+                viewModel.loadSubscriptionsPlans(true)
+            }
         }
         if (viewModel.hasSubscription()) {
             Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
@@ -361,11 +366,15 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun showLoginToBazaarLogin() {
-        DialogManager.showConfirmationDialog(this,getString(R.string.subscription_must_login_to_bazaar),{
-            openBazaarLoginPage()
-        },{
-            finish()
-        })
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.subscription_must_login_to_bazaar),
+            {
+                openBazaarLoginPage()
+            },
+            {
+                finish()
+            })
     }
 
 

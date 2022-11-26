@@ -123,7 +123,11 @@ class SubscriptionViewModel @Inject constructor(
 
             when (val response =
                 subscriptionRepositoryUseCase.getAllSubscriptionPlans()
-                    .also { stopLoading() }) {
+                    .also {
+                        if (needObserve) {
+                            stopLoading()
+                        }
+                    }) {
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
                 }
@@ -280,13 +284,13 @@ class SubscriptionViewModel @Inject constructor(
         return buySubscription.getMarketPurchaseToken()
     }
 
-    fun getMarketSelectedModel(){
+    fun getMarketSelectedModel() {
         buySubscription.getSelectedPlan()?.let {
             selectedPlan = it
         }
     }
 
-    private fun setMarketModelToNull(){
+    private fun setMarketModelToNull() {
         buySubscription.setMarketModelToNull()
     }
 
@@ -353,9 +357,6 @@ class SubscriptionViewModel @Inject constructor(
     }
 
     fun getMarketConsumptionFinished(): MutableLiveData<Boolean?> {
-        buySubscription.getMarketConsumptionCompleted().value?.let {
-            loading.value = false
-        }
         return buySubscription.getMarketConsumptionCompleted()
     }
 
