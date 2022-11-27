@@ -172,7 +172,7 @@
     <string name="subscription_not_end">شما اشتراک فعال دارید</string>
     <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
     <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
-    <string name="subscription_purchase_not_successful">مشکلی در فرایند پرداخت به وجود آمده است ! </string>
+    <string name="subscription_purchase_not_successful">مشکلی در فرایند خرید اشتراک به وجود آمده است ! </string>
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
 
 

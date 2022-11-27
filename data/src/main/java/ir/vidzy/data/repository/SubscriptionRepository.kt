@@ -54,14 +54,12 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
     override suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String,
-        vouchers: String?
+        purchaseToken: String
     ): Result<Boolean> {
         return subscriptionDataSource.validateBazarPaymentAndActivatePodSubscription(
             id,
             cafeBazarProductId,
-            purchaseToken,
-            vouchers
+            purchaseToken
         )
     }
 
@@ -72,4 +70,14 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
     ): String? {
         return subscriptionDataSource.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
     }
+
+    override fun getVoucher(): String? {
+        return subscriptionDataSource.getVoucher()
+    }
+
+    override fun resetVoucherPref() {
+        subscriptionDataSource.resetVoucherPref()
+    }
+
+
 }

@@ -132,11 +132,38 @@ class SubscriptionActivity : BaseActivity() {
                     finish()
                 }
                 MarketPurchaseState.FAILED_CONSUMED -> {
-                    Toaster.message(
+                    if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
+                        Toaster.message(
+                            this,
+                            messageRes = R.string.subscription_purchase_not_successful
+                        )
+                        finish()
+                    } else {
+                        //show try again Dialog
+                        DialogManager.showTryAgainDialog(
+                            this,
+                            getString(R.string.subscription_purchase_not_successful),
+                            onTry = {
+                                viewModel.checkMarketPurchase(this)
+                            }, onNegative = {
+                                finish()
+                            })
+                    }
+
+                }
+                MarketPurchaseState.VALIDATION_FAILED -> {
+                    //show try again Dialog
+                    DialogManager.showTryAgainDialog(
                         this,
-                        messageRes = R.string.subscription_purchase_not_successful
-                    )
-                    finish()
+                        getString(R.string.subscription_purchase_not_successful),
+                        onTry = {
+                            viewModel.handleMarketPurchaseVerification(
+                                this,
+                                viewModel.getMarketPurchaseToken().value!!
+                            )
+                        }, onNegative = {
+                            finish()
+                        })
                 }
                 MarketPurchaseState.LOADING -> {
                     if (!viewModel.isLoading()) {
@@ -155,28 +182,6 @@ class SubscriptionActivity : BaseActivity() {
                 if (token.isNotEmpty()) {
                     viewModel.getMarketSelectedModel()
                     viewModel.handleMarketPurchaseVerification(this, it)
-                }
-            }
-        }
-
-        viewModel.getMarketConsumptionFinished().observe(this) { result ->
-            result?.let {
-                viewModel.stopLoading()
-                if (it) {
-                    Toaster.message(
-                        this,
-                        messageRes = R.string.subscription_plan_activated,
-                        Toast.LENGTH_LONG,
-                        false
-                    )
-
-                    finish()
-                } else {
-                    Toaster.message(
-                        this,
-                        messageRes = R.string.subscription_purchase_not_successful
-                    )
-                    finish()
                 }
             }
         }
@@ -283,8 +288,6 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-//        viewModel.loadSubscriptionsPlans()
-//        viewModel.checkMarketPurchase(this)
 
         if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
             if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
@@ -306,6 +309,8 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+
+        viewModel.resetVoucherPref()
     }
 
     private fun initService() {

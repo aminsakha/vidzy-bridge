@@ -40,13 +40,11 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String,
-        voucher: String
+        purchaseToken: String
     ) = iSubscriptionRepository.validateBazarPaymentAndActivatePodSubscription(
         id,
         cafeBazarProductId,
-        purchaseToken,
-        voucher
+        purchaseToken
     )
 
     suspend fun getBazaarJWT(
@@ -54,6 +52,10 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         bazarProductId: String,
         voucher: String
     ): String? = iSubscriptionRepository.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
+
+    fun getVoucher(): String? = iSubscriptionRepository.getVoucher()
+
+    fun resetVoucherPref() = iSubscriptionRepository.resetVoucherPref()
 
 
 }

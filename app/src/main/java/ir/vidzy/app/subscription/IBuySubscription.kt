@@ -21,13 +21,11 @@ interface IBuySubscription {
 
     fun consumeProduct(context: Context, purchaseBazaarToken: String)
 
-    fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?>
-
-    fun setMarketConsumptionCompleted(state: Boolean)
-
     suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>)
 
     fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?>
+
+    fun setCheckMarketPurchase(state: MarketPurchaseState)
 
     fun getSelectedPlan(): SubscriptionModel?
 

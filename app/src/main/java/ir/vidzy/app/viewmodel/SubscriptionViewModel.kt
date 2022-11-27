@@ -299,13 +299,14 @@ class SubscriptionViewModel @Inject constructor(
         purchaseToken: String
     ) {
         startLoading()
+
+
         viewModelScope.launch {
             when (val result =
                 subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
                     selectedPlan!!.id,
                     selectedPlan!!.cafeBazarProductId,
-                    purchaseToken,
-                    voucher
+                    purchaseToken
                 )) {
                 is Result.Success -> {
                     setMarketModelToNull()
@@ -315,14 +316,15 @@ class SubscriptionViewModel @Inject constructor(
                             purchaseToken
                         )
                     } else {
-                        buySubscription.setMarketConsumptionCompleted(false)
+                        buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
                         Logger.d("bazaar validation api response is false !")
                     }
                 }
                 else -> {
                     stopLoading()
                     setMarketModelToNull()
-                    buySubscription.setMarketConsumptionCompleted(false)
+                    buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
+                    Logger.d("bazaar validation api is not successful  !")
                 }
 
             }
@@ -354,10 +356,6 @@ class SubscriptionViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    fun getMarketConsumptionFinished(): MutableLiveData<Boolean?> {
-        return buySubscription.getMarketConsumptionCompleted()
     }
 
     fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
@@ -395,6 +393,19 @@ class SubscriptionViewModel @Inject constructor(
                 if (it.isNotEmpty())
                     buySubscription.checkMarketPurchase(context, it)
             }
+        }
+    }
+
+    fun resetVoucherPref() {
+        val resetVoucherState: Boolean =
+            buySubscription.getCheckMarketPurchaseState().value?.let { state ->
+                state == MarketPurchaseState.CONSUMED
+            } ?: kotlin.run {
+                true
+            }
+
+        if (resetVoucherState) {
+            subscriptionRepositoryUseCase.resetVoucherPref()
         }
     }
 

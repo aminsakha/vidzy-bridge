@@ -90,6 +90,7 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = subscriptionApiService.checkVoucher(voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
+                    vidzyPreferences.voucherHash = it.hash
                     return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.NotFound)
@@ -185,11 +186,16 @@ class SubscriptionDataSource @Inject constructor(
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String,
-        vouchers: String?
+        purchaseToken: String
     ): Result<Boolean> {
-        val voucher = arrayOf(vouchers)
-        val token = vidzyPreferences.userToken
+
+        val vouchers = vidzyPreferences.voucherHash?.let {
+            it
+        } ?: kotlin.run {
+            ""
+        }
+        val voucher: Array<String?> = arrayOf(vouchers)
+
         return when (val response =
             subscriptionApiService.validateBazarPaymentAndActivatePodSubscription(
                 id,
@@ -198,6 +204,7 @@ class SubscriptionDataSource @Inject constructor(
                 voucher
             )) {
             is NetworkResponse.Success -> {
+                resetVoucherPref()
                 Result.Success(response.body.singleResult!!)
             }
             is NetworkResponse.ApiError -> {
@@ -218,8 +225,6 @@ class SubscriptionDataSource @Inject constructor(
         voucher: String
     ): String? {
         val vouchers = arrayOf(voucher)
-
-
         return when (val result =
             subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)) {
             is NetworkResponse.Success -> {
@@ -229,6 +234,14 @@ class SubscriptionDataSource @Inject constructor(
                 null
             }
         }
+    }
+
+    fun getVoucher(): String? {
+        return vidzyPreferences.voucherHash
+    }
+
+    fun resetVoucherPref() {
+        vidzyPreferences.voucherHash = ""
     }
 
 }
