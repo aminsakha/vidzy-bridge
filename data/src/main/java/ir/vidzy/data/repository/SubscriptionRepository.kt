@@ -79,5 +79,9 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         subscriptionDataSource.resetVoucherPref()
     }
 
+    override suspend fun getLastActiveSubscriptionOfUser(): Result<Long> {
+        return subscriptionDataSource.getLastActiveSubscriptionOfUser()
+    }
+
 
 }

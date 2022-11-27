@@ -57,5 +57,8 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     fun resetVoucherPref() = iSubscriptionRepository.resetVoucherPref()
 
+    suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
+        iSubscriptionRepository.getLastActiveSubscriptionOfUser()
+
 
 }

@@ -76,6 +76,31 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    suspend fun getLastActiveSubscriptionOfUser(): Result<Long> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(it.remained)
+                } ?: kotlin.run {
+                    Result.Success(0)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
     suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)

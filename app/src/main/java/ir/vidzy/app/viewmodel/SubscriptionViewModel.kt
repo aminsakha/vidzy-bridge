@@ -409,4 +409,31 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
+    fun checkTryAgainForValidation(context: Context) {
+
+        startLoading()
+
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.getLastActiveSubscriptionOfUser()) {
+                is Result.Success -> {
+                    buySubscription.getMarketPurchaseToken().value?.let {
+                        if (result.data > 0) {
+                            buySubscription.consumeProduct(
+                                context,
+                                purchaseBazaarToken = it
+                            )
+                        } else {
+                            handleMarketPurchaseVerification(context, it)
+                        }
+                    } ?: kotlin.run {
+                        buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
+                    }
+                }
+                is Result.Error -> {
+                    buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
+                }
+            }
+        }
+    }
+
 }

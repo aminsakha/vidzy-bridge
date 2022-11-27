@@ -45,4 +45,6 @@ interface ISubscriptionRepository {
 
     fun resetVoucherPref()
 
+    suspend fun getLastActiveSubscriptionOfUser(): Result<Long>
+
 }

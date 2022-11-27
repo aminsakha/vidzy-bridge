@@ -30,7 +30,6 @@ class BuySubscription @Inject constructor(
     var payment: Payment? = null
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
-    private val marketConsumptionCompleted: MutableLiveData<Boolean?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
     private var selectedPlan: SubscriptionModel? = null
@@ -118,28 +117,17 @@ class BuySubscription @Inject constructor(
         return purchaseToken
     }
 
-    override fun getMarketConsumptionCompleted(): MutableLiveData<Boolean?> {
-        return marketConsumptionCompleted
-    }
-
-    override fun setMarketConsumptionCompleted(state: Boolean) {
-        marketConsumptionCompleted.value = state
-    }
-
 
     override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-        if (payment == null)
-            initializeBazaarPayment(context)
+        initializeBazaarPayment(context)
 
         payment?.consumeProduct(purchaseBazaarToken) {
             consumeSucceed {
                 Logger.d("bazaar consume is succeed !")
-                marketConsumptionCompleted.setValue(true)
                 checkMarketPurchase.setValue(MarketPurchaseState.CONSUMED)
             }
             consumeFailed { throwable ->
                 Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
-                marketConsumptionCompleted.setValue(false)
                 checkMarketPurchase.setValue(MarketPurchaseState.FAILED_CONSUMED)
             }
         }
@@ -160,7 +148,7 @@ class BuySubscription @Inject constructor(
                                 purchaseToken.value = purchases[0].purchaseToken
                             }
                         } else {
-                            checkMarketPurchase.setValue(MarketPurchaseState.EMPTY)
+                            checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                         }
                     }
                     queryFailed { throwable ->
@@ -194,6 +182,10 @@ class BuySubscription @Inject constructor(
 
     override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
         return checkMarketPurchase
+    }
+
+    override fun setCheckMarketPurchase(state: MarketPurchaseState) {
+        checkMarketPurchase.value = state
     }
 
     override fun getSelectedPlan(): SubscriptionModel? {

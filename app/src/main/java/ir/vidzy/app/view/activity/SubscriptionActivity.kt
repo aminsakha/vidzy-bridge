@@ -157,10 +157,7 @@ class SubscriptionActivity : BaseActivity() {
                         this,
                         getString(R.string.subscription_purchase_not_successful),
                         onTry = {
-                            viewModel.handleMarketPurchaseVerification(
-                                this,
-                                viewModel.getMarketPurchaseToken().value!!
-                            )
+                            viewModel.checkTryAgainForValidation(this)
                         }, onNegative = {
                             finish()
                         })
