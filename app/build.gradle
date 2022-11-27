@@ -97,7 +97,7 @@ android {
             dimension "version"
             versionNameSuffix ".bazaar"
             buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.vidzy.app"'
-            buildConfigField "String" , "BAZAAR_RSA_KEY" , "\"MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDMBNyPaH/nWeq5XeXJH0HgYxCYo51GMgDIFa3zv8X6dWnBiJCM6HioFcz4fqAUBrQB4tWwDU9GIAqb6IQYw2RawMDnqHA1Gy9d+w9tXf6rsoRdm1lcvlexObqtuGuom0tCV/WLMLPiyY11ScxR4IIUPLNosyUaEH65mSl/8kd1kSRLYwxu/SY2USuOuFaBVoSDT31DOmZaWwkIJOvHL+w3+7g93XZLEsi5U7Wtp5ECAwEAAQ==\""
+            buildConfigField "String", "BAZAAR_RSA_KEY", BAZAAR_RSA_KEY
         }
         myket {
             dimension "version"
@@ -105,11 +105,11 @@ android {
             buildConfigField "String", "MARKET_PAGE", '"myket://details?id=ir.vidzy.app"'
 
             def marketApplicationId = "ir.mservices.market"
-            def marketBindAddress ="ir.mservices.market.InAppBillingService.BIND"
+            def marketBindAddress = "ir.mservices.market.InAppBillingService.BIND"
             manifestPlaceholders = [marketApplicationId: "${marketApplicationId}",
-                                    marketBindAddress: "${marketBindAddress}",
-                                    marketPermission: "${marketApplicationId}.BILLING"]
-            buildConfigField "String", "IAB_PUBLIC_KEY", "\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDe14mstXaw3+qj8qqrmDWGldVZyI3CP2ta9dvjTz+pwSgfvjpwF+vCFdX7u1TIUTdTso2dZeiOYPxNdbU9QcDXJijTlGJ/4fwh3amLzEbL1pNkKxn5lwP8fIGzWQhlR7vQLHQM4PEZ4oQQQu9Rfoyf+YOifqfwpouH49Rm3dBgRQIDAQAB\""
+                                    marketBindAddress  : "${marketBindAddress}",
+                                    marketPermission   : "${marketApplicationId}.BILLING"]
+            buildConfigField "String", "IAB_PUBLIC_KEY", MYKET_RSA_KEY
         }
         podbox {
             dimension "version"
@@ -229,13 +229,10 @@ dependencies {
     implementation deps.blur_view
 
     // bazaar in app billing
-    bazaarImplementation "com.github.cafebazaar.Poolakey:poolakey:2.0.0"
+    bazaarImplementation deps.bazaar
 
     //myket in app billing
-    myketImplementation "com.github.myketstore:myket-billing-client:1.4"
-
-    implementation 'com.auth0:java-jwt:4.2.1'
-
+    myketImplementation deps.myket
 
 }
 

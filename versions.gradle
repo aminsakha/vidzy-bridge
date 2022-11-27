@@ -83,6 +83,10 @@ versions.metrix ="1.1.5"
 versions.adtrace ="2.1.0"
 versions.install_referrer ="1.1.2"
 
+//market
+versions.bazaar ="2.0.0"
+versions.myket = "1.4"
+
 versions.multidex = "2.0.1"
 
 //UNIT TEST
@@ -213,6 +217,10 @@ glide.runtime = "com.github.bumptech.glide:glide:$versions.glide"
 glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
 glide.annotation = "com.github.bumptech.glide:annotations:$versions.glide"
 deps.glide = glide
+
+//market
+deps.bazaar = "com.github.cafebazaar.Poolakey:poolakey:$versions.bazaar"
+deps.myket= "com.github.myketstore:myket-billing-client:$versions.myket"
 
 deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_reporter"
 deps.logger = "com.orhanobut:logger:$versions.logger"
