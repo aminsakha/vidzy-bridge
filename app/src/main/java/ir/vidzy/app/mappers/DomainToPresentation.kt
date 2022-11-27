@@ -131,7 +131,33 @@ fun HomeGroup.toPresentation(): HomeGroupModel {
  */
 
 fun Subscription.toPresentation(): SubscriptionModel {
-    return SubscriptionModel(id, periodType, periodCount, name, price, taxRate, seconds)
+    return SubscriptionModel(
+        id,
+        periodType,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        seconds,
+        cafeBazarProductId,
+        myketProductId,
+        productId
+    )
+}
+
+fun SubscriptionModel.toDomain(): Subscription {
+    return Subscription(
+        id,
+        productId,
+        periodType,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        seconds,
+        cafeBazarProductId,
+        myketProductId
+    )
 }
 
 

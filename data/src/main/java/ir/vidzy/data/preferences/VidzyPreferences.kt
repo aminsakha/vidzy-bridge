@@ -35,6 +35,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
 
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+
+        // subscription
+        private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
+
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -42,6 +46,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         operation(editor)
         editor.apply()
     }
+
 
 
     /**
@@ -148,6 +153,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
+    var voucherHash: String?
+        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_VOUCHER, "")
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_SUBSCRIPTION_VOUCHER,
+                value
+            )
+        }
+
+
     /**
      * Update
      */
@@ -192,7 +207,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     fun clearAll() {
         // because we don't want clear logged in data after logout!
         sharedPreferences.edit().apply {
-            remove(PREF_KEY_ID)
             remove(PREF_USER_TOKEN)
             remove(PREF_REFRESH_TOKEN)
             remove(PREF_CHECKED_UPDATE_ONCE)

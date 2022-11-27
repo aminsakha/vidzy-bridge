@@ -222,7 +222,7 @@ class ProfileActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.getSubscriptionTimeEnds()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
 }

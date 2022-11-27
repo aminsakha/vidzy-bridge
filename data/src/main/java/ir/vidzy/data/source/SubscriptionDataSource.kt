@@ -76,6 +76,31 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+    suspend fun getLastActiveSubscriptionOfUser(): Result<Long> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(it.remained)
+                } ?: kotlin.run {
+                    Result.Success(0)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
     suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
@@ -90,6 +115,7 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = subscriptionApiService.checkVoucher(voucherHash)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
+                    vidzyPreferences.voucherHash = it.hash
                     return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.NotFound)
@@ -179,6 +205,68 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Success(false)
             }
         }
+    }
+
+
+    suspend fun validateBazarPaymentAndActivatePodSubscription(
+        id: Long,
+        cafeBazarProductId: String,
+        purchaseToken: String
+    ): Result<Boolean> {
+
+        val vouchers = vidzyPreferences.voucherHash?.let {
+            it
+        } ?: kotlin.run {
+            ""
+        }
+        val voucher: Array<String?> = arrayOf(vouchers)
+
+        return when (val response =
+            subscriptionApiService.validateBazarPaymentAndActivatePodSubscription(
+                id,
+                cafeBazarProductId,
+                purchaseToken,
+                voucher
+            )) {
+            is NetworkResponse.Success -> {
+                resetVoucherPref()
+                Result.Success(response.body.singleResult!!)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getBazaarJWT(
+        subscriptionPlanId: Long,
+        bazarProductId: String,
+        voucher: String
+    ): String? {
+        val vouchers = arrayOf(voucher)
+        return when (val result =
+            subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)) {
+            is NetworkResponse.Success -> {
+                result.body.singleResult!!
+            }
+            else -> {
+                null
+            }
+        }
+    }
+
+    fun getVoucher(): String? {
+        return vidzyPreferences.voucherHash
+    }
+
+    fun resetVoucherPref() {
+        vidzyPreferences.voucherHash = ""
     }
 
 }

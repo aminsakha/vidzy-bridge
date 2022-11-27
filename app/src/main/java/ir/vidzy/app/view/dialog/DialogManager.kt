@@ -31,6 +31,18 @@ object DialogManager {
         }
     }
 
+    fun showTryAgainDialog(
+        context: Context?, message: String, onTry: () -> Unit, onNegative: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                TryAgainDialog().setValues(message, onTry, onNegative),
+                "TryAgainDialogFragment"
+            )
+        }
+    }
+
     fun showInformationDialog(
         context: Context?, message: String, onPositive: () -> Unit
     ) {

@@ -38,6 +38,8 @@
     <dimen name="margin_padding_huge">150dp</dimen>
     <dimen name="margin_padding_dialog">54dp</dimen>
     <dimen name="margin_padding_promotion">100dp</dimen>
+    <dimen name="dialog_try_again_padding">120dp</dimen>
+
 
 
 

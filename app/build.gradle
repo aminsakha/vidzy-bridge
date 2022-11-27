@@ -68,10 +68,10 @@ android {
             buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
-/*            buildConfigField "String", "BASE_URL", BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL*/
+            //buildConfigField "String", "BASE_URL", BASE_URL
+            //buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            //buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            //buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
         }
 
         release {
@@ -97,6 +97,19 @@ android {
             dimension "version"
             versionNameSuffix ".bazaar"
             buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.vidzy.app"'
+            buildConfigField "String" , "BAZAAR_RSA_KEY" , "\"MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDMBNyPaH/nWeq5XeXJH0HgYxCYo51GMgDIFa3zv8X6dWnBiJCM6HioFcz4fqAUBrQB4tWwDU9GIAqb6IQYw2RawMDnqHA1Gy9d+w9tXf6rsoRdm1lcvlexObqtuGuom0tCV/WLMLPiyY11ScxR4IIUPLNosyUaEH65mSl/8kd1kSRLYwxu/SY2USuOuFaBVoSDT31DOmZaWwkIJOvHL+w3+7g93XZLEsi5U7Wtp5ECAwEAAQ==\""
+        }
+        myket {
+            dimension "version"
+            versionNameSuffix ".myket"
+            buildConfigField "String", "MARKET_PAGE", '"myket://details?id=ir.vidzy.app"'
+
+            def marketApplicationId = "ir.mservices.market"
+            def marketBindAddress ="ir.mservices.market.InAppBillingService.BIND"
+            manifestPlaceholders = [marketApplicationId: "${marketApplicationId}",
+                                    marketBindAddress: "${marketBindAddress}",
+                                    marketPermission: "${marketApplicationId}.BILLING"]
+            buildConfigField "String", "IAB_PUBLIC_KEY", "\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDe14mstXaw3+qj8qqrmDWGldVZyI3CP2ta9dvjTz+pwSgfvjpwF+vCFdX7u1TIUTdTso2dZeiOYPxNdbU9QcDXJijTlGJ/4fwh3amLzEbL1pNkKxn5lwP8fIGzWQhlR7vQLHQM4PEZ4oQQQu9Rfoyf+YOifqfwpouH49Rm3dBgRQIDAQAB\""
         }
         podbox {
             dimension "version"
@@ -214,6 +227,16 @@ dependencies {
 
     //blur view
     implementation deps.blur_view
+
+    // bazaar in app billing
+    bazaarImplementation "com.github.cafebazaar.Poolakey:poolakey:2.0.0"
+
+    //myket in app billing
+    myketImplementation "com.github.myketstore:myket-billing-client:1.4"
+
+    implementation 'com.auth0:java-jwt:4.2.1'
+
+
 }
 
 
