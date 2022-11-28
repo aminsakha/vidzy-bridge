@@ -20,6 +20,7 @@ import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.WalletRepositoryUseCase
@@ -306,7 +307,8 @@ class SubscriptionViewModel @Inject constructor(
                 subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
                     selectedPlan!!.id,
                     selectedPlan!!.cafeBazarProductId,
-                    purchaseToken
+                    purchaseToken,
+                    calculateRemainedTime(selectedPlan!!)
                 )) {
                 is Result.Success -> {
                     setMarketModelToNull()
@@ -329,6 +331,26 @@ class SubscriptionViewModel @Inject constructor(
 
             }
         }
+    }
+
+    private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
+        val periodType: PeriodType = selectedPlan.periodType
+        val periodCount: Int = selectedPlan.periodCount
+
+        val weight: Long = when (periodType) {
+            PeriodType.DAILY -> {
+                24 * 60 * 60 * 1000L
+            }
+            PeriodType.MONTHLY -> {
+                30 * 24 * 60 * 60 * 1000L
+            }
+            PeriodType.YEARLY -> {
+                12 * 30 * 24 * 60 * 60 * 1000L
+            }
+        }
+
+        return periodCount * weight
+
     }
 
     private fun payWithWallet(subscriptionRequest: SubscriptionRequest) {

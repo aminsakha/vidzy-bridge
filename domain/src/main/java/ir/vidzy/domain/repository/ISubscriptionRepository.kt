@@ -32,7 +32,8 @@ interface ISubscriptionRepository {
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String
+        purchaseToken: String,
+        remainedTime:Long
     ): Result<Boolean>
 
     suspend fun getBazaarJWT(
