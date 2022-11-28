@@ -146,6 +146,8 @@ class BuySubscription @Inject constructor(
                             subscription?.let {
                                 selectedPlan = subscription
                                 purchaseToken.value = purchases[0].purchaseToken
+                            }?: kotlin.run {
+                                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                             }
                         } else {
                             checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
