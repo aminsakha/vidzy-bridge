@@ -54,12 +54,14 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
     override suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String
+        purchaseToken: String,
+        remainedTime:Long
     ): Result<Boolean> {
         return subscriptionDataSource.validateBazarPaymentAndActivatePodSubscription(
             id,
             cafeBazarProductId,
-            purchaseToken
+            purchaseToken,
+            remainedTime
         )
     }
 

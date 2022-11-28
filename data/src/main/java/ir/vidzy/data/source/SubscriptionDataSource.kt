@@ -211,7 +211,8 @@ class SubscriptionDataSource @Inject constructor(
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String
+        purchaseToken: String,
+        remainedTime: Long
     ): Result<Boolean> {
 
         val vouchers = vidzyPreferences.voucherHash?.let {
@@ -230,6 +231,8 @@ class SubscriptionDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 resetVoucherPref()
+                setSubscriptionTimeLeft(remainedTime)
+                Logger.d("remained Time is :  $remainedTime")
                 Result.Success(response.body.singleResult!!)
             }
             is NetworkResponse.ApiError -> {

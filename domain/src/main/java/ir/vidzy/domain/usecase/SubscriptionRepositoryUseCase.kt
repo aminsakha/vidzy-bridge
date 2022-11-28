@@ -40,11 +40,13 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
-        purchaseToken: String
+        purchaseToken: String,
+        remainedTime:Long
     ) = iSubscriptionRepository.validateBazarPaymentAndActivatePodSubscription(
         id,
         cafeBazarProductId,
-        purchaseToken
+        purchaseToken,
+        remainedTime
     )
 
     suspend fun getBazaarJWT(

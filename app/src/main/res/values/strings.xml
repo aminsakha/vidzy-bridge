@@ -175,6 +175,7 @@
     <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
     <string name="subscription_purchase_not_successful">مشکلی در فرایند خرید اشتراک به وجود آمده است ! </string>
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
+    <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
 
 
 

@@ -53,6 +53,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -299,8 +300,13 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun resumeVideo() {
+        val needSubscribe = needSubscription.value?.let {
+            it
+        } ?: kotlin.run {
+            false
+        }
         lastRegisterJob?.let {
-            if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
+            if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
                 registerVideo(videoModel.entityId, resetStreamPlayer)
             }
         }
@@ -380,6 +386,7 @@ class SingleVideoViewModel @Inject constructor(
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
+                    needSubscription.postValue(false)
                     needRegisterAgain.value = false
                     checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
@@ -391,6 +398,11 @@ class SingleVideoViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pauseVideo()
                             needSubscription.postValue(true)
+                            val needDialog: Boolean =
+                                subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+                            if (needDialog)
+                                needInformationDialog.value = true
+
                         }
                         else -> {
                             needRegisterAgain.postValue(true)

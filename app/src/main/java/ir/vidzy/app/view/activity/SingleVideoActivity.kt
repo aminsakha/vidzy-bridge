@@ -339,7 +339,7 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.videoIsLoading.observe(this) {
             videoLoading.changeState(it)
-            if (it){
+            if (it) {
                 btnVideoAction.hide()
                 registerView.gone()
             }
@@ -350,6 +350,15 @@ class SingleVideoActivity : BaseActivity() {
                 setLockedState()
             } else {
                 setNotLockedState()
+            }
+        }
+
+        viewModel.needInformationDialog.observe(this) {
+            if (it) {
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.subscription_is_bought_not_active),
+                    onPositive = {})
             }
         }
 
