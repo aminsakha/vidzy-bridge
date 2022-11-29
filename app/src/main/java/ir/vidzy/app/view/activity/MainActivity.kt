@@ -11,6 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -79,6 +81,7 @@ class MainActivity : BaseActivity() {
         btnShowCollection.setVidzyClickListener {
             showCollectionActivity()
         }
+        shakeCollectionIcon()
 
         // favourites products
         userFavourites.setVidzyClickListener {
@@ -92,6 +95,18 @@ class MainActivity : BaseActivity() {
         //home lists
         initHomeList()
 
+    }
+
+    private fun shakeCollectionIcon() {
+        try {
+            YoYo.with(Techniques.Shake)
+                .delay(1000)
+                .duration(1500)
+                .repeat(5)
+                .playOn(btnShowCollection)
+        } catch (e: Exception) {
+            e.stackTrace
+        }
     }
 
     private fun showCollectionActivity() {
