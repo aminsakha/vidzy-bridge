@@ -81,7 +81,6 @@ class MainActivity : BaseActivity() {
         btnShowCollection.setVidzyClickListener {
             showCollectionActivity()
         }
-        shakeCollectionIcon()
 
         // favourites products
         userFavourites.setVidzyClickListener {
@@ -99,8 +98,8 @@ class MainActivity : BaseActivity() {
 
     private fun shakeCollectionIcon() {
         try {
-            YoYo.with(Techniques.Shake)
-                .delay(1000)
+            YoYo.with(Techniques.Pulse)
+                .delay(4000)
                 .duration(1500)
                 .repeat(5)
                 .playOn(btnShowCollection)
@@ -263,6 +262,8 @@ class MainActivity : BaseActivity() {
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
                 scrollToTheTop()
+                if (videoGroups.size > 0)
+                    shakeCollectionIcon()
             }
         }
 

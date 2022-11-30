@@ -38,7 +38,7 @@
                     <ir.vidzy.app.view.widget.ImageButton
                         android:id="@+id/vidzyIcon"
                         style="@style/ImageButton"
-                        android:layout_marginTop="@dimen/margin_padding_xxxNormal"
+                        android:layout_marginTop="@dimen/margin_padding_xNormal"
                         android:layout_marginRight="@dimen/margin_padding_small"
                         app:ib_icon="@drawable/ic_vidzy_white"
                         app:layout_constraintRight_toRightOf="parent"
@@ -50,10 +50,8 @@
                         android:layout_height="wrap_content"
                         android:fadingEdge="horizontal"
                         android:fadingEdgeLength="@dimen/margin_padding_small"
-                        android:paddingLeft="@dimen/margin_padding_normal"
                         android:paddingTop="@dimen/margin_padding_small"
                         android:requiresFadingEdge="horizontal"
-                        android:paddingRight="@dimen/margin_padding_xSmall"
                         android:visibility="gone"
                         app:layout_constraintTop_toBottomOf="@id/btnBack"
                         tools:visibility="visible" />
