@@ -183,6 +183,12 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
+        viewModel.getPurchaseErrorMassage().observe(this) {
+            it?.let {
+                Toaster.message(this, it)
+            }
+        }
+
         viewModel.currentState.observe(this) { state ->
             when (state) {
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> showSelectPlanFragment()

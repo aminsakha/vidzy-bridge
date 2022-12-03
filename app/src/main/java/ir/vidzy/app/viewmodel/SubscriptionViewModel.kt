@@ -333,6 +333,10 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
+    fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return buySubscription.getPurchaseErrorMassage()
+    }
+
     private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
         val periodType: PeriodType = selectedPlan.periodType
         val periodCount: Int = selectedPlan.periodCount

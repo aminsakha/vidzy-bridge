@@ -33,6 +33,7 @@ class BuySubscription @Inject constructor(
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
     private var selectedPlan: SubscriptionModel? = null
+    private val errorMassage: MutableLiveData<String?> = MutableLiveData()
 
 
     override suspend fun activeSubscriptionPlan(
@@ -81,6 +82,7 @@ class BuySubscription @Inject constructor(
                     }
                     failedToBeginFlow { throwable ->
                         Logger.d("throwable is : ${throwable.message}")
+                        errorMassage.postValue(throwable.message)
                         Result.Error(Error.Unknown)
                     }
                     purchaseSucceed { purchaseEntity ->
@@ -146,7 +148,7 @@ class BuySubscription @Inject constructor(
                             subscription?.let {
                                 selectedPlan = subscription
                                 purchaseToken.value = purchases[0].purchaseToken
-                            }?: kotlin.run {
+                            } ?: kotlin.run {
                                 checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                             }
                         } else {
@@ -196,6 +198,10 @@ class BuySubscription @Inject constructor(
 
     override fun setMarketModelToNull() {
         selectedPlan = null
+    }
+
+    override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return errorMassage
     }
 
 

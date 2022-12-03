@@ -67,5 +67,9 @@ class BuySubscription @Inject constructor(
         selectedPlan = null
     }
 
+    override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return MutableLiveData(null)
+    }
+
 
 }
