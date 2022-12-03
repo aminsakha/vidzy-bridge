@@ -31,4 +31,6 @@ interface IBuySubscription {
 
     fun setMarketModelToNull()
 
+    fun getPurchaseErrorMassage(): MutableLiveData<String?>
+
 }
