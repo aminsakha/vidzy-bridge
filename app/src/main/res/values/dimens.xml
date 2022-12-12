@@ -37,6 +37,8 @@
     <dimen name="margin_padding_huge">100dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
     <dimen name="margin_padding_promotion">100dp</dimen>
+    <dimen name="dialog_try_again_padding">40dp</dimen>
+
 
 
     <!--Icon Size-->
@@ -186,6 +188,8 @@
     <dimen name="single_video_relative_videos_holder_width">190dp</dimen>
     <dimen name="single_video_relative_videos_holder_padding">4dp</dimen>
     <dimen name="single_video_row_image_corner_radius">12dp</dimen>
+    <dimen name="single_register_again_width">90dp</dimen>
+    <dimen name="single_register_again_height">90dp</dimen>
 
     <!--Search-->
     <dimen name="search_box_height">50dp</dimen>

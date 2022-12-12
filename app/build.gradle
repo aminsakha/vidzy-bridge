@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 1
-def versionMinor = 4
+def versionMinor = 6
 def versionPatch = 0
-def versionDebug = 7
+def versionDebug = 2
 
 
 android {
@@ -40,6 +40,9 @@ android {
             useSupportLibrary = true
         }
 
+        renderscriptTargetApi 31
+        renderscriptSupportModeEnabled true
+
     }
 
     signingConfigs {
@@ -59,16 +62,16 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
+            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
-            buildConfigField "String", "BASE_URL", BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
+            //buildConfigField "String", "BASE_URL", BASE_URL
+            //buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            //buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            //buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
         }
 
         release {
@@ -94,6 +97,19 @@ android {
             dimension "version"
             versionNameSuffix ".bazaar"
             buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.vidzy.app"'
+            buildConfigField "String", "BAZAAR_RSA_KEY", BAZAAR_RSA_KEY
+        }
+        myket {
+            dimension "version"
+            versionNameSuffix ".myket"
+            buildConfigField "String", "MARKET_PAGE", '"myket://details?id=ir.vidzy.app"'
+
+            def marketApplicationId = "ir.mservices.market"
+            def marketBindAddress = "ir.mservices.market.InAppBillingService.BIND"
+            manifestPlaceholders = [marketApplicationId: "${marketApplicationId}",
+                                    marketBindAddress  : "${marketBindAddress}",
+                                    marketPermission   : "${marketApplicationId}.BILLING"]
+            buildConfigField "String", "IAB_PUBLIC_KEY", MYKET_RSA_KEY
         }
         podbox {
             dimension "version"
@@ -208,6 +224,16 @@ dependencies {
 
     //  stream
     implementation deps.pod_stream
+
+    //blur view
+    implementation deps.blur_view
+
+    // bazaar in app billing
+    bazaarImplementation deps.bazaar
+
+    //myket in app billing
+    myketImplementation deps.myket
+
 }
 
 

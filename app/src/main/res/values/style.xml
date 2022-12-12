@@ -354,6 +354,10 @@
         <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
     </style>
 
+    <!--try again dialog-->
+    <style name="ImageButton.Dialog">
+    </style>
+
 
     <!--Search-->
     <style name="EditText.Search">

@@ -37,8 +37,8 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
             bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         }
 
-        Canvas canvas = new Canvas(bitmap);
-        Paint paint = new Paint();
+        var canvas = new Canvas(bitmap);
+        var paint = new Paint();
         paint.setAntiAlias(true);
         paint.setShader(new BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         drawRoundRect(canvas, paint, width, height);
@@ -47,7 +47,7 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
 
     @Override
     public void updateDiskCacheKey(@NonNull MessageDigest messageDigest) {
-
+        // it is not used
     }
 
     public enum CornerType {
@@ -247,9 +247,4 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
         canvas.drawRect(new RectF(mMargin + mRadius, mMargin + mRadius, right, bottom), paint);
     }
 
-   /* @Override
-    public String getId() {
-        return "RoundedTransformation(radius=" + mRadius + ", margin=" + mMargin + ", diameter="
-                + mDiameter + ", cornerType=" + mCornerType.name() + ")";
-    }*/
 }

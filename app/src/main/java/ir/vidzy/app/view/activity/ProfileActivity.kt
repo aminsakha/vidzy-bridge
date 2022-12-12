@@ -50,9 +50,11 @@ class ProfileActivity : BaseActivity() {
             }
 
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
+                // it is not used
             }
 
             override fun afterTextChanged(s: Editable) {
+                // it is not used
             }
         })
 
@@ -220,7 +222,7 @@ class ProfileActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.getSubscriptionTimeEnds()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
 }

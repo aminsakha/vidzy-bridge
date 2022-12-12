@@ -1,27 +1,25 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
-import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
-import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoErrorModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -42,6 +40,7 @@ class SingleVideoViewModel @Inject constructor(
 
     private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
+    private lateinit var refreshTokenJob: Job
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
@@ -50,7 +49,11 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
+    var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
+
+
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -58,9 +61,17 @@ class SingleVideoViewModel @Inject constructor(
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
+    private var resetStreamPlayer = false
+
+    private var isAllowedRefreshToken = true
+
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+
+    init {
+        needRegisterAgain.value = false
+    }
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -81,7 +92,6 @@ class SingleVideoViewModel @Inject constructor(
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
-
         initialPlayer(videoWebView)
 
         this.videoModel = videoModel
@@ -114,6 +124,48 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    private fun getNextVideoData(videoId: Long) {
+        viewModelScope.launch {
+            when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
+                is Result.Success -> {
+                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    favedStateSwitched.value = result.data.isFaved
+                    video.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    playRelativeVideo()
+                }
+            }
+        }
+    }
+
+    private fun playRelativeVideo() {
+        relativeVideos.value?.let { playList ->
+            val currentlyPlayedVideo = findVideoHashInRelatedVideos(videoModel.videoHash!!)
+            Logger.d("currently played video is $currentlyPlayedVideo and playlist last index is : ${playList.lastIndex}")
+            val nextVideo = if (currentlyPlayedVideo >= 0) {
+                if (currentlyPlayedVideo > playList.lastIndex)
+                    null
+                else
+                    playList[currentlyPlayedVideo + 1]
+            } else {
+                // play first related video
+                playList[0]
+            }
+
+            nextVideo?.let {
+                playNextVideo(nextVideo)
+            } ?: kotlin.run {
+                // exit fullscreen and stop loading
+                videoIsLoading.value = false
+                videoIsPlaying.value = false
+                pauseVideo()
+                fullscreenStateChanged.postValue(false)
+
+            }
+        }
+    }
+
     fun initialPlayer(videoWebView: WebView) {
         streamIsReady = false
         podStreamer = PodStreamer(videoWebView, this)
@@ -124,7 +176,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId, true)
+        registerVideo(videoModel.entityId, resetStreamPlayer)
     }
 
     override fun onStartRegister(content: String) {
@@ -155,35 +207,27 @@ class SingleVideoViewModel @Inject constructor(
         videoIsPlaying.postValue(true)
     }
 
+    override fun onConnectionConnected() {
+        Logger.d("onConnection Connected")
+    }
+
+    override fun onConnectionLost() {
+        Logger.d("onConnection Lost")
+    }
+
     override fun onEndVideo(content: String) {
         Logger.d("video End, videoHash is: $content")
+
         eventManager.videoEndEvent()
         videoIsPlaying.postValue(false)
+
         // play next video
-        relativeVideos.value?.let { playList ->
-            val currentlyPlayedVideo = findVideoHashInRelatedVideos(content)
-            Logger.d("currently played video is $currentlyPlayedVideo and playlist last index is : ${playList.lastIndex}")
-            val nextVideo = if (currentlyPlayedVideo >= 0) {
-                if (currentlyPlayedVideo > playList.lastIndex)
-                    null
-                else
-                    playList[currentlyPlayedVideo + 1]
-            } else {
-                // play first related video
-                playList[0]
-            }
+        getNextVideoData(videoModel.entityId)
+    }
 
-            nextVideo?.let {
-                playNextVideo(nextVideo)
-            } ?: kotlin.run {
-                // exit fullscreen and stop loading
-                videoIsLoading.value = false
-                videoIsPlaying.value = false
-                pauseVideo()
-                fullscreenStateChanged.postValue(false)
-
-            }
-        }
+    override fun onError(errorMessage: String, errorCode: Number) {
+        handleVideoError(errorCode.toInt())
+        videoIsLoading.postValue(false)
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
@@ -198,20 +242,6 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onError(content: String?) {
         Logger.d("on Error : $content")
-        val videoErrorModel: VideoErrorModel? = try {
-            Gson().fromJson(content, VideoErrorModel::class.java)
-        } catch (e: java.lang.Exception) {
-            null
-        }
-        videoErrorModel?.let {
-            handleVideoError(it.errorCode)
-        } ?: run {
-            if (videoIsPlaying.value == false) {
-                eventManager.videoErrorEvent()
-                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_unknown_error))
-            }
-        }
-        videoIsLoading.postValue(false)
     }
 
     override fun onFullScreenChange(isFullScreen: Boolean) {
@@ -222,7 +252,8 @@ class SingleVideoViewModel @Inject constructor(
     private fun handleVideoError(errorCode: Int) {
         when (errorCode) {
             HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                refreshTokenAndSetMediaSource()
+//                refreshTokenAndSetMediaSource()
+                refreshTokenChecking()
             }
             else -> {
                 eventManager.videoErrorEvent()
@@ -232,16 +263,29 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun refreshTokenAndSetMediaSource() {
-        viewModelScope.launch {
-            videoIsLoading.value = true
-            when (val result = videoRepositoryUseCase.refreshToken()) {
+        val token = videoRepositoryUseCase.getToken()
+        refreshTokenJob = viewModelScope.launch {
+            when (val result =
+                videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
-                    registerVideo(videoModel.entityId, true)
+                    if (result.data != token) {
+                        podStreamer?.setToken(result.data)
+                    }
                 }
                 is Result.Error -> {
                     handleError(result.error)
                 }
             }
+        }
+    }
+
+    private fun refreshTokenChecking() {
+        if (::refreshTokenJob.isInitialized) {
+            if (!refreshTokenJob.isActive) {
+                refreshTokenAndSetMediaSource()
+            }
+        } else {
+            refreshTokenAndSetMediaSource()
         }
     }
 
@@ -256,9 +300,14 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun resumeVideo() {
+        val needSubscribe = needSubscription.value?.let {
+            it
+        } ?: kotlin.run {
+            false
+        }
         lastRegisterJob?.let {
-            if (lastRegisterJob!!.isCancelled && ::videoModel.isInitialized) {
-                    registerVideo(videoModel.entityId, true)
+            if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
+                registerVideo(videoModel.entityId, resetStreamPlayer)
             }
         }
     }
@@ -276,7 +325,7 @@ class SingleVideoViewModel @Inject constructor(
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
             getRelativeVideos()
-            registerVideo(videoModel.entityId, false)
+            registerVideo(videoModel.entityId, resetStreamPlayer)
         }
     }
 
@@ -332,39 +381,14 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun registerVideo(entityId: Long, resetPlayer: Boolean) {
+    fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
-            delay(2000)
             when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
-                    result.data.apply {
-                        Logger.d("Video registered ")
-                        if (streamIsReady) {
-                            sendPlayVideoEvent(getVideoTitle())
-                            if (resetPlayer) {
-                                podStreamer?.resetAndNextMedia(
-                                    userToken,
-                                    videoHash,
-                                    defaultQuality,
-                                    consumeLink,
-                                    produceLink,
-                                    manifest
-                                )
-                            } else {
-                                podStreamer?.playMedia(
-                                    userToken,
-                                    videoHash,
-                                    defaultQuality,
-                                    consumeLink,
-                                    produceLink,
-                                    manifest
-                                )
-                            }
-                        } else {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
-                        }
-                    }
+                    needSubscription.postValue(false)
+                    needRegisterAgain.value = false
+                    checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
                 is Result.Error -> {
                     when (result.error) {
@@ -374,8 +398,14 @@ class SingleVideoViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pauseVideo()
                             needSubscription.postValue(true)
+                            val needDialog: Boolean =
+                                subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+                            if (needDialog)
+                                needInformationDialog.value = true
+
                         }
                         else -> {
+                            needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }
@@ -384,6 +414,39 @@ class SingleVideoViewModel @Inject constructor(
             }
             videoIsLoading.postValue(false)
         }
+    }
+
+    private suspend fun checkStreamAndPlayVideo(stream: Stream, resetPlayer: Boolean) {
+        stream.apply {
+            if (streamIsReady) {
+                sendPlayVideoEvent(getVideoTitle())
+                if (resetPlayer) {
+                    podStreamer?.resetAndNextMedia(
+                        userToken,
+                        videoHash,
+                        defaultQuality,
+                        consumeLink,
+                        produceLink,
+                        manifest
+                    )
+                } else {
+                    resetStreamPlayer = true
+                    podStreamer?.playMedia(
+                        userToken,
+                        videoHash,
+                        defaultQuality,
+                        consumeLink,
+                        produceLink,
+                        manifest
+                    )
+                }
+            } else {
+                Logger.e("Stream not READY! , wait for 1 second and try again!")
+                delay(1000)
+                checkStreamAndPlayVideo(stream, resetPlayer)
+            }
+        }
+
     }
 
 

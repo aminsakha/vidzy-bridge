@@ -509,5 +509,6 @@ class AuthDataSource @Inject constructor(
     private fun saveUserAccessToken(accessToken: String, refreshToken: String) {
         vidzyPref.userToken = accessToken
         vidzyPref.refreshToken = refreshToken
+        vidzyPref.updateTokenTime()
     }
 }

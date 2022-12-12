@@ -12,4 +12,5 @@ data class UpdateInfoResponse(
     val clearDataOnUpdate: String?,
     // app configs
     val defaultQuality: String?,
+    val guestToken: String,
 )

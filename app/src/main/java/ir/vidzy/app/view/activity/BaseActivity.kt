@@ -41,7 +41,6 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
 
         if (!BuildConfig.DEBUG)
             Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-                Logger.d("Thread exception called!!!")
                 try {
                     val intent = CrashActivity.createIntent(
                         this@BaseActivity,

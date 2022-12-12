@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.android.synthetic.main.dialog_base.*
@@ -47,9 +48,11 @@ class ConfirmationDialog : BaseDialog() {
                 try {
                     YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }, 500)
         } catch (e: Exception) {
+            Logger.e(e)
         }
 
         //click listeners

@@ -2,16 +2,16 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
-    android:animateLayoutChanges="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:animateLayoutChanges="true">
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/imageViewBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srcCompat="@drawable/bg_simple"
-        android:scaleType="centerCrop" />
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_simple" />
 
     <!--top buttons-->
     <ir.vidzy.app.view.widget.ImageButton
@@ -26,8 +26,8 @@
         android:id="@+id/btnFav"
         style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
-        app:ib_icon="@drawable/ic_not_like"
         android:visibility="invisible"
+        app:ib_icon="@drawable/ic_not_like"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -61,8 +61,8 @@
     <ir.vidzy.app.view.widget.NoData
         android:id="@+id/relativeNoData"
         style="@style/NoData"
-        android:alpha="1"
         android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:alpha="1"
         app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
         app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
         app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
@@ -71,41 +71,41 @@
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/relativeVideosLoading"
         style="@style/LottieLoadingView"
-        app:lottie_rawRes="@raw/loading_related"
         app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
         app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
         app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
-        app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
+        app:layout_constraintTop_toTopOf="@+id/relativeVideoList"
+        app:lottie_rawRes="@raw/loading_related" />
 
     <View
         android:id="@+id/playerFullscreenBg"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:visibility="gone"
         android:alpha="0"
+        android:background="@color/black"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:background="@color/black"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!--Player-->
     <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintDimensionRatio="16:9"
+        android:layout_marginLeft="@dimen/image_button_size"
         app:layout_constraintBottom_toTopOf="@+id/txtRelativeVideosHeader"
+        app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintEnd_toStartOf="@+id/btnShare"
         app:layout_constraintStart_toEndOf="@+id/btnBack"
-        android:layout_marginLeft="@dimen/image_button_size"
         app:layout_constraintTop_toTopOf="@+id/btnBack">
 
         <WebView
             android:id="@+id/videoView"
-            android:layout_height="match_parent"
             android:layout_width="match_parent"
-            android:background="@color/black_transparent_10"/>
+            android:layout_height="match_parent"
+            android:background="@color/black_transparent_10" />
 
         <ImageView
             android:id="@+id/videoImage"
@@ -118,6 +118,22 @@
             android:layout_centerInParent="true"
             android:visibility="gone"
             app:ib_icon="@drawable/ic_lock_button" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/registerView"
+            android:layout_width="@dimen/single_register_again_width"
+            android:layout_height="@dimen/single_register_again_height"
+            android:layout_centerInParent="true"
+            android:background="@drawable/bg_selected_avatar" >
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/registerBtn"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_register_retry" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/videoLoading"

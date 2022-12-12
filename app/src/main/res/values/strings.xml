@@ -76,8 +76,7 @@
     <string name="login_choose_parent_my_mom">مامانم</string>
     <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
-    <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
-    <string name="login_in_new_user">ثبت نام</string>
+    <string name="login_in_new_user">ایجاد حساب کاربری جدید</string>
     <string name="login_in_new_user_dialog">دریافت اشتراک ویژه</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
@@ -142,6 +141,7 @@
     <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
     <string name="enter_to_login">اشتراک هدیه</string>
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
+    <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
 
 
     <!--Subscription-->
@@ -172,6 +172,11 @@
     <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
     <string name="subscription_not_end">شما اشتراک فعال دارید</string>
     <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
+    <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
+    <string name="subscription_purchase_not_successful">مشکلی در فرایند خرید اشتراک به وجود آمده است ! </string>
+    <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
+    <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
+
 
 
     <!--grid video list activity -->

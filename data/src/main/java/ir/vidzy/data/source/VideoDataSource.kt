@@ -24,17 +24,26 @@ class VideoDataSource @Inject constructor(
         if (vidzyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
 
-        return when (val response =
-            vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    vidzyPreferences.userToken = it.accessToken
-                    vidzyPreferences.refreshToken = it.refreshToken
-                    return Result.Success(it.accessToken)
+        if (vidzyPreferences.isTokenExpired()) {
+            return when (val response =
+                vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
+                is NetworkResponse.Success -> {
+                    response.body.singleResult?.let {
+                        vidzyPreferences.userToken = it.accessToken
+                        vidzyPreferences.refreshToken = it.refreshToken
+                        vidzyPreferences.updateTokenTime()
+                        return Result.Success(it.accessToken)
+                    }
+                    Result.Error(Error.NotLoggedIn)
                 }
-                Result.Error(Error.NotLoggedIn)
+                else -> {
+                    Result.Error(Error.NotLoggedIn)
+                }
             }
-            else -> {
+        } else {
+            return vidzyPreferences.userToken?.let {
+                Result.Success(it)
+            } ?: kotlin.run {
                 Result.Error(Error.NotLoggedIn)
             }
         }
@@ -66,6 +75,26 @@ class VideoDataSource @Inject constructor(
 
     suspend fun getVideo(videoId: Long): Result<Video> {
         return when (val response = videoApiService.getVideoHash(videoId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getNextVideo(videoId: Long): Result<Video> {
+        return when (val response = videoApiService.getNextVideo(videoId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
@@ -173,14 +202,19 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
+                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
 
-                    return Result.Success(
-                        item.toDomain(
-                            userToken,
-                            vidzyPreferences.defaultVideoQuality
+                    userToken?.let {
+                        return Result.Success(
+                            item.toDomain(
+                                it,
+                                vidzyPreferences.defaultVideoQuality
+                            )
                         )
-                    )
+                    } ?: kotlin.run {
+                        return Result.Error(Error.Unknown)
+                    }
+
                 }
                 Result.Error(Error.Unknown)
             }
@@ -201,13 +235,18 @@ class VideoDataSource @Inject constructor(
             videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: BuildConfig.GUEST_TOKEN
-                    return Result.Success(
-                        item.toDomain(
-                            userToken,
-                            vidzyPreferences.defaultVideoQuality
+                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
+
+                    userToken?.let {
+                        return Result.Success(
+                            item.toDomain(
+                                it,
+                                vidzyPreferences.defaultVideoQuality
+                            )
                         )
-                    )
+                    } ?: kotlin.run {
+                        return Result.Error(Error.Unknown)
+                    }
                 }
                 Result.Error(Error.Unknown)
             }

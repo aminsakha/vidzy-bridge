@@ -24,6 +24,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getVideo(videoId)
     }
 
+    override suspend fun getNextVideo(videoId: Long): Result<Video> {
+        return videoDataSource.getNextVideo(videoId)
+    }
+
     override suspend fun createPlayEvent(entityId: Long, postId: Long) {
         videoDataSource.createPlayedEvent(entityId, postId)
     }

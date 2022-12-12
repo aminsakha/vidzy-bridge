@@ -1,11 +1,13 @@
 package ir.vidzy.app.view.dialog
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.android.synthetic.main.dialog_need_subscription.*
@@ -22,9 +24,9 @@ class NeedSubscriptionDialog : BaseDialog() {
 
     fun setValues(
         message: String,
-        onActionLabel:String,
-        onFreeVideoLabel:String,
-        tittle:String,
+        onActionLabel: String,
+        onFreeVideoLabel: String,
+        tittle: String,
         onFreeVideos: () -> Unit,
         onAction: () -> Unit,
         onClose: () -> Unit
@@ -56,15 +58,13 @@ class NeedSubscriptionDialog : BaseDialog() {
         btnAction.text = onActionLabel
         btnFreeVideos.text = onFreeVideoLabel
 
-        try {
-            dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-                } catch (e: Exception) {
-                }
-            }, 500)
-        } catch (e: Exception) {
-        }
+        dialogParent.postDelayed({
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+            } catch (e: Exception) {
+                Logger.e(e)
+            }
+        }, 500)
 
         //click listeners
         btnAction.setVidzyClickListener {

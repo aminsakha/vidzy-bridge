@@ -54,6 +54,8 @@ class GridVideoListActivity : BaseActivity() {
 
     private val viewModel: VideoGridListViewModel by viewModels()
 
+
+
     private var currentActivityType: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,11 +144,9 @@ class GridVideoListActivity : BaseActivity() {
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (currentActivityType == FAVOURITE_ACTIVITY_TYPE) {
-                if (notLoggedIn) {
-                    goToLoginActivity()
-                    finish()
-                }
+            if (currentActivityType == FAVOURITE_ACTIVITY_TYPE && notLoggedIn) {
+                goToLoginActivity()
+                finish()
             }
 
         }

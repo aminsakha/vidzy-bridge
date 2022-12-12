@@ -12,6 +12,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
+        private const val PREF_GUEST_TOKEN = "Pref_guest_token"
+        private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
+
+        // token expiration interval time
+        private const val EXPIRE_TIME_INTERVAL = 870
 
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
@@ -30,6 +35,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
 
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+
+        // subscription
+        private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
+
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -37,6 +46,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         operation(editor)
         editor.apply()
     }
+
 
 
     /**
@@ -65,6 +75,30 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(PREF_REFRESH_TOKEN, value)
         }
+
+
+    var tokenExpireTimeStamp: Long
+        get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
+        private set(value) = sharedPreferences.edit {
+            it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
+        }
+
+    fun updateTokenTime() {
+        tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
+    }
+
+    fun isTokenExpired(): Boolean {
+        return tokenExpireTimeStamp < System.currentTimeMillis()
+    }
+
+    // for play free videos without login
+    var guestToken: String?
+        get() = sharedPreferences.getString(PREF_GUEST_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_GUEST_TOKEN, value)
+        }
+
+
 
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
@@ -119,6 +153,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
 
 
+    var voucherHash: String?
+        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_VOUCHER, "")
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_SUBSCRIPTION_VOUCHER,
+                value
+            )
+        }
+
+
     /**
      * Update
      */
@@ -163,7 +207,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     fun clearAll() {
         // because we don't want clear logged in data after logout!
         sharedPreferences.edit().apply {
-            remove(PREF_KEY_ID)
             remove(PREF_USER_TOKEN)
             remove(PREF_REFRESH_TOKEN)
             remove(PREF_CHECKED_UPDATE_ONCE)

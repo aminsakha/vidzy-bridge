@@ -50,4 +50,40 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
             sendLinkToParent
         )
     }
+
+    override suspend fun validateBazarPaymentAndActivatePodSubscription(
+        id: Long,
+        cafeBazarProductId: String,
+        purchaseToken: String,
+        remainedTime:Long
+    ): Result<Boolean> {
+        return subscriptionDataSource.validateBazarPaymentAndActivatePodSubscription(
+            id,
+            cafeBazarProductId,
+            purchaseToken,
+            remainedTime
+        )
+    }
+
+    override suspend fun getBazaarJWT(
+        subscriptionPlanId: Long,
+        bazarProductId: String,
+        voucher: String
+    ): String? {
+        return subscriptionDataSource.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
+    }
+
+    override fun getVoucher(): String? {
+        return subscriptionDataSource.getVoucher()
+    }
+
+    override fun resetVoucherPref() {
+        subscriptionDataSource.resetVoucherPref()
+    }
+
+    override suspend fun getLastActiveSubscriptionOfUser(): Result<Long> {
+        return subscriptionDataSource.getLastActiveSubscriptionOfUser()
+    }
+
+
 }

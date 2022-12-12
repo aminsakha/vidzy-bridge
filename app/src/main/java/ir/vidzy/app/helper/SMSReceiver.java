@@ -9,6 +9,9 @@ import com.google.android.gms.auth.api.phone.SmsRetriever;
 import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.common.api.Status;
 
+import ir.kidzy.logger.Logger;
+
+
 public class SMSReceiver extends BroadcastReceiver {
 
     private OTPReceiveListener otpListener;
@@ -62,7 +65,7 @@ public class SMSReceiver extends BroadcastReceiver {
 
                         break;
 
-                    case CommonStatusCodes.ERROR:
+                    default:
 
                         if (otpListener != null) {
                             otpListener.onOTPReceivedError("SOME THING WENT WRONG");
@@ -73,7 +76,7 @@ public class SMSReceiver extends BroadcastReceiver {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.INSTANCE.e(e);
         }
     }
 

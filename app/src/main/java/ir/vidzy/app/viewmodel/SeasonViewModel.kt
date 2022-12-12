@@ -91,12 +91,12 @@ class SeasonViewModel @Inject constructor(
     private fun getAllSeasonsAndEpisodes() {
         if (isLoading())
             return
-        if (serialId != null) {
+        serialId?.let {
             startLoading()
             videosEmptyState.postValue(EmptyStateCause.None)
             viewModelScope.launch {
                 when (val response =
-                    serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(serialId!!)
+                    serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(it)
                         .also { stopLoading() }) {
                     is Result.Success -> {
                         title.value?.let {
@@ -120,7 +120,7 @@ class SeasonViewModel @Inject constructor(
                     }
                 }
             }
-        } else {
+        } ?: run {
             errorEvent.value = ErrorEvent("", R.string.season_there_is_problem)
             needToCloseActivity.value = true
         }

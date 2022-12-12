@@ -25,7 +25,7 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        viewModel =  ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
         return inflater.inflate(R.layout.fragment_subscription_choose, container, false)
     }
 
@@ -37,19 +37,27 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
     }
 
     private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
-        subscriptionsList.layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
+        subscriptionsList.layoutManager =
+            LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(items, viewModel.initialSelectedSubscription) { plan ->
             viewModel.setSelectedPlan(plan)
             activity?.let {
-                (it as SubscriptionActivity).setActionButtonText(getString(R.string.subscription_plan_selected, viewModel.selectedPlanName()))
+                (it as SubscriptionActivity).setActionButtonText(
+                    getString(
+                        R.string.subscription_plan_selected,
+                        viewModel.selectedPlanName()
+                    )
+                )
             }
         }
         subscriptionsList.adapter = adapter
 
         subscriptionsListRightArrow.setOnClickListener {
             val linearLayoutManager = (subscriptionsList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount.minus(1)
+            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount.minus(
+                    1
+                )
             ) {
                 linearLayoutManager.scrollToPosition(
                     linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
@@ -69,7 +77,8 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
     private fun initObservers() {
         viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
             if (plans.isNotEmpty())
-                initSubscriptionList(plans.toMutableList())
+                if (viewModel.needObservePlans)
+                    initSubscriptionList(plans.toMutableList())
         }
     }
 
