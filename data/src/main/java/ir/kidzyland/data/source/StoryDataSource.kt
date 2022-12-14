@@ -2,15 +2,20 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
-    private val remoteStoryDataSource: RemoteStoryDataSource
+    private val remoteStoryDataSource: RemoteStoryDataSource,
+    private val cachedStoryDataSource: CachedStoryDataSource
 ) {
 
     fun getToken(): String? {
@@ -42,6 +47,23 @@ class StoryDataSource @Inject constructor(
             tags = tags
         )
     }
+
+
+    /**
+     * Get home page stories first cache
+     */
+    suspend fun getHomePageStories(): Result<List<SingleStory>> {
+        return when (val cacheResult = cachedStoryDataSource.getHomePageStories()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch { remoteStoryDataSource.getHomePageStoriesFromServer() }
+                cacheResult
+            }
+            else -> {
+                remoteStoryDataSource.getHomePageStoriesFromServer()
+            }
+        }
+    }
+
 
     /**
      * Get searched stories

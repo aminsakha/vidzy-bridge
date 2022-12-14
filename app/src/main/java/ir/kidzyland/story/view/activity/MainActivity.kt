@@ -13,6 +13,7 @@ import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
+import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
@@ -231,30 +232,37 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initObservers() {
-        viewModel.stories.observe(this) { stories ->
-            if (viewModel.isStoriesLoaded()) {
+        combineTuple(viewModel.stories, viewModel.bgParentCreated).observe(this) { (stories, bgParentCreated) ->
+            if (viewModel.isStoriesLoaded() && bgParentCreated == true) {
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
                     RelativeLayout.LayoutParams.WRAP_CONTENT,
                     RelativeLayout.LayoutParams.WRAP_CONTENT
                 )
-                stories.forEachIndexed { index, story ->
-                    val storyItem =
-                        StoryImageView(this, story.previewImage, viewModel.positions[index])
+                stories?.forEachIndexed { index, story ->
+                    if(index in 0 until viewModel.positions.size) {
+                        val storyItem =
+                            StoryImageView(this, story.previewImage, viewModel.positions[index])
 
-                    storyItem.setStoryClickListener {
-                        viewModel.selectedStory = story
-                        viewModel.getFavFromDb(story.id)
+                        storyItem.setStoryClickListener {
+                            viewModel.selectedStory = story
+                            viewModel.getFavFromDb(story.id)
+                        }
+                        if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
+                            storyItem.iconNew.show()
+                        }
+                        binding.storiesParent.addView(storyItem, params)
                     }
-                    if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
-                        storyItem.iconNew.show()
-                    }
-                    binding.storiesParent.addView(storyItem, params)
                 }
                 animateMainView()
                 animateScreenForFirstTime()
             }
         }
+
+        binding.bgParent.viewTreeObserver.addOnGlobalLayoutListener {
+            viewModel.bgParentCreated.value = true
+        }
+
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()

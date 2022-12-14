@@ -13,6 +13,7 @@ import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
@@ -23,7 +24,8 @@ import javax.inject.Inject
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
     private val authApiService: AuthApiService,
-    private val storyPreferences: StoryPreferences
+    private val storyPreferences: StoryPreferences,
+    private val cacher: Cacher
 ) {
 
 
@@ -78,6 +80,7 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories?.let { items ->
+
                     return Result.Success(items.map { it.toDomain() })
                 } ?: kotlin.run {
                     return Result.Error(Error.NotFound)
@@ -97,6 +100,43 @@ class RemoteStoryDataSource @Inject constructor(
             }
         }
     }
+
+
+
+    suspend fun getHomePageStoriesFromServer(): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                storyPreferences.isUserLoggedIn(),
+                1,
+                50,
+                query = null,
+                tags = listOf("Homepage")
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories?.let { items ->
+                    val storyItems = items.map { it.toDomain() }
+                    cacher.saveHomePageStories(storyItems)
+                    return Result.Success(storyItems)
+                } ?: kotlin.run {
+                    return Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     suspend fun getStory(
         isLoggedIn: Boolean,

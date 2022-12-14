@@ -29,9 +29,12 @@ interface IStoryRepository {
         tags: List<String>?
     ): Result<List<SingleStory>>
 
+
+    suspend fun getHomePageStories(): Result<List<SingleStory>>
+
     //suspend fun getAllInteractiveStories(): Result<List<>>
 
-    suspend fun searchForStory(page: Int, storyName: String) : Result<List<SingleStory>>
+    suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>>
 
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
