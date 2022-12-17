@@ -37,7 +37,7 @@ class LoginViewModel @Inject constructor(
         private const val MAX_DEPENDENT_USERS_COUNT = 2
         private const val OTP_CODE_LENGTH = 6
 
-        private const val SEND_OTP_CODE_LIMIT = 180 //3 minutes
+        private const val SEND_OTP_CODE_LIMIT = 120 //2 minutes
     }
 
 

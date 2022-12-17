@@ -221,10 +221,10 @@ class MainActivity : BaseActivity() {
 
     private fun animateStoryListButton() {
         try {
-            YoYo.with(Techniques.Tada)
-                .delay(10000)
-                .duration(1500)
-                .repeat(5)
+            YoYo.with(Techniques.RubberBand)
+                .delay(3000)
+                .duration(800)
+                .repeat(15)
                 .playOn(binding.btnStoryList)
         } catch (e: Exception) {
 
