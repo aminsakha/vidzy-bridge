@@ -21,9 +21,9 @@ data class ChildLoginResponse(
     val accessToken: String,
     val refreshToken: String,
     val expiresIn: Int,
-    val age: Int,
-    val avatar: String,
-    val nickname: String,
+    val age: Int?,
+    val avatar: String?,
+    val nickname: String?,
     val ssoId: String,
     val userId: Long,
     val username: String

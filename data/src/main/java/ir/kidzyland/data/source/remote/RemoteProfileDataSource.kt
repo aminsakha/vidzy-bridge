@@ -70,7 +70,7 @@ class RemoteProfileDataSource @Inject constructor(
                         CoroutineScope(Dispatchers.IO).launch {
                             updateProfile(
                                 savedUserEntity.nickName!!,
-                                savedUserEntity.age,
+                                savedUserEntity.age!!,
                                 savedUserEntity.picture,
                                 userDAO
                             )

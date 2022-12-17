@@ -11,7 +11,7 @@ data class User(
     val lastName: String? = null,
     var picture: String? = null,
     var privateInfo : Boolean? = true,
-    var age: Int = 0
+    var age: Int? = 0
 ) {
     fun getFullName(): String {
         return if (!nickName.isNullOrEmpty()) {
