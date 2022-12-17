@@ -19,7 +19,7 @@ class StoryDataSource @Inject constructor(
 ) {
 
     fun getToken(): String? {
-        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar")
+        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore")
             BuildConfig.GUEST_TOKEN
         else
             storyPreferences.userToken
@@ -103,7 +103,7 @@ class StoryDataSource @Inject constructor(
         )
 
     fun canPlayStory(): Boolean {
-        return if (BuildConfig.FLAVOR == "bazaar") {
+        return if (BuildConfig.FLAVOR == "playstore") {
             true
         } else storyPreferences.isUserLoggedIn()
     }

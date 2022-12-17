@@ -30,7 +30,7 @@ class RemoteStoryDataSource @Inject constructor(
 
 
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
-        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "bazaar"){
+        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore"){
             return Result.Success(BuildConfig.GUEST_TOKEN)
         }
         if (storyPreferences.refreshToken.isNullOrEmpty())
@@ -167,7 +167,7 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.let {
                     val userToken =
-                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "bazaar") BuildConfig.GUEST_TOKEN else ""
+                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
                 }
             }
