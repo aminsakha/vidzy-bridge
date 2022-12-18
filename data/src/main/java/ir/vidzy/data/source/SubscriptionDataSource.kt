@@ -245,6 +245,38 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+
+    suspend fun validateMyketPaymentAndActivatePodSubscription(
+        id: Long,
+        myketProductId: String,
+        purchaseToken: String,
+        remainedTime: Long
+    ): Result<Boolean> {
+
+        return when (val response =
+            subscriptionApiService.validateMyketPaymentAndActivatePodSubscription(
+                id,
+                myketProductId,
+                purchaseToken
+            )) {
+            is NetworkResponse.Success -> {
+                resetVoucherPref()
+                setSubscriptionTimeLeft(remainedTime)
+                Logger.d("remained Time is :  $remainedTime")
+                Result.Success(response.body.singleResult!!)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,

@@ -191,6 +191,7 @@
     <!--free videos-->
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
+    <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
 
 
 </resources>

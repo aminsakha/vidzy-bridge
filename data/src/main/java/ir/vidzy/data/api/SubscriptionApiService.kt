@@ -54,6 +54,14 @@ interface SubscriptionApiService {
         @Query("vouchers") vouchers: Array<String?>
     ): GenericResponse<Boolean>
 
+    @NeedAuthentication
+    @GET("api/usersubscription/validateMyketPaymentAndActivatePodSubscription")
+    suspend fun validateMyketPaymentAndActivatePodSubscription(
+        @Query("subscriptionPlanId") subscriptionPlanId: Long,
+        @Query("myketProductId") myketProductId: String,
+        @Query("purchaseToken") purchaseToken: String
+    ): GenericResponse<Boolean>
+
 
     @NeedAuthentication
     @GET("api/usersubscription/getBazarJWT")

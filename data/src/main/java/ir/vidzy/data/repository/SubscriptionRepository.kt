@@ -65,6 +65,20 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         )
     }
 
+    override suspend fun validateMyketPaymentAndActivatePodSubscription(
+        id: Long,
+        myketProductId: String,
+        purchaseToken: String,
+        remainedTime:Long
+    ): Result<Boolean> {
+        return subscriptionDataSource.validateMyketPaymentAndActivatePodSubscription(
+            id,
+            myketProductId,
+            purchaseToken,
+            remainedTime
+        )
+    }
+
     override suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,
