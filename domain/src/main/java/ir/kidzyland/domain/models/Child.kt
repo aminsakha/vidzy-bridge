@@ -9,6 +9,6 @@ data class Child(
     val ssoId: Long,
     val type: String,
     val typeDesc: String,
-    val userId: String,
+    val userId: String?,
     val username: String
 )

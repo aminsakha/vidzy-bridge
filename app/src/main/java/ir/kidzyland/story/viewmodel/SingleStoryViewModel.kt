@@ -402,10 +402,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun releasePlayer(duration: Long) {
         sendUserStoryInfo(duration)
-        viewModelScope.launch {
-            dataSourceManager?.release()
-            storyPlayer?.release()
-        }
+        dataSourceManager?.release()
+        storyPlayer?.release()
     }
 
     /**

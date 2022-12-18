@@ -18,6 +18,7 @@ import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -34,13 +35,14 @@ class MainViewModel @Inject constructor(
 
     companion object {
         const val MIN_RAM_REQUIRED = 3200
-        const val HOME_PAGE_TAG = "Homepage"
         const val NEW_TAG = "New"
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
+    val bgParentCreated : MutableLiveData<Boolean> = MutableLiveData()
+
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
@@ -90,18 +92,17 @@ class MainViewModel @Inject constructor(
         if (isLoading())
             return
 
-        val tags = listOf(HOME_PAGE_TAG)
         homeDataEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllAudioStories(1, 50, null, tags)) {
+            when (val result = storyRepositoryUseCase.getHomePageStories()) {
                 is Result.Success -> {
                     timeEnd = System.currentTimeMillis()
                     sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
                         stories.value = result.data.map { it.toPresentation() }.sortedBy {
                             it.tags?.contains(NEW_TAG)
-                        }.reversed().subList(0,21)
+                        }.reversed()
                     } else {
                         homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }

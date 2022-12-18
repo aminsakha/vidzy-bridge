@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -102,9 +103,12 @@ class ProfileViewModel @Inject constructor(
 
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
-    fun updateProfile() {
-        val newUserName = profile.value?.fullName ?: kotlin.run { "" }
-        if (!isNameOk(newUserName)) {
+    fun updateProfile(context: Context) {
+        var newUserName = profile.value?.fullName ?: kotlin.run { "" }
+        if(newUserName.length > 20){
+            newUserName = context.getString(R.string.default_username)
+        }
+        /*if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
             return
         } else if (newUserName.length < USERNAME_MIN_LENGTH) {
@@ -119,12 +123,6 @@ class ProfileViewModel @Inject constructor(
             return
         } else if (newUserName.containForbiddenNames()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-            return
-        }
-
-        // Un comment when parent profile add to ui
-        /*if (!isAgeOk(getUserAge())) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
             return
         }*/
 

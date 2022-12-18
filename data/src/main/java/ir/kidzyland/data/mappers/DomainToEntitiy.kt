@@ -14,6 +14,6 @@ internal fun User.toEntity(): UserEntity {
         lastName = lastName,
         nickName = nickName,
         picture = picture,
-        age = age
+        age = age?:0
     )
 }

@@ -9,6 +9,6 @@ data class DependentUserItem(
     val nickname: String?,
     val privateInfo: Boolean,
     val ssoId: Int,
-    val userId: Int,
+    val userId: Int?,
     val username: String
 )

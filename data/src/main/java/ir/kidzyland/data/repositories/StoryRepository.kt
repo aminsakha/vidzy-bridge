@@ -23,9 +23,15 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime : Long
+        storyDurationTime: Long
     ): Result<Unit> {
-        return storyDataSource.createUserGameInfo(entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime)
+        return storyDataSource.createUserGameInfo(
+            entityId,
+            storyName,
+            startTimeSeconds,
+            endTimeSeconds,
+            storyDurationTime
+        )
     }
 
     override suspend fun getAllAudioStories(
@@ -35,6 +41,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         tags: List<String>?
     ): Result<List<SingleStory>> =
         storyDataSource.getStories(page = page, pageSize = pageSize, query = query, tags = tags)
+
+    override suspend fun getHomePageStories(): Result<List<SingleStory>> {
+        return storyDataSource.getHomePageStories()
+    }
 
     override suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>> {
         return storyDataSource.searchForStory(page, storyName)
