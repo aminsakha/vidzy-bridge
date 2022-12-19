@@ -60,7 +60,7 @@ class ProfileActivity : BaseActivity() {
             }
 
             btnUpdateParent.setStoryClickListener {
-                viewModel.updateProfile()
+                viewModel.updateProfile(this@ProfileActivity)
             }
         }
 

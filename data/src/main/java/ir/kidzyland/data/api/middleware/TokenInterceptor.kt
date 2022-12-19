@@ -47,7 +47,7 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             ?.getAnnotation(NeedAuthentication::class.java)
 
 
-        val useGuestTokenAnnotation = if (BuildConfig.FLAVOR == "bazaar") {
+        val useGuestTokenAnnotation = if (BuildConfig.FLAVOR == "playstore") {
             original.tag(Invocation::class.java)?.method()
                 ?.getAnnotation(UseGuestToken::class.java)
         } else null
