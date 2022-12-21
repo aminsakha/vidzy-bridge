@@ -41,7 +41,15 @@ class UpdateDataSource @Inject constructor(
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
                     vidzyPreferences.guestToken = it.guestToken
-                    return handleUpdateResponse(it, currentVersionCode)
+                    //check forceLogoutId with preference forceLogoutId
+                    var needForceLogout = false
+                    if (it.forceLogoutFlag && it.forceLogoutId != vidzyPreferences.forceLogoutId) {
+                        vidzyPreferences.forceLogoutId = it.forceLogoutId
+                        //log out
+                        needForceLogout = true
+                    }
+
+                    return handleUpdateResponse(it, currentVersionCode, needForceLogout)
                 }
                 return Result.Error(Error.Unknown)
             }
@@ -53,7 +61,8 @@ class UpdateDataSource @Inject constructor(
 
     private suspend fun handleUpdateResponse(
         updateInfo: UpdateInfoResponse,
-        currentVersionCode: Int
+        currentVersionCode: Int ,
+        needForceLogout : Boolean
     ): Result<UpdateInfo> {
         var isForceUpdate = false
         if (vidzyPreferences.isUserLoggedIn()) {
@@ -73,8 +82,8 @@ class UpdateDataSource @Inject constructor(
 
         // set default video quality
         vidzyPreferences.defaultVideoQuality =
-            updateInfo.defaultQuality ?: run { vidzyPreferences.guestToken!!}
-        val info = updateInfo.toDomain(currentVersionCode, isForceUpdate)
+            updateInfo.defaultQuality ?: run { vidzyPreferences.guestToken!! }
+        val info = updateInfo.toDomain(currentVersionCode, isForceUpdate , needForceLogout)
         cacher.saveUpdateResponse(info)
 
         return Result.Success(info)
