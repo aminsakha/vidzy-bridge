@@ -25,7 +25,6 @@ class BuySubscription @Inject constructor(
 ) : IBuySubscription {
 
 
-    private val bazaarRSAKey = ir.vidzy.app.BuildConfig.IAB_PUBLIC_KEY
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
@@ -67,7 +66,6 @@ class BuySubscription @Inject constructor(
                             "myketinitialization",
                             "launchPurchaseFlow failed : message : ${purchaseResult.message}: "
                         )
-                        errorMassage.postValue(purchaseResult.message)
                     }
                 }
             } catch (e: Exception) {
