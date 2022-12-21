@@ -11,8 +11,10 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.text.bold
 import androidx.lifecycle.ViewModelProvider
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
 
@@ -37,7 +39,16 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
         initObservers()
     }
 
+    private fun hideVoucherView() {
+        voucherTextView.gone()
+        voucherParent.gone()
+    }
+
     private fun initView() {
+
+        if (BuildConfig.FLAVOR == SubscriptionActivity.MYKET_VERSION)
+            hideVoucherView()
+
         setPrices()
         btnSetVoucher.setVidzyClickListener { viewModel.checkVoucher(edtVoucher.text.toString()) }
     }

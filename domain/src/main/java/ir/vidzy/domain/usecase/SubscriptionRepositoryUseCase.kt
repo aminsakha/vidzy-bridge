@@ -49,6 +49,19 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         remainedTime
     )
 
+
+    suspend fun validateMyketPaymentAndActivatePodSubscription(
+        id: Long,
+        myketProductId: String,
+        purchaseToken: String,
+        remainedTime:Long
+    ) = iSubscriptionRepository.validateMyketPaymentAndActivatePodSubscription(
+        id,
+        myketProductId,
+        purchaseToken,
+        remainedTime
+    )
+
     suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,

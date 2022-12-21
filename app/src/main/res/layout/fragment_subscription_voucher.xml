@@ -20,6 +20,7 @@
 
     <!--    voucher-->
     <TextView
+        android:id="@+id/voucherTextView"
         style="@style/Text.White.Bold.Voucher"
         android:text="@string/subscription_voucher_title"
         app:layout_constraintBottom_toBottomOf="@+id/voucherParent"
