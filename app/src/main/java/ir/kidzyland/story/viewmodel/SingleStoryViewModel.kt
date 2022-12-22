@@ -425,6 +425,7 @@ class SingleStoryViewModel @Inject constructor(
                 endPlayingTime,
                 storyDurationTime
             )
+            startPlayingTime = 0
         }
     }
 
@@ -432,7 +433,6 @@ class SingleStoryViewModel @Inject constructor(
         storyDurationTime = storyModel.durationTime?.toLong() ?: duration
         if (startPlayingTime > 0) {
             createUserStoryInfo()
-            startPlayingTime = 0
         }
         if (timeStart > 0) {
             sendScreenTimeEvent()
