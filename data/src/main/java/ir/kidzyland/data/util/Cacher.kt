@@ -4,6 +4,7 @@ import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.UpdateInfo
 import java.io.File
 import java.io.IOException
@@ -20,13 +21,13 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         private const val TAG = "Cacher"
         private const val CACHE_SIZE = 8 //Mega Byte
         const val CACHE_DIRECTORY_NAME = "caches"
-        private val CACHE_EXPIRE_TIME = 12 * CacheManager.ExpiryTimes.ONE_HOUR.asSeconds()
+        private val CACHE_EXPIRE_TIME = 10 * CacheManager.ExpiryTimes.ONE_HOUR.asSeconds()
 
         // cache keys
         private const val HOME_QUERY = "HomeStoryListCacheKey"
 
         private const val AVATARS = "AvatarsCacheKey"
-        private const val UPDATE_RESPONSE ="UpdateResponseCacheKey"
+        private const val UPDATE_RESPONSE = "UpdateResponseCacheKey"
 
     }
 
@@ -52,7 +53,24 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
     /**
      * Home Cache
      */
-    fun homeQueryCacheExists(): Boolean = cacheManager.exists(HOME_QUERY)
+    fun homeStoriesCacheExists(): Boolean = cacheManager.exists(HOME_QUERY)
+
+
+    suspend fun saveHomePageStories(stories: List<SingleStory>) {
+        saveInCache(HOME_QUERY, stories)
+    }
+
+    suspend fun getHomePageStories(): List<SingleStory>? {
+        try {
+            val type = object : TypeToken<List<SingleStory>>() {}.type
+            val stickers = cacheManager.get(HOME_QUERY, SingleStory::class.java, type)
+            stickers?.let {
+                return it as List<SingleStory>
+            }
+        } catch (e: Exception) {
+        }
+        return null
+    }
 
 
     /**
@@ -81,12 +99,12 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
      * Update response
      */
 
-    fun updateResponseCacheExists() : Boolean = cacheManager.exists(UPDATE_RESPONSE)
+    fun updateResponseCacheExists(): Boolean = cacheManager.exists(UPDATE_RESPONSE)
 
     suspend fun getUpdateResponse(): UpdateInfo? {
         try {
             val type = object : TypeToken<UpdateInfo>() {}.type
-            val response = cacheManager.get(UPDATE_RESPONSE,UpdateInfo::class.java, type)
+            val response = cacheManager.get(UPDATE_RESPONSE, UpdateInfo::class.java, type)
             response?.let {
                 return it as UpdateInfo
             }

@@ -402,10 +402,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun releasePlayer(duration: Long) {
         sendUserStoryInfo(duration)
-        viewModelScope.launch {
-            dataSourceManager?.release()
-            storyPlayer?.release()
-        }
+        dataSourceManager?.release()
+        storyPlayer?.release()
     }
 
     /**
@@ -427,6 +425,7 @@ class SingleStoryViewModel @Inject constructor(
                 endPlayingTime,
                 storyDurationTime
             )
+            startPlayingTime = 0
         }
     }
 
@@ -434,7 +433,6 @@ class SingleStoryViewModel @Inject constructor(
         storyDurationTime = storyModel.durationTime?.toLong() ?: duration
         if (startPlayingTime > 0) {
             createUserStoryInfo()
-            startPlayingTime = 0
         }
         if (timeStart > 0) {
             sendScreenTimeEvent()

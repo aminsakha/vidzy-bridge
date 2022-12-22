@@ -29,7 +29,7 @@ internal fun ChildLoginResponse.toDomain(): User {
         firstName = null,
         lastName = null,
         picture = null,
-        age = age
+        age = age ?: 0
     )
 }
 
@@ -41,7 +41,7 @@ internal fun CreateChildResponse.toDomain(): User {
         firstName = null,
         lastName = null,
         picture = null,
-        age = age
+        age = age ?: 0
     )
 }
 
