@@ -14,6 +14,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -37,6 +38,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         // just need to be called once!
 //        val appSign = AppSignatureHashHelper(this)
 //        Logger.e("App hash is : ${appSign.appSignatures[0]}")
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        viewModel.checkForUpdate()
     }
 
     private fun initView() {
@@ -140,6 +147,31 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
+        }
+
+        // show update app dialog
+        viewModel.updateReady.observe(this) { updateModel ->
+            DialogManager.showUpdateAppDialog(
+                this,
+                updateModel.title,
+                updateModel.description,
+                updateModel.newFeatures,
+                onPositive = {
+                    openAppPageInMarket(
+                        directLink = updateModel.link,
+                        podBoxLink = updateModel.podBoxLink
+                    )
+                },
+                onDismiss = {
+                    if (updateModel.isForceUpdate)
+                        finish()
+                }
+            )
+        }
+
+        viewModel.dataCleared.observe(this) { restart ->
+            if (restart)
+                resetApp()
         }
 
     }

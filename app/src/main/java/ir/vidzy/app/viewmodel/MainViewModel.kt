@@ -179,7 +179,7 @@ class MainViewModel @Inject constructor(
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     if (result.data.needForceLogout) {
-                        logout()
+                        userLoggedOut.value = true
                     }
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
@@ -198,25 +198,6 @@ class MainViewModel @Inject constructor(
                 }
             }
             updateActiveSubscriptionStatus()
-        }
-    }
-
-    /**
-     * Log out
-     */
-    fun logout() {
-        if (isLoading())
-            return
-
-        loading.value = true
-        viewModelScope.launch {
-            when (val result = authRepositoryUseCase.revokeToken()) {
-                is Result.Success -> {
-                    userLoggedOut.value = true
-                }
-                is Result.Error -> handleError(result.error)
-            }
-            loading.value = false
         }
     }
 

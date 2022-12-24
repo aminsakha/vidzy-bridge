@@ -49,6 +49,9 @@ class UpdateDataSource @Inject constructor(
                         needForceLogout = true
                     }
 
+                    if (needForceLogout)
+                        authRepositoryUseCase.revokeToken()
+
                     return handleUpdateResponse(it, currentVersionCode, needForceLogout)
                 }
                 return Result.Error(Error.Unknown)
