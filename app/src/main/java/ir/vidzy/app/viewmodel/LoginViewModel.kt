@@ -7,9 +7,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.DependentUserModel
+import ir.vidzy.app.model.UpdateInfoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
@@ -18,6 +21,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,6 +31,7 @@ class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -83,6 +88,10 @@ class LoginViewModel @Inject constructor(
 
     val startListeningForOtp: MutableLiveData<Boolean> = MutableLiveData()
     val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
+
+    // update
+    val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
@@ -652,6 +661,31 @@ class LoginViewModel @Inject constructor(
                 }
                 else -> {
                     avatars.value = arrayListOf()
+                }
+            }
+        }
+    }
+
+    /**
+     * Check For Update
+     */
+
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+                is Result.Success -> {
+                    val updateInfoModel = result.data.toPresentation()
+                    if (updateInfoModel.isUpdateReady) {
+                        updateReady.value = updateInfoModel
+                    } else {
+                        if (updateInfoModel.isForceUpdate) {
+                            // if update not ready, but forceUpdate is true, means user data cleared
+                            dataCleared.postValue(true)
+                        }
+                    }
+                }
+                is Result.Error -> {
+                    Logger.d("Error in checking for update ")
                 }
             }
         }
