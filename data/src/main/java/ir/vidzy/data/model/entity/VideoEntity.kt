@@ -14,7 +14,7 @@ data class VideoEntity(
     val hasSubscription: Boolean,
     val thumbnail: String?,
     val videoHash: String?,
-    val downloadId: Int,
+    val downloadId: String,
     val isDownloaded: Boolean,
     val downloadedBytes: Long,
     val allBytes: Long,

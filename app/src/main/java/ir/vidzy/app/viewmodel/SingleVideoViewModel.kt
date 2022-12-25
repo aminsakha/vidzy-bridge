@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import android.webkit.WebView
+import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.downloader.*
@@ -12,6 +13,8 @@ import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.offline.DownloadRequest
+import com.google.android.exoplayer2.offline.DownloadService
 import com.google.android.exoplayer2.ui.PlayerControlView
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.gson.Gson
@@ -19,6 +22,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.exoDownloader.DownloadUtil
+import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.helper.DownloadHelper
 import ir.vidzy.app.helper.IDownloadHelper
 import ir.vidzy.app.mappers.toPresentation
@@ -37,6 +42,7 @@ import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
+import java.io.IOException
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -75,10 +81,14 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsDownloaded: MutableLiveData<Boolean> = MutableLiveData()
 
+
+    val isVideoExitInDB: MutableLiveData<Boolean> = MutableLiveData()
+
     var downloadId: Int? = null
     var downloadedByte: Long? = null
     var allFileBytes: Long? = null
-    var videoDownloadLink: String? = null
+    var videoDownloadLink: MutableLiveData<String?> = MutableLiveData()
+    var downloadVideoSize: Int = 0
 
     private enum class SingleActivityType { ONLINE, OFFLINE }
 
@@ -412,7 +422,7 @@ class SingleVideoViewModel @Inject constructor(
                         Logger.d("Video registered ")
                         if (streamIsReady) {
                             sendPlayVideoEvent(getVideoTitle())
-                            if (resetPlayer) {
+/*                            if (resetPlayer) {
                                 podStreamer?.resetAndNextMedia(
                                     userToken,
                                     videoHash,
@@ -430,7 +440,7 @@ class SingleVideoViewModel @Inject constructor(
                                     produceLink,
                                     manifest
                                 )
-                            }
+                            }*/
                         } else {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
                         }
@@ -745,10 +755,10 @@ class SingleVideoViewModel @Inject constructor(
                 videoModel.image,
                 false,
                 videoModel.videoHash,
-                downloadId = downloadId,
+                downloadId = downloadId.toString(),
                 isDownloaded = true,
                 downloadedBytes = downloadedByte,
-                allBytes = allFileBytes, videoDownloadLink
+                allBytes = allFileBytes, videoDownloadLink.value
             )
         )
 
@@ -760,15 +770,18 @@ class SingleVideoViewModel @Inject constructor(
 
     fun getDownloadDetail(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = videoRepositoryUseCase.downloadRequest(videoModel.entityId, 360)) {
+            when (val result = videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
                 is Result.Success -> {
                     result.data.let {
                         Log.d(
                             "DownloadHelper",
                             "result is : ${it.progressiveLink} ,  ${it.size}  , ${it.videoHash}"
                         )
-                        videoDownloadLink = it.progressiveLink
-                        DownloadHelper.downloadResumeVideoFile(
+                        downloadVideoSize = it.size
+                        videoDownloadLink.postValue(it.progressiveLink)
+
+
+/*                        DownloadHelper.downloadResumeVideoFile(
                             context, Video(
                                 videoModel.postId,
                                 videoModel.entityId,
@@ -786,7 +799,7 @@ class SingleVideoViewModel @Inject constructor(
                                 0,
                                 it.progressiveLink
                             ), it
-                        )
+                        )*/
                     }
                 }
                 is Result.Error -> {
@@ -795,6 +808,103 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun saveVideoModel(videoModel: Video) {
+        viewModelScope.launch(Dispatchers.IO) {
+            videoRepositoryUseCase.saveVideo(videoModel)
+        }
+    }
+
+    fun isVideoExistInDownloadList(entityId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(entityId))
+        }
+    }
+
+    fun handleIsDownloadingVideo(context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val key = DownloadUtil.getDownloadCache(context).keys.find { item ->
+                item == videoRepositoryUseCase.getDownloadingVideoLink(videoModel.entityId)
+            }
+            DownloadUtil.getDownloadCache(context).release()
+
+            val download =
+                DownloadUtil.getDownloadManagerInstance()?.currentDownloads?.find { item -> item.request.uri == key?.toUri() }
+
+            val fileSize = videoRepositoryUseCase.getDownloadingVideoSize(videoModel.entityId)
+
+            key?.let {
+                downloadVideoSize = fileSize?.toInt()!!
+                videoDownloadLink.postValue(key!!)
+                startDownloadUsingExo(context, key!!)
+            }
+
+            getDownloadDetail(context)
+
+/*            key?.let {
+                DownloadService.sendPauseDownloads(
+                    context,
+                    ExoplayerDownloadService::class.java,
+                    false
+                )
+
+            } ?: kotlin.run {
+                DownloadService.sendResumeDownloads(
+                    context,
+                    ExoplayerDownloadService::class.java,  *//* foreground= *//*
+                    false
+                )
+            }*/
+        }
+    }
+
+
+    fun startDownloadUsingExo(context: Context, url: String) {
+        com.google.android.exoplayer2.offline.DownloadHelper.forProgressive(context, url.toUri())
+            .prepare(object : com.google.android.exoplayer2.offline.DownloadHelper.Callback {
+                override fun onPrepared(helper: com.google.android.exoplayer2.offline.DownloadHelper) {
+                    val downloadRequest =
+                        DownloadRequest.Builder(
+                            "${SingleVideoActivity.videoEntity!!.entityId} *_* ${SingleVideoActivity.videoEntity!!.title}",
+                            url.toUri()
+                        )
+                            .build()
+                    DownloadService.sendAddDownload(
+                        context,
+                        ExoplayerDownloadService::class.java,
+                        downloadRequest,
+                        false
+                    )
+                    saveVideoModel(
+                        Video(
+                            videoModel.postId,
+                            videoModel.entityId,
+                            type = videoModel.type,
+                            name = videoModel.title,
+                            description = null,
+                            price = 0,
+                            hasSubscription = false,
+                            thumbnail = videoModel.image,
+                            isFaved = false,
+                            videoHash = videoModel.videoHash,
+                            downloadId = "${SingleVideoActivity.videoEntity!!.entityId} *_* ${SingleVideoActivity.videoEntity!!.title}",
+                            isDownloaded = false,
+                            downloadedBytes = 0,
+                            allBytes = SingleVideoActivity.fileSize,
+                            downloadLink = SingleVideoActivity.progressiveLink
+                        )
+                    )
+                }
+
+                override fun onPrepareError(
+                    helper: com.google.android.exoplayer2.offline.DownloadHelper,
+                    e: IOException
+                ) {
+
+                }
+
+            })
     }
 
 

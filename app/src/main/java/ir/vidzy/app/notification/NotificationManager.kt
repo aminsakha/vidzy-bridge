@@ -30,6 +30,8 @@ object NotificationManager {
     private lateinit var notificationManager: NotificationManager
     private lateinit var notification: NotificationCompat.Builder
 
+    private lateinit var downloadNotification: NotificationCompat.Builder
+
     /**
      *  init notification manager and create channel if not exists
      */
@@ -80,7 +82,6 @@ object NotificationManager {
             .setContentTitle(title)
             .setContentText(message)
             .setContentIntent(pendingIntent)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
     }
 
@@ -110,13 +111,34 @@ object NotificationManager {
         notificationManager.cancel(DAILY_NOTIFICATION_ID)
     }
 
+    fun getDownloadNotification(
+        context: Context,
+        notificationModel: NotificationModel
+    ): NotificationCompat.Builder {
+        return if (::downloadNotification.isInitialized) {
+            downloadNotification
+        } else {
+            createNotificationChannel(context)
+
+            downloadNotification = buildNotification(
+                context = context,
+                title = notificationModel.title,
+                message = notificationModel.message,
+                largeIcon = notificationModel.image,
+                pendingIntent = createIntentFormNotification(context, notificationModel)
+            )
+
+            downloadNotification
+        }
+    }
+
     fun updateNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long) {
         if (::notificationManager.isInitialized && ::notification.isInitialized) {
             notification.setProgress(100, updatedValue, false)
                 .setOnlyAlertOnce(true)
             notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build());
 
-            val show = "${downloaded/(1024*1024)} / ${all/(1024*1024)} MB"
+            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
             notification.setContentTitle(show)
         }
     }

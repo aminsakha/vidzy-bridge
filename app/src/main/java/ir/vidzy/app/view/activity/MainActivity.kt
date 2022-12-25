@@ -11,9 +11,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.exoplayer2.offline.DownloadService
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.exoDownloader.DownloadUtil
+import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.util.extension.*
@@ -79,7 +83,16 @@ class MainActivity : BaseActivity() {
         }
 
         downloadList.setVidzyClickListener {
-            startActivity(Intent(this, DownloadVideoActivity::class.java))
+//            startActivity(Intent(this, VideoPlay::class.java))
+//            DownloadUtil.getDownloadManager(this,)
+            /*for (item in DownloadUtil.getDownloadCache(this).keys)
+                Logger.d("key is :   $item")*/
+
+            DownloadService.sendPauseDownloads(
+                this,
+                ExoplayerDownloadService::class.java,
+                false
+            )
         }
 
         // favourites products

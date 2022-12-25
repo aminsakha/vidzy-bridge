@@ -12,7 +12,7 @@ data class Video(
     override val thumbnail: String?,
     val isFaved: Boolean,
     val videoHash: String?,
-    val downloadId: Int?,
+    val downloadId: String?,
     val isDownloaded: Boolean?,
     val downloadedBytes: Long? = 0,
     val allBytes: Long? = 0,

@@ -33,7 +33,16 @@ interface VideoDAO {
     suspend fun getExtraVideos(): List<VideoEntity>
 
     @Query("SELECT downloadId FROM videoentity WHERE entityId = :entityId AND isDownloaded=:isDownloaded LIMIT 1")
-    fun getVideoDownloadingId(entityId: Long, isDownloaded: Boolean = false): Int?
+    fun getVideoDownloadingId(entityId: Long, isDownloaded: Boolean = false): String?
+
+    @Query("SELECT downloadLink FROM videoentity WHERE entityId = :entityId LIMIT 1")
+    fun getDownloadingVideoLink(entityId: Long): String?
+
+    @Query("SELECT allBytes FROM videoentity WHERE entityId = :entityId LIMIT 1")
+    fun getDownloadingVideoSize(entityId: Long): Long?
+
+    @Query("UPDATE videoentity SET isDownloaded =:isDownloaded WHERE entityId = :entityId")
+    fun updateDownloadVideoAsDownloaded(entityId: Long, isDownloaded: Boolean = true)
 
 
 }

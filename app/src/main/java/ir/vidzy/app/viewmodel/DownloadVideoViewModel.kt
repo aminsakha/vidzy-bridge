@@ -51,7 +51,7 @@ class DownloadVideoViewModel @Inject constructor(
     fun resumeDownloadVideo(context: Context, video: Video) {
         viewModelScope.launch(Dispatchers.IO) {
 //            downloadVideoFile(context, video)
-            DownloadHelper.downloadResumeVideoFile(context, video,null)
+            DownloadHelper.downloadResumeVideoFile(context, video, null)
         }
 
     }
@@ -75,7 +75,7 @@ class DownloadVideoViewModel @Inject constructor(
             else "https://sandbox.podspace.ir:8443/api/files/${downloadingVideo?.videoHash}"
 
         getVideoDownloadingId()?.let {
-            downloadId = it
+            downloadId = 2
         }
 
 
@@ -129,7 +129,8 @@ class DownloadVideoViewModel @Inject constructor(
                 }
                 Log.d("PRDownloader", "setOnProgressListener   is :   $progressPercent")
                 downloadingModel.value = downloadingMap
-                NotificationManager.updateNotificationProgressBar(progressPercent.toInt(),
+                NotificationManager.updateNotificationProgressBar(
+                    progressPercent.toInt(),
                     allFileBytes!!, downloadedByte!!
                 )
             }
@@ -187,7 +188,7 @@ class DownloadVideoViewModel @Inject constructor(
             })
     }
 
-    private suspend fun getVideoDownloadingId(): Int? {
+    private suspend fun getVideoDownloadingId(): String? {
         downloadingVideo.let {
             return videoRepositoryUseCase.getVideoDownloadingId(it!!.entityId)
         }
@@ -254,7 +255,11 @@ class DownloadVideoViewModel @Inject constructor(
             downloadingMap.set("downloadedPercent", progressPercent.toInt())
         }
         downloadingModel.value = downloadingMap
-        NotificationManager.updateNotificationProgressBar(progressPercent.toInt(),progress.totalBytes!!, progress.currentBytes!!)
+        NotificationManager.updateNotificationProgressBar(
+            progressPercent.toInt(),
+            progress.totalBytes!!,
+            progress.currentBytes!!
+        )
     }
 
     override fun onDownloadComplete(context: Context) {

@@ -59,7 +59,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getAllDownloadVideo()
     }
 
-    override suspend fun removeVideo(video: Video):Boolean {
+    override suspend fun removeVideo(video: Video): Boolean {
         return videoDataSource.removeVideo(video)
     }
 
@@ -70,7 +70,11 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.downloadRequest(entityId, videoQuality)
     }
 
-    override suspend fun getVideoDownloadingId(entityId: Long): Int? {
+    override fun updateDownloadVideoAsDownloaded(entityId: Long) {
+        videoDataSource.updateDownloadVideoAsDownloaded(entityId)
+    }
+
+    override suspend fun getVideoDownloadingId(entityId: Long): String? {
         return videoDataSource.getVideoDownloadingId(entityId)
     }
 
@@ -87,8 +91,18 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.isVideoExist(entityId)
     }
 
+    override fun getDownloadingVideoLink(entityId: Long): String? {
+        return videoDataSource.getDownloadingVideoLink(entityId)
+    }
+
+    override fun getDownloadingVideoSize(entityId: Long): Long? {
+        return videoDataSource.getDownloadingVideoSize(entityId)
+    }
+
     override fun getRootDirPath(): String? {
         return videoDataSource.getRootDirPath()
     }
+
+
 
 }

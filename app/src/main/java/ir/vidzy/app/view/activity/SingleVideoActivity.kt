@@ -1,11 +1,14 @@
 package ir.vidzy.app.view.activity
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
@@ -16,13 +19,24 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.exoplayer2.DefaultLoadControl
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.offline.DownloadHelper
+import com.google.android.exoplayer2.offline.DownloadRequest
+import com.google.android.exoplayer2.offline.DownloadService
+import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.downloader.ErrorOutPut
+import ir.vidzy.app.downloader.EventListenerImp
+import ir.vidzy.app.exoDownloader.DownloadUtil
+import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
@@ -32,11 +46,13 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_single_video.*
+import java.io.IOException
 
 
 @AndroidEntryPoint
-class SingleVideoActivity : BaseActivity() {
+class SingleVideoActivity : BaseActivity(), EventListenerImp {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
@@ -46,6 +62,10 @@ class SingleVideoActivity : BaseActivity() {
 
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
+
+        var progressiveLink: String? = null
+        var videoEntity: VideoModel? = null
+        var fileSize: Long? = null
 
         private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
@@ -137,6 +157,7 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
+
         setPLayerRoundCorner()
 
         btnBack.setVidzyClickListener {
@@ -171,10 +192,10 @@ class SingleVideoActivity : BaseActivity() {
         // download
         downloadBtn.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
-
-            viewModel.getDownloadDetail(this)
+            viewModel.isVideoExistInDownloadList(viewModel.videoModel!!.entityId)
         }
     }
+
 
     private fun showRelatedNoInternetEmptyState() {
         relativeNoData.setData(R.string.error_no_network, R.string.retry) {
@@ -368,6 +389,26 @@ class SingleVideoActivity : BaseActivity() {
             }
         }*/
 
+        viewModel.isVideoExitInDB.observe(this) {
+            if (it) {
+                viewModel.handleIsDownloadingVideo(this)
+            } else {
+                viewModel.getDownloadDetail(this)
+            }
+        }
+
+        viewModel.videoDownloadLink.observe(this) {
+            it?.let { link ->
+                Logger.d("download link is :  $link")
+//                startExoDownloader(link)
+                progressiveLink = it
+                videoEntity = viewModel.videoModel
+                fileSize = viewModel.downloadVideoSize.toLong()
+
+                viewModel.startDownloadUsingExo(this, progressiveLink!!)
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             // set isFullScreen flag true because os can't
             // detect it and toast bot show in middle of screen
@@ -470,10 +511,10 @@ class SingleVideoActivity : BaseActivity() {
         //download icon visibility
         viewModel.videoIsDownloaded.observe(this) {
             if (currentActivityType == ONLINE_PLAYER_TYPE) {
-                if (it)
+/*                if (it)
                     downloadBtn.gone()
                 else
-                    downloadBtn.show()
+                    downloadBtn.show()*/
             }
         }
 
@@ -566,5 +607,35 @@ class SingleVideoActivity : BaseActivity() {
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
             setVideo(viewModel.videoModel)
         }
+    }
+
+    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
+        super.onMediaSourcePrepared(mediaSource)
+
+        val builder = DefaultLoadControl.Builder()
+        builder.setBackBuffer(1000, true)
+        val storyPlayer = ExoPlayer.Builder(this).setLoadControl(builder.build()).build()
+
+        storyPlayer.addMediaSource(mediaSource!!)
+
+        storyPlayer.prepare()
+        Log.d("javad", "mediaSource is ${mediaSource?.mediaItem}")
+    }
+
+    override fun onError(error: ErrorOutPut?) {
+        super.onError(error)
+
+    }
+
+    override fun onLog(logMessage: String?) {
+        super.onLog(logMessage)
+
+        Log.d("javad", "logMessage is $logMessage")
+        Log.d("javad", "logMessage is $logMessage")
+
+    }
+
+    override fun onRegister(progressiveLink: String?) {
+        super.onRegister(progressiveLink)
     }
 }

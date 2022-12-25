@@ -70,7 +70,7 @@ object DownloadHelper {
         val url = video.downloadLink
 
         getVideoDownloadingId()?.let {
-            downloadId = it
+            downloadId = 5
         }
 
 
@@ -161,7 +161,7 @@ object DownloadHelper {
     }
 
 
-    private suspend fun getVideoDownloadingId(): Int? {
+    private suspend fun getVideoDownloadingId(): String? {
         downloadingVideo.let {
             return videoRepositoryUseCase.getVideoDownloadingId(it!!.entityId)
         }
@@ -189,7 +189,7 @@ object DownloadHelper {
                         it.thumbnail,
                         it.isFaved,
                         it.videoHash,
-                        downloadId,
+                        downloadId.toString(),
                         isDownloaded,
                         bytes,
                         allFileBytes,

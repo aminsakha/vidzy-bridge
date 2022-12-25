@@ -5,6 +5,9 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
+
 
     <application
         android:name=".VidzyApp"
@@ -21,9 +24,11 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
-            android:name=".view.activity.DownloadVideoActivity"
+            android:name=".view.activity.VideoPlay"
             android:exported="false" />
-        <!-- support very long phone -->
+        <activity
+            android:name=".view.activity.DownloadVideoActivity"
+            android:exported="false" /> <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />
@@ -132,6 +137,18 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
+        <service
+            android:name=".exoDownloader.ExoplayerDownloadService"
+            android:exported="false">
+
+            <!-- This is needed for Scheduler -->
+            <intent-filter>
+                <action android:name="com.google.android.exoplayer.downloadService.action.RESTART" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_notification_small" /> <!-- Set color used with incoming notification messages -->

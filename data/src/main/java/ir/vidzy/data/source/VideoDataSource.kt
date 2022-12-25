@@ -342,8 +342,20 @@ class VideoDataSource @Inject constructor(
         return fileUtil.getRootDirPath()
     }
 
-    suspend fun getVideoDownloadingId(entityId: Long): Int? {
+    suspend fun getVideoDownloadingId(entityId: Long): String? {
         return videoDAO.getVideoDownloadingId(entityId)
+    }
+
+    fun getDownloadingVideoLink(entityId: Long): String? {
+        return videoDAO.getDownloadingVideoLink(entityId)
+    }
+
+    fun getDownloadingVideoSize(entityId: Long): Long? {
+        return videoDAO.getDownloadingVideoSize(entityId)
+    }
+
+    fun updateDownloadVideoAsDownloaded(entityId: Long) {
+        videoDAO.updateDownloadVideoAsDownloaded(entityId)
     }
 
 }

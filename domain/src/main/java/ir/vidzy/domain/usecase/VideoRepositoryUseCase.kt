@@ -51,8 +51,17 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun removeVideo(video: Video) = iVideoRepository.removeVideo(video)
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int) = iVideoRepository.downloadRequest(entityId, videoQuality)
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
+        iVideoRepository.downloadRequest(entityId, videoQuality)
 
+    suspend fun getDownloadingVideoLink(entityId: Long): String? =
+        iVideoRepository.getDownloadingVideoLink(entityId)
+
+    suspend fun getDownloadingVideoSize(entityId: Long): Long? =
+        iVideoRepository.getDownloadingVideoSize(entityId)
+
+    fun updateDownloadVideoAsDownloaded(entityId: Long) =
+        iVideoRepository.updateDownloadVideoAsDownloaded(entityId)
 
     /**
      * Stream
@@ -68,4 +77,5 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Files path
      */
     fun getRootDirPath() = iVideoRepository.getRootDirPath()
+
 }
