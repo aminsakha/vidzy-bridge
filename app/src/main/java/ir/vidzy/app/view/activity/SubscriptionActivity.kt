@@ -37,6 +37,8 @@ class SubscriptionActivity : BaseActivity() {
     var connection: LoginCheckServiceConnection? = null
     var isLoggedIn: Boolean? = null
 
+    var listIsLoadedInMyket: Boolean = false
+
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -123,8 +125,10 @@ class SubscriptionActivity : BaseActivity() {
                 if (BuildConfig.FLAVOR == BAZAAR_VERSION)
                     initService()
 
-                if (BuildConfig.FLAVOR == MYKET_VERSION)
+                if (BuildConfig.FLAVOR == MYKET_VERSION ) {
                     viewModel.checkMarketPurchase(this@SubscriptionActivity)
+                    listIsLoadedInMyket = true
+                }
             }
         }
 
@@ -307,8 +311,11 @@ class SubscriptionActivity : BaseActivity() {
         super.onResume()
 
         if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
-            if (BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION) {
+            if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
                 viewModel.loadSubscriptionsPlans(false)
+            } else if (BuildConfig.FLAVOR == MYKET_VERSION) {
+                if (!listIsLoadedInMyket)
+                    viewModel.loadSubscriptionsPlans(false)
             } else {
                 viewModel.loadSubscriptionsPlans(true)
             }

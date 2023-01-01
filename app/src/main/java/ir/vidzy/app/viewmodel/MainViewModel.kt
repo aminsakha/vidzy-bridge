@@ -178,7 +178,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
-                    if (result.data.needForceLogout) {
+                    if (result.data.needForceLogout && isUserLoggedIn()) {
                         userLoggedOut.value = true
                     }
                     val updateInfoModel = result.data.toPresentation()
