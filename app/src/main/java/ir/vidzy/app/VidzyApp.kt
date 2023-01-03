@@ -8,7 +8,6 @@ import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
-import ir.vidzy.app.helper.DownloadHelper
 import ir.vidzy.app.util.extension.ImageSize
 import ir.vidzy.app.util.extension.getImageSizeBaseOnDensity
 
@@ -24,7 +23,7 @@ class VidzyApp : Application() {
         super.onCreate()
 
         CheckConnectivityModule.initialize(applicationContext)
-        DownloadHelper.initializeDownloader(applicationContext)
+
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
@@ -41,11 +40,13 @@ class VidzyApp : Application() {
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
     }
 
-    inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {
+    inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {
         override fun onActivityCreated(p0: Activity, p1: Bundle?) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityCreated")
         }
 
         override fun onActivityStarted(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityStarted")
         }
 
         override fun onActivityResumed(activity: Activity) {
@@ -57,12 +58,15 @@ class VidzyApp : Application() {
         }
 
         override fun onActivityStopped(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityStopped")
         }
 
         override fun onActivitySaveInstanceState(p0: Activity, p1: Bundle) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivitySaveInstanceState")
         }
 
         override fun onActivityDestroyed(p0: Activity) {
+            Logger.d("AdTraceLifecycleCallbacks : onActivityDestroyed")
         }
     }
 

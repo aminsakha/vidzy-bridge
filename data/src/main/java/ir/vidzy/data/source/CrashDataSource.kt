@@ -10,7 +10,6 @@ import javax.inject.Inject
 
 class CrashDataSource @Inject constructor(
     private val crashApiService: CrashApiService,
-    private val userDAO: UserDAO,
 ) {
 
     /**
@@ -19,22 +18,19 @@ class CrashDataSource @Inject constructor(
     suspend fun reportCrash(
         title: String,
         stacktrace: String,
-        appVersion: String?,
+        appVersion: String,
         androidVersion: String?,
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {
-
-//        val userId: Long? = userDAO.getUser()?.id
-
         return when (crashApiService.reportCrash(
             CrashReportBody(
                 title = title,
-                stacktrace = stacktrace,
+                body = stacktrace,
                 appVersion = appVersion,
-                androidVersion = androidVersion,
-                deviceModel = deviceModel,
-                deviceBrand = deviceBrand
+                _androidVersion = androidVersion,
+                _deviceModel = deviceModel,
+                _deviceBrand = deviceBrand
             )
         )) {
             is NetworkResponse.Success -> {

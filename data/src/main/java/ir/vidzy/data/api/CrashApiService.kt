@@ -1,5 +1,6 @@
 package ir.vidzy.data.api
 
+import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.body.CrashReportBody
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
@@ -10,6 +11,7 @@ interface CrashApiService {
     /**
      * Send crash report data to the server
      */
-    @POST("api/content/crashReport/save")
+    @NeedAuthentication
+    @POST("api/content/crashReport/save/v2")
     suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 }

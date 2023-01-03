@@ -190,7 +190,8 @@ internal fun DownloadItem.toDomain(token:String): DownloadStream {
 
 internal fun UpdateInfoResponse.toDomain(
     currentVersionCode: Int,
-    isForceUpdate: Boolean
+    isForceUpdate: Boolean,
+    needForceLogout: Boolean
 ): UpdateInfo {
     val isUpdateReady = try {
         lastVersion.toInt() > currentVersionCode
@@ -206,7 +207,7 @@ internal fun UpdateInfoResponse.toDomain(
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title, description, link, newFeatures, podBoxLink
+        title, description, link, newFeatures, podBoxLink, needForceLogout = needForceLogout
     )
 }
 
@@ -232,7 +233,8 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, getPriceInToman(), taxRate, seconds - 1
+        periodCount, name, getPriceInToman(), taxRate, seconds - 1,
+        cafeBazarProductId, myketProductId
     )
 }
 

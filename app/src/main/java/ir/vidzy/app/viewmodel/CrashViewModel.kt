@@ -28,7 +28,7 @@ class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: Cra
     private fun reportCrash(
         title: String,
         stacktrace: String,
-        appVersion: String?,
+        appVersion: String,
         androidVersion: String?,
         deviceModel: String?,
         deviceBrand: String?

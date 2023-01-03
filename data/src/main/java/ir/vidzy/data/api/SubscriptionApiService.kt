@@ -15,18 +15,18 @@ interface SubscriptionApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
         @Query("enable") enable: Boolean = true,
-    ) : GenericResponse<SubscriptionItem>
+    ): GenericResponse<SubscriptionItem>
 
 
     @NeedAuthentication
     @GET("api/usersubscription/getLastActiveSubscriptionOfUser")
-    suspend fun getActiveSubscriptionPlan() : GenericResponse<ActiveSubscriptionItem>
+    suspend fun getActiveSubscriptionPlan(): GenericResponse<ActiveSubscriptionItem>
 
     @NeedAuthentication
     @GET("api/usersubscription/getVoucherByHash")
     suspend fun checkVoucher(
         @Query("hash") voucherHash: String
-    ) : GenericResponse<VoucherItem>
+    ): GenericResponse<VoucherItem>
 
     @NeedAuthentication
     @GET("api/usersubscription/getVoucherUsageList")
@@ -34,7 +34,7 @@ interface SubscriptionApiService {
         @Query("voucherHash") voucherHash: String,
         @Query("offset") offset: Int = 0,
         @Query("size") size: Int = 1,
-    ) : GenericResponse<VoucherUsageItem>
+    ): GenericResponse<VoucherUsageItem>
 
     @NeedAuthentication
     @GET("api/usersubscription/requestSubscriptionPlanByUser")
@@ -43,6 +43,32 @@ interface SubscriptionApiService {
         @Query("frontEndRedirectURI") redirectUri: String,
         @Query("sendPaymentLinkToParentMobile") sendLikeToParent: Boolean,
         @Query("vouchers") vouchers: Array<String?>,
-    ) : GenericResponse<SubscriptionRequestItem>
+    ): GenericResponse<SubscriptionRequestItem>
+
+    @NeedAuthentication
+    @GET("api/usersubscription/validateBazarPaymentAndActivatePodSubscription")
+    suspend fun validateBazarPaymentAndActivatePodSubscription(
+        @Query("subscriptionPlanId") subscriptionPlanId: Long,
+        @Query("bazarProductId") bazarProductId: String,
+        @Query("purchaseToken") purchaseToken: String,
+        @Query("vouchers") vouchers: Array<String?>
+    ): GenericResponse<Boolean>
+
+    @NeedAuthentication
+    @GET("api/usersubscription/validateMyketPaymentAndActivatePodSubscription")
+    suspend fun validateMyketPaymentAndActivatePodSubscription(
+        @Query("subscriptionPlanId") subscriptionPlanId: Long,
+        @Query("myketProductId") myketProductId: String,
+        @Query("purchaseToken") purchaseToken: String
+    ): GenericResponse<Boolean>
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/getBazarJWT")
+    suspend fun getBazaarJWT(
+        @Query("subscriptionPlanId") subscriptionPlanId: Long,
+        @Query("bazarProductId") bazarProductId: String,
+        @Query("vouchers") vouchers: Array<String>
+    ): GenericResponse<String>
 
 }

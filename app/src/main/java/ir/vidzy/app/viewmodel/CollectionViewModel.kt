@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.model.EmptyStateCause
@@ -87,14 +88,10 @@ class CollectionViewModel @Inject constructor(
                         characters.value?.addAll(result)
                         charactersUpdated.value = result.toMutableList()
                         serialPageNum += 1
-
-                        for (character in result) {
-                            Log.d("getAllCharacters", "  character name is  ${character.title} ")
-                        }
                     }
                 }
                 is Result.Error -> {
-
+                    Logger.d("Error in getting All Characters")
                 }
             }
         }

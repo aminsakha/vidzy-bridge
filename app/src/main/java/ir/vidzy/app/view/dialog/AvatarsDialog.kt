@@ -8,6 +8,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.material.tabs.TabLayoutMediator
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.util.extension.*
@@ -56,9 +57,11 @@ class AvatarsDialog : BaseDialog() {
                 try {
                     YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }, 500)
         } catch (e: Exception) {
+            Logger.e(e)
         }
 
         btnUpdateProfile.setVidzyClickListener {
@@ -119,6 +122,7 @@ class AvatarsDialog : BaseDialog() {
                     )
                 }
             } catch (e: Exception) {
+                Logger.e(e)
             }
             tab.customView = tabView
         }.attach()
@@ -135,6 +139,7 @@ class AvatarsDialog : BaseDialog() {
                         }
                     }
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }
         }
@@ -159,6 +164,7 @@ class AvatarsDialog : BaseDialog() {
         try {
             avatarsLoading.stop()
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 

@@ -36,6 +36,7 @@ class MainViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val preferences: VidzyPreferences,
+    private val authRepositoryUseCase: AuthRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -51,6 +52,8 @@ class MainViewModel @Inject constructor(
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
     val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -66,18 +69,18 @@ class MainViewModel @Inject constructor(
 
 
     fun getProfile() {
-            profileRepositoryUseCase.getProfile(true).onEach { result ->
-                when (result) {
-                    is Result.Success -> {
-                        notLoggedIn.value = false
-                        profileUpdated.value = result.data.toPresentation()
-                    }
-                    is Result.Error -> {
-                        if (result.error is Error.NotLoggedIn)
-                            notLoggedIn.value = true
-                    }
+        profileRepositoryUseCase.getProfile(true).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
                 }
-            }.launchIn(viewModelScope)
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
     }
 
     /**
@@ -175,6 +178,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
+                    if (result.data.needForceLogout && isUserLoggedIn()) {
+                        userLoggedOut.value = true
+                    }
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.value = updateInfoModel
@@ -188,7 +194,7 @@ class MainViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-//                    getPromotionBanner()
+                    Logger.d("Error in checking for update ")
                 }
             }
             updateActiveSubscriptionStatus()

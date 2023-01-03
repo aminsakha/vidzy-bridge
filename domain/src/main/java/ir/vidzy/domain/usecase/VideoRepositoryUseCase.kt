@@ -22,6 +22,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getVideo(videoId: Long) = iVideoRepository.getVideo(videoId)
 
+    suspend fun getNextVideo(videoId: Long) = iVideoRepository.getNextVideo(videoId)
+
     suspend fun createPlayEvent(entityId: Long, postId: Long) =
         iVideoRepository.createPlayEvent(entityId, postId)
 

@@ -184,7 +184,15 @@ class ProfileViewModel @Inject constructor(
      * get subscription time ends onCreate
      */
 
-    fun getSubscriptionTimeEnds() {
+    fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            getSubscriptionTimeEnds()
+            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            getSubscriptionTimeEnds()
+        }
+    }
+
+    private fun getSubscriptionTimeEnds() {
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 

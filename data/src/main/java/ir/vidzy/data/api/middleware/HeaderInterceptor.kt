@@ -40,9 +40,11 @@ class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferenc
 
         when {
             useGuestTokenAnnotation != null -> {
-                requestBuilder.addHeader(
-                    "accessToken",
-                    vidzyPreferences.userToken ?: kotlin.run { BuildConfig.GUEST_TOKEN })
+                vidzyPreferences.guestToken?.let {
+                    requestBuilder.addHeader(
+                        "accessToken",
+                        vidzyPreferences.userToken ?: kotlin.run { it })
+                }
             }
             needAuthAnnotation != null -> vidzyPreferences.userToken?.let {
                 requestBuilder.addHeader("accessToken", it)

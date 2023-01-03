@@ -20,11 +20,13 @@
 
     <!--    voucher-->
     <TextView
+        android:id="@+id/voucherTextView"
         style="@style/Text.White.Bold.Voucher"
         android:text="@string/subscription_voucher_title"
         app:layout_constraintBottom_toBottomOf="@+id/voucherParent"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
-        app:layout_constraintTop_toTopOf="@+id/voucherParent" />
+        app:layout_constraintTop_toTopOf="@+id/voucherParent"
+        app:layout_constraintLeft_toRightOf="@+id/voucherParent"/>
 
     <LinearLayout
         android:id="@+id/voucherParent"

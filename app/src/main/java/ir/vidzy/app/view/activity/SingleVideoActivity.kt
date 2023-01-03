@@ -143,9 +143,13 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
 
     private fun initViews() {
 
+        registerBtn.setVidzyClickListener {
+            viewModel.registerVideo(viewModel.videoModel.entityId, false)
+            registerView.gone()
+        }
+
 
         setPLayerRoundCorner()
-
         btnBack.setVidzyClickListener {
             if (!isFullScreen)
                 onBackPressed()
@@ -188,7 +192,6 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             viewModel.isExistNotCompletedVideo()
         }
     }
-
 
     private fun showRelatedNoInternetEmptyState() {
         relativeNoData.setData(R.string.error_no_network, R.string.retry) {
@@ -334,6 +337,7 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         if (!isFullScreen && !isFullScreenForFirstTime)
             animateVideoToFullscreenAndBack()
         videoImage.gone()
+        registerView.gone()
         videoLoading.stop()
         btnVideoAction.hide()
         keepScreenOn()
@@ -427,8 +431,10 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
 
         viewModel.videoIsLoading.observe(this) {
             videoLoading.changeState(it)
-            if (it)
+            if (it) {
                 btnVideoAction.hide()
+                registerView.gone()
+            }
         }
 
         viewModel.needSubscription.observe(this) { locked ->
@@ -444,6 +450,15 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
                 showNeedToSubscriptionDialog()
         }
 
+        viewModel.needInformationDialog.observe(this) {
+            if (it) {
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.subscription_is_bought_not_active),
+                    onPositive = {})
+            }
+        }
+
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
             Logger.d("Video is Playing : $isPlaying")
             if (isPlaying) {
@@ -451,6 +466,14 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             } else {
                 if (!viewModel.isVideoLoading())
                     disableKeepScreenOn()
+            }
+        }
+
+        viewModel.needRegisterAgain.observe(this) { state ->
+            if (state) {
+                registerView.show()
+            } else {
+                registerView.gone()
             }
         }
 
@@ -597,9 +620,17 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
                 }
             }
 
-            override fun onTransitionCancel(@NonNull transition: Transition?) {}
-            override fun onTransitionPause(@NonNull transition: Transition?) {}
-            override fun onTransitionResume(@NonNull transition: Transition?) {}
+            override fun onTransitionCancel(@NonNull transition: Transition?) {
+                // it is not used
+            }
+
+            override fun onTransitionPause(@NonNull transition: Transition?) {
+                // it is not used
+            }
+
+            override fun onTransitionResume(@NonNull transition: Transition?) {
+                // it is not used
+            }
         })
         TransitionManager.beginDelayedTransition(root, transition)
         val constraint = if (isFullScreen) constraint1 else constraint2

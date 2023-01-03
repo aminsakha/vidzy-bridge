@@ -6,12 +6,15 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.os.PersistableBundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.exoplayer2.offline.DownloadService
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -51,6 +54,7 @@ class MainActivity : BaseActivity() {
 
     private val viewModel: MainViewModel by viewModels()
     private var backedOnce = false
+    private var allowToShowPromotionDialog = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,18 +87,7 @@ class MainActivity : BaseActivity() {
         }
 
         downloadList.setVidzyClickListener {
-
             startActivity(Intent(this, DownloadVideoActivity::class.java))
-
-//            DownloadUtil.getDownloadManager(this,)
-            /*for (item in DownloadUtil.getDownloadCache(this).keys)
-                Logger.d("key is :   $item")*/
-
-/*            DownloadService.sendPauseDownloads(
-                this,
-                ExoplayerDownloadService::class.java,
-                false
-            )*/
         }
 
         // favourites products
@@ -109,6 +102,18 @@ class MainActivity : BaseActivity() {
         //home lists
         initHomeList()
 
+    }
+
+    private fun shakeCollectionIcon() {
+        try {
+            YoYo.with(Techniques.Pulse)
+                .delay(4000)
+                .duration(1500)
+                .repeat(5)
+                .playOn(btnShowCollection)
+        } catch (e: Exception) {
+            e.stackTrace
+        }
     }
 
     private fun showCollectionActivity() {
@@ -162,6 +167,7 @@ class MainActivity : BaseActivity() {
                         changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
                     }
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }
         })
@@ -220,6 +226,13 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
         viewModel.errorEvent.observe(this) { error ->
             error.showToast(this)
         }
@@ -267,6 +280,8 @@ class MainActivity : BaseActivity() {
             homeLists.adapter?.let {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
                 scrollToTheTop()
+                if (videoGroups.size > 0)
+                    shakeCollectionIcon()
             }
         }
 
@@ -305,18 +320,20 @@ class MainActivity : BaseActivity() {
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
-            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                if (viewModel.isUserLoggedIn()) {
-                    // go to subscription activity
-                    viewModel.showSubscriptionActivity(this)
-                } else {
-                    // got to login activity
-                    showLoginActivity()
-                }
-                viewModel.sendBannerClickedEvent()
-            }, onDismiss = {
-                // do nothing
-            })
+            if (allowToShowPromotionDialog) {
+                DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                    if (viewModel.isUserLoggedIn()) {
+                        // go to subscription activity
+                        viewModel.showSubscriptionActivity(this)
+                    } else {
+                        // got to login activity
+                        showLoginActivity()
+                    }
+                    viewModel.sendBannerClickedEvent()
+                }, onDismiss = {
+                    // do nothing
+                })
+            }
 
         }
 
@@ -335,9 +352,11 @@ class MainActivity : BaseActivity() {
                     homeLists.scrollTo(0, 0)
                     changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
                 } catch (e: Exception) {
+                    Logger.e(e)
                 }
             }
         } catch (e: Exception) {
+            Logger.e(e)
         }
     }
 
@@ -363,11 +382,13 @@ class MainActivity : BaseActivity() {
                     try {
                         subscriptionId = it.toLong()
                     } catch (e: NumberFormatException) {
+                        Logger.e(e)
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
                         subscriptionId = it.toLong()
                     } catch (e: NumberFormatException) {
+                        Logger.e(e)
                     }
                 }
 
@@ -434,6 +455,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
+        allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
@@ -445,17 +467,25 @@ class MainActivity : BaseActivity() {
         try {
             homeLists.scrollTo(0, 0)
         } catch (e: Exception) {
+            Logger.e(e)
         }
 
     }
 
     override fun onStop() {
         super.onStop()
+        allowToShowPromotionDialog = false
+    }
+
+    override fun onPause() {
+        super.onPause()
+        allowToShowPromotionDialog = false
     }
 
     override fun onDestroy() {
         super.onDestroy()
         viewModel.stopMainInto()
+        allowToShowPromotionDialog = false
     }
 
     override fun onBackPressed() {
@@ -476,6 +506,10 @@ class MainActivity : BaseActivity() {
 
     private fun setDefaultIconToAvatar() {
         userAvatar.setIcon(R.mipmap.ic_default_avatar)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
+//        super.onSaveInstanceState(outState, outPersistentState)
     }
 
 

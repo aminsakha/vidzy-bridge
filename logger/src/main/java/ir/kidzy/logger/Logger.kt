@@ -1,7 +1,9 @@
 package ir.kidzy.logger
 
+import android.util.Log
 import com.orhanobut.logger.*
 import com.orhanobut.logger.Logger
+import java.lang.Exception
 
 object Logger {
 
@@ -23,6 +25,10 @@ object Logger {
         if (isDebugMode) {
             Logger.e(message)
         }
+    }
+
+    fun e(exception: Exception) {
+        e(Log.getStackTraceString(exception))
     }
 
     fun w(message: String) {

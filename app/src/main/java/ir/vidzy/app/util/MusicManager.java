@@ -1,12 +1,12 @@
 package ir.vidzy.app.util;
 
 import android.content.Context;
-import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.util.Log;
 
 import org.jetbrains.annotations.NotNull;
 
+
+import ir.kidzy.logger.Logger;
 import ir.vidzy.app.R;
 
 /**
@@ -59,18 +59,12 @@ public class MusicManager {
         // if the instance could be created
         if (backgroundMediaPlayer != null) {
             // set a listener that is called when playback has been finished
-            backgroundMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-
-                @Override
-                public void onCompletion(final MediaPlayer mp) {
-                    try {
-                        stopMusic();
-                        Log.d("playmusic", "onCompletion: ");
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+            backgroundMediaPlayer.setOnCompletionListener(mp -> {
+                try {
+                    stopMusic();
+                } catch (Exception e) {
+                    Logger.INSTANCE.e(e);
                 }
-
             });
             // start playback
             backgroundMediaPlayer.start();
@@ -85,7 +79,7 @@ public class MusicManager {
             try {
                 backgroundMediaPlayer.stop();
             } catch (Exception e) {
-                e.printStackTrace();
+                Logger.INSTANCE.e(e);
             }
 
             // release the resources
@@ -98,7 +92,11 @@ public class MusicManager {
 
     public void pauseMusic() {
         if (backgroundMediaPlayer != null && backgroundMediaPlayer.isPlaying()) {
-            backgroundMediaPlayer.pause();
+            try {
+                backgroundMediaPlayer.pause();
+            } catch (IllegalStateException e) {
+                Logger.INSTANCE.e(e);
+            }
         }
     }
 
@@ -131,7 +129,7 @@ public class MusicManager {
             }
             clickMediaPlayer.start();
         } catch (IllegalStateException e) {
-            e.printStackTrace();
+            Logger.INSTANCE.e(e);
         }
     }
 
@@ -142,7 +140,7 @@ public class MusicManager {
             backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             backgroundMediaPlayer.start();
         } catch (IllegalStateException e) {
-            e.printStackTrace();
+            Logger.INSTANCE.e(e);
         }
     }
 

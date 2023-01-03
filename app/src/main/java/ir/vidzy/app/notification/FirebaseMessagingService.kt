@@ -22,8 +22,6 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
 
-//    @Inject
-//    lateinit var profileRepositoryUseCase: ProfileRepositoryUseCase
 
     companion object {
         // Types
@@ -52,15 +50,6 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         CoroutineScope(Dispatchers.IO).launch {
             extras.apply {
                 var userId: Long = 0
-//                if (containsKey(NOTIFICATION_USER_ID_KEY)) {
-//                    userId = get(NOTIFICATION_USER_ID_KEY)!!.toLong()
-//                    //check it's this user or not
-//                    if (!::profileRepositoryUseCase.isInitialized || !profileRepositoryUseCase.isMe(
-//                            userId
-//                        )
-//                    )
-//                        return@launch
-//                }
 
                 val type: NotificationType
                 if (containsKey(NOTIFICATION_TYPE_KEY)) {
