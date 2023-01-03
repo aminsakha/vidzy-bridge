@@ -1,14 +1,11 @@
 package ir.vidzy.app.view.activity
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
@@ -19,15 +16,11 @@ import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.exoplayer2.DefaultLoadControl
 import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.offline.DownloadHelper
-import com.google.android.exoplayer2.offline.DownloadRequest
-import com.google.android.exoplayer2.offline.DownloadService
 import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
@@ -35,7 +28,6 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.downloader.ErrorOutPut
 import ir.vidzy.app.downloader.EventListenerImp
-import ir.vidzy.app.exoDownloader.DownloadUtil
 import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
@@ -46,9 +38,7 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
-import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_single_video.*
-import java.io.IOException
 
 
 @AndroidEntryPoint
@@ -62,10 +52,6 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
 
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
-
-        var progressiveLink: String? = null
-        var videoEntity: VideoModel? = null
-        var fileSize: Long? = null
 
         private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
@@ -175,6 +161,7 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             if (!isFullScreen)
                 viewModel.switchFavStatus()
         }
+
         btnShare.setVidzyClickListener {
             if (!isFullScreen) {
                 viewModel.sendClickOnShare()
@@ -192,7 +179,13 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         // download
         downloadBtn.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
-            viewModel.isVideoExistInDownloadList(viewModel.videoModel!!.entityId)
+//            viewModel.isVideoExistInDownloadList(viewModel.videoModel!!.entityId)
+            if (!viewModel.checkLoggedInStatus()) {
+                showLoginActivity(true)
+                return@setVidzyClickListener
+            }
+
+            viewModel.isExistNotCompletedVideo()
         }
     }
 
@@ -389,9 +382,18 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             }
         }*/
 
-        viewModel.isVideoExitInDB.observe(this) {
+/*        viewModel.isVideoExitInDB.observe(this) {
             if (it) {
                 viewModel.handleIsDownloadingVideo(this)
+            } else {
+                viewModel.getDownloadDetail(this)
+            }
+        }*/
+
+        viewModel.isNotCompletedVideo.observe(this){
+            if (it) {
+                Toaster.message(this, "یک ویدیو در حال دانلود است. ابتدا این ویدیو را دانلود کنید!")
+//                viewModel.handleIsDownloadingVideo(this)
             } else {
                 viewModel.getDownloadDetail(this)
             }
@@ -401,11 +403,11 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             it?.let { link ->
                 Logger.d("download link is :  $link")
 //                startExoDownloader(link)
-                progressiveLink = it
-                videoEntity = viewModel.videoModel
-                fileSize = viewModel.downloadVideoSize.toLong()
+                ExoplayerDownloadService.progressiveLink = it
+                ExoplayerDownloadService.videoEntity = viewModel.videoModel
+                ExoplayerDownloadService.fileSize = viewModel.downloadVideoSize.toLong()
 
-                viewModel.startDownloadUsingExo(this, progressiveLink!!)
+                viewModel.startDownloadUsingExo(this, ExoplayerDownloadService.progressiveLink!!)
             }
         }
 
@@ -435,6 +437,11 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             } else {
                 setNotLockedState()
             }
+        }
+
+        viewModel.needSubscriptionForDownload.observe(this) {
+            if (it)
+                showNeedToSubscriptionDialog()
         }
 
         viewModel.videoIsPlaying.observe(this) { isPlaying ->
@@ -530,6 +537,7 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
     override fun onStop() {
         super.onStop()
         viewModel.pauseVideo()
+        offlineVideoView.player?.stop()
     }
 
     override fun onBackPressed() {

@@ -18,7 +18,8 @@ data class VideoModel(
     var videoHash: String?,
     val price: Int,
     var hasSubscription: Boolean,
-    var isFaved: Boolean
+    var isFaved: Boolean,
+    var offlineUrl :String?
 ) : Parcelable {
 
     fun isPremium(): Boolean = price > 0

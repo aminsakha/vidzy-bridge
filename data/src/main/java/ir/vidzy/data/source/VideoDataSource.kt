@@ -308,8 +308,8 @@ class VideoDataSource @Inject constructor(
     }
 
     suspend fun removeVideo(video: Video): Boolean {
-        videoDAO.remove(video.videoHash!!)
-        fileUtil.deleteFile("${video.name}.mp4")
+        videoDAO.remove(video.entityId)
+//        fileUtil.deleteFile("${video.name}.mp4")
         return true
     }
 
@@ -356,6 +356,10 @@ class VideoDataSource @Inject constructor(
 
     fun updateDownloadVideoAsDownloaded(entityId: Long) {
         videoDAO.updateDownloadVideoAsDownloaded(entityId)
+    }
+
+    fun isExistNotCompletedVideo():Boolean?{
+        return videoDAO.isExistNotCompletedVideo()
     }
 
 }

@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 class DownloadVideoAdapter(
     val objects: MutableList<Video>,
     val onStartClick: (Video, Int) -> Unit,
-    val onRemoveClick: (Video,Int) -> Unit
+    val onRemoveClick: (Video, Int) -> Unit
 ) :
     BaseRecyclerAdapter<Video, DownloadVideoAdapter.DownloadViewHolder>(objects) {
 
@@ -31,12 +31,18 @@ class DownloadVideoAdapter(
     }
 
 
+    fun getRecyclerviewList(): List<Video> {
+        return objects.toList()
+    }
+
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DownloadViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
         return DownloadViewHolder(RowDownloadVideoBinding.inflate(inflater, parent, false))
     }
+
 
     override fun onBindViewHolder(holder: DownloadViewHolder, position: Int) {
         holder.bind(getItem(position), position)
@@ -50,33 +56,34 @@ class DownloadVideoAdapter(
 
             if (video.isDownloaded!!)
                 binding.startDownload.text = "پخش"
-            else
+            else {
                 binding.startDownload.text = "ادامه دانلود"
+                binding.startDownload.hide()
+            }
 
             val percent = (video.downloadedBytes?.toDouble()!! / video.allBytes?.toDouble()!!)
-            binding.downloadingProgressBar.progress = (percent*100).roundToInt()
+            binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
 
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
             binding.deleteVideo.setVidzyClickListener {
-                onRemoveClick(video,position)
+                onRemoveClick(video, position)
             }
         }
 
         fun updateProgressBar(downloadedPercent: Int) {
             binding.downloadingProgressBar.setProgress(downloadedPercent, true)
-            if (downloadedPercent == 100){
+            if (downloadedPercent == 100) {
                 binding.startDownload.text = "پخش"
                 binding.downloadingProgressBar.hide()
-            }
-            else{
+            } else {
                 binding.startDownload.text = "توقف"
             }
         }
 
-        fun updateText(buttonName : String){
+        fun updateText(buttonName: String) {
             binding.startDownload.text = buttonName
         }
     }

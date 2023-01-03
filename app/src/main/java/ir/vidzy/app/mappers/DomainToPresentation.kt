@@ -74,8 +74,8 @@ fun Video.toPresentation(): VideoModel {
         videoHash = videoHash,
         price = price,
         hasSubscription = hasSubscription,
-        isFaved = isFaved
-
+        isFaved = isFaved,
+        offlineUrl = downloadLink
     )
 }
 
@@ -107,7 +107,8 @@ fun HomeModel.toVideoModel(): VideoModel {
         videoHash = videoHash,
         price = price,
         hasSubscription = hasSubscription,
-        isFaved = isFaved
+        isFaved = isFaved,
+        offlineUrl = null
     )
 }
 

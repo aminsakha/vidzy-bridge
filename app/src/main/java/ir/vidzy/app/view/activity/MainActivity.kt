@@ -83,16 +83,18 @@ class MainActivity : BaseActivity() {
         }
 
         downloadList.setVidzyClickListener {
-//            startActivity(Intent(this, VideoPlay::class.java))
+
+            startActivity(Intent(this, DownloadVideoActivity::class.java))
+
 //            DownloadUtil.getDownloadManager(this,)
             /*for (item in DownloadUtil.getDownloadCache(this).keys)
                 Logger.d("key is :   $item")*/
 
-            DownloadService.sendPauseDownloads(
+/*            DownloadService.sendPauseDownloads(
                 this,
                 ExoplayerDownloadService::class.java,
                 false
-            )
+            )*/
         }
 
         // favourites products

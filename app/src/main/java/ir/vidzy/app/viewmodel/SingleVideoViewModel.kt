@@ -11,12 +11,17 @@ import com.downloader.*
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
+import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.offline.DownloadRequest
 import com.google.android.exoplayer2.offline.DownloadService
+import com.google.android.exoplayer2.source.DefaultMediaSourceFactory
+import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.ui.PlayerControlView
 import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.upstream.DataSource
+import com.google.android.exoplayer2.upstream.cache.CacheDataSource
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
@@ -41,6 +46,7 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.android.synthetic.main.activity_video_play.*
 import kotlinx.coroutines.*
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -68,6 +74,7 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val needSubscriptionForDownload: MutableLiveData<Boolean> = MutableLiveData()
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -83,6 +90,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val isVideoExitInDB: MutableLiveData<Boolean> = MutableLiveData()
+    val isNotCompletedVideo: MutableLiveData<Boolean> = MutableLiveData()
 
     var downloadId: Int? = null
     var downloadedByte: Long? = null
@@ -168,12 +176,39 @@ class SingleVideoViewModel @Inject constructor(
 
             this.videoModel = videoModel
             context?.let {
-                initializeExoPlayer(
-                    it,
-                    videoModel,
-                    exoController = exoController!!,
-                    offlineVideoView!!
-                )
+
+
+                // Create a read-only cache data source factory using the download cache.
+
+                val cacheDataSourceFactory: DataSource.Factory = CacheDataSource.Factory()
+                    .setCache(DownloadUtil.getDownloadCache(it)!!)
+//            .setUpstreamDataSourceFactory(httpDataSourceFactory)
+                    .setCacheWriteDataSinkFactory(null) // Disable writing.
+
+
+
+                val player = ExoPlayer.Builder(it)
+                    .setMediaSourceFactory(
+                        DefaultMediaSourceFactory(it)
+//                    .setDataSourceFactory(cacheDataSourceFactory)
+                    )
+                    .build()
+
+                val url =
+                    videoModel.offlineUrl
+
+                val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(url!!.toUri()))
+                player.setMediaSource(mediaSource)
+                player.prepare()
+
+                offlineVideoView!!.clipToOutline = true
+                offlineVideoView.controllerAutoShow = true
+                offlineVideoView.useController = true
+
+                player!!.playWhenReady = true
+                offlineVideoView.player = player
+
             }
         }
     }
@@ -422,7 +457,7 @@ class SingleVideoViewModel @Inject constructor(
                         Logger.d("Video registered ")
                         if (streamIsReady) {
                             sendPlayVideoEvent(getVideoTitle())
-/*                            if (resetPlayer) {
+                            if (resetPlayer) {
                                 podStreamer?.resetAndNextMedia(
                                     userToken,
                                     videoHash,
@@ -440,7 +475,7 @@ class SingleVideoViewModel @Inject constructor(
                                     produceLink,
                                     manifest
                                 )
-                            }*/
+                            }
                         } else {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_player_is_not_ready))
                         }
@@ -780,31 +815,23 @@ class SingleVideoViewModel @Inject constructor(
                         downloadVideoSize = it.size
                         videoDownloadLink.postValue(it.progressiveLink)
 
-
-/*                        DownloadHelper.downloadResumeVideoFile(
-                            context, Video(
-                                videoModel.postId,
-                                videoModel.entityId,
-                                videoModel.type,
-                                videoModel.title,
-                                "",
-                                videoModel.price,
-                                videoModel.hasSubscription,
-                                videoModel.image,
-                                videoModel.isFaved,
-                                videoModel.videoHash,
-                                null,
-                                false,
-                                0,
-                                0,
-                                it.progressiveLink
-                            ), it
-                        )*/
                     }
                 }
                 is Result.Error -> {
-                    //
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
+
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                        }
+                        Error.AccessDenied -> {
+                            needSubscriptionForDownload.postValue(true)
+                        }
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                        }
+                    }
+
                 }
             }
         }
@@ -819,6 +846,12 @@ class SingleVideoViewModel @Inject constructor(
     fun isVideoExistInDownloadList(entityId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(entityId))
+        }
+    }
+
+    fun isExistNotCompletedVideo() {
+        viewModelScope.launch(Dispatchers.IO) {
+            isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
         }
     }
 
@@ -866,7 +899,7 @@ class SingleVideoViewModel @Inject constructor(
                 override fun onPrepared(helper: com.google.android.exoplayer2.offline.DownloadHelper) {
                     val downloadRequest =
                         DownloadRequest.Builder(
-                            "${SingleVideoActivity.videoEntity!!.entityId} *_* ${SingleVideoActivity.videoEntity!!.title}",
+                            "${ExoplayerDownloadService.videoEntity!!.entityId} *_* ${ExoplayerDownloadService.videoEntity!!.title} *_* ${ExoplayerDownloadService.videoEntity!!.image} *_* ${ExoplayerDownloadService.fileSize} *_* $url",
                             url.toUri()
                         )
                             .build()
@@ -875,25 +908,6 @@ class SingleVideoViewModel @Inject constructor(
                         ExoplayerDownloadService::class.java,
                         downloadRequest,
                         false
-                    )
-                    saveVideoModel(
-                        Video(
-                            videoModel.postId,
-                            videoModel.entityId,
-                            type = videoModel.type,
-                            name = videoModel.title,
-                            description = null,
-                            price = 0,
-                            hasSubscription = false,
-                            thumbnail = videoModel.image,
-                            isFaved = false,
-                            videoHash = videoModel.videoHash,
-                            downloadId = "${SingleVideoActivity.videoEntity!!.entityId} *_* ${SingleVideoActivity.videoEntity!!.title}",
-                            isDownloaded = false,
-                            downloadedBytes = 0,
-                            allBytes = SingleVideoActivity.fileSize,
-                            downloadLink = SingleVideoActivity.progressiveLink
-                        )
                     )
                 }
 

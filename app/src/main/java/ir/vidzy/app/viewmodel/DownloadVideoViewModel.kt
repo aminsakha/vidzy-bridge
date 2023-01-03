@@ -45,7 +45,8 @@ class DownloadVideoViewModel @Inject constructor(
     init {
         videos.value = arrayListOf()
         getDownloadVideos()
-        DownloadHelper.invoke(videoRepositoryUseCase, this)
+
+//        DownloadHelper.invoke(videoRepositoryUseCase, this)
     }
 
     fun resumeDownloadVideo(context: Context, video: Video) {
@@ -56,137 +57,10 @@ class DownloadVideoViewModel @Inject constructor(
 
     }
 
-    fun getDownloadVideos() = videoRepositoryUseCase.invoke().onEach {
+    private fun getDownloadVideos() = videoRepositoryUseCase.invoke().onEach {
         videos.value = it
     }.launchIn(viewModelScope)
 
-    private suspend fun downloadVideoFile(context: Context, video: Video) {
-
-        if (downloadingVideo != null)
-            return
-
-        downloadingVideo = video
-
-        val dirPath = videoRepositoryUseCase.getRootDirPath()
-        val fileName = "${downloadingVideo?.name}.mp4"
-        val url =
-            if (!BuildConfig.DEBUG)
-                "https://podspace.pod.ir/api/files/${downloadingVideo?.videoHash}"
-            else "https://sandbox.podspace.ir:8443/api/files/${downloadingVideo?.videoHash}"
-
-        getVideoDownloadingId()?.let {
-            downloadId = 2
-        }
-
-
-        downloadId?.let {
-            if (Status.RUNNING == PRDownloader.getStatus(it)) {
-                PRDownloader.pause(it)
-                return
-            }
-
-
-            if (Status.PAUSED == PRDownloader.getStatus(it)) {
-                PRDownloader.resume(it)
-                return
-            }
-        }
-
-        NotificationManager.showNotification(
-            context,
-            NotificationModel(
-                NotificationType.ALERT,
-                12,
-                1,
-                "",
-                "${downloadingVideo?.name} در حال دانلود ... ",
-                null,
-                null,
-                123
-            )
-        )
-
-        downloadId = PRDownloader.download(url, dirPath, fileName)
-            .build()
-            .setOnStartOrResumeListener {
-                videoIsDownloading.value = true
-            }
-            .setOnPauseListener {
-                videoIsDownloading.value = false
-
-            }
-            .setOnCancelListener {
-                videoIsDownloading.value = false
-            }
-            .setOnProgressListener {
-                downloadedByte = it.currentBytes
-                allFileBytes = it.totalBytes
-                val progressPercent: Long = it.currentBytes * 100 / it.totalBytes
-                val downloadingMap = HashMap<String, Int>()
-                downloadingAdapterPosition?.let {
-                    downloadingMap.set("position", it)
-                    downloadingMap.set("downloadedPercent", progressPercent.toInt())
-                }
-                Log.d("PRDownloader", "setOnProgressListener   is :   $progressPercent")
-                downloadingModel.value = downloadingMap
-                NotificationManager.updateNotificationProgressBar(
-                    progressPercent.toInt(),
-                    allFileBytes!!, downloadedByte!!
-                )
-            }
-            .start(object : OnCancelListener, OnDownloadListener {
-                override fun onCancel() {
-
-                }
-
-                override fun onDownloadComplete() {
-                    videoIsDownloading.value = false
-                    videoIsDownloaded.value = true
-
-                    NotificationManager.cancelNotification()
-                    NotificationManager.showNotification(
-                        context,
-                        NotificationModel(
-                            NotificationType.ALERT,
-                            12,
-                            1,
-                            "",
-                            context.getString(R.string.single_video_is_downloaded),
-                            null,
-                            null,
-                            123
-                        )
-                    )
-
-                    downloadingVideo?.let { video ->
-                        saveVideo(
-                            Video(
-                                video.postId,
-                                video.entityId,
-                                video.type,
-                                video.name,
-                                video.description,
-                                video.price,
-                                video.hasSubscription,
-                                video.thumbnail,
-                                video.isFaved,
-                                video.videoHash,
-                                video.downloadId,
-                                true,
-                                downloadedByte,
-                                allFileBytes,
-                                video.downloadLink
-                            )
-                        )
-                    }
-                }
-
-                override fun onError(error: com.downloader.Error?) {
-                    videoIsDownloading.value = false
-                }
-
-            })
-    }
 
     private suspend fun getVideoDownloadingId(): String? {
         downloadingVideo.let {

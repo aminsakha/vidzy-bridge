@@ -19,8 +19,8 @@ interface VideoDAO {
     @Query("SELECT * FROM VideoEntity")
     fun getAllVideos(): Flow<List<VideoEntity>?>
 
-    @Query("DELETE FROM VideoEntity WHERE videoHash = :videoHash")
-    suspend fun remove(videoHash: String)
+    @Query("DELETE FROM VideoEntity WHERE entityId = :entityId")
+    suspend fun remove(entityId: Long)
 
     //User only can have 5 downloaded files
     @Query("DELETE FROM videoentity where id NOT IN (SELECT id from videoentity ORDER BY id DESC LIMIT 5)")
@@ -41,8 +41,11 @@ interface VideoDAO {
     @Query("SELECT allBytes FROM videoentity WHERE entityId = :entityId LIMIT 1")
     fun getDownloadingVideoSize(entityId: Long): Long?
 
-    @Query("UPDATE videoentity SET isDownloaded =:isDownloaded WHERE entityId = :entityId")
-    fun updateDownloadVideoAsDownloaded(entityId: Long, isDownloaded: Boolean = true)
+    @Query("UPDATE videoentity SET isDownloaded = 1 WHERE entityId = :entityId")
+    fun updateDownloadVideoAsDownloaded(entityId: Long)
+
+    @Query("SELECT EXISTS(SELECT * FROM VIDEOENTITY WHERE isDownloaded = 0)")
+    fun isExistNotCompletedVideo(): Boolean?
 
 
 }

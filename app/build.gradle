@@ -214,9 +214,11 @@ dependencies {
     // pr downloader
     implementation deps.pr_downloader
 
-    //
-//    implementation "io.reactivex.rxjava3:rxjava:2.7.1"
-    implementation "com.squareup.retrofit2:adapter-rxjava2:2.4.0"
+    //rx java adapter
+    implementation deps.rxjava_adapter
+
+    // event bus
+    implementation deps.event_bus
 }
 
 

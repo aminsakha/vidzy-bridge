@@ -47,6 +47,8 @@ interface IVideoRepository {
 
     fun updateDownloadVideoAsDownloaded(entityId: Long)
 
+    fun isExistNotCompletedVideo():Boolean?
+
     /**
      * Stream
      */

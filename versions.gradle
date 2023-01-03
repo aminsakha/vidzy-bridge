@@ -72,6 +72,12 @@ versions.glide = "4.12.0"
 // pr downloader
 versions.pr_downloader = "0.6.0"
 
+//event bus
+versions.event_bus = "3.3.1"
+
+//rxjava adapter
+versions.rxjava_adapter = "2.4.0"
+
 //Crash Reporting library
 versions.crash_reporter = "1.1.0"
 // Logger
@@ -156,6 +162,10 @@ deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layo
 deps.pod_stream = "io.github.fanapsoft:offline-stream-dash:$versions.pod_stream"
 
 deps.pr_downloader = "com.mindorks.android:prdownloader:$versions.pr_downloader"
+
+deps.event_bus = "org.greenrobot:eventbus:$versions.event_bus"
+
+deps.rxjava_adapter = "com.squareup.retrofit2:adapter-rxjava2:$versions.rxjava_adapter"
 
 deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
 deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"

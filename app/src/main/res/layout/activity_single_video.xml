@@ -173,7 +173,7 @@
             app:layout_constraintBottom_toBottomOf="@+id/offlineVideoView"
             app:show_next_button="false"
             app:show_previous_button="false"
-            android:visibility="visible"
+            android:visibility="gone"
             app:show_timeout="0" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

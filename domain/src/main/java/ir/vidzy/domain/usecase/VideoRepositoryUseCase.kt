@@ -63,6 +63,13 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     fun updateDownloadVideoAsDownloaded(entityId: Long) =
         iVideoRepository.updateDownloadVideoAsDownloaded(entityId)
 
+
+    fun isExistNotCompletedVideo(): Boolean? =
+        iVideoRepository.isExistNotCompletedVideo()
+
+
+
+
     /**
      * Stream
      */
@@ -77,5 +84,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Files path
      */
     fun getRootDirPath() = iVideoRepository.getRootDirPath()
+
 
 }

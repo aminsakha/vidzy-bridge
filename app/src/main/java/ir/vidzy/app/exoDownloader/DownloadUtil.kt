@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.android.exoplayer2.database.DatabaseProvider
 import com.google.android.exoplayer2.database.StandaloneDatabaseProvider
 import com.google.android.exoplayer2.offline.DownloadManager
+import com.google.android.exoplayer2.upstream.DefaultDataSource
 import com.google.android.exoplayer2.upstream.cache.NoOpCacheEvictor
 import com.google.android.exoplayer2.upstream.cache.SimpleCache
 import ir.vidzy.app.downloader.BaseCustomDataSource
@@ -40,10 +41,11 @@ object DownloadUtil {
             // Create a factory for reading the data from the network.
             dataSourceFactory = CustomProgressiveDataSource.Factory(
                 token,
-                SingleVideoActivity.progressiveLink,
-                SingleVideoActivity.fileSize!!,
+                ExoplayerDownloadService.progressiveLink,
+                ExoplayerDownloadService.fileSize!!,
                 dataSourceListener
             )
+
 
 
 /*            val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -89,11 +91,13 @@ object DownloadUtil {
 
     private fun createCache(context: Context) {
         databaseProvider = StandaloneDatabaseProvider(context)
-        downloadCache = SimpleCache(
-            getDownloadDirectory(context)!!,
-            NoOpCacheEvictor(),
-            databaseProvider!!
-        )
+        if (downloadCache==null) {
+            downloadCache = SimpleCache(
+                getDownloadDirectory(context)!!,
+                NoOpCacheEvictor(),
+                databaseProvider!!
+            )
+        }
     }
 
     public fun getDownloadCache(context: Context): SimpleCache {
