@@ -8,6 +8,7 @@ import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.extension.ImageSize
 import ir.vidzy.app.util.extension.getImageSizeBaseOnDensity
 
