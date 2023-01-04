@@ -9,12 +9,14 @@ import com.google.android.exoplayer2.source.DefaultMediaSourceFactory
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.cache.CacheDataSource
+import com.google.android.exoplayer2.upstream.cache.SimpleCache
 import ir.vidzy.app.R
 import ir.vidzy.app.exoDownloader.DownloadUtil
 import kotlinx.android.synthetic.main.activity_video_play.*
 
 
 class VideoPlay : AppCompatActivity() {
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +33,7 @@ class VideoPlay : AppCompatActivity() {
 
 
         val cacheDataSourceFactory: DataSource.Factory = CacheDataSource.Factory()
-            .setCache(DownloadUtil.getDownloadCache(this)!!)
+            .setCache(DownloadUtil.getDownloadCache(this))
 //            .setUpstreamDataSourceFactory(httpDataSourceFactory)
             .setCacheWriteDataSinkFactory(null) // Disable writing.
 

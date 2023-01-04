@@ -24,6 +24,7 @@ object DownloadUtil {
     private var databaseProvider: DatabaseProvider? = null
     private var downloadManager: DownloadManager? = null
 
+
     var dataSourceFactory: CustomProgressiveDataSource.Factory? = null
 
     fun getDownloadManager(
@@ -32,20 +33,14 @@ object DownloadUtil {
         dataSourceListener: BaseCustomDataSource.DataSourceListener?
     ): DownloadManager {
 
-        downloadManager?.let {
-            return it
-        } ?: kotlin.run {
 
-            createCache(context)
-
-            // Create a factory for reading the data from the network.
-            dataSourceFactory = CustomProgressiveDataSource.Factory(
-                token,
-                ExoplayerDownloadService.progressiveLink,
-                ExoplayerDownloadService.fileSize!!,
-                dataSourceListener
-            )
-
+        // Create a factory for reading the data from the network.
+         dataSourceFactory = CustomProgressiveDataSource.Factory(
+            token,
+            ExoplayerDownloadService.progressiveLink,
+            ExoplayerDownloadService.fileSize!!,
+            dataSourceListener
+        )
 
 
 /*            val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -60,28 +55,30 @@ object DownloadUtil {
                 .createProgressiveDataSource()
                 .buildDataSourceFactory(SingleVideoActivity.fileSize!!)*/
 
+        // Choose an executor for downloading data. Using Runnable::run will cause each download task to
+        // download data on its own thread. Passing an executor that uses multiple threads will speed up
+        // download tasks that can be split into smaller parts for parallel execution. Applications that
+        // already have an executor for background downloads may wish to reuse their existing executor.
 
-            // Choose an executor for downloading data. Using Runnable::run will cause each download task to
-            // download data on its own thread. Passing an executor that uses multiple threads will speed up
-            // download tasks that can be split into smaller parts for parallel execution. Applications that
-            // already have an executor for background downloads may wish to reuse their existing executor.
+        val downloadExecutor = Executor { obj: Runnable -> obj.run() }
 
-            val downloadExecutor = Executor { obj: Runnable -> obj.run() }
-
-            // Create the download manager.
-            downloadManager = DownloadManager(
-                context,
-                databaseProvider!!,
-                downloadCache!!,
-                dataSourceFactory!!,
-                downloadExecutor
-            )
+        val databaseProvider = StandaloneDatabaseProvider(context)
 
 
-            downloadManager!!.setMaxParallelDownloads(1)
+        // Create the download manager.
+        val downloadManager = DownloadManager(
+            context,
+            databaseProvider,
+            getDownloadCache(context),
+            dataSourceFactory!!,
+            downloadExecutor
+        )
 
-            return downloadManager!!
-        }
+
+        downloadManager!!.setMaxParallelDownloads(1)
+
+        return downloadManager!!
+
     }
 
     fun getDownloadManagerInstance(): DownloadManager? {
@@ -90,8 +87,8 @@ object DownloadUtil {
 
 
     private fun createCache(context: Context) {
-        databaseProvider = StandaloneDatabaseProvider(context)
-        if (downloadCache==null) {
+        val databaseProvider = StandaloneDatabaseProvider(context)
+        if (downloadCache == null) {
             downloadCache = SimpleCache(
                 getDownloadDirectory(context)!!,
                 NoOpCacheEvictor(),
@@ -101,12 +98,12 @@ object DownloadUtil {
     }
 
     public fun getDownloadCache(context: Context): SimpleCache {
-        return downloadCache?.let {
-            it
-        } ?: kotlin.run {
-            createCache(context)
-            downloadCache!!
+        downloadCache?.let {
+            it.release()
+            downloadCache = null
         }
+        createCache(context)
+        return downloadCache!!
     }
 
 

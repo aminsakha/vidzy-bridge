@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -98,30 +99,19 @@ class DownloadVideoActivity : AppCompatActivity() {
 
             }, onRemoveClick = { video, position ->
 
-                var keys = ""
-                for (item in DownloadUtil.getDownloadCache(this).keys)
-                    keys = "$keys \n $item"
 
-                Logger.d(keys)
-
-                val removeLink =
-                    DownloadUtil.getDownloadCache(this).keys.find { item -> item.equals(video.downloadLink!!) }
-
-
-                DownloadService.sendRemoveAllDownloads(
+                DownloadService.sendRemoveDownload(
                     this,
                     ExoplayerDownloadService::class.java,
+                    "${video.entityId} *_* ${video.name} *_* ${video.thumbnail} *_* ${video.allBytes} *_* ${video.downloadLink}",
                     false
                 )
 
-
                 DownloadUtil.getDownloadCache(this).removeResource(video.downloadLink!!)
-                viewModel.removeVideo(video)
-                keys = ""
-                for (item in DownloadUtil.getDownloadCache(this).keys)
-                    keys = "$keys \n $item"
 
-                Logger.d(keys)
+
+                viewModel.removeVideo(video)
+
             })
         downloadsList.adapter = downloadAdapter
 

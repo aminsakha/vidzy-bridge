@@ -28,6 +28,7 @@
             android:exported="false" />
         <activity
             android:name=".view.activity.DownloadVideoActivity"
+            android:screenOrientation="landscape"
             android:exported="false" /> <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"

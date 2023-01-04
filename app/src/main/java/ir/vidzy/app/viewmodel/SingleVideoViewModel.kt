@@ -33,8 +33,6 @@ import ir.vidzy.app.helper.IDownloadHelper
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SingleVideoActivity
@@ -42,8 +40,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -169,18 +167,18 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
 
-        this.videoModel = videoModel
-        videoTitleChanged.value = videoModel.title
-        getFavFromDb()
+            this.videoModel = videoModel
+            videoTitleChanged.value = videoModel.title
+            getFavFromDb()
 
-        // reload related videos
-        relativeVideosPageNumber = 1
-        hasMoreRelatedVideo = true
-        relativeVideos.value?.clear()
+            // reload related videos
+            relativeVideosPageNumber = 1
+            hasMoreRelatedVideo = true
+            relativeVideos.value?.clear()
 
-        videoIsLoading.value = true
+            videoIsLoading.value = true
 
-        registerAndGetRelativeVideos()
+            registerAndGetRelativeVideos()
 
 
         } else {
@@ -190,19 +188,14 @@ class SingleVideoViewModel @Inject constructor(
 
 
                 // Create a read-only cache data source factory using the download cache.
-
                 val cacheDataSourceFactory: DataSource.Factory = CacheDataSource.Factory()
                     .setCache(DownloadUtil.getDownloadCache(it)!!)
 //            .setUpstreamDataSourceFactory(httpDataSourceFactory)
                     .setCacheWriteDataSinkFactory(null) // Disable writing.
 
-
-
                 val player = ExoPlayer.Builder(it)
                     .setMediaSourceFactory(
-                        DefaultMediaSourceFactory(it)
-//                    .setDataSourceFactory(cacheDataSourceFactory)
-                    )
+                        DefaultMediaSourceFactory(cacheDataSourceFactory))
                     .build()
 
                 val url =
@@ -916,54 +909,18 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun handleIsDownloadingVideo(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val key = DownloadUtil.getDownloadCache(context).keys.find { item ->
-                item == videoRepositoryUseCase.getDownloadingVideoLink(videoModel.entityId)
-            }
-            DownloadUtil.getDownloadCache(context).release()
-
-            val download =
-                DownloadUtil.getDownloadManagerInstance()?.currentDownloads?.find { item -> item.request.uri == key?.toUri() }
-
-            val fileSize = videoRepositoryUseCase.getDownloadingVideoSize(videoModel.entityId)
-
-            key?.let {
-                downloadVideoSize = fileSize?.toInt()!!
-                videoDownloadLink.postValue(key!!)
-                startDownloadUsingExo(context, key!!)
-            }
-
-            getDownloadDetail(context)
-
-/*            key?.let {
-                DownloadService.sendPauseDownloads(
-                    context,
-                    ExoplayerDownloadService::class.java,
-                    false
-                )
-
-            } ?: kotlin.run {
-                DownloadService.sendResumeDownloads(
-                    context,
-                    ExoplayerDownloadService::class.java,  *//* foreground= *//*
-                    false
-                )
-            }*/
-        }
-    }
-
-
     fun startDownloadUsingExo(context: Context, url: String) {
         com.google.android.exoplayer2.offline.DownloadHelper.forProgressive(context, url.toUri())
             .prepare(object : com.google.android.exoplayer2.offline.DownloadHelper.Callback {
                 override fun onPrepared(helper: com.google.android.exoplayer2.offline.DownloadHelper) {
+
                     val downloadRequest =
                         DownloadRequest.Builder(
                             "${ExoplayerDownloadService.videoEntity!!.entityId} *_* ${ExoplayerDownloadService.videoEntity!!.title} *_* ${ExoplayerDownloadService.videoEntity!!.image} *_* ${ExoplayerDownloadService.fileSize} *_* $url",
                             url.toUri()
                         )
                             .build()
+
                     DownloadService.sendAddDownload(
                         context,
                         ExoplayerDownloadService::class.java,

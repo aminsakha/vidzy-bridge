@@ -2,11 +2,13 @@ package ir.vidzy.app.exoDownloader
 
 import android.app.Notification
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import com.google.android.exoplayer2.offline.Download
 import com.google.android.exoplayer2.offline.DownloadManager
+import com.google.android.exoplayer2.offline.DownloadManager.Listener
 import com.google.android.exoplayer2.offline.DownloadRequest
 import com.google.android.exoplayer2.offline.DownloadService
 import com.google.android.exoplayer2.scheduler.Requirements
@@ -22,7 +24,6 @@ import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
@@ -30,7 +31,6 @@ import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
@@ -56,14 +56,13 @@ class ExoplayerDownloadService : DownloadService(
     private lateinit var notification: Notification
     private lateinit var notificationBuilder: NotificationCompat.Builder
 
+    private var downloadManager: DownloadManager? = null
+
     private var currentDownload: Download? = null
 
 
     @Inject
     lateinit var videoRepositoryUseCase: VideoRepositoryUseCase
-
-    private val job = SupervisorJob()
-    private val scope = CoroutineScope(Dispatchers.IO + job)
 
     var video: Video? = null
 
@@ -89,27 +88,25 @@ class ExoplayerDownloadService : DownloadService(
 
         notification = notificationBuilder.build()
 
-
         Logger.d("onCreate")
     }
 
     override fun getDownloadManager(): DownloadManager {
-        Logger.d("getDownloadManager")
+
+        Logger.d("getDownloadManager is called ! ")
+
         val preferences = VidzyPreferences(
             applicationContext.getSharedPreferences(
                 "VidzyPreferences",
                 Context.MODE_PRIVATE
             )
         )
-        val manager =
+        downloadManager =
             DownloadUtil.getDownloadManager(applicationContext, preferences.userToken!!, this)
 
-        //Set the maximum number of parallel downloads
-        manager!!.maxParallelDownloads = 1
+        downloadManager!!.addListener(this)
 
-        manager.addListener(this)
-
-        return manager
+        return downloadManager!!
     }
 
     //If you want to restart the download when it failed, you the can override this method, it uses Jobscheduler.
@@ -138,6 +135,7 @@ class ExoplayerDownloadService : DownloadService(
 
         download?.let {
             if (it.state == Download.STATE_DOWNLOADING) {
+
                 Logger.d("bytes :  ${it.bytesDownloaded} and size is : ${ExoplayerDownloadService.fileSize} and percent is : ${it.percentDownloaded}")
                 notificationBuilder.setProgress(
                     100,
@@ -162,7 +160,8 @@ class ExoplayerDownloadService : DownloadService(
             }
 
             //todo : update notification for deleting ...
-            if (it.state==Download.STATE_REMOVING){}
+            if (it.state == Download.STATE_REMOVING) {
+            }
         }
 
         return notification
@@ -197,7 +196,6 @@ class ExoplayerDownloadService : DownloadService(
 
     override fun onDestroy() {
         super.onDestroy()
-        job.cancel()
     }
 
     override fun onTimeOut() {
@@ -234,7 +232,7 @@ class ExoplayerDownloadService : DownloadService(
             when (val result = videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     Logger.d("refreshTokenAndContinueDownloading Success , token is :  ${result.data}")
-                    DownloadUtil.getDataSource()!!.dataSource.setTokenAndContinue(result.data)
+                    DownloadUtil.getDataSource()?.dataSource?.setTokenAndContinue(result.data)
                 }
                 is Result.Error -> {
                     Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
@@ -250,9 +248,6 @@ class ExoplayerDownloadService : DownloadService(
                 240
             )) {
                 is Result.Success -> {
-
-//                    sendRemoveDownload(context,ExoplayerDownloadService::class.java, progressiveLink!!,false)
-                    DownloadUtil.getDownloadManagerInstance()?.removeDownload(progressiveLink!!)
 
                     val url = result.data.progressiveLink
                     val videoSize = result.data.size
@@ -297,7 +292,7 @@ class ExoplayerDownloadService : DownloadService(
     ) {
         super.onDownloadChanged(downloadManager, download, finalException)
 
-        Logger.d("onDownloadChanged and download is : ${download.bytesDownloaded}")
+        Logger.d("onDownloadChanged called , Download state is :  : ${download.state}")
         Logger.d("onDownloadChanged and download is : ${download.percentDownloaded}")
 
         currentDownload = download
@@ -338,7 +333,8 @@ class ExoplayerDownloadService : DownloadService(
     }
 
     override fun onIdle(downloadManager: DownloadManager) {
-//        super.onIdle(downloadManager)
+        super<Listener>.onIdle(downloadManager)
+
         Logger.d("onIdle , download key is :  ${downloadManager.currentDownloads}")
 
     }
@@ -361,7 +357,8 @@ class ExoplayerDownloadService : DownloadService(
     }
 
     override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
-        // Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show()
+        Logger.d("onDownloadRemoved is called ! ")
+
     }
 
     override fun onDownloadsPausedChanged(
@@ -377,4 +374,20 @@ class ExoplayerDownloadService : DownloadService(
         }
 
     }
+
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Logger.d("on Start Command is called ! ")
+
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+
+    override fun onTaskRemoved(rootIntent: Intent) {
+        super.onTaskRemoved(rootIntent)
+
+        Logger.d("on Task Removed is called ! ")
+
+    }
+
 }

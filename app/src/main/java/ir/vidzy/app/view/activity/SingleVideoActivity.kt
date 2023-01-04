@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.exoplayer2.DefaultLoadControl
 import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.offline.DownloadService
 import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
@@ -28,6 +29,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.downloader.ErrorOutPut
 import ir.vidzy.app.downloader.EventListenerImp
+import ir.vidzy.app.exoDownloader.DownloadUtil
 import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
@@ -394,7 +396,7 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
             }
         }*/
 
-        viewModel.isNotCompletedVideo.observe(this){
+        viewModel.isNotCompletedVideo.observe(this) {
             if (it) {
                 Toaster.message(this, "یک ویدیو در حال دانلود است. ابتدا این ویدیو را دانلود کنید!")
 //                viewModel.handleIsDownloadingVideo(this)
@@ -406,10 +408,14 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         viewModel.videoDownloadLink.observe(this) {
             it?.let { link ->
                 Logger.d("download link is :  $link")
-//                startExoDownloader(link)
+//                DownloadUtil.setNullConfig()
+
+
                 ExoplayerDownloadService.progressiveLink = it
                 ExoplayerDownloadService.videoEntity = viewModel.videoModel
                 ExoplayerDownloadService.fileSize = viewModel.downloadVideoSize.toLong()
+
+//                stopService(Intent(this, ExoplayerDownloadService::class.java))
 
                 viewModel.startDownloadUsingExo(this, ExoplayerDownloadService.progressiveLink!!)
             }
@@ -561,6 +567,7 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         super.onStop()
         viewModel.pauseVideo()
         offlineVideoView.player?.stop()
+
     }
 
     override fun onBackPressed() {
