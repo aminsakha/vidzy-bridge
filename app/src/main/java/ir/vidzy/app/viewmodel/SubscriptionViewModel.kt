@@ -304,12 +304,22 @@ class SubscriptionViewModel @Inject constructor(
 
         viewModelScope.launch {
             when (val result =
-                subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
-                    selectedPlan!!.id,
-                    selectedPlan!!.cafeBazarProductId,
-                    purchaseToken,
-                    calculateRemainedTime(selectedPlan!!)
-                )) {
+                if (BuildConfig.FLAVOR == SubscriptionActivity.BAZAAR_VERSION) {
+                    subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
+                        selectedPlan!!.id,
+                        selectedPlan!!.cafeBazarProductId,
+                        purchaseToken,
+                        calculateRemainedTime(selectedPlan!!)
+                    )
+                } else {
+                    subscriptionRepositoryUseCase.validateMyketPaymentAndActivatePodSubscription(
+                        selectedPlan!!.id,
+                        selectedPlan!!.myketProductId,
+                        purchaseToken,
+                        calculateRemainedTime(selectedPlan!!)
+                    )
+                }
+            ) {
                 is Result.Success -> {
                     setMarketModelToNull()
                     if (result.data) {

@@ -34,11 +34,13 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
 
-        private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+        private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
 
+        // background music
+        private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -46,7 +48,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         operation(editor)
         editor.apply()
     }
-
 
 
     /**
@@ -97,7 +98,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(PREF_GUEST_TOKEN, value)
         }
-
 
 
     fun isUserLoggedIn(): Boolean {
@@ -170,6 +170,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
+        }
+
+    var forceLogoutId: Long
+        get() = sharedPreferences.getLong(PREF_FORCE_LOG_OUT_ID, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_FORCE_LOG_OUT_ID,
+                value
+            )
         }
 
     /**

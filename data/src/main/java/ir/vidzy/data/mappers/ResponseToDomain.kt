@@ -20,7 +20,7 @@ internal fun ConfirmOTPResponse.toDomain(): User {
     )
 }
 
-internal fun CreateChildResponse.toDomain():User{
+internal fun CreateChildResponse.toDomain(): User {
     return User(
         userId = userId,
         token = accessToken,
@@ -184,7 +184,8 @@ internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
 
 internal fun UpdateInfoResponse.toDomain(
     currentVersionCode: Int,
-    isForceUpdate: Boolean
+    isForceUpdate: Boolean,
+    needForceLogout: Boolean
 ): UpdateInfo {
     val isUpdateReady = try {
         lastVersion.toInt() > currentVersionCode
@@ -200,7 +201,7 @@ internal fun UpdateInfoResponse.toDomain(
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title, description, link, newFeatures, podBoxLink
+        title, description, link, newFeatures, podBoxLink, needForceLogout = needForceLogout
     )
 }
 

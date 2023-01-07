@@ -215,6 +215,13 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
         viewModel.errorEvent.observe(this) { error ->
             error.showToast(this)
         }

@@ -36,6 +36,13 @@ interface ISubscriptionRepository {
         remainedTime:Long
     ): Result<Boolean>
 
+    suspend fun validateMyketPaymentAndActivatePodSubscription(
+        id: Long,
+        myketProductId: String,
+        purchaseToken: String,
+        remainedTime:Long
+    ): Result<Boolean>
+
     suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,

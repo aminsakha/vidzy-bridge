@@ -37,6 +37,8 @@ class SubscriptionActivity : BaseActivity() {
     var connection: LoginCheckServiceConnection? = null
     var isLoggedIn: Boolean? = null
 
+    var listIsLoadedInMyket: Boolean = false
+
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -44,6 +46,9 @@ class SubscriptionActivity : BaseActivity() {
         private const val ENTITY_ID = "entityId"
         const val PLAYSTORE_VERSION = "playstore"
         const val BAZAAR_VERSION = "bazaar"
+        const val MYKET_VERSION = "myket"
+
+        private const val MARKET_IS_NOT_INSTALLED_CODE = "3"
 
 
         fun showSubscription(
@@ -116,8 +121,15 @@ class SubscriptionActivity : BaseActivity() {
     private fun initObserver() {
 
         viewModel.subscriptionPlans.observe(this) {
-            if (!viewModel.needObservePlans)
-                initService()
+            if (!viewModel.needObservePlans) {
+                if (BuildConfig.FLAVOR == BAZAAR_VERSION)
+                    initService()
+
+                if (BuildConfig.FLAVOR == MYKET_VERSION ) {
+                    viewModel.checkMarketPurchase(this@SubscriptionActivity)
+                    listIsLoadedInMyket = true
+                }
+            }
         }
 
         viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
@@ -185,7 +197,13 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.getPurchaseErrorMassage().observe(this) {
             it?.let {
-                Toaster.message(this, it)
+                if (it == MARKET_IS_NOT_INSTALLED_CODE)
+                    DialogManager.showInformationDialog(
+                        this,
+                        message = getString(R.string.must_install_market),
+                        onPositive = { finish() })
+                else
+                    Toaster.message(this, it)
             }
         }
 
@@ -295,6 +313,9 @@ class SubscriptionActivity : BaseActivity() {
         if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
             if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
                 viewModel.loadSubscriptionsPlans(false)
+            } else if (BuildConfig.FLAVOR == MYKET_VERSION) {
+                if (!listIsLoadedInMyket)
+                    viewModel.loadSubscriptionsPlans(false)
             } else {
                 viewModel.loadSubscriptionsPlans(true)
             }

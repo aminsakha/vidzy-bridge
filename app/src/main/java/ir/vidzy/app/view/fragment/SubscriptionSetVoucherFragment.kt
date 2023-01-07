@@ -1,18 +1,16 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import androidx.core.text.bold
+import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.activity.SubscriptionActivity
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
 
@@ -38,8 +36,21 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     }
 
     private fun initView() {
+
         setPrices()
-        btnSetVoucher.setVidzyClickListener { viewModel.checkVoucher(edtVoucher.text.toString()) }
+        btnSetVoucher.setVidzyClickListener {
+            if (BuildConfig.FLAVOR == SubscriptionActivity.MYKET_VERSION)
+                context?.let {
+                    Toaster.message(
+                        it,
+                        messageRes = R.string.subscription_do_not_use_myket_market,
+                        Toast.LENGTH_LONG,
+                        false
+                    )
+                }
+            else
+                viewModel.checkVoucher(edtVoucher.text.toString())
+        }
     }
 
     private fun setPrices() {
