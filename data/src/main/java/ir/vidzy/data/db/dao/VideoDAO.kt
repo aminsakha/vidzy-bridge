@@ -16,7 +16,7 @@ interface VideoDAO {
     @Query("SELECT * FROM VideoEntity WHERE isDownloaded = 1")
     suspend fun getAllDownloadedVideos(): List<VideoEntity>?
 
-    @Query("SELECT * FROM VideoEntity")
+    @Query("SELECT * FROM VideoEntity ORDER BY id DESC")
     fun getAllVideos(): Flow<List<VideoEntity>?>
 
     @Query("DELETE FROM VideoEntity WHERE entityId = :entityId")
@@ -42,7 +42,7 @@ interface VideoDAO {
     fun getDownloadingVideoSize(entityId: Long): Long?
 
     @Query("UPDATE videoentity SET isDownloaded = 1 WHERE entityId = :entityId")
-    fun updateDownloadVideoAsDownloaded(entityId: Long)
+    fun updateDownloadVideoAsDownloaded(entityId: Long):Int
 
     @Query("SELECT EXISTS(SELECT * FROM VIDEOENTITY WHERE isDownloaded = 0)")
     fun isExistNotCompletedVideo(): Boolean?

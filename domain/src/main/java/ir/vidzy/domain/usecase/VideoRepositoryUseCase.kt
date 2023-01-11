@@ -62,7 +62,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getDownloadingVideoSize(entityId: Long): Long? =
         iVideoRepository.getDownloadingVideoSize(entityId)
 
-    fun updateDownloadVideoAsDownloaded(entityId: Long) =
+    fun updateDownloadVideoAsDownloaded(entityId: Long):Boolean =
         iVideoRepository.updateDownloadVideoAsDownloaded(entityId)
 
 

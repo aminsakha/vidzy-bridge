@@ -7,14 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.downloader.*
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.R
 import ir.vidzy.app.helper.DownloadHelper
 import ir.vidzy.app.helper.IDownloadHelper
-import ir.vidzy.app.model.NotificationModel
-import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
@@ -129,7 +124,7 @@ class DownloadVideoViewModel @Inject constructor(
             downloadingMap.set("downloadedPercent", progressPercent.toInt())
         }
         downloadingModel.value = downloadingMap
-        NotificationManager.updateNotificationProgressBar(
+        NotificationManager.updateDownloadNotificationProgressBar(
             progressPercent.toInt(),
             progress.totalBytes!!,
             progress.currentBytes!!

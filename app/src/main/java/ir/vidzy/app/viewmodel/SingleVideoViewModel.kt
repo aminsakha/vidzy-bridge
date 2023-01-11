@@ -11,27 +11,29 @@ import com.downloader.Progress
 import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
-import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.offline.DownloadRequest
 import com.google.android.exoplayer2.offline.DownloadService
-import com.google.android.exoplayer2.source.DefaultMediaSourceFactory
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.ui.PlayerControlView
 import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.cache.CacheDataSource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.reactivex.schedulers.Schedulers
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.exoDownloader.DownloadUtil
+import ir.vidzy.app.downloader.AppApi
+import ir.vidzy.app.downloader.AppFactory
+import ir.vidzy.app.downloader.Constants
 import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
+import ir.vidzy.app.exoDownloader.ExoplayerDownloadService.Companion.progressiveLink
 import ir.vidzy.app.helper.DownloadHelper
 import ir.vidzy.app.helper.IDownloadHelper
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.NotificationModel
+import ir.vidzy.app.model.NotificationType
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -46,8 +48,11 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.android.synthetic.main.activity_video_play.*
 import kotlinx.coroutines.*
+import okhttp3.ResponseBody
+import retrofit2.HttpException
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -186,31 +191,20 @@ class SingleVideoViewModel @Inject constructor(
             this.videoModel = videoModel
             context?.let {
 
+                val file = File(context.filesDir.path)
 
-                // Create a read-only cache data source factory using the download cache.
-                val cacheDataSourceFactory: DataSource.Factory = CacheDataSource.Factory()
-                    .setCache(DownloadUtil.getDownloadCache(it)!!)
-//            .setUpstreamDataSourceFactory(httpDataSourceFactory)
-                    .setCacheWriteDataSinkFactory(null) // Disable writing.
+                val player: SimpleExoPlayer = SimpleExoPlayer.Builder(context).build()
 
-                val player = ExoPlayer.Builder(it)
-                    .setMediaSourceFactory(
-                        DefaultMediaSourceFactory(cacheDataSourceFactory))
-                    .build()
-
-                val url =
-                    videoModel.offlineUrl
-
-                val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                    .createMediaSource(MediaItem.fromUri(url!!.toUri()))
-                player.setMediaSource(mediaSource)
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
+                player.setMediaItem(mediaItem)
                 player.prepare()
 
                 offlineVideoView!!.clipToOutline = true
                 offlineVideoView.controllerAutoShow = true
                 offlineVideoView.useController = true
 
-                player!!.playWhenReady = true
+                player.playWhenReady = true
                 offlineVideoView.player = player
 
             }
@@ -805,7 +799,7 @@ class SingleVideoViewModel @Inject constructor(
         downloadedByte = progress.currentBytes
         allFileBytes = progress.totalBytes
         val progressPercent: Long = progress.currentBytes * 100 / progress.totalBytes
-        NotificationManager.updateNotificationProgressBar(
+        NotificationManager.updateDownloadNotificationProgressBar(
             progressPercent.toInt(),
             allFileBytes!!,
             downloadedByte!!

@@ -29,6 +29,9 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.downloader.ErrorOutPut
 import ir.vidzy.app.downloader.EventListenerImp
+import ir.vidzy.app.exoDownloader.DownloadConstants
+import ir.vidzy.app.exoDownloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.exoDownloader.DownloadForegroundService
 import ir.vidzy.app.exoDownloader.DownloadUtil
 import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
 import ir.vidzy.app.model.EmptyStateCause
@@ -415,9 +418,21 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
                 ExoplayerDownloadService.videoEntity = viewModel.videoModel
                 ExoplayerDownloadService.fileSize = viewModel.downloadVideoSize.toLong()
 
-//                stopService(Intent(this, ExoplayerDownloadService::class.java))
 
-                viewModel.startDownloadUsingExo(this, ExoplayerDownloadService.progressiveLink!!)
+//                viewModel.downloadVideoFile(this, it, viewModel.downloadVideoSize.toLong())
+
+//                viewModel.startDownloadUsingExo(this, ExoplayerDownloadService.progressiveLink!!)
+
+                val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_VIDEO_SIZE_KEY,
+                    viewModel.downloadVideoSize.toLong()
+                )
+                downloadIntent.putExtra(DownloadConstants.DOWNLOAD_VIDEO_LINK_KEY, it)
+                downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, viewModel.videoModel)
+
+                startForegroundService(downloadIntent)
             }
         }
 

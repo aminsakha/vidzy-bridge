@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -17,7 +16,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.view.activity.SplashActivity
-import javax.annotation.meta.TypeQualifierNickname
 
 object NotificationManager {
 
@@ -132,14 +130,14 @@ object NotificationManager {
         }
     }
 
-    fun updateNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long) {
-        if (::notificationManager.isInitialized && ::notification.isInitialized) {
-            notification.setProgress(100, updatedValue, false)
+    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long) {
+        if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
+            downloadNotification.setProgress(100, updatedValue, false)
                 .setOnlyAlertOnce(true)
-            notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build());
+            notificationManager.notify(DAILY_NOTIFICATION_ID, downloadNotification.build());
 
             val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
-            notification.setContentTitle(show)
+            downloadNotification.setContentTitle(show)
         }
     }
 

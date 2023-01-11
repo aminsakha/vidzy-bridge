@@ -47,7 +47,7 @@ interface IVideoRepository {
 
     suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
 
-    fun updateDownloadVideoAsDownloaded(entityId: Long)
+    fun updateDownloadVideoAsDownloaded(entityId: Long):Boolean
 
     fun isExistNotCompletedVideo():Boolean?
 

@@ -100,14 +100,14 @@ class DownloadVideoActivity : AppCompatActivity() {
             }, onRemoveClick = { video, position ->
 
 
-                DownloadService.sendRemoveDownload(
+/*                DownloadService.sendRemoveDownload(
                     this,
                     ExoplayerDownloadService::class.java,
                     "${video.entityId} *_* ${video.name} *_* ${video.thumbnail} *_* ${video.allBytes} *_* ${video.downloadLink}",
                     false
                 )
 
-                DownloadUtil.getDownloadCache(this).removeResource(video.downloadLink!!)
+                DownloadUtil.getDownloadCache(this).removeResource(video.downloadLink!!)*/
 
 
                 viewModel.removeVideo(video)

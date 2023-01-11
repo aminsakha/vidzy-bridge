@@ -23,10 +23,14 @@ class FileUtil @Inject constructor(
         }
     }
 
+    private fun getFilesDirFilesPath(): String? {
+        return context.filesDir.path
+    }
+
 
     fun deleteFile(fileName: String) {
         try {
-            val path = getRootDirPath()
+            val path = getFilesDirFilesPath()
             val file = File("${path}/${fileName}")
             val deleted: Boolean = file.delete()
             if (!deleted) {

@@ -1,6 +1,7 @@
 package ir.vidzy.data.source
 
 import android.util.Log
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
@@ -348,14 +349,14 @@ class VideoDataSource @Inject constructor(
 
     suspend fun removeVideo(video: Video): Boolean {
         videoDAO.remove(video.entityId)
-//        fileUtil.deleteFile("${video.name}.mp4")
+        fileUtil.deleteFile(video.videoHash!!)
         return true
     }
 
     private suspend fun deleteExtraDownloadedVideos() {
         val result = videoDAO.getExtraVideos()
         for (item in result) {
-            fileUtil.deleteFile("${item.name}.mp4")
+            fileUtil.deleteFile("${item.videoHash}")
         }
     }
 
@@ -393,11 +394,11 @@ class VideoDataSource @Inject constructor(
         return videoDAO.getDownloadingVideoSize(entityId)
     }
 
-    fun updateDownloadVideoAsDownloaded(entityId: Long) {
-        videoDAO.updateDownloadVideoAsDownloaded(entityId)
+    fun updateDownloadVideoAsDownloaded(entityId: Long): Boolean {
+        return videoDAO.updateDownloadVideoAsDownloaded(entityId) > -1
     }
 
-    fun isExistNotCompletedVideo():Boolean?{
+    fun isExistNotCompletedVideo(): Boolean? {
         return videoDAO.isExistNotCompletedVideo()
     }
 

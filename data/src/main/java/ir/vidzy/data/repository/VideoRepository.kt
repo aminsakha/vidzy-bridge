@@ -74,8 +74,8 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.downloadRequest(entityId, videoQuality)
     }
 
-    override fun updateDownloadVideoAsDownloaded(entityId: Long) {
-        videoDataSource.updateDownloadVideoAsDownloaded(entityId)
+    override fun updateDownloadVideoAsDownloaded(entityId: Long) :Boolean{
+        return videoDataSource.updateDownloadVideoAsDownloaded(entityId)
     }
 
     override fun isExistNotCompletedVideo(): Boolean? {
