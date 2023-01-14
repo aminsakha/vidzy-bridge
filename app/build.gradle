@@ -234,10 +234,6 @@ dependencies {
     //myket in app billing
     myketImplementation deps.myket
 
-
-    // pr downloader
-    implementation deps.pr_downloader
-
     //rx java adapter
     implementation deps.rxjava_adapter
 
