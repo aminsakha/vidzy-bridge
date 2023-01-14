@@ -19,21 +19,13 @@ import androidx.constraintlayout.widget.ConstraintSet
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.exoplayer2.DefaultLoadControl
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.offline.DownloadService
-import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.downloader.ErrorOutPut
-import ir.vidzy.app.downloader.EventListenerImp
-import ir.vidzy.app.exoDownloader.DownloadConstants
-import ir.vidzy.app.exoDownloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.exoDownloader.DownloadForegroundService
-import ir.vidzy.app.exoDownloader.DownloadUtil
-import ir.vidzy.app.exoDownloader.ExoplayerDownloadService
+import ir.vidzy.app.util.downloader.DownloadConstants
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
@@ -47,7 +39,7 @@ import kotlinx.android.synthetic.main.activity_single_video.*
 
 
 @AndroidEntryPoint
-class SingleVideoActivity : BaseActivity(), EventListenerImp {
+class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
@@ -411,17 +403,6 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         viewModel.videoDownloadLink.observe(this) {
             it?.let { link ->
                 Logger.d("download link is :  $link")
-//                DownloadUtil.setNullConfig()
-
-
-                ExoplayerDownloadService.progressiveLink = it
-                ExoplayerDownloadService.videoEntity = viewModel.videoModel
-                ExoplayerDownloadService.fileSize = viewModel.downloadVideoSize.toLong()
-
-
-//                viewModel.downloadVideoFile(this, it, viewModel.downloadVideoSize.toLong())
-
-//                viewModel.startDownloadUsingExo(this, ExoplayerDownloadService.progressiveLink!!)
 
                 val downloadIntent = Intent(this, DownloadForegroundService::class.java)
 
@@ -589,7 +570,6 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         if (isFullScreen) {
             animateVideoToFullscreenAndBack()
         } else {
-            viewModel.onBackHandle()
             showMainActivity()
         }
 
@@ -670,33 +650,4 @@ class SingleVideoActivity : BaseActivity(), EventListenerImp {
         }
     }
 
-    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
-        super.onMediaSourcePrepared(mediaSource)
-
-        val builder = DefaultLoadControl.Builder()
-        builder.setBackBuffer(1000, true)
-        val storyPlayer = ExoPlayer.Builder(this).setLoadControl(builder.build()).build()
-
-        storyPlayer.addMediaSource(mediaSource!!)
-
-        storyPlayer.prepare()
-        Log.d("javad", "mediaSource is ${mediaSource?.mediaItem}")
-    }
-
-    override fun onError(error: ErrorOutPut?) {
-        super.onError(error)
-
-    }
-
-    override fun onLog(logMessage: String?) {
-        super.onLog(logMessage)
-
-        Log.d("javad", "logMessage is $logMessage")
-        Log.d("javad", "logMessage is $logMessage")
-
-    }
-
-    override fun onRegister(progressiveLink: String?) {
-        super.onRegister(progressiveLink)
-    }
 }

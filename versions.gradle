@@ -72,9 +72,6 @@ versions.eventbus = "3.3.1"
 //Image Loading
 versions.glide = "4.12.0"
 
-// pr downloader
-versions.pr_downloader = "0.6.0"
-
 //event bus
 versions.event_bus = "3.3.1"
 
@@ -170,8 +167,6 @@ deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layo
 
 
 deps.pod_stream = "io.github.fanapsoft:offline-stream-dash:$versions.pod_stream"
-
-deps.pr_downloader = "com.mindorks.android:prdownloader:$versions.pr_downloader"
 
 deps.event_bus = "org.greenrobot:eventbus:$versions.event_bus"
 

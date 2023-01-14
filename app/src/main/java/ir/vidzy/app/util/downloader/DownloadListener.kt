@@ -1,4 +1,4 @@
-package ir.vidzy.app.exoDownloader
+package ir.vidzy.app.util.downloader
 
 import ir.vidzy.app.model.VideoModel
 

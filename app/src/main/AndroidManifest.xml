@@ -24,9 +24,6 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
-            android:name=".view.activity.VideoPlay"
-            android:exported="false" />
-        <activity
             android:name=".view.activity.DownloadVideoActivity"
             android:screenOrientation="landscape"
             android:exported="false" /> <!-- support very long phone -->
@@ -138,19 +135,8 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
-        <service
-            android:name=".exoDownloader.ExoplayerDownloadService"
-            android:exported="false">
 
-            <!-- This is needed for Scheduler -->
-            <intent-filter>
-                <action android:name="com.google.android.exoplayer.downloadService.action.RESTART" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </service>
-
-        <service android:name=".exoDownloader.DownloadForegroundService"/>
+        <service android:name=".util.downloader.DownloadForegroundService"/>
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

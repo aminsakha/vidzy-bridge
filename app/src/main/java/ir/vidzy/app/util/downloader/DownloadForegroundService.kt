@@ -1,4 +1,4 @@
-package ir.vidzy.app.exoDownloader
+package ir.vidzy.app.util.downloader
 
 import android.app.*
 import android.content.Context
@@ -7,21 +7,14 @@ import android.os.IBinder
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MIN
-import androidx.core.net.toUri
-import com.google.android.exoplayer2.offline.DownloadRequest
-import com.google.android.exoplayer2.offline.DownloadService
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.schedulers.Schedulers
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.downloader.AppApi
-import ir.vidzy.app.downloader.AppFactory
-import ir.vidzy.app.exoDownloader.DownloadConstants.DOWNLOAD_TIME_OUT
-import ir.vidzy.app.exoDownloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.exoDownloader.DownloadConstants.DOWNLOAD_VIDEO_SIZE_KEY
-import ir.vidzy.app.exoDownloader.DownloadConstants.LINK_NOT_FOUND
-import ir.vidzy.app.exoDownloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
-import ir.vidzy.app.exoDownloader.DownloadConstants.TOKEN_EXPIRED
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_SIZE_KEY
+import ir.vidzy.app.util.downloader.DownloadConstants.LINK_NOT_FOUND
+import ir.vidzy.app.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.model.VideoModel
@@ -112,11 +105,38 @@ class DownloadForegroundService : Service(), DownloadListener {
         return null
     }
 
+    override fun onError(errorCode: Int, errorMessage: String) {
+        Logger.d("onError ,  errorCode is  :  $errorCode")
+        Logger.d("onError ,  errorMessage is  :  $errorMessage")
+
+        if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
+            Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
+        }
+
+        stopSelf()
+    }
+
+    override fun onDownloadCompleted(videoModel: VideoModel) {
+        Logger.d("onDownloadCompleted , video model is :   ${videoModel.title}")
+    }
+
+    override fun onProgress(videoModel: VideoModel, downloadedPercent: Int) {
+        Logger.d("onProgress , video model is :   ${videoModel.title} and downloadPercent is :   $downloadedPercent")
+
+        ir.vidzy.app.notification.NotificationManager.updateDownloadNotificationProgressBar(
+            downloadedPercent,
+            videoSize,
+            downloadedPercent * videoSize / 100
+        )
+
+        EventBus.getDefault()
+            .post(EventBusModel(videoModel.title, downloadedPercent, videoModel.entityId))
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         Logger.d("onDestroy is called ")
     }
-
 
     private fun downloadVideoFile(context: Context, progressiveLink: String, size: Long) {
 
@@ -276,7 +296,6 @@ class DownloadForegroundService : Service(), DownloadListener {
             }
     }
 
-
     private fun saveFile(context: Context) {
         val file = File("${context.filesDir.path}/${videoModel.videoHash}")
         Logger.d("file write pass is :   ${context.filesDir.path} ")
@@ -306,81 +325,9 @@ class DownloadForegroundService : Service(), DownloadListener {
         }
     }
 
-    override fun onError(errorCode: Int, errorMessage: String) {
-        Logger.d("onError ,  errorCode is  :  $errorCode")
-        Logger.d("onError ,  errorMessage is  :  $errorMessage")
-
-        if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
-            Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
-        }
-
-        stopSelf()
-    }
-
-    override fun onDownloadCompleted(videoModel: VideoModel) {
-        Logger.d("onDownloadCompleted , video model is :   ${videoModel.title}")
-    }
-
-    override fun onProgress(videoModel: VideoModel, downloadedPercent: Int) {
-        Logger.d("onProgress , video model is :   ${videoModel.title} and downloadPercent is :   $downloadedPercent")
-
-        ir.vidzy.app.notification.NotificationManager.updateDownloadNotificationProgressBar(
-            downloadedPercent,
-            videoSize,
-            downloadedPercent * videoSize / 100
-        )
-
-        EventBus.getDefault()
-            .post(EventBusModel(videoModel.title, downloadedPercent, videoModel.entityId))
-    }
-
     private fun addVideo(video: Video) {
         CoroutineScope(Dispatchers.IO).launch {
             videoRepositoryUseCase.saveVideo(video)
-        }
-    }
-
-    private fun refreshTokenAndContinueDownloading() {
-        CoroutineScope(Dispatchers.IO).launch {
-            when (val result = videoRepositoryUseCase.refreshToken()) {
-                is Result.Success -> {
-                    Logger.d("refreshTokenAndContinueDownloading Success , token is :  ${result.data}")
-                    DownloadUtil.getDataSource()?.dataSource?.setTokenAndContinue(result.data)
-                }
-                is Result.Error -> {
-                    Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
-                }
-            }
-        }
-    }
-
-    private fun getDownloadDetail(entityId: Long) {
-        CoroutineScope(Dispatchers.IO).launch {
-            when (val result = videoRepositoryUseCase.downloadRequest(
-                entityId,
-                240
-            )) {
-                is Result.Success -> {
-
-                    val url = result.data.progressiveLink
-                    val videoSize = result.data.size
-
-                    val downloadRequest =
-                        DownloadRequest.Builder(
-                            "${entityId} *_* ${ExoplayerDownloadService.videoEntity!!.title} *_* ${ExoplayerDownloadService.videoEntity!!.image} *_* $videoSize *_* $url",
-                            url.toUri()
-                        )
-                }
-                is Result.Error -> {
-                    Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
-                }
-            }
-        }
-    }
-
-    private suspend fun updateDownloadVideoAsDownloaded(entityId: Long) {
-        CoroutineScope(Dispatchers.IO).async {
-            videoRepositoryUseCase.updateDownloadVideoAsDownloaded(entityId)
         }
     }
 

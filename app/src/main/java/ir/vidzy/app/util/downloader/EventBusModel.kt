@@ -1,4 +1,4 @@
-package ir.vidzy.app.exoDownloader
+package ir.vidzy.app.util.downloader
 
 data class EventBusModel(
     val name: String,

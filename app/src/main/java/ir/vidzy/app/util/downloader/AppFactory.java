@@ -1,4 +1,4 @@
-package ir.vidzy.app.downloader;
+package ir.vidzy.app.util.downloader;
 
 public class AppFactory {
 
