@@ -13,6 +13,7 @@ import android.transition.TransitionManager
 import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
@@ -29,12 +30,17 @@ import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.domain.model.DownloadState
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_single_video.*
 
 
@@ -180,13 +186,12 @@ class SingleVideoActivity : BaseActivity() {
         // download
         downloadBtn.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
-//            viewModel.isVideoExistInDownloadList(viewModel.videoModel!!.entityId)
             if (!viewModel.checkLoggedInStatus()) {
                 showLoginActivity(true)
                 return@setVidzyClickListener
             }
 
-            viewModel.isExistNotCompletedVideo()
+            viewModel.getDownloadDetail(this)
         }
     }
 
@@ -377,43 +382,55 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
-/*        viewModel.notLoggedIn.observe(this) { notLogin ->
-            if (notLogin) {
-                showLoginActivity(true)
-            }
-        }*/
-
-/*        viewModel.isVideoExitInDB.observe(this) {
-            if (it) {
-                viewModel.handleIsDownloadingVideo(this)
-            } else {
-                viewModel.getDownloadDetail(this)
-            }
-        }*/
-
-        viewModel.isNotCompletedVideo.observe(this) {
-            if (it) {
-                Toaster.message(this, "یک ویدیو در حال دانلود است. ابتدا این ویدیو را دانلود کنید!")
-//                viewModel.handleIsDownloadingVideo(this)
-            } else {
-                viewModel.getDownloadDetail(this)
-            }
-        }
-
         viewModel.videoDownloadLink.observe(this) {
             it?.let { link ->
                 Logger.d("download link is :  $link")
 
-                val downloadIntent = Intent(this, DownloadForegroundService::class.java)
-
-                downloadIntent.putExtra(
-                    DownloadConstants.DOWNLOAD_VIDEO_SIZE_KEY,
-                    viewModel.downloadVideoSize.toLong()
+                viewModel.saveVideoModel(
+                    Video(
+                        viewModel.videoModel.postId,
+                        viewModel.videoModel.entityId,
+                        ProductType.Episode,
+                        viewModel.videoModel.title,
+                        null,
+                        0,
+                        true,
+                        viewModel.videoModel.image,
+                        true,
+                        viewModel.videoModel.videoHash,
+                        DownloadState.IS_DOWNLOADING,
+                        0, viewModel.downloadVideoSize.toLong(), it
+                    )
                 )
-                downloadIntent.putExtra(DownloadConstants.DOWNLOAD_VIDEO_LINK_KEY, it)
-                downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, viewModel.videoModel)
 
-                startForegroundService(downloadIntent)
+                if (viewModel.isNotCompletedVideo.value!!) {
+                    Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
+                } else {
+                    val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+
+                    downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_START)
+                    downloadIntent.putExtra(
+                        DOWNLOAD_VIDEO_MODEL_KEY,
+                        Video(
+                            viewModel.videoModel.postId,
+                            viewModel.videoModel.entityId,
+                            viewModel.videoModel.type,
+                            viewModel.videoModel.title,
+                            null,
+                            0,
+                            false,
+                            viewModel.videoModel.image,
+                            false,
+                            viewModel.videoModel.videoHash,
+                            DownloadState.IS_DOWNLOADING,
+                            0,
+                            viewModel.downloadVideoSize.toLong(),
+                            it
+                        )
+                    )
+
+                    startForegroundService(downloadIntent)
+                }
             }
         }
 

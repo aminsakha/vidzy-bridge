@@ -12,11 +12,17 @@ data class Video(
     override val thumbnail: String?,
     val isFaved: Boolean,
     val videoHash: String?,
-    val downloadId: String?,
-    val isDownloaded: Boolean?,
-    val downloadedBytes: Long? = 0,
-    val allBytes: Long? = 0,
+    val downloadState: DownloadState?,
+    var downloadedBytes: Long? = 0,
+    val size: Long? = 0,
     val downloadLink: String? = null
-) : Product()
+) :  Product() , java.io.Serializable
+
+enum class DownloadState(val value: Int) {
+    DOWNLOAD_COMPLETED(0),
+    IS_DOWNLOADING(1),
+    IS_PAUSED(2)
+}
+
 
 data class VideoGroup(val title: String, val items: List<Video>)

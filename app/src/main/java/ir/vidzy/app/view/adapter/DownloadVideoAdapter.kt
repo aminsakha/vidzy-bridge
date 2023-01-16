@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.adapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -8,6 +9,7 @@ import ir.vidzy.app.databinding.RowDownloadVideoBinding
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
+import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
 import kotlin.math.roundToInt
 
@@ -54,14 +56,20 @@ class DownloadVideoAdapter(
         fun bind(video: Video, position: Int) {
             binding.video = video
 
-            if (video.isDownloaded!!)
-                binding.startDownload.text = "پخش"
-            else {
-                binding.startDownload.text = "ادامه دانلود"
-                binding.startDownload.hide()
+            when (video.downloadState) {
+                DownloadState.DOWNLOAD_COMPLETED -> {
+                    binding.startDownload.text = "پخش"
+                    binding.downloadingProgressBar.hide()
+                }
+                DownloadState.IS_DOWNLOADING -> {
+                    binding.startDownload.text = "توقف"
+                }
+                DownloadState.IS_PAUSED -> {
+                    binding.startDownload.text = "ادامه دانلود"
+                }
             }
 
-            val percent = (video.downloadedBytes?.toDouble()!! / video.allBytes?.toDouble()!!)
+            val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)
             binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
 
             binding.startDownload.setVidzyClickListener {
@@ -75,16 +83,6 @@ class DownloadVideoAdapter(
 
         fun updateProgressBar(downloadedPercent: Int) {
             binding.downloadingProgressBar.setProgress(downloadedPercent, true)
-            if (downloadedPercent == 100) {
-                binding.startDownload.text = "پخش"
-                binding.downloadingProgressBar.hide()
-            } else {
-                binding.startDownload.text = "توقف"
-            }
-        }
-
-        fun updateText(buttonName: String) {
-            binding.startDownload.text = buttonName
         }
     }
 

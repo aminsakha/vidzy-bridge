@@ -1,6 +1,8 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -9,10 +11,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.downloader.EventBusModel
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.util.downloader.DownloadConstants
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
+import ir.vidzy.domain.model.DownloadState
+import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_download_video.*
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -54,13 +61,49 @@ class DownloadVideoActivity : AppCompatActivity() {
         downloadAdapter = DownloadVideoAdapter(arrayListOf(),
             onStartClick = { video, position ->
 
-                if (!video.isDownloaded!!) {
+                when (video.downloadState) {
+                    DownloadState.DOWNLOAD_COMPLETED -> {
+                        SingleVideoActivity.showDownloadedVideo(this, video.toPresentation())
+                    }
+                    DownloadState.IS_PAUSED -> {
 
-                } else {
-                    SingleVideoActivity.showDownloadedVideo(this, video.toPresentation())
+                        val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                            DownloadConstants.DOWNLOAD_COMMAND_RESUME
+                        )
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY,
+                            video
+                        )
+
+                        startForegroundService(downloadIntent)
+                    }
+                    DownloadState.IS_DOWNLOADING -> {
+
+                        val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                            DownloadConstants.DOWNLOAD_COMMAND_PAUSE
+                        )
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY,
+                            video
+                        )
+
+                        startForegroundService(downloadIntent)
+                    }
+                }
+            }, onRemoveClick = { video, position ->
+                if (video.downloadState == DownloadState.IS_DOWNLOADING) {
+                    Toaster.message(
+                        this,
+                        "این ویدیو در حال دانلود است، ابتدا آن را متوقف کنید ! ",
+                        Toast.LENGTH_LONG
+                    )
+                    return@DownloadVideoAdapter
                 }
 
-            }, onRemoveClick = { video, position ->
                 viewModel.removeVideo(video)
             })
         downloadsList.adapter = downloadAdapter
@@ -74,13 +117,6 @@ class DownloadVideoActivity : AppCompatActivity() {
         viewModel.videos.observe(this) { videos ->
             downloadsList.adapter?.let {
                 (it as DownloadVideoAdapter).updateDownloadListItems(videos)
-            }
-        }
-
-        viewModel.downloadPause.observe(this) {
-            viewModel.downloadingAdapterPosition?.let {
-                val viewHolder = getRecyclerViewHolder(it)
-                viewHolder?.updateText("ادامه دانلود")
             }
         }
 

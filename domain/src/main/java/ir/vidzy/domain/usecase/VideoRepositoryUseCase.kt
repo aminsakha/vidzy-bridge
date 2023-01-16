@@ -48,29 +48,24 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun isVideoExist(entityId: Long) = iVideoRepository.isVideoExist(entityId)
 
-    suspend fun getVideoDownloadingId(entityId: Long) =
-        iVideoRepository.getVideoDownloadingId(entityId)
-
     suspend fun removeVideo(video: Video) = iVideoRepository.removeVideo(video)
 
     suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
         iVideoRepository.downloadRequest(entityId, videoQuality)
 
-    suspend fun getDownloadingVideoLink(entityId: Long): String? =
-        iVideoRepository.getDownloadingVideoLink(entityId)
+    fun updateDownloadVideoAsDownloaded(video: Video):Boolean =
+        iVideoRepository.updateDownloadVideoAsDownloaded(video)
 
-    suspend fun getDownloadingVideoSize(entityId: Long): Long? =
-        iVideoRepository.getDownloadingVideoSize(entityId)
-
-    fun updateDownloadVideoAsDownloaded(entityId: Long):Boolean =
-        iVideoRepository.updateDownloadVideoAsDownloaded(entityId)
-
+    fun updateAsPausedVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
 
     fun isExistNotCompletedVideo(): Boolean? =
         iVideoRepository.isExistNotCompletedVideo()
 
+    fun getNextDownloadingVideo(): Video? = iVideoRepository.getNextDownloadingVideo()
 
+    fun updateAsIsDownloadingVideo(video: Video) = iVideoRepository.updateAsIsDownloadingVideo(video)
 
+    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int)  = iVideoRepository.updateVideoDownloadedBytes(entityId,downloadedBytes)
 
     /**
      * Stream
@@ -86,6 +81,5 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Files path
      */
     fun getRootDirPath() = iVideoRepository.getRootDirPath()
-
 
 }

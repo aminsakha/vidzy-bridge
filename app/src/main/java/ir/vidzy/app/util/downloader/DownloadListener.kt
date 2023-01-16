@@ -1,12 +1,12 @@
 package ir.vidzy.app.util.downloader
 
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.domain.model.Video
 
 interface DownloadListener {
 
     fun onError(errorCode: Int, errorMessage: String)
 
-    fun onDownloadCompleted(videoModel: VideoModel)
+    fun onDownloadCompleted(video: Video)
 
-    fun onProgress(videoModel: VideoModel, downloadedPercent :Int)
+    fun onProgress(videoModel: Video, downloadedPercent :Int)
 }

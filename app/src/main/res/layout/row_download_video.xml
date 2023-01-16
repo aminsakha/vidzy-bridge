@@ -75,17 +75,6 @@
                 app:layout_constraintRight_toLeftOf="@id/guideLine"
                 app:layout_constraintTop_toBottomOf="@id/videoTitle" />
 
-            <Button
-                android:id="@+id/stopDownload"
-                selectable="@{video.isDownloaded()}"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/margin_padding_tiny"
-                android:text="توقف"
-                android:visibility="gone"
-                app:layout_constraintRight_toLeftOf="@id/startDownload"
-                app:layout_constraintTop_toTopOf="@id/startDownload" />
-
             <ProgressBar
                 android:id="@+id/downloadingProgressBar"
                 style="?android:attr/progressBarStyleHorizontal"
@@ -95,7 +84,6 @@
                 android:foregroundGravity="right"
                 android:progress="45"
                 android:rotation="180"
-                android:visibility="@{video.isDownloaded()?View.INVISIBLE:View.VISIBLE}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toLeftOf="@id/guideLine"

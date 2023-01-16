@@ -74,18 +74,13 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.downloadRequest(entityId, videoQuality)
     }
 
-    override fun updateDownloadVideoAsDownloaded(entityId: Long) :Boolean{
-        return videoDataSource.updateDownloadVideoAsDownloaded(entityId)
+    override fun updateDownloadVideoAsDownloaded(video: Video): Boolean {
+        return videoDataSource.updateDownloadVideoAsDownloaded(video)
     }
 
     override fun isExistNotCompletedVideo(): Boolean? {
         return videoDataSource.isExistNotCompletedVideo()
     }
-
-    override suspend fun getVideoDownloadingId(entityId: Long): String? {
-        return videoDataSource.getVideoDownloadingId(entityId)
-    }
-
 
     override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId)
@@ -99,18 +94,25 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.isVideoExist(entityId)
     }
 
-    override fun getDownloadingVideoLink(entityId: Long): String? {
-        return videoDataSource.getDownloadingVideoLink(entityId)
-    }
-
-    override fun getDownloadingVideoSize(entityId: Long): Long? {
-        return videoDataSource.getDownloadingVideoSize(entityId)
-    }
-
     override fun getRootDirPath(): String? {
         return videoDataSource.getRootDirPath()
     }
 
+    override fun getNextDownloadingVideo(): Video? {
+        return videoDataSource.getNextDownloadingVideo()
+    }
+
+    override fun updateAsPausedVideo(video: Video): Boolean {
+        return videoDataSource.updateAsPausedVideo(video)
+    }
+
+    override fun updateAsIsDownloadingVideo(video: Video): Boolean {
+        return videoDataSource.updateAsIsDownloadingVideo(video)
+    }
+
+    override fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return videoDataSource.updateVideoDownloadedBytes(entityId, downloadedBytes)
+    }
 
 
 }

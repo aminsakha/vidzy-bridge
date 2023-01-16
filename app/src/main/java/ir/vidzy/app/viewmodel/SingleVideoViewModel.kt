@@ -95,6 +95,7 @@ class SingleVideoViewModel @Inject constructor(
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
+        isNotCompletedVideo.value = false
 
     }
 
@@ -692,6 +693,9 @@ class SingleVideoViewModel @Inject constructor(
 
     fun getDownloadDetail(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
+
+            isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
+
             when (val result = videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
                 is Result.Success -> {
                     result.data.let {
@@ -738,7 +742,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun isExistNotCompletedVideo() {
         viewModelScope.launch(Dispatchers.IO) {
-            isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
+
         }
     }
 

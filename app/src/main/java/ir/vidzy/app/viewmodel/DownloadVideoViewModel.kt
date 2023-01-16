@@ -19,8 +19,6 @@ class DownloadVideoViewModel @Inject constructor(
 
     val videos: MutableLiveData<List<Video>> = MutableLiveData()
 
-    var downloadPause: MutableLiveData<Boolean> = MutableLiveData()
-
     var downloadingAdapterPosition: Int? = null
 
     var downloadingModel: MutableLiveData<Map<String, Int>> = MutableLiveData()

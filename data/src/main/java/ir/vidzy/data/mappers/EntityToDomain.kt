@@ -31,10 +31,9 @@ internal fun VideoEntity.toDomain(): Video {
         thumbnail,
         false,
         videoHash,
-        downloadId,
-        isDownloaded,
+        downloadState,
         downloadedBytes = downloadedBytes,
-        allBytes,
+        size,
         downloadLink
     )
 }

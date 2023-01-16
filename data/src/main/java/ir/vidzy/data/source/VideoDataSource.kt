@@ -1,8 +1,6 @@
 package ir.vidzy.data.source
 
 import android.util.Log
-import ir.kidzy.logger.Logger
-import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.VideoDAO
@@ -239,35 +237,6 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
-        Log.d(
-            "DownloadHelper",
-            "entity id is :  $entityId   , token is  :  ${vidzyPreferences.userToken}"
-        )
-        return when (val response =
-            videoApiService.downloadRequest(entityId, videoQuality)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    return vidzyPreferences.userToken?.let {
-                        Result.Success(item.toDomain(it))
-                    } ?: kotlin.run {
-                        Result.Error(Error.NotLoggedIn)
-                    }
-                }
-                Result.Error(Error.Unknown)
-            }
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
-
     suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
         return when (val response =
             videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
@@ -337,6 +306,39 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    /**
+     * Downloads
+     */
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
+        Log.d(
+            "DownloadHelper",
+            "entity id is :  $entityId   , token is  :  ${vidzyPreferences.userToken}"
+        )
+        return when (val response =
+            videoApiService.downloadRequest(entityId, videoQuality)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { item ->
+                    return vidzyPreferences.userToken?.let {
+                        Result.Success(item.toDomain(it))
+                    } ?: kotlin.run {
+                        Result.Error(Error.NotLoggedIn)
+                    }
+                }
+                Result.Error(Error.Unknown)
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
     suspend fun saveVideo(video: Video): Boolean {
         //save video model to db
         videoDAO.saveVideo(video.toEntity())
@@ -382,24 +384,31 @@ class VideoDataSource @Inject constructor(
         return fileUtil.getRootDirPath()
     }
 
-    suspend fun getVideoDownloadingId(entityId: Long): String? {
-        return videoDAO.getVideoDownloadingId(entityId)
-    }
-
-    fun getDownloadingVideoLink(entityId: Long): String? {
-        return videoDAO.getDownloadingVideoLink(entityId)
-    }
-
-    fun getDownloadingVideoSize(entityId: Long): Long? {
-        return videoDAO.getDownloadingVideoSize(entityId)
-    }
-
-    fun updateDownloadVideoAsDownloaded(entityId: Long): Boolean {
-        return videoDAO.updateDownloadVideoAsDownloaded(entityId) > -1
+    fun updateDownloadVideoAsDownloaded(video: Video): Boolean {
+        return videoDAO.updateDownloadVideoAsDownloaded(
+            video.entityId,
+            downloadedBytes = video.size!!
+        ) > -1
     }
 
     fun isExistNotCompletedVideo(): Boolean? {
         return videoDAO.isExistNotCompletedVideo()
+    }
+
+    fun getNextDownloadingVideo(): Video? {
+        return videoDAO.getNextDownloadingVideo()?.toDomain()
+    }
+
+    fun updateAsPausedVideo(video: Video): Boolean {
+        return videoDAO.updateAsPausedVideo(video.entityId,video.downloadedBytes!!) > -1
+    }
+
+    fun updateAsIsDownloadingVideo(video: Video): Boolean {
+        return videoDAO.updateAsIsDownloadingVideo(video.entityId) > -1
+    }
+
+    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return videoDAO.updateVideoDownloadedBytes(entityId, downloadedBytes) > -1
     }
 
 }

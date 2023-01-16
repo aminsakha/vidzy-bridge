@@ -39,17 +39,23 @@ interface IVideoRepository {
 
     suspend fun getAllCachedVideo(): Result<List<Video>>
 
-    suspend fun getVideoDownloadingId(entityId: Long): String?
-
     fun getAllDownloadVideo(): Flow<List<Video>>
 
     suspend fun removeVideo(video: Video):Boolean
 
     suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
 
-    fun updateDownloadVideoAsDownloaded(entityId: Long):Boolean
+    fun updateDownloadVideoAsDownloaded(video: Video):Boolean
 
     fun isExistNotCompletedVideo():Boolean?
+
+    fun getNextDownloadingVideo(): Video?
+
+    fun updateAsPausedVideo(video: Video): Boolean
+
+    fun updateAsIsDownloadingVideo(video: Video):Boolean
+
+    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
 
     /**
      * Stream
@@ -59,12 +65,6 @@ interface IVideoRepository {
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
     suspend fun isVideoExist(entityId: Long): Boolean
-
-    fun getDownloadingVideoLink(entityId: Long): String?
-
-    fun getDownloadingVideoSize(entityId: Long): Long?
-
-
 
 
     /**

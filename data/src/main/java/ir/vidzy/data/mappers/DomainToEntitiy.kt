@@ -27,9 +27,8 @@ internal fun Video.toEntity(): VideoEntity {
         hasSubscription,
         thumbnail,
         videoHash,
-        downloadId!!,
-        isDownloaded!!,
+        downloadState!!,
         downloadedBytes!!,
-        allBytes!!, downloadLink
+        size!!, downloadLink
     )
 }

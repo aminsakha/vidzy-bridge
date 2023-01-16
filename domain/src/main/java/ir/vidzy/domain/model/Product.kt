@@ -1,6 +1,6 @@
 package ir.vidzy.domain.model
 
-sealed class Product {
+sealed class Product :java.io.Serializable {
     abstract val postId: Long
     abstract val entityId: Long
     abstract val type: ProductType?

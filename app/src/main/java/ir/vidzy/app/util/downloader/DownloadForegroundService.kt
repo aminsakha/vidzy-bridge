@@ -4,24 +4,28 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import android.os.Looper
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MIN
 import dagger.hilt.android.AndroidEntryPoint
+import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_SIZE_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.LINK_NOT_FOUND
 import ir.vidzy.app.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_RANGE
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
@@ -37,14 +41,17 @@ class DownloadForegroundService : Service(), DownloadListener {
 
 
     var offset = 0
-    var range = 500000
+    var range = DOWNLOAD_RANGE
     var resultArrays: ByteArray = byteArrayOf()
-    var videoSize: Long = 0
-    lateinit var videoModel: VideoModel
+
+    //    var videoSize: Long = 0
+    var downloadingVideo: Video? = null
 
     lateinit var downloadListener: DownloadListener
     lateinit var notificationBuilder: NotificationCompat.Builder
     lateinit var downloadNotification: Notification
+
+    var downloadJob: Disposable? = null
 
     @Inject
     lateinit var videoRepositoryUseCase: VideoRepositoryUseCase
@@ -65,40 +72,58 @@ class DownloadForegroundService : Service(), DownloadListener {
 
         intent?.let {
 
-            videoSize = it.getLongExtra(DOWNLOAD_VIDEO_SIZE_KEY, 0)
-            val videoLink = it.getStringExtra(DownloadConstants.DOWNLOAD_VIDEO_LINK_KEY)
-            videoModel = it.getParcelableExtra<VideoModel>(DOWNLOAD_VIDEO_MODEL_KEY) as VideoModel
+            val command = it.getStringExtra(DOWNLOAD_COMMAND_KEY)
 
-            notificationBuilder =
-                ir.vidzy.app.notification.NotificationManager.getDownloadNotification(
-                    applicationContext, NotificationModel(
-                        NotificationType.ALERT,
-                        12,
-                        1,
-                        "",
-                        " ${videoModel.title} ",
-                        null,
-                        null,
-                        123
-                    )
-                )
+            if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
 
-            notificationBuilder.setOnlyAlertOnce(true)
+                if (downloadingVideo != null) {
+                    it.getSerializableExtra(DOWNLOAD_VIDEO_MODEL_KEY)?.let { video ->
+                        updateAsIsDownloadingVideo(video as Video)
+                    }
+                } else {
+                    downloadingVideo = it.getSerializableExtra(DOWNLOAD_VIDEO_MODEL_KEY) as Video
 
-            downloadNotification = notificationBuilder.setOngoing(true)
-                .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("در حال دانلود ...")
-                .setPriority(PRIORITY_MIN)
-                .setCategory(Notification.CATEGORY_SERVICE)
-                .build()
+                    notificationBuilder =
+                        ir.vidzy.app.notification.NotificationManager.getDownloadNotification(
+                            applicationContext, NotificationModel(
+                                NotificationType.ALERT,
+                                12,
+                                1,
+                                "",
+                                "",
+                                null,
+                                null,
+                                123
+                            )
+                        )
 
-            startForeground(1, downloadNotification)
+                    notificationBuilder.setOnlyAlertOnce(true)
 
-            downloadVideoFile(applicationContext, videoLink!!, videoSize)
+                    downloadNotification = notificationBuilder.setOngoing(true)
+                        .setSmallIcon(R.mipmap.ic_launcher)
+                        .setContentTitle("در حال دانلود ...")
+                        .setPriority(PRIORITY_MIN)
+                        .setCategory(Notification.CATEGORY_SERVICE)
+                        .build()
+
+                    startForeground(1, downloadNotification)
+
+
+                    downloadVideoFile(applicationContext, downloadingVideo!!)
+                }
+            } else {
+
+                val video = it.getSerializableExtra(DOWNLOAD_VIDEO_MODEL_KEY) as Video
+                if (downloadingVideo != null && video.entityId == downloadingVideo!!.entityId)
+                    saveFile(applicationContext, DownloadState.IS_PAUSED)
+                else
+                    updateAsPausedVideo(video)
+            }
         }
 
         return START_NOT_STICKY
     }
+
 
     override fun onBind(intent: Intent?): IBinder? {
         Logger.d("onBind is called ")
@@ -113,33 +138,42 @@ class DownloadForegroundService : Service(), DownloadListener {
             Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
         }
 
-        stopSelf()
+        CoroutineScope(Dispatchers.IO).launch {
+            delay(100)
+            stopSelf()
+        }
     }
 
-    override fun onDownloadCompleted(videoModel: VideoModel) {
-        Logger.d("onDownloadCompleted , video model is :   ${videoModel.title}")
+    override fun onDownloadCompleted(video: Video) {
+        Logger.d("onDownloadCompleted , video model is :   ${video.name}")
     }
 
-    override fun onProgress(videoModel: VideoModel, downloadedPercent: Int) {
-        Logger.d("onProgress , video model is :   ${videoModel.title} and downloadPercent is :   $downloadedPercent")
+    override fun onProgress(video: Video, downloadedPercent: Int) {
+        Logger.d("onProgress , video model is :   ${video.name} and downloadPercent is :   $downloadedPercent")
 
         ir.vidzy.app.notification.NotificationManager.updateDownloadNotificationProgressBar(
             downloadedPercent,
-            videoSize,
-            downloadedPercent * videoSize / 100
+            video.size!!,
+            downloadedPercent * video.size!! / 100,
+            video.name
         )
 
         EventBus.getDefault()
-            .post(EventBusModel(videoModel.title, downloadedPercent, videoModel.entityId))
+            .post(EventBusModel(video.name, downloadedPercent, video.entityId))
     }
 
     override fun onDestroy() {
+        downloadingVideo?.let {
+            updateAsPausedVideo(it)
+        }
         super.onDestroy()
         Logger.d("onDestroy is called ")
     }
 
-    private fun downloadVideoFile(context: Context, progressiveLink: String, size: Long) {
-
+    private fun downloadVideoFile(
+        context: Context,
+        video: Video
+    ) {
         CoroutineScope(Dispatchers.IO).launch {
 
             val preferences = VidzyPreferences(
@@ -149,31 +183,25 @@ class DownloadForegroundService : Service(), DownloadListener {
                 )
             )
             Logger.d("token is : ${preferences.userToken}")
-            Logger.d("link is :   $progressiveLink")
+            Logger.d("link is :   ${video.downloadLink}")
 
-            addVideo(
-                Video(
-                    videoModel.postId,
-                    videoModel.entityId,
-                    ProductType.Episode,
-                    videoModel.title,
-                    null,
-                    0,
-                    true,
-                    videoModel.image,
-                    true,
-                    videoModel.videoHash,
-                    videoModel.entityId.toString(),
-                    false,
-                    0, size, progressiveLink
-                )
-            )
 
             val api = AppFactory.getApi("http://sandbox-offline-stream.pod.ir:80/")
 
 
+            resultArrays = getDownloadedBytes(video.videoHash!!)!!
+            if (video.size!!.minus(resultArrays.size) > DOWNLOAD_RANGE) {
+                offset = resultArrays.size
+                range = DOWNLOAD_RANGE
+            } else {
+                offset = resultArrays.size
+                range = video.size!!.minus(resultArrays.size).toInt()
+            }
 
-            getNewChunk(context, api, preferences, progressiveLink, size)
+            videoRepositoryUseCase.updateAsIsDownloadingVideo(downloadingVideo!!)
+
+
+            getNewChunk(context, api, preferences, video.downloadLink!!, video.size!!.toLong())
         }
     }
 
@@ -187,7 +215,7 @@ class DownloadForegroundService : Service(), DownloadListener {
 
         Logger.d("get file from $offset with range $range ")
 
-        api.progressive(
+        downloadJob = api.progressive(
             downloadLink,
             "$offset-$range",
             preferences.userToken
@@ -205,14 +233,21 @@ class DownloadForegroundService : Service(), DownloadListener {
                     offset += range
 
                     downloadListener.onProgress(
-                        videoModel,
+                        downloadingVideo!!,
                         (resultArrays.size.toFloat().div(videoSize) * 100).toInt()
                     )
+
+                    /*videoRepositoryUseCase.updateVideoDownloadedBytes(
+                        downloadingVideo!!.entityId,
+                        resultArrays.size
+                    )*/
+
+                    downloadingVideo!!.downloadedBytes = resultArrays.size.toLong()
 
 
                     if (offset >= videoSize) {
                         Logger.d("offset is bigger than downloadVideoSize and download is finished !")
-                        saveFile(context)
+                        saveFile(context, DownloadState.DOWNLOAD_COMPLETED)
                     } else if (offset + range >= videoSize) {
                         range = videoSize.toInt() - offset
                         Logger.d("new range is : $range")
@@ -231,10 +266,11 @@ class DownloadForegroundService : Service(), DownloadListener {
                             if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER)
                                 getNewChunk(context, api, preferences, downloadLink, videoSize)
                             else
-                                downloadListener.onError(
-                                    DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE,
-                                    "دریافت ویدیو با مشکل مواجه شده است "
-                                )
+                                saveFile(context, DownloadState.IS_PAUSED)
+                            downloadListener.onError(
+                                DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE,
+                                "دریافت ویدیو با مشکل مواجه شده است "
+                            )
                         }
                         DownloadConstants.TOKEN_EXPIRED -> {
                             CoroutineScope(Dispatchers.IO).launch {
@@ -262,20 +298,16 @@ class DownloadForegroundService : Service(), DownloadListener {
                         DownloadConstants.LINK_NOT_FOUND -> {
                             CoroutineScope(Dispatchers.IO).launch {
                                 when (val result = videoRepositoryUseCase.downloadRequest(
-                                    videoModel.entityId,
+                                    downloadingVideo!!.entityId,
                                     240
                                 )) {
                                     is Result.Success -> {
-
-                                        val downloadLink = result.data.progressiveLink
-                                        this@DownloadForegroundService.videoSize =
-                                            result.data.size.toLong()
 
                                         getNewChunk(
                                             context,
                                             api,
                                             preferences,
-                                            downloadLink,
+                                            result.data.progressiveLink,
                                             result.data.size.toLong()
                                         )
                                     }
@@ -296,8 +328,8 @@ class DownloadForegroundService : Service(), DownloadListener {
             }
     }
 
-    private fun saveFile(context: Context) {
-        val file = File("${context.filesDir.path}/${videoModel.videoHash}")
+    private fun saveFile(context: Context, downloadState: DownloadState) {
+        val file = File("${context.filesDir.path}/${downloadingVideo!!.videoHash}")
         Logger.d("file write pass is :   ${context.filesDir.path} ")
 
         try {
@@ -310,14 +342,46 @@ class DownloadForegroundService : Service(), DownloadListener {
             Logger.d("file write is written  ! ")
             fos.close()
             CoroutineScope(Dispatchers.IO).launch {
-                val resul =
-                    videoRepositoryUseCase.updateDownloadVideoAsDownloaded(
-                        videoModel.entityId
-                    )
 
-                if (resul)
-                    stopSelf()
-                else
+                val resul = when (downloadState) {
+                    DownloadState.DOWNLOAD_COMPLETED -> {
+                        videoRepositoryUseCase.updateDownloadVideoAsDownloaded(
+                            downloadingVideo!!
+                        )
+                    }
+                    DownloadState.IS_PAUSED -> {
+                        videoRepositoryUseCase.updateAsPausedVideo(downloadingVideo!!)
+                    }
+                    else -> {
+                        true
+                    }
+                }
+
+                if (resul) {
+                    videoRepositoryUseCase.getNextDownloadingVideo()?.let {
+
+                        resetDownloadValues()
+
+                        val command = if (it.downloadedBytes!!.equals(0)) {
+                            DOWNLOAD_COMMAND_START
+                        } else DOWNLOAD_COMMAND_RESUME
+
+                        Logger.d("Next Video command is :   $command and its name is :   ${it.name}")
+
+                        val downloadIntent =
+                            Intent(applicationContext, DownloadForegroundService::class.java)
+                        downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, command)
+                        downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, it)
+                        startForegroundService(downloadIntent)
+                    } ?: kotlin.run {
+                        Logger.d("There is no next video !")
+                        downloadJob?.dispose()
+                        Logger.d("downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}")
+                        delay(100)
+                        stopSelf()
+                    }
+
+                } else
                     downloadListener.onError(22, "Could not update model as downloaded !")
             }
         } catch (e: Exception) {
@@ -325,10 +389,32 @@ class DownloadForegroundService : Service(), DownloadListener {
         }
     }
 
-    private fun addVideo(video: Video) {
+    private fun resetDownloadValues() {
+        offset = 0
+        range = DOWNLOAD_RANGE
+        resultArrays = byteArrayOf()
+        downloadingVideo = null
+    }
+
+    private fun getDownloadedBytes(videoHash: String): ByteArray? {
+        return try {
+            val file = File("${applicationContext.filesDir.path}/$videoHash")
+            file.readBytes()
+        } catch (e: java.lang.Exception) {
+            byteArrayOf()
+        }
+
+    }
+
+    private fun updateAsPausedVideo(video: Video) {
         CoroutineScope(Dispatchers.IO).launch {
-            videoRepositoryUseCase.saveVideo(video)
+            videoRepositoryUseCase.updateAsPausedVideo(video)
         }
     }
 
+    private fun updateAsIsDownloadingVideo(video: Video) {
+        CoroutineScope(Dispatchers.IO).launch {
+            videoRepositoryUseCase.updateAsIsDownloadingVideo(video)
+        }
+    }
 }

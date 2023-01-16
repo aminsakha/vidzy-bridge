@@ -130,7 +130,7 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash,
-        null,
+        downloadState = null,
         null, null,
     )
 }
@@ -180,8 +180,8 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
     Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
 
-internal fun DownloadItem.toDomain(token:String): DownloadStream {
-    return DownloadStream(progressiveLink, videoHash, size,token)
+internal fun DownloadItem.toDomain(token: String): DownloadStream {
+    return DownloadStream(progressiveLink, videoHash, size, token)
 }
 
 /**

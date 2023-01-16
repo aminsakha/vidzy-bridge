@@ -6,8 +6,7 @@ object DownloadConstants {
     /**
      * Keys
      */
-    const val DOWNLOAD_VIDEO_SIZE_KEY = "download_video_size"
-    const val DOWNLOAD_VIDEO_LINK_KEY = "download_video_link"
+    const val DOWNLOAD_COMMAND_KEY = "download_command_key"
     const val DOWNLOAD_VIDEO_MODEL_KEY = "download_video_model"
 
 
@@ -16,6 +15,10 @@ object DownloadConstants {
      */
     const val DOWNLOAD_TRY_AGAIN_MAX_COUNTER = 5
     const val DOWNLOAD_TIME_OUT = 100
+    const val DOWNLOAD_RANGE = 500000
+    const val DOWNLOAD_COMMAND_START = "download_command_start"
+    const val DOWNLOAD_COMMAND_RESUME = "download_command_resume"
+    const val DOWNLOAD_COMMAND_PAUSE = "download_command_pause"
 
 
     /**
