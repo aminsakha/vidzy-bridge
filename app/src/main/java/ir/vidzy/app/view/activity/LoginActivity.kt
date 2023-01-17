@@ -50,7 +50,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
-                viewModel.isEnterUserDataState() -> viewModel.registerNewChild()
+                viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
                         viewModel.showEnterUserData()
@@ -58,7 +58,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         this.message(message = R.string.max_dependent_user_count)
                 }
                 else -> {
-                    viewModel.confirmOtp()
+                    viewModel.confirmOtp(this)
                 }
             }
         }

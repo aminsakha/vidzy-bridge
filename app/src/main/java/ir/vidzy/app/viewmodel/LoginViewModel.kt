@@ -1,5 +1,6 @@
 package ir.vidzy.app.viewmodel
 
+import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
 import android.util.Log
@@ -326,7 +327,7 @@ class LoginViewModel @Inject constructor(
                             dependentUser.toPresentation()
                         }.toMutableList()
 
-                        showDependentUsersLogin()
+//                        showDependentUsersLogin()
                     }
                 }
                 is Result.Error -> {
@@ -352,7 +353,7 @@ class LoginViewModel @Inject constructor(
     /**
      * Get children of parent in the new login flow
      */
-    private fun getParentChildren() {
+    private fun getParentChildren(context:Context) {
         startLoading()
         viewModelScope.launch {
             when (val result =
@@ -360,7 +361,10 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
                     sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
-                        showEnterUserData()
+                        username = context.getString(R.string.login_your_child_name)
+                        userAvatar = "K7P4I3F2TOD6Y9LY"
+                        registerNewChild(context)
+//                        showEnterUserData()
                     } else {
                         dependentUsers.value = result.data.map { dependentUser ->
                             dependentUser.toPresentation()
@@ -390,7 +394,7 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun registerNewChild() {
+    fun registerNewChild(context: Context) {
         if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
@@ -400,13 +404,13 @@ class LoginViewModel @Inject constructor(
         startLoading()
         sendUserInfoEvent()
         if (isInNewLoginFlow) {
-            addNewChild()
+            addNewChild(context)
         } else {
             requestOtpForChild()
         }
     }
 
-    private fun addNewChild() {
+    private fun addNewChild(context: Context) {
         startLoading()
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.createChild(
@@ -426,7 +430,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Error -> {
                     when (result.error) {
                         is Error.CreateChild -> {
-                            getParentChildren()
+                            getParentChildren(context)
                         }
                         else -> {
                             errorEvent.value = result.error.toEvent()
@@ -516,15 +520,15 @@ class LoginViewModel @Inject constructor(
      * Confirm OTP code
      */
 
-    fun confirmOtp() {
+    fun confirmOtp(context: Context) {
         if (isInNewLoginFlow) {
-            confirmParentOtpCode()
+            confirmParentOtpCode(context)
         } else {
-            confirmChildOtpCode()
+            confirmChildOtpCode(context)
         }
     }
 
-    private fun confirmChildOtpCode() {
+    private fun confirmChildOtpCode(context: Context) {
         if (!isOTPCodeValid())
             return
 
@@ -557,7 +561,7 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    private fun confirmParentOtpCode() {
+    private fun confirmParentOtpCode(context: Context) {
         startLoading()
         viewModelScope.launch {
             when (val response =
@@ -567,7 +571,7 @@ class LoginViewModel @Inject constructor(
                     parentTokenId = response.data.parentTokenId
                     parentAccessToken = response.data.parentAccessToken
                     response.data
-                    getParentChildren()
+                    getParentChildren(context)
                 }
                 is Result.Error -> {
                     errorEvent.value = response.error.toEvent()
