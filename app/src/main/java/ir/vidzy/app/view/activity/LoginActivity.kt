@@ -49,7 +49,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun initView() {
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
+                viewModel.isEnterPhoneNumState() -> viewModel.requestForOtpCode()
                 viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
