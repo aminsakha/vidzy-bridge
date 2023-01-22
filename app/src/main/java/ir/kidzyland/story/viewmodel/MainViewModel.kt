@@ -112,17 +112,13 @@ class MainViewModel @Inject constructor(
                         is Error.Internet -> {
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
                         }
-                        is Error.Unknown -> {
-                            sendOpenHomePageErrorEvent()
-                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                        }
                         is Error.NotFound -> {
                             sendOpenHomePageErrorEvent()
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                         }
                         else -> {
                             sendOpenHomePageErrorEvent()
-                            handleError(result.error)
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
                         }
                     }
                 }

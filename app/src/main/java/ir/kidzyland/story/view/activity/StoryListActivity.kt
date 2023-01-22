@@ -3,20 +3,29 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
+import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import eightbitlab.com.blurview.RenderScriptBlur
+import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.ActivityStoryListBinding
+import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.model.TagModel
+import ir.kidzyland.story.view.adapter.CategoryAdapter
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
+import ir.kidzyland.story.view.adapter.SubCategoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
+import kotlinx.android.synthetic.main.activity_story_list_new_design.*
+import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
@@ -29,12 +38,12 @@ class StoryListActivity : BaseActivity() {
 
     }
 
-    private lateinit var binding: ActivityStoryListBinding
+    private lateinit var binding: ActivityStoryListNewDesignBinding
     private val viewModel: StoryListViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityStoryListBinding.inflate(layoutInflater)
+        binding = ActivityStoryListNewDesignBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         initViews()
@@ -44,18 +53,120 @@ class StoryListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value = MusicManager.getInstance().isMute
-        viewModel.getListOfStories()
-        viewModel.getProfile()
+        loadData()
+        //viewModel.isMute.value = MusicManager.getInstance().isMute
+        // viewModel.getProfile()
 
+    }
+
+    private fun loadData() {
+        if (!viewModel.isCategoriesLoaded())
+            viewModel.getAllTags()
+        if (!viewModel.isStoriesLoaded() && !TextUtils.isEmpty(viewModel.selectedCategory))
+            viewModel.selectNewCategories(viewModel.selectedCategory)
+        if (!viewModel.isStoriesLoaded())
+            viewModel.getSliders()
     }
 
 
     private fun initViews() {
+        initCategoryList()
+        initStoryList()
+        setupBlurView()
 
+        val height =
+            resources.displayMetrics.heightPixels - (
+                    2 * resources.getDimension(R.dimen.margin_padding_normal) +
+                            resources.getDimension(R.dimen.content_top_padding) +
+                            resources.getDimension(R.dimen.story_list_top_section_height))
+        val params = slider.layoutParams
+        params.height = height.roundToInt()
+        slider.layoutParams = params
+
+
+        slider.setOnPageChanged {
+
+        }
+
+        btnBack.setStoryClickListener {
+            showMainActivity()
+        }
+
+
+        btnSearch.setStoryClickListener {
+            SearchActivity.showSearch(this@StoryListActivity)
+        }
+
+        /*btnHome.setStoryClickListener {
+            showMainActivity()
+        }
+
+        btnScrollDown.setStoryClickListener {
+            storyList.smoothScrollToPosition(
+                (storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+            )
+        }
+
+        // toggle bg song
+        playMute.setStoryClickListener {
+            viewModel.toggleMainIntro()
+        }
+
+        btnProfileParent.setStoryClickListener {
+            showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
+        }
+
+        userAvatarParent.setStoryClickListener {
+            ProfileActivity.showProfile(this@StoryListActivity)
+        }*/
+    }
+
+    private fun initCategoryList() {
+        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.apply {
+            categoriesList.layoutManager = layoutManager
+            categoriesList.itemAnimator = DefaultItemAnimator()
+            categoriesList.setHasFixedSize(true)
+            categoriesList.adapter =
+                CategoryAdapter(arrayListOf(), onClick = { category ->
+                    if (!category.children.isNullOrEmpty()) {
+                        initSubCategoryList(category.children)
+                        subTagsList.adapter?.let {
+                            (it as SubCategoryAdapter).selectSubTag(0)
+                            category.children[0].name?.let { viewModel.selectNewCategories(it) }
+                        }
+                    } else {
+                        subTagsList.gone()
+                        subTagsList.adapter?.let {
+                            (it as SubCategoryAdapter).unSelectAllTags()
+                        }
+                        category.name?.let { viewModel.selectNewCategories(it) }
+                    }
+                })
+        }
+    }
+
+    private fun initSubCategoryList(subTags: List<TagModel>) {
+        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
+        binding.apply {
+            subTagsList.layoutManager = layoutManager
+            subTagsList.itemAnimator = DefaultItemAnimator()
+            subTagsList.setHasFixedSize(true)
+            subTagsList.adapter =
+                SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
+                    category.name?.let { viewModel.selectNewCategories(it) }
+                })
+            subTagsList.show()
+            YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
+        }
+    }
+
+
+    private fun initStoryList() {
         // story list
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this, rowCount)
+        val rowCount = 5
+        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        layoutManager.reverseLayout = true
 
         binding.apply {
 
@@ -66,7 +177,7 @@ class StoryListActivity : BaseActivity() {
                 (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
                     R.dimen.margin_padding_small
                 ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
+                    R.dimen.margin_padding_xNormal
                 )) / rowCount
             storyList.adapter =
                 GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
@@ -77,34 +188,18 @@ class StoryListActivity : BaseActivity() {
             storyList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
-                    viewModel.getListOfStories()
+                    viewModel.getStoriesByCategory()
                 }
             })
 
-            btnHome.setStoryClickListener {
-                showMainActivity()
-            }
-
-            btnScrollDown.setStoryClickListener {
-                storyList.smoothScrollToPosition(
-                    (storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
-                )
-            }
-
-            // toggle bg song
-            playMute.setStoryClickListener {
-                viewModel.toggleMainIntro()
-            }
-
-            btnProfileParent.setStoryClickListener {
-                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
-            }
-
-            userAvatarParent.setStoryClickListener {
-                ProfileActivity.showProfile(this@StoryListActivity)
-            }
-
         }
+    }
+
+    private fun setupBlurView() {
+        listPageBlurView.setupWith(rootParent)
+            .setBlurAlgorithm(RenderScriptBlur(this))
+            .setBlurRadius(0.5f)
+            .setBlurAutoUpdate(true)
     }
 
     private fun initObservers() {
@@ -117,9 +212,30 @@ class StoryListActivity : BaseActivity() {
         }
 
         viewModel.storiesUpdated.observe(this) { stories ->
+            binding.slider.gone()
+            binding.storyList.show()
             binding.storyList.adapter?.let {
-                (it as GridStoryListAdapter).addAll(stories)
+                (it as GridStoryListAdapter).clear()
+                it.addAll(stories)
             }
+        }
+
+        viewModel.categories.observe(this) { categories ->
+            binding.categoriesList.adapter?.let {
+                (it as CategoryAdapter).addAll(categories)
+            }
+        }
+
+        viewModel.sliders.observe(this) { sliders ->
+            binding.storyList.hide()
+            binding.slider.show()
+            binding.slider.removeAllViews()
+            binding.slider.addSlides(sliders.map { bannerModel ->
+                Slide(createImageUrlFromHash(bannerModel.image))
+            })
+            YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                .playOn(binding.slider)
+            binding.slider.unFade()
         }
 
 
@@ -127,7 +243,7 @@ class StoryListActivity : BaseActivity() {
             if (!viewModel.isStoriesLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.Data -> Toaster.error(this,getString(R.string.error_no_story_found_for_this_category))
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError()
                 }
@@ -136,7 +252,7 @@ class StoryListActivity : BaseActivity() {
         }
 
 
-        viewModel.profileUpdated.observe(this) { user ->
+        /*viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
             if (viewModel.isLoggedIn()) {
                 binding.btnProfileParent.visibility = View.INVISIBLE
@@ -145,17 +261,17 @@ class StoryListActivity : BaseActivity() {
                 binding.userAvatarParent.visibility = View.INVISIBLE
                 binding.btnProfileParent.show()
             }
-        }
+        }*/
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                binding.userAvatarParent.visibility = View.INVISIBLE
-                binding.btnProfileParent.show()
-            } else {
-                binding.btnProfileParent.visibility = View.INVISIBLE
-                binding.userAvatarParent.show()
-            }
-        }
+        /* viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+             if (notLoggedIn) {
+                 binding.userAvatarParent.visibility = View.INVISIBLE
+                 binding.btnProfileParent.show()
+             } else {
+                 binding.btnProfileParent.visibility = View.INVISIBLE
+                 binding.userAvatarParent.show()
+             }
+         }*/
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
@@ -173,18 +289,18 @@ class StoryListActivity : BaseActivity() {
             }
         }*/
 
-        viewModel.isMute.observe(this) { isMute ->
+        /*viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
-        }
+        }*/
 
     }
 
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
-    }
+/*private fun changeStateOfBgSongImage(isMute: Boolean) {
+    if (isMute)
+        binding.playMute.setIcon(R.drawable.ic_mute_music)
+    else
+        binding.playMute.setIcon(R.drawable.ic_play_music)
+}*/
 
     private fun showInternetError() {
         binding.storyListNoData.setData(
@@ -193,7 +309,7 @@ class StoryListActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.storyListNoData.gone()
-            viewModel.getListOfStories()
+            loadData()
         }
         binding.storyListNoData.show()
     }
@@ -205,7 +321,7 @@ class StoryListActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.storyListNoData.gone()
-            viewModel.getListOfStories()
+            loadData()
         }
         binding.storyListNoData.show()
     }

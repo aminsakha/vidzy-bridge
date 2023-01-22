@@ -12,9 +12,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
@@ -80,7 +78,8 @@ class SearchActivity : BaseActivity() {
 
 
             btnHome.setStoryClickListener {
-                onBackPressed()
+                val intent = Intent(this@SearchActivity, MainActivity::class.java)
+                startActivity(intent)
             }
 
 

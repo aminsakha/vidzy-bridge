@@ -7,6 +7,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridStoryListAdapter(
@@ -39,18 +40,12 @@ class GridStoryListAdapter(
             binding.story = story
             binding.executePendingBindings()
 
+            binding.bgItem.layoutParams.width = itemWidth
+            binding.bgItem.layoutParams.height = (itemWidth * 1.3f).toInt()
 
-            binding.parent.layoutParams.width = itemWidth
-            binding.parent.layoutParams.height = (itemWidth * 1.32f).toInt()
-            binding.itemBg.layoutParams.width = itemWidth
-            binding.itemBg.layoutParams.height = (itemWidth * 1.32f).toInt()
-            binding.storyPictureParent.layoutParams.width = itemWidth
-            binding.storyPictureParent.layoutParams.height = itemWidth
-
-            binding.storyPicture.loadImageWithRoundedCornersLargeForList(
+            binding.storyImage.loadImageWithRoundedCornersLargeForSearch(
                 story.previewImage,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.home_story_row_image_corner_radius),
-                R.color.transparent
+                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
             binding.parent.setStoryClickListener { onClick(story) }

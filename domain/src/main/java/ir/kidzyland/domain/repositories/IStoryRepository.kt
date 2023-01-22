@@ -1,8 +1,10 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 
 interface IStoryRepository {
 
@@ -46,6 +48,19 @@ interface IStoryRepository {
     fun canPlayStory(): Boolean
 
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
+
+    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
+
+    suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Result<List<SingleStory>>
+
+    suspend fun getSliders(): Result<List<Banner>>
+
 
 
 }

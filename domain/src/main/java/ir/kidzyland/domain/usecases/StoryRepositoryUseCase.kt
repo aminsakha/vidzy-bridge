@@ -1,5 +1,7 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.models.StoryInfo
+import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
@@ -22,7 +24,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         storyDurationTime: Long
     ) =
         iStoryRepository.createUserStoryInfo(
-            entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime)
+            entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime
+        )
 
 
     suspend fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
@@ -48,5 +51,17 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     fun canPlayStory() = iStoryRepository.canPlayStory()
 
     //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
+
+    suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
+
+    suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ) = iStoryRepository.getAllProducts(name, page, pageSize, tags, tagTrees)
+
+    suspend fun getSliders () = iStoryRepository.getSliders()
 
 }

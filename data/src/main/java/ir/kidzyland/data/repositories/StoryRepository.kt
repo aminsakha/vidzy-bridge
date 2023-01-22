@@ -2,8 +2,10 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
@@ -64,6 +66,24 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun canPlayStory(): Boolean {
         return storyDataSource.canPlayStory()
+    }
+
+    override suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
+        return storyDataSource.getAllStoryDynamicTagTree()
+    }
+
+    override suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Result<List<SingleStory>> {
+        return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+    }
+
+    override suspend fun getSliders(): Result<List<Banner>> {
+        return storyDataSource.getAllBanners()
     }
 
 
