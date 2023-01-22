@@ -234,7 +234,7 @@ class AuthDataSource @Inject constructor(
                     eventManager.signupAsDependentUser()
                     //override user data with meta data values
                     userEntity.nickName = it.nickname
-                    userEntity.age = it.age
+                    userEntity.age = it.age ?: 0
                     userEntity.picture = it.avatar
                     saveUserInDatabase(userEntity)
                     return Result.Success(Unit)
