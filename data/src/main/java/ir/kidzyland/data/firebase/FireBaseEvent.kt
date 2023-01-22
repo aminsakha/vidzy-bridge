@@ -389,7 +389,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun playStoryPerSSOIDEvent(ssoId: String, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :playStoryPerSSOIDEvent(), title :$title")
         val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_ID, ssoId)
+            putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
         sendFirebaseEvent(FIREBASE_PLAY_STORY_PER_SSO_ID, bundle)
@@ -397,7 +397,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = ssoId.toString()
+        hashMap[FirebaseAnalytics.Param.CAMPAIGN] = ssoId
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_PER_SSO_ID, hashMap)
     }
 
