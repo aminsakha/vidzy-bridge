@@ -27,6 +27,11 @@ class StoryDetailsViewModel @Inject constructor(
 ) :
     BaseViewModel() {
 
+    enum class OpenFromPage {
+        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE
+    }
+
+    var openFromPage : OpenFromPage = OpenFromPage.LIST_PAGE
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
@@ -117,6 +122,11 @@ class StoryDetailsViewModel @Inject constructor(
     fun sendOpenStoryFromListPageEvent(entityId: Long, persianName: String) {
         eventManager.openStoryFromListPageEvent(entityId, persianName)
     }
+
+    fun sendPlayStoryFromSearchPageEvent(entityId: Long, persianName: String) {
+        eventManager.playStoryFromSearchPageEvent(entityId, persianName)
+    }
+
 
     fun canPlayStory():Boolean{
         return storyRepositoryUseCase.canPlayStory()

@@ -2,6 +2,7 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.activity.viewModels
@@ -14,13 +15,18 @@ import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
+import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.view.adapter.CategoryAdapter
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.adapter.SubCategoryAdapter
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
-import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
@@ -31,6 +37,8 @@ import kotlin.math.roundToInt
 class StoryListActivity : BaseActivity() {
 
     companion object {
+
+        private const val DEEPLINK_DOMAIN = "kidzy.land"
 
         fun showList(context: Context) {
             context.startActivity(Intent(context, StoryListActivity::class.java))
@@ -182,7 +190,11 @@ class StoryListActivity : BaseActivity() {
             storyList.adapter =
                 GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     //viewModel.sendClickOnStory(story.title)
-                    StoryDetailsActivity.showStory(this@StoryListActivity, story)
+                    StoryDetailsActivity.showStory(
+                        this@StoryListActivity,
+                        story,
+                        openFromList = true
+                    )
 
                 })
             storyList.addOnScrollListener(object :
@@ -233,6 +245,12 @@ class StoryListActivity : BaseActivity() {
             binding.slider.addSlides(sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
+            binding.slider.setItemClickListener { _, _, index, _ ->
+                handleSliderAction()
+            }
+            binding.slider.setOnViewPagerClicked {
+                //nothing
+            }
             YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                 .playOn(binding.slider)
             binding.slider.unFade()
@@ -243,7 +261,10 @@ class StoryListActivity : BaseActivity() {
             if (!viewModel.isStoriesLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> Toaster.error(this,getString(R.string.error_no_story_found_for_this_category))
+                    EmptyStateCause.Data -> Toaster.error(
+                        this,
+                        getString(R.string.error_no_story_found_for_this_category)
+                    )
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError()
                 }
@@ -301,6 +322,56 @@ class StoryListActivity : BaseActivity() {
     else
         binding.playMute.setIcon(R.drawable.ic_play_music)
 }*/
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryDetailsActivity.showStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                if (viewModel.isLoggedIn())
+                    ProfileActivity.showProfile(this)
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
+                    )
+            }
+            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+                FavouritesActivity.showFaves(this)
+            }
+        }
+    }
+
+
+    private fun handleSliderAction() {
+        val banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
+        if (!banner?.link.isNullOrEmpty()) {
+            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
+                handleDeepLink(banner.link, null)
+            } else {
+                banner?.link?.let { openUrlInBrowser(it) }
+            }
+        } else if (!banner?.productIds.isNullOrEmpty()) {
+            banner?.productIds?.first()?.toLong()?.let { StoryDetailsActivity.showStory(this, it) }
+        }
+    }
+
 
     private fun showInternetError() {
         binding.storyListNoData.setData(

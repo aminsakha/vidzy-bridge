@@ -63,7 +63,7 @@ class SearchActivity : BaseActivity() {
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(this@SearchActivity, story)
+                StoryDetailsActivity.showStory(this@SearchActivity, story, openFromSearch = true)
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {

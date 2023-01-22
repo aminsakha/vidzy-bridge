@@ -212,6 +212,7 @@ class MainViewModel @Inject constructor(
      * toggle music mute-unMute
      */
     fun toggleMainIntro() {
+        clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
             isMute.value = true
@@ -239,6 +240,18 @@ class MainViewModel @Inject constructor(
 
     private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
         eventManager.openHomePageScreenTimeEvent(screenTime)
+    }
+
+    fun sendOpenLoginFromClickOnFavePagePage (){
+        eventManager.openLoginFromClickOnFavePagePage()
+    }
+
+    fun openFavePage (){
+        eventManager.openFavePage()
+    }
+
+    private fun clickOnMuteUnMuteButtonEvent (){
+        eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
     fun canPlayStory() : Boolean {

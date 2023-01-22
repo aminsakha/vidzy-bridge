@@ -23,6 +23,11 @@ import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.dialog.StoryDetailsDialog
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
@@ -62,11 +67,6 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
-        private const val ACTION_OPEN_STORY = "stories"
-        private const val ACTION_OPEN_STORY_DETAILS = "details"
-        private const val ACTION_EDIT_PROFILE = "profile"
-        private const val ACTION_STORY_LIST = "list"
-        private const val ACTION_FAV_LIST = "faves"
 
 
     }
@@ -198,8 +198,10 @@ class MainActivity : BaseActivity() {
 
             btnFavList.setStoryClickListener {
                 if (viewModel.isLoggedIn()) {
+                    viewModel.openFavePage()
                     FavouritesActivity.showFaves(this@MainActivity)
                 } else {
+                    viewModel.sendOpenLoginFromClickOnFavePagePage()
                     showLoginActivity(
                         true,
                         notLoginText = getString(R.string.error_not_login_fav_list_story)

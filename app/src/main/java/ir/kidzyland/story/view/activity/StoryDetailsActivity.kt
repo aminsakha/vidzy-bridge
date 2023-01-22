@@ -3,7 +3,6 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -17,7 +16,10 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.net.URLEncoder
 
 @AndroidEntryPoint
@@ -29,10 +31,23 @@ class StoryDetailsActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
+        private const val EXTRA_OPEN_FROM_LIST = "extra_open_from_list"
+        private const val EXTRA__OPEN_FROM_FAVE = "extra_open_from_fave"
+        private const val EXTRA__OPEN_FROM_SEARCH = "extra_open_from_search"
 
-        fun showStory(context: Context, story: StoryModel) {
+
+        fun showStory(
+            context: Context,
+            story: StoryModel,
+            openFromList: Boolean = false,
+            openFromFave: Boolean = false,
+            openFromSearch: Boolean = false
+        ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
+            intent.putExtra(EXTRA_OPEN_FROM_LIST, openFromList)
+            intent.putExtra(EXTRA__OPEN_FROM_FAVE, openFromFave)
+            intent.putExtra(EXTRA__OPEN_FROM_SEARCH, openFromSearch)
             context.startActivity(intent)
         }
 
@@ -45,7 +60,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private var btnOpenStoryClicked = false
-    private val TIME_CLICK_DELAY : Long = 500
+    private val TIME_CLICK_DELAY: Long = 500
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -143,15 +158,34 @@ class StoryDetailsActivity : BaseActivity() {
                 if (!btnOpenStoryClicked) {
                     btnOpenStoryClicked = true
 
-                    if (viewModel.canPlayStory())
+                    if (viewModel.canPlayStory()) {
                         viewModel.story.value?.let { story ->
-                            viewModel.sendOpenStoryFromListPageEvent(
-                                story.entityId,
-                                story.persianName.toString()
+                            when (viewModel.openFromPage) {
+                                StoryDetailsViewModel.OpenFromPage.LIST_PAGE -> {
+                                    viewModel.sendOpenStoryFromListPageEvent(
+                                        story.entityId,
+                                        story.persianName.toString()
+                                    )
+                                }
+                                StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE -> {
+                                    viewModel.sendPlayStoryFromSearchPageEvent(
+                                        story.entityId,
+                                        story.persianName.toString()
+                                    )
+                                }
+                                StoryDetailsViewModel.OpenFromPage.FAVE_PAGE -> {
+
+                                }
+                                else -> {
+
+                                }
+                            }
+                            SingleStoryActivity.playStory(
+                                context = this@StoryDetailsActivity,
+                                story
                             )
-                            SingleStoryActivity.playStory(context = this@StoryDetailsActivity, story)
                         }
-                    else
+                    } else
                         showLoginActivity(
                             true,
                             notLoginText = getString(R.string.error_not_login_open_story)
@@ -202,6 +236,15 @@ class StoryDetailsActivity : BaseActivity() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
                 viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+                if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_LIST, false) == true)
+                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.LIST_PAGE
+                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_FAVE, false) == true)
+                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.FAVE_PAGE
+                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_SEARCH, false) == true)
+                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE
+                else {
+                    //nothing
+                }
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
                 viewModel.getOneStory(viewModel.storyId!!)

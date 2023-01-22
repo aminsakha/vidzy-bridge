@@ -95,6 +95,7 @@ class StoryListViewModel @Inject constructor(
     }
 
     fun selectNewCategories(category: String) {
+        sendSelectCategoryEvent(category)
         hasMoreStories = true
         pageNum = 1
         selectedCategory = category
@@ -151,9 +152,10 @@ class StoryListViewModel @Inject constructor(
                         if (isFirstPage()) {
                             storiesUpdated.value = mutableListOf()
                             storyListEmptyStateCause.postValue(EmptyStateCause.Data)
-                        }
-                        else
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
                             hasMoreStories = false
+                        }
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         stories.value?.addAll(result)
@@ -168,8 +170,10 @@ class StoryListViewModel @Inject constructor(
                             // show noData
                             if (pageNum == 1)
                                 storyListEmptyStateCause.postValue(EmptyStateCause.Data)
-                            else
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
                                 hasMoreStories = false
+                            }
 
                         }
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
@@ -238,6 +242,17 @@ class StoryListViewModel @Inject constructor(
         }
     }
 
+    fun getSelectedSlider(position: Int): BannerModel? {
+        sliders.value?.let {
+            return when (position) {
+                0 -> it.last()
+                it.size + 1 -> it[0]
+                else -> it[position - 1]
+            }
+        }
+        return null
+    }
+
     fun getProfile() {
         profileRepositoryUseCase.getProfile(true).onEach { result ->
             when (result) {
@@ -276,6 +291,14 @@ class StoryListViewModel @Inject constructor(
 
     private fun sendOpenListPageErrorEvent() {
         eventManager.openListPageErrorEvent()
+    }
+
+    private fun sendSelectCategoryEvent(category: String) {
+        eventManager.selectCategoryEvent(category)
+    }
+
+    private fun sendArriveEndOfStoriesListEvent(category: String) {
+        eventManager.arriveEndOfStoriesListEvent(category)
     }
 
 
