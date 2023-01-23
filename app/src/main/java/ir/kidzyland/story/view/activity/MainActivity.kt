@@ -33,7 +33,6 @@ import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
-import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 

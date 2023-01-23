@@ -16,7 +16,6 @@
             app:layout_constraintRight_toRightOf="parent"
             app:srcCompat="@drawable/bg_selected_category"
             android:scaleType="fitXY"
-            tools:visibility="visible"
             />
 
         <com.gigamole.library.ShadowLayout

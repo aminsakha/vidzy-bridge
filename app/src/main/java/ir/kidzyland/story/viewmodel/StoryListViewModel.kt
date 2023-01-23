@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -29,10 +30,10 @@ class StoryListViewModel @Inject constructor(
     }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
 
+    val clearAdapter : MutableLiveData<Boolean> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
@@ -46,7 +47,7 @@ class StoryListViewModel @Inject constructor(
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
 
-    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
+    fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
     fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
     fun isFirstPage() = pageNum == 1
@@ -54,7 +55,6 @@ class StoryListViewModel @Inject constructor(
 
     init {
         isMute.value = MusicManager.getInstance().isMute
-        stories.value = arrayListOf()
         sendOpenListPageEvent()
     }
 
@@ -79,9 +79,10 @@ class StoryListViewModel @Inject constructor(
                             true
                         )
                     )
-                    if (result.data.isNotEmpty())
+                    if (result.data.isNotEmpty()) {
                         _categories.addAll(result.data.map { it.toPresentation() })
-                    categories.value = _categories
+                        categories.value = _categories
+                    }
                 }
                 is Result.Error -> {
                     when (result.error) {
@@ -98,14 +99,15 @@ class StoryListViewModel @Inject constructor(
         sendSelectCategoryEvent(category)
         hasMoreStories = true
         pageNum = 1
+        clearAdapter.value = true
         selectedCategory = category
-        storiesUpdated.value?.clear()
-        stories.value?.clear()
+        storiesUpdated.value = mutableListOf()
         if (category == SLIDERS_TAG_NAME)
             getSliders()
         else
             getStoriesByCategory()
     }
+
 
     fun getSliders() {
         startLoading()
@@ -136,7 +138,7 @@ class StoryListViewModel @Inject constructor(
         storyListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
 
-        showLoading = true
+        showLoading = isFirstPage()
         viewModelScope.launch {
             when (val response =
                 storyRepositoryUseCase.getAllProducts(
@@ -158,7 +160,6 @@ class StoryListViewModel @Inject constructor(
                         }
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        stories.value?.addAll(result)
                         storiesUpdated.value = result.toMutableList()
                         pageNum += 1
                     }
@@ -211,7 +212,6 @@ class StoryListViewModel @Inject constructor(
                         hasMoreStories = false
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        stories.value?.addAll(result)
                         storiesUpdated.value = result.toMutableList()
                         pageNum += 1
                     }

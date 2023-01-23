@@ -14,7 +14,6 @@
         android:scaleType="centerCrop"
         app:srcCompat="@drawable/bg_list_page_new" />
 
-
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/listPageBlurView"
         android:layout_width="match_parent"
@@ -78,7 +77,7 @@
                 android:id="@+id/btnSearch"
                 style="@style/ImageButton.Home"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                android:layout_marginBottom="@dimen/margin_padding_normal"
                 android:padding="0dp"
                 app:ib_icon="@drawable/ic_search"
                 app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
@@ -90,7 +89,7 @@
                 android:id="@+id/btnBack"
                 style="@style/ImageButton.Home"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-                android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                android:layout_marginBottom="@dimen/margin_padding_normal"
                 android:padding="0dp"
                 app:ib_icon="@drawable/ic_back"
                 app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
@@ -105,8 +104,6 @@
                 android:clipToPadding="false"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_large"
-                android:paddingLeft="@dimen/margin_padding_xxxLarge"
-                android:paddingRight="@dimen/margin_padding_xxxLarge"
                 android:requiresFadingEdge="horizontal"
                 android:visibility="invisible"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -129,8 +126,31 @@
                 app:loopSlides="true" />
 
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/noNetwork"
+                style="@style/Text.White.Bold"
+                android:layout_marginBottom="@dimen/margin_padding_xxLarge"
+                android:text="@string/error_no_network_try_again"
+                android:textSize="@dimen/text_size_xHeader"
+                android:visibility="invisible"
+                app:layout_constraintBottom_toTopOf="@id/btnNoNetworkRetry"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
 
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNoNetworkRetry"
+                style="@style/Button.Round.Outline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/margin_padding_xxLarge"
+                android:text="@string/retry"
+                android:visibility="invisible"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <ir.kidzyland.story.view.widget.NoData
             android:id="@+id/storyListNoData"

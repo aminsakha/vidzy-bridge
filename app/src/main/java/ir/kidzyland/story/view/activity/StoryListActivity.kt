@@ -12,10 +12,10 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
+import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
-import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.view.adapter.CategoryAdapter
@@ -25,7 +25,6 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
-import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
@@ -96,6 +95,13 @@ class StoryListActivity : BaseActivity() {
 
         }
 
+        binding.slider.setItemClickListener { _, _, index, _ ->
+            handleSliderAction(index)
+        }
+        binding.slider.setOnViewPagerClicked {
+            //nothing
+        }
+
         btnBack.setStoryClickListener {
             showMainActivity()
         }
@@ -103,6 +109,12 @@ class StoryListActivity : BaseActivity() {
 
         btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
+        }
+
+        btnNoNetworkRetry.setStoryClickListener {
+            btnNoNetworkRetry.hide()
+            noNetwork.hide()
+            loadData()
         }
 
         /*btnHome.setStoryClickListener {
@@ -130,11 +142,10 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun initCategoryList() {
-        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.apply {
+            val layoutManager =
+                LinearLayoutManager(this@StoryListActivity, LinearLayoutManager.HORIZONTAL, false)
             categoriesList.layoutManager = layoutManager
-            categoriesList.itemAnimator = DefaultItemAnimator()
-            categoriesList.setHasFixedSize(true)
             categoriesList.adapter =
                 CategoryAdapter(arrayListOf(), onClick = { category ->
                     if (!category.children.isNullOrEmpty()) {
@@ -227,9 +238,15 @@ class StoryListActivity : BaseActivity() {
             binding.slider.gone()
             binding.storyList.show()
             binding.storyList.adapter?.let {
-                (it as GridStoryListAdapter).clear()
-                it.addAll(stories)
+                (it as GridStoryListAdapter).addAll(stories)
             }
+        }
+
+        viewModel.clearAdapter.observe(this) {
+            if (it)
+                binding.storyList.adapter?.let {
+                    (it as GridStoryListAdapter).clear()
+                }
         }
 
         viewModel.categories.observe(this) { categories ->
@@ -245,12 +262,6 @@ class StoryListActivity : BaseActivity() {
             binding.slider.addSlides(sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
-            binding.slider.setItemClickListener { _, _, index, _ ->
-                handleSliderAction()
-            }
-            binding.slider.setOnViewPagerClicked {
-                //nothing
-            }
             YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                 .playOn(binding.slider)
             binding.slider.unFade()
@@ -359,8 +370,8 @@ class StoryListActivity : BaseActivity() {
     }
 
 
-    private fun handleSliderAction() {
-        val banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
+    private fun handleSliderAction(index : Int) {
+        val banner = viewModel.getSelectedSlider(index)
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
                 handleDeepLink(banner.link, null)
@@ -368,21 +379,17 @@ class StoryListActivity : BaseActivity() {
                 banner?.link?.let { openUrlInBrowser(it) }
             }
         } else if (!banner?.productIds.isNullOrEmpty()) {
+            showLoadingDialog()
             banner?.productIds?.first()?.toLong()?.let { StoryDetailsActivity.showStory(this, it) }
         }
     }
 
 
     private fun showInternetError() {
-        binding.storyListNoData.setData(
-            R.drawable.bg_transparent,
-            R.string.error_no_network,
-            R.string.retry
-        ) {
-            binding.storyListNoData.gone()
-            loadData()
-        }
-        binding.storyListNoData.show()
+        binding.storyList.hide()
+        binding.slider.hide()
+        binding.noNetwork.show()
+        binding.btnNoNetworkRetry.show()
     }
 
     private fun showServerError() {
@@ -397,13 +404,6 @@ class StoryListActivity : BaseActivity() {
         binding.storyListNoData.show()
     }
 
-    private fun showNoDataView() {
-        binding.storyListNoData.setData(
-            R.drawable.ic_no_fav_story,
-            R.string.favourites_not_found_error
-        )
-        binding.storyListNoData.show()
-    }
 
     private fun hideNoData() {
         binding.storyListNoData.gone()

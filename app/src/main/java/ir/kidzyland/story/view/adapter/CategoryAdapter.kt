@@ -45,13 +45,13 @@ class CategoryAdapter(
                     bgSelectedCategory.gone()
                 root.setOnClickListener {
                     onClick(category)
-                    selectDependentUser(position)
+                    selectCategory(position)
                 }
             }
         }
     }
 
-    fun selectDependentUser(position: Int) {
+    fun selectCategory(position: Int) {
         try {
             allItems.forEach {
                 it.selected = false
