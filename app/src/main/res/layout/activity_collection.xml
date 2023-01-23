@@ -48,6 +48,7 @@
                         android:id="@+id/charactersList"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:paddingRight="@dimen/margin_padding_normal"
                         android:fadingEdge="horizontal"
                         android:fadingEdgeLength="@dimen/margin_padding_small"
                         android:paddingTop="@dimen/margin_padding_small"
