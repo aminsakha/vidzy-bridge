@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "artifactType": {
     "type": "APK",
     "kind": "Directory"
@@ -10,9 +10,11 @@
     {
       "type": "SINGLE",
       "filters": [],
-      "versionCode": 508,
-      "versionName": "0.5.8.direct",
-      "outputFile": "Vidzy_0.5.8_508-direct-release.apk"
+      "attributes": [],
+      "versionCode": 10901,
+      "versionName": "Vidzy_1.9.1.direct",
+      "outputFile": "Vidzy_1.9.1.direct_10901.apk"
     }
-  ]
+  ],
+  "elementType": "File"
 }
