@@ -100,9 +100,9 @@ class MainViewModel @Inject constructor(
                     timeEnd = System.currentTimeMillis()
                     sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
-                        stories.value = result.data.map { it.toPresentation() }.sortedBy {
+                        stories.value = result.data.map { it.toPresentation() }.sortedByDescending {
                             it.tags?.contains(NEW_TAG)
-                        }.reversed()
+                        }
                     } else {
                         homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }
