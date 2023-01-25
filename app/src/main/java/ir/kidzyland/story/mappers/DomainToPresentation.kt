@@ -101,3 +101,43 @@ internal fun SingleStory.toPresentation(): StoryModel {
         durationTime = durationTime
     )
 }
+
+/**
+ * Tag Tree
+ */
+internal fun TagTree.toPresentation(): TagTreeModel {
+    return TagTreeModel(
+        id,
+        name,
+        displayName,
+        image,
+        children?.map { it.toPresentation() },
+        code,
+        level,
+        order
+    )
+}
+
+internal fun Tag.toPresentation(): TagModel {
+    return TagModel(id, code, displayName, level, name, order)
+}
+
+/**
+ * Banner
+ */
+internal fun Banner.toPresentation(): BannerModel {
+    return BannerModel(
+        id,
+        entityId,
+        bannerType,
+        description,
+        file,
+        fileType,
+        image,
+        link,
+        order,
+        title,
+        productIds,
+        timelineId
+    )
+}

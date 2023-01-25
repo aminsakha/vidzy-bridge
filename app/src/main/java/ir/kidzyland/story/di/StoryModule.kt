@@ -7,7 +7,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.AuthApiService
+import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.StoryDataSource
@@ -48,11 +50,20 @@ class StoryModule {
     @Provides
     fun provideRemoteStoryDataSource(
         storyApiService: StoryApiService,
+        tagTreeApiService: TagTreeApiService,
+        bannerApiService: BannerApiService,
         authApiService: AuthApiService,
         storyPreferences: StoryPreferences,
         cacher: Cacher
     ): RemoteStoryDataSource =
-        RemoteStoryDataSource(storyApiService, authApiService, storyPreferences, cacher)
+        RemoteStoryDataSource(
+            storyApiService,
+            tagTreeApiService,
+            bannerApiService,
+            authApiService,
+            storyPreferences,
+            cacher
+        )
 
     @Provides
     fun provideCachedStoryDataSource(

@@ -14,6 +14,7 @@
     <!--errors-->
     <string name="error_no_network">اینترنت رو چک کن</string>
     <string name="error_no_story_found">یه قسمتی از اسم قصه رو وارد کن</string>
+    <string name="error_no_story_found_for_this_category">قصه ای پیدا نشد</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
     <string name="error_server_upgrade_required_client">برای لاگین در اپلیکیشن و استفاده از امکانات بیشتر، باید نسخه جدید رو دانلود کنی.</string>

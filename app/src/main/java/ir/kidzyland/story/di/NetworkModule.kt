@@ -132,4 +132,17 @@ object NetworkModule {
         return retrofit.create(PostApiService::class.java)
     }
 
+
+    @Provides
+    @Singleton
+    fun provideTagTreeApiService(retrofit: Retrofit): TagTreeApiService {
+        return retrofit.create(TagTreeApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBannerApiService(retrofit: Retrofit): BannerApiService {
+        return retrofit.create(BannerApiService::class.java)
+    }
+
 }

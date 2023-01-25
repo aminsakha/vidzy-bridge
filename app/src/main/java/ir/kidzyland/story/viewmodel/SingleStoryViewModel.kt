@@ -32,6 +32,8 @@ import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -85,6 +87,7 @@ class SingleStoryViewModel @Inject constructor(
 
     var timeStart = 0L
     var timeEnd = 0L
+    var ssoId = "0"
 
 
     private var readyForFirstTime = true
@@ -111,7 +114,25 @@ class SingleStoryViewModel @Inject constructor(
 
     init {
         slideIsLoading.value = false
+        getProfile()
     }
+
+
+    fun getProfile() {
+        profileRepositoryUseCase.getProfile(false).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    ssoId = result.data.ssoId
+                }
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
 
     /**
      * Story player
@@ -258,11 +279,16 @@ class SingleStoryViewModel @Inject constructor(
                             if (readyForFirstTime) {
                                 readyForFirstTime = false
                                 sendPlayStoryEvent()
+                                sendPlayStoryPerSSOIDEvent()
                             }
                             storyIsLoading.value = false
                         }
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
                         Player.STATE_ENDED -> {
+                            sendStoryEndedEvent(
+                                storyModel.entityId,
+                                storyModel.persianName.toString()
+                            )
                             storyIsPlaying.value = false
                             showSuggested()
                         }
@@ -594,6 +620,20 @@ class SingleStoryViewModel @Inject constructor(
 
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
+    }
+
+    private fun sendPlayStoryPerSSOIDEvent() {
+        if (isLoggedIn())
+            story.value?.entityId?.let {
+                eventManager.playStoryPerSSOIDEvent(
+                    ssoId,
+                    story.value?.persianName.toString()
+                )
+            }
+    }
+
+    private fun sendStoryEndedEvent(entityId: Long, title: String) {
+        eventManager.storyEndedEvent(entityId, title)
     }
 
     fun canPlayStory(): Boolean {

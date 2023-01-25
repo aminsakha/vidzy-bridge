@@ -12,9 +12,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
@@ -65,7 +63,7 @@ class SearchActivity : BaseActivity() {
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(this@SearchActivity, story)
+                StoryDetailsActivity.showStory(this@SearchActivity, story, openFromSearch = true)
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
@@ -80,7 +78,8 @@ class SearchActivity : BaseActivity() {
 
 
             btnHome.setStoryClickListener {
-                onBackPressed()
+                val intent = Intent(this@SearchActivity, MainActivity::class.java)
+                startActivity(intent)
             }
 
 
@@ -124,9 +123,9 @@ class SearchActivity : BaseActivity() {
         viewModel.loading.observe(this) { isLoading ->
             binding.storyNotFound.gone()
             if (isLoading && !viewModel.isStoriesLoaded())
-                showLoadingDialog()
+                binding.loading.start()
             else
-                hideLoadingDialog()
+                binding.loading.stop()
         }
 
         viewModel.storyNotFound.observe(this) { storyNotFound ->

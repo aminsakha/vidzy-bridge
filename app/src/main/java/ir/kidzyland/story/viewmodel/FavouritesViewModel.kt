@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
@@ -15,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCases
+    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
 
@@ -77,6 +79,7 @@ class FavouritesViewModel @Inject constructor(
      * toggle music mute-unMute
      */
     fun toggleMainIntro() {
+        clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
             isMute.value = true
@@ -86,5 +89,9 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
+
+    private fun clickOnMuteUnMuteButtonEvent (){
+        eventManager.clickOnMuteUnMuteButtonEvent()
+    }
 
 }

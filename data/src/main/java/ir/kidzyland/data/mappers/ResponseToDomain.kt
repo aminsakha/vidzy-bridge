@@ -64,6 +64,7 @@ internal fun ConfirmOTPResponse.toDomain(): User {
 internal fun ChildrenItem.toDomain(): Child {
     return Child(avatar, nickname, image, lastName, name, ssoId, type, typeDesc, userId, username)
 }
+
 internal fun DependentUserItem.toDomain(): DependentUser {
     return DependentUser(
         userId = userId,
@@ -74,7 +75,6 @@ internal fun DependentUserItem.toDomain(): DependentUser {
         username = username
     )
 }
-
 
 
 /**
@@ -179,6 +179,46 @@ internal fun UserPostInfoItem.toDomain(): StoryInfo {
     )
 }
 
+/**
+ * TagTree
+ */
+
+internal fun TagTreeItem.toDomain(): TagTree {
+    return TagTree(
+        id = id,
+        name = name,
+        displayName = displayName,
+        image = image,
+        children = children?.map { it.toDomain() },
+        code = code,
+        level = level,
+        order = order
+    )
+}
+
+internal fun Children.toDomain(): Tag {
+    return Tag(id, code, displayName, level, name, order)
+}
+
+/**
+ * Banner
+ */
+internal fun BannerItem.toDomain(): Banner {
+    return Banner(
+        id = id,
+        entityId = entityId,
+        bannerType = fields?.bannerType?.value,
+        description = fields?.description?.value,
+        file = fields?.file?.value,
+        fileType = fields?.fileType?.value,
+        image = fields?.image?.value,
+        link = fields?.link?.value,
+        order = fields?.order?.value,
+        title = fields?.title?.value,
+        productIds = productIds,
+        timelineId = timelineId
+    )
+}
 
 
 

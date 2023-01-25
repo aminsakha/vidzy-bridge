@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatImageView;
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import ir.kidzyland.story.R;
 
@@ -18,6 +19,8 @@ public class NoData extends FrameLayout {
     private AppCompatImageView iconImage;
     private TextView txtTitle;
     private TextView button;
+    private ConstraintLayout rootParent;
+
 
     private OnClickListener buttonClickListener;
 
@@ -45,6 +48,7 @@ public class NoData extends FrameLayout {
         iconImage = rootLayout.findViewById(R.id.icon);
         txtTitle = rootLayout.findViewById(R.id.title);
         button = rootLayout.findViewById(R.id.btnNoDataAction);
+        rootParent = rootLayout.findViewById(R.id.rootParent);
 
         button.setOnClickListener(view -> {
             if (buttonClickListener != null)
@@ -92,6 +96,13 @@ public class NoData extends FrameLayout {
 
         button.setVisibility(GONE);
         this.buttonClickListener = null;
+    }
+
+    public void setIconParentSize(int width, int height){
+        ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(width, height);
+        params.rightToRight = rootParent.getId();
+        params.leftToLeft = rootParent.getId();
+        iconImage.setLayoutParams(params);
     }
 
     /**
