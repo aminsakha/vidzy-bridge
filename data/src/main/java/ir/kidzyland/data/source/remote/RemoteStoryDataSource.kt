@@ -3,7 +3,9 @@ package ir.kidzyland.data.source.remote
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
+import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
@@ -16,13 +18,17 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
+    private val tagTreeApiService: TagTreeApiService,
+    private val bannerApiService: BannerApiService,
     private val authApiService: AuthApiService,
     private val storyPreferences: StoryPreferences,
     private val cacher: Cacher
@@ -30,13 +36,13 @@ class RemoteStoryDataSource @Inject constructor(
 
 
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
-        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore"){
+        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
             return Result.Success(BuildConfig.GUEST_TOKEN)
         }
         if (storyPreferences.refreshToken.isNullOrEmpty())
             return Result.Error(Error.Unknown)
 
-        if(!storyPreferences.isTokenExpired()){
+        if (!storyPreferences.isTokenExpired()) {
             return Result.Success(storyPreferences.userToken.toString())
         }
 
@@ -100,7 +106,6 @@ class RemoteStoryDataSource @Inject constructor(
             }
         }
     }
-
 
 
     suspend fun getHomePageStoriesFromServer(): Result<List<SingleStory>> {
@@ -240,10 +245,10 @@ class RemoteStoryDataSource @Inject constructor(
      */
     suspend fun createUserGameInfo(
         entityId: Long,
-        storyName : String,
+        storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime : Long
+        storyDurationTime: Long
     ): Result<Unit> {
 
         if (!storyPreferences.isUserLoggedIn())
@@ -317,6 +322,91 @@ class RemoteStoryDataSource @Inject constructor(
             storyApiService.getSingleStory(entityId)
         else
             storyApiService.getSingleStoryForGuest(entityId)
+    }
+
+    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
+        return when (val response = tagTreeApiService.getAllStoryDynamicTagTree()) {
+            is NetworkResponse.Success -> {
+                val tagTrees = response.body.entities
+                tagTrees?.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getAllProducts(
+            name = name,
+            page = page,
+            pageSize = pageSize,
+            tags = tags,
+            tagTrees = tagTrees
+        )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllBanners(): Result<List<Banner>> {
+        return when (val response = bannerApiService.getAllBanners()) {
+            is NetworkResponse.Success -> {
+                val banners = response.body.entities
+                banners?.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
     }
 
 }

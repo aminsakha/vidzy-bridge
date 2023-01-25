@@ -421,9 +421,9 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
             if (isLoading)
-                showLoadingDialog()
+                binding.loading.start()
             else {
-                hideLoadingDialog()
+                binding.loading.stop()
                 removeSystemUi(window)
             }
         }

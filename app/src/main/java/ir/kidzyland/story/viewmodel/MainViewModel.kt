@@ -100,9 +100,9 @@ class MainViewModel @Inject constructor(
                     timeEnd = System.currentTimeMillis()
                     sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
-                        stories.value = result.data.map { it.toPresentation() }.sortedBy {
+                        stories.value = result.data.map { it.toPresentation() }.sortedByDescending {
                             it.tags?.contains(NEW_TAG)
-                        }.reversed()
+                        }
                     } else {
                         homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }
@@ -112,17 +112,13 @@ class MainViewModel @Inject constructor(
                         is Error.Internet -> {
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
                         }
-                        is Error.Unknown -> {
-                            sendOpenHomePageErrorEvent()
-                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                        }
                         is Error.NotFound -> {
                             sendOpenHomePageErrorEvent()
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                         }
                         else -> {
                             sendOpenHomePageErrorEvent()
-                            handleError(result.error)
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
                         }
                     }
                 }
@@ -216,6 +212,7 @@ class MainViewModel @Inject constructor(
      * toggle music mute-unMute
      */
     fun toggleMainIntro() {
+        clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
             isMute.value = true
@@ -243,6 +240,18 @@ class MainViewModel @Inject constructor(
 
     private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
         eventManager.openHomePageScreenTimeEvent(screenTime)
+    }
+
+    fun sendOpenLoginFromClickOnFavePagePage (){
+        eventManager.openLoginFromClickOnFavePagePage()
+    }
+
+    fun openFavePage (){
+        eventManager.openFavePage()
+    }
+
+    private fun clickOnMuteUnMuteButtonEvent (){
+        eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
     fun canPlayStory() : Boolean {

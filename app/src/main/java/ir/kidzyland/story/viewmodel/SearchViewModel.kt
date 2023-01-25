@@ -66,7 +66,7 @@ class SearchViewModel @Inject constructor(
             stories.value?.clear()
             storyNotFound.value = false
         }
-
+        sendSearchStoryEvent(keyword)
         searchForStories()
     }
 
@@ -123,6 +123,10 @@ class SearchViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun sendSearchStoryEvent(searchWord : String){
+        eventManager.searchStoryEvent(searchWord)
     }
 
 }

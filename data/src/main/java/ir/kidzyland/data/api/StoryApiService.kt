@@ -74,6 +74,15 @@ interface StoryApiService {
     suspend fun getSuggestedStories(
     ): GenericResponse<StoryListResponse>
 
+    @NeedAuthentication
+    @GET("/api/Story/GetAllProducts")
+    suspend fun getAllProducts(
+        @Query("name") name: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null,
+        @Query("tagTrees") tagTrees: List<String>? = null
+    ): GenericResponse<StoryListResponse>
 
 
 }

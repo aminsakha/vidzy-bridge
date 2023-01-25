@@ -5,8 +5,10 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -106,6 +108,23 @@ class StoryDataSource @Inject constructor(
         return if (BuildConfig.FLAVOR == "playstore") {
             true
         } else storyPreferences.isUserLoggedIn()
+    }
+
+    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
+        remoteStoryDataSource.getAllStoryDynamicTagTree()
+
+    suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Result<List<SingleStory>> {
+        return remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+    }
+
+    suspend fun getAllBanners(): Result<List<Banner>> {
+        return remoteStoryDataSource.getAllBanners()
     }
 
 

@@ -60,7 +60,7 @@ class FavouritesActivity : BaseActivity() {
                 )) / rowCount
             favouritesList.adapter =
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    StoryDetailsActivity.showStory(this@FavouritesActivity, story)
+                    StoryDetailsActivity.showStory(this@FavouritesActivity, story, openFromFave = true)
                 })
 
             btnBack.setStoryClickListener {
