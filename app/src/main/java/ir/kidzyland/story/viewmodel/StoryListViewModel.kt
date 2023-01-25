@@ -9,6 +9,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
@@ -27,13 +28,15 @@ class StoryListViewModel @Inject constructor(
 
     companion object {
         private const val SLIDERS_TAG_NAME = "بنرها"
+        private const val SLIDERS_CATEGORY_HASH_SANDBOX = "9QXHKS9UA7GE43N3"
+        private const val SLIDERS_CATEGORY_HASH_PRODUCTION = "TCA251EIEF8BJQCA"
     }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
 
-    val clearAdapter : MutableLiveData<Boolean> = MutableLiveData()
+    val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
@@ -71,7 +74,7 @@ class StoryListViewModel @Inject constructor(
                             0,
                             SLIDERS_TAG_NAME,
                             SLIDERS_TAG_NAME,
-                            "9QXHKS9UA7GE43N3",
+                            if (BuildConfig.DEBUG) SLIDERS_CATEGORY_HASH_SANDBOX else SLIDERS_CATEGORY_HASH_PRODUCTION,
                             null,
                             null,
                             null,

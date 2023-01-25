@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 1
 def versionMinor = 7
 def versionPatch = 0
-def versionDebug = 5
+def versionDebug = 6
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -57,13 +57,13 @@ android {
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
             manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
 
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 
 
             minifyEnabled false
