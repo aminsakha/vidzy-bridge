@@ -11,10 +11,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -130,9 +127,9 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                showLoadingDialog()
+                binding.loading.start()
             } else {
-                hideLoadingDialog()
+                binding.loading.stop()
             }
         }
 

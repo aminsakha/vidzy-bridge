@@ -71,7 +71,7 @@ class StoryListActivity : BaseActivity() {
             viewModel.getAllTags()
         if (!viewModel.isStoriesLoaded() && !TextUtils.isEmpty(viewModel.selectedCategory))
             viewModel.selectNewCategories(viewModel.selectedCategory)
-        if (!viewModel.isStoriesLoaded())
+        if (!viewModel.isSlidersLoaded())
             viewModel.getSliders()
     }
 
@@ -384,7 +384,11 @@ class StoryListActivity : BaseActivity() {
             }
         } else if (!banner?.productIds.isNullOrEmpty()) {
             showLoading()
-            banner?.productIds?.first()?.toLong()?.let { StoryDetailsActivity.showStory(this, it) }
+            banner?.productIds?.first()?.toLong()?.let {
+                StoryDetailsActivity.showStory(this, it)
+            }.also {
+                hideLoading()
+            }
         }
     }
 

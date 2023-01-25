@@ -123,9 +123,9 @@ class SearchActivity : BaseActivity() {
         viewModel.loading.observe(this) { isLoading ->
             binding.storyNotFound.gone()
             if (isLoading && !viewModel.isStoriesLoaded())
-                showLoadingDialog()
+                binding.loading.start()
             else
-                hideLoadingDialog()
+                binding.loading.stop()
         }
 
         viewModel.storyNotFound.observe(this) { storyNotFound ->
