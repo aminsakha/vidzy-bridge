@@ -229,9 +229,9 @@ class StoryListActivity : BaseActivity() {
         viewModel.loading.observe(this) { isLoading ->
             binding.storyListNoData.gone()
             if (isLoading && viewModel.showLoading)
-                showLoadingDialog()
+                showLoading()
             else
-                hideLoadingDialog()
+                hideLoading()
         }
 
         viewModel.storiesUpdated.observe(this) { stories ->
@@ -327,6 +327,10 @@ class StoryListActivity : BaseActivity() {
 
     }
 
+    private fun hideLoading() {
+        binding.loading.stop()
+    }
+
 /*private fun changeStateOfBgSongImage(isMute: Boolean) {
     if (isMute)
         binding.playMute.setIcon(R.drawable.ic_mute_music)
@@ -379,9 +383,13 @@ class StoryListActivity : BaseActivity() {
                 banner?.link?.let { openUrlInBrowser(it) }
             }
         } else if (!banner?.productIds.isNullOrEmpty()) {
-            showLoadingDialog()
+            showLoading()
             banner?.productIds?.first()?.toLong()?.let { StoryDetailsActivity.showStory(this, it) }
         }
+    }
+
+    private fun showLoading() {
+        binding.loading.start()
     }
 
 
