@@ -3,7 +3,6 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -13,6 +12,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -48,6 +48,8 @@ class StoryListViewModel @Inject constructor(
     var showLoading = true
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+
+    private var getStoriesJob : Job? = null
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
@@ -100,6 +102,7 @@ class StoryListViewModel @Inject constructor(
 
     fun selectNewCategories(category: String) {
         sendSelectCategoryEvent(category)
+        getStoriesJob?.cancel()
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
@@ -133,6 +136,7 @@ class StoryListViewModel @Inject constructor(
     }
 
     fun getStoriesByCategory() {
+
         if (isLoading())
             return
         if (!hasMoreStories)
@@ -141,19 +145,17 @@ class StoryListViewModel @Inject constructor(
         storyListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
 
-        showLoading = isFirstPage()
-        viewModelScope.launch {
-            when (val response =
-                storyRepositoryUseCase.getAllProducts(
-                    name = null,
-                    page = pageNum,
-                    pageSize = 9,
-                    tags = null,
-                    tagTrees = listOf(selectedCategory)
-                )
-                    .also { stopLoading() }) {
+        showLoading = true
+        getStoriesJob = storyRepositoryUseCase.getAllProducts(
+            name = null,
+            page = pageNum,
+            pageSize = 9,
+            tags = null,
+            tagTrees = listOf(selectedCategory)
+        ).also { stopLoading() }.onEach { result ->
+            when (result) {
                 is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
+                    if (result.data.isEmpty()) {
                         if (isFirstPage()) {
                             storiesUpdated.value = mutableListOf()
                             storyListEmptyStateCause.postValue(EmptyStateCause.Data)
@@ -162,13 +164,14 @@ class StoryListViewModel @Inject constructor(
                             hasMoreStories = false
                         }
                     } else {
-                        val result = response.data.map { it.toPresentation() }
-                        storiesUpdated.value = result.toMutableList()
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
-                    when (response.error) {
+                    when (result.error) {
                         is Error.NotFound -> {
                             sendOpenListPageErrorEvent()
                             // show noData
@@ -188,7 +191,7 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
             }
-        }
+        }.launchIn(viewModelScope)
 
     }
 

@@ -54,7 +54,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
 
-    suspend fun getAllProducts(
+    fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
