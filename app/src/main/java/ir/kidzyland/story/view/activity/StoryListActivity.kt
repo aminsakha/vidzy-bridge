@@ -12,7 +12,6 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
@@ -60,7 +59,8 @@ class StoryListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        loadData()
+        if (!viewModel.isCategoriesLoaded())
+            viewModel.getAllTags()
         //viewModel.isMute.value = MusicManager.getInstance().isMute
         // viewModel.getProfile()
 
@@ -81,13 +81,10 @@ class StoryListActivity : BaseActivity() {
         initStoryList()
         setupBlurView()
 
-        val height =
-            resources.displayMetrics.heightPixels - (
-                    2 * resources.getDimension(R.dimen.margin_padding_normal) +
-                            resources.getDimension(R.dimen.content_top_padding) +
-                            resources.getDimension(R.dimen.story_list_top_section_height))
+        val width =
+            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
         val params = slider.layoutParams
-        params.height = height.roundToInt()
+        params.height = (width.roundToInt() / 2.70).roundToInt()
         slider.layoutParams = params
 
 
@@ -159,7 +156,7 @@ class StoryListActivity : BaseActivity() {
                         subTagsList.adapter?.let {
                             (it as SubCategoryAdapter).unSelectAllTags()
                         }
-                        category.name?.let { viewModel.selectNewCategories(it) }
+                        category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
         }
@@ -235,8 +232,10 @@ class StoryListActivity : BaseActivity() {
         }
 
         viewModel.storiesUpdated.observe(this) { stories ->
-            binding.slider.gone()
-            binding.storyList.show()
+            if (viewModel.isFirstPage()) {
+                binding.slider.gone()
+                binding.storyList.show()
+            }
             binding.storyList.adapter?.let {
                 (it as GridStoryListAdapter).addAll(stories)
             }
@@ -374,8 +373,8 @@ class StoryListActivity : BaseActivity() {
     }
 
 
-    private fun handleSliderAction(index : Int) {
-        val banner = viewModel.getSelectedSlider(index)
+    private fun handleSliderAction(index: Int) {
+        val banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
                 handleDeepLink(banner.link, null)

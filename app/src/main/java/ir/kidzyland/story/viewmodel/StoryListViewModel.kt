@@ -8,7 +8,6 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
@@ -27,9 +26,7 @@ class StoryListViewModel @Inject constructor(
     BaseViewModel() {
 
     companion object {
-        private const val SLIDERS_TAG_NAME = "بنرها"
-        private const val SLIDERS_CATEGORY_HASH_SANDBOX = "9QXHKS9UA7GE43N3"
-        private const val SLIDERS_CATEGORY_HASH_PRODUCTION = "TCA251EIEF8BJQCA"
+        private const val SLIDERS_TAG_UNIQUE_ID = "63d623e1358f6"
     }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
@@ -49,7 +46,7 @@ class StoryListViewModel @Inject constructor(
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
-    private var getStoriesJob : Job? = null
+    private var getStoriesJob: Job? = null
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
@@ -71,22 +68,12 @@ class StoryListViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
-                    _categories.add(
-                        TagTreeModel(
-                            0,
-                            SLIDERS_TAG_NAME,
-                            SLIDERS_TAG_NAME,
-                            if (BuildConfig.DEBUG) SLIDERS_CATEGORY_HASH_SANDBOX else SLIDERS_CATEGORY_HASH_PRODUCTION,
-                            null,
-                            null,
-                            null,
-                            "1",
-                            true
-                        )
-                    )
                     if (result.data.isNotEmpty()) {
-                        _categories.addAll(result.data.map { it.toPresentation() })
+                        val items = result.data.map { it.toPresentation() }
+                        _categories.addAll(items)
+                        _categories[0].selected = true
                         categories.value = _categories
+                        selectNewCategories(_categories[0].name.toString(), _categories[0])
                     }
                 }
                 is Result.Error -> {
@@ -100,15 +87,17 @@ class StoryListViewModel @Inject constructor(
         }
     }
 
-    fun selectNewCategories(category: String) {
-        sendSelectCategoryEvent(category)
+    fun selectNewCategories(categoryName: String, categoryModel: TagTreeModel? = null) {
+        if (categoryName == selectedCategory)
+            return
+        sendSelectCategoryEvent(categoryName)
         getStoriesJob?.cancel()
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
-        selectedCategory = category
+        selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        if (category == SLIDERS_TAG_NAME)
+        if (categoryModel?.code == SLIDERS_TAG_UNIQUE_ID)
             getSliders()
         else
             getStoriesByCategory()
@@ -116,8 +105,8 @@ class StoryListViewModel @Inject constructor(
 
 
     fun getSliders() {
-        startLoading()
         showLoading = true
+        startLoading()
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
                 is Result.Success -> {
@@ -143,16 +132,16 @@ class StoryListViewModel @Inject constructor(
             return
 
         storyListEmptyStateCause.postValue(EmptyStateCause.None)
-        startLoading()
 
         showLoading = true
+        startLoading()
         getStoriesJob = storyRepositoryUseCase.getAllProducts(
             name = null,
             page = pageNum,
             pageSize = 9,
             tags = null,
             tagTrees = listOf(selectedCategory)
-        ).also { stopLoading() }.onEach { result ->
+        ).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
@@ -191,6 +180,7 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
             }
+            stopLoading()
         }.launchIn(viewModelScope)
 
     }
@@ -250,11 +240,7 @@ class StoryListViewModel @Inject constructor(
 
     fun getSelectedSlider(position: Int): BannerModel? {
         sliders.value?.let {
-            return when (position) {
-                0 -> it.last()
-                it.size + 1 -> it[0]
-                else -> it[position - 1]
-            }
+            return it[position]
         }
         return null
     }
