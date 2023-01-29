@@ -7,6 +7,7 @@ import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
@@ -72,13 +73,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllStoryDynamicTagTree()
     }
 
-    override suspend fun getAllProducts(
+    override fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
         tagTrees: List<String>?
-    ): Result<List<SingleStory>> {
+    ): Flow<Result<List<SingleStory>>> {
         return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
     }
 

@@ -10,6 +10,7 @@ import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.StoryDataSource
@@ -54,7 +55,8 @@ class StoryModule {
         bannerApiService: BannerApiService,
         authApiService: AuthApiService,
         storyPreferences: StoryPreferences,
-        cacher: Cacher
+        cacher: Cacher,
+        storyDAO: StoryDAO
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
             storyApiService,
@@ -62,12 +64,14 @@ class StoryModule {
             bannerApiService,
             authApiService,
             storyPreferences,
-            cacher
+            cacher,
+            storyDAO
         )
 
     @Provides
     fun provideCachedStoryDataSource(
-        cacher: Cacher
+        cacher: Cacher,
+        storyDAO: StoryDAO
     ): CachedStoryDataSource =
-        CachedStoryDataSource(cacher)
+        CachedStoryDataSource(cacher, storyDAO)
 }

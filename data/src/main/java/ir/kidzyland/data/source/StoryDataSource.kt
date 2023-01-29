@@ -1,9 +1,11 @@
 package ir.kidzyland.data.source
 
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
@@ -11,6 +13,8 @@ import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -113,14 +117,27 @@ class StoryDataSource @Inject constructor(
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
         remoteStoryDataSource.getAllStoryDynamicTagTree()
 
-    suspend fun getAllProducts(
+    fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
         tagTrees: List<String>?
-    ): Result<List<SingleStory>> {
-        return remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+    ): Flow<Result<List<SingleStory>>> {
+        return flow {
+            if (page == 1) {
+                when(val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])){
+                    is Result.Error ->{
+                        emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+                    }
+                    else -> {
+                        emit(cachedData)
+                    }
+                }
+            }
+            emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+        }
+
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {

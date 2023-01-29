@@ -98,7 +98,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         summaryFile = summaryFile,
         text = text,
         isFaved = isFaved,
-        durationTime = durationTime
+        durationTime = durationTime,
+        category = category
     )
 }
 

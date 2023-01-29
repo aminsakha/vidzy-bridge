@@ -12,7 +12,7 @@ data class StoryModel(
     val imagesGallery: List<String>?,
     val storyCollectionId: Long?,
     val tags: List<String>?,
-    val timelineId: Long,
+    val timelineId: Long?,
     val hasSubscription: Boolean,
     val audioFile: String?,
     val audioTitle: String?,
@@ -29,7 +29,8 @@ data class StoryModel(
     val text: String?,
     val type: ProductType = ProductType.SingleStory,
     var isFaved: Boolean = false,
-    val durationTime : String?
+    val durationTime : String?,
+    val category: String?
 ) : Parcelable {
 
     //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription

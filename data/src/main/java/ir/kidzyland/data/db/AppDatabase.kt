@@ -5,14 +5,16 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.kidzyland.data.db.dao.FavDAO
+import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.models.entity.FavEntity
+import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 
 
 @Database(
-    entities = [UserEntity::class, FavEntity::class],
-    version = 2,
+    entities = [UserEntity::class, FavEntity::class, StoryEntity::class],
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,12 +23,21 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favDAO(): FavDAO
 
+    abstract fun storyDAO(): StoryDAO
+
 
     companion object {
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("CREATE TABLE FavEntity (postId INTEGER NOT NULL, PRIMARY KEY(postId))")
             }
+        }
+
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE  StoryEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL, 'has_subscription' INTEGER, 'audio_title' TEXT, 'cover_image' TEXT, 'narrators' TEXT, 'persian_name' TEXT, preview_image TEXT, 'is_faved' INTEGER, 'category' TEXT, PRIMARY KEY(id))")
+            }
+
         }
     }
 

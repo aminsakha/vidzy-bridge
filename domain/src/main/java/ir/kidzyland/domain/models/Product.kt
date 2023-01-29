@@ -8,7 +8,7 @@ sealed class Product {
     abstract val imagesGallery: List<String>?
     abstract val storyCollectionId: Long?
     abstract val tags: List<String>?
-    abstract val timelineId: Long
+    abstract val timelineId: Long?
     abstract val hasSubscription: Boolean
     abstract val audioFile: String?
     abstract val audioTitle: String?

@@ -6,7 +6,9 @@ import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
@@ -31,7 +33,8 @@ class RemoteStoryDataSource @Inject constructor(
     private val bannerApiService: BannerApiService,
     private val authApiService: AuthApiService,
     private val storyPreferences: StoryPreferences,
-    private val cacher: Cacher
+    private val cacher: Cacher,
+    private val storyDAO: StoryDAO
 ) {
 
 
@@ -366,7 +369,10 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories.let { items ->
-                    return Result.Success(items.map { it.toDomain() })
+                    val mappedItems = items.map { it.toDomain() }
+                    if (page == 1)
+                        storyDAO.insertAll(mappedItems.map { it.toEntity(tagTrees?.get(0) ?: "") })
+                    return Result.Success(mappedItems)
                 }
             }
             is NetworkResponse.ApiError -> {
