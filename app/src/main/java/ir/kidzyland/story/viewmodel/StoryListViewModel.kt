@@ -26,7 +26,8 @@ class StoryListViewModel @Inject constructor(
     BaseViewModel() {
 
     companion object {
-        private const val SLIDERS_TAG_UNIQUE_ID = "63d623e1358f6"
+        private const val SLIDERS_SANDBOX_TAG_UNIQUE_ID = "63d623e1358f6"
+        private const val SLIDERS_PRODUCTION_TAG_UNIQUE_ID = "63d761f9f3478"
     }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
@@ -97,7 +98,7 @@ class StoryListViewModel @Inject constructor(
         clearAdapter.value = true
         selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        if (categoryModel?.code == SLIDERS_TAG_UNIQUE_ID)
+        if (categoryModel?.code == SLIDERS_PRODUCTION_TAG_UNIQUE_ID)
             getSliders()
         else
             getStoriesByCategory()
