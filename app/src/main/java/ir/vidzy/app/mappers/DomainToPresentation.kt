@@ -203,19 +203,5 @@ internal fun FilmBanner.toPresentation(): FilmBannerModel {
     return FilmBannerModel(entityId, postId, imageHash, gifHash, jsonAnimationHash, link, order)
 }
 
-internal fun Film.toPresentation(): FilmModel {
-    return FilmModel(
-        postId,
-        entityId,
-        type,
-        name,
-        description,
-        price,
-        hasSubscription,
-        thumbnail,
-        isFaved,
-        ageRange,
-        publishYear,
-        order
-    )
-}
+
+
