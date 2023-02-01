@@ -59,4 +59,12 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.changeVideoForStream(produceLink, videoId)
     }
 
+    override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
+        return videoDataSource.getFilmsBanners()
+    }
+
+    override suspend fun getAllFilms(filmName:String , page: Int, pageSize: Int): Result<List<Video>> {
+        return videoDataSource.getAllFilms(filmName,page, pageSize)
+    }
+
 }

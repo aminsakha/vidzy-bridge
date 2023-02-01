@@ -368,6 +368,14 @@
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
     </style>
 
+    <!--Search-->
+    <style name="EditText.SearchFilm">
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:background">@color/search_box_bg</item>
+        <item name="android:gravity">right|center_vertical</item>
+        <item name="android:hint">@string/search_text_hint</item>
+    </style>
+
     <!--Subscription-->
     <style name="Button.Voucher">
         <item name="android:minWidth">10dp</item>

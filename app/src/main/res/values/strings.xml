@@ -124,7 +124,6 @@
     <string name="season_there_is_problem">مشکلی پیش آمده است ! نمی توانید این صفحه را مشاهده کنید. </string>
 
 
-
     <!--Single Video-->
     <string name="video_added_to_favourite">رفت تو لیست کارتون‌هایی که دوست داری</string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
@@ -177,8 +176,6 @@
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">کاربر گرامی،مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کنید.</string>
-
-
 
 
     <!--grid video list activity -->

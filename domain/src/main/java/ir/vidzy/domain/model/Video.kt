@@ -11,7 +11,10 @@ data class Video(
     override val hasSubscription: Boolean,
     override val thumbnail: String?,
     val isFaved: Boolean,
-    val videoHash: String?
+    val videoHash: String?,
+    val ageRange: Int?,
+    val publishYear: Long?,
+    val order: Long
 ) : Product()
 
 data class VideoGroup(val title: String, val items: List<Video>)
