@@ -384,7 +384,8 @@ class SingleVideoViewModel @Inject constructor(
     fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
-            when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
+            when (val result =
+                videoRepositoryUseCase.registerVideoForStream(entityId, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false

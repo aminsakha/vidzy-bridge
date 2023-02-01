@@ -51,8 +51,8 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.getHomePageData(page)
 
 
-    override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
-        return videoDataSource.registerVideoForStream(videoId)
+    override suspend fun registerVideoForStream(videoId: Long , flavor: String): Result<Stream> {
+        return videoDataSource.registerVideoForStream(videoId , flavor)
     }
 
     override suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream> {

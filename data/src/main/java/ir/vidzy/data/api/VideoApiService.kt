@@ -103,7 +103,7 @@ interface VideoApiService {
      */
     @GET("api/product/getAllProducts")
     suspend fun getFreeVideos(
-        @Query("offset") offset: Int ,
+        @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("priceFrom") priceFrom: Int,
         @Query("priceTo") priceTo: Int
@@ -116,7 +116,7 @@ interface VideoApiService {
     @GET("api/product/getUserProductFavoriteList")
     suspend fun getFavourites(
         @Query("offset") offset: Int,
-        @Query("size") pageSize: Int= 50,
+        @Query("size") pageSize: Int = 50,
     ): GenericResponse<VideoItem>
 
     @NeedAuthentication
@@ -145,6 +145,7 @@ interface VideoApiService {
     suspend fun registerVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
+        @Query("marketType") flavor: String,
         @Query("progressive") progressive: Boolean = false,
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItem>

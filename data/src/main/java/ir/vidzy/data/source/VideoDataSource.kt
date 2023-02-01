@@ -198,8 +198,9 @@ class VideoDataSource @Inject constructor(
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
-        return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
+    suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream> {
+        return when (val response =
+            videoApiService.registerVideo(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken

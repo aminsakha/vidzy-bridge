@@ -31,7 +31,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
-    suspend fun getHomeData (page: Int) = iVideoRepository.getHomeData(page)
+    suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) =
         iVideoRepository.searchForVideo(page, videoName)
@@ -43,8 +43,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long) =
-        iVideoRepository.registerVideoForStream(videoId)
+    suspend fun registerVideoForStream(videoId: Long, flavor: String) =
+        iVideoRepository.registerVideoForStream(videoId , flavor)
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)

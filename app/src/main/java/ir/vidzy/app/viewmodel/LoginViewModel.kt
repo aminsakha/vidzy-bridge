@@ -561,7 +561,7 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE , BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
