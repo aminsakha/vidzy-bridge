@@ -82,6 +82,8 @@
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
     <string name="login_username_field_title">نام فرزند خود را وارد نمایید</string>
     <string name="login_avatar_list_title">تصویر مورد علاقه کودک را انتخاب نمایید</string>
+    <string name="login_your_child_name">نام فرزند شما</string>
+
 
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>

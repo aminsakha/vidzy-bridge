@@ -142,6 +142,7 @@ interface VideoApiService {
     suspend fun registerVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
+        @Query("marketType") flavor: String,
         @Query("progressive") progressive: Boolean = false,
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItem>
