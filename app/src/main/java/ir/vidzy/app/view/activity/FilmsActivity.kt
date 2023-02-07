@@ -99,7 +99,7 @@ class FilmsActivity : BaseActivity() {
             })
         }
 
-        closeBtn.setVidzyClickListener {
+        btnBack.setVidzyClickListener {
             onBackPressed()
         }
 

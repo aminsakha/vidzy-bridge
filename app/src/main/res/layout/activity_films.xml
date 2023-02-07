@@ -13,47 +13,80 @@
         app:srcCompat="@drawable/bg_background"
         android:scaleType="centerCrop"/>
 
-
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/vidzyIcon"
-        style="@style/ImageButton"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        app:ib_icon="@drawable/ic_vidzy_white"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-
-
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/closeBtn"
-        style="@style/ImageButton.Small"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        app:ib_icon="@drawable/ic_close_white"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="@id/vidzyIcon"
-        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/bannersList"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingRight="@dimen/margin_padding_xNormal"
-        android:visibility="visible"
-        app:layout_constraintTop_toBottomOf="@id/vidzyIcon"/>
+        android:layout_height="match_parent">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/filmsList"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:paddingRight="@dimen/margin_padding_xxNormal"
-        android:requiresFadingEdge="vertical"
-        android:scrollbarStyle="outsideOverlay"
-        android:verticalScrollbarPosition="right"
-        style="@style/collection_scrollbar_style"
-        app:layout_constraintTop_toBottomOf="@id/bannersList"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/appBarLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/transparent">
+
+            <com.google.android.material.appbar.CollapsingToolbarLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll|enterAlwaysCollapsed">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/btnBack"
+                        style="@style/ImageButton.Small"
+                        android:layout_marginLeft="@dimen/margin_padding_small"
+                        app:ib_icon="@drawable/ic_close_white"
+                        app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
+                        app:layout_constraintLeft_toLeftOf="parent"
+                        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
+
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/vidzyIcon"
+                        style="@style/ImageButton"
+                        android:layout_marginTop="@dimen/margin_padding_xNormal"
+                        android:layout_marginRight="@dimen/margin_padding_small"
+                        app:ib_icon="@drawable/ic_vidzy_white"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/bannersList"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingRight="@dimen/margin_padding_xNormal"
+                        android:visibility="visible"
+                        android:layout_marginTop="@dimen/margin_padding_xxxNormal"
+                        app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintLeft_toLeftOf="parent"/>
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/filmsList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingRight="@dimen/margin_padding_xxNormal"
+                android:requiresFadingEdge="vertical"
+                android:scrollbarStyle="outsideOverlay"
+                android:verticalScrollbarPosition="right"
+                style="@style/collection_scrollbar_style" />
+        </FrameLayout>
+
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
 
 
     <com.airbnb.lottie.LottieAnimationView

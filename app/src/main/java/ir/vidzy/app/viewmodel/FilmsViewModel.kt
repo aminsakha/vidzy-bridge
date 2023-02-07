@@ -43,10 +43,14 @@ class FilmsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = videoRepositoryUseCase.getFilmsBanners()) {
                 is ir.vidzy.domain.base.Result.Success -> {
-                    filmBanners.postValue(result.data.map { item -> item.toPresentation() }
-                        .toMutableList())
 
-                    ir.kidzy.logger.Logger.d("javad", "banner result is :   ${result.data.size}")
+                    result.data[0].let {
+                        filmBanners.postValue(
+                            arrayListOf(it.toPresentation())
+                                .toMutableList()
+                        )
+                    }
+
                 }
                 is ir.vidzy.domain.base.Result.Error -> {
 

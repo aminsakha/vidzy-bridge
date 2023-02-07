@@ -203,8 +203,8 @@
 
     <!--Films-->
     <dimen name="films_search_box_height">40dp</dimen>
-    <dimen name="film_banner_item_width">280dp</dimen>
-    <dimen name="film_banner_item_height">105dp</dimen>
+    <dimen name="film_banner_item_width">450dp</dimen>
+    <dimen name="film_banner_item_height">169dp</dimen>
 
 
     <!--Collection-->
