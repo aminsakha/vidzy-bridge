@@ -1,0 +1,9 @@
+rootProject.name = "Story"
+include ':app'
+include ':logger'
+include ':keyboardvisibility'
+include ':domain'
+include ':data'
+include ':slider'
+include ':shadowLayout'
+include ':connectivitymanager'

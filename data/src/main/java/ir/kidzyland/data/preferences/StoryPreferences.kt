@@ -1,0 +1,170 @@
+package ir.kidzyland.data.preferences
+
+import android.content.SharedPreferences
+import android.text.TextUtils
+import javax.inject.Inject
+
+class StoryPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
+
+    companion object {
+        private const val PREF_KEY_ID = "Pref_key_id"
+        private const val PREF_USER_TOKEN = "Pref_user_token"
+        private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
+
+        private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
+
+        //save logged in user data
+        private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
+        private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
+
+
+        //check for update
+        private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
+
+        //promote updating metaData
+        private const val PREF_UPDATE_AGE_COUNTER = "Pref_update_age_counter"
+
+
+        //saved firebase token
+        private const val PREF_FIREBASE_TOKEN = "Pref_firebase_token"
+
+
+        // rate in market
+        private const val PREF_MARKET_RATE_COUNTER = "Pref_rate_counter"
+        private const val PREF_MARKET_RATE_TIMER = "Pref_rate_timer"
+        private const val PREF_MARKET_RATE_ONCE = "Pref_rate_once"
+
+        private val expireTolerance = 60 * 1000 // 1 min
+
+    }
+
+    private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
+        val editor = edit()
+        operation(editor)
+        editor.apply()
+    }
+
+
+    /**
+     * Authentication
+     */
+    var keyId: String?
+        get() = sharedPreferences.getString(PREF_KEY_ID, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_KEY_ID, value)
+        }
+
+    var userToken: String?
+        get() = sharedPreferences.getString(PREF_USER_TOKEN, null)
+        private set(value) = sharedPreferences.edit {
+            it.putString(PREF_USER_TOKEN, value)
+        }
+
+    var refreshToken: String?
+        get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
+        private set(value) = sharedPreferences.edit {
+            it.putString(PREF_REFRESH_TOKEN, value)
+        }
+
+    private var tokenExpireTimeStamp: Long
+        get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
+        private set(value) = sharedPreferences.edit {
+            it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
+        }
+
+    fun updateToken(token: String, refreshToken: String, expireIn: Int) {
+        userToken = token
+        this.refreshToken = refreshToken
+        tokenExpireTimeStamp = System.currentTimeMillis() + expireIn * 1000
+    }
+
+
+    fun isUserLoggedIn(): Boolean {
+        return !TextUtils.isEmpty(userToken)
+    }
+
+    /**
+     * Saved logged in data
+     */
+
+    var loggedInUsername: String?
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LOGGED_IN_USERNAME, value)
+        }
+
+    var loggedInMobileNumber: String?
+        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
+        }
+
+
+    /**
+     * Market rating
+     */
+    var marketRatingCounter: Int
+        get() = sharedPreferences.getInt(PREF_MARKET_RATE_COUNTER, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_MARKET_RATE_COUNTER, value)
+        }
+
+    var marketRatingTimer: Long
+        get() = sharedPreferences.getLong(PREF_MARKET_RATE_TIMER, 0L)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_MARKET_RATE_TIMER, System.currentTimeMillis() + value * 1000)
+        }
+
+    var marketRateOnce: Boolean
+        get() = sharedPreferences.getBoolean(PREF_MARKET_RATE_ONCE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_MARKET_RATE_ONCE, value)
+        }
+
+
+    /**
+     * Promote update age
+     */
+    var updateAgeCounter: Int
+        get() = sharedPreferences.getInt(PREF_UPDATE_AGE_COUNTER, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_UPDATE_AGE_COUNTER, value)
+        }
+
+    /**
+     * Firebase
+     */
+
+    var firebaseToken: String?
+        get() = sharedPreferences.getString(PREF_FIREBASE_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_FIREBASE_TOKEN, value)
+        }
+
+
+    /**
+     * Update
+     */
+    var updateCheckedOnce: Boolean
+        get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
+        }
+
+
+    fun clearAll() {
+        sharedPreferences.edit().apply {
+            remove(PREF_KEY_ID)
+            remove(PREF_USER_TOKEN)
+            remove(PREF_REFRESH_TOKEN)
+            remove(PREF_TOKEN_EXPIRE_TIME)
+            remove(PREF_CHECKED_UPDATE_ONCE)
+            remove(PREF_FIREBASE_TOKEN)
+        }.apply()
+    }
+
+    fun isTokenExpired(): Boolean {
+        return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
+    }
+
+}

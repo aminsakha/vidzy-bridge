@@ -1,0 +1,52 @@
+package ir.kidzyland.story.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.story.R
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
+
+open class BaseViewModel : ViewModel() {
+
+    var loading = MutableLiveData<Boolean>()
+    var loadingMore = MutableLiveData<Boolean>()
+    var notLoggedIn = MutableLiveData<Boolean>()
+    var errorEvent = MutableLiveData<ErrorEvent>()
+    var messageEvent = MutableLiveData<MessageEvent>()
+
+    fun startLoading() {
+        loading.value = true
+    }
+
+    fun startLoadingMore() {
+        loadingMore.value = true
+    }
+
+    fun isLoading(): Boolean = loading.value == true || loadingMore.value == true
+
+    fun stopLoading() {
+        loading.value = false
+        loadingMore.value = false
+    }
+
+    fun isLoggedIn(): Boolean {
+        notLoggedIn.value?.let {
+            return !it
+        } ?: kotlin.run { return true }
+    }
+
+
+    fun handleError(error: Error) {
+        stopLoading()
+        when (error) {
+            is Error.NotLoggedIn, Error.TokenExpired -> {
+                notLoggedIn.value = true
+            }
+            else -> errorEvent.value = error.toEvent()
+        }
+
+    }
+}

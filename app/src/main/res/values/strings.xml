@@ -1,0 +1,153 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+
+    <string name="app_name">Parandeh</string>
+
+    <!--General-->
+    <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="not_available">این امکان فعلا در دسترس نیست</string>
+    <string name="login">ورود به حساب کاربری</string>
+    <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
+    <string name="retry">تلاش مجدد</string>
+    <string name="ok">باشه</string>
+
+    <!--errors-->
+    <string name="error_no_network">اینترنت رو چک کن</string>
+    <string name="error_no_story_found">یه قسمتی از اسم قصه رو وارد کن</string>
+    <string name="error_no_story_found_for_this_category">قصه ای پیدا نشد</string>
+    <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
+    <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
+    <string name="error_server_upgrade_required_client">برای لاگین در اپلیکیشن و استفاده از امکانات بیشتر، باید نسخه جدید رو دانلود کنی.</string>
+    <string name="error_token_expired">توکن شما منقضی شده</string>
+    <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
+    <string name="error_not_login_open_story">برای شنیدن قصه ها، اول باید وارد بشی</string>
+    <string name="error_not_login_fav_list_story">برای شنیدن قصه های مورد علاقه ات، اول باید وارد بشی</string>
+    <string name="error_not_login_profile">برای دسترسی به حساب کاربری، اول باید وارد بشی</string>
+
+    <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
+    <string name="error_server_unknown">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
+
+    <!--dialogs-->
+    <string name="be_patient">لطفا چند لحظه صبر کنید ...</string>
+    <string name="exception_catch_detail">خطایی در اجرای برنامه رخ داده است، ما این مشکل رو بررسی می کنیم و سعی می کنیم در کوتاه ترین زمان ممکن برطرف کنیم. می‌خواهید مجدد پرنده را اجرا کنید؟ </string>
+
+    <!--dialog update app-->
+    <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_app_default_description">نسخه جدید پرنده با ویژگی های زیر آماده ست</string>
+
+    <string name="dialog_logout_message">میخوای از پرنده بیای بیرون!؟</string>
+
+
+    <!--Date-->
+    <string name="some_minutes_ago" formatted="false">%s دقیقه قبل</string>
+    <string name="some_hours_ago" formatted="false">%s ساعت قبل</string>
+    <string name="some_days_ago" formatted="false">%s روز قبل</string>
+    <string name="right_now">همین الان</string>
+    <string name="yesterday">دیروز</string>
+
+
+    <!--Splash-->
+    <string name="splash_version" formatted="false">Version : %s</string>
+
+    <!--Onboarding-->
+    <string name="slide_one_title">عنوان اسلاید شماره یک</string>
+    <string name="slide_one_description">توضیحات اسلاید شماره یک</string>
+    <string name="slide_two_title">عنوان اسلاید شماره دو</string>
+    <string name="slide_two_description">توضیحات اسلاید شماره دو</string>
+
+    <!--App intro library-->
+    <string name="app_intro_skip_button">بی خیال</string>
+    <string name="app_intro_next_button">بعدی</string>
+    <string name="app_intro_back_button">قبلی</string>
+    <string name="app_intro_done_button">شروع</string>
+
+    <!--update age-->
+    <string name="dialog_update_age_description">آخر نگفتی چند سالته؟! سن وسالت رو وارد کن!</string>
+    <string name="dialog_update_age_hint">چند سالته؟</string>
+    <!--edit profile-->
+    <string name="dialog_update_profile_name_title">اسمت چیه؟</string>
+    <string name="dialog_update_profile_age_title">چند سالته؟</string>
+    <string name="dialog_update_profile_avatar_title">یه عکس رو انتخاب کن</string>
+    <string name="dialog_update_profile_confirm_button">تایید</string>
+    <string name="dialog_update_profile_no_name">لطفا نام کودک را وارد کنید</string>
+    <string name="dialog_update_profile_no_age">لطفا سن خود را وارد کنید</string>
+    <string name="dialog_update_profile_number_error">از حروف فارسی یا انگلیسی استفاده کنید</string>
+    <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
+    <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
+    <string name="profile_updated_successfully">چه عکس قشنگی انتخاب کردی!</string>
+    <string name="profile_page_update_avatar">انتخاب</string>
+
+
+
+    <!--Login-->
+    <string name="login_otp_page_title">ورود با شماره موبایل</string>
+    <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
+    <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
+    <string name="login_enter_name_hint">اسم---------------</string>
+    <string name="login_mobile_number_hint">۰۹-----------</string>
+    <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
+    <string name="login_confirm_button">ورود به پرنده</string>
+    <string name="login_validate_code_description">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده است</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال مجدد کد</string>
+    <string name="login_validate_send_code_again">ارسال مجدد</string>
+    <string name="login_successful_page_title">به پرنده خوش اومدی!</string>
+    <string name="login_successful_page_description">به پرنده خوش اومدی</string>
+    <string name="login_about_page">درباره ما</string>
+    <string name="login_privacy">حریم خصوصی</string>
+    <string name="login_choose_parent_my_dad">بابام</string>
+    <string name="login_choose_parent_my_mom">مامانم</string>
+    <string name="login_lets_go_next_step">ادامه</string>
+    <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
+    <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
+    <string name="default_username">کاربر جدید</string>
+    <string name="login_im_new_user">ثبت نام</string>
+    <string name="max_dependent_user_count">با هر شماره حداکثر می توان دو حساب کاربری ایجاد کرد</string>
+    <string name="login_enter_mobile_title">شماره همراه خود را وارد کنید</string>
+    <string name="login_username_field_title">اسم و سن کودک را وارد کنید</string>
+    <string name="login_avatar_list_title">تصویر مورد علاقه کودک را انتخاب نمایید</string>
+    <string name="login_username_error_empty">لطفا نام دلخواه خود را وارد کنید</string>
+    <string name="login_username_error_short">نام کاربری باید بیش از دو کاراکتر داشته باشد</string>
+    <string name="login_user_age_error">لطفا سن را وارد کنید</string>
+    <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
+
+    <!--login errors-->
+    <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
+    <string name="login_mobile_error_short">لطفا شماره موبایل خود را کامل وارد کنید</string>
+    <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشد</string>
+    <string name="login_mobile_error_without_zero">لطفا شماره موبایل خود را با ۰۹ وارد کنید</string>
+    <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
+    <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
+    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+
+
+    <!--Single story-->
+    <string name="story_added_to_favourite">رفت تو لیست قصه هایی که دوست داری</string>
+    <string name="story_remove_from_favourite">از لیست قصه هایی که دوست داری حذف شد</string>
+    <string name="story_share_description" formatted="false">سلام. من دارم یه قصه گوش میدم که خیلی باحاله. اسمش اینه: %s. تو هم برنامه پرنده رو نصب کن و این قصه و کلی قصه‌ی باحال دیگه رو گوش کن.</string>
+    <string name="story_share_download_description">راستی اگه هم که برنامه پرنده رو نصب نداری میتونی از اینجا نصبش کنی :</string>
+    <string name="story_play_source_error">اینترنت قطع شد؟! دوباره امتحان کن</string>
+    <string name="story_play_source_error_not_found">قصه پیدا نشد !</string>
+    <string name="story_play_source_error_forbidden">شما دسترسی به این قصه ندارید!</string>
+    <string name="story_play_unknown_error">مشکلی در پخش قصه بوجود آمد</string>
+    <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
+    <string name="story_related_not_found">مشکلی در دریافت قصه های مرتبط بوجود آمد، مجدد تلاش کنید</string>
+    <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details/</string>
+    <string name="story_deep_link_url_debug" formatted="false">https://sandbox.kidzy.land/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details/</string>
+
+
+    <!--favourites-->
+    <string name="favourites_title">قصه‌هایی که دوست داری</string>
+    <string name="favourites_not_found_error">هنوز هیچ قصه ای رو به قصه های مورد علاقه خودت اضافه نکردی</string>
+    <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
+    <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
+
+    <string name="text_story_text">از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد از لیست قصه هایی که دوست داری حذف شد</string>
+    <string name="play_story_exit_description">"یه بار دیگه بازگشت رو بزن تا بری بیرون"</string>
+
+    <!-- Search-->
+    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
+
+
+</resources>

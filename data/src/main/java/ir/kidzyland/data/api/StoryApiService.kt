@@ -1,0 +1,88 @@
+package ir.kidzyland.data.api
+
+import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.api.middleware.UseGuestToken
+import ir.kidzyland.data.models.body.AddPlayingTimeBody
+import ir.kidzyland.data.models.response.SingleStoryItem
+import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.StreamItemResponse
+import ir.kidzyland.data.models.response.adapter.GenericResponse
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
+
+interface StoryApiService {
+
+    @NeedAuthentication
+    @GET("/api/Story/GetAllAudioStories")
+    suspend fun getAllAudioStories(
+        @Query("name") query: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null
+    ): GenericResponse<StoryListResponse>
+
+
+    /**
+     * Add user story playing time
+     * @return Unit
+     */
+    @NeedAuthentication
+    @POST("/api/Story/CreateUserStoryInfo")
+    suspend fun createUserGameInfo(
+        @Body body: AddPlayingTimeBody
+    ): GenericResponse<Unit>
+
+    @GET("/api/Story/GetAllAudioStoriesForGuest")
+    suspend fun getAllAudioStoriesForGuest(
+        @Query("name") query: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null
+    ): GenericResponse<StoryListResponse>
+
+
+    @NeedAuthentication
+    @GET("/api/Story/GetSingleStory")
+    suspend fun getSingleStory(
+        @Query("id") entityId: Long
+    ): GenericResponse<SingleStoryItem>
+
+
+    @GET("/api/Story/GetSingleStoryForGuest")
+    suspend fun getSingleStoryForGuest(
+        @Query("id") entityId: Long
+    ): GenericResponse<SingleStoryItem>
+
+
+    @NeedAuthentication
+    @GET("/api/Story/GetMyFavoriteStories")
+    suspend fun getMyFavoriteStories(
+    ): GenericResponse<StoryListResponse>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("/api/Stream/RegisterFile")
+    suspend fun registerStory(
+        @Query("storyId") entityId: Long
+    ): GenericResponse<StreamItemResponse>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("/api/Story/GetSuggestedStories")
+    suspend fun getSuggestedStories(
+    ): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetAllProducts")
+    suspend fun getAllProducts(
+        @Query("name") name: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 9,
+        @Query("tags") tags: List<String>? = null,
+        @Query("tagTrees") tagTrees: List<String>? = null
+    ): GenericResponse<StoryListResponse>
+
+
+}

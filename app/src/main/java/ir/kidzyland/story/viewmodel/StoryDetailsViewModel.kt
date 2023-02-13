@@ -1,0 +1,135 @@
+package ir.kidzyland.story.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class StoryDetailsViewModel @Inject constructor(
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
+) :
+    BaseViewModel() {
+
+    enum class OpenFromPage {
+        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE
+    }
+
+    var openFromPage : OpenFromPage = OpenFromPage.LIST_PAGE
+    val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    var storyId: Long? = null
+
+
+    fun getProfile() {
+        profileRepositoryUseCase.getProfile(false).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                }
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun getOneStory(entityId: Long) {
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                storyRepositoryUseCase.getSingleStory(entityId).also { stopLoading() }) {
+                is Result.Success -> {
+                    story.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
+
+    fun favStory(story: StoryModel) {
+        if (isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (result.data.favorite) {
+                        isFav.value = true
+                        story.isFaved = true
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_add_to_favourites)
+                        favouriteRepositoryUseCases.insertFav(story.id)
+                    } else {
+                        isFav.value = false
+                        story.isFaved = false
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_remove_from_favourites)
+                        favouriteRepositoryUseCases.deleteFav(story.id)
+                    }
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    fun getFavFromDb(postId: Long) {
+        viewModelScope.launch {
+            when (val result = favouriteRepositoryUseCases.isFav(postId)) {
+                true -> {
+                    isFav.value = true
+                }
+                false -> {
+                    isFav.value = false
+                }
+            }
+        }
+    }
+
+    /**
+     * send events
+     */
+
+    fun sendClickOnShare() {
+        eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
+    }
+
+
+    fun sendOpenStoryFromListPageEvent(entityId: Long, persianName: String) {
+        eventManager.openStoryFromListPageEvent(entityId, persianName)
+    }
+
+    fun sendPlayStoryFromSearchPageEvent(entityId: Long, persianName: String) {
+        eventManager.playStoryFromSearchPageEvent(entityId, persianName)
+    }
+
+
+    fun canPlayStory():Boolean{
+        return storyRepositoryUseCase.canPlayStory()
+    }
+
+}

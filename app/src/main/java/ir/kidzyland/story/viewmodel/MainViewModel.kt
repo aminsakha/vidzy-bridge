@@ -1,0 +1,262 @@
+package ir.kidzyland.story.viewmodel
+
+import android.content.Context
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
+) :
+    BaseViewModel() {
+
+    companion object {
+        const val MIN_RAM_REQUIRED = 3200
+        const val NEW_TAG = "New"
+    }
+
+    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+
+    val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
+    val bgParentCreated : MutableLiveData<Boolean> = MutableLiveData()
+
+    val positions: MutableList<StoryPosition> = mutableListOf()
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedStory: StoryModel? = null
+    private var timeStart = 0L
+    private var timeEnd = 0L
+
+    var runAnimateForFirstTime = true
+    var touchScreenForFirstTime = false
+
+    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+
+
+    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
+
+    init {
+        timeStart = System.currentTimeMillis()
+        isMute.value = false
+        stories.value = mutableListOf()
+        showPopUp.value = false
+    }
+
+    fun getProfile() {
+        profileRepositoryUseCase.getProfile(true).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)
+
+    fun getUserAge(): Int = profileUpdated.value?.age ?: kotlin.run { 0 }
+
+    fun getUserAvatar(): String? = profileUpdated.value?.avatar
+
+
+    fun getAllAudioStoriesOfMainPage() {
+        if (isLoading())
+            return
+
+        homeDataEmptyStateCause.postValue(EmptyStateCause.None)
+        startLoading()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getHomePageStories()) {
+                is Result.Success -> {
+                    timeEnd = System.currentTimeMillis()
+                    sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
+                    if (!result.data.isNullOrEmpty()) {
+                        stories.value = result.data.map { it.toPresentation() }.sortedByDescending {
+                            it.tags?.contains(NEW_TAG)
+                        }
+                    } else {
+                        homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                    }
+                }
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.Internet -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        }
+                        is Error.NotFound -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                        }
+                        else -> {
+                            sendOpenHomePageErrorEvent()
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }
+    }
+
+
+    fun favStory(id: Long) {
+        if (isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result =
+                favouriteRepositoryUseCases.favPost(id).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (result.data.favorite) {
+                        isFav.value = true
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_add_to_favourites)
+                        favouriteRepositoryUseCases.insertFav(id)
+                    } else {
+                        isFav.value = false
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.story_details_remove_from_favourites)
+                        favouriteRepositoryUseCases.deleteFav(id)
+                    }
+                }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+    fun getFavFromDb(postId: Long) {
+        viewModelScope.launch {
+            showPopUp.value = false
+            when (val result = favouriteRepositoryUseCases.isFav(postId)) {
+                true -> {
+                    isFav.value = true
+                    showPopUp.value = true
+                }
+                false -> {
+                    isFav.value = false
+                    showPopUp.value = true
+                }
+            }
+        }
+    }
+
+
+    /**
+     * handle payment
+     */
+/*    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+        val paid = paymentUri?.getQueryParameter("paid")
+        val isFree = paymentUri?.getQueryParameter("isFree")
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
+            secondsLeft?.let { seconds ->
+                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
+                subscriptionTimeEnds = seconds.toLong()
+            }
+            subscriptionActivated.value = true
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+        } else
+            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+    }*/
+
+
+    /**
+     * start playing song
+     */
+    fun playMainIntro(context: Context) {
+        viewModelScope.launch {
+            if (MusicManager.getInstance().mediaPlayer == null) {
+                MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
+            }
+        }
+    }
+
+    fun stopMainInto() {
+        MusicManager.getInstance().stopMusic()
+    }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        clickOnMuteUnMuteButtonEvent()
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
+        }
+    }
+
+    /**
+     * send events
+     */
+
+    fun sendClickOnShare(entityId: Long, persianName: String) {
+        eventManager.clickOnShare(persianName, entityId)
+    }
+
+    fun sendOpenStoryFromHomePageEvent(entityId: Long, persianName: String) {
+        eventManager.openStoryFromHomePageEvent(entityId, persianName)
+    }
+
+    private fun sendOpenHomePageErrorEvent() {
+        eventManager.openHomePageErrorEvent()
+    }
+
+    private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
+        eventManager.openHomePageScreenTimeEvent(screenTime)
+    }
+
+    fun sendOpenLoginFromClickOnFavePagePage (){
+        eventManager.openLoginFromClickOnFavePagePage()
+    }
+
+    fun openFavePage (){
+        eventManager.openFavePage()
+    }
+
+    private fun clickOnMuteUnMuteButtonEvent (){
+        eventManager.clickOnMuteUnMuteButtonEvent()
+    }
+
+    fun canPlayStory() : Boolean {
+        return storyRepositoryUseCase.canPlayStory()
+    }
+
+
+}

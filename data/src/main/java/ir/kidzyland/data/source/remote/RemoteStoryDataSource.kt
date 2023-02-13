@@ -1,0 +1,418 @@
+package ir.kidzyland.data.source.remote
+
+import ir.kidzy.logger.Logger
+import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.api.AuthApiService
+import ir.kidzyland.data.api.BannerApiService
+import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.db.dao.StoryDAO
+import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.mappers.toEntity
+import ir.kidzyland.data.models.body.AddPlayingTimeBody
+import ir.kidzyland.data.models.body.RefreshTokenBody
+import ir.kidzyland.data.models.body.Timestamp
+import ir.kidzyland.data.models.response.SingleStoryItem
+import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
+import java.net.HttpURLConnection
+import javax.inject.Inject
+
+class RemoteStoryDataSource @Inject constructor(
+    private val storyApiService: StoryApiService,
+    private val tagTreeApiService: TagTreeApiService,
+    private val bannerApiService: BannerApiService,
+    private val authApiService: AuthApiService,
+    private val storyPreferences: StoryPreferences,
+    private val cacher: Cacher,
+    private val storyDAO: StoryDAO
+) {
+
+
+    suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
+        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
+            return Result.Success(BuildConfig.GUEST_TOKEN)
+        }
+        if (storyPreferences.refreshToken.isNullOrEmpty())
+            return Result.Error(Error.Unknown)
+
+        if (!storyPreferences.isTokenExpired()) {
+            return Result.Success(storyPreferences.userToken.toString())
+        }
+
+        return when (val response =
+            storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    storyPreferences.apply {
+                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                    }
+                    return Result.Success(it.accessToken)
+                }
+            }
+            else -> {
+                Result.Error(Error.NotLoggedIn)
+            }
+        }
+    }
+
+
+    /**
+     * Get stories list page by page
+     * @param page page number
+     */
+
+    suspend fun getStories(
+        isLoggedIn: Boolean,
+        page: Int,
+        pageSize: Int,
+        query: String?,
+        tags: List<String>?
+    ): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                isLoggedIn,
+                page,
+                pageSize,
+                query = query,
+                tags = tags
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories?.let { items ->
+
+                    return Result.Success(items.map { it.toDomain() })
+                } ?: kotlin.run {
+                    return Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun getHomePageStoriesFromServer(): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                storyPreferences.isUserLoggedIn(),
+                1,
+                50,
+                query = null,
+                tags = listOf("Homepage")
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories?.let { items ->
+                    val storyItems = items.map { it.toDomain() }
+                    cacher.saveHomePageStories(storyItems)
+                    return Result.Success(storyItems)
+                } ?: kotlin.run {
+                    return Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun getStory(
+        isLoggedIn: Boolean,
+        entityId: Long
+    ): Result<SingleStory> {
+        return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    return Result.Success(it.entity.toDomain())
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun registerStory(
+        entityId: Long
+    ): Result<StreamItem> {
+        return when (val response = storyApiService.registerStory(entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    val userToken =
+                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
+                    return Result.Success(it.toDomain(userToken))
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                }
+            }
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun getSuggestedStories(): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getSuggestedStories()) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    private suspend fun getStoriesResponseByAuthStatus(
+        isLoggedIn: Boolean,
+        page: Int,
+        pageSize: Int = 9,
+        query: String? = null,
+        tags: List<String>? = null
+    ): GenericResponse<StoryListResponse> {
+        return if (isLoggedIn)
+            storyApiService.getAllAudioStories(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
+        else
+            storyApiService.getAllAudioStoriesForGuest(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
+    }
+
+    /**
+     * Add user playing story time
+     *
+     * @param
+     * @param startTimeSeconds
+     * @param endTimeSeconds
+     *
+     */
+    suspend fun createUserGameInfo(
+        entityId: Long,
+        storyName: String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime: Long
+    ): Result<Unit> {
+
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+
+        return when (val response =
+            storyApiService.createUserGameInfo(
+                AddPlayingTimeBody(
+                    entityId,
+                    storyName,
+                    Timestamp(startTimeSeconds),
+                    Timestamp(endTimeSeconds),
+                    storyDurationTime
+                )
+            )) {
+            is NetworkResponse.Success -> {
+                Logger.d("Mehdi", "storyName =$storyName , duration = $storyDurationTime")
+                Result.Success(Unit)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * Search For stories
+     */
+    suspend fun searchForStory(page: Int, name: String): Result<List<SingleStory>> {
+        return when (val response =
+            getStoriesResponseByAuthStatus(
+                isLoggedIn = storyPreferences.isUserLoggedIn(),
+                page = page,
+                query = name
+            )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    private suspend fun getSingleStoryResponseByAuthStatus(
+        isLoggedIn: Boolean,
+        entityId: Long
+    ): GenericResponse<SingleStoryItem> {
+        return if (isLoggedIn)
+            storyApiService.getSingleStory(entityId)
+        else
+            storyApiService.getSingleStoryForGuest(entityId)
+    }
+
+    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
+        return when (val response = tagTreeApiService.getAllStoryDynamicTagTree()) {
+            is NetworkResponse.Success -> {
+                val tagTrees = response.body.entities
+                tagTrees?.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getAllProducts(
+            name = name,
+            page = page,
+            pageSize = pageSize,
+            tags = tags,
+            tagTrees = tagTrees
+        )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+                    if (page == 1)
+                        storyDAO.insertAll(mappedItems.map { it.toEntity(tagTrees?.get(0) ?: "") })
+                    return Result.Success(mappedItems)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllBanners(): Result<List<Banner>> {
+        return when (val response = bannerApiService.getAllBanners()) {
+            is NetworkResponse.Success -> {
+                val banners = response.body.entities
+                banners?.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+}

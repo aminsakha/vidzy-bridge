@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+
+    <data>
+
+        <variable
+            name="viewModel"
+            type="ir.kidzyland.story.viewmodel.LoginViewModel" />
+    </data>
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/parent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:gravity="center"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        android:orientation="vertical">
+
+
+        <TextView
+            android:id="@+id/txtPhoneTitle"
+            style="@style/LoginTitle"
+            android:text="@string/login_enter_mobile_title" />
+
+
+        <!--phone number-->
+        <EditText
+            android:id="@+id/edtLoginMobileNum"
+            style="@style/EditText.Mobile"
+            android:background="@drawable/bg_login_input"
+            android:layout_width="@dimen/login_mobile_field_width"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:hint="@string/login_mobile_number_hint"
+            android:text="@={viewModel.mobileNumber}"
+            android:textColorHint="@color/white_transparent_50"
+            />
+
+    </LinearLayout>
+
+</layout>

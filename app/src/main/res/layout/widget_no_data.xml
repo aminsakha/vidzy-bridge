@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_gravity="center"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_no_data"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_server_error" />
+
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/Text.White.Bold"
+        android:layout_marginLeft="@dimen/nodata_side_margin"
+        android:layout_marginTop="@dimen/margin_padding_huge"
+        android:layout_marginRight="@dimen/nodata_side_margin"
+        android:shadowColor="@color/black_transparent_80"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:shadowDy="5"
+        android:shadowRadius="4"
+        android:textSize="@dimen/text_size_xHeader" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/icon"
+        android:layout_width="@dimen/nodata_icon_size_width"
+        android:layout_height="@dimen/nodata_icon_size_height"
+        android:visibility="gone"
+        android:background="?android:attr/selectableItemBackground"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.7" />
+
+
+    <!--main button-->
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnLoginActionParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_xxLarge"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:padding="0dp">
+
+        <TextView
+            android:id="@+id/btnNoDataAction"
+            style="@style/Button.Primary.NoData"
+            android:layout_gravity="center"
+            android:paddingLeft="@dimen/margin_padding_large"
+            android:paddingRight="@dimen/margin_padding_large"
+            tools:text="تلاش مجدد" />
+    </com.gigamole.library.ShadowLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

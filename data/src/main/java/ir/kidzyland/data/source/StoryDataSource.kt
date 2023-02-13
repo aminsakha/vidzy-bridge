@@ -1,0 +1,148 @@
+package ir.kidzyland.data.source
+
+import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.db.dao.StoryDAO
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.cache.CachedStoryDataSource
+import ir.kidzyland.data.source.remote.RemoteStoryDataSource
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+class StoryDataSource @Inject constructor(
+    private val storyPreferences: StoryPreferences,
+    private val remoteStoryDataSource: RemoteStoryDataSource,
+    private val cachedStoryDataSource: CachedStoryDataSource
+) {
+
+    fun getToken(): String? {
+        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore")
+            BuildConfig.GUEST_TOKEN
+        else
+            storyPreferences.userToken
+    }
+
+    suspend fun refreshToken(): Result<String> =
+        remoteStoryDataSource.refreshToken(storyPreferences)
+
+
+    /**
+     * Get Stories list page by page
+     * @param page page number
+     */
+    suspend fun getStories(
+        page: Int,
+        pageSize: Int,
+        query: String?,
+        tags: List<String>?
+    ): Result<List<SingleStory>> {
+        return remoteStoryDataSource.getStories(
+            storyPreferences.isUserLoggedIn(),
+            page = page,
+            pageSize = pageSize,
+            query = query,
+            tags = tags
+        )
+    }
+
+
+    /**
+     * Get home page stories first cache
+     */
+    suspend fun getHomePageStories(): Result<List<SingleStory>> {
+        return when (val cacheResult = cachedStoryDataSource.getHomePageStories()) {
+            is Result.Success -> {
+                CoroutineScope(Dispatchers.IO).launch { remoteStoryDataSource.getHomePageStoriesFromServer() }
+                cacheResult
+            }
+            else -> {
+                remoteStoryDataSource.getHomePageStoriesFromServer()
+            }
+        }
+    }
+
+
+    /**
+     * Get searched stories
+     * @param page page number
+     */
+    suspend fun searchForStory(
+        page: Int, name: String
+    ): Result<List<SingleStory>> {
+        return remoteStoryDataSource.searchForStory(page, name)
+    }
+
+
+    suspend fun getStory(entityId: Long): Result<SingleStory> =
+        remoteStoryDataSource.getStory(
+            storyPreferences.isUserLoggedIn(), entityId
+        )
+
+    suspend fun registerStory(entityId: Long): Result<StreamItem> =
+        remoteStoryDataSource.registerStory(entityId)
+
+    suspend fun getSuggestedStories(): Result<List<SingleStory>> =
+        remoteStoryDataSource.getSuggestedStories()
+
+    suspend fun createUserGameInfo(
+        entityId: Long,
+        storyName: String,
+        startTimeSeconds: Long,
+        endTimeSeconds: Long,
+        storyDurationTime: Long
+    ): Result<Unit> =
+        remoteStoryDataSource.createUserGameInfo(
+            entityId,
+            storyName,
+            startTimeSeconds,
+            endTimeSeconds,
+            storyDurationTime
+        )
+
+    fun canPlayStory(): Boolean {
+        return if (BuildConfig.FLAVOR == "playstore") {
+            true
+        } else storyPreferences.isUserLoggedIn()
+    }
+
+    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
+        remoteStoryDataSource.getAllStoryDynamicTagTree()
+
+    fun getAllProducts(
+        name: String?,
+        page: Int,
+        pageSize: Int,
+        tags: List<String>?,
+        tagTrees: List<String>?
+    ): Flow<Result<List<SingleStory>>> {
+        return flow {
+            if (page == 1) {
+                when(val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])){
+                    is Result.Error ->{
+                        emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+                    }
+                    else -> {
+                        emit(cachedData)
+                    }
+                }
+            }
+            emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+        }
+
+    }
+
+    suspend fun getAllBanners(): Result<List<Banner>> {
+        return remoteStoryDataSource.getAllBanners()
+    }
+
+
+}

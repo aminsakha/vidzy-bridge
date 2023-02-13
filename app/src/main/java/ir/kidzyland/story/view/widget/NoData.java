@@ -1,0 +1,127 @@
+package ir.kidzyland.story.view.widget;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.constraintlayout.widget.ConstraintLayout;
+
+import ir.kidzyland.story.R;
+
+public class NoData extends FrameLayout {
+
+    private AppCompatImageView background;
+    private AppCompatImageView iconImage;
+    private TextView txtTitle;
+    private TextView button;
+    private ConstraintLayout rootParent;
+
+
+    private OnClickListener buttonClickListener;
+
+    public NoData(Context context) {
+        super(context);
+        if (!isInEditMode())
+            init();
+    }
+
+    public NoData(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        if (!isInEditMode())
+            init();
+    }
+
+    public NoData(Context context, AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        if (!isInEditMode())
+            init();
+    }
+
+    private void init() {
+        View rootLayout = inflate(getContext(), R.layout.widget_no_data, null);
+        background  = rootLayout.findViewById(R.id.bg_no_data);
+        iconImage = rootLayout.findViewById(R.id.icon);
+        txtTitle = rootLayout.findViewById(R.id.title);
+        button = rootLayout.findViewById(R.id.btnNoDataAction);
+        rootParent = rootLayout.findViewById(R.id.rootParent);
+
+        button.setOnClickListener(view -> {
+            if (buttonClickListener != null)
+                buttonClickListener.onClick(view);
+        });
+
+        addView(rootLayout);
+    }
+
+    /**
+     * Initialize NoData Component
+     *
+     * @param icon                txtIcon from material txtIcon font
+     * @param title               text
+     * @param buttonText          button text
+     * @param buttonClickListener button click listener
+     */
+    public void setData(@DrawableRes int bg, @DrawableRes int icon, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        iconImage.setVisibility(VISIBLE);
+        iconImage.setImageResource(icon);
+        background.setImageResource(bg);
+
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
+
+
+    /**
+     * @param icon  txtIcon from material txtIcon font
+     * @param title text
+     */
+    public void setData(@DrawableRes int icon, @StringRes int title) {
+        background.setVisibility(INVISIBLE);
+        iconImage.setVisibility(VISIBLE);
+        iconImage.setImageResource(icon);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setVisibility(GONE);
+        this.buttonClickListener = null;
+    }
+
+    public void setIconParentSize(int width, int height){
+        ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(width, height);
+        params.rightToRight = rootParent.getId();
+        params.leftToLeft = rootParent.getId();
+        iconImage.setLayoutParams(params);
+    }
+
+    /**
+     * @param title               text
+     * @param buttonText          button's text
+     * @param buttonClickListener Click listener
+     */
+    public void setData(@DrawableRes int bg, @StringRes int title, @StringRes int buttonText, OnClickListener buttonClickListener) {
+        background.setImageResource(bg);
+        background.setVisibility(VISIBLE);
+        iconImage.setVisibility(GONE);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
+}
+

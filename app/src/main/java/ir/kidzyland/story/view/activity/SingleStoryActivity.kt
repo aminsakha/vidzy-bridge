@@ -1,0 +1,595 @@
+package ir.kidzyland.story.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.text.TextUtils
+import android.text.method.ScrollingMovementMethod
+import android.view.View
+import android.view.ViewOutlineProvider
+import android.view.Window
+import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DefaultItemAnimator
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
+import dagger.hilt.android.AndroidEntryPoint
+import eightbitlab.com.blurview.RenderScriptBlur
+import ir.kidzy.logger.Logger
+import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import kotlinx.android.synthetic.main.activity_single_story.*
+import kotlinx.android.synthetic.main.player_control_view.*
+import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.*
+import java.util.*
+import kotlin.math.roundToInt
+
+
+@AndroidEntryPoint
+class SingleStoryActivity : BaseActivity() {
+
+    private var isPermitToRunTimer: Boolean = true
+    private lateinit var binding: ActivitySingleStoryBinding
+
+    companion object {
+        private const val EXTRA_STORY = "story_extra"
+        private const val EXTRA_STORY_ID = "story_extra_id"
+
+
+        fun playStory(context: Context, story: StoryModel) {
+            val intent = Intent(context, SingleStoryActivity::class.java)
+            intent.putExtra(EXTRA_STORY, story)
+            context.startActivity(intent)
+        }
+
+        fun playStory(context: Context, entityId: Long) {
+            val intent = Intent(context, SingleStoryActivity::class.java)
+            intent.putExtra(EXTRA_STORY_ID, entityId)
+            context.startActivity(intent)
+        }
+
+    }
+
+
+    private val viewModel: SingleStoryViewModel by viewModels()
+    private var backedOnce = false
+
+    var viewTimer = Timer()
+    var sliderJob: Job? = null
+
+    var isPermitToChangePage = true
+    var isShowingState = true
+    var pageTimer = Timer()
+    private val INTERVAL_HIDING_SLIDER: Long = 10000
+    private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        canPlayStory()
+        binding = ActivitySingleStoryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initializePlayer()
+        handleIntentData()
+        initViews()
+        initObservers()
+    }
+
+    override fun onBackPressed() {
+        if (binding.storyTextParent.isVisible())
+            animateStoryTextParent()
+        else
+            if (!backedOnce && viewModel.isSuggestedStoriesLoaded()) {
+                viewModel.showSuggested()
+                Toaster.message(this, getString(R.string.play_story_exit_description))
+                backedOnce = true
+            } else {
+                showMainActivity()
+            }
+    }
+
+
+    private fun canPlayStory() {
+        if (!viewModel.canPlayStory()) {
+            showLoginActivity(true, finish = true)
+        }
+    }
+
+    private fun handleIntentData() {
+        // get story data from intent
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_STORY)) {
+                viewModel.setStory(getParcelable(EXTRA_STORY)!!)
+            } else if (containsKey(EXTRA_STORY_ID)) {
+                viewModel.getOneStory(getLong(EXTRA_STORY_ID))
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+
+    }
+
+
+    private fun initViews() {
+
+        binding.apply {
+            blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+            blurView.clipToOutline = true
+            blurView.setupWith(playerParent)
+                .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
+                .setBlurRadius(4f)
+                .setBlurAutoUpdate(true)
+
+            retryBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
+            retryBlurView.clipToOutline = true
+            retryBlurView.setupWith(retryBlurView)
+                .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
+                .setBlurRadius(20f)
+                .setBlurAutoUpdate(true)
+
+            blurView.setOnClickListener() {
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
+            }
+
+            storyTextParent.setOnClickListener() {
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
+            storyText.setOnClickListener() {
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
+
+
+            // set image to background
+            val picture = viewModel.storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+
+            // create responsive slider
+            //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
+            val width =
+                resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
+            val params = storiesSlider.layoutParams
+            params.height = (width.roundToInt() / 1.78).roundToInt()
+            storiesSlider.layoutParams = params
+
+            storyTitle.text = viewModel.getStoryTitle()
+
+            btnStoryText.setStoryClickListener {
+                animateStoryTextParent()
+                toggleShowingPlayMode(true)
+                createDelayForHidingSlider()
+            }
+            storyText.movementMethod = ScrollingMovementMethod()
+
+
+            btnBack.setStoryClickListener {
+                onBackPressed()
+            }
+
+
+            storiesSlider.setOnPageChanged {
+
+                CoroutineScope(Dispatchers.Main).launch {
+                    binding.storyView.setShowMultiWindowTimeBar(false)
+                }
+            }
+
+            val rowCount = 5
+            val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
+            suggestedStoriesList.layoutManager = layoutManager
+            suggestedStoriesList.itemAnimator = DefaultItemAnimator()
+            suggestedStoriesList.setHasFixedSize(true)
+            val itemWidth =
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                ) - resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxLarge
+                )) / rowCount
+            suggestedStoriesList.adapter =
+                SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    hideSuggestedStories()
+                    toggleShowingPlayMode(true)
+                    removeSystemUi(window)
+                    viewModel.clickOnSuggestedStoryEvent(
+                        story.entityId,
+                        story.persianName.toString()
+                    )
+                    viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
+                    viewModel.setStory(story)
+                    viewModel.getStory()
+                })
+
+            storiesSlider.setItemClickListener { adapterView, view, i, l ->
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
+            }
+
+            storiesSlider.setOnViewPagerClicked {
+                toggleShowingPlayMode(!isShowingState)
+                if (isShowingState) {
+                    createDelayForHidingSlider()
+                }
+            }
+
+        }
+
+        updateSeekBarPlayer()
+    }
+
+    private fun animateStoryTextParent() {
+        if (binding.storyTextParent.isFade()) {
+            binding.storyTextParent.show()
+            binding.storiesSlider.fade()
+            suggestedStoriesList.gone()
+            YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
+        } else {
+            YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
+            binding.storyTextParent.gone()
+            if (!viewModel.suggestedIsShow)
+                binding.storiesSlider.unFade()
+            else
+                binding.suggestedStoriesList.show()
+        }
+    }
+
+    private fun hideStoryTextParent() {
+        if (binding.storyTextParent.isVisible()) {
+            YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
+            binding.storyTextParent.gone()
+        }
+    }
+
+
+    private fun setStory(story: StoryModel?) {
+        story?.let {
+            createDelayForHidingSlider()
+            backedOnce = false
+            viewModel.updateStory(it)
+            binding.storyTitle.text = viewModel.getStoryTitle()
+            if (!TextUtils.isEmpty(viewModel.getStoryText())) {
+                viewModel.getStoryText()?.let { text ->
+                    binding.storyText.text = text.htmlToString()
+                }
+            }
+
+            // set image to background
+            val picture = viewModel.storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+
+            if (!viewModel.getStorySliders().isNullOrEmpty())
+                viewModel.getStorySliders()?.let { slides ->
+                    binding.storiesSlider.removeAllViews()
+                    binding.storiesSlider.addSlides(slides.map { imageHash ->
+                        Slide(createImageUrlFromHash(imageHash))
+                    })
+
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(binding.storiesSlider)
+                    binding.storiesSlider.unFade()
+                }
+            else
+                viewModel.getStoryImage()?.let { image ->
+                    val imageList = listOf(image)
+                    binding.storiesSlider.removeAllViews()
+                    binding.storiesSlider.addSlides(imageList.map {
+                        Slide(createImageUrlFromHash(image))
+                    })
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(binding.storiesSlider)
+                    binding.storiesSlider.unFade()
+                }
+
+
+            // check lock state
+            /*     if (viewModel.isVideoLocked()) {
+                     setLockedState()
+                 } else {
+                     setNotLockedState()
+                 }*/
+
+        }
+        removeSystemUi(window)
+
+    }
+
+
+/*    private fun setLockedState() {
+        binding.videoLoading.stop()
+        binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
+        binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+    }*/
+
+    private fun setNotLockedState() {
+
+    }
+
+    private fun setNotPlayVideo() {
+        binding.storyView.setBackgroundResource(R.color.black_transparent_40)
+    }
+
+/*    private fun showBuySubscriptionDialog() {
+        if (viewModel.isUserLoggedIn()) {
+            viewModel.sendOpenSubscriptionFromSinglePage()
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
+        } else
+            showLoginActivity(true)
+    }*/
+
+
+    /**
+     * Player
+     */
+    private fun initializePlayer() {
+        viewModel.initialPlayer(this)
+        binding.storyView.apply {
+            player = viewModel.getPlayer()
+            exo_stop.setOnClickListener {
+                viewModel.stopPlayer()
+            }
+
+            exo_play.setOnClickListener {
+                viewModel.playStory()
+            }
+
+        }
+    }
+
+
+    private fun hideSystemUi() {
+        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+
+    /**
+     * Observers
+     */
+    private fun initObservers() {
+/*        viewModel.notLoggedIn.observe(this) { notLogin ->
+            if (notLogin)
+                showLoginActivity(true)
+        }*/
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.registerError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
+
+        viewModel.getStoryError.observe(this) { registerError ->
+            if (registerError) {
+                retryBlurView.setOnClickListener {
+                    viewModel.getStory()
+                }
+                retryBlurView.show()
+            } else {
+                retryBlurView.gone()
+            }
+        }
+
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.storyIsLoading.observe(this) { isLoading ->
+            Logger.d("Story is Loading")
+            //binding.videoLoading.changeState(it)
+
+        }
+
+        viewModel.slideIsLoading.observe(this) { isLoading ->
+            if (isLoading)
+                binding.loading.start()
+            else {
+                binding.loading.stop()
+                removeSystemUi(window)
+            }
+        }
+
+        viewModel.showSuggestedView.observe(this) { isShow ->
+            if (isShow) {
+                binding.suggestedStoriesList.adapter?.let {
+                    if (viewModel.isSuggestedStoriesLoaded()) {
+                        (it as SuggestedStoryAdapter).clear()
+                        it.addAll(viewModel.suggestedStories)
+                    }
+                }
+                hideStoryTextParent()
+                showSuggestedStories()
+            }
+        }
+
+        viewModel.needSubscription.observe(this) { locked ->
+            if (locked) {
+                //binding.videoLoading.stop()
+                setNotPlayVideo()
+                //setLockedState()
+            } else {
+                setNotLockedState()
+            }
+        }
+
+        viewModel.storyIsPlaying.observe(this) { isPlaying ->
+            Logger.d("Story is Playing : $isPlaying")
+            if (isPlaying) {
+                //binding.storyView.show()
+                hideSuggestedStories()
+                keepScreenOn()
+                createDelayForHidingSlider()
+            } else {
+                disableKeepScreenOn()
+            }
+        }
+
+        viewModel.story.observe(this) {
+            setStory(it)
+        }
+    }
+
+    private fun showSuggestedStories() {
+        viewModel.suggestedIsShow = true
+        viewModel.pausePlayer()
+        try {
+            if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
+                binding.suggestedStoriesList.show()
+                binding.storiesSlider.fade()
+                YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.suggestedStoriesList)
+            }
+        } catch (e: Exception) {
+        }
+        removeSystemUi(window)
+    }
+
+    private fun hideSuggestedStories() {
+        viewModel.suggestedIsShow = false
+        try {
+            if (binding.suggestedStoriesList.isVisible()) {
+                YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.suggestedStoriesList)
+                binding.suggestedStoriesList.gone()
+                binding.storiesSlider.unFade()
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            delay(100)
+            MusicManager.getInstance().pauseMusic()
+        }
+        hideSystemUi()
+        if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
+            viewModel.getStory()
+        }
+
+    }
+
+    override fun onPause() {
+        super.onPause()
+        viewModel.pausePlayer()
+    }
+
+
+    override fun onDestroy() {
+        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
+        super.onDestroy()
+    }
+
+    fun toggleShowingPlayMode(show: Boolean) {
+        resizeSlider(binding.storiesSlider, show)
+        if (show) {
+            isShowingState = true
+            binding.btnBack.show()
+            binding.storyView.show()
+            binding.btnStoryText.show()
+            binding.storyTitle.show()
+            binding.backGroundBottom.show()
+            binding.backGroundTop.show()
+        } else {
+            isShowingState = false
+            binding.btnBack.gone()
+            binding.storyView.gone()
+            binding.btnStoryText.hide()
+            binding.storyTitle.gone()
+            binding.backGroundBottom.gone()
+            binding.backGroundTop.gone()
+        }
+        removeSystemUi(window)
+    }
+
+    fun removeSystemUi(window: Window) {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+
+    // resize slider view
+    private fun resizeSlider(view: View, showState: Boolean) {
+        var scaleX = 1.1f
+        var scaleY = 1.1f
+        if (showState) {
+            scaleX = 1f
+            scaleY = 1f
+        }
+        view.animate().scaleX(scaleX).scaleY(scaleY)
+    }
+
+    //preventing player seekbar from lagging after INTERVAL_UPDATING_SEEKBAR seconds
+    private fun updateSeekBarPlayer() {
+        lifecycleScope.launch() {
+            delay(INTERVAL_UPDATING_SEEKBAR)
+
+            binding.storyView.setShowMultiWindowTimeBar(false)
+            updateSeekBarPlayer()
+
+        }
+    }
+
+
+    // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
+    private fun createDelayForHidingSlider() {
+        if (isPermitToRunTimer) {
+            isPermitToRunTimer = false
+            sliderJob = lifecycleScope.launch {
+                delay(INTERVAL_HIDING_SLIDER)
+                isPermitToRunTimer = true
+                // do your work
+                toggleShowingPlayMode(false)
+            }
+        } else {
+            sliderJob?.cancel()
+            isPermitToRunTimer = true
+            createDelayForHidingSlider()
+        }
+    }
+
+
+}
