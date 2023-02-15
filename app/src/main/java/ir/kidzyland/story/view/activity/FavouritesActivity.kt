@@ -15,20 +15,20 @@ import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
 
     companion object {
-
         fun showFaves(context: Context) {
             context.startActivity(Intent(context, FavouritesActivity::class.java))
         }
-
     }
-
 
     private val viewModel: FavouritesViewModel by viewModels()
     private lateinit var binding: ActivityFavouritesBinding
@@ -60,7 +60,11 @@ class FavouritesActivity : BaseActivity() {
                 )) / rowCount
             favouritesList.adapter =
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    StoryDetailsActivity.showStory(this@FavouritesActivity, story, openFromFave = true)
+                    StoryDetailsActivity.showStory(
+                        this@FavouritesActivity,
+                        story,
+                        openFromFave = true
+                    )
                 })
 
             btnBack.setStoryClickListener {
@@ -77,10 +81,7 @@ class FavouritesActivity : BaseActivity() {
                     (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
                 )
             }
-
-
         }
-
     }
 
     private fun initObservers() {
@@ -107,11 +108,8 @@ class FavouritesActivity : BaseActivity() {
             } else
                 binding.btnScrollDown.gone()
             if (!stories.isNullOrEmpty()) {
-                binding.birdsImage.show()
                 binding.favouritesList.adapter?.let { (it as GridFavListAdapter).addAll(stories) }
-            } else
-                binding.birdsImage.gone()
-
+            }
         }
 
         viewModel.favesListEmptyStateCause.observe(this) { state ->
@@ -126,11 +124,9 @@ class FavouritesActivity : BaseActivity() {
                 hideNoData()
         }
 
-
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
         }
-
     }
 
     private fun showInternetError() {
@@ -142,7 +138,6 @@ class FavouritesActivity : BaseActivity() {
             binding.favouritesNoData.gone()
             viewModel.resetData()
         }
-        binding.birdsImage.gone()
         binding.favouritesNoData.show()
     }
 
@@ -155,16 +150,14 @@ class FavouritesActivity : BaseActivity() {
             binding.favouritesNoData.gone()
             viewModel.resetData()
         }
-        binding.birdsImage.gone()
         binding.favouritesNoData.show()
     }
 
     private fun showNoDataView() {
         binding.favouritesNoData.setData(
-            R.drawable.ic_no_fav_story,
+            R.drawable.ic_no_fav_story_2,
             R.string.favourites_not_found_error
         )
-        binding.birdsImage.gone()
         binding.favouritesNoData.show()
     }
 
@@ -187,5 +180,4 @@ class FavouritesActivity : BaseActivity() {
         else
             binding.playMute.setIcon(R.drawable.ic_play_music)
     }
-
 }
