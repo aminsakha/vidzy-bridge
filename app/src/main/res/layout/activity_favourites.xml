@@ -64,7 +64,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        tools:listitem="@layout/row_grid_fav" />
+        tools:listitem="@layout/row_grid_fav_card" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/favouritesNoData"
