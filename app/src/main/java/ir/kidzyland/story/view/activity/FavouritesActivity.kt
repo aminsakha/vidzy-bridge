@@ -155,7 +155,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun showNoDataView() {
         binding.favouritesNoData.setData(
-            R.drawable.ic_no_fav_story_2,
+            R.drawable.ic_no_fav_story,
             R.string.favourites_not_found_error
         )
         binding.favouritesNoData.show()
