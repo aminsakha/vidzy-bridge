@@ -46,6 +46,13 @@
     <!--    SearchBox-->
     <color name="search_box_bg">#3893FF</color>
 
+    <!--    Collection-->
+    <color name="collection_age_range_cyan">#17EECD</color>
+    <color name="collection_age_range_pink">#FF75C4</color>
+    <color name="collection_age_range_purple">#B43BFF</color>
+    <color name="collection_age_range_yellow">#FFC738</color>
+
+
     <!--*** Default material pallet ****-->
 
     <!--Black Transparent-->

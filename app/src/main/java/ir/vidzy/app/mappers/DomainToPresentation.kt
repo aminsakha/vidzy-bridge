@@ -51,7 +51,8 @@ fun Serial.toPresentation(): SerialModel {
     return SerialModel(
         id = entityId,
         name = name,
-        image = thumbnail
+        image = thumbnail,
+        ageRange = ageRange
     )
 }
 

@@ -8,5 +8,6 @@ data class Serial(
     override val description: String?,
     override val price: Int,
     override val hasSubscription: Boolean,
-    override val thumbnail: String?
+    override val thumbnail: String?,
+    val ageRange:Int
 ) : Product()

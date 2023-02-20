@@ -3,19 +3,16 @@ package ir.vidzy.app.view.activity
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.CharactersAdapter
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -27,6 +24,13 @@ class CollectionActivity : BaseActivity() {
 
     private val viewModel: CollectionViewModel by viewModels()
 
+    private lateinit var collectionAdapter: CollectionListAdapter
+
+    private var selectedAgeRange: AgeRange = AgeRange.NONE
+    private val collectionItems: ArrayList<SerialModel> = arrayListOf()
+
+    val isBannerTypeUI: Boolean =
+        BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +43,17 @@ class CollectionActivity : BaseActivity() {
 
     private fun initViews() {
 
+        if (!isBannerTypeUI) {
+
+            bannerAgeRangeHolder_2_5.gone()
+            bannerAgeRangeHolder_6_9.gone()
+            bannerAgeRangeHolder_10_plus.gone()
+        } else {
+            ageRangeHolder_2_5.gone()
+            ageRangeHolder_6_9.gone()
+            ageRangeHolder_10_plus.gone()
+        }
+
         viewModel.enterCollectionActivity()
         val rowCount = 5
         val layoutManager = RtlGridLayoutManager(this, rowCount)
@@ -47,10 +62,23 @@ class CollectionActivity : BaseActivity() {
         collectionList.setHasFixedSize(true)
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
-        collectionList.adapter =
-            CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
-            })
+
+        collectionAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
+        })
+
+        val bannerWidth =
+            (windowManager.defaultDisplay.width - 3 * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) - 2 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_xNormal
+            ) - 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / 2.8
+        val bannerHeight = bannerWidth / 3
+
+        bannerPic_6_9.layoutParams.height = bannerHeight.toInt()
+        bannerPic_2_5.layoutParams.height = bannerHeight.toInt()
+        bannerPic_10_plus.layoutParams.height = bannerHeight.toInt()
+
+        collectionList.adapter = collectionAdapter
+
         collectionList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
@@ -61,6 +89,154 @@ class CollectionActivity : BaseActivity() {
         btnBack.setVidzyClickListener {
             finish()
         }
+
+        // buttons
+        ageRangeHolder_2_5.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_2_5) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange in 2..5)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_2_5
+                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_2_5)
+                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            }
+        }
+
+        ageRangeHolder_10_plus.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange >= 10)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_10_PLUS
+                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_10_plus)
+                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            }
+        }
+
+        ageRangeHolder_6_9.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_6_9) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange in 6..9)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_6_9
+                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_6_9)
+                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
+            }
+        }
+
+
+        // banners
+        bannerAgeRangeHolder_2_5.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_2_5) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange in 2..5)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_2_5
+                imageAgaRange_2_5.background = getDrawable(R.drawable.bg_banner_age_range)
+                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
+                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
+                triangle_10.gone()
+                triangle_2.show()
+                triangle_6.gone()
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
+                triangle_2.gone()
+            }
+        }
+
+        bannerAgeRangeHolder_6_9.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_6_9) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange in 6..9)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_6_9
+                imageAgaRange_6_9.background = getDrawable(R.drawable.bg_banner_age_range)
+                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
+                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
+                triangle_10.gone()
+                triangle_6.show()
+                triangle_2.gone()
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
+                triangle_6.gone()
+            }
+        }
+
+        bannerAgeRangeHolder_10_plus.setVidzyClickListener {
+            if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+
+                for (item in collectionItems)
+                    if (item.ageRange >= 10)
+                        list!!.add(item)
+
+                collectionAdapter.clear()
+                collectionAdapter.addAll(list)
+                selectedAgeRange = AgeRange.AGE_10_PLUS
+                imageAgaRange_10_plus.background = getDrawable(R.drawable.bg_banner_age_range)
+                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
+                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
+                triangle_6.gone()
+                triangle_10.show()
+                triangle_2.gone()
+            } else {
+                selectedAgeRange = AgeRange.NONE
+                collectionAdapter.clear()
+                collectionAdapter.addAll(collectionItems)
+                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
+                triangle_10.gone()
+            }
+        }
+
 
         collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
 
@@ -80,7 +256,7 @@ class CollectionActivity : BaseActivity() {
         charactersList.setHasFixedSize(true)
         charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
             // got to character page
-            GridVideoListActivity.showCharacterVideosActivity(this,character.title)
+            GridVideoListActivity.showCharacterVideosActivity(this, character.title)
         })
 
         charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -102,7 +278,32 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.serialsUpdated.observe(this) { videos ->
-            collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
+            collectionItems.addAll(videos)
+            if (selectedAgeRange == AgeRange.NONE)
+                collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
+            else {
+                var list: ArrayList<SerialModel>? = arrayListOf()
+                when (selectedAgeRange) {
+                    AgeRange.AGE_2_5 -> {
+                        for (item in videos)
+                            if (item.ageRange in 2..5)
+                                list!!.add(item)
+                    }
+                    AgeRange.AGE_6_9 -> {
+                        for (item in videos)
+                            if (item.ageRange in 6..9)
+                                list!!.add(item)
+                    }
+                    AgeRange.AGE_10_PLUS -> {
+                        for (item in videos)
+                            if (item.ageRange >= 10)
+                                list!!.add(item)
+                    }
+                }
+
+                collectionAdapter.addAll(list)
+            }
+
         }
 
         viewModel.charactersUpdated.observe(this) { characters ->
@@ -168,5 +369,9 @@ class CollectionActivity : BaseActivity() {
             })
 
         collectionNoData.show()
+    }
+
+    enum class AgeRange {
+        AGE_2_5, AGE_6_9, AGE_10_PLUS, NONE
     }
 }
