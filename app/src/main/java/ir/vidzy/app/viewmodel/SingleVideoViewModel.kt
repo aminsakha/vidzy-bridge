@@ -5,6 +5,7 @@ import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.podstream.listeners.EventListener
+import com.fanap.podstream.streamer.PlayMediaRequest
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -169,6 +170,11 @@ class SingleVideoViewModel @Inject constructor(
     fun initialPlayer(videoWebView: WebView) {
         streamIsReady = false
         podStreamer = PodStreamer(videoWebView, this)
+        val token = videoRepositoryUseCase.getToken()
+        token?.let {
+            podStreamer!!.setToken(it)
+        }
+
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
@@ -193,6 +199,10 @@ class SingleVideoViewModel @Inject constructor(
         Logger.d("Stream Expired!")
     }
 
+    override fun onTotalWatchTime(totalWatchTime: Long) {
+        Logger.d( "onTotalWatchTime : $totalWatchTime")
+    }
+
     override fun onVideoPause() {
         Logger.d("video paused!")
     }
@@ -215,6 +225,10 @@ class SingleVideoViewModel @Inject constructor(
         Logger.d("onConnection Lost")
     }
 
+    override fun onCurrentTime(currentTime: Long) {
+        Logger.d("onCurrentTime :  $currentTime")
+    }
+
     override fun onEndVideo(content: String) {
         Logger.d("video End, videoHash is: $content")
 
@@ -226,6 +240,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onError(errorMessage: String, errorCode: Number) {
+        Logger.d("onError : error message is : $errorMessage")
         handleVideoError(errorCode.toInt())
         videoIsLoading.postValue(false)
     }
@@ -421,26 +436,17 @@ class SingleVideoViewModel @Inject constructor(
         stream.apply {
             if (streamIsReady) {
                 sendPlayVideoEvent(getVideoTitle())
-                if (resetPlayer) {
-                    podStreamer?.resetAndNextMedia(
-                        userToken,
-                        videoHash,
-                        defaultQuality,
-                        consumeLink,
-                        produceLink,
-                        manifest
-                    )
-                } else {
-                    resetStreamPlayer = true
-                    podStreamer?.playMedia(
-                        userToken,
-                        videoHash,
-                        defaultQuality,
-                        consumeLink,
-                        produceLink,
-                        manifest
-                    )
-                }
+
+                val request = PlayMediaRequest.Builder(userToken, videoHash, defaultQuality)
+                    .manifest(manifest)
+                    .consumeLink(consumeLink)
+                    .produceLink(produceLink)
+//                    .refreshLink(refreshLink)
+                    .playWithConsumerLink()
+                    .build()
+
+                podStreamer?.playMedia(request)
+
             } else {
                 Logger.e("Stream not READY! , wait for 1 second and try again!")
                 delay(1000)
