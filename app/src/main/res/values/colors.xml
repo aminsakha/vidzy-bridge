@@ -22,8 +22,8 @@
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
-    <color name="dialog_bg_color_light">#b01679EF</color>
-    <color name="dialog_stroke_color">#FFC738</color>
+    <color name="dialog_bg_color_light">#b08A1AFB</color>
+    <color name="dialog_stroke_color">#FFFFFF</color>
 
     <!--    buttons-->
     <color name="button_primary_color">#FFC738</color>
@@ -45,6 +45,10 @@
 
     <!--    SearchBox-->
     <color name="search_box_bg">#3893FF</color>
+
+    <!--  Download Activity  -->
+    <color name="download_item_bg">#8A1AFB</color>
+    <color name="download_progress_color">#36A9E1</color>
 
     <!--*** Default material pallet ****-->
 

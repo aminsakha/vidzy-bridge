@@ -14,12 +14,21 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton"
+        style="@style/ImageButton.Small"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/statusbar_height"
-        app:ib_icon="@drawable/ic_back_button" />
+        app:ib_icon="@drawable/ic_close_white" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/vidzyIcon"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_vidzy_white"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/pageTitle"
@@ -37,7 +46,7 @@
         android:id="@+id/downloadsList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         android:layout_marginBottom="@dimen/margin_padding_small"
         android:padding="@dimen/margin_padding_tiny"
         app:layout_constraintTop_toBottomOf="@+id/btnBack"

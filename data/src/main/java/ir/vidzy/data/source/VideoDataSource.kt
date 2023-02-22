@@ -387,8 +387,7 @@ class VideoDataSource @Inject constructor(
     fun updateDownloadVideoAsDownloaded(video: Video): Boolean {
         return videoDAO.updateDownloadVideoAsDownloaded(
             video.entityId,
-            downloadedBytes = video.size!!
-        ) > -1
+            downloadedBytes = video.size!!) > -1
     }
 
     fun isExistNotCompletedVideo(): Boolean? {
@@ -400,7 +399,11 @@ class VideoDataSource @Inject constructor(
     }
 
     fun updateAsPausedVideo(video: Video): Boolean {
-        return videoDAO.updateAsPausedVideo(video.entityId,video.downloadedBytes!!) > -1
+        return videoDAO.updateAsPausedVideo(video.entityId, video.downloadedBytes!!) > -1
+    }
+
+    fun updateAsErrorVideo(video: Video): Boolean {
+        return videoDAO.updateAsErrorVideo(video.entityId, video.downloadedBytes!!) > -1
     }
 
     fun updateAsIsDownloadingVideo(video: Video): Boolean {

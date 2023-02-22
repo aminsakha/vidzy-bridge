@@ -29,11 +29,11 @@ interface VideoDAO {
     @Query("SELECT * FROM videoentity WHERE id NOT IN (SELECT id from videoentity ORDER BY id DESC LIMIT 5)")
     suspend fun getExtraVideos(): List<VideoEntity>
 
-    @Query("UPDATE videoentity SET downloadState = :downloadState AND downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
+    @Query("UPDATE videoentity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
     fun updateDownloadVideoAsDownloaded(
         entityId: Long,
-        downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED,
-        downloadedBytes: Long
+        downloadedBytes: Long,
+        downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED
     ): Int
 
     @Query("SELECT EXISTS(SELECT * FROM VIDEOENTITY WHERE downloadState = :downloadState)")
@@ -47,6 +47,13 @@ interface VideoDAO {
         entityId: Long,
         downloadedBytes: Long,
         downloadState: DownloadState = DownloadState.IS_PAUSED
+    ): Int
+
+    @Query("UPDATE videoentity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
+    fun updateAsErrorVideo(
+        entityId: Long,
+        downloadedBytes: Long,
+        downloadState: DownloadState = DownloadState.HAS_ERROR
     ): Int
 
     @Query("UPDATE videoentity SET downloadState = :downloadState WHERE entityId = :entityId")

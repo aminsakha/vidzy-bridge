@@ -205,6 +205,11 @@
     <dimen name="collection_video_item_width">158dp</dimen>
 
 
+    <!--Download-->
+    <dimen name="download_item_height">97dp</dimen>
+    <dimen name="download_item_width">156dp</dimen>
+
+
     <!--Subscription-->
     <dimen name="subscription_item_width">180dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>

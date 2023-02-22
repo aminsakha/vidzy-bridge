@@ -262,13 +262,13 @@ class DownloadForegroundService : Service(), DownloadListener {
                     Logger.d("exception message is : ${exception.message()}")
                     Logger.d("exception code is : ${exception.code()}")
                     when (val code = throwable.code()) {
-                        DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE -> {
+                        NOTHING_FETCH_DATA_ERROR_CODE -> {
                             if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER)
                                 getNewChunk(context, api, preferences, downloadLink, videoSize)
                             else
-                                saveFile(context, DownloadState.IS_PAUSED)
+                                saveFile(context, DownloadState.HAS_ERROR)
                             downloadListener.onError(
-                                DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE,
+                                NOTHING_FETCH_DATA_ERROR_CODE,
                                 "دریافت ویدیو با مشکل مواجه شده است "
                             )
                         }
@@ -295,7 +295,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                 }
                             }
                         }
-                        DownloadConstants.LINK_NOT_FOUND -> {
+                        LINK_NOT_FOUND -> {
                             CoroutineScope(Dispatchers.IO).launch {
                                 when (val result = videoRepositoryUseCase.downloadRequest(
                                     downloadingVideo!!.entityId,
@@ -314,16 +314,20 @@ class DownloadForegroundService : Service(), DownloadListener {
                                     is Result.Error -> {
                                         Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
                                         downloadListener.onError(
-                                            DownloadConstants.LINK_NOT_FOUND,
+                                            LINK_NOT_FOUND,
                                             "لینک دانلود مورد نظر یافت نشد ! "
                                         )
                                     }
                                 }
                             }
                         }
+                        else -> {
+                            saveFile(context, DownloadState.HAS_ERROR)
+                        }
                     }
                 } else {
                     Logger.d("exception is  not HttpException , message is : ${throwable.message}")
+                    saveFile(context, DownloadState.HAS_ERROR)
                 }
             }
     }
@@ -352,6 +356,9 @@ class DownloadForegroundService : Service(), DownloadListener {
                     DownloadState.IS_PAUSED -> {
                         videoRepositoryUseCase.updateAsPausedVideo(downloadingVideo!!)
                     }
+                    DownloadState.HAS_ERROR -> {
+                        videoRepositoryUseCase.updateAsErrorVideo(downloadingVideo!!)
+                    }
                     else -> {
                         true
                     }
@@ -375,6 +382,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         startForegroundService(downloadIntent)
                     } ?: kotlin.run {
                         Logger.d("There is no next video !")
+                        downloadingVideo = null
                         downloadJob?.dispose()
                         Logger.d("downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}")
                         delay(100)

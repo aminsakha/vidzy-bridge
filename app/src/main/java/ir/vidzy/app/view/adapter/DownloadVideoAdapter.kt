@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -15,6 +16,7 @@ import kotlin.math.roundToInt
 
 
 class DownloadVideoAdapter(
+    val itemWidth: Int,
     val objects: MutableList<Video>,
     val onStartClick: (Video, Int) -> Unit,
     val onRemoveClick: (Video, Int) -> Unit
@@ -58,19 +60,30 @@ class DownloadVideoAdapter(
 
             when (video.downloadState) {
                 DownloadState.DOWNLOAD_COMPLETED -> {
-                    binding.startDownload.text = "پخش"
                     binding.downloadingProgressBar.hide()
+                    binding.percentTextView.hide()
+                    binding.imageViewTransparent.hide()
+                    binding.startDownload.setImageResource(R.drawable.ic_play_purple)
                 }
                 DownloadState.IS_DOWNLOADING -> {
-                    binding.startDownload.text = "توقف"
+                    binding.startDownload.setImageResource(R.drawable.ic_pause)
                 }
                 DownloadState.IS_PAUSED -> {
-                    binding.startDownload.text = "ادامه دانلود"
+                    binding.startDownload.setImageResource(R.drawable.ic_resume_download)
+                }
+                DownloadState.HAS_ERROR -> {
+                    binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                 }
             }
 
+/*            binding.videoImage.layoutParams.width = itemWidth
+            binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
+
+
             val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)
             binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
+
+            binding.percentTextView.text = "${(percent * 100).roundToInt()} %"
 
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
@@ -79,10 +92,15 @@ class DownloadVideoAdapter(
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
+
+            binding.videoImageView.setVidzyClickListener {
+                onStartClick(video, position)
+            }
         }
 
         fun updateProgressBar(downloadedPercent: Int) {
             binding.downloadingProgressBar.setProgress(downloadedPercent, true)
+            binding.percentTextView.text = "$downloadedPercent  %"
         }
     }
 

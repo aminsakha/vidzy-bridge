@@ -386,51 +386,57 @@ class SingleVideoActivity : BaseActivity() {
             it?.let { link ->
                 Logger.d("download link is :  $link")
 
-                viewModel.saveVideoModel(
-                    Video(
-                        viewModel.videoModel.postId,
-                        viewModel.videoModel.entityId,
-                        ProductType.Episode,
-                        viewModel.videoModel.title,
-                        null,
-                        0,
-                        true,
-                        viewModel.videoModel.image,
-                        true,
-                        viewModel.videoModel.videoHash,
-                        DownloadState.IS_DOWNLOADING,
-                        0, viewModel.downloadVideoSize.toLong(), it
-                    )
-                )
-
-                if (viewModel.isNotCompletedVideo.value!!) {
-                    Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
-                } else {
-                    val downloadIntent = Intent(this, DownloadForegroundService::class.java)
-
-                    downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_START)
-                    downloadIntent.putExtra(
-                        DOWNLOAD_VIDEO_MODEL_KEY,
-                        Video(
-                            viewModel.videoModel.postId,
-                            viewModel.videoModel.entityId,
-                            viewModel.videoModel.type,
-                            viewModel.videoModel.title,
-                            null,
-                            0,
-                            false,
-                            viewModel.videoModel.image,
-                            false,
-                            viewModel.videoModel.videoHash,
-                            DownloadState.IS_DOWNLOADING,
-                            0,
-                            viewModel.downloadVideoSize.toLong(),
-                            it
+                DialogManager.showConfirmationDialog(
+                    this,
+                    " میخوای این ویدیو رو دانلود کنی؟",
+                    onPositive = {
+                        viewModel.saveVideoModel(
+                            Video(
+                                viewModel.videoModel.postId,
+                                viewModel.videoModel.entityId,
+                                ProductType.Episode,
+                                viewModel.videoModel.title,
+                                null,
+                                0,
+                                true,
+                                viewModel.videoModel.image,
+                                true,
+                                viewModel.videoModel.videoHash,
+                                DownloadState.IS_DOWNLOADING,
+                                0, viewModel.downloadVideoSize.toLong(), it
+                            )
                         )
-                    )
 
-                    startForegroundService(downloadIntent)
-                }
+                        if (viewModel.isNotCompletedVideo.value!!) {
+                            Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
+                        } else {
+                            val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+
+                            downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_START)
+                            downloadIntent.putExtra(
+                                DOWNLOAD_VIDEO_MODEL_KEY,
+                                Video(
+                                    viewModel.videoModel.postId,
+                                    viewModel.videoModel.entityId,
+                                    viewModel.videoModel.type,
+                                    viewModel.videoModel.title,
+                                    null,
+                                    0,
+                                    false,
+                                    viewModel.videoModel.image,
+                                    false,
+                                    viewModel.videoModel.videoHash,
+                                    DownloadState.IS_DOWNLOADING,
+                                    0,
+                                    viewModel.downloadVideoSize.toLong(),
+                                    it
+                                )
+                            )
+
+                            startForegroundService(downloadIntent)
+                        }
+                    },
+                    onNegative = {})
             }
         }
 

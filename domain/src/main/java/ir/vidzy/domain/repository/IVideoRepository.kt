@@ -53,6 +53,8 @@ interface IVideoRepository {
 
     fun updateAsPausedVideo(video: Video): Boolean
 
+    fun updateAsErrorVideo(video: Video): Boolean
+
     fun updateAsIsDownloadingVideo(video: Video):Boolean
 
     fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean

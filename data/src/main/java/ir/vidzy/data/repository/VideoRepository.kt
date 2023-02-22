@@ -106,6 +106,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.updateAsPausedVideo(video)
     }
 
+    override fun updateAsErrorVideo(video: Video): Boolean {
+        return videoDataSource.updateAsErrorVideo(video)
+    }
+
     override fun updateAsIsDownloadingVideo(video: Video): Boolean {
         return videoDataSource.updateAsIsDownloadingVideo(video)
     }

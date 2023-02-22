@@ -58,6 +58,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     fun updateAsPausedVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
 
+    fun updateAsErrorVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
+
     fun isExistNotCompletedVideo(): Boolean? =
         iVideoRepository.isExistNotCompletedVideo()
 

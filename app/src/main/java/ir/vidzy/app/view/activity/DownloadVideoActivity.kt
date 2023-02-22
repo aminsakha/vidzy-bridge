@@ -16,6 +16,8 @@ import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
 import ir.vidzy.domain.model.DownloadState
@@ -55,10 +57,17 @@ class DownloadVideoActivity : AppCompatActivity() {
 
     fun initViews() {
 
-        downloadsList.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        downloadsList.layoutManager =
+            RtlGridLayoutManager(this, 2, LinearLayoutManager.VERTICAL, false)
         downloadsList.itemAnimator = DefaultItemAnimator()
         downloadsList.setHasFixedSize(true)
-        downloadAdapter = DownloadVideoAdapter(arrayListOf(),
+
+        val itemWidth =
+            (windowManager.defaultDisplay.width - 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) / 2
+
+
+        downloadAdapter = DownloadVideoAdapter(
+            (itemWidth / 2.5).toInt(), arrayListOf(),
             onStartClick = { video, position ->
 
                 when (video.downloadState) {
@@ -66,7 +75,6 @@ class DownloadVideoActivity : AppCompatActivity() {
                         SingleVideoActivity.showDownloadedVideo(this, video.toPresentation())
                     }
                     DownloadState.IS_PAUSED -> {
-
                         val downloadIntent = Intent(this, DownloadForegroundService::class.java)
                         downloadIntent.putExtra(
                             DownloadConstants.DOWNLOAD_COMMAND_KEY,
@@ -103,8 +111,14 @@ class DownloadVideoActivity : AppCompatActivity() {
                     )
                     return@DownloadVideoAdapter
                 }
-
-                viewModel.removeVideo(video)
+                DialogManager.showConfirmationDialog(
+                    this,
+                    "میخوای این ویدیو رو پاک کنی ؟ ",
+                    onPositive = {
+                        viewModel.removeVideo(video)
+                    },
+                    onNegative = {
+                    })
             })
         downloadsList.adapter = downloadAdapter
 
