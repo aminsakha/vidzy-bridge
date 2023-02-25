@@ -91,6 +91,12 @@ class MainActivity : BaseActivity() {
             viewModel.toggleMainIntro()
         }
 
+        //film products
+        btnShowFilms.setVidzyClickListener {
+            FilmsActivity.showMoviesActivity(this)
+        }
+
+
         //home lists
         initHomeList()
 

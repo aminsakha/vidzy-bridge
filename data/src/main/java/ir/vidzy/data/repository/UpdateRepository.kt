@@ -9,8 +9,11 @@ import javax.inject.Inject
 class UpdateRepository @Inject constructor(private val updateDataSource: UpdateDataSource) :
     IUpdateRepository {
 
-    override suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
-        return updateDataSource.checkForUpdate(currentVersionCode)
+    override suspend fun checkForUpdate(
+        currentVersionCode: Int,
+        flavor: String
+    ): Result<UpdateInfo> {
+        return updateDataSource.checkForUpdate(currentVersionCode , flavor)
     }
 
     override suspend fun resetCheckUpdateFlag() {

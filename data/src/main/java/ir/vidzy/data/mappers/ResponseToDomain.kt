@@ -129,7 +129,7 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        videoHash = videoHash
+        videoHash = videoHash, ageRange, publishYear, order
     )
 }
 
@@ -170,7 +170,8 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order
+        order = order,
+        ageRange = ageRange, publishYear
     )
 }
 
@@ -289,5 +290,13 @@ internal fun PromotionResponse.toDomain(): Promotion? {
  */
 internal fun CharacterItem.toDomain(): Character {
     return Character(title = title, image = image)
+}
+
+/**
+ * Movies
+ */
+
+internal fun FilmBannerItem.toDomain(): FilmBanner {
+    return FilmBanner(postId, entityId, imageHash, gifHash, jsonAnimationHash, link, order)
 }
 
