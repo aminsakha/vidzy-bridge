@@ -13,17 +13,6 @@
         app:srcCompat="@drawable/bg_background"
         android:scaleType="centerCrop"/>
 
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/downloadList"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/margin_padding_small"
-        android:elevation="@dimen/margin_padding_tiny"
-        android:background="@color/black_transparent_30"
-        app:ib_icon="@drawable/ic_download_files"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
-
 
     <!--Lists-->
     <androidx.recyclerview.widget.RecyclerView
@@ -53,53 +42,87 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/menuShowItems"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/bg_side_main_menu"
-            android:padding="@dimen/margin_padding_normal"
+            android:paddingLeft="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_small">
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/userAvatar"
-                style="@style/ImageButton.MainMenu"
-                android:layout_marginTop="@dimen/margin_padding_xNormal"
-                app:ib_icon="@mipmap/ic_default_avatar"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fadeScrollbars="false">
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/menuShowItems"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/btnShowCollection"
-                style="@style/ImageButton.MainMenu"
-                app:ib_icon="@drawable/ic_collection_main_menu"
-                app:layout_constraintBottom_toTopOf="@+id/userFavourites"
-                app:layout_constraintRight_toRightOf="parent" />
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/userAvatar"
+                        style="@style/ImageButton.MainMenu"
+                        android:layout_marginTop="@dimen/margin_padding_xSmall"
+                        app:ib_icon="@mipmap/ic_default_avatar"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintBottom_toTopOf="@+id/btnShowCollection"
+                        app:layout_constraintTop_toTopOf="parent"/>
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/userFavourites"
-                style="@style/ImageButton.MainMenu"
-                app:ib_icon="@drawable/ic_not_like"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/btnShowCollection"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_collection_main_menu"
+                        app:layout_constraintTop_toBottomOf="@+id/userAvatar"
+                        app:layout_constraintRight_toRightOf="parent" />
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/btnShowSearchBox"
-                style="@style/ImageButton.MainMenu"
-                app:ib_icon="@drawable/ic_search"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/userFavourites" />
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/btnShowFilms"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_movies_main_menu"
+                        app:layout_constraintTop_toBottomOf="@+id/btnShowCollection"
+                        app:layout_constraintRight_toRightOf="parent" />
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/playMute"
-                style="@style/ImageButton.MainMenu"
-                app:ib_icon="@drawable/ic_play_bg_song"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintRight_toRightOf="parent" />
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/userFavourites"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_not_like"
+                        app:layout_constraintTop_toBottomOf="@+id/btnShowFilms"
+                        app:layout_constraintLeft_toLeftOf="parent"
+                        app:layout_constraintRight_toRightOf="parent" />
+
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/btnShowSearchBox"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_search"
+                        app:layout_constraintTop_toBottomOf="@+id/userFavourites"
+                        app:layout_constraintRight_toRightOf="parent"
+                        />
+
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/playMute"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_play_bg_song"
+                        app:layout_constraintTop_toBottomOf="@+id/btnShowSearchBox"
+                        app:layout_constraintRight_toRightOf="parent" />
+
+                    <ir.vidzy.app.view.widget.ImageButton
+                        android:id="@+id/btnShowDownloads"
+                        style="@style/ImageButton.MainMenu"
+                        app:ib_icon="@drawable/ic_play_bg_song"
+                        android:visibility="gone"
+                        app:layout_constraintTop_toBottomOf="@+id/playMute"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintRight_toRightOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </ScrollView>
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
     </com.gigamole.library.ShadowLayout>
 
     <com.airbnb.lottie.LottieAnimationView
