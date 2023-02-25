@@ -84,5 +84,9 @@ interface StoryApiService {
         @Query("tagTrees") tagTrees: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
-
+    @NeedAuthentication
+    @GET("/api/Story/getQueryStories")
+    suspend fun getQueryStories(
+        @Query("code") code: String? = null
+    ): GenericResponse<StoryListResponse>
 }

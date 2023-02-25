@@ -36,8 +36,6 @@ class RemoteStoryDataSource @Inject constructor(
     private val cacher: Cacher,
     private val storyDAO: StoryDAO
 ) {
-
-
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
             return Result.Success(BuildConfig.GUEST_TOKEN)
@@ -415,4 +413,35 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
+    suspend fun getQueryStories(code: String): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getQueryStories(
+            code = code
+        )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+//                    if (page == 1)
+//                        storyDAO.insertAll(mappedItems.map {
+//                            it.toEntity(
+//                                tagTrees?.get(0) ?: ""
+//                            )
+//                        })
+                    return Result.Success(mappedItems)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 }

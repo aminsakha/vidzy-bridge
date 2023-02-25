@@ -1,11 +1,9 @@
 package ir.kidzyland.data.source
 
 import ir.kidzyland.data.BuildConfig
-import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
@@ -126,9 +124,17 @@ class StoryDataSource @Inject constructor(
     ): Flow<Result<List<SingleStory>>> {
         return flow {
             if (page == 1) {
-                when(val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])){
-                    is Result.Error ->{
-                        emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+                when (val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])) {
+                    is Result.Error -> {
+                        emit(
+                            remoteStoryDataSource.getAllProducts(
+                                name,
+                                page,
+                                pageSize,
+                                tags,
+                                tagTrees
+                            )
+                        )
                     }
                     else -> {
                         emit(cachedData)
@@ -137,12 +143,15 @@ class StoryDataSource @Inject constructor(
             }
             emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
         }
-
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {
         return remoteStoryDataSource.getAllBanners()
     }
 
-
+    fun getQueryStories(code: String): Flow<Result<List<SingleStory>>> {
+        return flow {
+            emit(remoteStoryDataSource.getQueryStories(code))
+        }
+    }
 }

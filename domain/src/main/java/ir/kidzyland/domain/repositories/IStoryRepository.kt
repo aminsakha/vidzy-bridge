@@ -62,6 +62,7 @@ interface IStoryRepository {
 
     suspend fun getSliders(): Result<List<Banner>>
 
-
-
+    fun getQueryStories(
+        code: String
+    ): Flow<Result<List<SingleStory>>>
 }

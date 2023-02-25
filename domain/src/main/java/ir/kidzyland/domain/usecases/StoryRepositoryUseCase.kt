@@ -1,7 +1,5 @@
 package ir.kidzyland.domain.usecases
 
-import ir.kidzyland.domain.models.StoryInfo
-import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
@@ -61,6 +59,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         tags: List<String>?,
         tagTrees: List<String>?
     ) = iStoryRepository.getAllProducts(name, page, pageSize, tags, tagTrees)
+
+    fun getQueryStories(code : String)= iStoryRepository.getQueryStories(code)
 
     suspend fun getSliders () = iStoryRepository.getSliders()
 

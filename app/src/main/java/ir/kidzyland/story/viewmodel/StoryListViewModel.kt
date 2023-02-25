@@ -28,6 +28,12 @@ class StoryListViewModel @Inject constructor(
     companion object {
         private const val SLIDERS_SANDBOX_TAG_UNIQUE_ID = "63d623e1358f6"
         private const val SLIDERS_PRODUCTION_TAG_UNIQUE_ID = "63d761f9f3478"
+
+        private const val LIST_SANDBOX_TAG_NEW_CAT_ID  = "63cb7922f1ed6"
+        private const val LIST_PRODUCTION_NEW_CAT_ID = ""
+
+        private const val LIST_SANDBOX_TAG_FAV_CAT_ID  = "63cb796147e12"
+        private const val LIST_PRODUCTION_FAV_CAT_ID = ""
     }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
@@ -98,12 +104,67 @@ class StoryListViewModel @Inject constructor(
         clearAdapter.value = true
         selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        if (categoryModel?.code == SLIDERS_PRODUCTION_TAG_UNIQUE_ID)
-            getSliders()
-        else
-            getStoriesByCategory()
+        when (categoryModel?.code) {
+            SLIDERS_SANDBOX_TAG_UNIQUE_ID -> getSliders()
+            LIST_SANDBOX_TAG_NEW_CAT_ID,
+            LIST_SANDBOX_TAG_FAV_CAT_ID -> getStoriesByQuery(categoryModel.code)
+            else -> getStoriesByCategory()
+        }
     }
 
+    private fun getStoriesByQuery(code: String) {
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getQueryStories(
+           code = code
+        ).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        if (isFirstPage()) {
+                            storiesUpdated.value = mutableListOf()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
+                            hasMoreStories = false
+                        }
+                    } else {
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
+                        pageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
+                            // show noData
+                            if (pageNum == 1)
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
+                                hasMoreStories = false
+                            }
+                        }
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }.launchIn(viewModelScope)
+    }
 
     fun getSliders() {
         showLoading = true
@@ -293,6 +354,4 @@ class StoryListViewModel @Inject constructor(
     private fun sendArriveEndOfStoriesListEvent(category: String) {
         eventManager.arriveEndOfStoriesListEvent(category)
     }
-
-
 }
