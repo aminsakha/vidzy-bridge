@@ -691,7 +691,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-    fun getDownloadDetail(context: Context) {
+    fun getDownloadDetail() {
         viewModelScope.launch(Dispatchers.IO) {
 
             isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
@@ -710,7 +710,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
-
+                    videoDownloadLink.value = null
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
@@ -734,9 +734,9 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun isVideoExistInDownloadList(entityId: Long) {
+    fun isVideoExistInDownloadList() {
         viewModelScope.launch(Dispatchers.IO) {
-            isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(entityId))
+            isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(videoModel.entityId))
         }
     }
 

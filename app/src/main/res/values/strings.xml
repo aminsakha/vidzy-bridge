@@ -142,6 +142,7 @@
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
+    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
 
 
     <!--Subscription-->

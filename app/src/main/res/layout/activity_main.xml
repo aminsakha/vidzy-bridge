@@ -57,7 +57,8 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/menuShowItems"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:paddingRight="@dimen/margin_padding_tiny">
 
                     <ir.vidzy.app.view.widget.ImageButton
                         android:id="@+id/userAvatar"
@@ -99,20 +100,21 @@
                         />
 
                     <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/playMute"
+                        android:id="@+id/btnShowDownloads"
                         style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_play_bg_song"
+                        app:ib_icon="@drawable/ic_download"
+                        android:visibility="visible"
                         app:layout_constraintTop_toBottomOf="@+id/btnShowSearchBox"
                         app:layout_constraintRight_toRightOf="parent" />
 
                     <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowDownloads"
+                        android:id="@+id/playMute"
                         style="@style/ImageButton.MainMenu"
                         app:ib_icon="@drawable/ic_play_bg_song"
-                        android:visibility="gone"
-                        app:layout_constraintTop_toBottomOf="@+id/playMute"
+                        app:layout_constraintTop_toBottomOf="@+id/btnShowDownloads"
+                        app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintRight_toRightOf="parent" />
+                        />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

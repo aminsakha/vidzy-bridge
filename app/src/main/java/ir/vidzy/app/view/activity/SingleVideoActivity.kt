@@ -191,7 +191,8 @@ class SingleVideoActivity : BaseActivity() {
                 return@setVidzyClickListener
             }
 
-            viewModel.getDownloadDetail(this)
+            viewModel.isVideoExistInDownloadList()
+
         }
     }
 
@@ -382,8 +383,20 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        viewModel.isVideoExitInDB.observe(this) {
+            if (it)
+                Toaster.message(this, R.string.single_video_video_is_exist,Toast.LENGTH_LONG)
+            else{
+                downloadLoading.show()
+                downloadBtn.fade()
+                viewModel.getDownloadDetail()
+            }
+        }
+
         viewModel.videoDownloadLink.observe(this) {
             it?.let { link ->
+                downloadLoading.gone()
+                downloadBtn.unFade()
                 Logger.d("download link is :  $link")
 
                 DialogManager.showConfirmationDialog(
@@ -437,6 +450,9 @@ class SingleVideoActivity : BaseActivity() {
                         }
                     },
                     onNegative = {})
+            }?: kotlin.run {
+                downloadLoading.gone()
+                downloadBtn.unFade()
             }
         }
 

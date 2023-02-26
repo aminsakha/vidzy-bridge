@@ -24,7 +24,7 @@ interface VideoDAO {
     suspend fun remove(entityId: Long)
 
     @Query("SELECT EXISTS(SELECT * FROM videoentity WHERE entityId = :entityId)")
-    fun isVideoExist(entityId: Long): Boolean
+    suspend fun isVideoExist(entityId: Long): Boolean
 
     @Query("SELECT * FROM videoentity WHERE id NOT IN (SELECT id from videoentity ORDER BY id DESC LIMIT 5)")
     suspend fun getExtraVideos(): List<VideoEntity>

@@ -82,7 +82,7 @@ class MainActivity : BaseActivity() {
             showCollectionActivity()
         }
 
-        downloadList.setVidzyClickListener {
+        btnShowDownloads.setVidzyClickListener {
             startActivity(Intent(this, DownloadVideoActivity::class.java))
         }
 
@@ -283,7 +283,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
-            homeLoading.changeState(it)
+//            homeLoading.changeState(it)
             if (!it) {
                 homeLists.unFade()
             }
