@@ -199,18 +199,12 @@
         />
     </eightbitlab.com.blurview.BlurView>
 
-
-
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"
         style="@style/LottieLoadingView"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:lottie_rawRes="@raw/list_page_loading"
-        />
-
-
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

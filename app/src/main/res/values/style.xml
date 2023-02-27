@@ -331,13 +331,13 @@
     </style>
 
     <style name="LottieLoadingView">
-        <item name="android:layout_width">@dimen/lottie_progress_size</item>
-        <item name="android:layout_height">@dimen/lottie_progress_size</item>
+        <item name="android:layout_width">300dp</item>
+        <item name="android:layout_height">300dp</item>
         <item name="android:visibility">invisible</item>
         <item name="android:scaleType">centerInside</item>
         <item name="lottie_autoPlay">true</item>
         <item name="lottie_loop">true</item>
-        <item name="lottie_rawRes">@raw/loading</item>
+        <item name="lottie_rawRes">@raw/loading_bird</item>
     </style>
 
 
