@@ -29,7 +29,7 @@ class CollectionActivity : BaseActivity() {
     private var selectedAgeRange: AgeRange = AgeRange.NONE
     private val collectionItems: ArrayList<SerialModel> = arrayListOf()
 
-    val isBannerTypeUI: Boolean =
+    private val isBannerTypeUI: Boolean =
         BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,11 +44,12 @@ class CollectionActivity : BaseActivity() {
     private fun initViews() {
 
         if (!isBannerTypeUI) {
-
+            viewModel.enterCollectionActivityNotBanner()
             bannerAgeRangeHolder_2_5.gone()
             bannerAgeRangeHolder_6_9.gone()
             bannerAgeRangeHolder_10_plus.gone()
         } else {
+            viewModel.enterCollectionActivityBanner()
             ageRangeHolder_2_5.gone()
             ageRangeHolder_6_9.gone()
             ageRangeHolder_10_plus.gone()
@@ -93,6 +94,7 @@ class CollectionActivity : BaseActivity() {
         // buttons
         ageRangeHolder_2_5.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
+                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_2_5")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)
@@ -115,6 +117,7 @@ class CollectionActivity : BaseActivity() {
 
         ageRangeHolder_10_plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
+                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_10_PLUS")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)
@@ -137,6 +140,7 @@ class CollectionActivity : BaseActivity() {
 
         ageRangeHolder_6_9.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
+                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_6_9")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)
@@ -161,6 +165,7 @@ class CollectionActivity : BaseActivity() {
         // banners
         bannerAgeRangeHolder_2_5.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
+                viewModel.clickCollectionAgeRangeBannerEvent("AGE_2_5")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)
@@ -187,6 +192,7 @@ class CollectionActivity : BaseActivity() {
 
         bannerAgeRangeHolder_6_9.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
+                viewModel.clickCollectionAgeRangeBannerEvent("AGE_6_9")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)
@@ -213,6 +219,7 @@ class CollectionActivity : BaseActivity() {
 
         bannerAgeRangeHolder_10_plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
+                viewModel.clickCollectionAgeRangeBannerEvent("AGE_10_PLUS")
                 var list: ArrayList<SerialModel>? = arrayListOf()
 
                 for (item in collectionItems)

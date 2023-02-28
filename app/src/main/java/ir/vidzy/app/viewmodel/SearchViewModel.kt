@@ -11,6 +11,7 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,11 +38,11 @@ class SearchViewModel @Inject constructor(
         videos.value = arrayListOf()
     }
 
-    fun sendClickOnVideo(title: String) {
-        eventManager.clickOnVideo(title)
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title, type)
     }
 
-    fun enterSearchActivity(){
+    fun enterSearchActivity() {
         eventManager.enterSearchActivity()
     }
 
