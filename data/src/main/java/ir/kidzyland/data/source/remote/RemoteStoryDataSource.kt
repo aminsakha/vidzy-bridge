@@ -421,12 +421,6 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.entities
                 stories.let { items ->
                     val mappedItems = items.map { it.toDomain() }
-//                    if (page == 1)
-//                        storyDAO.insertAll(mappedItems.map {
-//                            it.toEntity(
-//                                tagTrees?.get(0) ?: ""
-//                            )
-//                        })
                     return Result.Success(mappedItems)
                 }
             }

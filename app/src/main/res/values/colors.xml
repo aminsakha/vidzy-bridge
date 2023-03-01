@@ -67,6 +67,7 @@
 
     <!--Gray-->
     <color name="gray900">#212121</color>
+    <color name="gray850">#3D3D3D</color>
     <color name="gray800">#424242</color>
     <color name="gray700">#616161</color>
     <color name="gray650">#707070</color>
