@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
@@ -8,7 +7,6 @@
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
     android:background="@color/white">
-
 
     <!--Player Image-->
     <RelativeLayout
@@ -30,15 +28,14 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/bg_single_shadow_bottom_height"
             android:layout_alignParentBottom="true"
-            android:background="@drawable/bg_text_single_story"/>
-
+            android:background="@drawable/bg_text_single_story" />
 
         <View
             android:id="@+id/backGroundTop"
             android:layout_width="match_parent"
             android:layout_height="@dimen/bg_single_shadow_bottom_height"
-            android:rotation="180"
-            android:background="@drawable/bg_text_single_story"/>
+            android:background="@drawable/bg_text_single_story"
+            android:rotation="180" />
 
         <eightbitlab.com.blurview.BlurView
             android:id="@+id/blurView"
@@ -53,60 +50,43 @@
                 android:layout_marginTop="@dimen/single_top_slider_margin"
                 android:layout_marginBottom="@dimen/single_bottom_slider_margin"
                 android:alpha="0"
+                android:clickable="true"
                 android:visibility="visible"
                 app:animateIndicators="false"
                 app:hideIndicators="true"
                 app:intervalSecond="10"
-                app:loopSlides="true"
-                android:clickable="true"/>
-
+                app:loopSlides="true" />
         </eightbitlab.com.blurview.BlurView>
-
-
-
     </RelativeLayout>
-
-
-
 
     <!--Player-->
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
         style="@style/Player"
-        app:hide_on_touch="true"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
+        android:elevation="2dp"
+        app:auto_show="true"
+        app:hide_on_touch="true"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:surface_type="none"
-        app:auto_show = "true"
-        android:elevation="2dp"
         app:time_bar_min_update_interval="1000" />
-
-    <!--    <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/videoLoading"
-            style="@style/LottieLoadingView"
-            android:layout_centerInParent="true"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />-->
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/suggestedStoriesList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+        android:layout_marginRight="@dimen/margin_padding_xxxLarge"
+        android:alpha="0"
         android:paddingTop="@dimen/margin_padding_xxNormal"
         android:paddingBottom="@dimen/margin_padding_xNormal"
-        android:layout_marginRight="@dimen/margin_padding_xxxLarge"
-        android:layout_marginLeft="@dimen/margin_padding_xxLarge"
         android:visibility="gone"
-        android:alpha="0"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
-
 
     <!-- Story Text Parent-->
     <FrameLayout
@@ -139,7 +119,6 @@
             tools:text="@string/text_story_text" />
     </FrameLayout>
 
-
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"
         style="@style/ImageButton.Home"
@@ -150,7 +129,6 @@
         app:ib_icon="@drawable/ic_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
 
     <TextView
         android:id="@+id/storyTitle"
@@ -178,25 +156,22 @@
         app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintRight_toRightOf="parent" />
 
-
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/retryBlurView"
         android:layout_width="@dimen/single_story_retry_width"
         android:layout_height="@dimen/single_story_retry_width"
+        android:background="@drawable/bg_retry"
+        android:visibility="gone"
         app:blurOverlayColor="@color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:visibility="gone"
-        android:background="@drawable/bg_retry"
-        >
+        app:layout_constraintTop_toTopOf="parent">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="@dimen/single_story_retry_width"
-        android:layout_height="@dimen/single_story_retry_width"
-        app:srcCompat="@drawable/ic_retry"
-        />
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/single_story_retry_width"
+            android:layout_height="@dimen/single_story_retry_width"
+            app:srcCompat="@drawable/ic_retry" />
     </eightbitlab.com.blurview.BlurView>
 
     <com.airbnb.lottie.LottieAnimationView
