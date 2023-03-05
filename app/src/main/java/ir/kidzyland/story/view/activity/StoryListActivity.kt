@@ -26,6 +26,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
 import kotlinx.android.synthetic.main.activity_story_list_new_design.*
@@ -37,11 +38,9 @@ class StoryListActivity : BaseActivity() {
     companion object {
 
         private const val DEEPLINK_DOMAIN = "kidzy.land"
-
         fun showList(context: Context) {
             context.startActivity(Intent(context, StoryListActivity::class.java))
         }
-
     }
 
     private lateinit var binding: ActivityStoryListNewDesignBinding
@@ -75,7 +74,6 @@ class StoryListActivity : BaseActivity() {
             viewModel.getSliders()
     }
 
-
     private fun initViews() {
         initCategoryList()
         initStoryList()
@@ -86,7 +84,6 @@ class StoryListActivity : BaseActivity() {
         val params = slider.layoutParams
         params.height = (width.roundToInt() / 2.70).roundToInt()
         slider.layoutParams = params
-
 
         slider.setOnPageChanged {
 
@@ -102,7 +99,6 @@ class StoryListActivity : BaseActivity() {
         btnBack.setStoryClickListener {
             showMainActivity()
         }
-
 
         btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
@@ -176,7 +172,6 @@ class StoryListActivity : BaseActivity() {
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
-
 
     private fun initStoryList() {
         // story list
@@ -372,7 +367,6 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
         if (!banner?.link.isNullOrEmpty()) {
@@ -395,7 +389,6 @@ class StoryListActivity : BaseActivity() {
         binding.loading.start()
     }
 
-
     private fun showInternetError() {
         binding.storyList.hide()
         binding.slider.hide()
@@ -405,7 +398,8 @@ class StoryListActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-            R.drawable.bg_server_error,
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
         ) {
@@ -414,7 +408,6 @@ class StoryListActivity : BaseActivity() {
         }
         binding.storyListNoData.show()
     }
-
 
     private fun hideNoData() {
         binding.storyListNoData.gone()

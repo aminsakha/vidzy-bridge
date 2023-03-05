@@ -29,6 +29,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
@@ -233,7 +234,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initObservers() {
-        combineTuple(viewModel.stories, viewModel.bgParentCreated).observe(this) { (stories, bgParentCreated) ->
+        combineTuple(
+            viewModel.stories,
+            viewModel.bgParentCreated
+        ).observe(this) { (stories, bgParentCreated) ->
             if (viewModel.isStoriesLoaded() && bgParentCreated == true) {
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -241,7 +245,7 @@ class MainActivity : BaseActivity() {
                     RelativeLayout.LayoutParams.WRAP_CONTENT
                 )
                 stories?.forEachIndexed { index, story ->
-                    if(index in 0 until viewModel.positions.size) {
+                    if (index in 0 until viewModel.positions.size) {
                         val storyItem =
                             StoryImageView(this, story.previewImage, viewModel.positions[index])
 
@@ -377,7 +381,8 @@ class MainActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.drawable.bg_transparent,
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
         ) {
@@ -389,7 +394,8 @@ class MainActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-            R.drawable.bg_server_error,
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
         ) {
