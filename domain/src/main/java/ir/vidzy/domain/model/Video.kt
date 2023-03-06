@@ -14,7 +14,8 @@ data class Video(
     val videoHash: String?,
     val ageRange: Int?,
     val publishYear: Long?,
-    val order: Long
+    val order: Long,
+    val duration:Int?
 ) : Product()
 
 data class VideoGroup(val title: String, val items: List<Video>)

@@ -63,22 +63,35 @@
 
         <TextView
             android:id="@+id/nameTextView"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:layout_marginRight="@dimen/margin_padding_very_tiny"
             android:textColor="@color/white"
+            android:fontFamily="@font/pelak_bold"
+            android:gravity="right"
             android:text="@{film.title}"
             android:textSize="12sp"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
+            app:layout_constraintLeft_toRightOf="@id/durationTextView"
             app:layout_constraintRight_toRightOf="@+id/videoParent"
             app:layout_constraintTop_toBottomOf="@id/videoParent" />
 
         <TextView
             android:id="@+id/durationTextView"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:textSize="12sp"
+            android:fontFamily="@font/pelak_bold"
+            android:textColor="@color/white"
+            android:layout_marginLeft="@dimen/margin_padding_very_tiny"
+            android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:gravity="left"
             app:layout_constraintLeft_toLeftOf="@id/videoParent"
-            app:layout_constraintTop_toBottomOf="@id/videoParent" />
+            app:layout_constraintTop_toBottomOf="@id/videoParent"
+            app:layout_constraintRight_toLeftOf="@+id/nameTextView"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

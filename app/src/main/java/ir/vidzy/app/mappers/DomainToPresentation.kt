@@ -75,7 +75,7 @@ fun Video.toPresentation(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange = ageRange, publishYear = publishYear, order = order
+        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration
     )
 }
 
@@ -109,7 +109,7 @@ fun HomeModel.toVideoModel(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange, publishYear, order
+        ageRange, publishYear, order, null
     )
 }
 
