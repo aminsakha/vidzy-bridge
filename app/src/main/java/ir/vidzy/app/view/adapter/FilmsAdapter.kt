@@ -37,6 +37,8 @@ class FilmsAdapter(
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()
 
+            binding.durationTextView.text = "${film.duration} دقیقه "
+
             binding.executePendingBindings()
             binding.root.setVidzyClickListener { onClick(film) }
         }

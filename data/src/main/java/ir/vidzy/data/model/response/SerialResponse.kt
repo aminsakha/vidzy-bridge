@@ -33,7 +33,8 @@ data class VideoItem(
     val videoHash: String?,
     val ageRange: Int,
     val publishYear: Long,
-    val order: Long
+    val order: Long,
+    val duration: Int?
 ) : ProductItem()
 
 
