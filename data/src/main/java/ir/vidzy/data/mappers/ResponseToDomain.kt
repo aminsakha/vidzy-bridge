@@ -177,7 +177,13 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
+    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest,link,null)
+
+internal fun StreamStateItem.toDomain():StreamState {
+    val streamType: StreamType =
+        if (this.streamType == "HLS") StreamType.HLS else StreamType.MPEG_DASH
+    return StreamState(streamType, quality)
+}
 
 /**
  * Update App

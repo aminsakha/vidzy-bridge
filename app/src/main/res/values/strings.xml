@@ -143,6 +143,7 @@
     <string name="enter_to_login">اشتراک هدیه</string>
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
+    <string name="video_qualitySelector">"کیفیت : "</string>
 
 
     <!--Subscription-->
@@ -193,6 +194,8 @@
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
 </resources>

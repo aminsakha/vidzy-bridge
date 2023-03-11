@@ -20,6 +20,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -55,6 +56,9 @@ class SingleVideoViewModel @Inject constructor(
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
+
+    val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
+
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
     val relativeEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
@@ -64,6 +68,10 @@ class SingleVideoViewModel @Inject constructor(
     private var resetStreamPlayer = false
 
     private var isAllowedRefreshToken = true
+
+    val playerType: MutableLiveData<StreamType> = MutableLiveData()
+
+    var hlsStream: MutableLiveData<Stream> = MutableLiveData()
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -88,11 +96,12 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * Video player
      */
-    fun setVideo(videoModel: VideoModel, videoWebView: WebView) {
+    fun setVideo(videoModel: VideoModel) {
         lastRegisterJob?.cancel()
         stopLoading()
         podStreamer?.pause()
-        initialPlayer(videoWebView)
+
+        hlsStream.value = null
 
         this.videoModel = videoModel
         videoTitleChanged.value = videoModel.title
@@ -384,12 +393,16 @@ class SingleVideoViewModel @Inject constructor(
     fun registerVideo(entityId: Long, resetPlayer: Boolean) {
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
-            when (val result =
-                videoRepositoryUseCase.registerVideoForStream(entityId, BuildConfig.FLAVOR)) {
+            when (val result = videoRepositoryUseCase.registerVideoForStream(
+                entityId,
+                BuildConfig.FLAVOR, playerType.value!!
+            )) {
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
-                    checkStreamAndPlayVideo(result.data, resetPlayer)
+                    hlsStream.postValue(result.data)
+                    if (playerType.value == StreamType.MPEG_DASH)
+                        checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
                 is Result.Error -> {
                     when (result.error) {
@@ -426,9 +439,9 @@ class SingleVideoViewModel @Inject constructor(
                         userToken,
                         videoHash,
                         defaultQuality,
-                        consumeLink,
-                        produceLink,
-                        manifest
+                        consumeLink!!,
+                        produceLink!!,
+                        manifest!!
                     )
                 } else {
                     resetStreamPlayer = true
@@ -436,9 +449,9 @@ class SingleVideoViewModel @Inject constructor(
                         userToken,
                         videoHash,
                         defaultQuality,
-                        consumeLink,
-                        produceLink,
-                        manifest
+                        consumeLink!!,
+                        produceLink!!,
+                        manifest!!
                     )
                 }
             } else {
@@ -450,11 +463,25 @@ class SingleVideoViewModel @Inject constructor(
 
     }
 
+    fun getPlayerType(videoHash: String) {
+        viewModelScope.launch {
+            startLoading()
+            when (val result = videoRepositoryUseCase.getVideoStreamState(videoHash)) {
+                is Result.Success -> {
+                    playerType.postValue(result.data.streamType)
+                }
+                is Result.Error -> {
+                    playerType.postValue(StreamType.MPEG_DASH)
+                }
+            }
+        }
+    }
+
 
     /**
      * handle payment
      */
-    fun extractionDataFromPaymentUri(paymentUri: Uri?, videoWebView: WebView) {
+    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         Logger.d("paymentUri is :  ${paymentUri.toString()} ")
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
@@ -467,7 +494,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
-                setVideo(videoModel, videoWebView)
+                setVideo(videoModel)
             } else {
                 entityId?.let {
                     getVideoData(entityId.toLong())
