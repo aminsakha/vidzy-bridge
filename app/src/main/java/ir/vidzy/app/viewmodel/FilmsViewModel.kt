@@ -4,8 +4,10 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.FilmBannerModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,6 +24,9 @@ class FilmsViewModel @Inject constructor(
     private val filmItemsSize = 100
 
     val films: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    val filmEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     init {
         resetData()
@@ -78,9 +83,24 @@ class FilmsViewModel @Inject constructor(
                     films.postValue(list)
                 }
                 is ir.vidzy.domain.base.Result.Error -> {
-
+                    handleNoSerials(result.error)
                 }
             }
+        }
+    }
+
+    private fun handleNoSerials(error: Error? = null) {
+        if (filmPageNum == 1) {
+            noVideosFound.value = true
+            filmEmptyState.postValue(
+                when (error) {
+                    is Error.Internet -> EmptyStateCause.Internet
+                    else -> EmptyStateCause.Server
+                }
+            )
+        } else {
+            error?.let { handleError(it) }
+            hasMoreFilms = false
         }
     }
 

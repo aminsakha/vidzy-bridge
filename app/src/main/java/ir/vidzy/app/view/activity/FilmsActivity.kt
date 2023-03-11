@@ -12,14 +12,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.FilmBannerAdapter
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FilmsViewModel
+import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.android.synthetic.main.activity_films.*
+import kotlinx.android.synthetic.main.activity_films.btnBack
 
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
@@ -103,10 +104,6 @@ class FilmsActivity : BaseActivity() {
             onBackPressed()
         }
 
-        viewModel.loading.observe(this) { isLoading ->
-            filmsLoading.changeState(isLoading)
-        }
-
     }
 
     private fun initObservers() {
@@ -117,6 +114,29 @@ class FilmsActivity : BaseActivity() {
 
         viewModel.films.observe(this) { films ->
             filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+        }
+
+        viewModel.filmEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showNoInternetEmptyState()
+                EmptyStateCause.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            filmsLoading.changeState(isLoading)
+        }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                filmsNoData.unFade()
+                bannersList.unFade()
+
+            } else {
+                filmsNoData.fade()
+                bannersList.fade()
+            }
         }
 
     }
@@ -204,5 +224,38 @@ class FilmsActivity : BaseActivity() {
                 ProfileActivity.showProfile(this)
             }
         }
+    }
+
+
+    private fun showNoInternetEmptyState() {
+        filmsNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllFilms("")
+            }
+        )
+        filmsNoData.show()
+    }
+
+    private fun hideEmptyState() {
+        filmsNoData.hide()
+    }
+
+    private fun showServerEmptyState() {
+        filmsNoData.setData(
+            R.drawable.bg_server_error_fullscreen,
+            R.string.error_server_timeout,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.getAllFilms("")
+            })
+
+        filmsNoData.show()
     }
 }
