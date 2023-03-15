@@ -106,6 +106,8 @@ class StoryListViewModel @Inject constructor(
             return
         sendSelectCategoryEvent(categoryName)
         getStoriesJob?.cancel()
+        stopLoading()
+
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
