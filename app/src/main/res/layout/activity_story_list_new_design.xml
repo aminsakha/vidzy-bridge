@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -21,28 +20,43 @@
         android:background="@drawable/bg_blur"
         app:blurOverlayColor="@color/transparent">
 
-
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/subTagsList"
+            <RelativeLayout
+                android:id="@+id/subTagsListParent"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/story_list_sub_tag_height"
                 android:layout_marginLeft="@dimen/margin_padding_large"
                 android:layout_marginTop="-20dp"
                 android:layout_marginRight="@dimen/margin_padding_large"
-                android:background="@drawable/bg_sub_tags_list"
-                android:paddingLeft="@dimen/margin_padding_xNormal"
-                android:visibility="gone"
                 app:layout_constraintLeft_toLeftOf="@id/bgStoryCategories"
                 app:layout_constraintRight_toRightOf="@id/bgStoryCategories"
                 app:layout_constraintTop_toBottomOf="@id/bgStoryCategories"
-                tools:listitem="@layout/row_sub_tag"
-                tools:visibility="visible" />
+                android:visibility="gone" >
 
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/subTagsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_sub_tags_list"
+                    android:paddingHorizontal="6dp"
+                    tools:listitem="@layout/row_sub_tag" />
+
+                <View
+                    android:layout_width="16dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/shadow_gradiant_left_white"
+                    android:layout_alignParentLeft="true"/>
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/shadow_gradiant_right_white"
+                    android:layout_alignParentRight="true"/>
+
+            </RelativeLayout>
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/bgStoryCategories"
@@ -56,7 +70,6 @@
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/bg_story_categories" />
-
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/categoriesList"
@@ -84,7 +97,6 @@
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
 
-
             <ir.kidzyland.story.view.widget.ImageButton
                 android:id="@+id/btnBack"
                 style="@style/ImageButton.Home"
@@ -96,7 +108,6 @@
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
 
-
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/storyList"
                 android:layout_width="match_parent"
@@ -107,7 +118,7 @@
                 android:requiresFadingEdge="horizontal"
                 android:visibility="invisible"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/subTagsList"
+                app:layout_constraintTop_toBottomOf="@id/subTagsListParent"
                 tools:listitem="@layout/row_grid_story" />
 
             <ir.kidzygame.slider.ui.Slider
@@ -122,9 +133,8 @@
                 app:hideIndicators="true"
                 app:intervalSecond="10"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/subTagsList"
+                app:layout_constraintTop_toBottomOf="@id/subTagsListParent"
                 app:loopSlides="true" />
-
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/noNetwork"
@@ -136,7 +146,6 @@
                 app:layout_constraintBottom_toTopOf="@id/btnNoNetworkRetry"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
-
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnNoNetworkRetry"
@@ -150,14 +159,13 @@
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />
 
-
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/loading"
                 style="@style/LottieLoadingView"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/subTagsList"/>
+                app:layout_constraintTop_toBottomOf="@id/subTagsListParent"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -170,8 +178,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-
     </eightbitlab.com.blurview.BlurView>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

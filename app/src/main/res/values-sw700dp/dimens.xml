@@ -47,6 +47,7 @@
     <dimen name="keyboard_height">220dp</dimen>
 
     <!--Corner Radius-->
+    <dimen name="corner_radius_tiny">4dp</dimen>
     <dimen name="corner_radius_normal">9dp</dimen>
     <dimen name="corner_radius_xNormal">12dp</dimen>
     <dimen name="corner_radius_xxNormal">16dp</dimen>
