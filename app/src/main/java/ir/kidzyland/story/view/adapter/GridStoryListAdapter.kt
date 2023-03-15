@@ -1,12 +1,13 @@
 package ir.kidzyland.story.view.adapter
 
 import android.view.LayoutInflater
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
@@ -49,8 +50,11 @@ class GridStoryListAdapter(
             )
 
             binding.parent.setStoryClickListener { onClick(story) }
-
-
+            if (story.episode != null) {
+                binding.episode.visibility = VISIBLE
+                binding.episode.text = story.episode
+            } else
+                binding.episode.visibility = GONE
         }
     }
 

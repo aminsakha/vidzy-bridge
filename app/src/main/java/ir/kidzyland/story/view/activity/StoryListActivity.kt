@@ -15,9 +15,11 @@ import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
+import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.view.adapter.CategoryAdapter
+import ir.kidzyland.story.view.adapter.CollectionAdapter
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.adapter.SubCategoryAdapter
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -41,10 +43,15 @@ class StoryListActivity : BaseActivity() {
         fun showList(context: Context) {
             context.startActivity(Intent(context, StoryListActivity::class.java))
         }
+
+        private const val LIST_SANDBOX_SERIES_CAT_ID = "63cb7a4125367"
+        private const val LIST_PRODUCTION_SERIES_CAT_ID = ""
+
     }
 
     private lateinit var binding: ActivityStoryListNewDesignBinding
     private val viewModel: StoryListViewModel by viewModels()
+    private lateinit var collections: List<CollectionModel>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,16 +60,16 @@ class StoryListActivity : BaseActivity() {
 
         initViews()
         initObservers()
-
     }
 
     override fun onResume() {
         super.onResume()
         if (!viewModel.isCategoriesLoaded())
             viewModel.getAllTags()
+        if (!viewModel.isCollectionLoaded())
+            viewModel.getAllCollections()
         //viewModel.isMute.value = MusicManager.getInstance().isMute
         // viewModel.getProfile()
-
     }
 
     private fun loadData() {
@@ -141,17 +148,24 @@ class StoryListActivity : BaseActivity() {
             categoriesList.layoutManager = layoutManager
             categoriesList.adapter =
                 CategoryAdapter(arrayListOf(), onClick = { category ->
-                    if (!category.children.isNullOrEmpty()) {
+
+                    if (category.code.toString() == LIST_SANDBOX_SERIES_CAT_ID) {
+                        initCollectionList(collections)
+                        subTagsList.adapter.let {
+                            (it as CollectionAdapter).selectSubTag(0)
+                            collections[0].entityId.let {
+                                viewModel.selectNewCategories(categoryName = "",collectionId = it)
+                            }
+                        }
+
+                    } else if (!category.children.isNullOrEmpty()) {
                         initSubCategoryList(category.children)
                         subTagsList.adapter?.let {
                             (it as SubCategoryAdapter).selectSubTag(0)
                             category.children[0].name?.let { viewModel.selectNewCategories(it) }
                         }
                     } else {
-                        subTagsList.gone()
-                        subTagsList.adapter?.let {
-                            (it as SubCategoryAdapter).unSelectAllTags()
-                        }
+                        subTagsListParent.gone()
                         category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
@@ -168,7 +182,28 @@ class StoryListActivity : BaseActivity() {
                 SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
                     category.name?.let { viewModel.selectNewCategories(it) }
                 })
-            subTagsList.show()
+            subTagsListParent.show()
+            YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
+        }
+    }
+
+    private fun initCollectionList(collections: List<CollectionModel>) {
+        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
+        binding.apply {
+            subTagsList.layoutManager = layoutManager
+            subTagsList.itemAnimator = DefaultItemAnimator()
+            subTagsList.setHasFixedSize(true)
+            subTagsList.adapter =
+                CollectionAdapter(collections.toMutableList(), onClick = { collection ->
+                    collection.let {
+                        viewModel.selectNewCategories(
+                            it.persianName ?: "",
+                            null,
+                            collectionId = it.entityId
+                        )
+                    }
+                })
+            subTagsListParent.show()
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
@@ -233,6 +268,12 @@ class StoryListActivity : BaseActivity() {
             }
             binding.storyList.adapter?.let {
                 (it as GridStoryListAdapter).addAll(stories)
+            }
+        }
+
+        viewModel.collections.observe(this) { collections ->
+            if (!collections.isNullOrEmpty()) {
+                this.collections = collections
             }
         }
 
