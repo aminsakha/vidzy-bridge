@@ -41,7 +41,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         id: Long,
         cafeBazarProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ) = iSubscriptionRepository.validateBazarPaymentAndActivatePodSubscription(
         id,
         cafeBazarProductId,
@@ -54,7 +54,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         id: Long,
         myketProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ) = iSubscriptionRepository.validateMyketPaymentAndActivatePodSubscription(
         id,
         myketProductId,
@@ -75,5 +75,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
         iSubscriptionRepository.getLastActiveSubscriptionOfUser()
 
+    suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
+        iSubscriptionRepository.saveWatchTime(entityId, watchTime, marketType)
 
 }

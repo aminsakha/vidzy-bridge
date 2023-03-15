@@ -130,6 +130,9 @@ class SingleVideoActivity : BaseActivity() {
             playerFragment?.onDestroy()
             if (!isFullScreen)
                 onBackPressed()
+//            viewModel.getWatchTime()
+            /*if (!isFullScreen)
+                onBackPressed()*/
         }
 
         // fav

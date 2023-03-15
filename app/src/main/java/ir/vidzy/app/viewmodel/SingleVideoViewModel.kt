@@ -78,6 +78,9 @@ class SingleVideoViewModel @Inject constructor(
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
 
+    private var timerJob: Job? = null
+    private var watchTime: Long = 0
+
     init {
         needRegisterAgain.value = false
     }
@@ -209,7 +212,24 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     override fun onTotalWatchTime(totalWatchTime: Long) {
-        Logger.d( "onTotalWatchTime : $totalWatchTime")
+        Logger.d("javad", "onTotalWatchTime : $totalWatchTime")
+        Logger.d("javad", "sending parameter is  : $totalWatchTime")
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.saveWatchTime(
+                videoModel.entityId,
+                totalWatchTime - watchTime , BuildConfig.FLAVOR
+            )
+            ) {
+                is Result.Success -> {
+                    Logger.d("javad", "result.data is ${result.data}")
+                }
+                is Result.Error -> {
+                    Logger.d("javad", "error message is : ${result.error}")
+                }
+            }
+
+        }
+        watchTime = totalWatchTime
     }
 
     override fun onVideoPause() {
@@ -449,7 +469,7 @@ class SingleVideoViewModel @Inject constructor(
         stream.apply {
             if (streamIsReady) {
                 sendPlayVideoEvent(getVideoTitle())
-
+                startTimer()
                 val request = PlayMediaRequest.Builder(userToken, videoHash, defaultQuality)
                     .manifest(manifest)
                     .consumeLink(consumeLink)
@@ -480,6 +500,28 @@ class SingleVideoViewModel @Inject constructor(
                     playerType.postValue(StreamType.MPEG_DASH)
                 }
             }
+        }
+    }
+
+    private fun startTimer() {
+        timerJob = startCoroutineTimer(1000, 60000) {
+            podStreamer?.getTotalWatchTime()
+        }
+    }
+
+    private inline fun startCoroutineTimer(
+        delayMillis: Long = 0,
+        repeatMillis: Long = 20000,
+        crossinline action: () -> Unit
+    ) = viewModelScope.launch {
+        delay(delayMillis)
+        if (repeatMillis > 0) {
+            while (true) {
+                action()
+                delay(repeatMillis)
+            }
+        } else {
+            action()
         }
     }
 
