@@ -24,6 +24,7 @@ data class SingleStory(
     override val text: String?,
     override val type: ProductType = ProductType.SingleStory,
     val isFaved: Boolean,
-    val durationTime : String?,
-    val category : String? = null
+    val durationTime: String?,
+    val category: String? = null,
+    val episode: String? = null
 ) : Product()

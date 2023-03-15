@@ -21,6 +21,7 @@ data class Fields(
     val collectionPersianName: FieldValue?,
     val coverImage: FieldValue?,
     val displayMode: FieldValue?,
+    val episode: FieldValue?,
     val englishName: FieldValue?,
     val narrators: FieldValue?,
     val persianName: FieldValue?,

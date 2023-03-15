@@ -1,28 +1,10 @@
 package ir.kidzyland.domain.models
 
 data class Collection(
-    override val id: Long,
-    override val entityId: Long,
-    override val postId: Long,
-    override val imagesGallery: List<String>?,
-    override val storyCollectionId: Long?,
-    override val tags: List<String>?,
-    override val timelineId: Long,
-    override val hasSubscription: Boolean,
-    override val audioFile: String?,
-    override val audioTitle: String?,
-    override val collectionPersianName: String?,
-    override val coverImage: String?,
-    override val displayMode: String?,
-    override val englishName: String?,
-    override val narrators: String?,
-    override val persianName: String?,
-    override val previewImage: String?,
-    override val price: String?,
-    override val studio: String?,
-    override val summaryFile: String?,
-    override val text: String?,
-    override val type: ProductType = ProductType.Collection,
-    var stories: List<SingleStory>?
-
-) : Product()
+     val id: Long,
+     val entityId: Long,
+     val price: String?,
+     val previewImage: String?,
+     val persianName: String?,
+     val coverImage: String?,
+)
