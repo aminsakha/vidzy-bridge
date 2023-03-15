@@ -302,4 +302,28 @@ class SubscriptionDataSource @Inject constructor(
         vidzyPreferences.voucherHash = ""
     }
 
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean> {
+        return when (val response =
+            subscriptionApiService.saveWatchTime(
+                entityId, watchTime, marketType
+            )) {
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.singleResult!!)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 }

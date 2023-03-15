@@ -177,7 +177,7 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
+    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest )
 
 /**
  * Update App

@@ -121,8 +121,9 @@ class SingleVideoActivity : BaseActivity() {
 
         setPLayerRoundCorner()
         btnBack.setVidzyClickListener {
-            if (!isFullScreen)
-                onBackPressed()
+//            viewModel.getWatchTime()
+            /*if (!isFullScreen)
+                onBackPressed()*/
         }
 
         // fav

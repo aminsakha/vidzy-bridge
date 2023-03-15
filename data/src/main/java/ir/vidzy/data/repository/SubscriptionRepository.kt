@@ -99,5 +99,13 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getLastActiveSubscriptionOfUser()
     }
 
+    override suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean> {
+        return subscriptionDataSource.saveWatchTime(entityId,watchTime, marketType)
+    }
+
 
 }

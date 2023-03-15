@@ -55,4 +55,10 @@ interface ISubscriptionRepository {
 
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long>
 
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean>
+
 }
