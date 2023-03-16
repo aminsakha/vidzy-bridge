@@ -13,6 +13,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
 import ir.kidzyland.story.model.CollectionModel
@@ -43,10 +44,6 @@ class StoryListActivity : BaseActivity() {
         fun showList(context: Context) {
             context.startActivity(Intent(context, StoryListActivity::class.java))
         }
-
-        private const val LIST_SANDBOX_SERIES_CAT_ID = "63cb7a4125367"
-        private const val LIST_PRODUCTION_SERIES_CAT_ID = ""
-
     }
 
     private lateinit var binding: ActivityStoryListNewDesignBinding
@@ -149,12 +146,12 @@ class StoryListActivity : BaseActivity() {
             categoriesList.adapter =
                 CategoryAdapter(arrayListOf(), onClick = { category ->
 
-                    if (category.code.toString() == LIST_SANDBOX_SERIES_CAT_ID) {
+                    if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
                         initCollectionList(collections)
                         subTagsList.adapter.let {
                             (it as CollectionAdapter).selectSubTag(0)
                             collections[0].entityId.let {
-                                viewModel.selectNewCategories(categoryName = "",collectionId = it)
+                                viewModel.selectNewCategories(categoryName = "", collectionId = it)
                             }
                         }
 

@@ -8,6 +8,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
@@ -23,17 +24,6 @@ class StoryListViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
-
-    companion object {
-        private const val SLIDERS_SANDBOX_TAG_UNIQUE_ID = "63d623e1358f6"
-        private const val SLIDERS_PRODUCTION_TAG_UNIQUE_ID = "63d761f9f3478"
-
-        private const val LIST_SANDBOX_TAG_NEW_CAT_ID = "63cb7922f1ed6"
-        private const val LIST_PRODUCTION_NEW_CAT_ID = ""
-
-        private const val LIST_SANDBOX_TAG_FAV_CAT_ID = "63cb796147e12"
-        private const val LIST_PRODUCTION_FAV_CAT_ID = ""
-    }
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
@@ -114,8 +104,8 @@ class StoryListViewModel @Inject constructor(
         selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
         when (categoryModel?.code) {
-            SLIDERS_SANDBOX_TAG_UNIQUE_ID -> getSliders()
-            LIST_SANDBOX_TAG_NEW_CAT_ID, LIST_SANDBOX_TAG_FAV_CAT_ID -> getStoriesByQuery(
+            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> getSliders()
+            BuildConfig.LIST_TAG_NEW_CAT_ID, BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(
                 categoryModel.code
             )
             else -> {
