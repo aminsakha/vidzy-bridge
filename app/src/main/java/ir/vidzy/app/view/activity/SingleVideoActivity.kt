@@ -281,8 +281,8 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setPlayingState() {
-        /*if (!isFullScreen && !isFullScreenForFirstTime)
-            animateVideoToFullscreenAndBack()*/
+        if (!isFullScreen && !isFullScreenForFirstTime)
+            animateVideoToFullscreenAndBack()
         videoImage.gone()
         registerView.gone()
         videoLoading.stop()

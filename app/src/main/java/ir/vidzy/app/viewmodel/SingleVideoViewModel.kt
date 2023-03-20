@@ -37,7 +37,7 @@ class SingleVideoViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListener {
+) : BaseViewModel(), EventListener  {
 
     private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
@@ -342,7 +342,7 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch { getRelativeVideos() }
     }
 
-    suspend fun getRelativeVideos() {
+    private suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
         if (!hasMoreRelatedVideo)
@@ -368,7 +368,7 @@ class SingleVideoViewModel @Inject constructor(
                         result.data.map { it.toPresentation() }.toMutableList()
                     relativeVideosPageNumber++
                 } else {
-                    handleNoRelatedVideo()
+//                    handleNoRelatedVideo()
                 }
             is Result.Error -> {
                 handleNoRelatedVideo(result.error)

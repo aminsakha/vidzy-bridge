@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowFilmItemBinding
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class FilmsAdapter(
@@ -37,7 +38,11 @@ class FilmsAdapter(
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()
 
-            binding.durationTextView.text = "${film.duration} دقیقه "
+            film.duration?.let {
+                binding.durationTextView.text = "$it دقیقه "
+            }?: kotlin.run {
+                binding.durationTextView.gone()
+            }
 
             binding.executePendingBindings()
             binding.root.setVidzyClickListener { onClick(film) }
