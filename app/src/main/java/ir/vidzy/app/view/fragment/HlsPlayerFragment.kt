@@ -1,0 +1,230 @@
+package ir.vidzy.app.view.fragment
+
+import android.content.Context
+import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.lifecycle.ViewModelProvider
+import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+import com.google.android.exoplayer2.source.hls.HlsMediaSource
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
+import com.google.android.exoplayer2.trackselection.MappingTrackSelector
+import com.google.android.exoplayer2.trackselection.TrackSelector
+import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
+import com.google.android.exoplayer2.upstream.DataSource
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.R
+import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import kotlinx.android.synthetic.main.fragment_hls_player.*
+import kotlinx.android.synthetic.main.fragment_hls_player.view.*
+import kotlinx.android.synthetic.main.player_control_view.*
+
+
+class HlsPlayerFragment : BaseFragment(), Player.Listener {
+    override fun fragmentTag(): String {
+        return "HlsPlayerFragment"
+    }
+
+    private var fragmentContext: Context? = null
+
+
+    private var trackSelector: TrackSelector? = null
+    var videoPlayer: SimpleExoPlayer? = null
+
+    var isObserved: Boolean = false
+
+
+    private lateinit var viewModel: SingleVideoViewModel
+
+    private var currentPosition: Long? = null
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Logger.d("javad", "***** onCreate ******")
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
+        Logger.d("javad", "***** onCreateView ******")
+        // Inflate the layout for this fragment
+        return inflater.inflate(R.layout.fragment_hls_player, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        Logger.d("javad", "***** onViewCreated ******")
+        initViews()
+        initObservers()
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        fragmentContext = context
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        fragmentContext = null
+    }
+
+    override fun onPause() {
+        super.onPause()
+        videoPlayer?.pause()
+    }
+
+    private fun initObservers() {
+
+        viewModel.hlsStream.observe(requireActivity()) { stream ->
+
+            stream?.link?.let {
+
+                videoPlayer?.release()
+
+                // Create a data source factory.
+                val headersMap: MutableMap<String, String> = HashMap()
+                headersMap["Authorization"] = "Bearer ${stream.userToken}"
+                val dataSourceFactory: DataSource.Factory =
+                    DefaultHttpDataSource.Factory().setDefaultRequestProperties(headersMap)
+
+                // Create a HLS media source pointing to a playlist uri.
+                val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(stream.link!!))
+
+
+                // handle playing stream after token expiration
+                if (videoPlayer != null && !videoPlayer!!.isPlaying) {
+                    isObserved = false
+                }
+
+                fragmentContext?.let {
+                    if (!isObserved) {
+                        isObserved = true
+                        // Create a player instance.
+                        Logger.d("javad", "trackSelector is initialized ")
+                        trackSelector = DefaultTrackSelector(requireContext())
+                        videoPlayer = SimpleExoPlayer.Builder(requireContext())
+                            .setTrackSelector(trackSelector as DefaultTrackSelector).build()
+
+                        // Set the media source to be played.
+                        videoPlayer!!.setMediaSource(hlsMediaSource)
+
+                        videoPlayer!!.addListener(this)
+
+
+                        // Prepare the player.
+                        videoPlayer!!.playWhenReady = true
+
+                        videoPlayer!!.prepare()
+                        exoPlayerView.player = videoPlayer
+
+                        currentPosition?.let {
+                            videoPlayer?.seekTo(it)
+                        }
+                        currentPosition = null
+
+                    }
+                }
+
+            }
+
+        }
+
+    }
+
+    private fun initViews() {
+
+        exoPlayerView.controllerAutoShow = false
+        exoPlayerView.controllerShowTimeoutMs = 3000
+        exoPlayerView!!.clipToOutline = true
+        exoPlayerView.useController = true
+
+        videoPlayer?.addListener(this)
+
+        exoPlayerView.setControllerVisibilityListener { visibility ->
+            viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+        }
+
+        exo_quality.setOnClickListener {
+            initPopupQuality()
+        }
+
+    }
+
+    override fun onDestroy() {
+        videoPlayer?.release()
+        videoPlayer = null
+        super.onDestroy()
+        Logger.d("javad", "***** onDestroy ******")
+
+    }
+
+    private fun initPopupQuality() {
+        val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
+        var videoRenderer: Int? = null
+
+        if (mappedTrackInfo == null) return else exo_quality.visibility = View.VISIBLE
+
+        for (i in 0 until mappedTrackInfo.rendererCount) {
+            if (isVideoRenderer(mappedTrackInfo, i)) {
+                videoRenderer = i
+            }
+        }
+
+        if (videoRenderer == null) {
+            exo_quality.visibility = View.GONE
+            return
+        }
+
+        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
+            requireContext(), getString(R.string.video_qualitySelector),
+            trackSelector as DefaultTrackSelector, videoRenderer
+        )
+        trackSelectionDialogBuilder.setTrackNameProvider {
+            // Override function getTrackName
+            it.height.toString()
+        }
+        val trackDialog = trackSelectionDialogBuilder.build()
+        trackDialog.show()
+    }
+
+    private fun isVideoRenderer(
+        mappedTrackInfo: MappingTrackSelector.MappedTrackInfo,
+        rendererIndex: Int
+    ): Boolean {
+        val trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex)
+        if (trackGroupArray.length == 0) {
+            return false
+        }
+        val trackType = mappedTrackInfo.getRendererType(rendererIndex)
+        return C.TRACK_TYPE_VIDEO == trackType
+    }
+
+    override fun onPlayerError(error: PlaybackException) {
+        super.onPlayerError(error)
+
+        Log.d(
+            "onPlayerError",
+            "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
+        )
+
+        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS) {
+            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
+            currentPosition = videoPlayer?.currentPosition
+            viewModel.apply {
+                viewModel.registerVideo(videoModel.entityId, false)
+            }
+        }
+    }
+
+    override fun onPlayerErrorChanged(error: PlaybackException?) {
+        super.onPlayerErrorChanged(error)
+    }
+}

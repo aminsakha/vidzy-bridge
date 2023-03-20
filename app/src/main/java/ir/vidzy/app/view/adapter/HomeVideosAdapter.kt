@@ -25,7 +25,6 @@ class HomeVideosAdapter(
 
     private lateinit var inflater: LayoutInflater
 
-    val viewPool =  RecyclerView.RecycledViewPool();
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (!::inflater.isInitialized) {
@@ -65,7 +64,6 @@ class HomeVideosAdapter(
                     adapter = horizontalAdapter
                 }
                 binding.videoList.setItemViewCacheSize(20)
-                binding.videoList.setRecycledViewPool(viewPool)
             } else {
                 // banner list
                 binding.txtListHeader.visibility = View.GONE
@@ -87,7 +85,6 @@ class HomeVideosAdapter(
                     adapter = horizontalAdapter
                 }
                 binding.videoList.setItemViewCacheSize(20)
-                binding.videoList.setRecycledViewPool(viewPool)
 
                 binding.videoList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {

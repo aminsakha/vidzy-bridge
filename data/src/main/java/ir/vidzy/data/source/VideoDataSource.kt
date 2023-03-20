@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
@@ -198,12 +197,20 @@ class VideoDataSource @Inject constructor(
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
-        return when (val response = videoApiService.registerVideo(videoId, getDefaultQuality())) {
+    suspend fun registerVideoForStream(
+        videoId: Long,
+        flavor: String,
+        streamType: StreamType
+    ): Result<Stream> {
+        return when (val response =
+            if (streamType == StreamType.MPEG_DASH) videoApiService.registerMpegVideo(
+                videoId,
+                getDefaultQuality(),
+                flavor
+            ) else videoApiService.registerHlsVideo(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
-
                     userToken?.let {
                         return Result.Success(
                             item.toDomain(
@@ -214,7 +221,6 @@ class VideoDataSource @Inject constructor(
                     } ?: kotlin.run {
                         return Result.Error(Error.Unknown)
                     }
-
                 }
                 Result.Error(Error.Unknown)
             }
@@ -296,6 +302,92 @@ class VideoDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
 
+        }
+    }
+
+    suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
+        return when (val response = videoApiService.getVideoStreamState(videoHash)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    if (it.isNotEmpty()) {
+                        val newList = it.map { item -> item.toDomain() }
+                        val hlsStreamState =
+                            newList.find { item -> item.streamType == StreamType.HLS }
+                        val mpegStreamState =
+                            newList.find { item -> item.streamType == StreamType.MPEG_DASH }
+                        hlsStreamState?.let { streamState ->
+                            return Result.Success(streamState)
+                        } ?: kotlin.run {
+                            return Result.Success(mpegStreamState!!)
+                        }
+                    }
+                }
+                Result.Error(Error.NotFound)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
+     * Films
+     */
+
+    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>> {
+        return when (val response =
+            videoApiService.getAllFilms(
+                filmName,
+                calculateOffsetFromPageNum(page, pageSize),
+                pageSize
+            )) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { list ->
+                    Result.Success(list.map { item ->
+                        item.toDomain(
+                            vidzyPreferences.hasSubscription()
+                        )
+                    })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
+        return when (val response = videoApiService.getFilmsBanners()) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let {
+                    Result.Success(response.body.result.map { item -> item.toDomain() })
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 

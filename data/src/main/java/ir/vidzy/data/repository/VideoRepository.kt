@@ -51,12 +51,24 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.getHomePageData(page)
 
 
-    override suspend fun registerVideoForStream(videoId: Long): Result<Stream> {
-        return videoDataSource.registerVideoForStream(videoId)
+    override suspend fun registerVideoForStream(videoId: Long , flavor: String , streamType: StreamType): Result<Stream> {
+        return videoDataSource.registerVideoForStream(videoId , flavor,streamType)
     }
 
     override suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream> {
         return videoDataSource.changeVideoForStream(produceLink, videoId)
+    }
+
+    override suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
+        return videoDataSource.getVideoStreamState(videoHash)
+    }
+
+    override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
+        return videoDataSource.getFilmsBanners()
+    }
+
+    override suspend fun getAllFilms(filmName:String , page: Int, pageSize: Int): Result<List<Video>> {
+        return videoDataSource.getAllFilms(filmName,page, pageSize)
     }
 
 }

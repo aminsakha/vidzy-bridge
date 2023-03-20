@@ -37,8 +37,18 @@ interface IVideoRepository {
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long): Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long , flavor: String , streamType: StreamType): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
+
+    suspend fun getVideoStreamState(videoHash: String):Result<StreamState>
+
+    /**
+     * Films
+     */
+
+    suspend fun getFilmsBanners(): Result<List<FilmBanner>>
+
+    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int): Result<List<Video>>
 
 }

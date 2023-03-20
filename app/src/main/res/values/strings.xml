@@ -126,7 +126,6 @@
     <string name="season_there_is_problem">مشکلی پیش آمده است ! نمی توانید این صفحه را مشاهده کنید. </string>
 
 
-
     <!--Single Video-->
     <string name="video_added_to_favourite">رفت تو لیست کارتون‌هایی که دوست داری</string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
@@ -144,6 +143,7 @@
     <string name="enter_to_login">اشتراک هدیه</string>
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
+    <string name="video_qualitySelector">"کیفیت : "</string>
 
 
     <!--Subscription-->
@@ -181,8 +181,6 @@
     <string name="subscription_do_not_use_myket_market">کاربر گرامی،مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کنید.</string>
 
 
-
-
     <!--grid video list activity -->
     <string name="favourites_title">کارتون‌هایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
@@ -196,6 +194,8 @@
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
 </resources>

@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -31,7 +32,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
-    suspend fun getHomeData (page: Int) = iVideoRepository.getHomeData(page)
+    suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) =
         iVideoRepository.searchForVideo(page, videoName)
@@ -43,9 +44,19 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long) =
-        iVideoRepository.registerVideoForStream(videoId)
+    suspend fun registerVideoForStream(videoId: Long, flavor: String , streamType: StreamType) =
+        iVideoRepository.registerVideoForStream(videoId , flavor , streamType)
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)
+
+    suspend fun getVideoStreamState(videoHash: String) = iVideoRepository.getVideoStreamState(videoHash)
+
+    /**
+     * Films
+     */
+
+    suspend fun getFilmsBanners() = iVideoRepository.getFilmsBanners()
+
+    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int) = iVideoRepository.getAllFilms(filmName,page, pageSize)
 }
