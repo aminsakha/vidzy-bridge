@@ -48,7 +48,7 @@ class StoryListActivity : BaseActivity() {
 
     private lateinit var binding: ActivityStoryListNewDesignBinding
     private val viewModel: StoryListViewModel by viewModels()
-    private lateinit var collections: List<CollectionModel>
+    private var collections: List<CollectionModel> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,14 +147,25 @@ class StoryListActivity : BaseActivity() {
                 CategoryAdapter(arrayListOf(), onClick = { category ->
 
                     if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                        initCollectionList(collections)
-                        subTagsList.adapter.let {
-                            (it as CollectionAdapter).selectSubTag(0)
-                            collections[0].entityId.let {
-                                viewModel.selectNewCategories(categoryName = "", collectionId = it)
+                        if (!collections.isNullOrEmpty()) {
+                            initCollectionList(collections)
+                            subTagsList.adapter.let {
+                                (it as CollectionAdapter).selectSubTag(0)
+                                collections[0].entityId.let {
+                                    viewModel.selectNewCategories(
+                                        categoryName = "",
+                                        collectionId = it
+                                    )
+                                }
                             }
+                        } else {
+                            Toaster.error(
+                                context = applicationContext,
+                                getString(R.string.error_no_story_found_for_this_category)
+                            )
+                            binding.storyList.hide()
+                            binding.slider.hide()
                         }
-
                     } else if (!category.children.isNullOrEmpty()) {
                         initSubCategoryList(category.children)
                         subTagsList.adapter?.let {
