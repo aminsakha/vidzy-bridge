@@ -136,10 +136,11 @@ class StoryDataSource @Inject constructor(
                     }
                     else -> {
                         emit(cachedData)
+                        remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
                     }
                 }
-            }
-            emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+            } else
+                emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
         }
     }
 
@@ -161,7 +162,12 @@ class StoryDataSource @Inject constructor(
 
     fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
         return flow {
-            emit(remoteStoryDataSource.getAllCollectionAudioStories(collectionId,isLoggedIn = storyPreferences.isUserLoggedIn()))
+            emit(
+                remoteStoryDataSource.getAllCollectionAudioStories(
+                    collectionId,
+                    isLoggedIn = storyPreferences.isUserLoggedIn()
+                )
+            )
         }
     }
 }

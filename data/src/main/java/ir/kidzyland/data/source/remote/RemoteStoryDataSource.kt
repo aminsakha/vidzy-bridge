@@ -368,8 +368,10 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.entities
                 stories.let { items ->
                     val mappedItems = items.map { it.toDomain() }
-                    if (page == 1)
+                    if (page == 1) {
+                        storyDAO.removeAll()
                         storyDAO.insertAll(mappedItems.map { it.toEntity(tagTrees?.get(0) ?: "") })
+                    }
                     return Result.Success(mappedItems)
                 }
             }
@@ -458,8 +460,7 @@ class RemoteStoryDataSource @Inject constructor(
                     pageSize = pageSize,
                     collectionId = collectionId
                 )
-        )
-        {
+        ) {
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories.let { items ->
@@ -503,7 +504,7 @@ class RemoteStoryDataSource @Inject constructor(
                 val collections = response.body.entities
                 collections.let { items ->
                     val mappedItems = items.map { it.toDomain() }
-                   return  Result.Success(mappedItems)
+                    return Result.Success(mappedItems)
                 }
             }
             is NetworkResponse.ApiError -> {

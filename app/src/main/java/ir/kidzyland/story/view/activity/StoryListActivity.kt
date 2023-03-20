@@ -227,11 +227,10 @@ class StoryListActivity : BaseActivity() {
                     //viewModel.sendClickOnStory(story.title)
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
-                        story,
-                        openFromList = true
+                        story.entityId
                     )
-
                 })
+
             storyList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
