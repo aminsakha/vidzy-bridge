@@ -22,6 +22,7 @@ import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.ProfileViewModel
 
 
@@ -198,7 +199,8 @@ class ProfileActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.childProfileNoData.setData(
-            R.drawable.bg_login,
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
         ) {
@@ -210,7 +212,8 @@ class ProfileActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.childProfileNoData.setData(
-            R.drawable.bg_server_error,
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
         ) {

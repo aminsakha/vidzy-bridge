@@ -331,15 +331,34 @@
     </style>
 
     <style name="LottieLoadingView">
-        <item name="android:layout_width">@dimen/lottie_progress_size</item>
-        <item name="android:layout_height">@dimen/lottie_progress_size</item>
+        <item name="android:layout_width">300dp</item>
+        <item name="android:layout_height">300dp</item>
         <item name="android:visibility">invisible</item>
         <item name="android:scaleType">centerInside</item>
         <item name="lottie_autoPlay">true</item>
         <item name="lottie_loop">true</item>
-        <item name="lottie_rawRes">@raw/loading</item>
+        <item name="lottie_rawRes">@raw/loading_bird</item>
     </style>
 
+    <style name="LottieInternetError">
+        <item name="android:layout_width">200dp</item>
+        <item name="android:layout_height">200dp</item>
+        <item name="android:visibility">invisible</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+        <item name="lottie_rawRes">@raw/error_internet</item>
+    </style>
+
+    <style name="LottieServerError">
+        <item name="android:layout_width">200dp</item>
+        <item name="android:layout_height">200dp</item>
+        <item name="android:visibility">invisible</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="lottie_autoPlay">true</item>
+        <item name="lottie_loop">true</item>
+        <item name="lottie_rawRes">@raw/error_server</item>
+    </style>
 
     <!--CardView-->
     <style name="CustomCardViewStyle" parent="@style/Widget.MaterialComponents.CardView">

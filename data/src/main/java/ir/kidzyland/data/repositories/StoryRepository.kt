@@ -3,6 +3,7 @@ package ir.kidzyland.data.repositories
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
@@ -87,5 +88,15 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllBanners()
     }
 
+    override fun getQueryStories(code: String): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getQueryStories(code)
+    }
 
+    override fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getAllCollectionAudioStories(collectionId)
+    }
+
+    override fun getAllCollections(): Flow<Result<List<Collection>>> {
+        return storyDataSource.getAllCollection()
+    }
 }

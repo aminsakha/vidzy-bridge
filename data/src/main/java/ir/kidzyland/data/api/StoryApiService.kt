@@ -3,6 +3,7 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
+import ir.kidzyland.data.models.response.CollectionListResponse
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.StreamItemResponse
@@ -84,5 +85,37 @@ interface StoryApiService {
         @Query("tagTrees") tagTrees: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
+    @NeedAuthentication
+    @GET("/api/Story/getQueryStories")
+    suspend fun getQueryStories(
+        @Query("code") code: String? = null
+    ): GenericResponse<StoryListResponse>
 
+    @NeedAuthentication
+    @GET("/api/Story/GetAllCollection")
+    suspend fun getAllCollection(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 100
+    ): GenericResponse<CollectionListResponse>
+
+    @GET("/api/Story/GetAllCollectionForGuest")
+    suspend fun getAllCollectionForGuest(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 100
+    ): GenericResponse<CollectionListResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetAllCollectionAudioStories")
+    suspend fun getAllCollectionAudioStories(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 100,
+        @Query("collectionId") collectionId: Long? = null
+    ): GenericResponse<StoryListResponse>
+
+    @GET("/api/Story/GetAllCollectionAudioStoriesForGuest")
+    suspend fun getAllCollectionAudioStoriesForGuest(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 100,
+        @Query("collectionId") collectionId: Long? = null
+    ): GenericResponse<StoryListResponse>
 }

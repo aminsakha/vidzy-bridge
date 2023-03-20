@@ -27,6 +27,7 @@ internal fun StoryEntity.toDomain(): SingleStory {
         postId = null,
         imagesGallery = null,
         storyCollectionId = null,
+        episode = null,
         tags = null,
         timelineId = null,
         hasSubscription = hasSubscription ?: false,

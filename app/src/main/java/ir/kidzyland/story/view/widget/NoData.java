@@ -11,12 +11,17 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
+import com.airbnb.lottie.LottieAnimationView;
+
 import ir.kidzyland.story.R;
 
 public class NoData extends FrameLayout {
 
     private AppCompatImageView background;
     private AppCompatImageView iconImage;
+
+    private LottieAnimationView noInternetAnimationView;
+    private LottieAnimationView serverErrorAnimationView;
     private TextView txtTitle;
     private TextView button;
     private ConstraintLayout rootParent;
@@ -44,8 +49,10 @@ public class NoData extends FrameLayout {
 
     private void init() {
         View rootLayout = inflate(getContext(), R.layout.widget_no_data, null);
-        background  = rootLayout.findViewById(R.id.bg_no_data);
+        background = rootLayout.findViewById(R.id.bg_no_data);
         iconImage = rootLayout.findViewById(R.id.icon);
+        noInternetAnimationView = rootLayout.findViewById(R.id.noInternetError);
+        serverErrorAnimationView = rootLayout.findViewById(R.id.serverError);
         txtTitle = rootLayout.findViewById(R.id.title);
         button = rootLayout.findViewById(R.id.btnNoDataAction);
         rootParent = rootLayout.findViewById(R.id.rootParent);
@@ -70,7 +77,6 @@ public class NoData extends FrameLayout {
         iconImage.setVisibility(VISIBLE);
         iconImage.setImageResource(icon);
         background.setImageResource(bg);
-
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
@@ -98,7 +104,7 @@ public class NoData extends FrameLayout {
         this.buttonClickListener = null;
     }
 
-    public void setIconParentSize(int width, int height){
+    public void setIconParentSize(int width, int height) {
         ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(width, height);
         params.rightToRight = rootParent.getId();
         params.leftToLeft = rootParent.getId();
@@ -114,6 +120,8 @@ public class NoData extends FrameLayout {
         background.setImageResource(bg);
         background.setVisibility(VISIBLE);
         iconImage.setVisibility(GONE);
+        noInternetAnimationView.setVisibility(GONE);
+        serverErrorAnimationView.setVisibility(GONE);
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
@@ -123,5 +131,25 @@ public class NoData extends FrameLayout {
 
         this.buttonClickListener = buttonClickListener;
     }
-}
 
+    public void setData(@DrawableRes int bg, ErrorType errorType, @StringRes int title,
+                        @StringRes int buttonText, OnClickListener buttonClickListener) {
+        iconImage.setVisibility(INVISIBLE);
+        background.setImageResource(bg);
+        noInternetAnimationView.setVisibility(ErrorType.INTERNET_ERROR == errorType ? VISIBLE : GONE);
+        serverErrorAnimationView.setVisibility(ErrorType.SERVER_ERROR == errorType ? VISIBLE : GONE);
+
+        txtTitle.setText(getContext().getString(title));
+        txtTitle.setVisibility(VISIBLE);
+
+        button.setText(getContext().getString(buttonText));
+        button.setVisibility(VISIBLE);
+
+        this.buttonClickListener = buttonClickListener;
+    }
+
+    public enum ErrorType {
+        SERVER_ERROR,
+        INTERNET_ERROR,
+    }
+}

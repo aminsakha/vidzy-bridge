@@ -5,14 +5,13 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,8 +27,10 @@ class SearchViewModel @Inject constructor(
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
     val storyNotFound: MutableLiveData<Boolean> = MutableLiveData()
-    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
+    val showSuggestedTitle: MutableLiveData<Boolean> = MutableLiveData() //2
+    val suggestedStories: MutableList<StoryModel> = arrayListOf() //2
 
+    fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
 
     private var pageNum = 1
@@ -41,13 +42,15 @@ class SearchViewModel @Inject constructor(
         stories.value = arrayListOf()
     }
 
-    fun sendOpenStoryFromSearchPage(entityId : Long, title: String) {
+    fun sendOpenStoryFromSearchPage(entityId: Long, title: String) {
         eventManager.openStoryFromSearchPageEvent(entityId, title)
     }
 
-    fun sendOpenSearchPage(){
+    fun sendOpenSearchPage() {
         eventManager.openSearchPage()
     }
+
+    fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty() //2
 
     fun searchTheWord(keyword: String) {
         if (TextUtils.isEmpty(keyword)) {
@@ -65,6 +68,7 @@ class SearchViewModel @Inject constructor(
             pageNum = 1
             stories.value?.clear()
             storyNotFound.value = false
+            showSuggestedTitle.value = false
         }
         sendSearchStoryEvent(keyword)
         searchForStories()
@@ -85,6 +89,7 @@ class SearchViewModel @Inject constructor(
         if (!hasMoreStories)
             return
         storyNotFound.value = false
+        showSuggestedTitle.value = false
         startLoading()
         viewModelScope.launch {
             when (val response =
@@ -95,9 +100,10 @@ class SearchViewModel @Inject constructor(
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         // show noData
-                        if (pageNum == 1)
+                        if (pageNum == 1) {
                             storyNotFound.value = true
-                        else
+                            getSuggestedStories()
+                        } else
                             hasMoreStories = false
                     } else {
                         val result = response.data.map { it.toPresentation() }
@@ -110,9 +116,10 @@ class SearchViewModel @Inject constructor(
                     when (response.error) {
                         is Error.NotFound -> {
                             // show noData
-                            if (pageNum == 1)
+                            if (pageNum == 1) {
                                 storyNotFound.value = true
-                            else
+                                getSuggestedStories()
+                            } else
                                 hasMoreStories = false
 
                         }
@@ -125,8 +132,29 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    private fun sendSearchStoryEvent(searchWord : String){
-        eventManager.searchStoryEvent(searchWord)
+    private fun getSuggestedStories() { //2
+        startLoading()
+        suggestedStories.clear()
+        showSuggestedTitle.value = true
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getSuggestedStories().also {
+                stopLoading()
+            }) {
+                is Result.Success -> {
+                    showSuggestedTitle.value = true
+                    if (!result.data.isNullOrEmpty()) {
+                        suggestedStories.addAll(result.data.map { it.toPresentation() })
+                        stoiresUpdated.value = suggestedStories
+                    }
+                }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
     }
 
+    private fun sendSearchStoryEvent(searchWord: String) {
+        eventManager.searchStoryEvent(searchWord)
+    }
 }
