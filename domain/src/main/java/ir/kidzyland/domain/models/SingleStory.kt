@@ -7,7 +7,7 @@ data class SingleStory(
     override val imagesGallery: List<String>?,
     override val storyCollectionId: Long? = null,
     override val tags: List<String>?,
-    override val timelineId: Long,
+    override val timelineId: Long?,
     override val hasSubscription: Boolean,
     override val audioFile: String?,
     override val audioTitle: String?,
@@ -24,5 +24,7 @@ data class SingleStory(
     override val text: String?,
     override val type: ProductType = ProductType.SingleStory,
     val isFaved: Boolean,
-    val durationTime : String?
+    val durationTime: String?,
+    val category: String? = null,
+    val episode: String? = null
 ) : Product()

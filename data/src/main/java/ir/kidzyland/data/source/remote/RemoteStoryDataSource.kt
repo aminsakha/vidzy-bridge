@@ -6,7 +6,9 @@ import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
@@ -31,10 +33,9 @@ class RemoteStoryDataSource @Inject constructor(
     private val bannerApiService: BannerApiService,
     private val authApiService: AuthApiService,
     private val storyPreferences: StoryPreferences,
-    private val cacher: Cacher
+    private val cacher: Cacher,
+    private val storyDAO: StoryDAO
 ) {
-
-
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
             return Result.Success(BuildConfig.GUEST_TOKEN)
@@ -366,7 +367,12 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories.let { items ->
-                    return Result.Success(items.map { it.toDomain() })
+                    val mappedItems = items.map { it.toDomain() }
+                    if (page == 1) {
+                        storyDAO.removeAll()
+                        storyDAO.insertAll(mappedItems.map { it.toEntity(tagTrees?.get(0) ?: "") })
+                    }
+                    return Result.Success(mappedItems)
                 }
             }
             is NetworkResponse.ApiError -> {
@@ -409,4 +415,110 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
+    suspend fun getQueryStories(code: String): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getQueryStories(
+            code = code
+        )) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+                    return Result.Success(mappedItems)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllCollectionAudioStories(
+        collectionId: Long,
+        isLoggedIn: Boolean,
+        page: Int = 1,
+        pageSize: Int = 100
+    ): Result<List<SingleStory>> {
+        return when (val response =
+            if (isLoggedIn)
+                storyApiService.getAllCollectionAudioStories(
+                    page = page,
+                    pageSize = pageSize,
+                    collectionId = collectionId
+                )
+            else
+                storyApiService.getAllCollectionAudioStoriesForGuest(
+                    page = page,
+                    pageSize = pageSize,
+                    collectionId = collectionId
+                )
+        ) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+                    return Result.Success(mappedItems)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllCollectionByAuthStatus(
+        isLoggedIn: Boolean,
+        page: Int = 1,
+        pageSize: Int = 100,
+    ): Result<List<ir.kidzyland.domain.models.Collection>> {
+        return when (val response =
+            if (isLoggedIn)
+                storyApiService.getAllCollection(
+                    page = page,
+                    pageSize = pageSize,
+                )
+            else
+                storyApiService.getAllCollectionForGuest(
+                    page = page,
+                    pageSize = pageSize,
+                )
+        ) {
+            is NetworkResponse.Success -> {
+                val collections = response.body.entities
+                collections.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+                    return Result.Success(mappedItems)
+                }
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 }

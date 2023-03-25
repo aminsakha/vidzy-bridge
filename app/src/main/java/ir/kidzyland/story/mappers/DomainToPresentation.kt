@@ -1,6 +1,7 @@
 package ir.kidzyland.story.mappers
 
 import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.story.model.*
 
 
@@ -98,7 +99,18 @@ internal fun SingleStory.toPresentation(): StoryModel {
         summaryFile = summaryFile,
         text = text,
         isFaved = isFaved,
-        durationTime = durationTime
+        durationTime = durationTime,
+        category = category,
+        episode = episode
+    )
+}
+
+/**
+ * Collection
+ */
+internal fun Collection.toPresentation(): CollectionModel {
+    return  CollectionModel(
+        id, entityId, price, previewImage, persianName, coverImage
     )
 }
 

@@ -3,7 +3,6 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -13,6 +12,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -23,18 +23,12 @@ class StoryListViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) :
-    BaseViewModel() {
-
-    companion object {
-        private const val SLIDERS_TAG_NAME = "بنرها"
-        private const val SLIDERS_CATEGORY_HASH_SANDBOX = "9QXHKS9UA7GE43N3"
-        private const val SLIDERS_CATEGORY_HASH_PRODUCTION = "TCA251EIEF8BJQCA"
-    }
+) : BaseViewModel() {
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
+    val collections: MutableLiveData<List<CollectionModel>> = MutableLiveData()
 
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
@@ -45,14 +39,19 @@ class StoryListViewModel @Inject constructor(
     private var pageNum = 1
     private var hasMoreStories = true
     var selectedCategory: String = ""
+    var selectedParentHash: String = ""
     var showLoading = true
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+
+    private var getStoriesJob: Job? = null
+    private var getCollectionJob: Job? = null
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
     fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
+    fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
     fun isFirstPage() = pageNum == 1
 
 
@@ -69,22 +68,12 @@ class StoryListViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
-                    _categories.add(
-                        TagTreeModel(
-                            0,
-                            SLIDERS_TAG_NAME,
-                            SLIDERS_TAG_NAME,
-                            if (BuildConfig.DEBUG) SLIDERS_CATEGORY_HASH_SANDBOX else SLIDERS_CATEGORY_HASH_PRODUCTION,
-                            null,
-                            null,
-                            null,
-                            "1",
-                            true
-                        )
-                    )
                     if (result.data.isNotEmpty()) {
-                        _categories.addAll(result.data.map { it.toPresentation() })
+                        val items = result.data.map { it.toPresentation() }
+                        _categories.addAll(items)
+                        _categories[0].selected = true
                         categories.value = _categories
+                        selectNewCategories(_categories[0].name.toString(), _categories[0])
                     }
                 }
                 is Result.Error -> {
@@ -98,23 +87,166 @@ class StoryListViewModel @Inject constructor(
         }
     }
 
-    fun selectNewCategories(category: String) {
-        sendSelectCategoryEvent(category)
+    fun selectNewCategories(
+        categoryName: String,
+        categoryModel: TagTreeModel? = null,
+        collectionId: Long? = null
+    ) {
+        if (categoryName == selectedCategory)
+            return
+        sendSelectCategoryEvent(categoryName)
+        getStoriesJob?.cancel()
+        stopLoading()
+
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
-        selectedCategory = category
+        selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        if (category == SLIDERS_TAG_NAME)
-            getSliders()
-        else
-            getStoriesByCategory()
+        when (categoryModel?.code) {
+            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> getSliders()
+            BuildConfig.LIST_TAG_NEW_CAT_ID, BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(
+                categoryModel.code
+            )
+            else -> {
+                if (collectionId != null) {
+                    getAllCollectionAudioStories(collectionId)
+                } else
+                    getStoriesByCategory()
+            }
+        }
     }
 
+    fun getAllCollections() {
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        getCollectionJob = storyRepositoryUseCase.getAllCollections().onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    collections.value = result.data.map { it.toPresentation() }
+                }
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+            }
+
+        }.launchIn(viewModelScope)
+    }
+
+    private fun getAllCollectionAudioStories(collectionId: Long) {
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getAllCollectionAudioStories(
+            collectionId = collectionId
+        ).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        if (isFirstPage()) {
+                            storiesUpdated.value = mutableListOf()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
+                            hasMoreStories = false
+                        }
+                    } else {
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
+                        pageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
+                            // show noData
+                            if (pageNum == 1)
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
+                                hasMoreStories = false
+                            }
+                        }
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }.launchIn(viewModelScope)
+    }
+
+    private fun getStoriesByQuery(code: String) {
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getQueryStories(
+            code = code
+        ).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        if (isFirstPage()) {
+                            storiesUpdated.value = mutableListOf()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
+                            hasMoreStories = false
+                        }
+                    } else {
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
+                        pageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
+                            // show noData
+                            if (pageNum == 1)
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
+                                hasMoreStories = false
+                            }
+                        }
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }.launchIn(viewModelScope)
+    }
 
     fun getSliders() {
-        startLoading()
         showLoading = true
+        startLoading()
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
                 is Result.Success -> {
@@ -133,27 +265,26 @@ class StoryListViewModel @Inject constructor(
     }
 
     fun getStoriesByCategory() {
+
         if (isLoading())
             return
         if (!hasMoreStories)
             return
 
         storyListEmptyStateCause.postValue(EmptyStateCause.None)
-        startLoading()
 
-        showLoading = isFirstPage()
-        viewModelScope.launch {
-            when (val response =
-                storyRepositoryUseCase.getAllProducts(
-                    name = null,
-                    page = pageNum,
-                    pageSize = 9,
-                    tags = null,
-                    tagTrees = listOf(selectedCategory)
-                )
-                    .also { stopLoading() }) {
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getAllProducts(
+            name = null,
+            page = pageNum,
+            pageSize = 9,
+            tags = null,
+            tagTrees = listOf(selectedCategory)
+        ).onEach { result ->
+            when (result) {
                 is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
+                    if (result.data.isEmpty()) {
                         if (isFirstPage()) {
                             storiesUpdated.value = mutableListOf()
                             storyListEmptyStateCause.postValue(EmptyStateCause.Data)
@@ -162,13 +293,14 @@ class StoryListViewModel @Inject constructor(
                             hasMoreStories = false
                         }
                     } else {
-                        val result = response.data.map { it.toPresentation() }
-                        storiesUpdated.value = result.toMutableList()
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
-                    when (response.error) {
+                    when (result.error) {
                         is Error.NotFound -> {
                             sendOpenListPageErrorEvent()
                             // show noData
@@ -188,7 +320,8 @@ class StoryListViewModel @Inject constructor(
                     }
                 }
             }
-        }
+            stopLoading()
+        }.launchIn(viewModelScope)
 
     }
 
@@ -247,11 +380,7 @@ class StoryListViewModel @Inject constructor(
 
     fun getSelectedSlider(position: Int): BannerModel? {
         sliders.value?.let {
-            return when (position) {
-                0 -> it.last()
-                it.size + 1 -> it[0]
-                else -> it[position - 1]
-            }
+            return it[position]
         }
         return null
     }
@@ -303,6 +432,4 @@ class StoryListViewModel @Inject constructor(
     private fun sendArriveEndOfStoriesListEvent(category: String) {
         eventManager.arriveEndOfStoriesListEvent(category)
     }
-
-
 }

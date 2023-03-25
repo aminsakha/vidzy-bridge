@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.ViewOutlineProvider
+import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -12,12 +13,13 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
+import ir.kidzy.logger.Logger
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.SearchViewModel
-import kotlinx.android.synthetic.main.activity_search.*
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
@@ -38,7 +40,6 @@ class SearchActivity : BaseActivity() {
 
         initViews()
         initObservers()
-
     }
 
     private fun initViews() {
@@ -68,7 +69,9 @@ class SearchActivity : BaseActivity() {
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
-                    viewModel.loadNextPage()
+                    if (!viewModel.isSuggestedStoriesLoaded()) {
+                        viewModel.loadNextPage()
+                    }
                 }
             })
 
@@ -76,12 +79,10 @@ class SearchActivity : BaseActivity() {
                 onBackPressed()
             }
 
-
             btnHome.setStoryClickListener {
                 val intent = Intent(this@SearchActivity, MainActivity::class.java)
                 startActivity(intent)
             }
-
 
             // Search actions
             btnSearch.setStoryClickListener {
@@ -104,10 +105,10 @@ class SearchActivity : BaseActivity() {
                 }
             })
         }
-
     }
 
     private fun searchForTheWord() {
+        viewModel.suggestedStories.clear()
         binding.edtSearchFor.text.toString().let { word ->
             viewModel.searchTheWord(word)
         }
@@ -121,7 +122,6 @@ class SearchActivity : BaseActivity() {
         }
 
         viewModel.loading.observe(this) { isLoading ->
-            binding.storyNotFound.gone()
             if (isLoading && !viewModel.isStoriesLoaded())
                 binding.loading.start()
             else
@@ -133,6 +133,14 @@ class SearchActivity : BaseActivity() {
                 showNoDataView()
             else
                 hideNoData()
+        }
+
+        viewModel.showSuggestedTitle.observe(this) { showSuggestedTitle ->
+            Logger.d("AAA $showSuggestedTitle")
+            if (showSuggestedTitle) {
+                showSuggestedView()
+            } else
+                hideSuggestedView()
         }
 
         viewModel.stoiresUpdated.observe(this) { stories ->
@@ -149,9 +157,7 @@ class SearchActivity : BaseActivity() {
             binding.blurView.setBlurEnabled(false)
             errorEvent.showToast(this)
         }
-
     }
-
 
     private fun showNoDataView() {
         binding.blurView.setBlurEnabled(false)
@@ -162,6 +168,13 @@ class SearchActivity : BaseActivity() {
         binding.storyNotFound.gone()
     }
 
+    private fun showSuggestedView() {
+        binding.suggestedStoriesTitle.show()
+    }
+
+    private fun hideSuggestedView() {
+        binding.suggestedStoriesTitle.gone()
+    }
 
     override fun onBackPressed() {
         showMainActivity()

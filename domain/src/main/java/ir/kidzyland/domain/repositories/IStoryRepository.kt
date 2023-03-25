@@ -2,9 +2,11 @@ package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
+import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
 
@@ -14,7 +16,6 @@ interface IStoryRepository {
     fun getToken(): String?
 
     suspend fun refreshToken(): Result<String>
-
 
     suspend fun createUserStoryInfo(
         entityId: Long,
@@ -51,16 +52,24 @@ interface IStoryRepository {
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
 
-    suspend fun getAllProducts(
+    fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
         tagTrees: List<String>?
-    ): Result<List<SingleStory>>
+    ): Flow<Result<List<SingleStory>>>
 
     suspend fun getSliders(): Result<List<Banner>>
 
+    fun getQueryStories(
+        code: String
+    ): Flow<Result<List<SingleStory>>>
 
+    fun getAllCollectionAudioStories(
+        collectionId : Long
+    ): Flow<Result<List<SingleStory>>>
 
+    fun getAllCollections(
+    ): Flow<Result<List<Collection>>>
 }

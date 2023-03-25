@@ -46,7 +46,6 @@ class App : Application() {
         AdTrace.onCreate(config)
 
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
-
     }
 
     inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {

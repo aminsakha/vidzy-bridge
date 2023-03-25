@@ -14,47 +14,63 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_server_error" />
-
+        app:srcCompat="@drawable/bg_error" />
 
     <TextView
         android:id="@+id/title"
         style="@style/Text.White.Bold"
-        android:layout_marginLeft="@dimen/nodata_side_margin"
-        android:layout_marginTop="@dimen/margin_padding_huge"
-        android:layout_marginRight="@dimen/nodata_side_margin"
+        android:layout_height="wrap_content"
         android:shadowColor="@color/black_transparent_80"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
         android:shadowDy="5"
         android:shadowRadius="4"
-        android:textSize="@dimen/text_size_xHeader" />
-
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/icon"
-        android:layout_width="@dimen/nodata_icon_size_width"
-        android:layout_height="@dimen/nodata_icon_size_height"
-        android:visibility="gone"
-        android:background="?android:attr/selectableItemBackground"
+        android:textSize="@dimen/text_size_xHeader"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintVertical_bias="0.2"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.7" />
+        tools:text="اینترنت رو چک کن" />
 
+    <RelativeLayout
+        android:id="@+id/iconContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.5">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/nodata_icon_size_width"
+            android:layout_height="@dimen/nodata_icon_size_height"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/noInternetError"
+            style="@style/LottieInternetError"
+            android:layout_centerInParent="true"
+            android:visibility="gone" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/serverError"
+            style="@style/LottieServerError"
+            android:layout_centerInParent="true"
+            android:visibility="gone" />
+    </RelativeLayout>
 
     <!--main button-->
-
     <com.gigamole.library.ShadowLayout
         android:id="@+id/btnLoginActionParent"
         style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginBottom="@dimen/margin_padding_xxLarge"
+        android:padding="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:padding="0dp">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.9">
 
         <TextView
             android:id="@+id/btnNoDataAction"
@@ -64,6 +80,5 @@
             android:paddingRight="@dimen/margin_padding_large"
             tools:text="تلاش مجدد" />
     </com.gigamole.library.ShadowLayout>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

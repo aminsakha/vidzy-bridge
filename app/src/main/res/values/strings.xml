@@ -147,6 +147,7 @@
 
     <!-- Search-->
     <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="suggested_Stories">قصه‌های پیشنهادی</string>
     <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
 
 

@@ -10,7 +10,7 @@ data class StoryItem(
     val id: Long,
     val imagesGallery: List<String>,
     val tags: List<String>?,
-    val timelineId: Long,
+    val timelineId: Long?,
     val userPostInfo: UserPostInfoItem?,
     val isFaved: Boolean
 )
@@ -21,6 +21,7 @@ data class Fields(
     val collectionPersianName: FieldValue?,
     val coverImage: FieldValue?,
     val displayMode: FieldValue?,
+    val episode: FieldValue?,
     val englishName: FieldValue?,
     val narrators: FieldValue?,
     val persianName: FieldValue?,

@@ -3,10 +3,12 @@ package ir.kidzyland.data.repositories
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
@@ -72,13 +74,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllStoryDynamicTagTree()
     }
 
-    override suspend fun getAllProducts(
+    override fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
         tagTrees: List<String>?
-    ): Result<List<SingleStory>> {
+    ): Flow<Result<List<SingleStory>>> {
         return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
     }
 
@@ -86,5 +88,15 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllBanners()
     }
 
+    override fun getQueryStories(code: String): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getQueryStories(code)
+    }
 
+    override fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getAllCollectionAudioStories(collectionId)
+    }
+
+    override fun getAllCollections(): Flow<Result<List<Collection>>> {
+        return storyDataSource.getAllCollection()
+    }
 }

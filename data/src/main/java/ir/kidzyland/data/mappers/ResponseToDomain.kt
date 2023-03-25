@@ -165,7 +165,19 @@ internal fun StoryItem.toDomain(): SingleStory {
         summaryFile = fields.summaryFile?.value,
         text = fields.text?.value,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        durationTime = fields.durationTime?.value
+        durationTime = fields.durationTime?.value,
+        episode = fields.episode?.value
+    )
+}
+
+internal fun CollectionItem.toDomain(): ir.kidzyland.domain.models.Collection {
+    return Collection(
+        id = id,
+        entityId = entityId,
+        coverImage = fields.coverImage?.value,
+        persianName = fields.persianName?.value,
+        previewImage = fields.previewImage?.value,
+        price = fields.price?.value,
     )
 }
 
