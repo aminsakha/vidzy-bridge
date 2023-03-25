@@ -2,7 +2,6 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -10,9 +9,6 @@ import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
-import android.util.Log
-import android.view.View
-import android.view.ViewOutlineProvider
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
@@ -30,8 +26,12 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.HlsPlayerFragment
+import ir.vidzy.app.view.fragment.MpegDashPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.domain.model.StreamType
 import kotlinx.android.synthetic.main.activity_single_video.*
 
 
@@ -61,12 +61,15 @@ class SingleVideoActivity : BaseActivity() {
         private const val TOAST_DELAY_TIME: Long = 1000
     }
 
+    private var playerFragment: HlsPlayerFragment? = null
 
     private val viewModel: SingleVideoViewModel by viewModels()
     private var isFullScreen = false
     private var isFullScreenForFirstTime = false
 
     private var videoViewCornerSize = 35
+
+    var videoModel: VideoModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,7 +109,7 @@ class SingleVideoActivity : BaseActivity() {
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                dataUri?.let { viewModel.extractionDataFromPaymentUri(it, videoView) }
+                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
         }
     }
@@ -114,13 +117,17 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
 
         registerBtn.setVidzyClickListener {
-            viewModel.registerVideo(viewModel.videoModel.entityId, false)
+//            viewModel.registerVideo(viewModel.videoModel.entityId, false)
+            viewModel.getPlayerType(viewModel.videoModel.videoHash!!)
             registerView.gone()
         }
 
+        btnFullScreenToggle.setVidzyClickListener {
+            animateVideoToFullscreenAndBack()
+        }
 
-        setPLayerRoundCorner()
         btnBack.setVidzyClickListener {
+            playerFragment?.onDestroy()
             if (!isFullScreen)
                 onBackPressed()
         }
@@ -175,7 +182,11 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setVideo(video: VideoModel?) {
         video?.let {
-            viewModel.setVideo(it, videoView)
+            this.videoModel = video
+            viewModel.videoModel = video
+            viewModel.getPlayerType(video.videoHash!!)
+
+            playerViewHolder.gone()
             viewModel.getVideoImage()?.let { image ->
                 videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 videoImage.show()
@@ -187,7 +198,6 @@ class SingleVideoActivity : BaseActivity() {
             isFullScreenForFirstTime = false
             videoTitle.unFade()
         }
-
     }
 
     private fun clearRelativeAdapter() {
@@ -277,23 +287,8 @@ class SingleVideoActivity : BaseActivity() {
         registerView.gone()
         videoLoading.stop()
         btnVideoAction.hide()
+        playerViewHolder.show()
         keepScreenOn()
-    }
-
-
-    private fun setPLayerRoundCorner() {
-        videoView.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(
-                    0,
-                    0,
-                    view.width,
-                    view.height,
-                    videoViewCornerSize.toFloat()
-                )
-            }
-        }
-        videoView.clipToOutline = true
     }
 
     /**
@@ -307,6 +302,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
                 viewModel.sendClickOnVideo(video.title)
+                playerFragment?.onDestroy()
                 setVideo(video)
             }
         })
@@ -322,6 +318,42 @@ class SingleVideoActivity : BaseActivity() {
                 showLoginActivity(true)
             }
         }*/
+
+        viewModel.hlsControllerIsVisible.observe(this) {
+            if (it) {
+                btnFullScreenToggle.show()
+                videoTitle.unFade()
+                btnFullScreenToggle.unFade()
+            } else {
+                videoTitle.fade()
+                btnFullScreenToggle.fade()
+            }
+        }
+
+        viewModel.hlsStream.observe(this) { stream->
+            stream?.link?.let {
+                setPlayingState()
+            }
+        }
+
+        viewModel.playerType.observe(this) { playerType ->
+            when (playerType) {
+                StreamType.HLS -> {
+                    playerFragment = HlsPlayerFragment()
+                    showFragment(playerFragment!!, R.id.playerViewHolder, true)
+                    videoModel?.let {
+                        viewModel.setVideo(it)
+                    }
+                }
+                StreamType.MPEG_DASH -> {
+                    btnFullScreenToggle.gone()
+                    showFragment(MpegDashPlayerFragment(), R.id.playerViewHolder, true)
+                    videoModel?.let {
+                        viewModel.setVideo(it)
+                    }
+                }
+            }
+        }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             // set isFullScreen flag true because os can't
@@ -434,6 +466,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
     }
@@ -454,12 +487,6 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-
-        try {
-            videoView.destroy()
-        } catch (e: Exception) {
-            Logger.d(Log.getStackTraceString(e))
-        }
     }
 
     /**
@@ -486,7 +513,6 @@ class SingleVideoActivity : BaseActivity() {
                 } else {
                     videoTitle.unFade()
                     playerParent.setBackgroundResource(R.color.transparent)
-                    setPLayerRoundCorner()
                     // check relativeVideos list
                     relativeVideoList.adapter?.let {
                         if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
