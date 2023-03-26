@@ -29,15 +29,12 @@ import ir.kidzyland.story.viewmodel.ProfileViewModel
 @AndroidEntryPoint
 class ProfileActivity : BaseActivity() {
 
-
     private lateinit var binding: ActivityProfileBinding
 
     companion object {
-
         fun showProfile(context: Context) {
             context.startActivity(Intent(context, ProfileActivity::class.java))
         }
-
     }
 
     private val viewModel: ProfileViewModel by viewModels()
@@ -64,7 +61,6 @@ class ProfileActivity : BaseActivity() {
                 viewModel.updateProfile(this@ProfileActivity)
             }
         }
-
     }
 
     private fun initWheelView(avatars: List<AvatarsModel>) {
@@ -91,7 +87,7 @@ class ProfileActivity : BaseActivity() {
                     transition: Transition<in Drawable>?
                 ) {
                     viewModel.avatarsDrawable.add(resource)
-                    if(viewModel.profile.value?.avatar == viewModel.hashes[viewModel.counter])
+                    if (viewModel.profile.value?.avatar == viewModel.hashes[viewModel.counter])
                         binding.wheelView.setSelected(viewModel.counter)
                     viewModel.counter += 1
                     if (viewModel.counter == viewModel.wheelSize) {
@@ -108,7 +104,6 @@ class ProfileActivity : BaseActivity() {
             })
     }
 
-
     private fun showConfirmLogoutDialog() {
         DialogManager.showConfirmationDialog(this,
             getString(R.string.dialog_logout_message),
@@ -118,7 +113,6 @@ class ProfileActivity : BaseActivity() {
                 // just dismiss dialog, do nothing
             })
     }
-
 
     private fun initObservers() {
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -165,6 +159,7 @@ class ProfileActivity : BaseActivity() {
                 }
             else
                 hideNoData()
+            viewModel.stopLoading()
         }
 
         viewModel.closeProfileActivity.observe(this) { dismiss ->
@@ -173,18 +168,16 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        combineTuple(viewModel.avatars, viewModel.profile).observe(this){(avatars, _) ->
+        combineTuple(viewModel.avatars, viewModel.profile).observe(this) { (avatars, _) ->
             if (!avatars.isNullOrEmpty() && viewModel.profileIsLoaded())
                 initWheelView(avatars)
         }
-
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
                 resetApp()
             }
         }
-
     }
 
     override fun onResume() {
@@ -226,6 +219,4 @@ class ProfileActivity : BaseActivity() {
     private fun hideNoData() {
         binding.childProfileNoData.gone()
     }
-
-
 }
