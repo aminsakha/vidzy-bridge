@@ -18,7 +18,6 @@ import ir.kidzyland.story.model.StoryPosition
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -41,7 +40,7 @@ class MainViewModel @Inject constructor(
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
-    val bgParentCreated : MutableLiveData<Boolean> = MutableLiveData()
+    val bgParentCreated: MutableLiveData<Boolean> = MutableLiveData()
 
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
@@ -142,12 +141,18 @@ class MainViewModel @Inject constructor(
                     if (result.data.favorite) {
                         isFav.value = true
                         messageEvent.value =
-                            MessageEvent(textRes = R.string.story_details_add_to_favourites)
+                            MessageEvent(
+                                textRes = R.string.story_details_add_to_favourites,
+                                iconRes = R.drawable.ic_fav_star
+                            )
                         favouriteRepositoryUseCases.insertFav(id)
                     } else {
                         isFav.value = false
                         messageEvent.value =
-                            MessageEvent(textRes = R.string.story_details_remove_from_favourites)
+                            MessageEvent(
+                                textRes = R.string.story_details_remove_from_favourites,
+                                iconRes = R.drawable.ic_fav
+                            )
                         favouriteRepositoryUseCases.deleteFav(id)
                     }
                 }
@@ -242,19 +247,19 @@ class MainViewModel @Inject constructor(
         eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
-    fun sendOpenLoginFromClickOnFavePagePage (){
+    fun sendOpenLoginFromClickOnFavePagePage() {
         eventManager.openLoginFromClickOnFavePagePage()
     }
 
-    fun openFavePage (){
+    fun openFavePage() {
         eventManager.openFavePage()
     }
 
-    private fun clickOnMuteUnMuteButtonEvent (){
+    private fun clickOnMuteUnMuteButtonEvent() {
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
-    fun canPlayStory() : Boolean {
+    fun canPlayStory(): Boolean {
         return storyRepositoryUseCase.canPlayStory()
     }
 
