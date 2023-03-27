@@ -153,12 +153,31 @@ class ProfileActivity : BaseActivity() {
         viewModel.profileEmptyStateCause.observe(this) { state ->
             if (!viewModel.avatarsIsLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Internet -> showInternetError {
+                        viewModel.getAvatars()
+                    }
                     EmptyStateCause.None -> hideNoData()
-                    else -> showServerError()
+                    else -> showServerError {
+                        viewModel.getAvatars()
+                    }
                 }
             else
                 hideNoData()
+            viewModel.stopLoading()
+        }
+
+        viewModel.profileNoDataViewStateCause.observe(this) { state ->
+            when (state) {
+                EmptyStateCause.Internet -> showInternetError {
+                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
+                    viewModel.updateProfile(this@ProfileActivity)
+                }
+                EmptyStateCause.Server -> showServerError {
+                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
+                    viewModel.updateProfile(this@ProfileActivity)
+                }
+                else -> hideNoData()
+            }
             viewModel.stopLoading()
         }
 
@@ -190,7 +209,7 @@ class ProfileActivity : BaseActivity() {
     /**
      * Error in ui
      */
-    private fun showInternetError() {
+    private fun showInternetError(action: () -> Unit) {
         binding.childProfileNoData.setData(
             R.drawable.bg_error,
             NoData.ErrorType.INTERNET_ERROR,
@@ -198,12 +217,12 @@ class ProfileActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.childProfileNoData.gone()
-            viewModel.getAvatars()
+            action()
         }
         binding.childProfileNoData.show()
     }
 
-    private fun showServerError() {
+    private fun showServerError(action: () -> Unit) {
         binding.childProfileNoData.setData(
             R.drawable.bg_error,
             NoData.ErrorType.SERVER_ERROR,
@@ -211,7 +230,7 @@ class ProfileActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.childProfileNoData.gone()
-            viewModel.getAvatars()
+            action()
         }
         binding.childProfileNoData.show()
     }
