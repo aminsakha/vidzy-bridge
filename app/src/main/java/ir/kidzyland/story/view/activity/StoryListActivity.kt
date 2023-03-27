@@ -15,7 +15,7 @@ import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
+import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
@@ -32,7 +32,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
-import kotlinx.android.synthetic.main.activity_story_list_new_design.*
+import kotlinx.android.synthetic.main.activity_story_list.*
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -46,13 +46,13 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private lateinit var binding: ActivityStoryListNewDesignBinding
+    private lateinit var binding: ActivityStoryListBinding
     private val viewModel: StoryListViewModel by viewModels()
     private var collections: List<CollectionModel> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityStoryListNewDesignBinding.inflate(layoutInflater)
+        binding = ActivityStoryListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         initViews()
