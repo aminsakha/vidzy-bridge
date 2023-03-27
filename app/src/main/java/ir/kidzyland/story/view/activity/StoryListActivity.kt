@@ -107,12 +107,12 @@ class StoryListActivity : BaseActivity() {
         btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
         }
-
-        btnNoNetworkRetry.setStoryClickListener {
-            btnNoNetworkRetry.hide()
-            noNetwork.hide()
-            loadData()
-        }
+//
+//        btnNoNetworkRetry.setStoryClickListener {
+//            btnNoNetworkRetry.hide()
+//            noNetwork.hide()
+//            loadData()
+//        }
 
         /*btnHome.setStoryClickListener {
             showMainActivity()
@@ -438,10 +438,21 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun showInternetError() {
-        binding.storyList.hide()
-        binding.slider.hide()
-        binding.noNetwork.show()
-        binding.btnNoNetworkRetry.show()
+//        binding.storyList.hide()
+//        binding.slider.hide()
+//        binding.noNetwork.show()
+//        binding.btnNoNetworkRetry.show()
+
+        binding.storyListNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network_try_again,
+            R.string.retry
+        ) {
+            binding.storyListNoData.gone()
+            loadData()
+        }
+        binding.storyListNoData.show()
     }
 
     private fun showServerError() {
