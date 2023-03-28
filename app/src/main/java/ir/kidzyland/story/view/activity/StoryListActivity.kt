@@ -107,12 +107,6 @@ class StoryListActivity : BaseActivity() {
         btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
         }
-//
-//        btnNoNetworkRetry.setStoryClickListener {
-//            btnNoNetworkRetry.hide()
-//            noNetwork.hide()
-//            loadData()
-//        }
 
         /*btnHome.setStoryClickListener {
             showMainActivity()
@@ -438,10 +432,6 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun showInternetError() {
-//        binding.storyList.hide()
-//        binding.slider.hide()
-//        binding.noNetwork.show()
-//        binding.btnNoNetworkRetry.show()
 
         binding.storyListNoData.setData(
             R.drawable.bg_error,
@@ -475,5 +465,4 @@ class StoryListActivity : BaseActivity() {
     override fun onBackPressed() {
         showMainActivity()
     }
-
 }
