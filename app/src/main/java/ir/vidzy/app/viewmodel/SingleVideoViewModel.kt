@@ -133,7 +133,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun getNextVideoData(videoId: Long) {
+    fun getNextVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {

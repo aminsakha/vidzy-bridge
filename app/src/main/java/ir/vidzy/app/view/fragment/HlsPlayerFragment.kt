@@ -227,4 +227,13 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
     override fun onPlayerErrorChanged(error: PlaybackException?) {
         super.onPlayerErrorChanged(error)
     }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        super.onPlaybackStateChanged(playbackState)
+
+        if (playbackState == Player.STATE_ENDED)
+            viewModel.apply {
+                getNextVideoData(videoModel.entityId)
+            }
+    }
 }
