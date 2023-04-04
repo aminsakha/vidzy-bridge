@@ -312,13 +312,18 @@ class VideoDataSource @Inject constructor(
                     if (it.isNotEmpty()) {
                         val newList = it.map { item -> item.toDomain() }
                         val hlsStreamState =
-                            newList.find { item -> item.streamType == StreamType.HLS }
+                            newList.find { item -> item.streamType == StreamType.HLS && item.segmentStatus == "DONE" }
                         val mpegStreamState =
-                            newList.find { item -> item.streamType == StreamType.MPEG_DASH }
+                            newList.find { item -> item.streamType == StreamType.MPEG_DASH && item.segmentStatus == "DONE" }
+
                         hlsStreamState?.let { streamState ->
                             return Result.Success(streamState)
                         } ?: kotlin.run {
-                            return Result.Success(mpegStreamState!!)
+                            mpegStreamState?.let {
+                                return Result.Success(mpegStreamState)
+                            }?: kotlin.run {
+                                Result.Error(Error.NotFound)
+                            }
                         }
                     }
                 }

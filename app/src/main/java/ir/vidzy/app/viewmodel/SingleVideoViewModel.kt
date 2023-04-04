@@ -471,7 +471,7 @@ class SingleVideoViewModel @Inject constructor(
                     playerType.postValue(result.data.streamType)
                 }
                 is Result.Error -> {
-                    playerType.postValue(StreamType.MPEG_DASH)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_player_type_error_not_found))
                 }
             }
         }
