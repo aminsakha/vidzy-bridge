@@ -167,7 +167,7 @@ class StoryListActivity : BaseActivity() {
                             category.children[0].name?.let { viewModel.selectNewCategories(it) }
                         }
                     } else {
-                        subTagsListParent.gone()
+                        subTagsList.gone()
                         category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
@@ -184,7 +184,7 @@ class StoryListActivity : BaseActivity() {
                 SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
                     category.name?.let { viewModel.selectNewCategories(it) }
                 })
-            subTagsListParent.show()
+            subTagsList.show()
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
@@ -205,7 +205,7 @@ class StoryListActivity : BaseActivity() {
                         )
                     }
                 })
-            subTagsListParent.show()
+            subTagsList.show()
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
