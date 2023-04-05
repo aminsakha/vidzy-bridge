@@ -178,7 +178,6 @@ class ProfileActivity : BaseActivity() {
                 }
                 else -> hideNoData()
             }
-            viewModel.stopLoading()
         }
 
         viewModel.closeProfileActivity.observe(this) { dismiss ->
