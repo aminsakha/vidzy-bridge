@@ -11,11 +11,23 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="Text.tiny">
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+
     <style name="Text.Medium">
         <item name="android:fontFamily">@font/yekan_bakh_medium</item>
     </style>
 
     <style name="Text.Bold">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Blue">
+        <item name="android:textColor">#302FED</item>
+    </style>
+
+    <style name="Text.Blue.Bold">
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -132,6 +144,16 @@
     <style name="GuideLine.LeftDialog">
         <item name="android:orientation">vertical</item>
         <item name="layout_constraintGuide_percent">@dimen/dialog_left_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.RightDialog_">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.LeftDialog_">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent</item>
     </style>
 
     <style name="GuideLine.Top.Dialog">

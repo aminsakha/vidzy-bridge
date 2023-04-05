@@ -2,6 +2,7 @@ package ir.kidzyland.data.mappers
 
 import ir.kidzyland.data.models.response.*
 import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Collection
 
 
 internal fun VerifyOtpForParentResponse.toDomain(): User {
@@ -127,7 +128,7 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
         false
     }
 
-    val newFeature = newFeatures?.let {
+    val newFeature = newFeaturs?.let {
         it.value.split(",")
     } ?: run {
         arrayListOf()
@@ -136,9 +137,12 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title.value, description.value, link.value, newFeature.toMutableList(),
+        title.value,
+        description.value,
+        link.value,
+        newFeature.toMutableList(),
         podBoxLink = podBoxLink?.value.toString(),
-        adminMobileNumber = adminMobileNumber.value
+        adminMobileNumber = adminMobileNumber?.value
     )
 }
 

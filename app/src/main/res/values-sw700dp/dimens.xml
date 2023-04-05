@@ -18,6 +18,7 @@
 
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_more_tiny">8dp</dimen>
     <dimen name="margin_padding_tiny">10dp</dimen>
     <dimen name="margin_padding_xTiny">14dp</dimen>
     <dimen name="margin_padding_small">17dp</dimen>

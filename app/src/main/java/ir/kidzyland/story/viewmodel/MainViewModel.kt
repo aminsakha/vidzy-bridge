@@ -10,12 +10,11 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.launchIn
@@ -28,6 +27,7 @@ class MainViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val eventManager: EventManager
 ) :
     BaseViewModel() {
@@ -41,6 +41,7 @@ class MainViewModel @Inject constructor(
 
     val stories: MutableLiveData<List<StoryModel>> = MutableLiveData()
     val bgParentCreated: MutableLiveData<Boolean> = MutableLiveData()
+    var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
 
     val positions: MutableList<StoryPosition> = mutableListOf()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
@@ -263,5 +264,17 @@ class MainViewModel @Inject constructor(
         return storyRepositoryUseCase.canPlayStory()
     }
 
-
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+                is Result.Success -> {
+                    updateReady.value = result.data.toPresentation()
+                }
+                is Result.Error -> {
+                    if (result.error is Error.CheckedOnce)
+                        return@launch
+                }
+            }
+        }
+    }
 }

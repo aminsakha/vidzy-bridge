@@ -31,6 +31,7 @@
 
     <!--dialogs-->
     <color name="dialog_bg_color">@color/white_transparent_10</color>
+    <color name="dialog_bg_color_white">@color/white_transparent_30</color>
     <color name="dialog_stroke_color">#ffffff</color>
     <color name="dialog_stroke_dark_color">@color/primary_color_dark</color>
 
