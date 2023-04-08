@@ -255,7 +255,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
-            binding.storyListNoData.gone()
+            hideNoData()
             if (isLoading && viewModel.showLoading)
                 showLoading()
             else
@@ -439,10 +439,11 @@ class StoryListActivity : BaseActivity() {
             R.string.error_no_network_try_again,
             R.string.retry
         ) {
-            binding.storyListNoData.gone()
+            hideNoData()
             loadData()
         }
         binding.storyListNoData.show()
+        viewModel.noDataIsNotVisible = true
     }
 
     private fun showServerError() {
@@ -452,14 +453,16 @@ class StoryListActivity : BaseActivity() {
             R.string.error_server_unknown,
             R.string.retry
         ) {
-            binding.storyListNoData.gone()
+            hideNoData()
             loadData()
         }
         binding.storyListNoData.show()
+        viewModel.noDataIsNotVisible = true
     }
 
     private fun hideNoData() {
         binding.storyListNoData.gone()
+        viewModel.noDataIsNotVisible = false
     }
 
     override fun onBackPressed() {

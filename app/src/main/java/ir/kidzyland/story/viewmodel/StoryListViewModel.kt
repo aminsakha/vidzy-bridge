@@ -33,6 +33,7 @@ class StoryListViewModel @Inject constructor(
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
+    var noDataIsNotVisible = true
 
 
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -92,7 +93,7 @@ class StoryListViewModel @Inject constructor(
         categoryModel: TagTreeModel? = null,
         collectionId: Long? = null
     ) {
-        if (categoryName == selectedCategory)
+        if (categoryName == selectedCategory && noDataIsNotVisible)
             return
         sendSelectCategoryEvent(categoryName)
         getStoriesJob?.cancel()
