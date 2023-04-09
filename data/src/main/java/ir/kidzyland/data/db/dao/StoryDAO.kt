@@ -1,6 +1,7 @@
 package ir.kidzyland.data.db.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -31,5 +32,8 @@ interface StoryDAO {
 
     @Query("DELETE FROM StoryEntity")
     suspend fun removeAll()
+
+    @Query("DELETE FROM StoryEntity WHERE category = :category")
+    suspend fun removeStoriesByCategory(category: String)
 
 }

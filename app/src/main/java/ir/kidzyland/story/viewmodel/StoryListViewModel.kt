@@ -107,7 +107,8 @@ class StoryListViewModel @Inject constructor(
         when (categoryModel?.code) {
             BuildConfig.SLIDERS_TAG_UNIQUE_ID -> getSliders()
             BuildConfig.LIST_TAG_NEW_CAT_ID, BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(
-                categoryModel.code
+                categoryModel.code,
+                selectedCategory
             )
             else -> {
                 if (collectionId != null) {
@@ -191,7 +192,7 @@ class StoryListViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    private fun getStoriesByQuery(code: String) {
+    private fun getStoriesByQuery(code: String, category: String) {
         if (isLoading())
             return
         if (!hasMoreStories)
@@ -202,7 +203,8 @@ class StoryListViewModel @Inject constructor(
         showLoading = true
         startLoading()
         getStoriesJob = storyRepositoryUseCase.getQueryStories(
-            code = code
+            code = code,
+            category
         ).onEach { result ->
             when (result) {
                 is Result.Success -> {

@@ -1,11 +1,8 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.*
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -63,11 +60,11 @@ interface IStoryRepository {
     suspend fun getSliders(): Result<List<Banner>>
 
     fun getQueryStories(
-        code: String
+        code: String, category: String
     ): Flow<Result<List<SingleStory>>>
 
     fun getAllCollectionAudioStories(
-        collectionId : Long
+        collectionId: Long
     ): Flow<Result<List<SingleStory>>>
 
     fun getAllCollections(

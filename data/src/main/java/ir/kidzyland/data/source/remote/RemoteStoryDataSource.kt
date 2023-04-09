@@ -6,7 +6,6 @@ import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
@@ -17,6 +16,7 @@ import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -34,7 +34,7 @@ class RemoteStoryDataSource @Inject constructor(
     private val authApiService: AuthApiService,
     private val storyPreferences: StoryPreferences,
     private val cacher: Cacher,
-    private val storyDAO: StoryDAO
+    private val cachedStoryDataSource: CachedStoryDataSource
 ) {
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
@@ -369,8 +369,14 @@ class RemoteStoryDataSource @Inject constructor(
                 stories.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     if (page == 1) {
-                        storyDAO.removeAll()
-                        storyDAO.insertAll(mappedItems.map { it.toEntity(tagTrees?.get(0) ?: "") })
+                        tagTrees?.get(0)?.let { category ->
+                            cachedStoryDataSource.removeStoriesByCategory(category)
+                            cachedStoryDataSource.insertAllStories(mappedItems.map {
+                                it.toEntity(
+                                    category
+                                )
+                            })
+                        }
                     }
                     return Result.Success(mappedItems)
                 }
@@ -415,7 +421,7 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getQueryStories(code: String): Result<List<SingleStory>> {
+    suspend fun getQueryStories(code: String, category: String): Result<List<SingleStory>> {
         return when (val response = storyApiService.getQueryStories(
             code = code
         )) {
@@ -423,6 +429,8 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.entities
                 stories.let { items ->
                     val mappedItems = items.map { it.toDomain() }
+                    cachedStoryDataSource.removeStoriesByCategory(category)
+                    cachedStoryDataSource.insertAllStories(mappedItems.map { it.toEntity(category) })
                     return Result.Success(mappedItems)
                 }
             }
