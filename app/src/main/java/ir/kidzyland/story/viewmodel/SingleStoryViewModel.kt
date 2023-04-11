@@ -259,6 +259,7 @@ class SingleStoryViewModel @Inject constructor(
                 )
                     .setListener(this@SingleStoryViewModel)
                     .setActivity(activity)
+                    .setToken(storyRepositoryUseCase.getToken())
                     .createProgressiveDataSource()
         }
         dataSourceManager?.let {
@@ -374,7 +375,6 @@ class SingleStoryViewModel @Inject constructor(
             stopPlayer()
             storyIsLoading.value = true
             dataSourceManager?.let {
-                it.setToken(userToken)
                 it.prepareStreaming(
                     FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
                 )
