@@ -77,20 +77,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-    <!--close button-->
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:elevation="@dimen/cardview_default_elevation"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
     <!-- open story button-->
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bgOpenStory"
@@ -120,6 +106,28 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/storyDetailsNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!--close button-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 
