@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.view.View
+import android.view.View.VISIBLE
 import android.view.ViewOutlineProvider
 import android.view.Window
 import androidx.activity.viewModels
@@ -174,13 +175,15 @@ class SingleStoryActivity : BaseActivity() {
 
             storyTitle.text = viewModel.getStoryTitle()
 
-            btnStoryText.setStoryClickListener {
-                animateStoryTextParent()
-                toggleShowingPlayMode(true)
-                createDelayForHidingSlider()
+            if (viewModel.storyHasText()){
+                btnStoryText.visibility = VISIBLE
+                btnStoryText.setStoryClickListener {
+                    animateStoryTextParent()
+                    toggleShowingPlayMode(true)
+                    createDelayForHidingSlider()
+                }
+                storyText.movementMethod = ScrollingMovementMethod()
             }
-            storyText.movementMethod = ScrollingMovementMethod()
-
 
             btnBack.setStoryClickListener {
                 onBackPressed()
@@ -525,18 +528,22 @@ class SingleStoryActivity : BaseActivity() {
             isShowingState = true
             binding.btnBack.show()
             binding.storyView.show()
-            binding.btnStoryText.show()
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
+            if (viewModel.storyHasText()){
+                binding.btnStoryText.show()
+            }
         } else {
             isShowingState = false
             binding.btnBack.gone()
             binding.storyView.gone()
-            binding.btnStoryText.hide()
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
+            if (viewModel.storyHasText()){
+                binding.btnStoryText.hide()
+            }
         }
         removeSystemUi(window)
     }
