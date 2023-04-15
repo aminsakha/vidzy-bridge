@@ -29,7 +29,7 @@ class CachedStoryDataSource @Inject constructor(
     }
 
     suspend fun getAllProducts(category: String): Result<List<SingleStory>> {
-        val stories = storyDAO.getAllByCategory(category)
+        val stories = storyDAO.getAllByCategory(category)?.reversed()
         stories?.let { items ->
             if (stories.isNullOrEmpty()) {
                 return Result.Error(Error.NoCache)
