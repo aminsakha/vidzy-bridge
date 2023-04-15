@@ -103,8 +103,6 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryText(): String? = storyModel.text
 
-    fun storyHasText() : Boolean = !TextUtils.isEmpty(storyModel.text)
-
     fun isStoryLocked(): Boolean = storyModel.audioFile.isNullOrBlank()
 
     fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty()
