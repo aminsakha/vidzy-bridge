@@ -12,6 +12,7 @@ import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +65,9 @@ class StoryDetailsActivity : BaseActivity() {
         binding = ActivityStoryDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnBack.setStoryClickListener {
+            finish()
+        }
         handleIntent()
         initObservers()
 
@@ -118,7 +122,17 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
+            when (errorEvent.textRes.toErrorEvent().textRes) {
+                R.string.error_no_network -> {
+                    showInternetError()
+                }
+                R.string.error_server_unknown -> {
+                    showServerError()
+                }
+                else -> {
+                    errorEvent.showToast(this)
+                }
+            }
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -210,13 +224,34 @@ class StoryDetailsActivity : BaseActivity() {
                 )
             }
 
-            btnBack.setStoryClickListener {
-                finish()
-            }
-
         }
+    }
 
+    private fun showInternetError() {
 
+        binding.storyDetailsNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network_try_again,
+            R.string.retry
+        ) {
+            binding.storyDetailsNoData.gone()
+            handleIntent()
+        }
+        binding.storyDetailsNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.storyDetailsNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.storyDetailsNoData.gone()
+            handleIntent()
+        }
+        binding.storyDetailsNoData.show()
     }
 
     private fun initOpenStoryButton() {

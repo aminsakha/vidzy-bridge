@@ -15,7 +15,7 @@ data class UpdateItem(
     val title: FieldValue,
     val description: FieldValue,
     val link: FieldValue,
-    val newFeatures: FieldValue?,
+    val newFeaturs: FieldValue?,
     val podBoxLink: FieldValue?,
     val adminMobileNumber: FieldValue
 )

@@ -3,7 +3,6 @@ package ir.kidzyland.story.viewmodel
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,11 +15,7 @@ import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.view.utils.extension.containForbiddenNames
-import ir.kidzyland.story.view.utils.extension.containPhoneNumber
-import ir.kidzyland.story.view.utils.extension.onlyContainNumber
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -47,7 +42,7 @@ class ProfileViewModel @Inject constructor(
     val avatarsDrawable: MutableList<Drawable> = arrayListOf()
 
     val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-
+    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
     fun profileIsLoaded() = profile.value != null
@@ -105,7 +100,7 @@ class ProfileViewModel @Inject constructor(
 
     fun updateProfile(context: Context) {
         var newUserName = profile.value?.fullName ?: kotlin.run { "" }
-        if(newUserName.length > 20){
+        if (newUserName.length > 20) {
             newUserName = context.getString(R.string.default_username)
         }
         /*if (!isNameOk(newUserName)) {
@@ -151,7 +146,11 @@ class ProfileViewModel @Inject constructor(
                     closeProfileActivity.value = true
                 }
                 is Result.Error -> {
-                    handleError(result.error)
+                    when (result.error) {
+                        is Error.Internet ->profileNoDataViewStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.ServerError ->profileNoDataViewStateCause.postValue(EmptyStateCause.Server)
+                        else -> handleError(result.error)
+                    }
                 }
             }
             stopLoading()

@@ -98,16 +98,20 @@ class LoginEnterDataFragment : BaseFragment() {
 
     private fun initObservers() {
         viewModel.avatars.observe(viewLifecycleOwner) { avatars ->
-            binding.avatarList.adapter?.let {
-                viewModel.userAvatar = avatars[0]
-                if (it.itemCount == 0) {
-                    (it as HorizontalAvatarsAdapter).addAll(avatars)
-                }
-                binding.avatarList.setItemSelectListener(object : CarouselLayoutManager.OnSelected {
-                    override fun onItemSelected(position: Int) {
-                        viewModel.userAvatar = avatars[position]
+
+            if (avatars.size > 0){
+                binding.avatarList.adapter?.let {
+                    viewModel.userAvatar = avatars[0]
+                    if (it.itemCount == 0) {
+                        (it as HorizontalAvatarsAdapter).addAll(avatars)
                     }
-                })
+                    binding.avatarList.setItemSelectListener(object :
+                        CarouselLayoutManager.OnSelected {
+                        override fun onItemSelected(position: Int) {
+                            viewModel.userAvatar = avatars[position]
+                        }
+                    })
+                }
             }
         }
 

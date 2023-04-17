@@ -15,7 +15,7 @@ import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.ActivityStoryListNewDesignBinding
+import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
@@ -32,7 +32,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
-import kotlinx.android.synthetic.main.activity_story_list_new_design.*
+import kotlinx.android.synthetic.main.activity_story_list.*
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -46,13 +46,13 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private lateinit var binding: ActivityStoryListNewDesignBinding
+    private lateinit var binding: ActivityStoryListBinding
     private val viewModel: StoryListViewModel by viewModels()
     private var collections: List<CollectionModel> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityStoryListNewDesignBinding.inflate(layoutInflater)
+        binding = ActivityStoryListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         initViews()
@@ -106,12 +106,6 @@ class StoryListActivity : BaseActivity() {
 
         btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
-        }
-
-        btnNoNetworkRetry.setStoryClickListener {
-            btnNoNetworkRetry.hide()
-            noNetwork.hide()
-            loadData()
         }
 
         /*btnHome.setStoryClickListener {
@@ -173,7 +167,7 @@ class StoryListActivity : BaseActivity() {
                             category.children[0].name?.let { viewModel.selectNewCategories(it) }
                         }
                     } else {
-                        subTagsListParent.gone()
+                        subTagsList.gone()
                         category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
@@ -190,7 +184,7 @@ class StoryListActivity : BaseActivity() {
                 SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
                     category.name?.let { viewModel.selectNewCategories(it) }
                 })
-            subTagsListParent.show()
+            subTagsList.show()
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
@@ -211,7 +205,7 @@ class StoryListActivity : BaseActivity() {
                         )
                     }
                 })
-            subTagsListParent.show()
+            subTagsList.show()
             YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
         }
     }
@@ -261,7 +255,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
-            binding.storyListNoData.gone()
+            hideNoData()
             if (isLoading && viewModel.showLoading)
                 showLoading()
             else
@@ -438,10 +432,18 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun showInternetError() {
-        binding.storyList.hide()
-        binding.slider.hide()
-        binding.noNetwork.show()
-        binding.btnNoNetworkRetry.show()
+
+        binding.storyListNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network_try_again,
+            R.string.retry
+        ) {
+            hideNoData()
+            loadData()
+        }
+        binding.storyListNoData.show()
+        viewModel.noDataIsNotVisible = true
     }
 
     private fun showServerError() {
@@ -451,18 +453,19 @@ class StoryListActivity : BaseActivity() {
             R.string.error_server_unknown,
             R.string.retry
         ) {
-            binding.storyListNoData.gone()
+            hideNoData()
             loadData()
         }
         binding.storyListNoData.show()
+        viewModel.noDataIsNotVisible = true
     }
 
     private fun hideNoData() {
         binding.storyListNoData.gone()
+        viewModel.noDataIsNotVisible = false
     }
 
     override fun onBackPressed() {
         showMainActivity()
     }
-
 }

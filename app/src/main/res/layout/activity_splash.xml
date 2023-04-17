@@ -10,7 +10,7 @@
         style="@style/Lottie"
         app:lottie_loop="false"
         android:scaleType="centerCrop"
-        app:lottie_rawRes="@raw/splash_intro_v2"/>
+        app:lottie_rawRes="@raw/splash_intro"/>
 
     <TextView
         android:id="@+id/txtVersions"

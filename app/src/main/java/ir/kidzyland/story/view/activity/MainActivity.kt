@@ -166,6 +166,7 @@ class MainActivity : BaseActivity() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
         viewModel.getProfile()
+        viewModel.checkForUpdate()
         loadData()
     }
 
@@ -339,6 +340,25 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.updateReady.observe(this) { updateModel ->
+            if (updateModel.isUpdateReady)
+                DialogManager.showUpdateAppDialog(
+                    this,
+                    updateModel.title,
+                    updateModel.description,
+                    updateModel.newFeatures,
+                    onPositive = {
+                        openAppPageInMarket(
+                            directLink = updateModel.link,
+                            podBoxLink = updateModel.podBoxLink
+                        )
+                    },
+                    onDismiss = {
+                        if (updateModel.isForceUpdate)
+                            finish()
+                    }
+                )
+        }
 
         viewModel.isMute.observe(this)
         { isMute ->

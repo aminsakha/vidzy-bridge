@@ -19,8 +19,8 @@ versions.playservice_auth = "17.0.0"
 versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
 //AdTrace
-versions.adtrace ="2.1.0"
-versions.install_referrer ="2.2"
+versions.adtrace = "2.1.0"
+versions.install_referrer = "2.2"
 //UI
 versions.appcompat = "1.4.1"
 versions.material = "1.5.0"
@@ -58,8 +58,7 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-//versions.pod_offline_stream = "1.0.4.3-SNAPSHOT"
-versions.pod_offline_stream = "1.0.3.4-SNAPSHOT"
+versions.pod_offline_stream = "1.0.3.6-SNAPSHOT"
 
 
 //Cache
@@ -212,7 +211,6 @@ static def addRepos(RepositoryHandler handler) {
     handler.maven {
         url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
     }
-
 
 
 }

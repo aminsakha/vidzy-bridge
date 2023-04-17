@@ -64,7 +64,7 @@ class SplashActivity : AppCompatActivity() {
                     override fun onAnimationEnd(animation: Animator?) {
                         super.onAnimationEnd(animation)
                         lifecycleScope.launch {
-                            delay(1000)
+//                            delay(1000)
                             startMainActivity()
                         }
                     }

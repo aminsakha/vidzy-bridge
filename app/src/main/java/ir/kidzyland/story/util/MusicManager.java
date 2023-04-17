@@ -3,11 +3,7 @@ package ir.kidzyland.story.util;
 import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
-import android.util.Log;
 
-import java.io.IOException;
-
-import ir.kidzy.logger.Logger;
 import ir.kidzyland.story.BuildConfig;
 import ir.kidzyland.story.R;
 
@@ -108,7 +104,7 @@ public class MusicManager {
             audioTitlePlayer.start();
             audioTitlePlayer.setOnCompletionListener(mediaPlayer -> resumeMusic());
 
-        } catch (IllegalStateException | IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -220,5 +216,4 @@ public class MusicManager {
             splashMediaPlayer = null;
         }
     }
-
 }

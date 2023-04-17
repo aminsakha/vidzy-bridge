@@ -56,7 +56,8 @@ class StoryModule {
         authApiService: AuthApiService,
         storyPreferences: StoryPreferences,
         cacher: Cacher,
-        storyDAO: StoryDAO
+        cachedStoryDataSource: CachedStoryDataSource
+
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
             storyApiService,
@@ -65,7 +66,7 @@ class StoryModule {
             authApiService,
             storyPreferences,
             cacher,
-            storyDAO
+            cachedStoryDataSource
         )
 
     @Provides

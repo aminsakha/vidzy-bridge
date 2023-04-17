@@ -181,7 +181,6 @@ class SingleStoryActivity : BaseActivity() {
             }
             storyText.movementMethod = ScrollingMovementMethod()
 
-
             btnBack.setStoryClickListener {
                 onBackPressed()
             }
@@ -525,18 +524,22 @@ class SingleStoryActivity : BaseActivity() {
             isShowingState = true
             binding.btnBack.show()
             binding.storyView.show()
-            binding.btnStoryText.show()
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
+//            if (viewModel.storyHasText()){
+                binding.btnStoryText.show()
+//            }
         } else {
             isShowingState = false
             binding.btnBack.gone()
             binding.storyView.gone()
-            binding.btnStoryText.hide()
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
+//            if (viewModel.storyHasText()){
+                binding.btnStoryText.hide()
+//            }
         }
         removeSystemUi(window)
     }
