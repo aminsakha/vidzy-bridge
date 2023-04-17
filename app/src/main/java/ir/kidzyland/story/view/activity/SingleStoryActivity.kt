@@ -387,7 +387,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.registerError.observe(this) { registerError ->
             if (registerError) {
                 retryBlurView.setOnClickListener {
-                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                    viewModel.registerStory(
+                        entityId = viewModel.storyModel.entityId,
+                        viewModel.resetPlayer
+                    )
                 }
                 retryBlurView.show()
             } else {
@@ -465,6 +468,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.story.observe(this) {
             setStory(it)
         }
+
+        viewModel.showTextIcon.observe(this) { showTextIcon ->
+            if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
+        }
     }
 
     private fun showSuggestedStories() {
@@ -528,7 +535,7 @@ class SingleStoryActivity : BaseActivity() {
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
 //            if (viewModel.storyHasText()){
-                binding.btnStoryText.show()
+            binding.btnStoryText.show()
 //            }
         } else {
             isShowingState = false
@@ -538,7 +545,7 @@ class SingleStoryActivity : BaseActivity() {
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
 //            if (viewModel.storyHasText()){
-                binding.btnStoryText.hide()
+            binding.btnStoryText.hide()
 //            }
         }
         removeSystemUi(window)

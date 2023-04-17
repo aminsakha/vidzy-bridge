@@ -72,6 +72,7 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
+    val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
@@ -496,6 +497,7 @@ class SingleStoryViewModel @Inject constructor(
 
                     //if (!storyModel.audioFile.isNullOrBlank())
                     story.value = result.data.toPresentation()
+                    showTextIcon.postValue (!TextUtils.isEmpty(result.data.text))
                 }
                 is Result.Error -> {
                     getStoryError.value = true
