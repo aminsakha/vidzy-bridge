@@ -77,7 +77,7 @@
     <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
     <string name="login_in_new_user">ایجاد حساب کاربری جدید</string>
-    <string name="login_in_new_user_dialog">دریافت اشتراک ویژه</string>
+    <string name="login_in_new_user_dialog">خرید اشتراک ویدزی</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد نمایید</string>
     <string name="login_username_field_title">نام فرزند خود را وارد نمایید</string>
@@ -133,11 +133,12 @@
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
     <string name="video_player_is_not_ready">پخش کننده آماده نیست … </string>
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
+    <string name="video_play_player_type_error_not_found">ویدیو آماده پخش نیست !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
     <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
-    <string name="video_need_to_login">فقط افرادی که اشتراک ویژه ویدزی را دریافت کرده اند به این ویدیو دسترسی دارند. برای پیوستن به باشگاه کاربران ویژه ویدزی، روی دکمه زیر کلیک کنید</string>
+    <string name="video_need_to_login">برای دیدن این ویدیو باید اشتراک ویدزی رو داشته باشی. روی دکمه زیر کلیک کن تا وارد صفحه خرید اشتراک بشی و بتونی از امکانات ویژه اون استفاده کنی.</string>
     <string name="video_need_to_subscription">در حال حاضر بسته اشتراک فعالی نداری! </string>
     <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
     <string name="enter_to_login">اشتراک هدیه</string>
@@ -186,7 +187,7 @@
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
     <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
     <string name="finished_subscription">اتمام اشتراک</string>
-    <string name="gift_subscription">اشتراک هدیه</string>
+    <string name="gift_subscription">یه لحظه صبر کن </string>
     <string name="video_list_not_found">هیچ ویدیویی یافت نشد ): </string>
     <string name="page_title_character_name" formatted="false">ویدیوهای %s</string>
 
@@ -194,8 +195,13 @@
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!--film videos-->
+    <string name="film_page_title">. سینمایی ها</string>
+
+    <!--collection videos-->
+    <string name="collection_page_title">. مجموعه ها</string>
+
 
 
 </resources>

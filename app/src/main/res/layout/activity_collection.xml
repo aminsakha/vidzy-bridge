@@ -44,6 +44,17 @@
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
+                    <TextView
+                        style="@style/Text.White.Bold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_marginRight="@dimen/margin_padding_very_tiny"
+                        android:text="@string/collection_page_title"
+                        android:textSize="@dimen/text_size_xHeader"
+                        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+                        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+                        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
+
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/charactersList"
                         android:layout_width="match_parent"
