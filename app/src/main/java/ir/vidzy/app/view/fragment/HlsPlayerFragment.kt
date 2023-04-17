@@ -35,7 +35,6 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
     private var trackSelector: TrackSelector? = null
     var videoPlayer: SimpleExoPlayer? = null
 
-    var isObserved: Boolean = false
 
 
     private lateinit var viewModel: SingleVideoViewModel
@@ -84,7 +83,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         viewModel.hlsStream.observe(requireActivity()) { stream ->
 
-            stream?.link?.let {
+            stream?.link?.let { link ->
 
                 videoPlayer?.release()
 
@@ -99,16 +98,14 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                     .createMediaSource(MediaItem.fromUri(stream.link!!))
 
 
-                // handle playing stream after token expiration
-                if (videoPlayer != null && !videoPlayer!!.isPlaying) {
-                    isObserved = false
-                }
+
 
                 fragmentContext?.let {
-                    if (!isObserved) {
-                        isObserved = true
+
+                    Logger.d("hlsPlayerTest" , "this is  :  $this")
+
                         // Create a player instance.
-                        Logger.d("javad", "trackSelector is initialized ")
+                        Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                         trackSelector = DefaultTrackSelector(requireContext())
                         videoPlayer = SimpleExoPlayer.Builder(requireContext())
                             .setTrackSelector(trackSelector as DefaultTrackSelector).build()
@@ -131,8 +128,6 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                         currentPosition = null
 
                     }
-                }
-
             }
 
         }

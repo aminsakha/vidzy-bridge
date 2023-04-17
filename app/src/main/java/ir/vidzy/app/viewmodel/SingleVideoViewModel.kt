@@ -185,7 +185,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId, resetStreamPlayer)
+        getPlayerType(videoModel.videoHash!!)
     }
 
     override fun onStartRegister(content: String) {
@@ -400,7 +400,7 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
-                    hlsStream.postValue(result.data)
+                    hlsStream.value = result.data
                     if (playerType.value == StreamType.MPEG_DASH)
                         checkStreamAndPlayVideo(result.data, resetPlayer)
                 }

@@ -197,10 +197,10 @@
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
 
     <!--film videos-->
-    <string name="film_page_title">. سینمایی</string>
+    <string name="film_page_title">. سینمایی ها</string>
 
     <!--collection videos-->
-    <string name="collection_page_title">. سریالی ها</string>
+    <string name="collection_page_title">. مجموعه ها</string>
 
 
 
