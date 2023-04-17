@@ -41,7 +41,9 @@ class SubscriptionViewModel @Inject constructor(
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
 
-    enum class SubscriptionState { SELECT_PLAN, SET_VOUCHER }
+    enum class SubscriptionState { PREMIUM_SERVICES, SELECT_PLAN, SET_VOUCHER }
+
+    var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
     var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
     var redirectUrl: String? = null
@@ -62,7 +64,7 @@ class SubscriptionViewModel @Inject constructor(
 
     init {
         paymentIsSuccessful.value = false
-        showSelectPlanState()
+        showPremiumServicesState()
     }
 
     /**
@@ -71,8 +73,14 @@ class SubscriptionViewModel @Inject constructor(
 
     fun isSelectPlanState(): Boolean = currentState.value == SubscriptionState.SELECT_PLAN
 
-    private fun showSelectPlanState() {
+    fun isPremiumServicesState(): Boolean = currentState.value == SubscriptionState.PREMIUM_SERVICES
+
+    fun showSelectPlanState() {
         changeState(SubscriptionState.SELECT_PLAN)
+    }
+
+    private fun showPremiumServicesState() {
+        changeState(SubscriptionState.PREMIUM_SERVICES)
     }
 
     fun isSetVoucherState(): Boolean = currentState.value == SubscriptionState.SET_VOUCHER
@@ -103,6 +111,8 @@ class SubscriptionViewModel @Inject constructor(
     fun backToTheLastState() {
         lastState?.let {
             currentState.value = it
+            if (it==SubscriptionState.SELECT_PLAN)
+                lastState = SubscriptionState.PREMIUM_SERVICES
         }
     }
 
@@ -392,8 +402,8 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-        return buySubscription.getCheckMarketPurchaseState()
+    fun getCheckMarketPurchaseState() {
+        marketState.value = buySubscription.getCheckMarketPurchaseState().value
     }
 
     /**

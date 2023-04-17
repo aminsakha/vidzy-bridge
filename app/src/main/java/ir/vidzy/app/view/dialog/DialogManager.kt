@@ -136,5 +136,23 @@ object DialogManager {
         )
     }
 
+    fun showNeedPremiumDialog(
+        context: Context,
+        message: String,
+        tittle: String,
+        onAction: () -> Unit,
+        onCancel: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            NeedPremiumDialog().setValues(
+                message,
+                tittle,
+                onCancel,
+                onAction,
+            ), ""
+        )
+    }
+
 
 }

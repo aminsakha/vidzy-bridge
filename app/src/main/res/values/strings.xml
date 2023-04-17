@@ -144,6 +144,8 @@
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
+    <string name="video_premium_yes">بله</string>
+    <string name="video_premium_no">خیر</string>
 
 
     <!--Subscription-->
@@ -179,6 +181,12 @@
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">کاربر گرامی،مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کنید.</string>
+    <string name="subscription_premium_services_title">
+        با تهیه اشتراک ویدزی از امکانات ویژه زیر \n
+        میتونی استفاده کنی</string>
+
+    <string name="subscription_premium_services_title_">subscription premium services title</string>
+
 
 
     <!--grid video list activity -->
@@ -194,8 +202,6 @@
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
 </resources>

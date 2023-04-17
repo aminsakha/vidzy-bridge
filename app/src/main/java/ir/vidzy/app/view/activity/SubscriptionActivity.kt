@@ -21,6 +21,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.SubscriptionPremiumServicesFragment
 import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
 import ir.vidzy.app.view.widget.Toaster
@@ -89,7 +90,7 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initView() {
-        btnSubscriptionAction.setVidzyClickListener {
+/*        btnSubscriptionAction.setVidzyClickListener {
             when {
                 viewModel.isSelectPlanState() -> viewModel.showSetVoucherState(
                     viewModel.getProductId(),
@@ -103,7 +104,7 @@ class SubscriptionActivity : BaseActivity() {
                     activityResultRegistry
                 )
             }
-        }
+        }*/
 
         btnSubscriptionClose.setVidzyClickListener {
             finish()
@@ -115,7 +116,7 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     fun setActionButtonText(title: String) {
-        btnSubscriptionAction.text = title
+//        btnSubscriptionAction.text = title
     }
 
     private fun initObserver() {
@@ -125,14 +126,14 @@ class SubscriptionActivity : BaseActivity() {
                 if (BuildConfig.FLAVOR == BAZAAR_VERSION)
                     initService()
 
-                if (BuildConfig.FLAVOR == MYKET_VERSION ) {
+                if (BuildConfig.FLAVOR == MYKET_VERSION) {
                     viewModel.checkMarketPurchase(this@SubscriptionActivity)
                     listIsLoadedInMyket = true
                 }
             }
         }
 
-        viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
+        viewModel.marketState.observe(this) { marketState ->
             when (marketState) {
                 MarketPurchaseState.CONSUMED -> {
                     Toaster.message(
@@ -209,7 +210,11 @@ class SubscriptionActivity : BaseActivity() {
 
         viewModel.currentState.observe(this) { state ->
             when (state) {
-                SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> showSelectPlanFragment()
+                SubscriptionViewModel.SubscriptionState.PREMIUM_SERVICES -> showPremiumServiceFragment()
+                SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> {
+                    showSelectPlanFragment()
+                    viewModel.getCheckMarketPurchaseState()
+                }
                 SubscriptionViewModel.SubscriptionState.SET_VOUCHER -> showSetVoucherFragment()
             }
 
@@ -280,9 +285,14 @@ class SubscriptionActivity : BaseActivity() {
      * Fragments
      */
 
+    private fun showPremiumServiceFragment() {
+        showFragment(SubscriptionPremiumServicesFragment())
+    }
+
     private fun showSelectPlanFragment() {
         showFragment(SubscriptionSelectPlanFragment())
     }
+
 
     private fun showSetVoucherFragment() {
         showFragment(SubscriptionSetVoucherFragment())
@@ -298,7 +308,7 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun handleBackPressed() {
         when {
-            viewModel.isSelectPlanState() -> {
+            viewModel.isPremiumServicesState() -> {
                 finish()
             }
             else -> {
@@ -310,6 +320,15 @@ class SubscriptionActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
+        loadSubscriptions()
+
+        if (viewModel.hasSubscription()) {
+            Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
+            finish()
+        }
+    }
+
+    private fun loadSubscriptions() {
         if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
             if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
                 viewModel.loadSubscriptionsPlans(false)
@@ -319,10 +338,6 @@ class SubscriptionActivity : BaseActivity() {
             } else {
                 viewModel.loadSubscriptionsPlans(true)
             }
-        }
-        if (viewModel.hasSubscription()) {
-            Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
-            finish()
         }
     }
 

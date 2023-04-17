@@ -24,22 +24,28 @@ class SubscriptionsAdapter(
     }
 
     override fun onBindViewHolder(holder: SubscriptionVieHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), position)
     }
 
     inner class SubscriptionVieHolder(private val binding: RowSubscriptionBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: SubscriptionModel) {
+        fun bind(item: SubscriptionModel, position: Int) {
             binding.plan = item
             binding.executePendingBindings()
 
-            if (item.id == selectedId) {
-                binding.planImage.setIcon(R.drawable.ic_calendar_selected)
-                binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_selected)
-            } else {
-                binding.planImage.setIcon(R.drawable.ic_calendar)
-                binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan)
+            binding.planImage.setImageResource(R.drawable.ic_calendar)
+
+            when (position % 3) {
+                0 -> {
+                    binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
+                }
+                1 -> {
+                    binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
+                }
+                2 -> {
+                    binding.planParent.setBackgroundResource(R.drawable.bg_subscription_yellow)
+                }
             }
 
             binding.root.setVidzyClickListener {

@@ -51,11 +51,21 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
             else
                 viewModel.checkVoucher(edtVoucher.text.toString())
         }
+
+        btnPayFactor.setVidzyClickListener {
+            activity?.apply {
+                viewModel.payThePrice(
+                    false,
+                    "",
+                    this,
+                    activityResultRegistry
+                )
+            }
+        }
     }
 
     private fun setPrices() {
         txtSubscriptionPrice.text = viewModel.price.toCurrency()
-        txtSubscriptionTax.text = viewModel.tax.toCurrency()
         txtSubscriptionTotal.text = viewModel.total.toCurrency()
     }
 

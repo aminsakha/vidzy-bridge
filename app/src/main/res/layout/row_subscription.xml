@@ -2,18 +2,19 @@
 <layout xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+
         <variable
             name="plan"
             type="ir.vidzy.app.model.SubscriptionModel" />
     </data>
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/planParent"
         android:layout_width="@dimen/subscription_item_width"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:background="@drawable/bg_subscription_plan"
+        android:background="@drawable/bg_subscription_plan_pink"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_normal"
@@ -21,10 +22,29 @@
         android:paddingRight="@dimen/margin_padding_normal"
         android:paddingBottom="@dimen/margin_padding_small">
 
-        <ir.vidzy.app.view.widget.ImageButton
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/verticalGuideLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent=".2" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/verticalGuideLine2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent=".6" />
+
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/planImage"
-            style="@style/ImageButton.Big"
-            app:ib_icon="@drawable/ic_calendar" />
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toTopOf="@id/verticalGuideLine2"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/verticalGuideLine"
+            app:srcCompat="@drawable/bg_banner" />
 
         <!--name-->
         <TextView
@@ -33,19 +53,22 @@
             selectable="@{true}"
             android:layout_width="match_parent"
             android:alpha="0.8"
-            android:gravity="center"
             android:ellipsize="marquee"
+            android:gravity="center"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
-            android:text="@{plan.name}" />
+            android:text="@{plan.name}"
+            app:layout_constraintTop_toBottomOf="@id/verticalGuideLine2" />
 
         <!--price-->
         <TextView
             android:id="@+id/planPrice"
+            android:layout_width="match_parent"
             style="@style/Text.White.Bold"
             selectable="@{true}"
+            app:layout_constraintTop_toBottomOf="@+id/planName"
             android:text="@{String.format(@string/subscription_plan_price, plan.price)}" />
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </layout>

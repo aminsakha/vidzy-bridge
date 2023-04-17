@@ -322,6 +322,22 @@ class SingleVideoActivity : BaseActivity() {
             }
         }*/
 
+
+        viewModel.needPremiumService.observe(this) {
+            if (it)
+                DialogManager.showNeedPremiumDialog(this,
+                    message = "اشتراک تمام شده",
+                    tittle = "بیسبیسب",
+                    onAction = {
+                        SubscriptionActivity.showSubscription(
+                            this,
+                            BuildConfig.PAYMENT_REDIRECT_URL
+                        )
+                    }, onCancel = {
+                        finish()
+                    })
+        }
+
         viewModel.hlsControllerIsVisible.observe(this) {
             if (it) {
                 btnFullScreenToggle.show()
@@ -333,7 +349,7 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.hlsStream.observe(this) { stream->
+        viewModel.hlsStream.observe(this) { stream ->
             stream?.link?.let {
                 setPlayingState()
             }

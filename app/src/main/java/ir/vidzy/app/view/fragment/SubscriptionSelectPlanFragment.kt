@@ -41,14 +41,17 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(items, viewModel.initialSelectedSubscription) { plan ->
-            viewModel.setSelectedPlan(plan)
-            activity?.let {
-                (it as SubscriptionActivity).setActionButtonText(
-                    getString(
-                        R.string.subscription_plan_selected,
-                        viewModel.selectedPlanName()
+
+            viewModel.apply {
+                currentState
+                activity?.let {
+                    setSelectedPlan(plan)
+                    showSetVoucherState(
+                        getProductId(),
+                        requireContext(),
+                        it.activityResultRegistry
                     )
-                )
+                }
             }
         }
         subscriptionsList.adapter = adapter

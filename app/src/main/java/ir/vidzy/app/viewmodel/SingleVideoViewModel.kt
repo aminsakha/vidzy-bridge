@@ -1,6 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,10 @@ import com.fanap.podstream.listeners.EventListener
 import com.fanap.podstream.streamer.PlayMediaRequest
 import com.fanap.podstream.streamer.PodStreamer
 import com.fanap.podstream.util.ServerType
+import com.google.android.exoplayer2.PlaybackParameters
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.analytics.AnalyticsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -55,10 +60,13 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val needPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
+    var hlsVideoPlayer: SimpleExoPlayer? = null
+
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -80,6 +88,7 @@ class SingleVideoViewModel @Inject constructor(
 
     private var timerJob: Job? = null
     private var watchTime: Long = 0
+    private var hlsWatchTime: Long = 0
 
     init {
         needRegisterAgain.value = false
@@ -214,14 +223,22 @@ class SingleVideoViewModel @Inject constructor(
     override fun onTotalWatchTime(totalWatchTime: Long) {
         Logger.d("javad", "onTotalWatchTime : $totalWatchTime")
         Logger.d("javad", "sending parameter is  : $totalWatchTime")
+
+        saveWatchTime(totalWatchTime - watchTime)
+        watchTime = totalWatchTime
+    }
+
+    private fun saveWatchTime(desiredWatchTime: Long) {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.saveWatchTime(
                 videoModel.entityId,
-                totalWatchTime - watchTime , BuildConfig.FLAVOR
+                desiredWatchTime, BuildConfig.FLAVOR
             )
             ) {
                 is Result.Success -> {
                     Logger.d("javad", "result.data is ${result.data}")
+                    needPremiumService.value = !result.data
+                    podStreamer?.pause()
                 }
                 is Result.Error -> {
                     Logger.d("javad", "error message is : ${result.error}")
@@ -229,7 +246,7 @@ class SingleVideoViewModel @Inject constructor(
             }
 
         }
-        watchTime = totalWatchTime
+
     }
 
     override fun onVideoPause() {
@@ -436,6 +453,11 @@ class SingleVideoViewModel @Inject constructor(
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
                     hlsStream.postValue(result.data)
+                    startTimer()
+
+                    if (playerType.value == StreamType.HLS)
+                        startHlsWatchTimeTimer()
+
                     if (playerType.value == StreamType.MPEG_DASH)
                         checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
@@ -471,9 +493,9 @@ class SingleVideoViewModel @Inject constructor(
                 sendPlayVideoEvent(getVideoTitle())
                 startTimer()
                 val request = PlayMediaRequest.Builder(userToken, videoHash, defaultQuality)
-                    .manifest(manifest)
-                    .consumeLink(consumeLink)
-                    .produceLink(produceLink)
+                    .manifest(manifest!!)
+                    .consumeLink(consumeLink!!)
+                    .produceLink(produceLink!!)
 //                    .refreshLink(refreshLink)
                     .playWithConsumerLink()
                     .build()
@@ -504,8 +526,14 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun startTimer() {
+        timerJob?.cancel()
         timerJob = startCoroutineTimer(1000, 60000) {
-            podStreamer?.getTotalWatchTime()
+            if (playerType.value == StreamType.MPEG_DASH)
+                podStreamer?.getTotalWatchTime()
+            else {
+                saveWatchTime(watchTime - hlsWatchTime)
+                hlsWatchTime = watchTime
+            }
         }
     }
 
@@ -522,6 +550,25 @@ class SingleVideoViewModel @Inject constructor(
             }
         } else {
             action()
+        }
+    }
+
+    private inline fun startHlsWatchTimeTimer(
+        delayMillis: Long = 0,
+        repeatMillis: Long = 1000
+    ) = viewModelScope.launch {
+        delay(delayMillis)
+        if (repeatMillis > 0) {
+            while (true) {
+                hlsVideoPlayer?.let {
+                    if (it.isPlaying) {
+                        watchTime +=1000
+                    }
+                }
+                hlsVideoPlayer?.isPlaying
+
+                delay(repeatMillis)
+            }
         }
     }
 

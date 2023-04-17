@@ -35,6 +35,17 @@
     <color name="home_main_menu_bg">#711CFD</color>
     <color name="scroll_bar_track">#9900057C</color>
 
+    <!--subscription-->
+    <color name="subscription_bg_purple">#A145FF</color>
+    <color name="subscription_bg_blue">#2FBEFC</color>
+    <color name="subscription_bg_green">#70CA50</color>
+    <color name="subscription_bg_yellow">#F3C728</color>
+    <color name="subscription_plan_bg_yellow">#F2B745</color>
+    <color name="subscription_plan_bg_pink">#FC54B9</color>
+    <color name="subscription_plan_bg_blue">#20B5CC</color>
+
+
+
 
     <!--    EditProfile-->
     <color name="fields_bg">#8C38E0</color>
