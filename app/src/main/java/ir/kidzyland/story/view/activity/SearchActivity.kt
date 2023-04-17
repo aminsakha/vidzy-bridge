@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.ViewOutlineProvider
-import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -14,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
@@ -64,7 +62,7 @@ class SearchActivity : BaseActivity() {
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(this@SearchActivity, story, openFromSearch = true)
+                StoryDetailsActivity.showStory(this@SearchActivity, story.entityId)
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {

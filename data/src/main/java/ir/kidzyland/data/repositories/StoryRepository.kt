@@ -88,8 +88,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllBanners()
     }
 
-    override fun getQueryStories(code: String): Flow<Result<List<SingleStory>>> {
-        return storyDataSource.getQueryStories(code)
+    override fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getQueryStories(code, category)
     }
 
     override fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {

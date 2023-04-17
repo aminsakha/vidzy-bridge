@@ -60,7 +60,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         tagTrees: List<String>?
     ) = iStoryRepository.getAllProducts(name, page, pageSize, tags, tagTrees)
 
-    fun getQueryStories(code: String) = iStoryRepository.getQueryStories(code)
+    fun getQueryStories(code: String, category: String) =
+        iStoryRepository.getQueryStories(code, category)
 
     fun getAllCollectionAudioStories(collectionId: Long) =
         iStoryRepository.getAllCollectionAudioStories(collectionId)

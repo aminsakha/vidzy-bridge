@@ -31,11 +31,10 @@ class StoryDetailsViewModel @Inject constructor(
         FAVE_PAGE, LIST_PAGE, SEARCH_PAGE
     }
 
-    var openFromPage : OpenFromPage = OpenFromPage.LIST_PAGE
+    var openFromPage: OpenFromPage = OpenFromPage.LIST_PAGE
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
-
 
     fun getProfile() {
         profileRepositoryUseCase.getProfile(false).onEach { result ->
@@ -66,7 +65,6 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-
     fun favStory(story: StoryModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
@@ -82,13 +80,19 @@ class StoryDetailsViewModel @Inject constructor(
                         isFav.value = true
                         story.isFaved = true
                         messageEvent.value =
-                            MessageEvent(textRes = R.string.story_details_add_to_favourites)
+                            MessageEvent(
+                                textRes = R.string.story_details_add_to_favourites,
+                                iconRes = R.drawable.ic_fav_star
+                            )
                         favouriteRepositoryUseCases.insertFav(story.id)
                     } else {
                         isFav.value = false
                         story.isFaved = false
                         messageEvent.value =
-                            MessageEvent(textRes = R.string.story_details_remove_from_favourites)
+                            MessageEvent(
+                                textRes = R.string.story_details_remove_from_favourites,
+                                iconRes = R.drawable.ic_fav
+                            )
                         favouriteRepositoryUseCases.deleteFav(story.id)
                     }
                 }
@@ -118,7 +122,6 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
     }
 
-
     fun sendOpenStoryFromListPageEvent(entityId: Long, persianName: String) {
         eventManager.openStoryFromListPageEvent(entityId, persianName)
     }
@@ -127,8 +130,7 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.playStoryFromSearchPageEvent(entityId, persianName)
     }
 
-
-    fun canPlayStory():Boolean{
+    fun canPlayStory(): Boolean {
         return storyRepositoryUseCase.canPlayStory()
     }
 

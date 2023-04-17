@@ -148,9 +148,16 @@ class StoryDataSource @Inject constructor(
         return remoteStoryDataSource.getAllBanners()
     }
 
-    fun getQueryStories(code: String): Flow<Result<List<SingleStory>>> {
+    fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {
         return flow {
-            emit(remoteStoryDataSource.getQueryStories(code))
+
+            when (val cachedData = cachedStoryDataSource.getAllProducts(category)) {
+                is Result.Success -> {
+                    emit(cachedData)
+                    remoteStoryDataSource.getQueryStories(code, category)
+                }
+                else -> emit(remoteStoryDataSource.getQueryStories(code, category))
+            }
         }
     }
 

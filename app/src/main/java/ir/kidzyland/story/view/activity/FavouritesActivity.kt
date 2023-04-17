@@ -63,8 +63,7 @@ class FavouritesActivity : BaseActivity() {
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     StoryDetailsActivity.showStory(
                         this@FavouritesActivity,
-                        story,
-                        openFromFave = true
+                        story.entityId
                     )
                 })
 

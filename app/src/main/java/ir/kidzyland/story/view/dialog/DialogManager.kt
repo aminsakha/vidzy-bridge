@@ -9,7 +9,6 @@ import ir.kidzyland.story.model.StoryModel
 
 object DialogManager {
 
-
     fun showLoadingDialog(context: Context?): DialogFragment? {
         context?.let {
             val loadingDialog = LoadingDialog()
@@ -27,6 +26,23 @@ object DialogManager {
                 context,
                 ConfirmationDialog().setValues(message, onPositive, onNegative),
                 "ConfirmationDialogFragment"
+            )
+        }
+    }
+
+    fun showUpdateAppDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        features: MutableList<String>,
+        onPositive: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
+                "UpdateAppDialogFragment"
             )
         }
     }
@@ -64,7 +80,8 @@ object DialogManager {
                     onFavClick = onFavClick,
                     onShareClick = onShareClick,
                     onOpenClick = onOpenClick,
-                canPlay = canPlay),
+                    canPlay = canPlay
+                ),
                 "StoryDetailsDialogFragment"
             )
             return storyDetailsDialog

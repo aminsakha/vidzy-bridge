@@ -96,6 +96,8 @@ public class NoData extends FrameLayout {
         background.setVisibility(INVISIBLE);
         iconImage.setVisibility(VISIBLE);
         iconImage.setImageResource(icon);
+        noInternetAnimationView.setVisibility(GONE);
+        serverErrorAnimationView.setVisibility(GONE);
 
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);

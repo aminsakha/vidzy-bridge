@@ -33,7 +33,11 @@
 
     <!--dialog update app-->
     <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_accept_update_title">به روز رسانی</string>
     <string name="dialog_update_app_default_description">نسخه جدید پرنده با ویژگی های زیر آماده ست</string>
+    <string name="dialog_update_app_second_title">توضیحات</string>
+    <string name="dialog_update_reject_update_title">بعدا انجام میدم</string>
+
 
     <string name="dialog_logout_message">میخوای از پرنده بیای بیرون!؟</string>
 

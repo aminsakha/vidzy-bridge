@@ -16,8 +16,7 @@ object Toaster {
 
     private var lastDuration: Long = 0
     private var lastTimeStamp: Long = 0
-    private var toast: Toast? =null
-
+    private var toast: Toast? = null
 
     private fun show(
         context: Context,
@@ -58,6 +57,24 @@ object Toaster {
         }
     }
 
+    fun message(
+        context: Context,
+        @StringRes messageRes: Int,
+        @DrawableRes iconRes: Int,
+        duration: Int = Toast.LENGTH_SHORT
+    ) {
+        show(context, context.getString(messageRes), iconRes = iconRes, duration = duration)
+    }
+
+    fun message(
+        context: Context,
+        message: String,
+        @DrawableRes iconRes: Int,
+        duration: Int = Toast.LENGTH_SHORT
+    ) {
+        show(context, message, iconRes = iconRes, duration = duration)
+    }
+
     fun message(context: Context, @StringRes messageRes: Int, duration: Int = Toast.LENGTH_SHORT) {
         show(context, context.getString(messageRes), duration = duration)
     }
@@ -80,10 +97,10 @@ object Toaster {
     }
 
     fun exitMessage(context: Context) {
-        show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_info)
+        show(
+            context,
+            context.getString(R.string.exit_description),
+            iconRes = R.drawable.ic_toast_info
+        )
     }
-
-
-
-
 }
