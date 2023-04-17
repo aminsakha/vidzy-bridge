@@ -41,6 +41,12 @@ fun FragmentActivity.showFragment(
 ) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
+
+    val fm = supportFragmentManager.findFragmentById(containerViewId)
+    fm?.let {
+        fragmentTransition.remove(it)
+    }
+
     //in & out transitions
     if (hasAnim)
         fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)

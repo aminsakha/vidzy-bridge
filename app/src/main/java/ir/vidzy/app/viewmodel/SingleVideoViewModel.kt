@@ -133,7 +133,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun getNextVideoData(videoId: Long) {
+    fun getNextVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {
@@ -185,7 +185,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId, resetStreamPlayer)
+        getPlayerType(videoModel.videoHash!!)
     }
 
     override fun onStartRegister(content: String) {
@@ -400,7 +400,7 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
-                    hlsStream.postValue(result.data)
+                    hlsStream.value = result.data
                     if (playerType.value == StreamType.MPEG_DASH)
                         checkStreamAndPlayVideo(result.data, resetPlayer)
                 }
@@ -471,7 +471,7 @@ class SingleVideoViewModel @Inject constructor(
                     playerType.postValue(result.data.streamType)
                 }
                 is Result.Error -> {
-                    playerType.postValue(StreamType.MPEG_DASH)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_player_type_error_not_found))
                 }
             }
         }
