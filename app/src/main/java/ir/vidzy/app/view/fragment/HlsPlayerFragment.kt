@@ -2,14 +2,13 @@ package ir.vidzy.app.view.fragment
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
-import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
@@ -36,10 +35,11 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
     private var trackSelector: TrackSelector? = null
     var videoPlayer: SimpleExoPlayer? = null
 
-    var isObserved: Boolean = false
 
 
     private lateinit var viewModel: SingleVideoViewModel
+
+    private var currentPosition: Long? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,11 +74,16 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         fragmentContext = null
     }
 
+    override fun onPause() {
+        super.onPause()
+        videoPlayer?.pause()
+    }
+
     private fun initObservers() {
 
         viewModel.hlsStream.observe(requireActivity()) { stream ->
 
-            stream?.link?.let {
+            stream?.link?.let { link ->
 
                 videoPlayer?.release()
 
@@ -92,11 +97,15 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                 val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
                     .createMediaSource(MediaItem.fromUri(stream.link!!))
 
+
+
+
                 fragmentContext?.let {
-                    if (!isObserved) {
-                        isObserved = true
+
+                    Logger.d("hlsPlayerTest" , "this is  :  $this")
+
                         // Create a player instance.
-                        Logger.d("javad", "trackSelector is initialized ")
+                        Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                         trackSelector = DefaultTrackSelector(requireContext())
                         videoPlayer = SimpleExoPlayer.Builder(requireContext())
                             .setTrackSelector(trackSelector as DefaultTrackSelector).build()
@@ -110,12 +119,15 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                         // Prepare the player.
                         videoPlayer!!.playWhenReady = true
 
-
                         videoPlayer!!.prepare()
                         exoPlayerView.player = videoPlayer
-                    }
-                }
 
+                        currentPosition?.let {
+                            videoPlayer?.seekTo(it)
+                        }
+                        currentPosition = null
+
+                    }
             }
 
         }
@@ -129,6 +141,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         exoPlayerView!!.clipToOutline = true
         exoPlayerView.useController = true
 
+        videoPlayer?.addListener(this)
+
         exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
         }
@@ -138,7 +152,6 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         }
 
     }
-
 
     override fun onDestroy() {
         videoPlayer?.release()
@@ -189,5 +202,33 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         return C.TRACK_TYPE_VIDEO == trackType
     }
 
+    override fun onPlayerError(error: PlaybackException) {
+        super.onPlayerError(error)
 
+        Log.d(
+            "onPlayerError",
+            "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
+        )
+
+        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS) {
+            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
+            currentPosition = videoPlayer?.currentPosition
+            viewModel.apply {
+                viewModel.registerVideo(videoModel.entityId, false)
+            }
+        }
+    }
+
+    override fun onPlayerErrorChanged(error: PlaybackException?) {
+        super.onPlayerErrorChanged(error)
+    }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        super.onPlaybackStateChanged(playbackState)
+
+        if (playbackState == Player.STATE_ENDED)
+            viewModel.apply {
+                getNextVideoData(videoModel.entityId)
+            }
+    }
 }

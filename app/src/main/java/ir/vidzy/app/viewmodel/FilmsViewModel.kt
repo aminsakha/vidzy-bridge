@@ -49,11 +49,13 @@ class FilmsViewModel @Inject constructor(
             when (val result = videoRepositoryUseCase.getFilmsBanners()) {
                 is ir.vidzy.domain.base.Result.Success -> {
 
-                    result.data[0].let {
-                        filmBanners.postValue(
-                            arrayListOf(it.toPresentation())
-                                .toMutableList()
-                        )
+                    if (!result.data.isNullOrEmpty()) {
+                        result.data[0].let {
+                            filmBanners.postValue(
+                                arrayListOf(it.toPresentation())
+                                    .toMutableList()
+                            )
+                        }
                     }
 
                 }

@@ -69,7 +69,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private var videoViewCornerSize = 35
 
-    var videoModel: VideoModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,7 +116,6 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
 
         registerBtn.setVidzyClickListener {
-//            viewModel.registerVideo(viewModel.videoModel.entityId, false)
             viewModel.getPlayerType(viewModel.videoModel.videoHash!!)
             registerView.gone()
         }
@@ -185,7 +183,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun setVideo(video: VideoModel?) {
         video?.let {
-            this.videoModel = video
             viewModel.videoModel = video
             viewModel.getPlayerType(video.videoHash!!)
 
@@ -284,8 +281,8 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun setPlayingState() {
-        /*if (!isFullScreen && !isFullScreenForFirstTime)
-            animateVideoToFullscreenAndBack()*/
+        if (!isFullScreen && !isFullScreenForFirstTime)
+            animateVideoToFullscreenAndBack()
         videoImage.gone()
         registerView.gone()
         videoLoading.stop()
@@ -358,16 +355,15 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.playerType.observe(this) { playerType ->
             when (playerType) {
                 StreamType.HLS -> {
-                    playerFragment = HlsPlayerFragment()
-                    showFragment(playerFragment!!, R.id.playerViewHolder, true)
-                    videoModel?.let {
+                    showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
+                    viewModel.videoModel.let {
                         viewModel.setVideo(it)
                     }
                 }
                 StreamType.MPEG_DASH -> {
                     btnFullScreenToggle.gone()
                     showFragment(MpegDashPlayerFragment(), R.id.playerViewHolder, true)
-                    videoModel?.let {
+                    viewModel.videoModel.let {
                         viewModel.setVideo(it)
                     }
                 }

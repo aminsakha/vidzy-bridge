@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
-import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -146,7 +145,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun getNextVideoData(videoId: Long) {
+    fun getNextVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {
@@ -203,7 +202,7 @@ class SingleVideoViewModel @Inject constructor(
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId, resetStreamPlayer)
+        getPlayerType(videoModel.videoHash!!)
     }
 
     override fun onStartRegister(content: String) {
@@ -394,7 +393,7 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch { getRelativeVideos() }
     }
 
-    suspend fun getRelativeVideos() {
+    private suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
 
         if (!hasMoreRelatedVideo)
@@ -420,7 +419,7 @@ class SingleVideoViewModel @Inject constructor(
                         result.data.map { it.toPresentation() }.toMutableList()
                     relativeVideosPageNumber++
                 } else {
-                    handleNoRelatedVideo()
+//                    handleNoRelatedVideo()
                 }
             is Result.Error -> {
                 handleNoRelatedVideo(result.error)
@@ -452,6 +451,7 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
+                    hlsStream.value = result.data
                     hlsStream.postValue(result.data)
                     startTimer()
 
@@ -519,7 +519,7 @@ class SingleVideoViewModel @Inject constructor(
                     playerType.postValue(result.data.streamType)
                 }
                 is Result.Error -> {
-                    playerType.postValue(StreamType.MPEG_DASH)
+                    errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_player_type_error_not_found))
                 }
             }
         }
