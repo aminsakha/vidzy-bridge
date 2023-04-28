@@ -323,8 +323,8 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.needPremiumService.observe(this) {
             if (it)
                 DialogManager.showNeedPremiumDialog(this,
-                    message = "اشتراک تمام شده",
-                    tittle = "بیسبیسب",
+                    message = "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
+                    tittle = "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
                     onAction = {
                         SubscriptionActivity.showSubscription(
                             this,

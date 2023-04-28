@@ -36,7 +36,6 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
     var videoPlayer: SimpleExoPlayer? = null
 
 
-
     private lateinit var viewModel: SingleVideoViewModel
 
     private var currentPosition: Long? = null
@@ -81,6 +80,11 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun initObservers() {
 
+        viewModel.needPremiumService.observe(requireActivity()) {
+            if (it)
+                videoPlayer?.release()
+        }
+
         viewModel.hlsStream.observe(requireActivity()) { stream ->
 
             stream?.link?.let { link ->
@@ -102,32 +106,32 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
                 fragmentContext?.let {
 
-                    Logger.d("hlsPlayerTest" , "this is  :  $this")
+                    Logger.d("hlsPlayerTest", "this is  :  $this")
 
-                        // Create a player instance.
-                        Logger.d("hlsPlayerTest", "trackSelector is initialized ")
-                        trackSelector = DefaultTrackSelector(requireContext())
-                        videoPlayer = SimpleExoPlayer.Builder(requireContext())
-                            .setTrackSelector(trackSelector as DefaultTrackSelector).build()
+                    // Create a player instance.
+                    Logger.d("hlsPlayerTest", "trackSelector is initialized ")
+                    trackSelector = DefaultTrackSelector(requireContext())
+                    videoPlayer = SimpleExoPlayer.Builder(requireContext())
+                        .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
-                        // Set the media source to be played.
-                        videoPlayer!!.setMediaSource(hlsMediaSource)
+                    // Set the media source to be played.
+                    videoPlayer!!.setMediaSource(hlsMediaSource)
 
-                        videoPlayer!!.addListener(this)
+                    videoPlayer!!.addListener(this)
 
 
-                        // Prepare the player.
-                        videoPlayer!!.playWhenReady = true
+                    // Prepare the player.
+                    videoPlayer!!.playWhenReady = true
 
-                        videoPlayer!!.prepare()
-                        exoPlayerView.player = videoPlayer
+                    videoPlayer!!.prepare()
+                    exoPlayerView.player = videoPlayer
 
-                        currentPosition?.let {
-                            videoPlayer?.seekTo(it)
-                        }
-                        currentPosition = null
-
+                    currentPosition?.let {
+                        videoPlayer?.seekTo(it)
                     }
+                    currentPosition = null
+
+                }
             }
 
         }

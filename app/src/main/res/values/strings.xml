@@ -145,8 +145,8 @@
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
-    <string name="video_premium_yes">بله</string>
-    <string name="video_premium_no">خیر</string>
+    <string name="video_premium_yes">   بله    </string>
+    <string name="video_premium_no">   خیر    </string>
 
 
     <!--Subscription-->
