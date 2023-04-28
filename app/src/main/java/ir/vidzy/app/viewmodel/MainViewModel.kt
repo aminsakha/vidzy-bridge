@@ -127,12 +127,12 @@ class MainViewModel @Inject constructor(
 
     private fun handleNoVideo(error: Error? = null) {
         if (videosPageNumber == 1) {
-            videoEmptyState.postValue(
-                when (error) {
-                    is Error.Internet -> EmptyStateCause.Internet
-                    else -> EmptyStateCause.Server
-                }
-            )
+            when (error) {
+                is Error.Internet -> {
+                    setNoInternet()}
+                else -> videoEmptyState.postValue(EmptyStateCause.Server)
+            }
+
         } else {
             error?.let { handleError(it) }
             hasMoreVideos = false

@@ -110,7 +110,6 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getRootPath() = videoRepositoryUseCase.getRootDirPath()
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -710,7 +709,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
-                    videoDownloadLink.value = null
+                    videoDownloadLink.postValue(null)
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))

@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -29,18 +30,44 @@ import org.greenrobot.eventbus.ThreadMode
 
 
 @AndroidEntryPoint
-class DownloadVideoActivity : AppCompatActivity() {
+class DownloadVideoActivity : BaseActivity() {
 
     private val viewModel: DownloadVideoViewModel by viewModels()
     lateinit var downloadAdapter: DownloadVideoAdapter
+
+    enum class State {
+        NORMAL_MODE, OFFLINE_MODE
+    }
+
+
+    private var activityMode: State = State.NORMAL_MODE
+
+    companion object {
+
+        private const val ACTIVITY_TYPE = "activity_type"
+
+        fun showDownloadActivity(context: Context, activityMode: State) {
+            val intent = Intent(context, DownloadVideoActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, activityMode)
+            context.startActivity(intent)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_download_video)
 
+        handleActivityTypeIntent()
         removeSystemUi(window)
         initViews()
         initObservers()
+    }
+
+    private fun handleActivityTypeIntent() {
+        activityMode = intent.getSerializableExtra(ACTIVITY_TYPE) as State
+
+        if (activityMode == DownloadVideoActivity.State.OFFLINE_MODE)
+            viewModel.startCheckInternetTimer()
     }
 
     override fun onStart() {
@@ -69,6 +96,14 @@ class DownloadVideoActivity : AppCompatActivity() {
         downloadAdapter = DownloadVideoAdapter(
             (itemWidth / 2.5).toInt(), arrayListOf(),
             onStartClick = { video, position ->
+
+                if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
+                    if (!viewModel.checkLoggedInStatus()) {
+                        showLoginActivity(true)
+                        return@DownloadVideoAdapter
+                    }
+                }
+
 
                 when (video.downloadState) {
                     DownloadState.DOWNLOAD_COMPLETED -> {
@@ -140,6 +175,11 @@ class DownloadVideoActivity : AppCompatActivity() {
                 val downloadedPercent = map["downloadedPercent"]
                 updateRecyclerAdapter(position!!, downloadedPercent!!)
             }
+        }
+
+        viewModel.isInternetConnected.observe(this) {
+            if (it)
+                Toaster.message(this, "به نظر میرسه اینترنتت وصل شده")
         }
     }
 

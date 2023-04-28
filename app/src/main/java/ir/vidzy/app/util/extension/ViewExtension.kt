@@ -102,7 +102,7 @@ fun View.setVidzyClickListener(onClick: () -> Unit) {
         scaleDown.duration = 200
         scaleDown.interpolator = AccelerateDecelerateInterpolator()
         scaleDown.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator?) {
+            override fun onAnimationEnd(animation: Animator) {
                 onClick()
             }
         })

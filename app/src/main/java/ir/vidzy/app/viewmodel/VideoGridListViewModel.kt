@@ -25,6 +25,7 @@ class VideoGridListViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     var characterName = ""
+
     private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA, DOWNLOADED_VIDEOS }
 
     private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
@@ -103,13 +104,17 @@ class VideoGridListViewModel @Inject constructor(
             handleError(error)
         } else {
             if (videosPageNum == 1) {
-                videoEmptyState.postValue(
-                    when (error) {
-                        is Error.Internet -> EmptyStateCause.Internet
-                        is Error.NotFound -> EmptyStateCause.Data
-                        else -> EmptyStateCause.Server
+                when (error) {
+                    is Error.Internet -> {
+                        setNoInternet()
                     }
-                )
+                    is Error.NotFound -> videoEmptyState.postValue(
+                        EmptyStateCause.Data
+                    )
+                    else -> videoEmptyState.postValue(
+                        EmptyStateCause.Server
+                    )
+                }
             } else {
                 error?.let { handleError(it) }
                 hasMoreVideos = false

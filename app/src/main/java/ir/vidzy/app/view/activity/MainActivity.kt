@@ -83,6 +83,10 @@ class MainActivity : BaseActivity() {
         }
 
         btnShowDownloads.setVidzyClickListener {
+            DownloadVideoActivity.showDownloadActivity(
+                this,
+                DownloadVideoActivity.State.NORMAL_MODE
+            )
             startActivity(Intent(this, DownloadVideoActivity::class.java))
         }
 
@@ -182,7 +186,6 @@ class MainActivity : BaseActivity() {
             }
         )
         homeNoData.show()*/
-        GridVideoListActivity.showDownloadedVideosActivity(this)
 
     }
 
@@ -222,6 +225,21 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            if (it)
+                DialogManager.showDownloadPageDialog(
+                    this,
+                    onDownloadsAction = {
+                        DownloadVideoActivity.showDownloadActivity(
+                            this,
+                            DownloadVideoActivity.State.OFFLINE_MODE
+                        )
+                    },
+                    onTryAgainAction = {
+                        viewModel.loadHomeData()
+                    })
+        }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
@@ -265,9 +283,8 @@ class MainActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
-                else -> showServerEmptyState()
+                else -> {}
             }
         }
 

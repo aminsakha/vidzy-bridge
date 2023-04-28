@@ -4,7 +4,6 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import android.os.Looper
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MIN
@@ -13,15 +12,16 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.util.downloader.DownloadConstants.LINK_NOT_FOUND
-import ir.vidzy.app.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_RANGE
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_SAVE_RANGE
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.downloader.DownloadConstants.LINK_NOT_FOUND
+import ir.vidzy.app.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
@@ -36,6 +36,7 @@ import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
 
+
 @AndroidEntryPoint
 class DownloadForegroundService : Service(), DownloadListener {
 
@@ -43,6 +44,9 @@ class DownloadForegroundService : Service(), DownloadListener {
     var offset = 0
     var range = DOWNLOAD_RANGE
     var resultArrays: ByteArray = byteArrayOf()
+    var downloadedArraySize: Int = 0
+
+    private val saveRange = DOWNLOAD_SAVE_RANGE
 
     //    var videoSize: Long = 0
     var downloadingVideo: Video? = null
@@ -68,7 +72,7 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
-        Logger.d("onStartCommand is called ")
+        Logger.d("onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}")
 
         intent?.let {
 
@@ -114,9 +118,10 @@ class DownloadForegroundService : Service(), DownloadListener {
             } else {
 
                 val video = it.getSerializableExtra(DOWNLOAD_VIDEO_MODEL_KEY) as Video
-                if (downloadingVideo != null && video.entityId == downloadingVideo!!.entityId)
+                if (downloadingVideo != null && video.entityId == downloadingVideo!!.entityId) {
+                    downloadJob?.dispose()
                     saveFile(applicationContext, DownloadState.IS_PAUSED)
-                else
+                } else
                     updateAsPausedVideo(video)
             }
         }
@@ -135,13 +140,19 @@ class DownloadForegroundService : Service(), DownloadListener {
         Logger.d("onError ,  errorMessage is  :  $errorMessage")
 
         if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
-            Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
+
+            CoroutineScope(Dispatchers.Main).launch{
+                Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
+            }
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
-            delay(100)
-            stopSelf()
-        }
+        stopDownloadService()
+
+    }
+
+    private fun stopDownloadService() {
+        stopForeground(true)
+        stopSelf()
     }
 
     override fun onDownloadCompleted(video: Video) {
@@ -189,13 +200,13 @@ class DownloadForegroundService : Service(), DownloadListener {
             val api = AppFactory.getApi("http://sandbox-offline-stream.pod.ir:80/")
 
 
-            resultArrays = getDownloadedBytes(video.videoHash!!)!!
-            if (video.size!!.minus(resultArrays.size) > DOWNLOAD_RANGE) {
-                offset = resultArrays.size
+            downloadedArraySize = getDownloadedBytes(video.videoHash!!).size
+            if (video.size!!.minus(downloadedArraySize) > DOWNLOAD_RANGE) {
+                offset = downloadedArraySize
                 range = DOWNLOAD_RANGE
             } else {
-                offset = resultArrays.size
-                range = video.size!!.minus(resultArrays.size).toInt()
+                offset = downloadedArraySize
+                range = video.size!!.minus(downloadedArraySize).toInt()
             }
 
             videoRepositoryUseCase.updateAsIsDownloadingVideo(downloadingVideo!!)
@@ -214,7 +225,6 @@ class DownloadForegroundService : Service(), DownloadListener {
     ) {
 
         Logger.d("get file from $offset with range $range ")
-
         downloadJob = api.progressive(
             downloadLink,
             "$offset-$range",
@@ -226,15 +236,34 @@ class DownloadForegroundService : Service(), DownloadListener {
                 { response: ResponseBody ->
 
                     downloadRetryCounter = 0
-                    resultArrays = resultArrays.plus(response.bytes())
+                    val response = response.bytes()
+                    resultArrays = resultArrays.plus(response)
+                    downloadedArraySize += response.size
 
-                    Logger.d("resultArrays size  is : ${resultArrays.size}")
+                    Logger.d("resultArrays size  is : ${resultArrays.size} and response.bytes().size is : ${response.size}")
+                    Logger.d("downloadedArraySize size  is : $downloadedArraySize and videoSize is $videoSize ")
+
+                    if (resultArrays.size > saveRange) {
+                        try {
+                            Logger.d("file download", "resul array is : ${resultArrays.size}")
+                            writeBytesToFile(
+                                "${applicationContext.filesDir.path}/${downloadingVideo!!.videoHash}",
+                                resultArrays
+                            )
+                            Logger.d("writeBytesToFile success ")
+                            resultArrays = byteArrayOf()
+                        } catch (e: Exception) {
+                            Logger.d("writeBytesToFile failed , exception is : ${e.message}")
+                        }
+                    }
+
+
 
                     offset += range
 
                     downloadListener.onProgress(
                         downloadingVideo!!,
-                        (resultArrays.size.toFloat().div(videoSize) * 100).toInt()
+                        (downloadedArraySize.toFloat().div(videoSize) * 100).toInt()
                     )
 
                     /*videoRepositoryUseCase.updateVideoDownloadedBytes(
@@ -242,7 +271,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         resultArrays.size
                     )*/
 
-                    downloadingVideo!!.downloadedBytes = resultArrays.size.toLong()
+                    downloadingVideo!!.downloadedBytes = downloadedArraySize.toLong()
 
 
                     if (offset >= videoSize) {
@@ -263,9 +292,10 @@ class DownloadForegroundService : Service(), DownloadListener {
                     Logger.d("exception code is : ${exception.code()}")
                     when (val code = throwable.code()) {
                         NOTHING_FETCH_DATA_ERROR_CODE -> {
-                            if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER)
+                            if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER) {
                                 getNewChunk(context, api, preferences, downloadLink, videoSize)
-                            else
+
+                            } else
                                 saveFile(context, DownloadState.HAS_ERROR)
                             downloadListener.onError(
                                 NOTHING_FETCH_DATA_ERROR_CODE,
@@ -341,10 +371,12 @@ class DownloadForegroundService : Service(), DownloadListener {
                 file.createNewFile()
                 Logger.d("file write is created ! ")
             }
-            val fos = FileOutputStream(file)
-            fos.write(resultArrays)
+
+            writeBytesToFile(
+                "${applicationContext.filesDir.path}/${downloadingVideo!!.videoHash}",
+                resultArrays
+            )
             Logger.d("file write is written  ! ")
-            fos.close()
             CoroutineScope(Dispatchers.IO).launch {
 
                 val resul = when (downloadState) {
@@ -385,8 +417,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         downloadingVideo = null
                         downloadJob?.dispose()
                         Logger.d("downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}")
-                        delay(100)
-                        stopSelf()
+                        stopDownloadService()
                     }
 
                 } else
@@ -404,14 +435,13 @@ class DownloadForegroundService : Service(), DownloadListener {
         downloadingVideo = null
     }
 
-    private fun getDownloadedBytes(videoHash: String): ByteArray? {
+    private fun getDownloadedBytes(videoHash: String): ByteArray {
         return try {
             val file = File("${applicationContext.filesDir.path}/$videoHash")
             file.readBytes()
         } catch (e: java.lang.Exception) {
             byteArrayOf()
         }
-
     }
 
     private fun updateAsPausedVideo(video: Video) {
@@ -424,5 +454,15 @@ class DownloadForegroundService : Service(), DownloadListener {
         CoroutineScope(Dispatchers.IO).launch {
             videoRepositoryUseCase.updateAsIsDownloadingVideo(video)
         }
+    }
+
+    private fun writeBytesToFile(fileOutput: String, bytes: ByteArray) {
+        /*val path: Path = Paths.get(fileOutput)
+        Files.write(path, bytes)*/
+
+        val saltOutFile = FileOutputStream(fileOutput, true)
+        saltOutFile.write(bytes)
+        saltOutFile.close()
+
     }
 }

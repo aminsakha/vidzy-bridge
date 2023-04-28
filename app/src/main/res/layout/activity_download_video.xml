@@ -37,7 +37,7 @@
         app:layout_constraintTop_toTopOf="@+id/btnBack"
         app:layout_constraintBottom_toBottomOf="@+id/btnBack"
         android:gravity="center"
-        android:text="@string/downdoads"
+        android:text="@string/downloads_tittle"
         android:textSize="@dimen/text_size_header" />
 
 

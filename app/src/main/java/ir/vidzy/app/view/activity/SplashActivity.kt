@@ -51,7 +51,7 @@ class SplashActivity : BaseActivity() {
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
             splashVideo.addAnimatorListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
                     lifecycleScope.launch {
                         delay(3000)

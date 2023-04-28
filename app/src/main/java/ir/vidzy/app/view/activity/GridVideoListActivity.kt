@@ -11,6 +11,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
@@ -60,7 +61,6 @@ class GridVideoListActivity : BaseActivity() {
     }
 
     private val viewModel: VideoGridListViewModel by viewModels()
-
 
 
     private var currentActivityType: String = ""
@@ -162,6 +162,20 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.getInternetConnection().observe(this) {
+            DialogManager.showDownloadPageDialog(
+                this,
+                onDownloadsAction = {
+                    DownloadVideoActivity.showDownloadActivity(
+                        this,
+                        DownloadVideoActivity.State.OFFLINE_MODE
+                    )
+                },
+                onTryAgainAction = {
+                    viewModel.getVideoList()
+                })
+        }
+
         viewModel.loading.observe(this) { isLoading ->
             videosLoading.changeState(isLoading)
         }
@@ -180,7 +194,6 @@ class GridVideoListActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
                 EmptyStateCause.Data -> videosNoData.unFade()
                 else -> showServerEmptyState()
@@ -202,21 +215,6 @@ class GridVideoListActivity : BaseActivity() {
         }
 
         viewModel.resetData()
-    }
-
-
-    private fun showNoInternetEmptyState() {
-        videoFullScreenNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getVideoList()
-            }
-        )
-        videoFullScreenNoData.show()
     }
 
     private fun hideEmptyState() {
