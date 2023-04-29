@@ -12,6 +12,11 @@ data class Video(
     override val thumbnail: String?,
     val isFaved: Boolean,
     val videoHash: String?,
+    val ageRange: Int?,
+    val publishYear: Long?,
+    val order: Long,
+    val duration:Int?
+) : Product()
     val downloadState: DownloadState?,
     var downloadedBytes: Long? = 0,
     val size: Long? = 0,

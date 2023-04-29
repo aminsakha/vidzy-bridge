@@ -129,6 +129,7 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
+        videoHash = videoHash, ageRange, publishYear, order, duration,
         videoHash = videoHash,
         downloadState = null,
         null, null,
@@ -172,13 +173,20 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order
+        order = order,
+        ageRange = ageRange, publishYear
     )
 }
 
 
 internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest)
+    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest, link, null)
+
+internal fun StreamStateItem.toDomain(): StreamState {
+    val streamType: StreamType =
+        if (this.streamType == "HLS") StreamType.HLS else StreamType.MPEG_DASH
+    return StreamState(streamType, quality, segmentStatus)
+}
 
 internal fun DownloadItem.toDomain(token: String): DownloadStream {
     return DownloadStream(progressiveLink, videoHash, size, token)
@@ -295,5 +303,13 @@ internal fun PromotionResponse.toDomain(): Promotion? {
  */
 internal fun CharacterItem.toDomain(): Character {
     return Character(title = title, image = image)
+}
+
+/**
+ * Movies
+ */
+
+internal fun FilmBannerItem.toDomain(): FilmBanner {
+    return FilmBanner(postId, entityId, imageHash, gifHash, jsonAnimationHash, link, order)
 }
 

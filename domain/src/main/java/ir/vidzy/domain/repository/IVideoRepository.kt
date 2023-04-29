@@ -33,7 +33,7 @@ interface IVideoRepository {
 
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
-    suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
+    suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
 
     suspend fun saveVideo(video: Video): Boolean
 
@@ -62,9 +62,11 @@ interface IVideoRepository {
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long): Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long , flavor: String , streamType: StreamType): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
+
+    suspend fun getVideoStreamState(videoHash: String):Result<StreamState>
 
     suspend fun isVideoExist(entityId: Long): Boolean
 
@@ -74,5 +76,8 @@ interface IVideoRepository {
      */
     fun getRootDirPath(): String?
 
+    suspend fun getFilmsBanners(): Result<List<FilmBanner>>
+
+    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int): Result<List<Video>>
 
 }

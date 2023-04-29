@@ -30,7 +30,11 @@ data class VideoItem(
     override val price: Int,
     override val imageHash: String?,
     val userPostInfo: UserPostInfo?,
-    val videoHash: String?
+    val videoHash: String?,
+    val ageRange: Int,
+    val publishYear: Long,
+    val order: Long,
+    val duration: Int?
 ) : ProductItem()
 
 
@@ -49,5 +53,6 @@ data class HomeItem(
     val gifHash: String?,
     val order : Long
 ):ProductItem()
+
 
 data class UserPostInfo(val favorite: Boolean)

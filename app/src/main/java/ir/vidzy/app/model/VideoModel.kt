@@ -19,6 +19,10 @@ data class VideoModel(
     val price: Int,
     var hasSubscription: Boolean,
     var isFaved: Boolean,
+    val ageRange: Int?,
+    val publishYear: Long?,
+    val order: Long,
+    val duration: Int?
     var offlineUrl :String?
 ) : Parcelable {
 

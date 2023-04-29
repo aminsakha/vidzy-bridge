@@ -139,9 +139,21 @@ interface VideoApiService {
     @UseGuestToken
     @NeedAuthentication
     @GET("api/stream/register")
-    suspend fun registerVideo(
+    suspend fun registerMpegVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
+        @Query("marketType") flavor: String,
+        @Query("progressive") progressive: Boolean = false,
+        @Query("security") security: Boolean = false,
+    ): GenericResponse<StreamItem>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("api/stream/registerHLS")
+    suspend fun registerHlsVideo(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") quality: String,
+        @Query("marketType") marketType: String,
         @Query("progressive") progressive: Boolean = false,
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItem>
@@ -156,6 +168,26 @@ interface VideoApiService {
         @Query("videoQuality") quality: String,
     ): GenericResponse<StreamItem>
 
+    @GET("api/stream/preparation-state")
+    suspend fun getVideoStreamState(
+        @Query("videoHash") videoHash: String
+    ):GenericResponse<StreamStateItem>
+
+
+    /**
+     * Films
+     */
+
+    @GET("api/product/getAllFilm")
+    suspend fun getAllFilms(
+        @Query("name") filmName: String,
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50
+    ): GenericResponse<VideoItem>
+
+
+    @GET("api/content/getFilmBanners")
+    suspend fun getFilmsBanners(): GenericResponse<FilmBannerItem>
 
     @NeedAuthentication
     @GET("api/stream/download-request")

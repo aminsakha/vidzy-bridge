@@ -75,6 +75,7 @@ fun Video.toPresentation(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
+        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
         offlineUrl = downloadLink
     )
 }
@@ -93,7 +94,8 @@ fun Home.toPresentation(): HomeModel {
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order
+        order = order,
+        ageRange = ageRange, publishYear = publishYear
     )
 }
 
@@ -108,6 +110,7 @@ fun HomeModel.toVideoModel(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
+        ageRange, publishYear, order, null,
         offlineUrl = null
     )
 }
