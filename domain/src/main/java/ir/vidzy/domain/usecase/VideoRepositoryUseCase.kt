@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
@@ -40,6 +41,34 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
         iVideoRepository.getFreeVideos(page, pageSize)
 
+    suspend fun saveVideo(video: Video) = iVideoRepository.saveVideo(video)
+
+    suspend fun getAllCachedVideo() = iVideoRepository.getAllCachedVideo()
+
+    operator fun invoke() = iVideoRepository.getAllDownloadVideo()
+
+    suspend fun isVideoExist(entityId: Long) = iVideoRepository.isVideoExist(entityId)
+
+    suspend fun removeVideo(video: Video) = iVideoRepository.removeVideo(video)
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
+        iVideoRepository.downloadRequest(entityId, videoQuality)
+
+    fun updateDownloadVideoAsDownloaded(video: Video):Boolean =
+        iVideoRepository.updateDownloadVideoAsDownloaded(video)
+
+    fun updateAsPausedVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
+
+    fun updateAsErrorVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
+
+    fun isExistNotCompletedVideo(): Boolean? =
+        iVideoRepository.isExistNotCompletedVideo()
+
+    fun getNextDownloadingVideo(): Video? = iVideoRepository.getNextDownloadingVideo()
+
+    fun updateAsIsDownloadingVideo(video: Video) = iVideoRepository.updateAsIsDownloadingVideo(video)
+
+    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int)  = iVideoRepository.updateVideoDownloadedBytes(entityId,downloadedBytes)
 
     /**
      * Stream
@@ -53,8 +82,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getVideoStreamState(videoHash: String) = iVideoRepository.getVideoStreamState(videoHash)
 
     /**
-     * Films
+     * Files path
      */
+    fun getRootDirPath() = iVideoRepository.getRootDirPath()
 
     suspend fun getFilmsBanners() = iVideoRepository.getFilmsBanners()
 

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="video"
+            type="ir.vidzy.domain.model.Video" />
+
+    </data>
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        app:cardCornerRadius="@dimen/home_video_row_image_corner_radius"
+        app:cardElevation="5dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/download_item_bg">
+
+            <FrameLayout
+                android:id="@+id/videoImage"
+                android:layout_width="@dimen/download_item_width"
+                android:layout_height="@dimen/download_item_height"
+                android:background="@drawable/bg_row_video_hover"
+                android:layout_margin="@dimen/margin_padding_xSmall"
+                android:padding="@dimen/margin_padding_very_tiny"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent">
+                <ImageView
+                    android:id="@+id/videoImageView"
+                    cornerRadius="@{@dimen/home_video_row_image_corner_radius}"                    imageUrl="@{video.thumbnail}"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"/>
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/imageViewTransparent"
+                android:layout_width="@dimen/download_item_width"
+                android:layout_height="@dimen/download_item_height"
+                android:background="@drawable/bg_download_item_transparent"
+                app:layout_constraintRight_toRightOf="@id/videoImage"
+                app:layout_constraintTop_toTopOf="@id/videoImage"
+                app:layout_constraintBottom_toBottomOf="@id/videoImage"
+                />
+
+            <TextView
+                android:id="@+id/videoTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xSmall"
+                android:ellipsize="marquee"
+                android:paddingLeft="@dimen/margin_padding_very_tiny"
+                android:gravity="right"
+                android:marqueeRepeatLimit="5"
+                android:singleLine="true"
+                android:textColor="@color/white"
+                android:text="@{video.name}"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintLeft_toRightOf="@id/deleteVideo"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/startDownload"
+                app:layout_constraintRight_toLeftOf="@id/videoImage"/>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/startDownload"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xSmall"
+                android:padding="@dimen/margin_padding_tiny"
+                app:srcCompat="@drawable/ic_play_purple"
+                app:layout_constraintRight_toLeftOf="@id/videoImage"
+                app:layout_constraintTop_toBottomOf="@id/videoTitle"
+                app:layout_constraintBottom_toTopOf="@id/downloadingProgressBar"/>
+
+            <ProgressBar
+                android:id="@+id/downloadingProgressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="6dp"
+                android:layout_marginRight="@dimen/margin_padding_xSmall"
+                android:layout_marginLeft="@dimen/margin_padding_xSmall"
+                android:foregroundGravity="right"
+                android:layout_marginBottom="@dimen/margin_padding_normal"
+                android:progress="45"
+                android:rotation="180"
+                android:progressTint="@color/download_progress_color"
+                android:backgroundTint="@color/white"
+                android:backgroundTintMode="src_in"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/videoImage"
+                app:layout_constraintTop_toBottomOf="@id/startDownload" />
+
+            <TextView
+                android:id="@+id/percentTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xSmall"
+                android:text="20 %"
+                android:textColor="@color/white"
+                android:fontFamily="@font/pelak_bold"
+                app:layout_constraintBottom_toTopOf="@id/downloadingProgressBar"
+                app:layout_constraintLeft_toLeftOf="parent"/>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/deleteVideo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_delete_download"
+                android:layout_margin="@dimen/margin_padding_xTiny"
+                android:visibility="visible"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"/>
+
+<!--
+            @{video.isDownloaded()?View.INVISIBLE:View.VISIBLE}
+-->
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.cardview.widget.CardView>
+
+</layout>

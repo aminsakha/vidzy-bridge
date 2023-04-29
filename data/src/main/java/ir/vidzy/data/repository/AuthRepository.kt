@@ -21,8 +21,28 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         return authDataSource.isUserExists(mobileNumber, childName)
     }
 
+    override suspend fun requestOTP(mobileNumber: String, childName: String): Result<Unit> {
+        return authDataSource.requestOTPForChild(mobileNumber, childName)
+    }
+
+    override suspend fun confirmOTP(
+        code: String,
+        mobileNumber: String,
+        name: String,
+        age: Int,
+        avatar: String?,
+        isNewUser: Boolean,
+        deviceID: String?
+    ): Result<Boolean> {
+        return authDataSource.confirmChildOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
+    }
+
     override suspend fun revokeToken(): Result<Unit> {
         return authDataSource.revokeToken()
+    }
+
+    override suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
+        return authDataSource.getDependentUsers(mobileNumber)
     }
 
     override suspend fun getUserInfoBySSOId(

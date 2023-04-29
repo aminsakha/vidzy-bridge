@@ -10,6 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.db.AppDatabase
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.db.dao.VideoDAO
 import javax.inject.Singleton
 
 
@@ -36,5 +37,10 @@ object DatabaseModule {
     @Provides
     fun provideFavDao(appDatabase: AppDatabase): FavDAO {
         return appDatabase.favDAO()
+    }
+
+    @Provides
+    fun provideVideoDao(appDatabase: AppDatabase): VideoDAO {
+        return appDatabase.videoDAO()
     }
 }

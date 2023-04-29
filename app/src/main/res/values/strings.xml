@@ -133,7 +133,6 @@
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
     <string name="video_player_is_not_ready">پخش کننده آماده نیست … </string>
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
-    <string name="video_play_player_type_error_not_found">ویدیو آماده پخش نیست !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
@@ -145,6 +144,8 @@
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
+    <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
+    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
     <string name="video_premium_yes">   بله    </string>
     <string name="video_premium_no">   خیر    </string>
 
@@ -197,12 +198,24 @@
     <string name="finished_subscription">اتمام اشتراک</string>
     <string name="gift_subscription">یه لحظه صبر کن </string>
     <string name="video_list_not_found">هیچ ویدیویی یافت نشد ): </string>
+    <string name="video_list_not_downloaded_found">هنوز ویدیویی را دانلود نکرده اید ): </string>
+    <string name="video_downloaded_list_page_name">ویدیوهای دانلود شده </string>
     <string name="page_title_character_name" formatted="false">ویدیوهای %s</string>
 
     <!--free videos-->
     <string name="free_videos_title">ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
+    <string name="downloads_tittle">دانلودها</string>
+    <string name="app_describe">"ویدیو برای کودکان "</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
+    <string name="download_dialog_title">انگار اینترنت قطع شده /:</string>
+    <string name="dialog_download_description_text">ولی میتونی کارتون های دانلود شده رو ببینی یا تلاش کنی دوباره به اینترنت وصل بشی !</string>
+
+
+    <!--download activity-->
+    <string name="dialog_download_try_again">تلاش مجدد</string>
+    <string name="dialog_download_downloads">   دانلودها   </string>
+
 
     <!--film videos-->
     <string name="film_page_title">. سینمایی ها</string>

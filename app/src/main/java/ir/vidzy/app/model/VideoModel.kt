@@ -23,6 +23,7 @@ data class VideoModel(
     val publishYear: Long?,
     val order: Long,
     val duration: Int?
+    var offlineUrl :String?
 ) : Parcelable {
 
     fun isPremium(): Boolean = price > 0

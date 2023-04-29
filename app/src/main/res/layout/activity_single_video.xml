@@ -23,6 +23,28 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/downloadBtn"
+        style="@style/ImageButton.SingleVideoButton"
+        android:visibility="visible"
+        app:ib_icon="@drawable/ic_download"
+        app:layout_constraintStart_toEndOf="@id/btnBack"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/downloadLoading"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerInside"
+        android:visibility="gone"
+        app:layout_constraintRight_toRightOf="@id/downloadBtn"
+        app:layout_constraintLeft_toLeftOf="@id/downloadBtn"
+        app:layout_constraintBottom_toBottomOf="@id/downloadBtn"
+        app:layout_constraintTop_toTopOf="@id/downloadBtn"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true"
+        app:lottie_rawRes="@raw/download_loading" />
+
+    <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnFav"
         style="@style/ImageButton.SingleVideoButton"
         android:layout_marginRight="@dimen/margin_padding_normal"
@@ -89,7 +111,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!--Player-->
+    <!--Online Player-->
     <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="0dp"
@@ -133,7 +155,7 @@
             android:layout_width="@dimen/single_register_again_width"
             android:layout_height="@dimen/single_register_again_height"
             android:layout_centerInParent="true"
-            android:background="@drawable/bg_selected_avatar" >
+            android:background="@drawable/bg_selected_avatar">
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/registerBtn"
@@ -161,5 +183,38 @@
             android:textSize="@dimen/text_size_normal" />
 
     </RelativeLayout>
+
+
+    <!--Offline Player-->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/offlinePlayerParent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="@dimen/margin_padding_xxxLarge"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="16:9"
+        app:layout_constraintLeft_toRightOf="@+id/downloadBtn"
+        app:layout_constraintRight_toLeftOf="@+id/btnShare"
+        app:layout_constraintTop_toTopOf="@+id/btnBack">
+
+        <com.google.android.exoplayer2.ui.PlayerView
+            android:id="@+id/offlineVideoView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/black_transparent_10"
+            app:use_controller="true" />
+
+        <com.google.android.exoplayer2.ui.PlayerControlView
+            android:id="@+id/exoController"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/offlineVideoView"
+            app:show_next_button="false"
+            app:show_previous_button="false"
+            app:show_timeout="0" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

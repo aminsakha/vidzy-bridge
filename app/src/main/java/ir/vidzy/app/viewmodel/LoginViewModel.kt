@@ -1,8 +1,8 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -51,6 +51,7 @@ class LoginViewModel @Inject constructor(
     /**
      * new log in parameters
      */
+    private var isInNewLoginFlow: Boolean
     private var parentTokenId: String = ""
     private var parentAccessToken: String = ""
 
@@ -114,6 +115,7 @@ class LoginViewModel @Inject constructor(
 
         isActivatedFreePlan = false
 
+        isInNewLoginFlow = false
     }
 
     private fun getFirebaseToken() {
@@ -299,10 +301,58 @@ class LoginViewModel @Inject constructor(
         errorEvent.value = ErrorEvent(text = "")
     }
 
+
+    /**
+     * Get dependent user and check if the new login flow is enabled or not
+     */
+    fun getDependentUsers() {
+        if (!isMobileNumberValid())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result = mobileNumber.let {
+                authRepositoryUseCase.getDependentUsers(mobileNumber = it)
+            }.also { stopLoading() }) {
+                is Result.Success -> {
+                    sendMobileNumberEvent()
+                    if (result.data.isNullOrEmpty()) {
+                        showEnterUserData()
+                    } else {
+                        dependentUsers.value = result.data.map { dependentUser ->
+                            dependentUser.toPresentation()
+                        }.toMutableList()
+
+                        showDependentUsersLogin()
+                    }
+                }
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.TestUser -> {
+                            // show successful login
+                            stopLoading()
+                            showSuccessLogin()
+                        }
+                        is Error.UpgradeNeed -> {
+                            isInNewLoginFlow = true
+                            requestOtpForParent(mobileNumber)
+                        }
+                        else -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Get children of parent in the new login flow
      */
-    private fun getParentChildren(context: Context) {
+    private fun getParentChildren() {
         startLoading()
         viewModelScope.launch {
             when (val result =
@@ -310,10 +360,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
                     sendMobileNumberEvent()
                     if (result.data.isNullOrEmpty()) {
-                        username = context.getString(R.string.login_your_child_name)
-                        userAvatar = "K7P4I3F2TOD6Y9LY"
-                        registerNewChild(context)
-//                        showEnterUserData()
+                        showEnterUserData()
                     } else {
                         dependentUsers.value = result.data.map { dependentUser ->
                             dependentUser.toPresentation()
@@ -336,10 +383,14 @@ class LoginViewModel @Inject constructor(
 
 
     fun loginTheChild(dependentUserModel: DependentUserModel) {
-        loginCurrentChild(dependentUserModel.ssoId)
+        if (isInNewLoginFlow) {
+            loginCurrentChild(dependentUserModel.ssoId)
+        } else {
+            requestOtpForChild()
+        }
     }
 
-    fun registerNewChild(context: Context) {
+    fun registerNewChild() {
         if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
@@ -348,11 +399,14 @@ class LoginViewModel @Inject constructor(
 
         startLoading()
         sendUserInfoEvent()
-        addNewChild(context)
-
+        if (isInNewLoginFlow) {
+            addNewChild()
+        } else {
+            requestOtpForChild()
+        }
     }
 
-    private fun addNewChild(context: Context) {
+    private fun addNewChild() {
         startLoading()
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.createChild(
@@ -372,7 +426,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Error -> {
                     when (result.error) {
                         is Error.CreateChild -> {
-                            getParentChildren(context)
+                            getParentChildren()
                         }
                         else -> {
                             errorEvent.value = result.error.toEvent()
@@ -414,8 +468,28 @@ class LoginViewModel @Inject constructor(
             return
 
         startListeningForOtp.value = true
-        requestOtpForParent(mobileNumber)
+        if (isInNewLoginFlow) {
+            requestOtpForParent(mobileNumber)
+        } else {
+            requestOtpForChild()
+        }
+    }
 
+    private fun requestOtpForChild() {
+        val childUserName = if (isNewUser) "" else username
+        viewModelScope.launch {
+            when (val result = authRepositoryUseCase.requestOTP(mobileNumber, childUserName)
+                .also { stopLoading() }) {
+                is Result.Success -> {
+                    sendOtpCodeEvent()
+                    if (!isValidateOtpState()) {
+                        showValidateOtp()
+                    }
+                    resetAndStartTimer()
+                }
+                is Result.Error -> errorEvent.value = result.error.toEvent()
+            }
+        }
     }
 
     private fun requestOtpForParent(parentPhoneNumber: String) {
@@ -442,11 +516,48 @@ class LoginViewModel @Inject constructor(
      * Confirm OTP code
      */
 
-    fun confirmOtp(context: Context) {
-        confirmParentOtpCode(context)
+    fun confirmOtp() {
+        if (isInNewLoginFlow) {
+            confirmParentOtpCode()
+        } else {
+            confirmChildOtpCode()
+        }
     }
 
-    private fun confirmParentOtpCode(context: Context) {
+    private fun confirmChildOtpCode() {
+        if (!isOTPCodeValid())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result = authRepositoryUseCase.confirmOTP(
+                otpCode,
+                mobileNumber,
+                username,
+                userAge,
+                userAvatar,
+                isNewUser,
+                deviceId
+            )) {
+                is Result.Success -> {
+
+                    if (result.data)
+                        isActivatedFreePlan = true
+
+                    showSuccessLogin()
+                }
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    private fun confirmParentOtpCode() {
         startLoading()
         viewModelScope.launch {
             when (val response =
@@ -456,7 +567,7 @@ class LoginViewModel @Inject constructor(
                     parentTokenId = response.data.parentTokenId
                     parentAccessToken = response.data.parentAccessToken
                     response.data
-                    getParentChildren(context)
+                    getParentChildren()
                 }
                 is Result.Error -> {
                     errorEvent.value = response.error.toEvent()
@@ -561,7 +672,7 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE , BuildConfig.FLAVOR)) {
+            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
@@ -608,8 +719,11 @@ class LoginViewModel @Inject constructor(
 
 
     fun calculatePreviousState() {
-        changeLoginState(LoginState.ENTER_PHONE_NUM)
-
+        if (isInNewLoginFlow) {
+            changeLoginState(LoginState.ENTER_PHONE_NUM)
+        } else {
+            backToTheLastState()
+        }
     }
 
 }

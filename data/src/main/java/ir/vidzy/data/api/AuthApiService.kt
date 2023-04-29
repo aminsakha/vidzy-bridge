@@ -22,6 +22,16 @@ interface AuthApiService {
     ): GenericResponse<Boolean>
 
     /**
+     * Get dependent users of a mobile number
+     */
+    @GET("api/account/getDependentUserListByMobileNumber")
+    suspend fun getDependentUsers(
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+        @Query("mobile") mobileNumber: String
+    ): GenericResponse<DependentUsersResponse>
+
+    /**
      * Get metadata of a dependent user by sso id
      * @param ssoId dependent user SSO ID
      */
@@ -30,7 +40,22 @@ interface AuthApiService {
         @Query("ssoId") ssoId: Long
     ): GenericResponse<DependentUserMetaDataResponse>
 
+    /**
+     * Request to send an OTP code to entered mobileNumber
+     * @param requestOTPBody  Must contain mobileNumber and UUID
+     * @return return keyId, must be sent with confirm otp api
+     */
+    @POST("api/account/requestForOTP")
+    suspend fun requestOTP(@Body requestOTPBody: RequestOTPBody): GenericResponse<RequestOTPResponse>
 
+
+    /**
+     * Send otpCode and keyId(that received from request otp code api) and sign user in!
+     * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
+     * @return user data
+     */
+    @POST("api/account/login")
+    suspend fun confirmOTP(@Body confirmOTPBody: ConfirmOTPBody): GenericResponse<ConfirmOTPResponse>
 
     /**
      * Revoke user refresh token, AKA logout

@@ -82,6 +82,14 @@ class MainActivity : BaseActivity() {
             showCollectionActivity()
         }
 
+        btnShowDownloads.setVidzyClickListener {
+            DownloadVideoActivity.showDownloadActivity(
+                this,
+                DownloadVideoActivity.State.NORMAL_MODE
+            )
+            startActivity(Intent(this, DownloadVideoActivity::class.java))
+        }
+
         // favourites products
         userFavourites.setVidzyClickListener {
             GridVideoListActivity.showFavouritesActivity(this)
@@ -90,12 +98,6 @@ class MainActivity : BaseActivity() {
         playMute.setVidzyClickListener {
             viewModel.toggleMainIntro()
         }
-
-        //film products
-        btnShowFilms.setVidzyClickListener {
-            FilmsActivity.showMoviesActivity(this)
-        }
-
 
         //home lists
         initHomeList()
@@ -172,17 +174,19 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(
+/*        homeNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
-            R.string.retry, backClickListener = {
+            R.string.retry
+            , backClickListener = {
                 finish()
             }, buttonClickListener = {
                 hideEmptyState()
                 viewModel.loadHomeData()
             }
         )
-        homeNoData.show()
+        homeNoData.show()*/
+
     }
 
     private fun showServerEmptyState() {
@@ -221,6 +225,21 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            if (it)
+                DialogManager.showDownloadPageDialog(
+                    this,
+                    onDownloadsAction = {
+                        DownloadVideoActivity.showDownloadActivity(
+                            this,
+                            DownloadVideoActivity.State.OFFLINE_MODE
+                        )
+                    },
+                    onTryAgainAction = {
+                        viewModel.loadHomeData()
+                    })
+        }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
@@ -264,9 +283,8 @@ class MainActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
-                else -> showServerEmptyState()
+                else -> {}
             }
         }
 
@@ -282,7 +300,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
-            homeLoading.changeState(it)
+//            homeLoading.changeState(it)
             if (!it) {
                 homeLists.unFade()
             }

@@ -129,7 +129,10 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        videoHash = videoHash, ageRange, publishYear, order, duration
+        videoHash = videoHash, ageRange, publishYear, order, duration,
+        videoHash = videoHash,
+        downloadState = null,
+        null, null,
     )
 }
 
@@ -183,6 +186,10 @@ internal fun StreamStateItem.toDomain(): StreamState {
     val streamType: StreamType =
         if (this.streamType == "HLS") StreamType.HLS else StreamType.MPEG_DASH
     return StreamState(streamType, quality, segmentStatus)
+}
+
+internal fun DownloadItem.toDomain(token: String): DownloadStream {
+    return DownloadStream(progressiveLink, videoHash, size, token)
 }
 
 /**

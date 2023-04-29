@@ -26,7 +26,7 @@ class VideoGridListViewModel @Inject constructor(
 
     var characterName = ""
 
-    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA }
+    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA, DOWNLOADED_VIDEOS }
 
     private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
@@ -57,6 +57,9 @@ class VideoGridListViewModel @Inject constructor(
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.CHARACTER_DATA
             }
+            GridVideoListActivity.DOWNLOADED_VIDEOS_ACTIVITY_TYPE -> {
+                this.activityType.value = ActivityType.DOWNLOADED_VIDEOS
+            }
         }
     }
 
@@ -72,6 +75,9 @@ class VideoGridListViewModel @Inject constructor(
                 }
                 ActivityType.CHARACTER_DATA -> {
                     characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
+                }
+                ActivityType.DOWNLOADED_VIDEOS -> {
+                    videoRepositoryUseCase.getAllCachedVideo()
                 }
                 else -> {
                     videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
@@ -98,13 +104,17 @@ class VideoGridListViewModel @Inject constructor(
             handleError(error)
         } else {
             if (videosPageNum == 1) {
-                videoEmptyState.postValue(
-                    when (error) {
-                        is Error.Internet -> EmptyStateCause.Internet
-                        is Error.NotFound -> EmptyStateCause.Data
-                        else -> EmptyStateCause.Server
+                when (error) {
+                    is Error.Internet -> {
+                        setNoInternet()
                     }
-                )
+                    is Error.NotFound -> videoEmptyState.postValue(
+                        EmptyStateCause.Data
+                    )
+                    else -> videoEmptyState.postValue(
+                        EmptyStateCause.Server
+                    )
+                }
             } else {
                 error?.let { handleError(it) }
                 hasMoreVideos = false

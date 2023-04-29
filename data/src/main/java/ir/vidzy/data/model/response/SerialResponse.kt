@@ -51,10 +51,8 @@ data class HomeItem(
     val jsonAnimationHash: String?,
     val link: String?,
     val gifHash: String?,
-    val order: Long,
-    val ageRange: Int?,
-    val publishYear: Long?
-) : ProductItem()
+    val order : Long
+):ProductItem()
 
 
 data class UserPostInfo(val favorite: Boolean)

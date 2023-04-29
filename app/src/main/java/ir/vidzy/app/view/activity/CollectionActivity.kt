@@ -18,6 +18,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.CharactersAdapter
 import ir.vidzy.app.view.adapter.CollectionListAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
 import kotlinx.android.synthetic.main.activity_collection.*
@@ -80,7 +81,7 @@ class CollectionActivity : BaseActivity() {
         charactersList.setHasFixedSize(true)
         charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
             // got to character page
-            GridVideoListActivity.showCharacterVideosActivity(this,character.title)
+            GridVideoListActivity.showCharacterVideosActivity(this, character.title)
         })
 
         charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -97,6 +98,23 @@ class CollectionActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            if (it)
+                DialogManager.showDownloadPageDialog(
+                    this,
+                    onDownloadsAction = {
+                        DownloadVideoActivity.showDownloadActivity(
+                            this,
+                            DownloadVideoActivity.State.OFFLINE_MODE
+                        )
+                    },
+                    onTryAgainAction = {
+                        viewModel.getAllSerials()
+                    })
+        }
+
+
         viewModel.loading.observe(this) { isLoading ->
             collectionLoading.changeState(isLoading)
         }
@@ -119,11 +137,9 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.serialEmptyState.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
-                EmptyStateCause.None -> hideEmptyState()
-                else -> showServerEmptyState()
-            }
+            if (EmptyStateCause.None == state) {
+                hideEmptyState()
+            } else showServerEmptyState()
         }
 
 

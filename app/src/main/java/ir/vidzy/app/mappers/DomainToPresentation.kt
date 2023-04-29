@@ -75,7 +75,8 @@ fun Video.toPresentation(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration
+        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
+        offlineUrl = downloadLink
     )
 }
 
@@ -109,7 +110,8 @@ fun HomeModel.toVideoModel(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange, publishYear, order, null
+        ageRange, publishYear, order, null,
+        offlineUrl = null
     )
 }
 
@@ -194,14 +196,3 @@ internal fun Promotion.toPresentation(): PromotionModel {
 internal fun Character.toPresentation(): CharacterModel {
     return CharacterModel(title = title, image = image)
 }
-
-/**
- * Film
- */
-
-internal fun FilmBanner.toPresentation(): FilmBannerModel {
-    return FilmBannerModel(entityId, postId, imageHash, gifHash, jsonAnimationHash, link, order)
-}
-
-
-

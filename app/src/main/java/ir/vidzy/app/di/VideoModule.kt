@@ -9,12 +9,13 @@ import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
+import ir.vidzy.data.db.dao.VideoDAO
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.data.util.Cacher
+import ir.vidzy.data.util.FileUtil
 import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
@@ -44,8 +45,10 @@ class VideoModule {
     fun providesVideoDataSource(
         videoApiService: VideoApiService,
         authApiService: AuthApiService,
-        vidzyPreferences: VidzyPreferences
-    ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
+        videoDAO: VideoDAO,
+        vidzyPreferences: VidzyPreferences,
+        fileUtil: FileUtil
+    ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences,videoDAO,fileUtil)
 
 
 

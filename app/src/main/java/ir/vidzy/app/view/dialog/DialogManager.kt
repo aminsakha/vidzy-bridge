@@ -155,4 +155,20 @@ object DialogManager {
     }
 
 
+
+    fun showDownloadPageDialog(
+        context: Context,
+        onDownloadsAction: () -> Unit,
+        onTryAgainAction: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            GoDownloadDialog().setValues(
+                onDownloadsAction,
+                onTryAgainAction
+            ), ""
+        )
+    }
+
+
 }

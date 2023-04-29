@@ -6,7 +6,7 @@ import ir.vidzy.domain.base.Result
 
 interface IUpdateRepository {
 
-    suspend fun checkForUpdate(currentVersionCode: Int , flavor:String) : Result<UpdateInfo>
+    suspend fun checkForUpdate(currentVersionCode: Int) : Result<UpdateInfo>
 
     suspend fun resetCheckUpdateFlag()
 

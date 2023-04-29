@@ -14,9 +14,7 @@ data class Home(
     val jsonAnimationHash: String?,
     val link: String?,
     val gifHash: String?,
-    val order : Long,
-    val ageRange: Int?,
-    val publishYear: Long?,
+    val order : Long
 
 ):Product()
 

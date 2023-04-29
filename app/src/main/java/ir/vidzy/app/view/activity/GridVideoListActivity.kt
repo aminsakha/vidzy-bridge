@@ -11,6 +11,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
@@ -26,6 +27,7 @@ class GridVideoListActivity : BaseActivity() {
         const val FAVOURITE_ACTIVITY_TYPE = "favourite_activity_type"
         const val FREE_VIDEOS_ACTIVITY_TYPE = "free_videos_activity_type"
         const val CHARACTER_DATA_ACTIVITY_TYPE = "character_data_activity_type"
+        const val DOWNLOADED_VIDEOS_ACTIVITY_TYPE = "downloaded_video_activity_type"
 
         private const val CHARACTER_NAME = "character_name"
 
@@ -50,10 +52,15 @@ class GridVideoListActivity : BaseActivity() {
             intent.putExtra(CHARACTER_NAME, characterName)
             context.startActivity(intent)
         }
+
+        fun showDownloadedVideosActivity(context: Context) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, DOWNLOADED_VIDEOS_ACTIVITY_TYPE)
+            context.startActivity(intent)
+        }
     }
 
     private val viewModel: VideoGridListViewModel by viewModels()
-
 
 
     private var currentActivityType: String = ""
@@ -99,6 +106,14 @@ class GridVideoListActivity : BaseActivity() {
                         R.string.video_list_not_found
                     )
                 }
+                DOWNLOADED_VIDEOS_ACTIVITY_TYPE -> {
+                    pageTitle.text =
+                        getString(R.string.video_downloaded_list_page_name)
+                    videosNoData.setData(
+                        R.drawable.ic_no_video,
+                        R.string.video_list_not_downloaded_found
+                    )
+                }
             }
         }
     }
@@ -120,7 +135,13 @@ class GridVideoListActivity : BaseActivity() {
             viewModel.sendClickOnVideo(video.title)
 
             when {
-                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isVideo() -> {
+                    if (currentActivityType != DOWNLOADED_VIDEOS_ACTIVITY_TYPE) {
+                        SingleVideoActivity.showVideo(this, video)
+                    } else {
+                        SingleVideoActivity.showDownloadedVideo(this, video)
+                    }
+                }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -128,7 +149,9 @@ class GridVideoListActivity : BaseActivity() {
         videosList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
-                viewModel.getVideoList()
+                if (currentActivityType != DOWNLOADED_VIDEOS_ACTIVITY_TYPE) {
+                    viewModel.getVideoList()
+                }
             }
         })
 
@@ -138,6 +161,20 @@ class GridVideoListActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            DialogManager.showDownloadPageDialog(
+                this,
+                onDownloadsAction = {
+                    DownloadVideoActivity.showDownloadActivity(
+                        this,
+                        DownloadVideoActivity.State.OFFLINE_MODE
+                    )
+                },
+                onTryAgainAction = {
+                    viewModel.getVideoList()
+                })
+        }
 
         viewModel.loading.observe(this) { isLoading ->
             videosLoading.changeState(isLoading)
@@ -157,7 +194,6 @@ class GridVideoListActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
                 EmptyStateCause.Data -> videosNoData.unFade()
                 else -> showServerEmptyState()
@@ -179,21 +215,6 @@ class GridVideoListActivity : BaseActivity() {
         }
 
         viewModel.resetData()
-    }
-
-
-    private fun showNoInternetEmptyState() {
-        videoFullScreenNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getVideoList()
-            }
-        )
-        videoFullScreenNoData.show()
     }
 
     private fun hideEmptyState() {

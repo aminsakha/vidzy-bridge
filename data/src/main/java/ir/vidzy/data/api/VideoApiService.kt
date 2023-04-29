@@ -189,4 +189,10 @@ interface VideoApiService {
     @GET("api/content/getFilmBanners")
     suspend fun getFilmsBanners(): GenericResponse<FilmBannerItem>
 
+    @NeedAuthentication
+    @GET("api/stream/download-request")
+    suspend fun downloadRequest(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") videoQuality: Int
+    ) : GenericResponse<DownloadItem>
 }

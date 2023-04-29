@@ -1,6 +1,8 @@
 package ir.vidzy.app.viewmodel
 
+import android.content.Context
 import android.net.Uri
+import android.util.Log
 import android.webkit.WebView
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -12,6 +14,10 @@ import com.google.android.exoplayer2.PlaybackParameters
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.analytics.AnalyticsListener
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ui.PlayerControlView
+import com.google.android.exoplayer2.ui.PlayerView
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -21,16 +27,19 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
+import java.io.File
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -42,7 +51,7 @@ class SingleVideoViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListener {
+) : BaseViewModel(), EventListener  {
 
     private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
@@ -60,6 +69,7 @@ class SingleVideoViewModel @Inject constructor(
 
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val needPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needSubscriptionForDownload: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
@@ -84,14 +94,44 @@ class SingleVideoViewModel @Inject constructor(
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsDownloaded: MutableLiveData<Boolean> = MutableLiveData()
+
+
+    val isVideoExitInDB: MutableLiveData<Boolean> = MutableLiveData()
+    val isNotCompletedVideo: MutableLiveData<Boolean> = MutableLiveData()
+
+    var videoDownloadLink: MutableLiveData<String?> = MutableLiveData()
+    var downloadVideoSize: Int = 0
+
+    private enum class SingleActivityType { ONLINE, OFFLINE }
+
+    private var activityType: SingleActivityType = SingleActivityType.ONLINE
+    private var exoPlayer: SimpleExoPlayer? = null
+
 
     private var timerJob: Job? = null
     private var watchTime: Long = 0
     private var hlsWatchTime: Long = 0
 
     init {
+        videoIsDownloading.value = false
         needRegisterAgain.value = false
+        isNotCompletedVideo.value = false
+
     }
+
+    fun setSingleActivityType(activityType: String) {
+        when (activityType) {
+            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.ONLINE
+            }
+            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.OFFLINE
+            }
+        }
+    }
+
 
 
     fun getVideoTitle(): String = videoModel.title
@@ -114,20 +154,63 @@ class SingleVideoViewModel @Inject constructor(
         podStreamer?.pause()
 
         hlsStream.value = null
+    fun setVideo(
+        context: Context?,
+        videoModel: VideoModel,
+        videoWebView: WebView?,
+        exoController: PlayerControlView?,
+        offlineVideoView: PlayerView?
+    ) {
+        if (activityType == SingleActivityType.ONLINE) {
+            lastRegisterJob?.cancel()
+            stopLoading()
+            podStreamer?.pause()
 
-        this.videoModel = videoModel
-        videoTitleChanged.value = videoModel.title
-        getFavFromDb()
+            runBlocking {
+                if (isVideoExist(videoModel.entityId).await()) {
 
-        // reload related videos
-        relativeVideosPageNumber = 1
-        hasMoreRelatedVideo = true
-        relativeVideos.value?.clear()
+                } else {
+                    initialPlayer(videoWebView!!)
+                }
+            }
 
-        videoIsLoading.value = true
+            this.videoModel = videoModel
+            videoTitleChanged.value = videoModel.title
+            getFavFromDb()
 
-        registerAndGetRelativeVideos()
+            // reload related videos
+            relativeVideosPageNumber = 1
+            hasMoreRelatedVideo = true
+            relativeVideos.value?.clear()
 
+            videoIsLoading.value = true
+
+            registerAndGetRelativeVideos()
+
+
+        } else {
+
+            this.videoModel = videoModel
+            context?.let {
+
+                val file = File(context.filesDir.path)
+
+                val player: SimpleExoPlayer = SimpleExoPlayer.Builder(context).build()
+
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
+                player.setMediaItem(mediaItem)
+                player.prepare()
+
+                offlineVideoView!!.clipToOutline = true
+                offlineVideoView.controllerAutoShow = true
+                offlineVideoView.useController = true
+
+                player.playWhenReady = true
+                offlineVideoView.player = player
+
+            }
+        }
     }
 
     fun getVideoData(videoId: Long) {
@@ -448,6 +531,7 @@ class SingleVideoViewModel @Inject constructor(
                 entityId,
                 BuildConfig.FLAVOR, playerType.value!!
             )) {
+            when (val result = videoRepositoryUseCase.registerVideoForStream(entityId)) {
                 is Result.Success -> {
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
@@ -590,6 +674,7 @@ class SingleVideoViewModel @Inject constructor(
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
                 setVideo(videoModel)
+                setVideo(null, videoModel, videoWebView, null, null)
             } else {
                 entityId?.let {
                     getVideoData(entityId.toLong())
@@ -713,5 +798,85 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
+
+    private fun saveVideo(video: Video) {
+        GlobalScope.launch(Dispatchers.IO) {
+            videoRepositoryUseCase.saveVideo(video)
+        }
+    }
+
+    private fun isVideoExist(entityId: Long) = runBlocking {
+
+        async(Dispatchers.IO) {
+            val result = videoRepositoryUseCase.isVideoExist(entityId)
+            videoIsDownloaded.postValue(result)
+            return@async result
+        }
+    }
+
+
+    fun refreshLiveData() {
+        videoIsDownloaded.value = videoIsDownloaded.value
+    }
+
+    fun releaseExo() {
+        exoPlayer?.release()
+    }
+
+
+    fun getDownloadDetail() {
+        viewModelScope.launch(Dispatchers.IO) {
+
+            isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
+
+            when (val result = videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
+                is Result.Success -> {
+                    result.data.let {
+                        Log.d(
+                            "DownloadHelper",
+                            "result is : ${it.progressiveLink} ,  ${it.size}  , ${it.videoHash}"
+                        )
+                        downloadVideoSize = it.size
+                        videoDownloadLink.postValue(it.progressiveLink)
+
+                    }
+                }
+                is Result.Error -> {
+                    Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
+                    videoDownloadLink.postValue(null)
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                        }
+                        Error.AccessDenied -> {
+                            needSubscriptionForDownload.postValue(true)
+                        }
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+
+    fun saveVideoModel(videoModel: Video) {
+        viewModelScope.launch(Dispatchers.IO) {
+            videoRepositoryUseCase.saveVideo(videoModel)
+        }
+    }
+
+    fun isVideoExistInDownloadList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(videoModel.entityId))
+        }
+    }
+
+    fun isExistNotCompletedVideo() {
+        viewModelScope.launch(Dispatchers.IO) {
+
+        }
+    }
 
 }
