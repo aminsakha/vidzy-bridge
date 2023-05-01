@@ -1,5 +1,6 @@
 package ir.vidzy.data.api.middleware
 
+import android.os.Build
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
 import okhttp3.Interceptor
@@ -48,6 +49,24 @@ class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferenc
             }
             needAuthAnnotation != null -> vidzyPreferences.userToken?.let {
                 requestBuilder.addHeader("accessToken", it)
+            }
+        }
+
+        vidzyPreferences.apply {
+            userSsoId?.let {
+                requestBuilder.addHeader("ssoId", it.toString())
+            }
+
+            userPhoneNumber?.let {
+                requestBuilder.addHeader("mobile", it)
+            }
+
+            versionName?.let {
+                requestBuilder.addHeader("versionName", it)
+            }
+
+            appVersion?.let {
+                requestBuilder.addHeader("appVersion", it.toString())
             }
         }
 

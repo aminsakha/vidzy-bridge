@@ -13,11 +13,15 @@ class UpdateRepository @Inject constructor(private val updateDataSource: UpdateD
         currentVersionCode: Int,
         flavor: String
     ): Result<UpdateInfo> {
-        return updateDataSource.checkForUpdate(currentVersionCode , flavor)
+        return updateDataSource.checkForUpdate(currentVersionCode, flavor)
     }
 
     override suspend fun resetCheckUpdateFlag() {
         updateDataSource.resetUpdateCheckFlag()
+    }
+
+    override suspend fun setAppParameters(versionName: String, versionCode: Int) {
+        updateDataSource.setAppParameters(versionName, versionCode)
     }
 
 

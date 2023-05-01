@@ -10,4 +10,6 @@ interface IUpdateRepository {
 
     suspend fun resetCheckUpdateFlag()
 
+    suspend fun setAppParameters(versionName: String, versionCode: Int)
+
 }
