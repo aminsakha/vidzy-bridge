@@ -26,9 +26,7 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.HlsPlayerFragment
-import ir.vidzy.app.view.fragment.MpegDashPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.StreamType
@@ -115,8 +113,12 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
+        showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
+
         registerBtn.setVidzyClickListener {
-            viewModel.getPlayerType(viewModel.videoModel.videoHash!!)
+            viewModel.apply {
+                registerVideo(videoModel.entityId)
+            }
             registerView.gone()
         }
 
@@ -181,7 +183,6 @@ class SingleVideoActivity : BaseActivity() {
     private fun setVideo(video: VideoModel?) {
         video?.let {
             viewModel.videoModel = video
-            viewModel.getPlayerType(video.videoHash!!)
 
             playerViewHolder.gone()
             viewModel.getVideoImage()?.let { image ->
@@ -189,11 +190,14 @@ class SingleVideoActivity : BaseActivity() {
                 videoImage.show()
             }
 
+            viewModel.setVideo(video)
+
             // check fav state
             setFavState()
             clearRelativeAdapter()
             isFullScreenForFirstTime = false
             videoTitle.unFade()
+
         }
     }
 
@@ -330,24 +334,6 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsStream.observe(this) { stream ->
             stream?.link?.let {
                 setPlayingState()
-            }
-        }
-
-        viewModel.playerType.observe(this) { playerType ->
-            when (playerType) {
-                StreamType.HLS -> {
-                    showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
-                    viewModel.videoModel.let {
-                        viewModel.setVideo(it)
-                    }
-                }
-                StreamType.MPEG_DASH -> {
-                    btnFullScreenToggle.gone()
-                    showFragment(MpegDashPlayerFragment(), R.id.playerViewHolder, true)
-                    viewModel.videoModel.let {
-                        viewModel.setVideo(it)
-                    }
-                }
             }
         }
 

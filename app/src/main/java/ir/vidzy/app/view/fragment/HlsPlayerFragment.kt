@@ -214,7 +214,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
             currentPosition = videoPlayer?.currentPosition
             viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, false)
+                viewModel.registerVideo(videoModel.entityId)
             }
         }
     }

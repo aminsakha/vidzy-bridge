@@ -200,14 +200,9 @@ class VideoDataSource @Inject constructor(
     suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String,
-        streamType: StreamType
     ): Result<Stream> {
         return when (val response =
-            if (streamType == StreamType.MPEG_DASH) videoApiService.registerMpegVideo(
-                videoId,
-                getDefaultQuality(),
-                flavor
-            ) else videoApiService.registerHlsVideo(videoId, getDefaultQuality(), flavor)) {
+            videoApiService.registerHlsVideo(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
@@ -321,7 +316,7 @@ class VideoDataSource @Inject constructor(
                         } ?: kotlin.run {
                             mpegStreamState?.let {
                                 return Result.Success(mpegStreamState)
-                            }?: kotlin.run {
+                            } ?: kotlin.run {
                                 Result.Error(Error.NotFound)
                             }
                         }
