@@ -3,10 +3,7 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
-import ir.kidzyland.data.models.response.CollectionListResponse
-import ir.kidzyland.data.models.response.SingleStoryItem
-import ir.kidzyland.data.models.response.StoryListResponse
-import ir.kidzyland.data.models.response.StreamItemResponse
+import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.GET

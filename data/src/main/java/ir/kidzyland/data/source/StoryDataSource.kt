@@ -1,6 +1,7 @@
 package ir.kidzyland.data.source
 
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
@@ -176,5 +177,73 @@ class StoryDataSource @Inject constructor(
                 )
             )
         }
+    }
+
+//    suspend fun downloadRequest(entityId: Long, storyQuality: Int): Result<DownloadStream> {
+//        Log.d(
+//            "DownloadHelper",
+//            "entity id is :  $entityId   , token is  :  ${storyPreferences.userToken}"
+//        )
+//        return when (val response =
+//            storyApiService.downloadRequest(entityId, storyQuality)) {
+//            is NetworkResponse.Success -> {
+//                response.body.singleResult?.let { item ->
+//                    return storyPreferences.userToken?.let {
+//                        Result.Success(item.toDomain(it))
+//                    } ?: kotlin.run {
+//                        Result.Error(NotLoggedIn)
+//                    }
+//                }
+//                Result.Error(Unknown)
+//            }
+//            is NetworkResponse.ApiError -> {
+//                when (response.code) {
+//                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(AccessDenied)
+//                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(NotFound)
+//                    else -> Result.Error(ServerError(response.body.getJoinedErrorMessages()))
+//                }
+//            }
+//            is NetworkResponse.NetworkError -> Result.Error(Internet)
+//            else -> Result.Error(Unknown)
+//        }
+//    }
+
+    suspend fun saveDownloadingStory(singleStory: SingleStory) {
+        return cachedStoryDataSource.saveDownloadedStory(singleStory)
+    }
+
+    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.updateDownloadStoryAsDownloaded(
+            singleStory.entityId,
+            downloadedBytes = singleStory.size!!,
+            singleStory.downloadState!!.toInt()
+        )
+    }
+
+    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.updateAsIsDownloadingStory(singleStory)
+    }
+
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.updateAsPausedStory(
+            singleStory.entityId,
+            singleStory.downloadedBytes!!
+        )
+    }
+
+    fun getNextDownloadingStory(): SingleStory? {
+        return cachedStoryDataSource.getNextDownloadingStory()?.toDomain()
+    }
+
+    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+        return cachedStoryDataSource.getAllDownloadedStories()
+    }
+
+    fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return cachedStoryDataSource.updateStoryDownloadedBytes(entityId, downloadedBytes)
+    }
+
+    fun isStoryExist(entityId: Long): Boolean {
+        return cachedStoryDataSource.isStoryExist(entityId)
     }
 }

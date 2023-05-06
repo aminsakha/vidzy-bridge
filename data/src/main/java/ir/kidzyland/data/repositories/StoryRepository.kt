@@ -2,11 +2,8 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.*
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -98,5 +95,37 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun getAllCollections(): Flow<Result<List<Collection>>> {
         return storyDataSource.getAllCollection()
+    }
+
+    override fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
+        return storyDataSource.updateAsIsDownloadingStory(singleStory)
+    }
+
+    override fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean {
+        return storyDataSource.updateDownloadStoryAsDownloaded(singleStory)
+    }
+
+    override fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+        return storyDataSource.updateAsPausedStory(singleStory)
+    }
+
+    override fun getNextDownloadingStory(): SingleStory? {
+        return storyDataSource.getNextDownloadingStory()
+    }
+
+    override suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+        return storyDataSource.getAllDownloadedStories()
+    }
+
+    override fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return storyDataSource.updateStoryDownloadedBytes(entityId, downloadedBytes)
+    }
+
+    override fun isStoryExist(entityId: Long): Boolean {
+        return storyDataSource.isStoryExist(entityId)
+    }
+
+    override suspend fun saveDownloadingStory(singleStory: SingleStory) {
+        storyDataSource.saveDownloadingStory(singleStory)
     }
 }

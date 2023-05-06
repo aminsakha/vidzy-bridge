@@ -1,10 +1,11 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
-
 
     /**
      * Token
@@ -69,5 +70,28 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     fun getAllCollections() = iStoryRepository.getAllCollections()
 
     suspend fun getSliders() = iStoryRepository.getSliders()
+
+    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean =
+        iStoryRepository.updateDownloadStoryAsDownloaded(singleStory)
+
+    suspend fun saveDownloadingStory(singleStory: SingleStory) {
+        iStoryRepository.saveDownloadingStory(singleStory)
+    }
+
+    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean =
+        iStoryRepository.updateAsIsDownloadingStory(singleStory)
+
+    fun updateAsErrorStory(singleStory: SingleStory): Boolean =
+        iStoryRepository.updateAsPausedStory(singleStory)
+
+    fun getNextDownloadingStory(): SingleStory? = iStoryRepository.getNextDownloadingStory()
+
+    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> =
+        iStoryRepository.getAllDownloadedStories()
+
+    fun updateAsPausedStory(singleStory: SingleStory) =
+        iStoryRepository.updateAsPausedStory(singleStory)
+
+    fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
 
 }

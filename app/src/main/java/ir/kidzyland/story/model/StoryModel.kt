@@ -1,6 +1,7 @@
 package ir.kidzyland.story.model
 
 import android.os.Parcelable
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.ProductType
 import kotlinx.android.parcel.Parcelize
 
@@ -8,7 +9,7 @@ import kotlinx.android.parcel.Parcelize
 data class StoryModel(
     val id: Long,
     val entityId: Long,
-    val postId : Long?,
+    val postId: Long?,
     val imagesGallery: List<String>?,
     val storyCollectionId: Long?,
     val tags: List<String>?,
@@ -29,13 +30,15 @@ data class StoryModel(
     val text: String?,
     val type: ProductType = ProductType.SingleStory,
     var isFaved: Boolean = false,
-    val durationTime : String?,
+    val durationTime: String?,
     val category: String?,
-    val episode: String?
+    val episode: String?,
+    var downloadState: DownloadState?,
 ) : Parcelable {
 
     //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
 
+    fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
 }
 
 data class UserPostInfo(

@@ -1,7 +1,10 @@
 package ir.kidzyland.data.source.cache
 
+import ir.kidzyland.data.db.dao.DownloadStoryDAO
 import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.mappers.toDownloadEntity
+import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
@@ -11,7 +14,8 @@ import javax.inject.Inject
 
 class CachedStoryDataSource @Inject constructor(
     private val cacher: Cacher,
-    private val storyDAO: StoryDAO
+    private val storyDAO: StoryDAO,
+    private val downloadedStoryDAO: DownloadStoryDAO
 ) {
 
     suspend fun getHomePageStories(): Result<List<SingleStory>> {
@@ -50,5 +54,44 @@ class CachedStoryDataSource @Inject constructor(
 
     suspend fun insertAllStories(storyEntities: List<StoryEntity>) {
         storyDAO.insertAll(storyEntities)
+    }
+
+    fun updateDownloadStoryAsDownloaded(entityId: Long, downloadedBytes: Long, downloadState: Int): Boolean {
+        return downloadedStoryDAO.updateDownloadStoryAsDownloaded(entityId, downloadedBytes, downloadState) > -1
+    }
+
+    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
+        return downloadedStoryDAO.updateAsIsDownloadingStory(singleStory.entityId) > -1
+    }
+
+    fun updateAsPausedStory(entityId: Long, downloadedBytes: Long): Boolean {
+        return downloadedStoryDAO.updateAsPausedStory(entityId, downloadedBytes) > -1
+    }
+
+    fun getNextDownloadingStory(): DownloadStoryEntity? {
+        return downloadedStoryDAO.getNextDownloadingStory()
+    }
+
+    fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return downloadedStoryDAO.updateStoryDownloadedBytes(entityId, downloadedBytes) > -1
+    }
+
+    suspend fun saveDownloadedStory(singleStory: SingleStory) {
+        return downloadedStoryDAO.insert(singleStory.toDownloadEntity())
+    }
+
+    fun isStoryExist(entityId: Long): Boolean {
+        return downloadedStoryDAO.isStoryExist(entityId)
+    }
+
+    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+
+        val stories = downloadedStoryDAO.getAllDownloadedStories()
+        if (stories.isNullOrEmpty()) {
+            return Result.Error(Error.NotFound)
+        }
+        stories.let { list ->
+            return Result.Success(list.map { it.toDomain() })
+        }
     }
 }
