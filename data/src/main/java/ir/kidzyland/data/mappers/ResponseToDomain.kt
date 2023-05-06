@@ -186,7 +186,7 @@ internal fun CollectionItem.toDomain(): ir.kidzyland.domain.models.Collection {
 }
 
 internal fun StreamItemResponse.toDomain(userToken: String): StreamItem {
-    return StreamItem(userToken = userToken, link = progressiveLink, duration = size)
+    return StreamItem(userToken = userToken, link = progressiveLink, size = size)
 }
 
 internal fun UserPostInfoItem.toDomain(): StoryInfo {
