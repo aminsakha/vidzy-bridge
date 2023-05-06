@@ -1,10 +1,9 @@
 package ir.kidzyland.data.mappers
 
+import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.domain.models.ProductType
-import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.*
 
 internal fun UserEntity.toDomain(): User {
     return User(
@@ -47,6 +46,41 @@ internal fun StoryEntity.toDomain(): SingleStory {
         type = ProductType.SingleStory,
         isFaved = isFaved ?: false,
         durationTime = null,
-        category = category
+        category = category,
+        downloadState = DownloadState.IS_DOWNLOADING
+    )
+}
+
+internal fun DownloadStoryEntity.toDomain(): SingleStory {
+
+    return SingleStory(
+        id = id,
+        entityId = entityId,
+        postId = postId,
+        imagesGallery = null,
+        storyCollectionId = storyCollectionId,
+        episode = episode,
+        tags = null,
+        timelineId = null,
+        hasSubscription = hasSubscription ?: false,
+        audioFile = audioFile,
+        audioTitle = audioTitle,
+        collectionPersianName = null,
+        coverImage = coverImage,
+        displayMode = displayMode,
+        englishName = null,
+        narrators = narrators,
+        persianName = persianName,
+        previewImage = previewImage,
+        price = null,
+        studio = null,
+        summaryFile = null,
+        text = null,
+        type = ProductType.SingleStory,
+        isFaved = isFaved ?: false,
+        durationTime = null,
+        category = category,
+        downloadState = downloadState.toDownloadState<DownloadState>(),
+        downloadedBytes = downloadedBytes,
     )
 }

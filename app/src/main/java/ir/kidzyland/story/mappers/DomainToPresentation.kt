@@ -101,7 +101,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         isFaved = isFaved,
         durationTime = durationTime,
         category = category,
-        episode = episode
+        episode = episode,
+        downloadState = downloadState
     )
 }
 

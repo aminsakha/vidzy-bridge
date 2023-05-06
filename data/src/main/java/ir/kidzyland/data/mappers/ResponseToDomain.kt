@@ -170,7 +170,8 @@ internal fun StoryItem.toDomain(): SingleStory {
         text = fields.text?.value,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         durationTime = fields.durationTime?.value,
-        episode = fields.episode?.value
+        episode = fields.episode?.value,
+        downloadState = null
     )
 }
 
