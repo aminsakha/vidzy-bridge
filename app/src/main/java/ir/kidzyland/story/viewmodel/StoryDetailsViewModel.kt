@@ -28,7 +28,7 @@ class StoryDetailsViewModel @Inject constructor(
     BaseViewModel() {
 
     enum class OpenFromPage {
-        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE
+        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE, DOWNLOAD_PAGE
     }
 
     var openFromPage: OpenFromPage = OpenFromPage.LIST_PAGE

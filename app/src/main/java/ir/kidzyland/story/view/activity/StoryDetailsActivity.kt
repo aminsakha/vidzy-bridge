@@ -32,20 +32,22 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_OPEN_FROM_LIST = "extra_open_from_list"
         private const val EXTRA__OPEN_FROM_FAVE = "extra_open_from_fave"
         private const val EXTRA__OPEN_FROM_SEARCH = "extra_open_from_search"
-
+        private const val EXTRA__OPEN_FROM_DOWNLOAD = "extra_open_from_download"
 
         fun showStory(
             context: Context,
             story: StoryModel,
             openFromList: Boolean = false,
             openFromFave: Boolean = false,
-            openFromSearch: Boolean = false
+            openFromSearch: Boolean = false,
+            openFromDownload: Boolean = false
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_OPEN_FROM_LIST, openFromList)
             intent.putExtra(EXTRA__OPEN_FROM_FAVE, openFromFave)
             intent.putExtra(EXTRA__OPEN_FROM_SEARCH, openFromSearch)
+            intent.putExtra(EXTRA__OPEN_FROM_DOWNLOAD, openFromDownload)
             context.startActivity(intent)
         }
 
@@ -187,7 +189,7 @@ class StoryDetailsActivity : BaseActivity() {
                                 StoryDetailsViewModel.OpenFromPage.FAVE_PAGE -> {
 
                                 }
-                                else -> {
+                                StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE -> {
 
                                 }
                             }
@@ -274,6 +276,8 @@ class StoryDetailsActivity : BaseActivity() {
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.FAVE_PAGE
                 else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_SEARCH, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE
+                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_DOWNLOAD, false) == true)
+                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE
                 else {
                     //nothing
                 }
