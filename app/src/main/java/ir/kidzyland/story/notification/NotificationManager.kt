@@ -32,6 +32,8 @@ object NotificationManager {
 
     private lateinit var notificationManager: NotificationManager
 
+    private lateinit var downloadNotification: NotificationCompat.Builder
+
     /**
      *  init notification manager and create channel if not exists
      */
@@ -73,7 +75,7 @@ object NotificationManager {
         // create large icon for notification
         var notificationIcon = largeIcon
         if (notificationIcon == null) {
-            notificationIcon = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+            notificationIcon = BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_square)
         }
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
@@ -120,6 +122,38 @@ object NotificationManager {
             intent,
             pendingIntentFlag
         )
+    }
+
+    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String) {
+        if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
+            downloadNotification.setProgress(100, updatedValue, false)
+                .setOnlyAlertOnce(true)
+            notificationManager.notify(DAILY_NOTIFICATION_ID, downloadNotification.build());
+
+            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
+            downloadNotification.setContentTitle(" $show    $newTitle")
+        }
+    }
+
+    fun getDownloadNotification(
+        context: Context,
+        notificationModel: NotificationModel
+    ): NotificationCompat.Builder {
+        return if (::downloadNotification.isInitialized) {
+            downloadNotification
+        } else {
+            createNotificationChannel(context)
+
+            downloadNotification = buildNotification(
+                context = context,
+                title = notificationModel.title,
+                message = notificationModel.message,
+                largeIcon = notificationModel.image,
+                pendingIntent = createIntentFormNotification(context, notificationModel)
+            )
+
+            downloadNotification
+        }
     }
 
 
