@@ -5,15 +5,17 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.kidzyland.data.db.dao.FavDAO
+import ir.kidzyland.data.db.dao.DownloadStoryDAO
 import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.models.entity.FavEntity
+import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 
 
 @Database(
-    entities = [UserEntity::class, FavEntity::class, StoryEntity::class],
+    entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
     version = 3,
     exportSchema = false
 )
@@ -24,6 +26,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favDAO(): FavDAO
 
     abstract fun storyDAO(): StoryDAO
+
+    abstract fun offlineStoryDAO(): DownloadStoryDAO
 
 
     companion object {
