@@ -60,15 +60,12 @@ class MainActivity : BaseActivity() {
             onShareClick,
             onOpenClick,
         )
-
     }
 
 
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
-
-
     }
 
 
@@ -88,7 +85,6 @@ class MainActivity : BaseActivity() {
 
         initView()
         initObservers()
-
     }
 
     private fun handleUiForLowMemoryDevices() {
@@ -159,7 +155,6 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         viewModel.playMainIntro(this)
         super.onStart()
-
     }
 
     override fun onResume() {
@@ -195,6 +190,10 @@ class MainActivity : BaseActivity() {
 
             btnSearch.setStoryClickListener {
                 SearchActivity.showSearch(this@MainActivity)
+            }
+
+            btnDownload.setStoryClickListener {
+                startActivity(Intent(this@MainActivity, DownloadActivity::class.java))
             }
 
             btnFavList.setStoryClickListener {
@@ -483,5 +482,4 @@ class MainActivity : BaseActivity() {
             finish()
         }
     }
-
 }
