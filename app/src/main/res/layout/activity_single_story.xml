@@ -138,6 +138,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnDownload"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        android:visibility="gone"
+        app:ib_icon="@drawable/ic_download"
+        app:layout_constraintStart_toEndOf="@+id/btnBack"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/storyTitle"
         style="@style/Text.White.Bold"

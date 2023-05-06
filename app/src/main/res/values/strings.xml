@@ -154,5 +154,8 @@
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
     <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
 
+    <!--download-->
+    <string name="story_exist_in_download_list">این قصه قبلا به لیست دانلود اضافه شده</string>
+    <string name="downloaded_stories_not_found_error">با انتخاب این دکمه میتونی قصه ها رو دانلود کنی! </string>
 
 </resources>

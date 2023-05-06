@@ -5,17 +5,22 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
+import android.util.Log
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.SimpleExoPlayer
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
@@ -24,7 +29,15 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
@@ -33,6 +46,7 @@ import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
+import java.io.File
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -46,7 +60,6 @@ class SingleStoryActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
-
 
         fun playStory(context: Context, story: StoryModel) {
             val intent = Intent(context, SingleStoryActivity::class.java)
@@ -185,6 +198,71 @@ class SingleStoryActivity : BaseActivity() {
                 onBackPressed()
             }
 
+            btnDownload.setStoryClickListener {
+
+                Log.d("OFFLINE", "download btn clicked ")
+                if (!viewModel.isLoggedIn()) {
+                    showLoginActivity(true)
+                    return@setStoryClickListener
+                }
+
+                viewModel.viewModelScope.launch(Dispatchers.IO) {
+                    if (viewModel.isStoryExistInDownloadList()) {
+
+                        DialogManager.showConfirmationDialog(
+                            this@SingleStoryActivity,
+                            resources.getString(R.string.story_exist_in_download_list)
+                                    + "\n میخوای به صفحه دانلودها بری؟",
+                            onPositive = {
+
+                            },
+                            onNegative = {})
+
+                    } else {
+
+                        DialogManager.showConfirmationDialog(
+                            this@SingleStoryActivity,
+                            " میخوای این قصه رو دانلود کنی؟",
+                            onPositive = {
+                                viewModel.saveStoryModel()
+
+                                val downloadIntent =
+                                    Intent(
+                                        this@SingleStoryActivity,
+                                        DownloadForegroundService::class.java
+                                    )
+
+                                downloadIntent.putExtra(
+                                    DOWNLOAD_COMMAND_KEY,
+                                    DOWNLOAD_COMMAND_START
+                                )
+                                downloadIntent.putExtra(
+                                    DOWNLOAD_STORY_MODEL_KEY,
+                                    viewModel.storyModel
+                                )
+
+                                downloadIntent.putExtra(
+                                    DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+                                    viewModel.downloadSize
+                                )
+                                downloadIntent.putExtra(
+                                    DOWNLOAD_STORY_MODEL_download_Link,
+                                    viewModel.downloadLinkLiveData.value
+                                )
+                                downloadIntent.putExtra(
+                                    DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+                                    0
+                                )
+
+                                ContextCompat.startForegroundService(
+                                    this@SingleStoryActivity,
+                                    downloadIntent
+                                )
+                            },
+                            onNegative = {})
+                    }
+                }
+            }
 
             storiesSlider.setOnPageChanged {
 
@@ -380,6 +458,25 @@ class SingleStoryActivity : BaseActivity() {
                 showLoginActivity(true)
         }*/
 
+        viewModel.offlineStoryModel.observe(this){
+            it?.let {
+                val file = File(baseContext.filesDir.path)
+//                val player: SimpleExoPlayer = SimpleExoPlayer.Builder(baseContext).build()
+
+                val player = viewModel.getPlayer()
+
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${it.audioFile}")
+                player?.setMediaItem(mediaItem)
+                player?.prepare()
+
+                binding.storyView.clipToOutline = true
+
+                player?.playWhenReady = true
+                binding.storyView.player = player
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
@@ -387,7 +484,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.registerError.observe(this) { registerError ->
             if (registerError) {
                 retryBlurView.setOnClickListener {
-                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                    viewModel.registerStory(
+                        entityId = viewModel.storyModel.entityId,
+                        viewModel.resetPlayer
+                    )
                 }
                 retryBlurView.show()
             } else {
@@ -465,6 +565,11 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.story.observe(this) {
             setStory(it)
         }
+
+        viewModel.downloadLinkLiveData.observe(this) {
+            if (it.isNullOrEmpty()) btnDownload.hide()
+            else btnDownload.show()
+        }
     }
 
     private fun showSuggestedStories() {
@@ -527,8 +632,11 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
+            if (viewModel.isDownloadReady()) {
+                binding.btnDownload.show()
+            }
 //            if (viewModel.storyHasText()){
-                binding.btnStoryText.show()
+            binding.btnStoryText.show()
 //            }
         } else {
             isShowingState = false
@@ -537,8 +645,11 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
+            if (viewModel.isDownloadReady()) {
+                binding.btnDownload.gone()
+            }
 //            if (viewModel.storyHasText()){
-                binding.btnStoryText.hide()
+            binding.btnStoryText.hide()
 //            }
         }
         removeSystemUi(window)
@@ -576,7 +687,6 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-
     // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
     private fun createDelayForHidingSlider() {
         if (isPermitToRunTimer) {
@@ -593,6 +703,4 @@ class SingleStoryActivity : BaseActivity() {
             createDelayForHidingSlider()
         }
     }
-
-
 }
