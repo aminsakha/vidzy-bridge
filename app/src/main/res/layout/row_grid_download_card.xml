@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="story"
+            type="ir.kidzyland.story.model.StoryModel" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/parent_cover"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@color/transparent">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/parentCard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:layout_marginRight="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:backgroundTint="@color/white"
+            android:elevation="8dp"
+            app:cardCornerRadius="@dimen/corner_radius_xNormal"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/bgItem"
+                android:layout_width="150dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_search_item">
+
+                <View
+                    android:id="@+id/bottomSectionView"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/row_search_story_bottom_height"
+                    android:background="@drawable/bg_story_item_bottom"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/storyPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginLeft="2dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginRight="2dp"
+                    app:layout_constraintDimensionRatio="1:1"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/txtTitle"
+                    style="@style/Text.Bold"
+                    selectable="@{true}"
+                    android:layout_width="0dp"
+                    android:layout_marginBottom="@dimen/margin_padding_small"
+                    android:ellipsize="marquee"
+                    android:gravity="center"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:singleLine="true"
+                    android:text="@{story.persianName}"
+                    android:textSize="@dimen/text_size_xNormal"
+                    app:layout_constraintBottom_toBottomOf="@id/btnOpenStory"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toLeftOf="@id/btnOpenStory"
+                    app:layout_constraintTop_toBottomOf="@id/storyPicture"
+                    tools:text="خوک صورتی" />
+
+                <ir.kidzyland.story.view.widget.ImageButton
+                    android:id="@+id/btnOpenStory"
+                    style="@style/ImageButton.Small"
+                    android:layout_marginTop="@dimen/search_play_button_margin_top"
+                    android:layout_marginRight="@dimen/margin_padding_tiny"
+                    app:ib_icon="@drawable/ic_download"
+                    app:layout_constraintBottom_toTopOf="@id/bottomSectionView"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/storyPicture" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.cardview.widget.CardView>
+
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:paddingTop="16dp"
+            android:id="@+id/btnDeleteStory"
+            style="@style/ImageButton.Small"
+            android:layout_marginLeft="6dp"
+            android:elevation="4dp"
+            app:ib_icon="@drawable/ic_delete"
+            app:layout_constraintBottom_toTopOf="@+id/parentCard"
+            app:layout_constraintLeft_toLeftOf="@+id/parentCard"
+            app:layout_constraintTop_toTopOf="@+id/parentCard" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>
