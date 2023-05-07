@@ -104,8 +104,8 @@ class DownloadActivity : BaseActivity() {
             }
         }
 
-        viewModel.favesListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isFavStoriesLoaded())
+        viewModel.downloadListEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isDownloadStoriesLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> showNoDataView()
@@ -122,41 +122,41 @@ class DownloadActivity : BaseActivity() {
     }
 
     private fun showInternetError() {
-        binding.favouritesNoData.setData(
+        binding.downloadNoData.setData(
             R.drawable.bg_error,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
         ) {
-            binding.favouritesNoData.gone()
+            binding.downloadNoData.gone()
             viewModel.resetData()
         }
-        binding.favouritesNoData.show()
+        binding.downloadNoData.show()
     }
 
     private fun showServerError() {
-        binding.favouritesNoData.setData(
+        binding.downloadNoData.setData(
             R.drawable.bg_error,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
         ) {
-            binding.favouritesNoData.gone()
+            binding.downloadNoData.gone()
             viewModel.resetData()
         }
-        binding.favouritesNoData.show()
+        binding.downloadNoData.show()
     }
 
     private fun showNoDataView() {
-        binding.favouritesNoData.setData(
+        binding.downloadNoData.setData(
             R.drawable.ic_no_downloaded_stories,
             R.string.downloaded_stories_not_found_error
         )
-        binding.favouritesNoData.show()
+        binding.downloadNoData.show()
     }
 
     private fun hideNoData() {
-        binding.favouritesNoData.gone()
+        binding.downloadNoData.gone()
     }
 
     override fun onResume() {

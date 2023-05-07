@@ -26,7 +26,7 @@
         tools:listitem="@layout/row_grid_download_card" />
 
     <ir.kidzyland.story.view.widget.NoData
-        android:id="@+id/favouritesNoData"
+        android:id="@+id/downloadNoData"
         style="@style/NoData"
         android:alpha="1"
         android:visibility="gone"

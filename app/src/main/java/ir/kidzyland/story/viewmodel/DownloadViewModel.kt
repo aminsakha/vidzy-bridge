@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
@@ -26,9 +25,9 @@ class DownloadViewModel @Inject constructor(
     private var storiesPageNum = 1
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-     val favesListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+     val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
-    fun isFavStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
+    fun isDownloadStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
 
     init {
@@ -41,21 +40,21 @@ class DownloadViewModel @Inject constructor(
         storiesUpdated.value = arrayListOf()
         storiesPageNum = 1
 
-        getFavouritesList()
+        getDownloadList()
     }
 
-    fun getFavouritesList() {
+    private fun getDownloadList() {
         if (isLoading())
             return
 
-        favesListEmptyStateCause.postValue(EmptyStateCause.None)
+        downloadListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
         viewModelScope.launch {
             when (val response = storyRepositoryUseCase.getAllDownloadedStories()
                 .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
-                        favesListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        downloadListEmptyStateCause.postValue(EmptyStateCause.Data)
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         stories.value?.addAll(result)
@@ -64,9 +63,9 @@ class DownloadViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     when (response.error) {
-                        is Error.Internet -> favesListEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> favesListEmptyStateCause.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> favesListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> downloadListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.Unknown -> downloadListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> downloadListEmptyStateCause.postValue(EmptyStateCause.Data)
                         else -> handleError(response.error)
                     }
                 }
