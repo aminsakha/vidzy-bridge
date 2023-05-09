@@ -128,4 +128,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
     override suspend fun saveDownloadingStory(singleStory: SingleStory) {
         storyDataSource.saveDownloadingStory(singleStory)
     }
+
+    override suspend fun deleteDownloadedStory(singleStory: SingleStory) : Boolean {
+       return storyDataSource.deleteDownloadedStory(singleStory)
+    }
 }

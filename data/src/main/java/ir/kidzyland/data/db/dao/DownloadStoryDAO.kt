@@ -26,7 +26,7 @@ interface DownloadStoryDAO {
     suspend fun getAllDownloadedStories(): List<DownloadStoryEntity>?
 
     @Query("DELETE FROM DownloadStoryEntity WHERE entityId = :entityId")
-    suspend fun remove(entityId: Long)
+    suspend fun delete(entityId: Long) : Int
 
     @Query("DELETE FROM DownloadStoryEntity")
     suspend fun removeAll()

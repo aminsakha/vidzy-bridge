@@ -7,6 +7,7 @@ import ir.kidzyland.data.mappers.toDownloadEntity
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.data.util.FileUtil
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
@@ -15,7 +16,8 @@ import javax.inject.Inject
 class CachedStoryDataSource @Inject constructor(
     private val cacher: Cacher,
     private val storyDAO: StoryDAO,
-    private val downloadedStoryDAO: DownloadStoryDAO
+    private val downloadedStoryDAO: DownloadStoryDAO,
+    private val fileUtil: FileUtil
 ) {
 
     suspend fun getHomePageStories(): Result<List<SingleStory>> {
@@ -56,8 +58,16 @@ class CachedStoryDataSource @Inject constructor(
         storyDAO.insertAll(storyEntities)
     }
 
-    fun updateDownloadStoryAsDownloaded(entityId: Long, downloadedBytes: Long, downloadState: Int): Boolean {
-        return downloadedStoryDAO.updateDownloadStoryAsDownloaded(entityId, downloadedBytes, downloadState) > -1
+    fun updateDownloadStoryAsDownloaded(
+        entityId: Long,
+        downloadedBytes: Long,
+        downloadState: Int
+    ): Boolean {
+        return downloadedStoryDAO.updateDownloadStoryAsDownloaded(
+            entityId,
+            downloadedBytes,
+            downloadState
+        ) > -1
     }
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
@@ -84,14 +94,16 @@ class CachedStoryDataSource @Inject constructor(
         return downloadedStoryDAO.isStoryExist(entityId)
     }
 
-    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+     fun getAllDownloadedStories(): Flow<List<SingleStory>> {
+        return downloadedStoryDAO.getAllDownloadedStories().map { list ->
+            list!!.map {
+                it.toDomain()
+            }
+        }
+    }
 
-        val stories = downloadedStoryDAO.getAllDownloadedStories()
-        if (stories.isNullOrEmpty()) {
-            return Result.Error(Error.NotFound)
-        }
-        stories.let { list ->
-            return Result.Success(list.map { it.toDomain() })
-        }
+    suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
+        fileUtil.deleteFile(singleStory.audioFile)
+        return downloadedStoryDAO.delete(singleStory.entityId) > -1
     }
 }

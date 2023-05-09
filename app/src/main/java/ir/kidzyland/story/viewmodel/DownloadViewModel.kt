@@ -87,8 +87,15 @@ class DownloadViewModel @Inject constructor(
         }
     }
 
-    private fun clickOnMuteUnMuteButtonEvent (){
+    private fun clickOnMuteUnMuteButtonEvent() {
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
+    suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
+        if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+            resetData()
+            return true
+        }
+        return false
+    }
 }

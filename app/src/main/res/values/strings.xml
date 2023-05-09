@@ -157,5 +157,6 @@
     <!--download-->
     <string name="story_exist_in_download_list">این قصه قبلا به لیست دانلود اضافه شده</string>
     <string name="downloaded_stories_not_found_error">با انتخاب این دکمه میتونی قصه ها رو دانلود کنی! </string>
+    <string name="delete_story">میخوای حذف بشه؟</string>
 
 </resources>

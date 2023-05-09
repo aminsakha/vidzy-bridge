@@ -58,6 +58,17 @@ class DownloadActivity : BaseActivity() {
                         story,
                         openFromDownload = true
                     )
+                }, onDeleteClicked = { story ->
+                    DialogManager.showConfirmationDialog(
+                        this@DownloadActivity,
+                        resources.getString(R.string.delete_story),
+                        onPositive = {
+                            viewModel.viewModelScope.launch {
+                                viewModel.deleteDownloadedStory(story)
+                            }
+                        },
+                        onNegative = {}
+                    )
                 })
 
             btnBack.setStoryClickListener {

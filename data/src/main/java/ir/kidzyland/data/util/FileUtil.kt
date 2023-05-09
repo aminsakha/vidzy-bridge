@@ -10,7 +10,6 @@ import javax.inject.Inject
 class FileUtil @Inject constructor(
     private val context: Context
 ) {
-
     fun getRootDirPath(): String? {
         return if (Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()) {
             val file = ContextCompat.getExternalFilesDirs(
@@ -27,8 +26,7 @@ class FileUtil @Inject constructor(
         return context.filesDir.path
     }
 
-
-    fun deleteFile(fileName: String) {
+    fun deleteFile(fileName: String?) {
         try {
             val path = getFilesDirFilesPath()
             val file = File("${path}/${fileName}")
@@ -43,5 +41,4 @@ class FileUtil @Inject constructor(
             Logger.e("${e.message}")
         }
     }
-
 }

@@ -2,17 +2,20 @@ package ir.kidzyland.story.view.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.widget.DownloadDiffCallBack
 
 class GridDownloadListAdapter(
     val itemWidth: Int,
-    objects: MutableList<StoryModel>,
+    val objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
+    val onDeleteClicked: (StoryModel) -> Unit,
     private var isSubsActivated: Boolean = false
 ) :
     BaseRecyclerAdapter<StoryModel, GridDownloadListAdapter.DownloadListViewHolder>(objects) {
@@ -45,6 +48,9 @@ class GridDownloadListAdapter(
             )
 
             binding.parentCard.setStoryClickListener { onClick(story) }
+            binding.btnDeleteStory.setStoryClickListener {
+                onDeleteClicked(story)
+            }
         }
     }
 

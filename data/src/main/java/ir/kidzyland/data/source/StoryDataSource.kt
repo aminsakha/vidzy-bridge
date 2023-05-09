@@ -179,35 +179,6 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-//    suspend fun downloadRequest(entityId: Long, storyQuality: Int): Result<DownloadStream> {
-//        Log.d(
-//            "DownloadHelper",
-//            "entity id is :  $entityId   , token is  :  ${storyPreferences.userToken}"
-//        )
-//        return when (val response =
-//            storyApiService.downloadRequest(entityId, storyQuality)) {
-//            is NetworkResponse.Success -> {
-//                response.body.singleResult?.let { item ->
-//                    return storyPreferences.userToken?.let {
-//                        Result.Success(item.toDomain(it))
-//                    } ?: kotlin.run {
-//                        Result.Error(NotLoggedIn)
-//                    }
-//                }
-//                Result.Error(Unknown)
-//            }
-//            is NetworkResponse.ApiError -> {
-//                when (response.code) {
-//                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(AccessDenied)
-//                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(NotFound)
-//                    else -> Result.Error(ServerError(response.body.getJoinedErrorMessages()))
-//                }
-//            }
-//            is NetworkResponse.NetworkError -> Result.Error(Internet)
-//            else -> Result.Error(Unknown)
-//        }
-//    }
-
     suspend fun saveDownloadingStory(singleStory: SingleStory) {
         return cachedStoryDataSource.saveDownloadedStory(singleStory)
     }
@@ -245,5 +216,9 @@ class StoryDataSource @Inject constructor(
 
     fun isStoryExist(entityId: Long): Boolean {
         return cachedStoryDataSource.isStoryExist(entityId)
+    }
+
+    suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.deleteDownloadedStory(singleStory)
     }
 }

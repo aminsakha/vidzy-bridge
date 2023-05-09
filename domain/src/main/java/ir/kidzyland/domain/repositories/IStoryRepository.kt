@@ -70,11 +70,9 @@ interface IStoryRepository {
     fun getAllCollections(
     ): Flow<Result<List<Collection>>>
 
-//    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
+    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
 
-    fun updateAsIsDownloadingStory(singleStory: SingleStory) : Boolean
-
-    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory) : Boolean
+    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean
 
     fun updateAsPausedStory(singleStory: SingleStory): Boolean
 
@@ -87,4 +85,6 @@ interface IStoryRepository {
     fun isStoryExist(entityId: Long): Boolean
 
     suspend fun saveDownloadingStory(singleStory: SingleStory)
+
+    suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
 }

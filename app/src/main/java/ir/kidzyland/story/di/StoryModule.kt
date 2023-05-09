@@ -17,6 +17,7 @@ import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.data.util.FileUtil
 import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
@@ -72,7 +73,8 @@ class StoryModule {
     fun provideCachedStoryDataSource(
         cacher: Cacher,
         storyDAO: StoryDAO,
-        downloadedStoryDao: DownloadStoryDAO
+        downloadedStoryDao: DownloadStoryDAO,
+        fileUtil: FileUtil
     ): CachedStoryDataSource =
-        CachedStoryDataSource(cacher, storyDAO, downloadedStoryDao)
+        CachedStoryDataSource(cacher, storyDAO, downloadedStoryDao, fileUtil)
 }
