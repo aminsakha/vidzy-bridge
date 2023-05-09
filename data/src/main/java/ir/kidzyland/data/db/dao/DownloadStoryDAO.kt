@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.domain.models.DownloadState
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DownloadStoryDAO {
@@ -23,7 +24,7 @@ interface DownloadStoryDAO {
     suspend fun getStory(id: Long): DownloadStoryEntity
 
     @Query("SELECT * FROM DownloadStoryEntity")
-    suspend fun getAllDownloadedStories(): List<DownloadStoryEntity>?
+    fun getAllDownloadedStories(): Flow<List<DownloadStoryEntity>?>
 
     @Query("DELETE FROM DownloadStoryEntity WHERE entityId = :entityId")
     suspend fun delete(entityId: Long) : Int

@@ -1,7 +1,9 @@
 package ir.kidzyland.story.view.activity
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
@@ -12,6 +14,7 @@ import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridDownloadListAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
@@ -19,6 +22,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.DownloadViewModel
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class DownloadActivity : BaseActivity() {
@@ -88,6 +92,7 @@ class DownloadActivity : BaseActivity() {
         }
     }
 
+    @SuppressLint("SuspiciousIndentation")
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading)
@@ -110,8 +115,11 @@ class DownloadActivity : BaseActivity() {
                 YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
             } else
                 binding.btnScrollDown.gone()
-            if (!stories.isNullOrEmpty()) {
-                binding.downloadsList.adapter?.let { (it as GridDownloadListAdapter).addAll(stories) }
+
+            binding.downloadsList.adapter?.let {
+                (it as GridDownloadListAdapter).updateDownloadListItems(
+                    stories
+                )
             }
         }
 

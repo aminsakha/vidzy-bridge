@@ -206,7 +206,7 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.getNextDownloadingStory()?.toDomain()
     }
 
-    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+     fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return cachedStoryDataSource.getAllDownloadedStories()
     }
 

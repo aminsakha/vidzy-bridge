@@ -1,8 +1,8 @@
 package ir.kidzyland.domain.usecases
 
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
@@ -49,8 +49,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun canPlayStory() = iStoryRepository.canPlayStory()
 
-    //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
-
     suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
 
     fun getAllProducts(
@@ -86,7 +84,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun getNextDownloadingStory(): SingleStory? = iStoryRepository.getNextDownloadingStory()
 
-    suspend fun getAllDownloadedStories(): Result<List<SingleStory>> =
+    operator fun invoke(): Flow<List<SingleStory>> =
         iStoryRepository.getAllDownloadedStories()
 
     fun updateAsPausedStory(singleStory: SingleStory) =

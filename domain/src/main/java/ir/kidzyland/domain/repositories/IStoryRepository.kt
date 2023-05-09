@@ -78,7 +78,7 @@ interface IStoryRepository {
 
     fun getNextDownloadingStory(): SingleStory?
 
-    suspend fun getAllDownloadedStories() : Result<List<SingleStory>>
+    fun getAllDownloadedStories(): Flow<List<SingleStory>>
 
     fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
 

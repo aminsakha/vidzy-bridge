@@ -113,7 +113,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getNextDownloadingStory()
     }
 
-    override suspend fun getAllDownloadedStories(): Result<List<SingleStory>> {
+    override fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return storyDataSource.getAllDownloadedStories()
     }
 

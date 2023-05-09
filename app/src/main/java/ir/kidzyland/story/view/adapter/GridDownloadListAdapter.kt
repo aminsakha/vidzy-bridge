@@ -54,8 +54,11 @@ class GridDownloadListAdapter(
         }
     }
 
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
+    fun updateDownloadListItems(stories: List<StoryModel>) {
+        val diffCallback = DownloadDiffCallBack(this.objects, stories)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        this.clear()
+        this.addAll(stories)
+        diffResult.dispatchUpdatesTo(this)
     }
 }
