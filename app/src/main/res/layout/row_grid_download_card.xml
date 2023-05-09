@@ -82,7 +82,7 @@
                     style="@style/ImageButton.Small"
                     android:layout_marginTop="@dimen/search_play_button_margin_top"
                     android:layout_marginRight="@dimen/margin_padding_tiny"
-                    app:ib_icon="@drawable/ic_download"
+                    app:ib_icon="@drawable/ic_download_yellow_600"
                     app:layout_constraintBottom_toTopOf="@id/bottomSectionView"
                     app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/storyPicture" />
