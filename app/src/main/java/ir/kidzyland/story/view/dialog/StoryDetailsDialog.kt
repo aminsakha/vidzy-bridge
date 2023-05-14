@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.INVISIBLE
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
@@ -32,6 +34,7 @@ class StoryDetailsDialog : BaseDialog() {
     private lateinit var onShareClick: (Long, String) -> Unit
     private lateinit var onOpenClick: (Long, String) -> Unit
     private var isFav: Boolean = false
+    private var isDownloaded: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
     private var canPlay: Boolean = false
@@ -41,6 +44,7 @@ class StoryDetailsDialog : BaseDialog() {
     fun setValues(
         storyModel: StoryModel,
         isFav: Boolean,
+        isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
@@ -50,6 +54,7 @@ class StoryDetailsDialog : BaseDialog() {
         this.storyModel = storyModel
         this.isLogin = isLogin
         this.isFav = isFav
+        this.isDownloaded = isDownloaded
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
         this.onOpenClick = onOpenClick
@@ -95,6 +100,11 @@ class StoryDetailsDialog : BaseDialog() {
                 btnFavStory.setIcon(R.drawable.ic_fav_star)
             else
                 btnFavStory.setIcon(R.drawable.ic_fav)
+
+            if (isDownloaded)
+                tagDownloaded.visibility = VISIBLE
+            else
+                tagDownloaded.visibility = INVISIBLE
 
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
