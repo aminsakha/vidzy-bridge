@@ -6,12 +6,22 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -109,9 +119,12 @@ class StoryDetailsActivity : BaseActivity() {
             story?.let {
                 initView()
                 CoroutineScope(Dispatchers.IO).launch {
+                    viewModel.getIsStoryDownloaded(story.entityId)
+
                     delay(500)
                     MusicManager.getInstance().playStoryTitle(story.audioTitle)
                 }
+
                 viewModel.getFavFromDb(it.id)
                 if (viewModel.storyId != null) {
                     initView()
@@ -123,14 +136,26 @@ class StoryDetailsActivity : BaseActivity() {
             changeFavBtnUi(isFav)
         }
 
+        viewModel.isDownloaded.observe(this) { isDownloaded ->
+            if (isDownloaded) {
+                binding.tagDownloaded.show()
+//                viewModel.story.value?.downloadState = DownloadState.DOWNLOAD_COMPLETED
+            } else {
+                binding.tagDownloaded.hide()
+//                viewModel.story.value?.downloadState = DownloadState.IS_DOWNLOADING
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             when (errorEvent.textRes.toErrorEvent().textRes) {
                 R.string.error_no_network -> {
                     showInternetError()
                 }
+
                 R.string.error_server_unknown -> {
                     showServerError()
                 }
+
                 else -> {
                     errorEvent.showToast(this)
                 }
@@ -180,15 +205,18 @@ class StoryDetailsActivity : BaseActivity() {
                                         story.persianName.toString()
                                     )
                                 }
+
                                 StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE -> {
                                     viewModel.sendPlayStoryFromSearchPageEvent(
                                         story.entityId,
                                         story.persianName.toString()
                                     )
                                 }
+
                                 StoryDetailsViewModel.OpenFromPage.FAVE_PAGE -> {
 
                                 }
+
                                 StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE -> {
 
                                 }
