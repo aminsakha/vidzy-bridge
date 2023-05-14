@@ -45,6 +45,7 @@ class MainActivity : BaseActivity() {
         isLogin: Boolean,
         canPlay: Boolean,
         isFav: Boolean,
+        isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
@@ -56,6 +57,7 @@ class MainActivity : BaseActivity() {
             isLogin,
             canPlay,
             isFav,
+            isDownloaded,
             onFavClick,
             onShareClick,
             onOpenClick,
@@ -256,6 +258,10 @@ class MainActivity : BaseActivity() {
                         if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
                             storyItem.iconNew.show()
                         }
+
+                        if (story.isStoryDownloaded()) {
+                            storyItem.iconDownloaded.show()
+                        }
                         binding.storiesParent.addView(storyItem, params)
                     }
                 }
@@ -267,7 +273,6 @@ class MainActivity : BaseActivity() {
         binding.bgParent.viewTreeObserver.addOnGlobalLayoutListener {
             viewModel.bgParentCreated.value = true
         }
-
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
@@ -328,6 +333,7 @@ class MainActivity : BaseActivity() {
                     viewModel.isLoggedIn(),
                     viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
+                    viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
                         viewModel.favStory(it)
                     }, onShareClick = { entityId, title ->

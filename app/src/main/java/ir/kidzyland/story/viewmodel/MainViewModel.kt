@@ -73,6 +73,7 @@ class MainViewModel @Inject constructor(
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -107,15 +108,18 @@ class MainViewModel @Inject constructor(
                         homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                     }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.Internet -> {
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
                         }
+
                         is Error.NotFound -> {
                             sendOpenHomePageErrorEvent()
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                         }
+
                         else -> {
                             sendOpenHomePageErrorEvent()
                             homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
@@ -157,6 +161,7 @@ class MainViewModel @Inject constructor(
                         favouriteRepositoryUseCases.deleteFav(id)
                     }
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -170,6 +175,7 @@ class MainViewModel @Inject constructor(
                     isFav.value = true
                     showPopUp.value = true
                 }
+
                 false -> {
                     isFav.value = false
                     showPopUp.value = true
@@ -182,21 +188,21 @@ class MainViewModel @Inject constructor(
     /**
      * handle payment
      */
-/*    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
-        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        val paid = paymentUri?.getQueryParameter("paid")
-        val isFree = paymentUri?.getQueryParameter("isFree")
-        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
-            secondsLeft?.let { seconds ->
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
-                subscriptionTimeEnds = seconds.toLong()
-            }
-            subscriptionActivated.value = true
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-        } else
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
-    }*/
+    /*    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+            val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+            val paid = paymentUri?.getQueryParameter("paid")
+            val isFree = paymentUri?.getQueryParameter("isFree")
+            val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+            if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
+                secondsLeft?.let { seconds ->
+                    subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
+                    subscriptionTimeEnds = seconds.toLong()
+                }
+                subscriptionActivated.value = true
+                messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+            } else
+                messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+        }*/
 
 
     /**
@@ -270,6 +276,7 @@ class MainViewModel @Inject constructor(
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.CheckedOnce)
                         return@launch
