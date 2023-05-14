@@ -6,13 +6,15 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.toInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
@@ -20,6 +22,7 @@ class StoryDataSource @Inject constructor(
     private val remoteStoryDataSource: RemoteStoryDataSource,
     private val cachedStoryDataSource: CachedStoryDataSource
 ) {
+    private val allDownloadedIds = arrayListOf<Long>()
 
     fun getToken(): String? {
         return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore")
@@ -42,15 +45,22 @@ class StoryDataSource @Inject constructor(
         query: String?,
         tags: List<String>?
     ): Result<List<SingleStory>> {
-        return remoteStoryDataSource.getStories(
+
+        return when (val result = remoteStoryDataSource.getStories(
             storyPreferences.isUserLoggedIn(),
             page = page,
             pageSize = pageSize,
             query = query,
             tags = tags
-        )
-    }
+        )) {
+            is Result.Success -> {
+                updateItemsDownloadState(result.data)
+                result
+            }
 
+            else -> result
+        }
+    }
 
     /**
      * Get home page stories first cache
@@ -58,9 +68,11 @@ class StoryDataSource @Inject constructor(
     suspend fun getHomePageStories(): Result<List<SingleStory>> {
         return when (val cacheResult = cachedStoryDataSource.getHomePageStories()) {
             is Result.Success -> {
-                CoroutineScope(Dispatchers.IO).launch { remoteStoryDataSource.getHomePageStoriesFromServer() }
+                remoteStoryDataSource.getHomePageStoriesFromServer()
+                updateItemsDownloadState(cacheResult.data)
                 cacheResult
             }
+
             else -> {
                 remoteStoryDataSource.getHomePageStoriesFromServer()
             }
@@ -79,15 +91,27 @@ class StoryDataSource @Inject constructor(
     }
 
 
-    suspend fun getStory(entityId: Long): Result<SingleStory> =
-        remoteStoryDataSource.getStory(
+    suspend fun getStory(entityId: Long): Result<SingleStory> {
+        updateAllDownloadedIds()
+        return when (val result = remoteStoryDataSource.getStory(
             storyPreferences.isUserLoggedIn(), entityId
-        )
+        )) {
+            is Result.Success -> {
+                if (allDownloadedIds.contains(result.data.entityId)) {
+                    result.data.downloadState = DownloadState.DOWNLOAD_COMPLETED
+                }
+                result
+            }
+
+            is Result.Error -> result
+        }
+    }
 
     suspend fun registerStory(entityId: Long): Result<StreamItem> =
         remoteStoryDataSource.registerStory(entityId)
 
     suspend fun getSuggestedStories(): Result<List<SingleStory>> =
+
         remoteStoryDataSource.getSuggestedStories()
 
     suspend fun createUserGameInfo(
@@ -124,24 +148,52 @@ class StoryDataSource @Inject constructor(
         return flow {
             if (page == 1) {
                 when (val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])) {
+                    is Result.Success -> {
+                        updateItemsDownloadState(cachedData.data)
+                        remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+                    }
+
                     is Result.Error -> {
+
                         emit(
-                            remoteStoryDataSource.getAllProducts(
+                            when (val result = remoteStoryDataSource.getAllProducts(
                                 name,
                                 page,
                                 pageSize,
                                 tags,
                                 tagTrees
-                            )
+                            )) {
+                                is Result.Success -> {
+                                    updateItemsDownloadState(result.data)
+                                    result
+                                }
+
+                                else ->
+                                    result
+
+                            }
                         )
-                    }
-                    else -> {
-                        emit(cachedData)
-                        remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
                     }
                 }
             } else
-                emit(remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees))
+                emit(
+                    when (val result = remoteStoryDataSource.getAllProducts(
+                        name,
+                        page,
+                        pageSize,
+                        tags,
+                        tagTrees
+                    )) {
+                        is Result.Success -> {
+                            updateItemsDownloadState(result.data)
+                            result
+                        }
+
+                        else ->
+                            result
+
+                    }
+                )
         }
     }
 
@@ -154,10 +206,23 @@ class StoryDataSource @Inject constructor(
 
             when (val cachedData = cachedStoryDataSource.getAllProducts(category)) {
                 is Result.Success -> {
+                    updateItemsDownloadState(cachedData.data)
                     emit(cachedData)
                     remoteStoryDataSource.getQueryStories(code, category)
                 }
-                else -> emit(remoteStoryDataSource.getQueryStories(code, category))
+
+                else -> {
+                    when (val result = remoteStoryDataSource.getQueryStories(code, category)) {
+                        is Result.Success -> {
+                            updateItemsDownloadState(result.data)
+                            emit(result)
+                        }
+
+                        is Result.Error -> {
+                            emit(result)
+                        }
+                    }
+                }
             }
         }
     }
@@ -170,12 +235,19 @@ class StoryDataSource @Inject constructor(
 
     fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
         return flow {
-            emit(
-                remoteStoryDataSource.getAllCollectionAudioStories(
-                    collectionId,
-                    isLoggedIn = storyPreferences.isUserLoggedIn()
-                )
-            )
+            when (val result = remoteStoryDataSource.getAllCollectionAudioStories(
+                collectionId,
+                isLoggedIn = storyPreferences.isUserLoggedIn()
+            )) {
+                is Result.Success -> {
+                    updateItemsDownloadState(result.data)
+                    emit(result)
+                }
+
+                is Result.Error -> {
+                    emit(result)
+                }
+            }
         }
     }
 
@@ -206,7 +278,7 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.getNextDownloadingStory()?.toDomain()
     }
 
-     fun getAllDownloadedStories(): Flow<List<SingleStory>> {
+    fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return cachedStoryDataSource.getAllDownloadedStories()
     }
 
@@ -220,5 +292,15 @@ class StoryDataSource @Inject constructor(
 
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.deleteDownloadedStory(singleStory)
+    }
+
+    private suspend fun updateItemsDownloadState(stories: List<SingleStory>) {
+        updateAllDownloadedIds()
+        cachedStoryDataSource.checkItemsIsDownloaded(stories, allDownloadedIds)
+    }
+
+    private suspend fun updateAllDownloadedIds() {
+        allDownloadedIds.clear()
+        allDownloadedIds.addAll(cachedStoryDataSource.getAllDownloadedEntityIds())
     }
 }

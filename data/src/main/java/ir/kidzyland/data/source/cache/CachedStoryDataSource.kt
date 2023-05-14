@@ -10,6 +10,7 @@ import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.data.util.FileUtil
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -30,6 +31,17 @@ class CachedStoryDataSource @Inject constructor(
             }
         }
         return Result.Error(Error.NoCache)
+    }
+
+    fun checkItemsIsDownloaded(
+        stories: List<SingleStory>?,
+        downloadedIds: List<Long>
+    ): List<SingleStory>? {
+        stories?.forEach {
+            if (downloadedIds.contains(it.entityId))
+                it.downloadState = DownloadState.DOWNLOAD_COMPLETED
+        }
+        return stories
     }
 
     suspend fun savePageHomeStories(homePageStories: List<SingleStory>) {
@@ -96,7 +108,7 @@ class CachedStoryDataSource @Inject constructor(
         return downloadedStoryDAO.isStoryExist(entityId)
     }
 
-     fun getAllDownloadedStories(): Flow<List<SingleStory>> {
+    fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return downloadedStoryDAO.getAllDownloadedStories().map { list ->
             list!!.map {
                 it.toDomain()
@@ -107,5 +119,11 @@ class CachedStoryDataSource @Inject constructor(
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
         fileUtil.deleteFile(singleStory.audioFile)
         return downloadedStoryDAO.delete(singleStory.entityId) > -1
+    }
+
+    suspend fun getAllDownloadedEntityIds(): List<Long> {
+        return downloadedStoryDAO.getAll().map {
+            it.entityId
+        }
     }
 }
