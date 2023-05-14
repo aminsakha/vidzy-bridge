@@ -57,6 +57,7 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(it.accessToken)
                 }
             }
+
             else -> {
                 Result.Error(Error.NotLoggedIn)
             }
@@ -86,28 +87,29 @@ class RemoteStoryDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
-                stories?.let { items ->
+                stories.let { items ->
 
                     return Result.Success(items.map { it.toDomain() })
-                } ?: kotlin.run {
-                    return Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
-
 
     suspend fun getHomePageStoriesFromServer(): Result<List<SingleStory>> {
         return when (val response =
@@ -120,23 +122,25 @@ class RemoteStoryDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
-                stories?.let { items ->
+                stories.let { items ->
                     val storyItems = items.map { it.toDomain() }
                     cacher.saveHomePageStories(storyItems)
                     return Result.Success(storyItems)
-                } ?: kotlin.run {
-                    return Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -154,12 +158,15 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(it.entity.toDomain())
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -177,6 +184,7 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(it.toDomain(userToken))
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
@@ -184,6 +192,7 @@ class RemoteStoryDataSource @Inject constructor(
                     else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
                 }
             }
+
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
@@ -197,15 +206,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(items.map { it.toDomain() })
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -270,12 +283,15 @@ class RemoteStoryDataSource @Inject constructor(
                 Logger.d("Mehdi", "storyName =$storyName , duration = $storyDurationTime")
                 Result.Success(Unit)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -299,15 +315,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(items.map { it.toDomain() })
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -335,15 +355,19 @@ class RemoteStoryDataSource @Inject constructor(
                     Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -381,15 +405,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(mappedItems)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -406,15 +434,19 @@ class RemoteStoryDataSource @Inject constructor(
                     Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -434,15 +466,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(mappedItems)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -476,15 +512,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(mappedItems)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -515,15 +555,19 @@ class RemoteStoryDataSource @Inject constructor(
                     return Result.Success(mappedItems)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
