@@ -34,7 +34,6 @@ class SubscriptionsAdapter(
             binding.plan = item
             binding.executePendingBindings()
 
-            binding.planImage.setImageResource(R.drawable.ic_calendar)
 
             when (position % 3) {
                 0 -> {

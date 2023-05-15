@@ -15,13 +15,12 @@ data class Video(
     val ageRange: Int?,
     val publishYear: Long?,
     val order: Long,
-    val duration:Int?
-) : Product()
+    val duration: Int?,
     val downloadState: DownloadState?,
     var downloadedBytes: Long? = 0,
     val size: Long? = 0,
     val downloadLink: String? = null
-) :  Product() , java.io.Serializable
+) : Product(), java.io.Serializable
 
 enum class DownloadState(val value: Int) {
     DOWNLOAD_COMPLETED(0),

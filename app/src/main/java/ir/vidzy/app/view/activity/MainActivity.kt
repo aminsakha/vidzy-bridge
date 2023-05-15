@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -25,6 +26,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -68,35 +70,54 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
+
         btnShowMore.setVidzyClickListener {
             homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
         }
 
         // searchBox
+        btnShowSearchBox.setTvFocusableChange()
         btnShowSearchBox.setVidzyClickListener {
             SearchActivity.showSearch(this)
         }
 
         // collection
+        btnShowCollection.setTvFocusableChange()
         btnShowCollection.setVidzyClickListener {
             showCollectionActivity()
         }
 
+        //film products
+        btnShowFilms.setTvFocusableChange()
+        btnShowFilms.setVidzyClickListener {
+            FilmsActivity.showMoviesActivity(this)
+        }
+
+        //downloads
+        btnShowDownloads.setTvFocusableChange()
         btnShowDownloads.setVidzyClickListener {
             DownloadVideoActivity.showDownloadActivity(
                 this,
                 DownloadVideoActivity.State.NORMAL_MODE
             )
-            startActivity(Intent(this, DownloadVideoActivity::class.java))
         }
 
         // favourites products
+        userFavourites.setTvFocusableChange()
         userFavourites.setVidzyClickListener {
             GridVideoListActivity.showFavouritesActivity(this)
         }
+
         // toggle bg song
+        playMute.setTvFocusableChange()
         playMute.setVidzyClickListener {
             viewModel.toggleMainIntro()
+        }
+
+        //premium
+        btnShowPremium.setTvFocusableChange()
+        btnShowPremium.setVidzyClickListener {
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
         //home lists
@@ -104,13 +125,21 @@ class MainActivity : BaseActivity() {
 
     }
 
-    private fun shakeCollectionIcon() {
+    private fun scrollHomeIcons() {
         try {
+
+            lifecycleScope.launch(Dispatchers.IO) {
+                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.bottom) }
+                delay(1000)
+                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.top) }
+            }
+
+/*
             YoYo.with(Techniques.Pulse)
                 .delay(4000)
                 .duration(1500)
                 .repeat(5)
-                .playOn(btnShowCollection)
+                .playOn(btnShowCollection)*/
         } catch (e: Exception) {
             e.stackTrace
         }
@@ -134,6 +163,15 @@ class MainActivity : BaseActivity() {
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
+                    viewModel.notLoggedIn.value?.let {
+                        if (it) {
+                            showLoginActivity(true)
+                            return@HomeVideosAdapter
+                        }
+                    } ?: kotlin.run {
+                        showLoginActivity(true)
+                        return@HomeVideosAdapter
+                    }
                     viewModel.sendClickOnVideo(video.title)
                     SingleVideoActivity.showVideo(this, video)
                 }
@@ -226,6 +264,14 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
+
+        viewModel.hasPremiumService.observe(this) {
+            if (it)
+                btnShowPremium.gone()
+            else
+                btnShowPremium.show()
+        }
+
         viewModel.getInternetConnection().observe(this) {
             if (it)
                 DialogManager.showDownloadPageDialog(
@@ -294,7 +340,7 @@ class MainActivity : BaseActivity() {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
                 scrollToTheTop()
                 if (videoGroups.size > 0)
-                    shakeCollectionIcon()
+                    scrollHomeIcons()
             }
         }
 

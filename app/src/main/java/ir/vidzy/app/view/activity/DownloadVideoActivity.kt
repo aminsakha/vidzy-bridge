@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Parcelable
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -40,7 +41,7 @@ class DownloadVideoActivity : BaseActivity() {
     }
 
 
-    private var activityMode: State = State.NORMAL_MODE
+    private var activityMode: State? = null
 
     companion object {
 
@@ -64,7 +65,11 @@ class DownloadVideoActivity : BaseActivity() {
     }
 
     private fun handleActivityTypeIntent() {
-        activityMode = intent.getSerializableExtra(ACTIVITY_TYPE) as State
+        try {
+            activityMode = intent.getSerializableExtra(ACTIVITY_TYPE)!! as State
+        } catch (e: Exception) {
+            activityMode = State.NORMAL_MODE
+        }
 
         if (activityMode == DownloadVideoActivity.State.OFFLINE_MODE)
             viewModel.startCheckInternetTimer()

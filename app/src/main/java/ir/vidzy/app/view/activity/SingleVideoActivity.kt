@@ -10,12 +10,11 @@ import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
-import android.view.View
-import android.view.ViewOutlineProvider
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -23,7 +22,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.model.EmptyStateCause
@@ -35,7 +33,6 @@ import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.HlsPlayerFragment
 import ir.vidzy.app.view.fragment.MpegDashPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
@@ -45,6 +42,19 @@ import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_single_video.*
+import kotlinx.android.synthetic.main.activity_single_video.btnBack
+import kotlinx.android.synthetic.main.activity_single_video.btnShare
+import kotlinx.android.synthetic.main.activity_single_video.playerParent
+import kotlinx.android.synthetic.main.activity_single_video.relativeNoData
+import kotlinx.android.synthetic.main.activity_single_video.relativeVideoList
+import kotlinx.android.synthetic.main.activity_single_video.relativeVideosLoading
+import kotlinx.android.synthetic.main.activity_single_video.root
+import kotlinx.android.synthetic.main.activity_single_video.videoImage
+import kotlinx.android.synthetic.main.activity_single_video.videoLoading
+import kotlinx.android.synthetic.main.activity_single_video.videoTitle
+import kotlinx.android.synthetic.main.activity_single_video_alt.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -75,6 +85,7 @@ class SingleVideoActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+
         fun showDownloadedVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
@@ -96,7 +107,6 @@ class SingleVideoActivity : BaseActivity() {
     private var currentActivityType = ONLINE_PLAYER_TYPE
 
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_single_video)
@@ -110,6 +120,16 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun handleIntentData() {
 
+        if (!viewModel.isLoggedIn()) {
+            lifecycleScope.launch {
+                showLoginActivity(
+                    activity = this@SingleVideoActivity,
+                    finishLastActivity = true,
+                    timeMillis = 1000
+                )
+            }
+
+        }
 
         // get game data from intent
         intent?.extras?.apply {
@@ -171,7 +191,7 @@ class SingleVideoActivity : BaseActivity() {
 
         // fav
         btnFav.setVidzyClickListener {
-            if (!viewModel.checkLoggedInStatus()) {
+            if (!viewModel.isLoggedIn()) {
                 showLoginActivity(true)
                 return@setVidzyClickListener
             }
@@ -194,17 +214,6 @@ class SingleVideoActivity : BaseActivity() {
         // relative videos
         initRelativeVideosList()
 
-        // download
-        downloadBtn.setVidzyClickListener {
-            Log.d("downloadVideoFile", "setVidzyClickListener ")
-            if (!viewModel.checkLoggedInStatus()) {
-                showLoginActivity(true)
-                return@setVidzyClickListener
-            }
-
-            viewModel.isVideoExistInDownloadList()
-
-        }
     }
 
     private fun showRelatedNoInternetEmptyState() {
@@ -233,30 +242,28 @@ class SingleVideoActivity : BaseActivity() {
     private fun setVideo(video: VideoModel?) {
         if (currentActivityType == SingleVideoActivity.ONLINE_PLAYER_TYPE) {
             video?.let {
-                viewModel.setVideo(null, it, videoView, null, null)
+                viewModel.videoModel = video
                 viewModel.getVideoImage()?.let { image ->
                     videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                     videoImage.show()
                 }
-        video?.let {
-            viewModel.videoModel = video
-            viewModel.getPlayerType(video.videoHash!!)
+                if (video.videoHash == null)
+                    Log.d("javad", "videoHash is null   :  ")
 
-            playerViewHolder.gone()
-            viewModel.getVideoImage()?.let { image ->
-                videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                videoImage.show()
-            }
+                viewModel.getPlayerType(video.videoHash!!)
+
+                playerViewHolder.gone()
 
                 // check fav state
                 setFavState()
                 clearRelativeAdapter()
                 isFullScreenForFirstTime = false
                 videoTitle.unFade()
+
             }
         } else {
             //
-            removeSystemUi(window)
+/*            removeSystemUi(window)
             offlinePlayerParent.show()
             btnFav.gone()
             videoView.gone()
@@ -270,7 +277,7 @@ class SingleVideoActivity : BaseActivity() {
                     exoController,
                     offlineVideoView
                 )
-            }
+            }*/
 
         }
 
@@ -303,7 +310,7 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun checkPlayingVideoState() {
-        if (viewModel.checkLoggedInStatus()) {
+        if (viewModel.isLoggedIn()) {
             showNeedToSubscriptionDialog()
         } else {
             showNeedToLogInDialog()
@@ -389,10 +396,38 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        viewModel.hasPremiumService.observe(this) {
+            // download
+            downloadBtn.setVidzyClickListener {
+                Log.d("downloadVideoFile", "setVidzyClickListener ")
+                if (!viewModel.isLoggedIn()) {
+                    showLoginActivity(true)
+                    return@setVidzyClickListener
+                }
+
+                if (it)
+                    viewModel.isVideoExistInDownloadList()
+                else
+                    DialogManager.showNeedPremiumDialog(this,
+                        "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
+                        "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
+
+                        onAction = {
+                            SubscriptionActivity.showSubscription(
+                                this,
+                                BuildConfig.PAYMENT_REDIRECT_URL
+                            )
+                            finish()
+                        }, onCancel = {
+                            finish()
+                        })
+            }
+        }
+
         viewModel.isVideoExitInDB.observe(this) {
             if (it)
-                Toaster.message(this, R.string.single_video_video_is_exist,Toast.LENGTH_LONG)
-            else{
+                Toaster.message(this, R.string.single_video_video_is_exist, Toast.LENGTH_LONG)
+            else {
                 downloadLoading.show()
                 downloadBtn.fade()
                 viewModel.getDownloadDetail()
@@ -421,17 +456,27 @@ class SingleVideoActivity : BaseActivity() {
                                 viewModel.videoModel.image,
                                 true,
                                 viewModel.videoModel.videoHash,
+                                viewModel.videoModel.ageRange,
+                                viewModel.videoModel.publishYear,
+                                viewModel.videoModel.order,
+                                viewModel.videoModel.duration,
                                 DownloadState.IS_DOWNLOADING,
-                                0, viewModel.downloadVideoSize.toLong(), it
+                                0,
+                                viewModel.downloadVideoSize.toLong(),
+                                it
                             )
                         )
 
                         if (viewModel.isNotCompletedVideo.value!!) {
                             Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
                         } else {
-                            val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+                            val downloadIntent =
+                                Intent(this, DownloadForegroundService::class.java)
 
-                            downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_START)
+                            downloadIntent.putExtra(
+                                DOWNLOAD_COMMAND_KEY,
+                                DOWNLOAD_COMMAND_START
+                            )
                             downloadIntent.putExtra(
                                 DOWNLOAD_VIDEO_MODEL_KEY,
                                 Video(
@@ -445,6 +490,10 @@ class SingleVideoActivity : BaseActivity() {
                                     viewModel.videoModel.image,
                                     false,
                                     viewModel.videoModel.videoHash,
+                                    viewModel.videoModel.ageRange,
+                                    viewModel.videoModel.publishYear,
+                                    viewModel.videoModel.order,
+                                    viewModel.videoModel.duration,
                                     DownloadState.IS_DOWNLOADING,
                                     0,
                                     viewModel.downloadVideoSize.toLong(),
@@ -456,7 +505,7 @@ class SingleVideoActivity : BaseActivity() {
                         }
                     },
                     onNegative = {})
-            }?: kotlin.run {
+            } ?: kotlin.run {
                 downloadLoading.gone()
                 downloadBtn.unFade()
             }
@@ -464,10 +513,12 @@ class SingleVideoActivity : BaseActivity() {
 
 
         viewModel.needPremiumService.observe(this) {
-            if (it)
+            if (it) {
+                setLockedState()
                 DialogManager.showNeedPremiumDialog(this,
-                    message = "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
-                    tittle = "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
+                    "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
+                    "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
+
                     onAction = {
                         SubscriptionActivity.showSubscription(
                             this,
@@ -476,6 +527,9 @@ class SingleVideoActivity : BaseActivity() {
                     }, onCancel = {
                         finish()
                     })
+            }else{
+                setNotLockedState()
+            }
         }
 
         viewModel.hlsControllerIsVisible.observe(this) {
@@ -533,19 +587,6 @@ class SingleVideoActivity : BaseActivity() {
                 btnVideoAction.hide()
                 registerView.gone()
             }
-        }
-
-        viewModel.needSubscription.observe(this) { locked ->
-            if (locked) {
-                setLockedState()
-            } else {
-                setNotLockedState()
-            }
-        }
-
-        viewModel.needSubscriptionForDownload.observe(this) {
-            if (it)
-                showNeedToSubscriptionDialog()
         }
 
         viewModel.needInformationDialog.observe(this) {
@@ -659,7 +700,6 @@ class SingleVideoActivity : BaseActivity() {
     override fun onStop() {
         super.onStop()
         viewModel.pauseVideo()
-        offlineVideoView.player?.stop()
 
     }
 

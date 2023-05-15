@@ -59,6 +59,8 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
+                }?: kotlin.run {
+                    setSubscriptionTimeLeft(0)
                 }
                 Result.Success(getSubscriptionTimeLeft())
             }

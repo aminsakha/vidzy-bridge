@@ -133,6 +133,7 @@
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
     <string name="video_player_is_not_ready">پخش کننده آماده نیست … </string>
     <string name="video_play_source_error_not_found">ویدیو پیدا نشد !</string>
+    <string name="video_play_player_type_error_not_found">ویدیو آماده پخش نیست !</string>
     <string name="video_play_source_error_forbidden">شما دسترسی به این ویدیو ندارید!</string>
     <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود آمد</string>
     <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
@@ -146,8 +147,8 @@
     <string name="video_qualitySelector">"کیفیت : "</string>
     <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
     <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
-    <string name="video_premium_yes">   بله    </string>
-    <string name="video_premium_no">   خیر    </string>
+    <string name="video_premium_yes">بله</string>
+    <string name="video_premium_no">خیر</string>
 
 
     <!--Subscription-->

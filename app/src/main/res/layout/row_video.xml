@@ -19,7 +19,8 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:background="@drawable/bg_row_video_hover"
         android:padding="@dimen/home_video_item_padding">
 
@@ -42,7 +43,7 @@
             android:layout_marginBottom="90dp"
             android:layout_alignParentLeft="false"
             android:elevation="2dp"
-            android:visibility="@{video.premium ? View.VISIBLE : View.GONE}"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"/>
 

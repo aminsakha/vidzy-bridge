@@ -24,6 +24,14 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
+            android:name=".view.activity.FilmsActivity"
+            android:screenOrientation="landscape"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
             android:name=".view.activity.DownloadVideoActivity"
             android:screenOrientation="landscape"
             android:exported="false" /> <!-- support very long phone -->

@@ -114,6 +114,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                     videoPlayer = SimpleExoPlayer.Builder(requireContext())
                         .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
+                    viewModel.hlsVideoPlayer =  videoPlayer
+
                     // Set the media source to be played.
                     videoPlayer!!.setMediaSource(hlsMediaSource)
 
@@ -183,8 +185,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         }
 
         val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            requireContext(), getString(R.string.video_qualitySelector),
-            trackSelector as DefaultTrackSelector, videoRenderer
+            requireContext(), getString(R.string.video_qualitySelector),videoPlayer!!,videoRenderer
         )
         trackSelectionDialogBuilder.setTrackNameProvider {
             // Override function getTrackName

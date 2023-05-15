@@ -10,7 +10,8 @@ data class Subscription(
     val taxRate: Float,
     val seconds: Long,
     val cafeBazarProductId: String = "",
-    val myketProductId: String = ""
+    val myketProductId: String = "",
+    val imageHash: String?
 )
 
 enum class PeriodType {

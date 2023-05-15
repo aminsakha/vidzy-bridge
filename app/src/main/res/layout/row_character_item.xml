@@ -18,6 +18,7 @@
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:focusable="true"
         android:background="@drawable/bg_collection_character">
 
         <ImageView

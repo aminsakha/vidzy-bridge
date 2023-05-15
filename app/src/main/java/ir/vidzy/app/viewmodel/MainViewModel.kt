@@ -57,6 +57,8 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+
     private var canSendHomeListEvent = true
     private var canSendBannerListEvent = true
 
@@ -129,7 +131,8 @@ class MainViewModel @Inject constructor(
         if (videosPageNumber == 1) {
             when (error) {
                 is Error.Internet -> {
-                    setNoInternet()}
+                    setNoInternet()
+                }
                 else -> videoEmptyState.postValue(EmptyStateCause.Server)
             }
 
@@ -166,7 +169,14 @@ class MainViewModel @Inject constructor(
 
     private fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+                is Result.Success -> {
+                    hasPremiumService.value = result.data>0
+                }
+                is Result.Error -> {
+                    hasPremiumService.value = false
+                }
+            }
         }
     }
 

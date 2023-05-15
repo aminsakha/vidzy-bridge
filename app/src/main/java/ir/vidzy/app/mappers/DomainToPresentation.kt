@@ -145,7 +145,7 @@ fun Subscription.toPresentation(): SubscriptionModel {
         seconds,
         cafeBazarProductId,
         myketProductId,
-        productId
+        productId,imageHash
     )
 }
 
@@ -160,7 +160,7 @@ fun SubscriptionModel.toDomain(): Subscription {
         taxRate,
         seconds,
         cafeBazarProductId,
-        myketProductId
+        myketProductId,imageHash
     )
 }
 
@@ -195,4 +195,12 @@ internal fun Promotion.toPresentation(): PromotionModel {
  */
 internal fun Character.toPresentation(): CharacterModel {
     return CharacterModel(title = title, image = image)
+}
+
+/**
+ * Film
+ */
+
+internal fun FilmBanner.toPresentation(): FilmBannerModel {
+    return FilmBannerModel(entityId, postId, imageHash, gifHash, jsonAnimationHash, link, order)
 }

@@ -111,7 +111,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!--Online Player-->
+    <!--Player-->
     <RelativeLayout
         android:id="@+id/playerParent"
         android:layout_width="0dp"
@@ -183,38 +183,5 @@
             android:textSize="@dimen/text_size_normal" />
 
     </RelativeLayout>
-
-
-    <!--Offline Player-->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/offlinePlayerParent"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="@dimen/margin_padding_xxxLarge"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintDimensionRatio="16:9"
-        app:layout_constraintLeft_toRightOf="@+id/downloadBtn"
-        app:layout_constraintRight_toLeftOf="@+id/btnShare"
-        app:layout_constraintTop_toTopOf="@+id/btnBack">
-
-        <com.google.android.exoplayer2.ui.PlayerView
-            android:id="@+id/offlineVideoView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/black_transparent_10"
-            app:use_controller="true" />
-
-        <com.google.android.exoplayer2.ui.PlayerControlView
-            android:id="@+id/exoController"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@+id/offlineVideoView"
-            app:show_next_button="false"
-            app:show_previous_button="false"
-            app:show_timeout="0" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

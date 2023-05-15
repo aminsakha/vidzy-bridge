@@ -9,7 +9,8 @@ data class SubscriptionItem(
     val price: Int,
     val taxRate: Float,
     val cafeBazarProductId: String,
-    val myketProductId: String
+    val myketProductId: String,
+    val imageHash:String?
 ) {
     fun getPriceInToman(): Int = price / 10
 }

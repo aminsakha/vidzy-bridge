@@ -130,7 +130,6 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash, ageRange, publishYear, order, duration,
-        videoHash = videoHash,
         downloadState = null,
         null, null,
     )
@@ -242,7 +241,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         productId = productId,
         periodType = periodType,
         periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId
+        cafeBazarProductId, myketProductId, imageHash
     )
 }
 

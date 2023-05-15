@@ -12,7 +12,8 @@ data class SubscriptionModel(
     val seconds: Long,
     val cafeBazarProductId: String,
     val myketProductId: String,
-    val productId:Long
+    val productId: Long,
+    val imageHash: String?
 ) {
     fun isFree(): Boolean = price == 0
 }

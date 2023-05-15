@@ -111,14 +111,22 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
 
     fun showLoginActivity(
         showToast: Boolean = true,
-        notLoginText: String = this.getString(R.string.error_not_login)
+        notLoginText: String = this.getString(R.string.error_not_login),
+        timeMillis:Long = 1500,
+        activity: Activity? = null,
+        finishLastActivity: Boolean = false
     ) {
         lifecycleScope.launch {
             if (showToast) {
                 Toaster.mustLoginMessage(this@BaseActivity, notLoginText)
-                delay(1500)
+                delay(timeMillis)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
+            if (finishLastActivity)
+                activity?.let {
+                    it.finish()
+                }
+
         }
     }
 

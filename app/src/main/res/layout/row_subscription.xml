@@ -27,29 +27,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".2" />
+            app:layout_constraintGuide_percent=".15" />
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/verticalGuideLine2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".6" />
+            app:layout_constraintGuide_percent=".7" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/planImage"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="0dp"
+            imageUrl="@{plan.imageHash}"
             app:layout_constraintBottom_toTopOf="@id/verticalGuideLine2"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/verticalGuideLine"
-            app:srcCompat="@drawable/bg_banner" />
+            app:layout_constraintTop_toBottomOf="@+id/verticalGuideLine" />
 
         <!--name-->
         <TextView
             android:id="@+id/planName"
-            style="@style/Text.White"
+            style="@style/Text.White.Bold"
             selectable="@{true}"
             android:layout_width="match_parent"
             android:alpha="0.8"

@@ -113,7 +113,8 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.films.observe(this) { films ->
-            filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+            if (films.size > 0)
+                filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
         }
 
         viewModel.filmEmptyState.observe(this) { state ->

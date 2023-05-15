@@ -201,6 +201,11 @@
     <dimen name="search_video_item_height">150dp</dimen>
     <dimen name="search_video_item_padding">4dp</dimen>
 
+    <!--Films-->
+    <dimen name="films_search_box_height">40dp</dimen>
+    <dimen name="film_banner_item_width">450dp</dimen>
+    <dimen name="film_banner_item_height">169dp</dimen>
+
     <!--Collection-->
     <dimen name="collection_video_item_width">158dp</dimen>
 

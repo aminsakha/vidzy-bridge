@@ -111,7 +111,7 @@ class SubscriptionViewModel @Inject constructor(
     fun backToTheLastState() {
         lastState?.let {
             currentState.value = it
-            if (it==SubscriptionState.SELECT_PLAN)
+            if (it == SubscriptionState.SELECT_PLAN)
                 lastState = SubscriptionState.PREMIUM_SERVICES
         }
     }
@@ -256,24 +256,22 @@ class SubscriptionViewModel @Inject constructor(
             )) {
                 is Result.Success -> {
                     response.data.apply {
-                        if (BuildConfig.FLAVOR == SubscriptionActivity.PLAYSTORE_VERSION) {
-                            when {
-                                sendLikToParent -> {
-                                    stopLoading()
-                                    paymentIsSuccessful.value = true
-                                }
-                                isActivated -> {
-                                    // it is a free plan, so activated
-                                    sendSuccessfulPayments()
-                                    paidByWallet = true
-                                    paymentUrl.value =
-                                        createRedirectUrl(seconds, true, sendLikToParent)
-                                    stopLoading()
-                                }
-                                else -> {
-                                    // try with wallet
-                                    payWithWallet(this)
-                                }
+                        when {
+                            sendLikToParent -> {
+                                stopLoading()
+                                paymentIsSuccessful.value = true
+                            }
+                            isActivated -> {
+                                // it is a free plan, so activated
+                                sendSuccessfulPayments()
+                                paidByWallet = true
+                                paymentUrl.value =
+                                    createRedirectUrl(seconds, true, sendLikToParent)
+                                stopLoading()
+                            }
+                            else -> {
+                                // try with wallet
+                                payWithWallet(this)
                             }
                         }
                     }
