@@ -178,8 +178,17 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 }
 
 
-internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest, link, null)
+internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Stream =
+    Stream(
+        userToken,
+        videoHash,
+        defaultQuality,
+        consumLink,
+        produceLink,
+        manifest,
+        link,
+        advertisement?.toDomain(userToken, defaultQuality)
+    )
 
 internal fun StreamStateItem.toDomain(): StreamState {
     val streamType: StreamType =

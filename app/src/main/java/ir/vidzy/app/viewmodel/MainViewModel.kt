@@ -171,7 +171,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
-                    hasPremiumService.value = result.data>0
+                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
                 }
                 is Result.Error -> {
                     hasPremiumService.value = false

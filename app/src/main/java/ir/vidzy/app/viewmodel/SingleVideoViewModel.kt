@@ -106,6 +106,10 @@ class SingleVideoViewModel @Inject constructor(
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
+    var hasAdVideo: Boolean = false
+    lateinit var videoStream: Stream
+    val isVideoStreamInitialized get() = this::videoStream.isInitialized
+
 
     init {
         videoIsDownloading.value = false
@@ -519,7 +523,15 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     needPremiumService.postValue(false)
                     needRegisterAgain.value = false
-                    hlsStream.value = result.data
+
+                    result.data.advertisement?.let {
+                        hasAdVideo = true
+                        hlsStream.value = it
+                        videoStream = result.data
+                    } ?: kotlin.run {
+                        hasAdVideo = false
+                        hlsStream.value = result.data
+                    }
 
                     if (videoModel.type == ProductType.Film)
                         startPremiumTimer()
@@ -606,7 +618,10 @@ class SingleVideoViewModel @Inject constructor(
             if (playerType.value == StreamType.MPEG_DASH)
                 podStreamer?.getTotalWatchTime()
             else {
-                Logger.d("javad", "startPremiumTimer is trig , watch is : $watchTime and hlsWatchTime is :  $hlsWatchTime")
+                Logger.d(
+                    "javad",
+                    "startPremiumTimer is trig , watch is : $watchTime and hlsWatchTime is :  $hlsWatchTime"
+                )
                 saveWatchTime(watchTime - hlsWatchTime)
                 hlsWatchTime = watchTime
             }

@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
@@ -22,6 +23,8 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 class HlsPlayerFragment : BaseFragment(), Player.Listener {
@@ -114,7 +117,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                     videoPlayer = SimpleExoPlayer.Builder(requireContext())
                         .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
-                    viewModel.hlsVideoPlayer =  videoPlayer
+                    viewModel.hlsVideoPlayer = videoPlayer
 
                     // Set the media source to be played.
                     videoPlayer!!.setMediaSource(hlsMediaSource)
@@ -185,7 +188,10 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         }
 
         val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            requireContext(), getString(R.string.video_qualitySelector),videoPlayer!!,videoRenderer
+            requireContext(),
+            getString(R.string.video_qualitySelector),
+            videoPlayer!!,
+            videoRenderer
         )
         trackSelectionDialogBuilder.setTrackNameProvider {
             // Override function getTrackName
@@ -233,7 +239,20 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         if (playbackState == Player.STATE_ENDED)
             viewModel.apply {
-                getNextVideoData(videoModel.entityId)
+                if (hasAdVideo) {
+                    if (isVideoStreamInitialized) {
+                        videoPlayer?.release()
+                        hlsStream.value = videoStream
+
+                        viewModelScope.launch {
+                            delay(1500)
+                            hasAdVideo = false
+                        }
+                    }
+                } else {
+                    // play next video
+                    getNextVideoData(videoModel.entityId)
+                }
             }
     }
 }
