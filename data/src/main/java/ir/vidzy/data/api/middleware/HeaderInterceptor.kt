@@ -1,11 +1,13 @@
 package ir.vidzy.data.api.middleware
 
 import android.os.Build
+import android.util.Log
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
+import java.util.logging.Logger
 
 /**
  * for detecting apis that need authorization in header
