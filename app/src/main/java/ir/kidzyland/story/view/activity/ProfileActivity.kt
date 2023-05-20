@@ -105,7 +105,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialog(this,
+        DialogManager.showConfirmationDialogNewDesign(this,
             getString(R.string.dialog_logout_message),
             onPositive = {
                 viewModel.logout()
