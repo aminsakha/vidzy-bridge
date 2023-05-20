@@ -75,7 +75,7 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         price = null,
         studio = null,
         summaryFile = null,
-        text = null,
+        text = text,
         type = ProductType.SingleStory,
         isFaved = isFaved ?: false,
         durationTime = null,
