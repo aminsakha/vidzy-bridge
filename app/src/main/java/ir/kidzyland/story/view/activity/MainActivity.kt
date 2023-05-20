@@ -126,6 +126,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
@@ -135,6 +136,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 if (viewModel.isLoggedIn())
                     ProfileActivity.showProfile(this)
@@ -144,9 +146,11 @@ class MainActivity : BaseActivity() {
                         notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
+
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
                 StoryListActivity.showList(this)
             }
+
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
@@ -168,8 +172,8 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isStoriesLoaded())
-            viewModel.getAllAudioStoriesOfMainPage()
+//        if (!viewModel.isStoriesLoaded())
+        viewModel.getAllAudioStoriesOfMainPage()
     }
 
 
@@ -235,11 +239,16 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    private var storyItems: MutableList<StoryImageView> = mutableListOf()
+
     private fun initObservers() {
         combineTuple(
             viewModel.stories,
             viewModel.bgParentCreated
         ).observe(this) { (stories, bgParentCreated) ->
+            storyItems.forEach { storyImageView ->
+                binding.storiesParent.removeView(storyImageView)
+            }
             if (viewModel.isStoriesLoaded() && bgParentCreated == true) {
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -250,6 +259,7 @@ class MainActivity : BaseActivity() {
                     if (index in 0 until viewModel.positions.size) {
                         val storyItem =
                             StoryImageView(this, story.previewImage, viewModel.positions[index])
+                        storyItems.add(storyItem)
 
                         storyItem.setStoryClickListener {
                             viewModel.selectedStory = story
@@ -261,6 +271,8 @@ class MainActivity : BaseActivity() {
 
                         if (story.isStoryDownloaded()) {
                             storyItem.iconDownloaded.show()
+                        } else {
+                            storyItem.iconDownloaded.hide()
                         }
                         binding.storiesParent.addView(storyItem, params)
                     }
