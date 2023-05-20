@@ -18,6 +18,18 @@ object DialogManager {
         return null
     }
 
+    fun showConfirmationDialogNewDesign(
+        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                ConfirmationDialogNewDesign().setValues(message, onPositive, onNegative),
+                "ConfirmationDialogFragment"
+            )
+        }
+    }
+
     fun showConfirmationDialog(
         context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
     ) {
@@ -97,6 +109,4 @@ object DialogManager {
         dialog.show(fm, tag)
 
     }
-
-
 }

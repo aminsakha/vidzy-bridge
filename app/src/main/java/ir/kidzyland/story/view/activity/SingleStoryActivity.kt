@@ -219,8 +219,7 @@ class SingleStoryActivity : BaseActivity() {
                             onNegative = {})
 
                     } else {
-
-                        DialogManager.showConfirmationDialog(
+                        DialogManager.showConfirmationDialogNewDesign(
                             this@SingleStoryActivity,
                             " میخوای این قصه رو دانلود کنی؟",
                             onPositive = {

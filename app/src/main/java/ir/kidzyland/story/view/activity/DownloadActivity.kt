@@ -63,7 +63,7 @@ class DownloadActivity : BaseActivity() {
                         openFromDownload = true
                     )
                 }, onDeleteClicked = { story ->
-                    DialogManager.showConfirmationDialog(
+                    DialogManager.showConfirmationDialogNewDesign(
                         this@DownloadActivity,
                         resources.getString(R.string.delete_story),
                         onPositive = {
