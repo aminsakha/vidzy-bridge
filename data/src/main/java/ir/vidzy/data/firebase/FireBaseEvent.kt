@@ -6,6 +6,8 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
 import ir.vidzy.data.BuildConfig
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 /**
@@ -46,6 +48,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
         private const val FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY = "enter_free_videos_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
+        private const val FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER =
+            "enter_collection_activity_banner"
+        private const val FIREBASE_ENTER_COLLECTION_ACTIVITY_NOT_BANNER =
+            "enter_collection_activity_not_banner"
+        private const val FIREBASE_COLLECTION_AGE_RANGE_CLICK_NOT_BANNER =
+            "collection_age_range_click_not_banner"
+        private const val FIREBASE_COLLECTION_AGE_RANGE_CLICK_BANNER =
+            "collection_age_range_click_banner"
         private const val FIREBASE_SUBSCRIPTION_IS_BOUGHT = "subscription_is_bought"
         private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
         private const val FIREBASE_HOME_SCREEN_END_LIST = "home_screen_end_list"
@@ -83,30 +93,58 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
     }
 
-    fun homeScreenEndList(){
+    fun homeScreenEndList() {
         sendFirebaseEvent(FIREBASE_HOME_SCREEN_END_LIST)
     }
 
-    fun collectionScreenEndList(){
+    fun collectionScreenEndList() {
         sendFirebaseEvent(FIREBASE_COLLECTION_SCREEN_END_LIST)
     }
 
-    fun enterFreeVideosActivity(){
+    fun enterFreeVideosActivity() {
         sendFirebaseEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
         sendAdTraceEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
     }
 
-    fun enterCollectionActivity(){
+    fun enterCollectionActivity() {
         sendFirebaseEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
         sendAdTraceEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
     }
 
-    fun paymentIsNotSuccessful(){
+    fun enterCollectionActivityBanner() {
+        sendFirebaseEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER)
+        sendAdTraceEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER)
+    }
+
+    fun enterCollectionActivityNotBanner() {
+        sendFirebaseEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY_NOT_BANNER)
+        sendAdTraceEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY_NOT_BANNER)
+    }
+
+    fun clickCollectionAgeRangeBannerEvent(ageRange: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, ageRange) }
+        sendFirebaseEvent(FIREBASE_COLLECTION_AGE_RANGE_CLICK_BANNER, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = ageRange
+        sendAdTraceEvent(FIREBASE_COLLECTION_AGE_RANGE_CLICK_BANNER, hashMap)
+    }
+
+    fun clickCollectionAgeRangeNotBannerEvent(ageRange: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, ageRange) }
+        sendFirebaseEvent(FIREBASE_COLLECTION_AGE_RANGE_CLICK_NOT_BANNER, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = ageRange
+        sendAdTraceEvent(FIREBASE_COLLECTION_AGE_RANGE_CLICK_NOT_BANNER, hashMap)
+    }
+
+    fun paymentIsNotSuccessful() {
         sendFirebaseEvent(FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL)
         sendAdTraceEvent(FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL)
     }
 
-    fun sendIsBoughtSubscription(){
+    fun sendIsBoughtSubscription() {
         sendFirebaseEvent(FIREBASE_SUBSCRIPTION_IS_BOUGHT)
         sendAdTraceEvent(FIREBASE_SUBSCRIPTION_IS_BOUGHT)
     }
@@ -215,8 +253,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_CLICK_ON_SHARE, hashMap)
     }
 
-    fun clickOnVideo(title: String) {
-        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+    fun clickOnVideo(title: String, type: ProductType) {
+        val videoType = if (type == ProductType.Film) "film" else "episode"
+
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            putString(FirebaseAnalytics.Param.ITEM_ID, videoType)
+        }
         sendFirebaseEvent(FIREBASE_CLICK_ON_VIDEO, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -264,7 +307,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_SEND_OTP_CODE)
     }
 
-    fun enterCharacterDataActivity(characterName : String) {
+    fun enterCharacterDataActivity(characterName: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, characterName) }
         sendFirebaseEvent(FIREBASE_ENTER_CHARACTER_DATA_ACTIVITY, bundle)
     }

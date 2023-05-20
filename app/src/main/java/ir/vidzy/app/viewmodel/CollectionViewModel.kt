@@ -148,8 +148,28 @@ class CollectionViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Firebase events
+     */
+
     fun enterCollectionActivity() {
         eventManager.enterCollectionActivity()
+    }
+
+    fun enterCollectionActivityBanner() {
+        eventManager.enterCollectionActivityBanner()
+    }
+
+    fun enterCollectionActivityNotBanner() {
+        eventManager.enterCollectionActivityNotBanner()
+    }
+
+    fun clickCollectionAgeRangeBannerEvent(ageRange:String){
+        eventManager.clickCollectionAgeRangeBannerEvent(ageRange)
+    }
+
+    fun clickCollectionAgeRangeNotBannerEvent(ageRange:String){
+        eventManager.clickCollectionAgeRangeNotBannerEvent(ageRange)
     }
 
     fun sendCollectionScreenEndListEvent() {

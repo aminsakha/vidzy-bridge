@@ -7,7 +7,8 @@ data class SerialItem(
     override val name: String,
     override val description: String?,
     override val price: Int,
-    override val imageHash: String?
+    override val imageHash: String?,
+    val ageRange: Int
 ) : ProductItem()
 
 data class SeasonItem(
