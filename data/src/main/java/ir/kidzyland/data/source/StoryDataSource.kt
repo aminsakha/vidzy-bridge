@@ -303,4 +303,8 @@ class StoryDataSource @Inject constructor(
         allDownloadedIds.clear()
         allDownloadedIds.addAll(cachedStoryDataSource.getAllDownloadedEntityIds())
     }
+
+    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
+       return cachedStoryDataSource.isStoryAllowedToDownload(allowedCount)
+    }
 }

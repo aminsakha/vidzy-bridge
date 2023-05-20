@@ -87,4 +87,6 @@ interface IStoryRepository {
     suspend fun saveDownloadingStory(singleStory: SingleStory)
 
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
+
+    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean
 }

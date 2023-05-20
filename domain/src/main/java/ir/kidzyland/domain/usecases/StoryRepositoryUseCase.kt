@@ -92,6 +92,10 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
 
+    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
+        return iStoryRepository.isStoryAllowedToDownload(allowedCount)
+    }
+
     suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
         return iStoryRepository.deleteDownloadedStory(story)
     }

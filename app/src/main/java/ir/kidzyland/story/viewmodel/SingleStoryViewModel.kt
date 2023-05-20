@@ -660,6 +660,10 @@ class SingleStoryViewModel @Inject constructor(
         return storyRepositoryUseCase.isStoryExist(storyModel.entityId)
     }
 
+     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
+        return storyRepositoryUseCase.isStoryAllowedToDownload(allowedCount)
+    }
+
     fun saveStoryModel() {
         Logger.d("OFFLINE", "saving...............................................")
         viewModelScope.launch {

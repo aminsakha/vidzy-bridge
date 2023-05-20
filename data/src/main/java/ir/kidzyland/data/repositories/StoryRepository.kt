@@ -125,6 +125,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.isStoryExist(entityId)
     }
 
+    override suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
+        return storyDataSource.isStoryAllowedToDownload(allowedCount)
+    }
+
     override suspend fun saveDownloadingStory(singleStory: SingleStory) {
         storyDataSource.saveDownloadingStory(singleStory)
     }

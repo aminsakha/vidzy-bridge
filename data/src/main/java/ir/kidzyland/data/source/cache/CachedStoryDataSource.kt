@@ -126,4 +126,8 @@ class CachedStoryDataSource @Inject constructor(
             it.entityId
         }
     }
+
+    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
+        return allowedCount >= downloadedStoryDAO.getAll().size
+    }
 }

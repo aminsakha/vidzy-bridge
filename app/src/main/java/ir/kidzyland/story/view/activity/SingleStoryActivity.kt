@@ -15,12 +15,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.SimpleExoPlayer
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
@@ -39,15 +37,39 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.disableKeepScreenOn
+import ir.kidzyland.story.view.utils.extension.fade
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.htmlToString
+import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isVisible
+import ir.kidzyland.story.view.utils.extension.keepScreenOn
+import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.toSeconds
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import kotlinx.android.synthetic.main.activity_single_story.*
-import kotlinx.android.synthetic.main.player_control_view.*
-import kotlinx.android.synthetic.main.player_control_view.view.*
-import kotlinx.coroutines.*
+import kotlinx.android.synthetic.main.activity_single_story.btnDownload
+import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
+import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
+import kotlinx.android.synthetic.main.player_control_view.exo_duration
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
+import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.*
+import java.util.Timer
 import kotlin.math.roundToInt
 
 
@@ -61,6 +83,8 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
 
+        private const val ALLOWED_DOWNLOAD_COUNT = 8
+
         fun playStory(context: Context, story: StoryModel) {
             val intent = Intent(context, SingleStoryActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
@@ -72,7 +96,6 @@ class SingleStoryActivity : BaseActivity() {
             intent.putExtra(EXTRA_STORY_ID, entityId)
             context.startActivity(intent)
         }
-
     }
 
 
@@ -206,17 +229,25 @@ class SingleStoryActivity : BaseActivity() {
                     return@setStoryClickListener
                 }
 
-                viewModel.viewModelScope.launch(Dispatchers.IO) {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val job = async { viewModel.isStoryAllowedToDownload(ALLOWED_DOWNLOAD_COUNT) }
+                    val isAllowedToDownload = job.await()
+
                     if (viewModel.isStoryExistInDownloadList()) {
+                        withContext(Dispatchers.Main) {
+                            Toaster.message(
+                                this@SingleStoryActivity,
+                                R.string.story_exist_in_download_list
+                            )
+                        }
 
-                        DialogManager.showConfirmationDialog(
-                            this@SingleStoryActivity,
-                            resources.getString(R.string.story_exist_in_download_list)
-                                    + "\n میخوای به صفحه دانلودها بری؟",
-                            onPositive = {
-
-                            },
-                            onNegative = {})
+                    } else if (!isAllowedToDownload) {
+                        withContext(Dispatchers.Main) {
+                            Toaster.message(
+                                this@SingleStoryActivity,
+                                R.string.more_than_allowed_download_count
+                            )
+                        }
 
                     } else {
                         DialogManager.showConfirmationDialogNewDesign(
@@ -395,11 +426,11 @@ class SingleStoryActivity : BaseActivity() {
     }
 
 
-/*    private fun setLockedState() {
-        binding.videoLoading.stop()
-        binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
-        binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
-    }*/
+    /*    private fun setLockedState() {
+            binding.videoLoading.stop()
+            binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
+            binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+        }*/
 
     private fun setNotLockedState() {
 
@@ -409,14 +440,14 @@ class SingleStoryActivity : BaseActivity() {
         binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
 
-/*    private fun showBuySubscriptionDialog() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.sendOpenSubscriptionFromSinglePage()
-            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
-        } else
-            showLoginActivity(true)
-    }*/
+    /*    private fun showBuySubscriptionDialog() {
+            if (viewModel.isUserLoggedIn()) {
+                viewModel.sendOpenSubscriptionFromSinglePage()
+                SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+                MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
+            } else
+                showLoginActivity(true)
+        }*/
 
 
     /**
@@ -452,15 +483,10 @@ class SingleStoryActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
-/*        viewModel.notLoggedIn.observe(this) { notLogin ->
-            if (notLogin)
-                showLoginActivity(true)
-        }*/
 
-        viewModel.offlineStoryModel.observe(this){
+        viewModel.offlineStoryModel.observe(this) {
             it?.let {
                 val file = File(baseContext.filesDir.path)
-//                val player: SimpleExoPlayer = SimpleExoPlayer.Builder(baseContext).build()
 
                 val player = viewModel.getPlayer()
 
@@ -596,7 +622,6 @@ class SingleStoryActivity : BaseActivity() {
         } catch (e: Exception) {
         }
     }
-
 
     override fun onResume() {
         super.onResume()
