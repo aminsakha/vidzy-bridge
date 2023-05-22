@@ -59,7 +59,7 @@ class SingleStoryViewModel @Inject constructor(
     var downloadLinkLiveData: MutableLiveData<String> = MutableLiveData()
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
-    val offlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
 
@@ -101,6 +101,8 @@ class SingleStoryViewModel @Inject constructor(
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
     fun getStoryTitle(): String = storyModel.persianName.toString()
+
+    fun getStoryAudioTitle(): String = storyModel.audioTitle.toString()
 
     fun getStoryImage(): String? = storyModel.coverImage
 
@@ -237,7 +239,7 @@ class SingleStoryViewModel @Inject constructor(
         suggestedIsShow = false
         getPlayer()?.clearMediaItems()
         if (storyModel.isStoryDownloaded())
-            offlineStoryModel.value = storyModel
+            downloadStoryModel.value = storyModel
         else
             registerStory(storyModel.entityId, resetPlayer)
     }
