@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
@@ -122,7 +121,7 @@ class StoryDetailsActivity : BaseActivity() {
                     viewModel.getIsStoryDownloaded(story.entityId)
 
                     delay(500)
-                    MusicManager.getInstance().playStoryTitle(story.audioTitle)
+                    MusicManager.getInstance().playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
                 }
 
                 viewModel.getFavFromDb(it.id)

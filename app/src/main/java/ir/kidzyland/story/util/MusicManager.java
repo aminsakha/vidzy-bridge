@@ -82,7 +82,15 @@ public class MusicManager {
         return BuildConfig.STORY_BASE_URL + storyHash;
     }
 
-    public void playStoryTitle(String storyTitleHash) {
+    public void playStoryTitle(Context context, String storyTitleHash, boolean isDownloaded) {
+        if (isDownloaded)
+            playFromFile(context, storyTitleHash);
+        else
+            playFromUrl(storyTitleHash);
+    }
+
+    private void playFromUrl(String storyTitleHash) {
+
         String audioUrl = createStoryUrlFromHash(storyTitleHash);
 
         // initializing media player
@@ -106,6 +114,28 @@ public class MusicManager {
 
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    public void playFromFile(Context context, String storyTitleHash) {
+        stop();
+
+        audioTitlePlayer = new MediaPlayer();
+        try {
+            audioTitlePlayer.setDataSource(context.getFilesDir() + "/" + storyTitleHash);
+            audioTitlePlayer.prepare();
+            audioTitlePlayer.setOnCompletionListener(mp -> stop());
+
+            audioTitlePlayer.start();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void stop() {
+        if (audioTitlePlayer != null) {
+            audioTitlePlayer.release();
+            audioTitlePlayer = null;
         }
     }
 
