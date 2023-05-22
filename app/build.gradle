@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 1
 def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 6
+def versionDebug = 7
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -190,6 +190,7 @@ dependencies {
 
     //Architecture components
     implementation deps.lifecycle.runtime
+    implementation deps.download
     kapt deps.lifecycle.compiler
     //combined LiveData
     implementation deps.lifecycle.combine_livedata
