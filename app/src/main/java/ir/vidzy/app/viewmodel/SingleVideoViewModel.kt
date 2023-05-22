@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.android.exoplayer2.SimpleExoPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -67,6 +68,8 @@ class SingleVideoViewModel @Inject constructor(
 
 
     var hlsStream: MutableLiveData<Stream> = MutableLiveData()
+    var videoPlayer: SimpleExoPlayer? = null
+
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()

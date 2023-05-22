@@ -3,11 +3,11 @@ package ir.vidzy.app.view.activity
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SerialModel
@@ -18,6 +18,10 @@ import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
 import kotlinx.android.synthetic.main.activity_collection.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
 
 @AndroidEntryPoint
 class CollectionActivity : BaseActivity() {
@@ -29,8 +33,10 @@ class CollectionActivity : BaseActivity() {
     private var selectedAgeRange: AgeRange = AgeRange.NONE
     private val collectionItems: ArrayList<SerialModel> = arrayListOf()
 
-    private val isBannerTypeUI: Boolean =
-        BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"
+/*    private val isBannerTypeUI: Boolean =
+        BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"*/
+
+    private val isBannerTypeUI: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +48,15 @@ class CollectionActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        // scroll smoothly
+        lifecycleScope.launch(Dispatchers.Main) {
+            delay(300)
+            appBarLayout.setExpanded(false)
+            delay(700)
+            appBarLayout.setExpanded(true)
+
+        }
 
         if (!isBannerTypeUI) {
             viewModel.enterCollectionActivityNotBanner()
@@ -175,6 +190,7 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.clear()
                 collectionAdapter.addAll(list)
                 selectedAgeRange = AgeRange.AGE_2_5
+                changeCollectionListTopMargin(true)
                 imageAgaRange_2_5.background = getDrawable(R.drawable.bg_banner_age_range)
                 imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
                 imageAgaRange_6_9.background = getDrawable(R.color.transparent)
@@ -182,6 +198,7 @@ class CollectionActivity : BaseActivity() {
                 triangle_2.show()
                 triangle_6.gone()
             } else {
+                changeCollectionListTopMargin(false)
                 selectedAgeRange = AgeRange.NONE
                 collectionAdapter.clear()
                 collectionAdapter.addAll(collectionItems)
@@ -202,6 +219,7 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.clear()
                 collectionAdapter.addAll(list)
                 selectedAgeRange = AgeRange.AGE_6_9
+                changeCollectionListTopMargin(true)
                 imageAgaRange_6_9.background = getDrawable(R.drawable.bg_banner_age_range)
                 imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
                 imageAgaRange_2_5.background = getDrawable(R.color.transparent)
@@ -213,6 +231,7 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.clear()
                 collectionAdapter.addAll(collectionItems)
                 imageAgaRange_6_9.background = getDrawable(R.color.transparent)
+                changeCollectionListTopMargin(false)
                 triangle_6.gone()
             }
         }
@@ -229,6 +248,7 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.clear()
                 collectionAdapter.addAll(list)
                 selectedAgeRange = AgeRange.AGE_10_PLUS
+                changeCollectionListTopMargin(true)
                 imageAgaRange_10_plus.background = getDrawable(R.drawable.bg_banner_age_range)
                 imageAgaRange_2_5.background = getDrawable(R.color.transparent)
                 imageAgaRange_6_9.background = getDrawable(R.color.transparent)
@@ -236,6 +256,7 @@ class CollectionActivity : BaseActivity() {
                 triangle_10.show()
                 triangle_2.gone()
             } else {
+                changeCollectionListTopMargin(false)
                 selectedAgeRange = AgeRange.NONE
                 collectionAdapter.clear()
                 collectionAdapter.addAll(collectionItems)
@@ -345,6 +366,13 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
+    private fun changeCollectionListTopMargin(remove: Boolean) {
+        if (remove) {
+            collectionList.setMargins(topMarginPx = 0)
+        } else {
+            collectionList.setMargins(topMarginPx = resources.getDimension(R.dimen.margin_padding_normal).toInt())
+        }
+    }
 
     private fun showNoInternetEmptyState() {
         collectionNoData.setData(

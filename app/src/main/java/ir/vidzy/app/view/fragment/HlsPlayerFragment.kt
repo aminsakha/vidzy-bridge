@@ -110,6 +110,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                         videoPlayer = SimpleExoPlayer.Builder(requireContext())
                             .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
+                    viewModel.videoPlayer = videoPlayer
+
                         // Set the media source to be played.
                         videoPlayer!!.setMediaSource(hlsMediaSource)
 

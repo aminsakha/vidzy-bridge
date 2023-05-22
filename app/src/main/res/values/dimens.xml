@@ -229,7 +229,7 @@
     <dimen name="ic_play_mute_margin_right">49dp</dimen>
     <dimen name="login_dependent_users_list_height">100dp</dimen>
     <dimen name="dependent_users_avatar_width">60dp</dimen>
-    <dimen name="collection_character_width">80dp</dimen>
-    <dimen name="collection_character_height">80dp</dimen>
+    <dimen name="collection_character_width">68dp</dimen>
+    <dimen name="collection_character_height">68dp</dimen>
 
 </resources>

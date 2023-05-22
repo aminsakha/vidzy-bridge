@@ -59,7 +59,6 @@ class SingleVideoActivity : BaseActivity() {
         private const val TOAST_DELAY_TIME: Long = 1000
     }
 
-    private var playerFragment: HlsPlayerFragment? = null
 
     private val viewModel: SingleVideoViewModel by viewModels()
     private var isFullScreen = false
@@ -126,7 +125,6 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         btnBack.setVidzyClickListener {
-            playerFragment?.onDestroy()
             if (!isFullScreen)
                 onBackPressed()
         }
@@ -301,8 +299,8 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
-                viewModel.sendClickOnVideo(video.title)
-                playerFragment?.onDestroy()
+                viewModel.sendClickOnVideo(video.title, video.type)
+                viewModel.videoPlayer?.release()
                 setVideo(video)
             }
         })
