@@ -87,7 +87,14 @@ class StoryDataSource @Inject constructor(
     suspend fun searchForStory(
         page: Int, name: String
     ): Result<List<SingleStory>> {
-        return remoteStoryDataSource.searchForStory(page, name)
+        return when (val result =remoteStoryDataSource.searchForStory(page, name)) {
+            is Result.Success -> {
+                updateItemsDownloadState(result.data)
+                result
+            }
+
+            is Result.Error -> result
+        }
     }
 
 
