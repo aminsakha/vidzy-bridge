@@ -39,6 +39,12 @@ interface VideoDAO {
     @Query("SELECT EXISTS(SELECT * FROM VIDEOENTITY WHERE downloadState = :downloadState)")
     fun isExistNotCompletedVideo(downloadState: DownloadState = DownloadState.IS_DOWNLOADING): Boolean?
 
+    @Query("SELECT EXISTS(SELECT * FROM VIDEOENTITY WHERE downloadState = :downloadState and entityId =:entityId)")
+    fun isDownloadedVideo(
+        downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED,
+        entityId: Long
+    ): Boolean
+
     @Query("SELECT * FROM videoentity WHERE downloadState = :downloadState ORDER BY id LIMIT 1")
     fun getNextDownloadingVideo(downloadState: DownloadState = DownloadState.IS_DOWNLOADING): VideoEntity?
 

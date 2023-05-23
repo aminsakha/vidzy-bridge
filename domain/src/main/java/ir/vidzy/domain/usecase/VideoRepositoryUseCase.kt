@@ -64,6 +64,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     fun isExistNotCompletedVideo(): Boolean? =
         iVideoRepository.isExistNotCompletedVideo()
 
+    suspend fun isDownloadedVideo(entityId: Long): Boolean =
+        iVideoRepository.isDownloadedVideo(entityId)
+
     fun getNextDownloadingVideo(): Video? = iVideoRepository.getNextDownloadingVideo()
 
     fun updateAsIsDownloadingVideo(video: Video) = iVideoRepository.updateAsIsDownloadingVideo(video)
@@ -73,8 +76,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long, flavor: String , streamType: StreamType) =
-        iVideoRepository.registerVideoForStream(videoId , flavor , streamType)
+    suspend fun registerVideoForStream(videoId: Long, flavor: String ) =
+        iVideoRepository.registerVideoForStream(videoId , flavor)
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)

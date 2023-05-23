@@ -34,7 +34,6 @@ import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.HlsPlayerFragment
-import ir.vidzy.app.view.fragment.MpegDashPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.StreamType
@@ -53,7 +52,6 @@ import kotlinx.android.synthetic.main.activity_single_video.videoImage
 import kotlinx.android.synthetic.main.activity_single_video.videoLoading
 import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import kotlinx.android.synthetic.main.activity_single_video_alt.*
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -171,8 +169,11 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
+        showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
+
+
         registerBtn.setVidzyClickListener {
-            viewModel.getPlayerType(viewModel.videoModel.videoHash!!)
+            viewModel.registerVideo(viewModel.videoModel.entityId)
             registerView.gone()
         }
 
@@ -240,7 +241,7 @@ class SingleVideoActivity : BaseActivity() {
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
     private fun setVideo(video: VideoModel?) {
-        if (currentActivityType == SingleVideoActivity.ONLINE_PLAYER_TYPE) {
+        if (currentActivityType == ONLINE_PLAYER_TYPE) {
             video?.let {
                 viewModel.videoModel = video
                 viewModel.getVideoImage()?.let { image ->
@@ -250,7 +251,8 @@ class SingleVideoActivity : BaseActivity() {
                 if (video.videoHash == null)
                     Log.d("javad", "videoHash is null   :  ")
 
-                viewModel.getPlayerType(video.videoHash!!)
+//                viewModel.setVideo(video)
+                viewModel.apply { isDownloaded(videoModel.entityId) }
 
                 playerViewHolder.gone()
 
@@ -263,24 +265,23 @@ class SingleVideoActivity : BaseActivity() {
             }
         } else {
             //
-/*            removeSystemUi(window)
-            offlinePlayerParent.show()
-            btnFav.gone()
-            videoView.gone()
-            downloadBtn.gone()
-            playerParent.gone()
             video?.let {
-                viewModel.setVideo(
-                    applicationContext,
-                    video,
-                    videoView,
-                    exoController,
-                    offlineVideoView
-                )
-            }*/
-
+                viewModel.videoModel = it
+                viewModel.setVideo(video)
+                setOfflineViews()
+            }
         }
 
+    }
+
+    private fun setOfflineViews() {
+        removeSystemUi(window)
+        btnFav.fade()
+        btnShare.fade()
+        downloadBtn.gone()
+        videoTitle.unFade()
+        relativeVideoList.gone()
+        playerViewHolder.show()
     }
 
     private fun clearRelativeAdapter() {
@@ -395,6 +396,12 @@ class SingleVideoActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
+
+        viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
+            viewModel.apply { setVideo(videoModel) }
+            if (isDownloaded)
+                setPlayingState()
+        }
 
         viewModel.hasPremiumService.observe(this) {
             // download
@@ -527,7 +534,7 @@ class SingleVideoActivity : BaseActivity() {
                     }, onCancel = {
                         finish()
                     })
-            }else{
+            } else {
                 setNotLockedState()
             }
         }
@@ -546,24 +553,6 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsStream.observe(this) { stream ->
             stream?.link?.let {
                 setPlayingState()
-            }
-        }
-
-        viewModel.playerType.observe(this) { playerType ->
-            when (playerType) {
-                StreamType.HLS -> {
-                    showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
-                    viewModel.videoModel.let {
-                        viewModel.setVideo(it)
-                    }
-                }
-                StreamType.MPEG_DASH -> {
-                    btnFullScreenToggle.gone()
-                    showFragment(MpegDashPlayerFragment(), R.id.playerViewHolder, true)
-                    viewModel.videoModel.let {
-                        viewModel.setVideo(it)
-                    }
-                }
             }
         }
 
@@ -677,16 +666,6 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        //download icon visibility
-        viewModel.videoIsDownloaded.observe(this) {
-            if (currentActivityType == ONLINE_PLAYER_TYPE) {
-/*                if (it)
-                    downloadBtn.gone()
-                else
-                    downloadBtn.show()*/
-            }
-        }
-
 
     }
 
@@ -755,6 +734,8 @@ class SingleVideoActivity : BaseActivity() {
                             hideRelatedEmptyState()
                         }
                     }
+                    if (currentActivityType == OFFLINE_PLAYER_TYPE)
+                        setOfflineViews()
                 }
             }
 
@@ -774,7 +755,6 @@ class SingleVideoActivity : BaseActivity() {
         val constraint = if (isFullScreen) constraint1 else constraint2
         constraint.applyTo(root)
         isFullScreen = !isFullScreen
-        viewModel.refreshLiveData()
         btnFav.show()
     }
 

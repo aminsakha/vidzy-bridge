@@ -19,12 +19,15 @@ import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 
 
 class HlsPlayerFragment : BaseFragment(), Player.Listener {
@@ -82,6 +85,30 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
+            context?.let {
+
+                val file = File(it.filesDir.path)
+
+
+                videoPlayer = SimpleExoPlayer.Builder(it).build()
+
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
+                videoPlayer!!.setMediaItem(mediaItem)
+                videoPlayer!!.prepare()
+
+                exoPlayerView!!.clipToOutline = true
+                exoPlayerView.controllerAutoShow = true
+                exoPlayerView.useController = true
+
+                videoPlayer!!.playWhenReady = true
+                exoPlayerView.player = videoPlayer
+
+            }
+
+        }
 
         viewModel.needPremiumService.observe(requireActivity()) {
             if (it)
@@ -145,7 +172,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun initViews() {
 
-        exoPlayerView.controllerAutoShow = false
+        exoPlayerView.exoPlayerView.controllerAutoShow = false
         exoPlayerView.controllerShowTimeoutMs = 3000
         exoPlayerView!!.clipToOutline = true
         exoPlayerView.useController = true
@@ -156,6 +183,13 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
         }
 
+
+        viewModel.isDownloadedVideo.observe(requireActivity()){  isDownloaded->
+            if (isDownloaded)
+                exo_quality.gone()
+            else
+                exo_quality.show()
+        }
         exo_quality.setOnClickListener {
             initPopupQuality()
         }
@@ -225,7 +259,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
             currentPosition = videoPlayer?.currentPosition
             viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, false)
+                viewModel.registerVideo(videoModel.entityId)
             }
         }
     }
@@ -239,6 +273,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         if (playbackState == Player.STATE_ENDED)
             viewModel.apply {
+                endVideoEvent()
                 if (hasAdVideo) {
                     if (isVideoStreamInitialized) {
                         videoPlayer?.release()

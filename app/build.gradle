@@ -222,8 +222,6 @@ dependencies {
 
     implementation deps.eventbus
 
-    //  stream
-    implementation deps.pod_stream
 
     //blur view
     implementation deps.blur_view
