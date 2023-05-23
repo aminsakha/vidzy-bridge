@@ -118,6 +118,7 @@ class CachedStoryDataSource @Inject constructor(
 
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
         fileUtil.deleteFile(singleStory.audioFile)
+        fileUtil.deleteFile(singleStory.audioTitle)
         return downloadedStoryDAO.delete(singleStory.entityId) > -1
     }
 
