@@ -4,19 +4,19 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.DownloadStoryDAO
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
+import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,7 +43,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
 
         }
+
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE  DownloadStoryEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL,'postId' INTEGER,  'has_subscription' INTEGER," +
+                            " 'audio_file' TEXT,'audio_title' TEXT, 'cover_image' TEXT, 'display_mode' TEXT,'story_collection_id' INTEGER, " +
+                            "'narrators' TEXT, 'persian_name' TEXT, preview_image TEXT, 'is_faved' INTEGER, 'category' TEXT, 'text' TEXT,'episode' TEXT," +
+                            "'downloadState' INTEGER  NOT NULL,'downloadedBytes' INTEGER,PRIMARY KEY(id))"
+                )
+            }
+        }
     }
-
-
 }
