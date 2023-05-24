@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 20000,
-      "versionName": "Vidzy_2.0.0.bazaar",
-      "outputFile": "Vidzy_2.0.0.bazaar_20000.apk"
+      "versionCode": 20100,
+      "versionName": "Vidzy_2.1.0.bazaar",
+      "outputFile": "Vidzy_2.1.0.bazaar_20100.apk"
     }
   ],
   "elementType": "File"
