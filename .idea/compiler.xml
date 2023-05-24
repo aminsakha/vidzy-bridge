@@ -2,14 +2,14 @@
 <project version="4">
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="1.8">
-      <module name="Story.app" target="11" />
-      <module name="Story.connectivitymanager" target="11" />
-      <module name="Story.data" target="11" />
-      <module name="Story.keyboardvisibility" target="11" />
-      <module name="Story.logger" target="11" />
+      <module name="Story.app" target="17" />
+      <module name="Story.connectivitymanager" target="17" />
+      <module name="Story.data" target="17" />
+      <module name="Story.keyboardvisibility" target="17" />
+      <module name="Story.logger" target="17" />
       <module name="Story.objectcache" target="11" />
-      <module name="Story.shadowLayout" target="11" />
-      <module name="Story.slider" target="11" />
+      <module name="Story.shadowLayout" target="17" />
+      <module name="Story.slider" target="17" />
     </bytecodeTargetLevel>
   </component>
 </project>
