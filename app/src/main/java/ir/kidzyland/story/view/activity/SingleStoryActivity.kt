@@ -65,6 +65,7 @@ class SingleStoryActivity : BaseActivity() {
 
     private val viewModel: SingleStoryViewModel by viewModels()
     private var backedOnce = false
+    private var storyHasText = false
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
@@ -318,11 +319,11 @@ class SingleStoryActivity : BaseActivity() {
     }
 
 
-/*    private fun setLockedState() {
-        binding.videoLoading.stop()
-        binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
-        binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
-    }*/
+    /*    private fun setLockedState() {
+            binding.videoLoading.stop()
+            binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
+            binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
+        }*/
 
     private fun setNotLockedState() {
 
@@ -332,14 +333,14 @@ class SingleStoryActivity : BaseActivity() {
         binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
 
-/*    private fun showBuySubscriptionDialog() {
-        if (viewModel.isUserLoggedIn()) {
-            viewModel.sendOpenSubscriptionFromSinglePage()
-            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-            MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
-        } else
-            showLoginActivity(true)
-    }*/
+    /*    private fun showBuySubscriptionDialog() {
+            if (viewModel.isUserLoggedIn()) {
+                viewModel.sendOpenSubscriptionFromSinglePage()
+                SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
+                MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
+            } else
+                showLoginActivity(true)
+        }*/
 
 
     /**
@@ -375,10 +376,10 @@ class SingleStoryActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
-/*        viewModel.notLoggedIn.observe(this) { notLogin ->
-            if (notLogin)
-                showLoginActivity(true)
-        }*/
+        /*        viewModel.notLoggedIn.observe(this) { notLogin ->
+                    if (notLogin)
+                        showLoginActivity(true)
+                }*/
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
@@ -387,7 +388,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.registerError.observe(this) { registerError ->
             if (registerError) {
                 retryBlurView.setOnClickListener {
-                    viewModel.registerStory(entityId = viewModel.storyModel.entityId, viewModel.resetPlayer)
+                    viewModel.registerStory(
+                        entityId = viewModel.storyModel.entityId,
+                        viewModel.resetPlayer
+                    )
                 }
                 retryBlurView.show()
             } else {
@@ -465,6 +469,11 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.story.observe(this) {
             setStory(it)
         }
+
+        viewModel.showTextIcon.observe(this) { showTextIcon ->
+            storyHasText = showTextIcon
+            if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
+        }
     }
 
     private fun showSuggestedStories() {
@@ -527,9 +536,9 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
-//            if (viewModel.storyHasText()){
+            if (storyHasText) {
                 binding.btnStoryText.show()
-//            }
+            }
         } else {
             isShowingState = false
             binding.btnBack.gone()
@@ -537,9 +546,9 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
-//            if (viewModel.storyHasText()){
+            if (storyHasText) {
                 binding.btnStoryText.hide()
-//            }
+            }
         }
         removeSystemUi(window)
     }
