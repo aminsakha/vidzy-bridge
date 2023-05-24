@@ -98,7 +98,7 @@ class SeasonActivity : BaseActivity() {
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
         seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title)
+            viewModel.sendClickOnVideo(video.title,video.type)
             SingleVideoActivity.showVideo(this, video)
         })
     }
@@ -112,7 +112,7 @@ class SeasonActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
-            viewModel.sendClickOnVideo(video.title)
+            viewModel.sendClickOnVideo(video.title,video.type)
             SingleVideoActivity.showVideo(this, video)
         }, isSubsActivated = viewModel.isSubscriptionActivated())
     }

@@ -9,4 +9,6 @@ class UpdateRepositoryUseCases @Inject constructor(private val iUpdateRepository
 
     suspend fun resetCheckUpdateFlag() = iUpdateRepository.resetCheckUpdateFlag()
 
+    suspend fun setAppParameters(versionName: String, versionCode: Int)  = iUpdateRepository.setAppParameters(versionName,versionCode)
+
 }

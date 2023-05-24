@@ -132,7 +132,7 @@ class MainActivity : BaseActivity() {
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
-                    viewModel.sendClickOnVideo(video.title)
+                    viewModel.sendClickOnVideo(video.title,video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)

@@ -37,7 +37,7 @@ interface IVideoRepository {
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long , flavor: String , streamType: StreamType): Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long , flavor: String): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
