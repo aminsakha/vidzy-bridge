@@ -13,14 +13,13 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.FilmBannerAdapter
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FilmsViewModel
-import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.android.synthetic.main.activity_films.*
-import kotlinx.android.synthetic.main.activity_films.btnBack
 
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
@@ -99,6 +98,13 @@ class FilmsActivity : BaseActivity() {
                 SingleVideoActivity.showVideo(this@FilmsActivity, film)
             })
         }
+
+        filmsList.addOnScrollListener(object :
+            EndlessRecyclerViewScrollListener(filmLayoutManager) {
+            override fun onLoadMore() {
+                viewModel.getAllFilms("")
+            }
+        })
 
         btnBack.setVidzyClickListener {
             onBackPressed()
