@@ -328,6 +328,7 @@ class SingleVideoViewModel @Inject constructor(
                 BuildConfig.FLAVOR
             )) {
                 is Result.Success -> {
+                    sendPlayVideoEvent(videoModel.title)
                     needSubscription.postValue(false)
                     needRegisterAgain.value = false
                     hlsStream.value = result.data
