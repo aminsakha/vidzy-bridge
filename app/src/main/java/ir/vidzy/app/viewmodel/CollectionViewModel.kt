@@ -27,9 +27,9 @@ class CollectionViewModel @Inject constructor(
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    private var serialPageNum = 1
+    private var serialPageNum = 0
     private var hasMoreSerials = true
-    private val itemsSize = 100
+    private val itemsSize = 50
 
     private var canSendCollectionListEvent = true
     private var canSendCharactersListEvent = true
@@ -39,7 +39,7 @@ class CollectionViewModel @Inject constructor(
     val hasAnyCharacter: MutableLiveData<Boolean> = MutableLiveData()
     private var characterPageNum = 0
     private var hasMoreCharacters = true
-    private val characterItemsSize = 100
+    private val characterItemsSize = 50
 
 
     init {
@@ -87,7 +87,7 @@ class CollectionViewModel @Inject constructor(
                         hasAnyCharacter.value = true
                         characters.value?.addAll(result)
                         charactersUpdated.value = result.toMutableList()
-                        serialPageNum += 1
+                        characterPageNum += 1
                     }
                 }
                 is Result.Error -> {
@@ -148,8 +148,28 @@ class CollectionViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Firebase events
+     */
+
     fun enterCollectionActivity() {
         eventManager.enterCollectionActivity()
+    }
+
+    fun enterCollectionActivityBanner() {
+        eventManager.enterCollectionActivityBanner()
+    }
+
+    fun enterCollectionActivityNotBanner() {
+        eventManager.enterCollectionActivityNotBanner()
+    }
+
+    fun clickCollectionAgeRangeBannerEvent(ageRange:String){
+        eventManager.clickCollectionAgeRangeBannerEvent(ageRange)
+    }
+
+    fun clickCollectionAgeRangeNotBannerEvent(ageRange:String){
+        eventManager.clickCollectionAgeRangeNotBannerEvent(ageRange)
     }
 
     fun sendCollectionScreenEndListEvent() {

@@ -21,7 +21,7 @@ class FilmsViewModel @Inject constructor(
     val filmBanners: MutableLiveData<MutableList<FilmBannerModel>> = MutableLiveData()
     private var filmPageNum = 1
     private var hasMoreFilms = true
-    private val filmItemsSize = 100
+    private val filmItemsSize = 50
 
     val films: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
 
@@ -81,8 +81,14 @@ class FilmsViewModel @Inject constructor(
                 videoRepositoryUseCase.getAllFilms(filmName, filmPageNum, filmItemsSize)
                     .also { stopLoading() }) {
                 is ir.vidzy.domain.base.Result.Success -> {
-                    val list = result.data.map { item -> item.toPresentation() }.toMutableList()
-                    films.postValue(list)
+                    if (result.data.isNullOrEmpty()){
+                        if (filmPageNum!=1)
+                            hasMoreFilms = false
+                    }else{
+                        val list = result.data.map { item -> item.toPresentation() }.toMutableList()
+                        films.postValue(list)
+                        filmPageNum += 1
+                    }
                 }
                 is ir.vidzy.domain.base.Result.Error -> {
                     handleNoSerials(result.error)

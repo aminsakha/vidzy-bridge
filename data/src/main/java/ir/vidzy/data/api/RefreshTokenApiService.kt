@@ -15,6 +15,12 @@ interface RefreshTokenApiService {
      * @return Access token
      */
     @POST("api/account/refreshToken")
-    fun refreshToken(@Header("refreshToken") refreshToken: String): Call<Response<RefreshTokenResponse>>
+    fun refreshToken(
+        @Header("refreshToken") refreshToken: String ,
+        @Header("ssoId") ssoId: String?  ,
+        @Header("mobile") mobile: String? ,
+        @Header("versionName") versionName: String? ,
+        @Header("appVersion") appVersion: String? ,
+    ): Call<Response<RefreshTokenResponse>>
 
 }

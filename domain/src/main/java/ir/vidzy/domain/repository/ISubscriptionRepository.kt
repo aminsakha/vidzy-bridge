@@ -18,7 +18,7 @@ interface ISubscriptionRepository {
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int): Result<List<Subscription>>
 
-    suspend fun checkVoucher(voucherHash: String): Result<Voucher>
+    suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long): Result<Voucher>
 
     suspend fun activeFreeSubscriptionPlan(): Result<Boolean>
 

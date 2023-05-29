@@ -110,6 +110,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                         videoPlayer = SimpleExoPlayer.Builder(requireContext())
                             .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
+                    viewModel.videoPlayer = videoPlayer
+
                         // Set the media source to be played.
                         videoPlayer!!.setMediaSource(hlsMediaSource)
 
@@ -214,7 +216,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
             currentPosition = videoPlayer?.currentPosition
             viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, false)
+                viewModel.registerVideo(videoModel.entityId)
             }
         }
     }

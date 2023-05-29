@@ -21,6 +21,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
         private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
+        private const val PREF_USER_MOBILE_NUMBER = "Pref_user_mobile_number"
+        private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
 
         private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
         private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
@@ -35,6 +37,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
 
         private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
+
+        // app
+        private const val PREF_APP_VERSION = "Pref_app_version"
+        private const val PREF_VERSION_NAME = "Pref_version_name"
+
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -121,6 +128,18 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
 
+    var userPhoneNumber: String?
+        get() = sharedPreferences.getString(PREF_USER_MOBILE_NUMBER, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_USER_MOBILE_NUMBER, value)
+        }
+
+    var userSsoId: Long?
+        get() = sharedPreferences.getLong(PREF_USER_SSO_ID, -1)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USER_SSO_ID, value!!)
+        }
+
     /**
      * Save last seen video state
      */
@@ -182,6 +201,24 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
+     * App
+     */
+    var appVersion: Int?
+        get() = sharedPreferences.getInt(PREF_APP_VERSION, -1)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_APP_VERSION, value!!)
+        }
+
+    var versionName: String?
+        get() = sharedPreferences.getString(PREF_VERSION_NAME, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_VERSION_NAME,
+                value
+            )
+        }
+
+    /**
      * Promotion
      */
     var lastSeenPromotion: String?
@@ -221,6 +258,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
             remove(PREF_LAST_SEEN_PROMOTION)
+            remove(PREF_USER_MOBILE_NUMBER)
+            remove(PREF_USER_SSO_ID)
         }.apply()
     }
 

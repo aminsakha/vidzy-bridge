@@ -97,5 +97,10 @@ class UpdateDataSource @Inject constructor(
         vidzyPreferences.updateCheckedOnce = false
     }
 
+    suspend fun setAppParameters(versionName: String, versionCode: Int){
+        vidzyPreferences.versionName = versionName
+        vidzyPreferences.appVersion = versionCode
+    }
+
 
 }

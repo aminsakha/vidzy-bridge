@@ -165,7 +165,7 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val response =
-                subscriptionRepositoryUseCase.checkVoucher(voucherHash).also { stopLoading() }) {
+                subscriptionRepositoryUseCase.checkVoucher(voucherHash , selectedPlan!!.id).also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
                         voucher = voucherHash

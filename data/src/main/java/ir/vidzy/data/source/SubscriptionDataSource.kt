@@ -99,18 +99,12 @@ class SubscriptionDataSource @Inject constructor(
     }
 
 
-    suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
+    suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long): Result<Voucher> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        // first check if voucher used already or not!
-        val voucherUsageResponse = subscriptionApiService.getVoucherUsage(voucherHash)
-        if (voucherUsageResponse is NetworkResponse.Success && !voucherUsageResponse.body.result.isNullOrEmpty()) {
-            // voucher used already
-            return Result.Error(Error.AlreadyUsed)
-        }
 
-        return when (val response = subscriptionApiService.checkVoucher(voucherHash)) {
+        return when (val response = subscriptionApiService.checkVoucher(voucherHash ,subscriptionPlanId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPreferences.voucherHash = it.hash
