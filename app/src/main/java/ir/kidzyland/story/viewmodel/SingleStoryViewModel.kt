@@ -670,6 +670,7 @@ class SingleStoryViewModel @Inject constructor(
         Logger.d("OFFLINE", "saving...............................................")
         viewModelScope.launch {
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
+            MainViewModel.isDownloadTableChanged = true
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
     }

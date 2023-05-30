@@ -75,6 +75,7 @@ class DownloadViewModel @Inject constructor(
 
     suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
         if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+            MainViewModel.isDownloadTableChanged = true
             resetData()
             return true
         }

@@ -35,6 +35,7 @@ class MainViewModel @Inject constructor(
     companion object {
         const val MIN_RAM_REQUIRED = 3200
         const val NEW_TAG = "New"
+        var isDownloadTableChanged : Boolean = false
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()

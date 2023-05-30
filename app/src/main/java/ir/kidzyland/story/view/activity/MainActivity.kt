@@ -15,6 +15,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -172,8 +173,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadData() {
-//        if (!viewModel.isStoriesLoaded())
-        viewModel.getAllAudioStoriesOfMainPage()
+        if (!viewModel.isStoriesLoaded() || MainViewModel.isDownloadTableChanged) {
+            viewModel.getAllAudioStoriesOfMainPage()
+            MainViewModel.isDownloadTableChanged = false
+        }
     }
 
 
@@ -288,6 +291,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             if (isLoading)
                 showLoadingDialog()
             else
@@ -358,6 +362,14 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
+            val preferences = StoryPreferences(
+                this.getSharedPreferences(
+                    "storyPreferences",
+                    MODE_PRIVATE
+                )
+            )
+            preferences.freeDownloadLimitCount = updateModel.freeDownloadLimitCount?:8
+
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(
                     this,
@@ -424,8 +436,10 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
+        binding.btnSearch.gone()
         binding.homeNoData.show()
     }
 
@@ -437,9 +451,11 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
         binding.homeNoData.show()
+        binding.btnSearch.gone()
     }
 
     private fun showNoDataView() {
@@ -449,13 +465,16 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
         binding.homeNoData.show()
+        binding.btnSearch.gone()
     }
 
     private fun hideNoData() {
         binding.homeNoData.gone()
+        binding.btnSearch.show()
     }
 
     private fun hideSystemUi() {
