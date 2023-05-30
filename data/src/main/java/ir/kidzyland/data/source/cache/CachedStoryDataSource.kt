@@ -12,6 +12,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.toInt
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -130,5 +131,15 @@ class CachedStoryDataSource @Inject constructor(
 
     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
         return allowedCount >= downloadedStoryDAO.getAll().size
+    }
+
+    suspend fun cleanDownloadData(){
+        val stories = downloadedStoryDAO.getAll()
+
+        for (story in stories){
+            if (story.downloadState != DownloadState.DOWNLOAD_COMPLETED.toInt()){
+                deleteDownloadedStory(story.toDomain())
+            }
+        }
     }
 }

@@ -674,4 +674,10 @@ class SingleStoryViewModel @Inject constructor(
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
     }
+
+    fun cleanDownloadData() {
+        viewModelScope.launch {
+            storyRepositoryUseCase.cleanDownloadData()
+        }
+    }
 }

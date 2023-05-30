@@ -120,6 +120,10 @@ class SingleStoryActivity : BaseActivity() {
         initObservers()
     }
 
+    private fun cleanDownloadData() {
+        viewModel.cleanDownloadData()
+    }
+
     override fun onBackPressed() {
         if (binding.storyTextParent.isVisible())
             animateStoryTextParent()
@@ -247,6 +251,8 @@ class SingleStoryActivity : BaseActivity() {
                         }
 
                     } else {
+                        cleanDownloadData()
+
                         DialogManager.showConfirmationDialogNewDesign(
                             this@SingleStoryActivity,
                             " میخوای این قصه رو دانلود کنی؟",

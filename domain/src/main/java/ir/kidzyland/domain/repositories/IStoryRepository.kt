@@ -89,4 +89,6 @@ interface IStoryRepository {
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
 
     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean
+
+    suspend fun cleanDownloadData()
 }

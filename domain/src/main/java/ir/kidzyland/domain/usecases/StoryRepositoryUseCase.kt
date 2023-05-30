@@ -100,4 +100,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.deleteDownloadedStory(story)
     }
 
+    suspend fun cleanDownloadData() {
+        iStoryRepository.cleanDownloadData()
+    }
 }

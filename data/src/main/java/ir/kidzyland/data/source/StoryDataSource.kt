@@ -314,4 +314,8 @@ class StoryDataSource @Inject constructor(
     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
        return cachedStoryDataSource.isStoryAllowedToDownload(allowedCount)
     }
+
+    suspend fun cleanDownloadData(){
+        cachedStoryDataSource.cleanDownloadData()
+    }
 }
