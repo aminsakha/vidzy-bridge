@@ -23,6 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
@@ -79,8 +80,6 @@ class SingleStoryActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
-
-        private const val ALLOWED_DOWNLOAD_COUNT = 8
 
         fun playStory(context: Context, story: StoryModel) {
             val intent = Intent(context, SingleStoryActivity::class.java)
@@ -230,8 +229,16 @@ class SingleStoryActivity : BaseActivity() {
                     return@setStoryClickListener
                 }
 
+                val preferences = StoryPreferences(
+                    this@SingleStoryActivity.getSharedPreferences(
+                        "storyPreferences",
+                        MODE_PRIVATE
+                    )
+                )
+
                 lifecycleScope.launch(Dispatchers.IO) {
-                    val job = async { viewModel.isStoryAllowedToDownload(ALLOWED_DOWNLOAD_COUNT) }
+
+                    val job = async { viewModel.isStoryAllowedToDownload(preferences.freeDownloadLimitCount) }
                     val isAllowedToDownload = job.await()
 
                     if (viewModel.isStoryExistInDownloadList()) {
@@ -244,9 +251,17 @@ class SingleStoryActivity : BaseActivity() {
 
                     } else if (!isAllowedToDownload) {
                         withContext(Dispatchers.Main) {
+
+                            val preferences = StoryPreferences(
+                                this@SingleStoryActivity.getSharedPreferences(
+                                    "storyPreferences",
+                                    MODE_PRIVATE
+                                )
+                            )
                             Toaster.message(
                                 this@SingleStoryActivity,
-                                R.string.more_than_allowed_download_count
+                                "نمیتونی بیشتر از ${preferences.freeDownloadLimitCount} تا قصه دانلود کنی!"
+//                                R.string.more_than_allowed_download_count
                             )
                         }
 

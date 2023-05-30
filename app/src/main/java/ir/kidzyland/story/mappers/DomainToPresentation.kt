@@ -70,7 +70,8 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         link,
         newFeatures,
         podBoxLink,
-        adminMobileNumber
+        adminMobileNumber,
+        freeDownloadLimitCount
     )
 }
 
