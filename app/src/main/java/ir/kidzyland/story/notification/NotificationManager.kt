@@ -113,6 +113,7 @@ object NotificationManager {
     ): PendingIntent {
         val intent = when (notificationModel.type) {
             NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
+            NotificationType.DOWNLOAD  -> Intent()
             else -> Intent(context, SplashActivity::class.java)
         }
 

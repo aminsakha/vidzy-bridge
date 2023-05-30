@@ -15,5 +15,5 @@ class NotificationModel(
 }
 
 enum class NotificationType {
-    ALERT, LINK
+    ALERT, LINK, DOWNLOAD
 }

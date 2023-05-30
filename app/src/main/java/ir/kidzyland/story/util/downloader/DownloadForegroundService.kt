@@ -133,7 +133,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     notificationBuilder =
                         ir.kidzyland.story.notification.NotificationManager.getDownloadNotification(
                             applicationContext, NotificationModel(
-                                NotificationType.ALERT,
+                                NotificationType.DOWNLOAD,
                                 12,
                                 1,
                                 "",
@@ -158,7 +158,6 @@ class DownloadForegroundService : Service(), DownloadListener {
                 }
             } else {
 
-//                val story = it.getSerializableExtra(DOWNLOAD_STORY_MODEL_KEY) as SingleStory
                 if (downloadingStory != null && tempSingleStory?.entityId == downloadingStory!!.entityId)
                     saveFile(applicationContext, DownloadState.IS_PAUSED)
                 else
@@ -205,9 +204,6 @@ class DownloadForegroundService : Service(), DownloadListener {
             downloadedPercent * story.size!! / 100,
             story.persianName!!
         )
-
-//        EventBus.getDefault()
-//            .post(story.persianName?.let { EventBusModel(it, downloadedPercent, story.entityId) })
     }
 
     override fun onDestroy() {
