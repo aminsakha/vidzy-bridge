@@ -97,6 +97,7 @@ class SingleStoryActivity : BaseActivity() {
 
     private val viewModel: SingleStoryViewModel by viewModels()
     private var backedOnce = false
+    private var storyHasText = false
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
@@ -635,6 +636,11 @@ class SingleStoryActivity : BaseActivity() {
             if (it.isNullOrEmpty()) btnDownload.hide()
             else btnDownload.show()
         }
+
+        viewModel.showTextIcon.observe(this) { showTextIcon ->
+            storyHasText = showTextIcon
+            if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
+        }
     }
 
     private fun showSuggestedStories() {
@@ -696,12 +702,12 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
+            if (storyHasText) {
+                binding.btnStoryText.show()
+            }
             if (viewModel.isDownloadReady()) {
                 binding.btnDownload.show()
             }
-//            if (viewModel.storyHasText()){
-            binding.btnStoryText.show()
-//            }
         } else {
             isShowingState = false
             binding.btnBack.gone()
@@ -712,9 +718,9 @@ class SingleStoryActivity : BaseActivity() {
             if (viewModel.isDownloadReady()) {
                 binding.btnDownload.gone()
             }
-//            if (viewModel.storyHasText()){
-            binding.btnStoryText.hide()
-//            }
+            if (storyHasText) {
+                binding.btnStoryText.hide()
+            }
         }
         removeSystemUi(window)
     }
