@@ -221,6 +221,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
             remove(PREF_LAST_SEEN_PROMOTION)
+            remove(PREF_LOGGED_IN_MOBILE_NUMBER)
         }.apply()
     }
 

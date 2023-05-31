@@ -19,5 +19,7 @@ interface IProfileRepository {
 
     suspend fun getAvatarsForLogin(): Result<List<Avatar>>
 
+    fun getSavedMobileNumber():String?
+
 
 }

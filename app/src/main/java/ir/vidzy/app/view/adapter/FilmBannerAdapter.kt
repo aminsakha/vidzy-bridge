@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowFilmBannerItemBinding
 import ir.vidzy.app.model.FilmBannerModel
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class FilmBannerAdapter (objects: MutableList<FilmBannerModel>, val onClick: (FilmBannerModel) -> Unit) :
@@ -30,6 +31,7 @@ class FilmBannerAdapter (objects: MutableList<FilmBannerModel>, val onClick: (Fi
 
         fun bind(banner: FilmBannerModel) {
             binding.executePendingBindings()
+            binding.root.setTvFocusableChange()
             binding.banner = banner
             binding.root.setVidzyClickListener { onClick(banner) }
         }

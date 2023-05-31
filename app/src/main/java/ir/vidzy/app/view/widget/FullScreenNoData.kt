@@ -62,15 +62,21 @@ class FullScreenNoData : FrameLayout {
         @StringRes title: Int,
         @StringRes buttonText: Int,
         buttonClickListener: OnClickListener?,
-        backClickListener: OnClickListener?
+        backClickListener: OnClickListener?,
+        actionVisibility: Boolean = true
     ) {
         imgBackground.visibility = VISIBLE
         imgBackground.setImageResource(icon)
         txtTitle.text = context.getString(title)
         txtTitle.visibility = VISIBLE
         btnNoDataAction.text = context.getString(buttonText)
-        btnNoDataAction.visibility = VISIBLE
         this.buttonClickListener = buttonClickListener
         this.backClickListener = backClickListener
+        if (actionVisibility)
+            btnNoDataAction.visibility = VISIBLE
+        else
+            btnNoDataAction.visibility = INVISIBLE
+
+
     }
 }

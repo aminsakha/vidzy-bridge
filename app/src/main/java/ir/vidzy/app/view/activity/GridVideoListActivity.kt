@@ -155,6 +155,7 @@ class GridVideoListActivity : BaseActivity() {
             }
         })
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             finish()
         }

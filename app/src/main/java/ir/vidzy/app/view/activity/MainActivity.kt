@@ -70,6 +70,7 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
+        userAvatar.setTvFocusableChange()
 
         btnShowMore.setVidzyClickListener {
             homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
@@ -134,12 +135,6 @@ class MainActivity : BaseActivity() {
                 iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.top) }
             }
 
-/*
-            YoYo.with(Techniques.Pulse)
-                .delay(4000)
-                .duration(1500)
-                .repeat(5)
-                .playOn(btnShowCollection)*/
         } catch (e: Exception) {
             e.stackTrace
         }
@@ -346,7 +341,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.videosLoading.observe(this) {
             homeNoData.hide()
-//            homeLoading.changeState(it)
+            homeLoading.changeState(it)
             if (!it) {
                 homeLists.unFade()
             }

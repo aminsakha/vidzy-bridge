@@ -723,6 +723,8 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    fun getSavedMobileNumber() = profileRepositoryUseCase.getSavedMobileNumber()
+
     /**
      * update subscription status each time main opens
      */

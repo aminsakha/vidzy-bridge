@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_collection_list"
+    tools:context=".view.activity.CollectionActivity">
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_background" />
+
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_close_white"
+        app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/vidzyIcon"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_vidzy_white"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        style="@style/Text.White.Bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_very_tiny"
+        android:text="@string/collection_page_title"
+        android:textSize="@dimen/text_size_xHeader"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/charactersList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fadingEdge="horizontal"
+        android:fadingEdgeLength="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_small"
+        android:requiresFadingEdge="horizontal"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/btnBack"
+        tools:visibility="visible" />
+
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/collectionList"
+        style="@style/collection_scrollbar_style"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:paddingRight="@dimen/margin_padding_xxNormal"
+        android:requiresFadingEdge="vertical"
+        android:scrollbarStyle="outsideOverlay"
+        android:verticalScrollbarPosition="right"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/charactersList" />
+
+
+    <!--    <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/collectionLoading"
+            style="@style/LottieLoadingView"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />-->
+
+    <ir.vidzy.app.view.widget.FullScreenNoData
+        android:id="@+id/collectionNoData"
+        style="@style/NoData"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:alpha="1"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

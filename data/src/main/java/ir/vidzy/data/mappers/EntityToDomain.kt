@@ -37,6 +37,6 @@ internal fun VideoEntity.toDomain(): Video {
         downloadState,
         downloadedBytes = downloadedBytes,
         size,
-        downloadLink
+        downloadLink, phoneNumber
     )
 }

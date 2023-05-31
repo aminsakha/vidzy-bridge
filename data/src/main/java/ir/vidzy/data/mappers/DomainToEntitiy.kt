@@ -29,6 +29,6 @@ internal fun Video.toEntity(): VideoEntity {
         videoHash,
         downloadState!!,
         downloadedBytes!!,
-        size!!, downloadLink
+        size!!, downloadLink, phoneNumber = phoneNumber
     )
 }

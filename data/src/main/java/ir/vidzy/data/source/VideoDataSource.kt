@@ -463,8 +463,14 @@ class VideoDataSource @Inject constructor(
     }
 
     fun getAllDownloadVideo(): Flow<List<Video>> {
-        return videoDAO.getAllVideos().map { list -> list!!.map { item -> item.toDomain() } }
-
+        val mobile = vidzyPreferences.loggedInMobileNumber
+        mobile?.let {
+            return videoDAO.getAllVideos(it)
+                .map { list -> list!!.map { item -> item.toDomain() } }
+        } ?: kotlin.run {
+            return videoDAO.getAllVideos()
+                .map { list -> list!!.map { item -> item.toDomain() } }
+        }
     }
 
     suspend fun isVideoExist(entityId: Long): Boolean {

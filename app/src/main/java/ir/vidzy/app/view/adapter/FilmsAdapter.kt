@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowFilmItemBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class FilmsAdapter(
@@ -45,6 +46,7 @@ class FilmsAdapter(
             }
 
             binding.executePendingBindings()
+            binding.root.setTvFocusableChange()
             binding.root.setVidzyClickListener { onClick(film) }
         }
     }

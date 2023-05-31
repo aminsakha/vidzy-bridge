@@ -65,14 +65,14 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     override fun onCreate() {
         super.onCreate()
-        Logger.d("onCreate is called ")
+        Logger.d("vidzyDownload","onCreate is called ")
 
         downloadListener = this
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
-        Logger.d("onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}")
+        Logger.d("vidzyDownload","onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}")
 
         intent?.let {
 
@@ -131,13 +131,13 @@ class DownloadForegroundService : Service(), DownloadListener {
 
 
     override fun onBind(intent: Intent?): IBinder? {
-        Logger.d("onBind is called ")
+        Logger.d("vidzyDownload","onBind is called ")
         return null
     }
 
     override fun onError(errorCode: Int, errorMessage: String) {
-        Logger.d("onError ,  errorCode is  :  $errorCode")
-        Logger.d("onError ,  errorMessage is  :  $errorMessage")
+        Logger.d("vidzyDownload","onError ,  errorCode is  :  $errorCode")
+        Logger.d("vidzyDownload","onError ,  errorMessage is  :  $errorMessage")
 
         if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
 
@@ -156,11 +156,11 @@ class DownloadForegroundService : Service(), DownloadListener {
     }
 
     override fun onDownloadCompleted(video: Video) {
-        Logger.d("onDownloadCompleted , video model is :   ${video.name}")
+        Logger.d("vidzyDownload","onDownloadCompleted , video model is :   ${video.name}")
     }
 
     override fun onProgress(video: Video, downloadedPercent: Int) {
-        Logger.d("onProgress , video model is :   ${video.name} and downloadPercent is :   $downloadedPercent")
+        Logger.d("vidzyDownload","onProgress , video model is :   ${video.name} and downloadPercent is :   $downloadedPercent")
 
         ir.vidzy.app.notification.NotificationManager.updateDownloadNotificationProgressBar(
             downloadedPercent,
@@ -178,7 +178,7 @@ class DownloadForegroundService : Service(), DownloadListener {
             updateAsPausedVideo(it)
         }
         super.onDestroy()
-        Logger.d("onDestroy is called ")
+        Logger.d("vidzyDownload","onDestroy is called ")
     }
 
     private fun downloadVideoFile(
@@ -193,8 +193,8 @@ class DownloadForegroundService : Service(), DownloadListener {
                     MODE_PRIVATE
                 )
             )
-            Logger.d("token is : ${preferences.userToken}")
-            Logger.d("link is :   ${video.downloadLink}")
+            Logger.d("vidzyDownload","token is : ${preferences.userToken}")
+            Logger.d("vidzyDownload","link is :   ${video.downloadLink}")
 
 
             val api = AppFactory.getApi("http://sandbox-offline-stream.pod.ir:80/")
@@ -224,7 +224,7 @@ class DownloadForegroundService : Service(), DownloadListener {
         videoSize: Long
     ) {
 
-        Logger.d("get file from $offset with range $range ")
+        Logger.d("vidzyDownload","get file from $offset with range $range ")
         downloadJob = api.progressive(
             downloadLink,
             "$offset-$range",
@@ -240,20 +240,20 @@ class DownloadForegroundService : Service(), DownloadListener {
                     resultArrays = resultArrays.plus(response)
                     downloadedArraySize += response.size
 
-                    Logger.d("resultArrays size  is : ${resultArrays.size} and response.bytes().size is : ${response.size}")
-                    Logger.d("downloadedArraySize size  is : $downloadedArraySize and videoSize is $videoSize ")
+                    Logger.d("vidzyDownload","resultArrays size  is : ${resultArrays.size} and response.bytes().size is : ${response.size}")
+                    Logger.d("vidzyDownload","downloadedArraySize size  is : $downloadedArraySize and videoSize is $videoSize ")
 
                     if (resultArrays.size > saveRange) {
                         try {
-                            Logger.d("file download", "resul array is : ${resultArrays.size}")
+                            Logger.d("vidzyDownload", "resul array is : ${resultArrays.size}")
                             writeBytesToFile(
                                 "${applicationContext.filesDir.path}/${downloadingVideo!!.videoHash}",
                                 resultArrays
                             )
-                            Logger.d("writeBytesToFile success ")
+                            Logger.d("vidzyDownload","writeBytesToFile success ")
                             resultArrays = byteArrayOf()
                         } catch (e: Exception) {
-                            Logger.d("writeBytesToFile failed , exception is : ${e.message}")
+                            Logger.d("vidzyDownload","writeBytesToFile failed , exception is : ${e.message}")
                         }
                     }
 
@@ -275,11 +275,11 @@ class DownloadForegroundService : Service(), DownloadListener {
 
 
                     if (offset >= videoSize) {
-                        Logger.d("offset is bigger than downloadVideoSize and download is finished !")
+                        Logger.d("vidzyDownload","offset is bigger than downloadVideoSize and download is finished !")
                         saveFile(context, DownloadState.DOWNLOAD_COMPLETED)
                     } else if (offset + range >= videoSize) {
                         range = videoSize.toInt() - offset
-                        Logger.d("new range is : $range")
+                        Logger.d("vidzyDownload","new range is : $range")
                         getNewChunk(context, api, preferences, downloadLink, videoSize)
                     } else {
                         getNewChunk(context, api, preferences, downloadLink, videoSize)
@@ -288,8 +288,8 @@ class DownloadForegroundService : Service(), DownloadListener {
             ) { throwable: Throwable ->
                 if (throwable is HttpException) {
                     val exception = throwable as HttpException
-                    Logger.d("exception message is : ${exception.message()}")
-                    Logger.d("exception code is : ${exception.code()}")
+                    Logger.d("vidzyDownload","exception message is : ${exception.message()}")
+                    Logger.d("vidzyDownload","exception code is : ${exception.code()}")
                     when (val code = throwable.code()) {
                         NOTHING_FETCH_DATA_ERROR_CODE -> {
                             if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER) {
@@ -306,7 +306,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                             CoroutineScope(Dispatchers.IO).launch {
                                 when (val result = videoRepositoryUseCase.refreshToken()) {
                                     is Result.Success -> {
-                                        Logger.d("refreshTokenAndContinueDownloading Success , token is :  ${result.data}")
+                                        Logger.d("vidzyDownload","refreshTokenAndContinueDownloading Success , token is :  ${result.data}")
                                         getNewChunk(
                                             context,
                                             api,
@@ -316,7 +316,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                         )
                                     }
                                     is Result.Error -> {
-                                        Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
+                                        Logger.d("vidzyDownload","refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
                                         downloadListener.onError(
                                             DownloadConstants.TOKEN_EXPIRED,
                                             "token expired !! "
@@ -342,7 +342,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                         )
                                     }
                                     is Result.Error -> {
-                                        Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
+                                        Logger.d("vidzyDownload","refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
                                         downloadListener.onError(
                                             LINK_NOT_FOUND,
                                             "لینک دانلود مورد نظر یافت نشد ! "
@@ -356,7 +356,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         }
                     }
                 } else {
-                    Logger.d("exception is  not HttpException , message is : ${throwable.message}")
+                    Logger.d("vidzyDownload","exception is  not HttpException , message is : ${throwable.message}")
                     saveFile(context, DownloadState.HAS_ERROR)
                 }
             }
@@ -364,19 +364,19 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     private fun saveFile(context: Context, downloadState: DownloadState) {
         val file = File("${context.filesDir.path}/${downloadingVideo!!.videoHash}")
-        Logger.d("file write pass is :   ${context.filesDir.path} ")
+        Logger.d("vidzyDownload","file write pass is :   ${context.filesDir.path} ")
 
         try {
             if (!file.exists()) {
                 file.createNewFile()
-                Logger.d("file write is created ! ")
+                Logger.d("vidzyDownload","file write is created ! ")
             }
 
             writeBytesToFile(
                 "${applicationContext.filesDir.path}/${downloadingVideo!!.videoHash}",
                 resultArrays
             )
-            Logger.d("file write is written  ! ")
+            Logger.d("vidzyDownload","file write is written  ! ")
             CoroutineScope(Dispatchers.IO).launch {
 
                 val resul = when (downloadState) {
@@ -405,7 +405,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                             DOWNLOAD_COMMAND_START
                         } else DOWNLOAD_COMMAND_RESUME
 
-                        Logger.d("Next Video command is :   $command and its name is :   ${it.name}")
+                        Logger.d("vidzyDownload","Next Video command is :   $command and its name is :   ${it.name}")
 
                         val downloadIntent =
                             Intent(applicationContext, DownloadForegroundService::class.java)
@@ -413,10 +413,10 @@ class DownloadForegroundService : Service(), DownloadListener {
                         downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, it)
                         startForegroundService(downloadIntent)
                     } ?: kotlin.run {
-                        Logger.d("There is no next video !")
+                        Logger.d("vidzyDownload","There is no next video !")
                         downloadingVideo = null
                         downloadJob?.dispose()
-                        Logger.d("downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}")
+                        Logger.d("vidzyDownload","downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}")
                         stopDownloadService()
                     }
 
@@ -424,7 +424,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     downloadListener.onError(22, "Could not update model as downloaded !")
             }
         } catch (e: Exception) {
-            Logger.d("file write Exception is :  ${e.message}")
+            Logger.d("vidzyDownload","file write Exception is :  ${e.message}")
         }
     }
 
@@ -457,12 +457,8 @@ class DownloadForegroundService : Service(), DownloadListener {
     }
 
     private fun writeBytesToFile(fileOutput: String, bytes: ByteArray) {
-        /*val path: Path = Paths.get(fileOutput)
-        Files.write(path, bytes)*/
-
         val saltOutFile = FileOutputStream(fileOutput, true)
         saltOutFile.write(bytes)
         saltOutFile.close()
-
     }
 }

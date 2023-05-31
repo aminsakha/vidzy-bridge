@@ -62,5 +62,7 @@ class ProfileRepository @Inject constructor(
         return remoteProfileDataSource.getAvatarsListForGuest()
     }
 
+    override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
+
 
 }

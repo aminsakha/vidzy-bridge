@@ -59,6 +59,7 @@ class CollectionActivity : BaseActivity() {
             }
         })
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             finish()
         }

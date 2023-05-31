@@ -21,4 +21,5 @@ data class VideoEntity(
     val downloadLink: String?,
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val phoneNumber: String?
 )

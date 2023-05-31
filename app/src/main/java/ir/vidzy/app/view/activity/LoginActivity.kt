@@ -47,6 +47,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initView() {
+        btnLoginAction.setTvFocusableChange()
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
@@ -63,18 +64,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
+        btnAbout.setTvFocusableChange()
         btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
         }
 
+        btnPrivacy.setTvFocusableChange()
         btnPrivacy.setVidzyClickListener {
             viewModel.showPrivacyPolicy()
         }
 
+        btnLoginClose.setTvFocusableChange()
         btnLoginClose.setVidzyClickListener {
             finish()
         }
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             onBackPressed()
         }

@@ -3,10 +3,8 @@ package ir.vidzy.app.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Parcelable
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -15,7 +13,10 @@ import ir.vidzy.app.util.downloader.EventBusModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -23,8 +24,8 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
 import ir.vidzy.domain.model.DownloadState
-import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_download_video.*
+import kotlinx.android.synthetic.main.activity_download_video.btnBack
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -88,6 +89,8 @@ class DownloadVideoActivity : BaseActivity() {
     }
 
     fun initViews() {
+
+        configDownloadEmptyState()
 
         downloadsList.layoutManager =
             RtlGridLayoutManager(this, 2, LinearLayoutManager.VERTICAL, false)
@@ -162,6 +165,7 @@ class DownloadVideoActivity : BaseActivity() {
             })
         downloadsList.adapter = downloadAdapter
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             onBackPressed()
         }
@@ -169,8 +173,13 @@ class DownloadVideoActivity : BaseActivity() {
 
     fun initObservers() {
         viewModel.videos.observe(this) { videos ->
-            downloadsList.adapter?.let {
-                (it as DownloadVideoAdapter).updateDownloadListItems(videos)
+            if (videos.isNotEmpty()) {
+                downloadsList.adapter?.let {
+                    videoFullScreenNoData.gone()
+                    (it as DownloadVideoAdapter).updateDownloadListItems(videos)
+                }
+            } else {
+                videoFullScreenNoData.show()
             }
         }
 
@@ -186,6 +195,18 @@ class DownloadVideoActivity : BaseActivity() {
             if (it)
                 Toaster.message(this, "به نظر میرسه اینترنتت وصل شده")
         }
+    }
+
+    private fun configDownloadEmptyState() {
+        videoFullScreenNoData.setData(
+            R.drawable.bg_download_empty_full_screen,
+            R.string.error_download_is_empty,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+            }, actionVisibility = false
+        )
+        videoFullScreenNoData.gone()
     }
 
     private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {

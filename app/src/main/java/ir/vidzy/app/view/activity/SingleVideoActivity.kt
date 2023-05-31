@@ -172,15 +172,18 @@ class SingleVideoActivity : BaseActivity() {
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
 
+        registerBtn.setTvFocusableChange()
         registerBtn.setVidzyClickListener {
             viewModel.registerVideo(viewModel.videoModel.entityId)
             registerView.gone()
         }
 
+        btnFullScreenToggle.setTvFocusableChange()
         btnFullScreenToggle.setVidzyClickListener {
             animateVideoToFullscreenAndBack()
         }
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             playerFragment?.onDestroy()
             if (!isFullScreen)
@@ -191,6 +194,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         // fav
+        btnFav.setTvFocusableChange()
         btnFav.setVidzyClickListener {
             if (!viewModel.isLoggedIn()) {
                 showLoginActivity(true)
@@ -201,6 +205,7 @@ class SingleVideoActivity : BaseActivity() {
                 viewModel.switchFavStatus()
         }
 
+        btnShare.setTvFocusableChange()
         btnShare.setVidzyClickListener {
             if (!isFullScreen) {
                 viewModel.sendClickOnShare()
@@ -470,7 +475,7 @@ class SingleVideoActivity : BaseActivity() {
                                 DownloadState.IS_DOWNLOADING,
                                 0,
                                 viewModel.downloadVideoSize.toLong(),
-                                it
+                                it, viewModel.getSavedMobileNumber()
                             )
                         )
 

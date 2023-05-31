@@ -22,6 +22,14 @@
          لطفا دوباره امتحان کن\n
         </br>
     </string>
+    <string name="error_download_is_empty">
+        <br>
+         هنوز فیلمی رو توی ویدزی دانلود نکردی، \n
+        </br>
+        <br>
+         میتونی اولین دانلودت رو انجام بدی\n
+        </br>
+    </string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
     <string name="error_not_login">برای استفاده از این قسمت اول باید وارد بشی</string>
     <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>

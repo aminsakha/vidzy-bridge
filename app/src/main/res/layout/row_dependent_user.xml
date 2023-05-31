@@ -12,8 +12,10 @@
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/dependentUserHolder"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:focusable="true"
         android:layout_marginLeft="@dimen/margin_padding_xSmall"
         android:layout_marginRight="@dimen/margin_padding_xSmall"
         android:padding="@dimen/margin_padding_xTiny">

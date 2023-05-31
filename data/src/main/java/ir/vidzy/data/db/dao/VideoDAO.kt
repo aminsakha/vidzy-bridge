@@ -20,6 +20,9 @@ interface VideoDAO {
     @Query("SELECT * FROM VideoEntity ORDER BY id DESC")
     fun getAllVideos(): Flow<List<VideoEntity>?>
 
+    @Query("SELECT * FROM VideoEntity WHERE phoneNumber=:mobile ORDER BY id DESC")
+    fun getAllVideos(mobile: String): Flow<List<VideoEntity>?>
+
     @Query("DELETE FROM VideoEntity WHERE entityId = :entityId")
     suspend fun remove(entityId: Long)
 

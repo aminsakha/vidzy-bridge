@@ -21,6 +21,7 @@
         android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
+        android:focusable="true"
         android:background="@drawable/bg_row_video_hover"
         android:padding="@dimen/search_video_item_padding">
 

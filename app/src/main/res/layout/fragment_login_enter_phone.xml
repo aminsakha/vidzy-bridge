@@ -32,6 +32,9 @@
         <EditText
             android:id="@+id/edtLoginMobileNum"
             style="@style/EditText.Mobile"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:focusedByDefault="true"
             android:layout_width="@dimen/login_mobile_field_width"
             android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:hint="@string/login_mobile_number_hint"

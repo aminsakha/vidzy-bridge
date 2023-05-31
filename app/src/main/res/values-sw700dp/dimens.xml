@@ -195,8 +195,8 @@
 
     <!--Films-->
     <dimen name="films_search_box_height">80dp</dimen>
-    <dimen name="film_banner_item_width">800dp</dimen>
-    <dimen name="film_banner_item_height">300dp</dimen>
+    <dimen name="film_banner_item_width">620dp</dimen>
+    <dimen name="film_banner_item_height">233dp</dimen>
 
     <!--Collection-->
     <dimen name="collection_video_item_width">258dp</dimen>

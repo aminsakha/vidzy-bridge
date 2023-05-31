@@ -7,15 +7,19 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginValidateCodeBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.fragment_login_validate_code.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-class LoginValidateCodeFragment : BaseFragment() {
+open class LoginValidateCodeFragment : BaseFragment() {
 
     override fun fragmentTag(): String = "ValidateCodeFragment"
 
@@ -47,6 +51,14 @@ class LoginValidateCodeFragment : BaseFragment() {
         otpCodeView.setOtpCompletionListener {
             activity?.hideKeyboard(requireView())
             viewModel.confirmOtp()
+        }
+
+        otpCodeView.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                lifecycleScope.launch{
+                    delay(1000)
+                    otpCodeView.showSoftKey(requireActivity())
+                }
         }
 
         otpCodeView.setOnEditorActionListener { v, actionId, _ ->

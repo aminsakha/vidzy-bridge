@@ -29,7 +29,6 @@ class DownloadVideoViewModel @Inject constructor(
     lateinit var checkingInternetJob: Job
 
     init {
-        videos.value = arrayListOf()
         getDownloadVideos()
     }
 

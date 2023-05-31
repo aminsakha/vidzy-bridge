@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,6 +14,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
@@ -44,6 +46,12 @@ class ProfileActivity : BaseActivity() {
     private fun initViews() {
         initAgeRange()
 
+        edtUsername.setTvFocusableChange()
+        edtUsername.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                edtUsername.showSoftKey(this)
+        }
+        edtUsername.showSoftInputOnFocus = true
         edtUsername.addTextChangedListener(object : TextWatcher {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
                 viewModel.setNewName(s.toString())
@@ -59,6 +67,7 @@ class ProfileActivity : BaseActivity() {
         })
 
         //click listeners
+        btnUpdateProfile.setTvFocusableChange()
         btnUpdateProfile.setVidzyClickListener {
             viewModel.updateProfile(
                 getString(
@@ -68,15 +77,19 @@ class ProfileActivity : BaseActivity() {
             )
         }
 
+        editAvatar.setTvFocusableChange()
         editAvatar.setVidzyClickListener { showAvatarsDialog() }
 
+        btnBuySubscription.setTvFocusableChange()
         btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
+        btnLogout.setTvFocusableChange()
         btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
     }
 

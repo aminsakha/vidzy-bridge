@@ -83,9 +83,6 @@
                         app:lottie_speed="2"
                         app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/userAvatar" />
-                    <!--
-                                            android:padding="@dimen/margin_padding_tiny"
-                    -->
 
 
 
@@ -150,13 +147,13 @@
 
     </com.gigamole.library.ShadowLayout>
 
-    <!--    <com.airbnb.lottie.LottieAnimationView
+        <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/homeLoading"
             style="@style/LottieLoadingView"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />-->
+            app:layout_constraintTop_toTopOf="parent" />
 
 
     <!--ShowMore-->
@@ -172,11 +169,11 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:visibility="visible">
 
-        <!--        <com.airbnb.lottie.LottieAnimationView
+                <com.airbnb.lottie.LottieAnimationView
                     style="@style/Lottie"
                     android:layout_width="match_parent"
                     android:paddingBottom="@dimen/margin_padding_tiny"
-                    app:lottie_rawRes="@raw/anim_show_more" />-->
+                    app:lottie_rawRes="@raw/anim_show_more" />
 
     </FrameLayout>
 
