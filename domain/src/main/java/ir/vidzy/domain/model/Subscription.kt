@@ -36,3 +36,9 @@ data class SubscriptionRequest(
 ) {
     fun isConfirmed(): Boolean = status == "SUBSCRIPTION_CONFIRM"
 }
+
+
+data class UsageSubscriptionStatus(
+    val isCandidForPurchase:Boolean,
+    val isCandidForReserve:Boolean
+)

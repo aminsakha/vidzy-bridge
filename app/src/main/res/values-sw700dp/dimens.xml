@@ -94,6 +94,14 @@
     <item name="dialog_fit_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="dialog_fit_right_guideline_percent" format="float" type="dimen">0.85</item>
 
+    <!--    reservation dialogs-->
+    <item name="reservation_dialog_fit_top_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="reservation_dialog_fit_bottom_guideline_percent" format="float" type="dimen">0.85</item>
+    <item name="reservation_dialog_fit_left_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="reservation_dialog_fit_right_guideline_percent" format="float" type="dimen">0.8</item>
+    <item name="reservation_dialog_fit_left_guideline_percent_close_icon" format="float" type="dimen">0.15</item>
+    <item name="reservation_dialog_fit_top_guideline_percent_close_icon" format="float" type="dimen">0.25</item>
+
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">50dp</dimen>

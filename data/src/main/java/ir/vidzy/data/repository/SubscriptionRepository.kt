@@ -4,6 +4,7 @@ import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
@@ -105,6 +106,10 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         marketType: String
     ): Result<Boolean> {
         return subscriptionDataSource.saveWatchTime(entityId,watchTime, marketType)
+    }
+
+    override suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
+        return subscriptionDataSource.checkUserUsageSubscriptionStatus()
     }
 
 

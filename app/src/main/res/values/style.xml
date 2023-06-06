@@ -89,6 +89,30 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_fit_left_guideline_percent</item>
     </style>
 
+    <style name="GuideLine.Top.Dialog.Reservation">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Dialog.Reservation">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Dialog.Reservation">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Reservation">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_left_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Dialog.Reservation.Icon">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_left_guideline_percent_close_icon</item>
+    </style>
+
+    <style name="GuideLine.Top.Dialog.Reservation.Icon">
+        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_top_guideline_percent_close_icon</item>
+    </style>
+
     <!--Texts-->
 
     <style name="Text">

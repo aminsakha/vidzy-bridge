@@ -199,7 +199,6 @@
     <string name="subscription_premium_services_title_">subscription premium services title</string>
 
 
-
     <!--grid video list activity -->
     <string name="favourites_title">کارتون‌هایی که دوست داری</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
@@ -232,6 +231,13 @@
     <!--collection videos-->
     <string name="collection_page_title">. مجموعه ها</string>
 
+    <!-- reservation dialog -->
+    <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>
+    <string name="dialog_reservation_subscription_tittle">اشتراکت تا دو روز دیگه تموم میشه.</string>
+    <string name="dialog_reservation_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو رزرو کن.</string>
+    <string name="dialog_buy_subscription_button">خرید اشتراک</string>
+    <string name="dialog_buy_subscription_tittle">اشتراکت تموم شده.</string>
+    <string name="dialog_buy_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو بخر.</string>
 
 
 </resources>

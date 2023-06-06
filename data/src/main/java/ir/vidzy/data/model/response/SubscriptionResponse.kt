@@ -30,6 +30,11 @@ data class SubscriptionRequestItem(
     val paymentGatewayURL: String?
 )
 
+data class UsageSubscriptionStatusItem(
+    val isCandidForPurchase:Boolean,
+    val isCandidForReserve:Boolean
+)
+
 data class VoucherItem(
     val active: Boolean,
     val hash: String,

@@ -2,6 +2,7 @@ package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
@@ -77,5 +78,8 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
         iSubscriptionRepository.saveWatchTime(entityId, watchTime, marketType)
+
+    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
+        iSubscriptionRepository.checkUserUsageSubscriptionStatus()
 
 }

@@ -1,10 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PeriodType
-import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.Voucher
+import ir.vidzy.domain.model.*
 
 interface ISubscriptionRepository {
 
@@ -60,5 +57,7 @@ interface ISubscriptionRepository {
         watchTime: Long,
         marketType: String
     ): Result<Boolean>
+
+    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus>
 
 }

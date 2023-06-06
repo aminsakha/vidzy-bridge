@@ -38,6 +38,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
+        private const val PREF_USAGE_SUBSCRIPTION_STATUS = "Pref_usage_subscription_status"
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
@@ -162,6 +163,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             )
         }
 
+    /**
+     * user usage subscription status
+     */
+    var userEndSubscriptionDialogShowed: Boolean
+        get() = sharedPreferences.getBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, value)
+        }
 
     /**
      * Update

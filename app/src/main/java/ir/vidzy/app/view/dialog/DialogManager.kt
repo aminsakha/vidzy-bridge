@@ -136,6 +136,21 @@ object DialogManager {
         )
     }
 
+    fun showEndOrReservationDialog(
+        context: Context,
+        message: String,
+        tittle: String,
+        onAction: () -> Unit,
+        onClose: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ReservationDialog().setValues(
+                message, tittle, onAction, onClose
+            ), ""
+        )
+    }
+
     fun showNeedPremiumDialog(
         context: Context,
         message: String,
@@ -153,7 +168,6 @@ object DialogManager {
             ), ""
         )
     }
-
 
 
     fun showDownloadPageDialog(

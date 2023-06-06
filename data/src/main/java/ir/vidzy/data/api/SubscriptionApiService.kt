@@ -80,4 +80,9 @@ interface SubscriptionApiService {
         @Query("marketType") marketType : String,
     ): GenericResponse<Boolean>
 
+
+    @NeedAuthentication
+    @GET("api/admin/report/check-days-number-passed-related-to-subscription-status")
+    suspend fun checkUserUsageSubscriptionStatus():GenericResponse<UsageSubscriptionStatusItem>
+
 }

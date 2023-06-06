@@ -271,6 +271,13 @@ internal fun VoucherItem.toDomain(): Voucher {
     return Voucher(active, hash, name, discountPercentage)
 }
 
+internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
+    return UsageSubscriptionStatus(
+        isCandidForPurchase && !isEndDialogShowedBefore,
+        isCandidForReserve
+    )
+}
+
 /**
  * Promotion
  */

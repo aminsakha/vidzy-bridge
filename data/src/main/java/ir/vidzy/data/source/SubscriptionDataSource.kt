@@ -10,6 +10,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import javax.inject.Inject
 
@@ -59,7 +60,7 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
-                }?: kotlin.run {
+                } ?: kotlin.run {
                     setSubscriptionTimeLeft(0)
                 }
                 Result.Success(getSubscriptionTimeLeft())
@@ -231,6 +232,7 @@ class SubscriptionDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 resetVoucherPref()
+                vidzyPreferences.userEndSubscriptionDialogShowed = false
                 setSubscriptionTimeLeft(remainedTime)
                 Logger.d("remained Time is :  $remainedTime")
                 Result.Success(response.body.singleResult!!)
@@ -315,6 +317,31 @@ class SubscriptionDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 Result.Success(response.body.singleResult!!)
+            }
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
+        return when (val response = subscriptionApiService.checkUserUsageSubscriptionStatus()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    val isEndDialogShowedBefore = vidzyPreferences.userEndSubscriptionDialogShowed
+                    if (it.isCandidForPurchase && !isEndDialogShowedBefore)
+                        vidzyPreferences.userEndSubscriptionDialogShowed = true
+
+                    Result.Success(it.toDomain(isEndDialogShowedBefore))
+                } ?: kotlin.run {
+                    Result.Error(Error.Unknown)
+                }
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))

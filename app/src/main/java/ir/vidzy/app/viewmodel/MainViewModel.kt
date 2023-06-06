@@ -19,6 +19,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -54,6 +55,9 @@ class MainViewModel @Inject constructor(
     val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
+    //subscription
+    val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
+
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -67,6 +71,7 @@ class MainViewModel @Inject constructor(
         // set initial value
         isMute.value = false
         homeVideos.value = arrayListOf()
+        getUsageSubscriptionStatus()
     }
 
 
@@ -124,6 +129,19 @@ class MainViewModel @Inject constructor(
                 }
             }
             videosLoading.value = false
+        }
+    }
+
+    private fun getUsageSubscriptionStatus() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
+                is Result.Success -> {
+                    userUsageSubscriptionStatus.value = result.data
+                }
+                is Result.Error -> {
+                    Logger.d("Error , getting user usage subscription status ")
+                }
+            }
         }
     }
 

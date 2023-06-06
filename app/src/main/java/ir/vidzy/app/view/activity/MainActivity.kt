@@ -6,14 +6,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -259,6 +256,11 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.userUsageSubscriptionStatus.observe(this) {
+            if (it.isCandidForPurchase)
+                showEndSubscriptionDialog()
+        }
+
 
         viewModel.hasPremiumService.observe(this) {
             if (it)
@@ -396,6 +398,18 @@ class MainActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
+    }
+
+    private fun showEndSubscriptionDialog() {
+        DialogManager.showEndOrReservationDialog(
+            this,
+            getString(R.string.dialog_buy_subscription_description),
+            getString(R.string.dialog_buy_subscription_tittle), onAction = {
+                SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
+            }, onClose = {
+
+            }
+        )
     }
 
 
