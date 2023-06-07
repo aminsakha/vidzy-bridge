@@ -285,4 +285,8 @@ class MainViewModel @Inject constructor(
             }
         }
     }
+
+    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
+        storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
+    }
 }

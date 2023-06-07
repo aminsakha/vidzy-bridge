@@ -23,7 +23,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
@@ -32,6 +31,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
+import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
@@ -62,10 +62,8 @@ import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Timer
 import kotlin.math.roundToInt
@@ -118,10 +116,6 @@ class SingleStoryActivity : BaseActivity() {
         handleIntentData()
         initViews()
         initObservers()
-    }
-
-    private fun cleanDownloadData() {
-        viewModel.cleanDownloadData()
     }
 
     override fun onBackPressed() {
@@ -223,82 +217,11 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-
-                Log.d("OFFLINE", "download btn clicked ")
-                if (!viewModel.isLoggedIn()) {
-                    showLoginActivity(true)
-                    return@setStoryClickListener
-                }
-
-                val preferences = StoryPreferences(
-                    this@SingleStoryActivity.getSharedPreferences(
-                        "storyPreferences",
-                        MODE_PRIVATE
-                    )
-                )
-
-                lifecycleScope.launch(Dispatchers.IO) {
-
-                    val job = async { viewModel.isStoryAllowedToDownload(preferences.freeDownloadLimitCount) }
-                    val isAllowedToDownload = job.await()
-
-                    if (viewModel.isStoryExistInDownloadList()) {
-                        withContext(Dispatchers.Main) {
-                            Toaster.message(
-                                this@SingleStoryActivity,
-                                R.string.story_exist_in_download_list
-                            )
-                        }
-
-                    } else if (!isAllowedToDownload) {
-                        withContext(Dispatchers.Main) {
-
-                            val preferences = StoryPreferences(
-                                this@SingleStoryActivity.getSharedPreferences(
-                                    "storyPreferences",
-                                    MODE_PRIVATE
-                                )
-                            )
-                            Toaster.message(
-                                this@SingleStoryActivity,
-                                "نمیتونی بیشتر از ${preferences.freeDownloadLimitCount} تا قصه دانلود کنی!"
-//                                R.string.more_than_allowed_download_count
-                            )
-                        }
-
-                    } else {
-                        cleanDownloadData()
-
-                        DialogManager.showConfirmationDialogNewDesign(
-                            this@SingleStoryActivity,
-                            " میخوای این قصه رو دانلود کنی؟",
-                            onPositive = {
-
-                                val titleDownloadManager =
-                                    TitleDownloadManager(this@SingleStoryActivity)
-                                val audioUrl: String =
-                                    BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
-                                titleDownloadManager.downloadTitle(audioUrl,
-                                    viewModel.getStoryAudioTitle(),
-                                    object : TitleDownloadManager.DownloadListener {
-                                        override fun onDownloadComplete(file: File) {
-                                            Log.d("OFFLINE", "Title download completed")
-                                            downloadAndSaveStory()
-                                        }
-
-                                        override fun onDownloadFailed(errorMessage: String?) {
-                                            Log.d("OFFLINE", "File download failed")
-
-                                        }
-                                    })
-                            },
-                            onNegative = {})
-                    }
-                }
+                viewModel.downloadStory()
+                Log.d("DOWNLOAD", "download btn clicked ")
             }
 
             storiesSlider.setOnPageChanged {
-
                 CoroutineScope(Dispatchers.Main).launch {
                     binding.storyView.setShowMultiWindowTimeBar(false)
                 }
@@ -525,6 +448,44 @@ class SingleStoryActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        viewModel.showDownloadDialog.observe(this) { show ->
+            if (show) {
+                DialogManager.showConfirmationDialogNewDesign(
+                    this@SingleStoryActivity,
+                    resources.getString(R.string.want_to_download_story),
+                    onPositive = {
+
+                        val titleDownloadManager =
+                            TitleDownloadManager(this@SingleStoryActivity)
+                        val audioUrl: String =
+                            BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
+                        titleDownloadManager.downloadTitle(audioUrl,
+                            viewModel.getStoryAudioTitle(),
+                            object : TitleDownloadManager.DownloadListener {
+                                override fun onDownloadComplete(file: File) {
+                                    Log.d("DOWNLOAD", "Title download completed")
+                                    downloadAndSaveStory()
+                                }
+
+                                override fun onDownloadFailed(errorMessage: String?) {
+                                    Log.d("DOWNLOAD", "File download failed")
+
+                                }
+                            })
+                    },
+                    onNegative = {})
+            }
+        }
+
+        viewModel.showDownloadLimitToast.observe(this) { freeDownloadLimitCount ->
+            viewModel.messageEvent.value = MessageEvent(
+                getString(
+                    R.string.more_than_allowed_download_count,
+                    freeDownloadLimitCount.toString()
+                )
+            )
+        }
+
         viewModel.downloadStoryModel.observe(this) {
             it?.let {
                 val file = File(baseContext.filesDir.path)
@@ -585,6 +546,15 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
+            if (isLoading)
+                binding.loading.start()
+            else {
+                binding.loading.stop()
+                removeSystemUi(window)
+            }
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
             if (isLoading)
                 binding.loading.start()
             else {

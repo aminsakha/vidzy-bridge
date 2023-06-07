@@ -20,7 +20,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
-//        //free download limit count
+        //free download limit count
         private const val PREF_FREE_DOWNLOAD_LIMIT_COUNT = "Pref_free_download_limit_count"
 
         //promote updating metaData

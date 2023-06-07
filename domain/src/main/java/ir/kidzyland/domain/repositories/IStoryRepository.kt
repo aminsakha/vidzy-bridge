@@ -1,8 +1,12 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
+import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -88,7 +92,13 @@ interface IStoryRepository {
 
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
 
-    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean
+    suspend fun isStoryAllowedToDownload(): Boolean
+
+    suspend fun checkStoryAllowedToDownload(): DownloadLicense
 
     suspend fun cleanDownloadData()
+
+    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?)
+
+    fun getFreeDownloadLimitCount(): Int
 }

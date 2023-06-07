@@ -67,14 +67,14 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     override fun onCreate() {
         super.onCreate()
-        Logger.d("OFFLINE", "onCreate is called ")
+        Logger.d("DOWNLOAD", "onCreate is called ")
 
         downloadListener = this
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
-        Logger.d("OFFLINE", "onStartCommand is called ")
+        Logger.d("DOWNLOAD", "onStartCommand is called ")
 
         intent?.let {
 
@@ -175,8 +175,8 @@ class DownloadForegroundService : Service(), DownloadListener {
     }
 
     override fun onError(errorCode: Int, errorMessage: String) {
-        Logger.d("OFFLINE", "onError ,  errorCode is  :  $errorCode")
-        Logger.d("OFFLINE", "onError ,  errorMessage is  :  $errorMessage")
+        Logger.d("DOWNLOAD", "onError ,  errorCode is  :  $errorCode")
+        Logger.d("DOWNLOAD", "onError ,  errorMessage is  :  $errorMessage")
 
         if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
             Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
@@ -189,12 +189,12 @@ class DownloadForegroundService : Service(), DownloadListener {
     }
 
     override fun onDownloadCompleted(story: SingleStory) {
-        Logger.d("OFFLINE", "onDownloadCompleted , story model is :   ${story.persianName}")
+        Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
     }
 
     override fun onProgress(story: SingleStory, downloadedPercent: Int) {
         Logger.d(
-            "OFFLINE",
+            "DOWNLOAD",
             "onProgress , story model is :   ${story.persianName} and downloadPercent is :   $downloadedPercent"
         )
 
@@ -211,7 +211,7 @@ class DownloadForegroundService : Service(), DownloadListener {
             updateAsPausedStory(it)
         }
         super.onDestroy()
-        Logger.d("OFFLINE", "onDestroy is called ")
+        Logger.d("DOWNLOAD", "onDestroy is called ")
     }
 
     private fun downloadStoryFile(
@@ -226,8 +226,8 @@ class DownloadForegroundService : Service(), DownloadListener {
                     MODE_PRIVATE
                 )
             )
-            Logger.d("OFFLINE", "token is : ${preferences.userToken}")
-            Logger.d("OFFLINE", "link is :   ${story.downloadLink}")
+            Logger.d("DOWNLOAD", "token is : ${preferences.userToken}")
+            Logger.d("DOWNLOAD", "link is :   ${story.downloadLink}")
 
 
             val api = AppFactory.getApi("http://sandbox-offline-stream.pod.ir:80/")
@@ -255,7 +255,7 @@ class DownloadForegroundService : Service(), DownloadListener {
         storySize: Long
     ) {
 
-        Logger.d("OFFLINE", "get file from $offset with range $range ")
+        Logger.d("DOWNLOAD", "get file from $offset with range $range ")
 
         downloadJob = api.progressive(
             downloadLink,
@@ -270,7 +270,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     downloadRetryCounter = 0
                     resultArrays = resultArrays.plus(response.bytes())
 
-                    Logger.d("OFFLINE", "resultArrays size  is : ${resultArrays.size}")
+                    Logger.d("DOWNLOAD", "resultArrays size  is : ${resultArrays.size}")
 
                     offset += range
 
@@ -284,13 +284,13 @@ class DownloadForegroundService : Service(), DownloadListener {
 
                     if (offset >= storySize) {
                         Logger.d(
-                            "OFFLINE",
+                            "DOWNLOAD",
                             "offset is bigger than downloadStorySize and download is finished !"
                         )
                         saveFile(context, DownloadState.DOWNLOAD_COMPLETED)
                     } else if (offset + range >= storySize) {
                         range = storySize.toInt() - offset
-                        Logger.d("OFFLINE", "new range is : $range")
+                        Logger.d("DOWNLOAD", "new range is : $range")
                         getNewChunk(context, api, preferences, downloadLink, storySize)
                     } else {
                         getNewChunk(context, api, preferences, downloadLink, storySize)
@@ -299,8 +299,8 @@ class DownloadForegroundService : Service(), DownloadListener {
             ) { throwable: Throwable ->
                 if (throwable is HttpException) {
                     val exception = throwable as HttpException
-                    Logger.d("OFFLINE", "exception message is : ${exception.message()}")
-                    Logger.d("OFFLINE", "exception code is : ${exception.code()}")
+                    Logger.d("DOWNLOAD", "exception message is : ${exception.message()}")
+                    Logger.d("DOWNLOAD", "exception code is : ${exception.code()}")
                     when (val code = throwable.code()) {
                         NOTHING_FETCH_DATA_ERROR_CODE -> {
                             if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER)
@@ -317,7 +317,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                 when (val result = storyRepositoryUseCase.refreshToken()) {
                                     is Result.Success -> {
                                         Logger.d(
-                                            "OFFLINE",
+                                            "DOWNLOAD",
                                             "refreshTokenAndContinueDownloading Success , token is :  ${result.data}"
                                         )
                                         getNewChunk(
@@ -330,7 +330,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                     }
                                     is Result.Error -> {
                                         Logger.d(
-                                            "OFFLINE",
+                                            "DOWNLOAD",
                                             "refreshTokenAndContinueDownloading failed , message is :  ${result.error}"
                                         )
                                         downloadListener.onError(
@@ -375,7 +375,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     }
                 } else {
                     Logger.d(
-                        "OFFLINE",
+                        "DOWNLOAD",
                         "exception is  not HttpException , message is : ${throwable.message}"
                     )
                     saveFile(context, DownloadState.HAS_ERROR)
@@ -385,16 +385,16 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     private fun saveFile(context: Context, downloadState: DownloadState) {
         val file = File("${context.filesDir.path}/${downloadingStory!!.audioFile}")
-        Logger.d("OFFLINE", "file write pass is :   ${context.filesDir.path} ")
+        Logger.d("DOWNLOAD", "file write pass is :   ${context.filesDir.path} ")
 
         try {
             if (!file.exists()) {
                 file.createNewFile()
-                Logger.d("OFFLINE", "file write is created ! ")
+                Logger.d("DOWNLOAD", "file write is created ! ")
             }
             val fos = FileOutputStream(file)
             fos.write(resultArrays)
-            Logger.d("OFFLINE", "file write is written  ! ")
+            Logger.d("DOWNLOAD", "file write is written  ! ")
             fos.close()
             CoroutineScope(Dispatchers.IO).launch {
 
@@ -426,7 +426,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         } else DOWNLOAD_COMMAND_RESUME
 
                         Logger.d(
-                            "OFFLINE",
+                            "DOWNLOAD",
                             "Next Video command is :   $command and its name is :   ${it.persianName}"
                         )
 
@@ -442,11 +442,11 @@ class DownloadForegroundService : Service(), DownloadListener {
                         )
 
                     } ?: kotlin.run {
-                        Logger.d("OFFLINE", "There is no next video !")
+                        Logger.d("DOWNLOAD", "There is no next video !")
                         downloadingStory = null
                         downloadJob?.dispose()
                         Logger.d(
-                            "OFFLINE",
+                            "DOWNLOAD",
                             "downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}"
                         )
                         delay(100)
@@ -457,7 +457,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     downloadListener.onError(22, "Could not update model as downloaded !")
             }
         } catch (e: Exception) {
-            Logger.d("OFFLINE", "file write Exception is :  ${e.message}")
+            Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
         }
     }
 

@@ -1,5 +1,6 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
@@ -92,8 +93,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
 
-    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
-        return iStoryRepository.isStoryAllowedToDownload(allowedCount)
+    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
+        return iStoryRepository.checkStoryAllowedToDownload()
     }
 
     suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
@@ -102,5 +103,13 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun cleanDownloadData() {
         iStoryRepository.cleanDownloadData()
+    }
+
+    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
+        iStoryRepository.updateDownloadLimitCount(freeDownloadLimitCount)
+    }
+
+    fun getFreeDownloadLimitCount(): Int {
+       return iStoryRepository.getFreeDownloadLimitCount()
     }
 }

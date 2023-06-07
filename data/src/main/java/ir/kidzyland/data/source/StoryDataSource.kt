@@ -8,6 +8,7 @@ import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
+import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
@@ -87,7 +88,7 @@ class StoryDataSource @Inject constructor(
     suspend fun searchForStory(
         page: Int, name: String
     ): Result<List<SingleStory>> {
-        return when (val result =remoteStoryDataSource.searchForStory(page, name)) {
+        return when (val result = remoteStoryDataSource.searchForStory(page, name)) {
             is Result.Success -> {
                 updateItemsDownloadState(result.data)
                 result
@@ -311,11 +312,28 @@ class StoryDataSource @Inject constructor(
         allDownloadedIds.addAll(cachedStoryDataSource.getAllDownloadedEntityIds())
     }
 
-    suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
-       return cachedStoryDataSource.isStoryAllowedToDownload(allowedCount)
+    suspend fun isStoryAllowedToDownload(): Boolean {
+        return cachedStoryDataSource.isStoryAllowedToDownload(storyPreferences.freeDownloadLimitCount)
     }
 
-    suspend fun cleanDownloadData(){
+    suspend fun cleanDownloadData() {
         cachedStoryDataSource.cleanDownloadData()
+    }
+
+    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
+        return DownloadLicense(
+            cachedStoryDataSource.isStoryAllowedToDownload(storyPreferences.freeDownloadLimitCount),
+            storyPreferences.freeDownloadLimitCount
+        )
+    }
+
+    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
+        if (freeDownloadLimitCount != null) {
+            storyPreferences.freeDownloadLimitCount = freeDownloadLimitCount
+        }
+    }
+
+    fun getFreeDownloadLimitCount(): Int {
+        return storyPreferences.freeDownloadLimitCount
     }
 }

@@ -130,14 +130,14 @@ class CachedStoryDataSource @Inject constructor(
     }
 
     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
-        return allowedCount >= downloadedStoryDAO.getAll().size
+        return allowedCount > downloadedStoryDAO.getAll().size
     }
 
-    suspend fun cleanDownloadData(){
+    suspend fun cleanDownloadData() {
         val stories = downloadedStoryDAO.getAll()
 
-        for (story in stories){
-            if (story.downloadState != DownloadState.DOWNLOAD_COMPLETED.toInt()){
+        for (story in stories) {
+            if (story.downloadState != DownloadState.DOWNLOAD_COMPLETED.toInt()) {
                 deleteDownloadedStory(story.toDomain())
             }
         }
