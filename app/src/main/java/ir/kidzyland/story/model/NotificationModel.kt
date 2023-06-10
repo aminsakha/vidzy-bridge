@@ -11,8 +11,7 @@ class NotificationModel(
     val link: String?,
     val image: Bitmap?,
     val messageId: Long
-) {
-}
+)
 
 enum class NotificationType {
     ALERT, LINK, DOWNLOAD

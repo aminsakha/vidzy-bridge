@@ -1,48 +1,50 @@
 package ir.kidzyland.story.notification
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.view.activity.SplashActivity
+import javax.inject.Inject
 
-object NotificationManager {
+class NotificationManager @Inject constructor(
+    private val context: Context,
+    private val notificationCompatBuilder: NotificationCompat.Builder,
+    private val notificationManagerCompat: NotificationManagerCompat
+) {
 
-    private const val CHANNEL_NAME = "Parandeh Notification"
-    private const val CHANNEL_ID = BuildConfig.APPLICATION_ID + ".Notification"
-    private const val CHANNEL_DESCRIPTION = "Parandeh Notification channel"
+    companion object const {
+        val CHANNEL_NAME = "Parandeh Notification"
+        val CHANNEL_ID = BuildConfig.APPLICATION_ID + ".Notification"
+        val CHANNEL_DESCRIPTION = "Parandeh Notification channel"
+        val DOWNLOAD_NOTIFICATION_ID = 123
+        val DAILY_NOTIFICATION_ID = 1
+    }
 
-    private const val DAILY_NOTIFICATION_ID = 1
 
     private val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         PendingIntent.FLAG_IMMUTABLE
     else
         PendingIntent.FLAG_UPDATE_CURRENT
 
-    private lateinit var notificationManager: NotificationManager
-
-    private lateinit var downloadNotification: NotificationCompat.Builder
-
     /**
      *  init notification manager and create channel if not exists
      */
-    private fun createNotificationChannel(context: Context) {
-        notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
+    private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = notificationManager.getNotificationChannel(CHANNEL_ID)
+            val channel = notificationManagerCompat.getNotificationChannel(CHANNEL_ID)
             // check channel already build or not
             if (channel != null)
                 return
@@ -56,64 +58,66 @@ object NotificationManager {
             notificationChannel.lightColor = Color.GREEN
             notificationChannel.enableVibration(true)
             notificationChannel.description = CHANNEL_DESCRIPTION
-            notificationManager.createNotificationChannel(notificationChannel)
+            notificationManagerCompat.createNotificationChannel(notificationChannel)
         }
     }
 
     /**
      * Build a notification with our data
      */
-    private fun buildNotification(
-        context: Context,
-        title: String,
-        message: String,
-        smallIcon: Int = R.mipmap.ic_notification_small,
-        largeIcon: Bitmap? = null,
-        pendingIntent: PendingIntent
-    ): NotificationCompat.Builder {
+    fun buildNotification(
+        notificationModel: NotificationModel,
+        smallIcon: Int = R.drawable.ic_parande_square,
+    ): Notification {
 
+        createNotificationChannel()
         // create large icon for notification
-        var notificationIcon = largeIcon
+        var notificationIcon = notificationModel.image
         if (notificationIcon == null) {
-            notificationIcon = BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_square)
+            notificationIcon =
+                BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_square)
         }
 
-        return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(smallIcon)
-            .setLargeIcon(notificationIcon)
-            .setContentTitle(title)
-            .setContentText(message)
-            .setContentIntent(pendingIntent)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+        notificationCompatBuilder.setSmallIcon(smallIcon).priority =
+            NotificationCompat.PRIORITY_HIGH
+
+        if (notificationModel.type == NotificationType.DOWNLOAD) {
+            return notificationCompatBuilder
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setContentTitle(R.string.story_is_downloading.toString())
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .build()
+
+        } else {
+            return notificationCompatBuilder
+                .setLargeIcon(notificationIcon)
+                .setContentTitle(notificationModel.title)
+                .setContentText(notificationModel.message)
+                .setContentIntent(createIntentFormNotificationModel(notificationModel))
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
+                .build()
+        }
     }
 
     /**
      * Show received notification from backend
      */
     fun showNotification(
-        context: Context,
         notificationModel: NotificationModel,
     ) {
-        createNotificationChannel(context)
-
-        val notification = buildNotification(
-            context = context,
-            title = notificationModel.title,
-            message = notificationModel.message,
-            largeIcon = notificationModel.image,
-            pendingIntent = createIntentFormNotification(context, notificationModel)
-        ).build()
-        notificationManager.notify(DAILY_NOTIFICATION_ID, notification)
+        notificationManagerCompat.notify(
+            DAILY_NOTIFICATION_ID,
+            buildNotification(notificationModel)
+        )
     }
 
-    private fun createIntentFormNotification(
-        context: Context,
+    private fun createIntentFormNotificationModel(
         notificationModel: NotificationModel
     ): PendingIntent {
         val intent = when (notificationModel.type) {
             NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
-            NotificationType.DOWNLOAD  -> Intent()
+            NotificationType.DOWNLOAD -> Intent()
             else -> Intent(context, SplashActivity::class.java)
         }
 
@@ -125,66 +129,20 @@ object NotificationManager {
         )
     }
 
-    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String) {
-        if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
-            downloadNotification.setProgress(100, updatedValue, false)
-                .setOnlyAlertOnce(true)
-            notificationManager.notify(DAILY_NOTIFICATION_ID, downloadNotification.build());
-
-            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
-            downloadNotification.setContentTitle(" $show    $newTitle")
-        }
-    }
-
-    fun getDownloadNotification(
-        context: Context,
-        notificationModel: NotificationModel
-    ): NotificationCompat.Builder {
-        return if (::downloadNotification.isInitialized) {
-            downloadNotification
-        } else {
-            createNotificationChannel(context)
-
-            downloadNotification = buildNotification(
-                context = context,
-                title = notificationModel.title,
-                message = notificationModel.message,
-                largeIcon = notificationModel.image,
-                pendingIntent = createIntentFormNotification(context, notificationModel)
-            )
-
-            downloadNotification
-        }
-    }
-
-
-    /**
-     * Daily Notification create / cancel
-     */
-/*    fun showDailyNotification(context: Context) {
-        createNotificationChannel(context)
-
-        // create intent
-        val intent = Intent(context, SplashActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            DAILY_NOTIFICATION_ID,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT
+    fun updateDownloadNotificationProgressBar(
+        updatedValue: Int,
+        all: Long,
+        downloaded: Long,
+        newTitle: String
+    ) {
+        notificationCompatBuilder.setProgress(100, updatedValue, false)
+            .setOnlyAlertOnce(true)
+        notificationManagerCompat.notify(
+            DOWNLOAD_NOTIFICATION_ID,
+            notificationCompatBuilder.build()
         )
 
-        val builder = buildNotification(
-            context = context,
-            title = context.getString(R.string.daily_notification_title),
-            message = context.getString(R.string.daily_notification_message),
-            pendingIntent = pendingIntent
-        )
-        notificationManager.notify(DAILY_NOTIFICATION_ID, builder.build())
+        val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
+        notificationCompatBuilder.setContentTitle(" $show    $newTitle")
     }
-
-    fun cancelDailyNotification(context: Context) {
-        createNotificationChannel(context)
-        notificationManager.cancel(DAILY_NOTIFICATION_ID)
-    }*/
-
 }
