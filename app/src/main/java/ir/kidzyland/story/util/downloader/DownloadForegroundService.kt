@@ -1,13 +1,10 @@
 package ir.kidzyland.story.util.downloader
 
-import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.widget.Toast
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationCompat.PRIORITY_MIN
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.disposables.Disposable
@@ -18,10 +15,11 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
@@ -46,17 +44,16 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class DownloadForegroundService : Service(), DownloadListener {
 
+    @Inject
+    lateinit var notificationManager: NotificationManager
 
     var offset = 0
     var range = DOWNLOAD_RANGE
     var resultArrays: ByteArray = byteArrayOf()
 
-    //    var storySize: Long = 0
     var downloadingStory: SingleStory? = null
 
-    lateinit var downloadListener: DownloadListener
-    lateinit var notificationBuilder: NotificationCompat.Builder
-    lateinit var downloadNotification: Notification
+    private val downloadListener: DownloadListener = this
 
     var downloadJob: Disposable? = null
 
@@ -68,8 +65,6 @@ class DownloadForegroundService : Service(), DownloadListener {
     override fun onCreate() {
         super.onCreate()
         Logger.d("DOWNLOAD", "onCreate is called ")
-
-        downloadListener = this
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -130,30 +125,20 @@ class DownloadForegroundService : Service(), DownloadListener {
                 } else {
                     downloadingStory = tempSingleStory
 
-                    notificationBuilder =
-                        ir.kidzyland.story.notification.NotificationManager.getDownloadNotification(
-                            applicationContext, NotificationModel(
-                                NotificationType.DOWNLOAD,
-                                12,
-                                1,
-                                "",
-                                "",
-                                null,
-                                null,
-                                123
-                            )
-                        )
+                    val notificationModel = NotificationModel(
+                        NotificationType.DOWNLOAD,
+                        DOWNLOAD_NOTIFICATION_ID.toLong(),
+                        1,
+                        "",
+                        "",
+                        null,
+                        null,
+                        123
+                    )
 
-                    notificationBuilder.setOnlyAlertOnce(true)
-
-                    downloadNotification = notificationBuilder.setOngoing(true)
-                        .setSmallIcon(R.drawable.ic_parande_square)
-                        .setContentTitle("در حال دانلود ...")
-                        .setPriority(PRIORITY_MIN)
-                        .setCategory(Notification.CATEGORY_SERVICE)
-                        .build()
-
-                    startForeground(1, downloadNotification)
+                    val notification = notificationManager.buildNotification(notificationModel)
+//                        notificationManager.getDownloadNotification()
+                    startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
                     downloadStoryFile(applicationContext, downloadingStory!!)
                 }
             } else {
@@ -198,7 +183,7 @@ class DownloadForegroundService : Service(), DownloadListener {
             "onProgress , story model is :   ${story.persianName} and downloadPercent is :   $downloadedPercent"
         )
 
-        ir.kidzyland.story.notification.NotificationManager.updateDownloadNotificationProgressBar(
+        notificationManager.updateDownloadNotificationProgressBar(
             downloadedPercent,
             story.size!!,
             downloadedPercent * story.size!! / 100,
@@ -312,6 +297,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                 "دریافت ویدیو با مشکل مواجه شده است "
                             )
                         }
+
                         DownloadConstants.TOKEN_EXPIRED -> {
                             CoroutineScope(Dispatchers.IO).launch {
                                 when (val result = storyRepositoryUseCase.refreshToken()) {
@@ -328,6 +314,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                             storySize
                                         )
                                     }
+
                                     is Result.Error -> {
                                         Logger.d(
                                             "DOWNLOAD",
@@ -338,6 +325,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                                             "token expired !! "
                                         )
                                     }
+
                                     else -> {
 
                                     }
@@ -405,12 +393,15 @@ class DownloadForegroundService : Service(), DownloadListener {
                             downloadingStory!!
                         )
                     }
+
                     DownloadState.IS_PAUSED -> {
                         storyRepositoryUseCase.updateAsPausedStory(downloadingStory!!)
                     }
+
                     DownloadState.HAS_ERROR -> {
                         storyRepositoryUseCase.updateAsErrorStory(downloadingStory!!)
                     }
+
                     else -> {
                         true
                     }
