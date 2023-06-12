@@ -33,7 +33,6 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
-import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
 import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
@@ -90,17 +89,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleUiForLowMemoryDevices() {
-        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
-            binding.bgAnim.stop()
-            binding.bgAnim.gone()
-            binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
-            binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
-            binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
-            binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
-        } else {
-            binding.bgAnim.show()
-            binding.bgAnim.start()
-        }
+//        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
+//            binding.bgAnim.stop()
+//            binding.bgAnim.gone()
+        binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
+        binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
+        binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
+        binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
+//        } else {
+//            binding.bgAnim.show()
+//            binding.bgAnim.start()
+//        }
     }
 
     override fun onNewIntent(intent: Intent?) {

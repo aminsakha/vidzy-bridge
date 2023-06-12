@@ -61,20 +61,20 @@
                     app:srcCompat="@drawable/bg_main_no_anim_4"
                     tools:visibility="visible" />
 
-
             </LinearLayout>
 
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/bgAnim"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:adjustViewBounds="true"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:lottie_loop="true" />
+<!--            <com.airbnb.lottie.LottieAnimationView-->
+<!--                android:id="@+id/bgAnim"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="match_parent"-->
+<!--                android:adjustViewBounds="true"-->
+<!--                android:visibility="gone"-->
+<!--                app:lottie_rawRes="@raw/just_motion"-->
+<!--                app:layout_constraintBottom_toBottomOf="parent"-->
+<!--                app:layout_constraintEnd_toEndOf="parent"-->
+<!--                app:layout_constraintStart_toStartOf="parent"-->
+<!--                app:layout_constraintTop_toTopOf="parent"-->
+<!--                app:lottie_loop="true" />-->
 
 
             <androidx.appcompat.widget.AppCompatImageView
