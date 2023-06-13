@@ -15,6 +15,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
@@ -129,7 +130,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                         NotificationType.DOWNLOAD,
                         DOWNLOAD_NOTIFICATION_ID.toLong(),
                         1,
-                        "",
+                        getString(R.string.story_is_downloading),
                         "",
                         null,
                         null,
@@ -137,7 +138,6 @@ class DownloadForegroundService : Service(), DownloadListener {
                     )
 
                     val notification = notificationManager.buildNotification(notificationModel)
-//                        notificationManager.getDownloadNotification()
                     startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
                     downloadStoryFile(applicationContext, downloadingStory!!)
                 }

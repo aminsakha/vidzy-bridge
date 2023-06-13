@@ -78,22 +78,21 @@ class NotificationManager @Inject constructor(
                 BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_square)
         }
 
-        notificationCompatBuilder.setSmallIcon(smallIcon).priority =
-            NotificationCompat.PRIORITY_HIGH
+        notificationCompatBuilder.setSmallIcon(smallIcon)
+            .setContentTitle(notificationModel.title)
+            .setContentText(notificationModel.message)
+            .priority = NotificationCompat.PRIORITY_HIGH
 
-        if (notificationModel.type == NotificationType.DOWNLOAD) {
-            return notificationCompatBuilder
+        return if (notificationModel.type == NotificationType.DOWNLOAD) {
+            notificationCompatBuilder
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
-                .setContentTitle(R.string.story_is_downloading.toString())
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .build()
 
         } else {
-            return notificationCompatBuilder
+            notificationCompatBuilder
                 .setLargeIcon(notificationIcon)
-                .setContentTitle(notificationModel.title)
-                .setContentText(notificationModel.message)
                 .setContentIntent(createIntentFormNotificationModel(notificationModel))
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .build()

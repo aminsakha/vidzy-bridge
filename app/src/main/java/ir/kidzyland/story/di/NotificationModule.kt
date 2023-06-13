@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.notification.NotificationManager.Companion.CHANNEL_ID
 import javax.inject.Singleton
 
 @Module
@@ -21,7 +22,7 @@ object NotificationModule {
         @ApplicationContext context: Context
 
     ): NotificationCompat.Builder {
-        return NotificationCompat.Builder(context, "Main Channel ID")
+        return NotificationCompat.Builder(context, CHANNEL_ID)
     }
 
     @Singleton
