@@ -19,6 +19,7 @@ import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.notification.NotificationManager.Companion.DAILY_NOTIFICATION_ID
 import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
@@ -47,6 +48,9 @@ class DownloadForegroundService : Service(), DownloadListener {
     @Inject
     lateinit var notificationManager: NotificationManager
 
+    @Inject
+    lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
+
     var offset = 0
     var range = DOWNLOAD_RANGE
     var resultArrays: ByteArray = byteArrayOf()
@@ -57,8 +61,6 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     var downloadJob: Disposable? = null
 
-    @Inject
-    lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
 
     private var downloadRetryCounter = 0
 
@@ -241,6 +243,8 @@ class DownloadForegroundService : Service(), DownloadListener {
     ) {
 
         Logger.d("DOWNLOAD", "get file from $offset with range $range ")
+
+        storyRepositoryUseCase.getNewChunk(downloadLink,"$offset-$range" )
 
         downloadJob = api.progressive(
             downloadLink,

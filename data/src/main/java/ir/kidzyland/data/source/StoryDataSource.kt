@@ -336,4 +336,9 @@ class StoryDataSource @Inject constructor(
     fun getFreeDownloadLimitCount(): Int {
         return storyPreferences.freeDownloadLimitCount
     }
+
+    fun getNewChunk(url: String, range: String): Result<ByteArray>? {
+
+        return remoteStoryDataSource.getNewChunk(url, range)
+    }
 }

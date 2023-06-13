@@ -66,11 +66,11 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".view.activity.OfflineModeActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
+<!--        <activity-->
+<!--            android:name=".view.activity.OfflineModeActivity"-->
+<!--            android:exported="false"-->
+<!--            android:launchMode="singleTop"-->
+<!--            android:screenOrientation="landscape" />-->
 
         <activity
             android:name=".view.activity.DownloadActivity"

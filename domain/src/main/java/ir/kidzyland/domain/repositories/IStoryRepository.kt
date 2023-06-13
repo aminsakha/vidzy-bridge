@@ -101,4 +101,6 @@ interface IStoryRepository {
     fun updateDownloadLimitCount(freeDownloadLimitCount: Int?)
 
     fun getFreeDownloadLimitCount(): Int
+
+    fun getNewChunk(url: String, range: String): Result<ByteArray>?
 }

@@ -1,5 +1,6 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -110,6 +111,10 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     }
 
     fun getFreeDownloadLimitCount(): Int {
-       return iStoryRepository.getFreeDownloadLimitCount()
+        return iStoryRepository.getFreeDownloadLimitCount()
+    }
+
+    fun getNewChunk(url: String, range: String): Result<ByteArray>? {
+        return iStoryRepository.getNewChunk(url, range)
     }
 }
