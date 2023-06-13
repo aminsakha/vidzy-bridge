@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.fragment
 
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -8,6 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
@@ -20,10 +23,14 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
+import kotlinx.android.synthetic.main.fragment_login_enter_phone.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -119,7 +126,14 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
             stream?.link?.let { link ->
 
+                changeAdsState(
+                    viewModel.hasAdVideo,
+                    stream.advertisement?.actionLink != null,
+                    stream.advertisement?.isSkippable
+                )
+
                 videoPlayer?.release()
+                val playLink = if (viewModel.hasAdVideo) stream.advertisement?.link else link
 
                 // Create a data source factory.
                 val headersMap: MutableMap<String, String> = HashMap()
@@ -129,10 +143,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
                 // Create a HLS media source pointing to a playlist uri.
                 val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
-                    .createMediaSource(MediaItem.fromUri(stream.link!!))
-
-
-
+                    .createMediaSource(MediaItem.fromUri(playLink!!))
 
                 fragmentContext?.let {
 
@@ -181,17 +192,46 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+            viewModel.apply {
+                if (hasAdVideo)
+                    changeAdsState(
+                        visibility == View.VISIBLE,
+                        videoStream.advertisement?.actionLink != null,
+                        videoStream.advertisement?.isSkippable
+                    )
+            }
         }
 
 
-        viewModel.isDownloadedVideo.observe(requireActivity()){  isDownloaded->
+        viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
             if (isDownloaded)
                 exo_quality.gone()
             else
                 exo_quality.show()
         }
+
         exo_quality.setOnClickListener {
             initPopupQuality()
+        }
+
+        skippAdsButton.setVidzyClickListener {
+            viewModel.apply {
+                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement!=null && videoStream.advertisement!!.isSkippable) {
+                    videoPlayer?.release()
+                    startLoading()
+                    viewModelScope.launch {
+//                        delay(1000)
+                        hasAdVideo = false
+                    }
+                    hlsStream.value = videoStream
+                }
+            }
+        }
+
+        actionLinkButton.setVidzyClickListener {
+            viewModel.apply {
+                adsActionLink.value = hlsStream.value?.advertisement?.actionLink
+            }
         }
 
     }
@@ -222,10 +262,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         }
 
         val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            requireContext(),
-            getString(R.string.video_qualitySelector),
-            videoPlayer!!,
-            videoRenderer
+            requireContext(), getString(R.string.video_qualitySelector),
+            trackSelector as DefaultTrackSelector, videoRenderer
         )
         trackSelectionDialogBuilder.setTrackNameProvider {
             // Override function getTrackName
@@ -234,6 +272,39 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         val trackDialog = trackSelectionDialogBuilder.build()
         trackDialog.show()
     }
+
+    private fun shakeSkipButton() {
+        try {
+            YoYo.with(Techniques.Shake).duration(2000).playOn(skippAdsButton)
+            YoYo.with(Techniques.Shake).duration(2000).playOn(actionLinkButton)
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun changeAdsState(
+        hasAdVideo: Boolean,
+        showActionLinkButton: Boolean,
+        isSkippable: Boolean?
+    ) {
+        if (hasAdVideo) {
+            skippAdsButton.show()
+            shakeSkipButton()
+            if (showActionLinkButton)
+                actionLinkButton.show()
+
+            isSkippable?.let {
+                if (!it) {
+                    skippAdsButton.gone()
+                }else{
+                    skippAdsButton.show()
+                }
+            }
+        } else {
+            skippAdsButton.gone()
+            actionLinkButton.gone()
+        }
+    }
+
 
     private fun isVideoRenderer(
         mappedTrackInfo: MappingTrackSelector.MappedTrackInfo,
@@ -277,12 +348,12 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                 if (hasAdVideo) {
                     if (isVideoStreamInitialized) {
                         videoPlayer?.release()
-                        hlsStream.value = videoStream
-
                         viewModelScope.launch {
-                            delay(1500)
+//                            delay(1500)
                             hasAdVideo = false
                         }
+                        hlsStream.value = videoStream
+
                     }
                 } else {
                     // play next video
@@ -290,4 +361,5 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                 }
             }
     }
+
 }

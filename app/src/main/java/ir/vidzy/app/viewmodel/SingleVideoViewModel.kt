@@ -4,6 +4,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.SimpleExoPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
@@ -60,7 +61,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
-    var hlsVideoPlayer: SimpleExoPlayer? = null
+    var hlsVideoPlayer: ExoPlayer? = null
 
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
@@ -71,6 +72,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     var hlsStream: MutableLiveData<Stream> = MutableLiveData()
+    var adsActionLink: MutableLiveData<String?> = MutableLiveData()
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -415,12 +417,11 @@ class SingleVideoViewModel @Inject constructor(
 
                     result.data.advertisement?.let {
                         hasAdVideo = true
-                        hlsStream.value = it
                         videoStream = result.data
                     } ?: kotlin.run {
                         hasAdVideo = false
-                        hlsStream.value = result.data
                     }
+                    hlsStream.value = result.data
 
                     if (videoModel.type == ProductType.Film)
                         startPremiumTimer()

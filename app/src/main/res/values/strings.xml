@@ -157,6 +157,9 @@
     <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
+    <string name="video_downloaded_is_playing">این کارتون رو از قبل دانلود کردی، برای همین به صورت آفلاین و بدون مصرف اینترنت داری تماشا میکنیش</string>
+    <string name="single_skipp_ads">رد کردن تبلیغات</string>
+    <string name="single_action_link">ورود به لینک تبلیغ</string>
 
 
     <!--Subscription-->
@@ -238,6 +241,11 @@
     <string name="dialog_buy_subscription_button">خرید اشتراک</string>
     <string name="dialog_buy_subscription_tittle">اشتراکت تموم شده.</string>
     <string name="dialog_buy_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو بخر.</string>
+
+    <!--need premium dialog-->
+    <string name="dialog_need_premium_tittle">تماشای رایگان روزانه ات به پایان رسیده است.</string>
+    <string name="dialog_need_premium_description">می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟</string>
+
 
 
 </resources>

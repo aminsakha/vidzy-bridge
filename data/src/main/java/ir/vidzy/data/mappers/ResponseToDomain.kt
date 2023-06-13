@@ -183,12 +183,13 @@ internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Str
         userToken,
         videoHash,
         defaultQuality,
-        consumLink,
-        produceLink,
-        manifest,
         link,
-        advertisement?.toDomain(userToken, defaultQuality)
+        advertisement?.toDomain()
     )
+
+internal fun StreamAdsItem.toDomain(): StreamAds {
+    return StreamAds(videoHash, link, isSkippable, actionLink)
+}
 
 internal fun StreamStateItem.toDomain(): StreamState {
     val streamType: StreamType =

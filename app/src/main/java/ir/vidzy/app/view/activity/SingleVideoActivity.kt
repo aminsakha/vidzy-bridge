@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -52,6 +53,7 @@ import kotlinx.android.synthetic.main.activity_single_video.videoImage
 import kotlinx.android.synthetic.main.activity_single_video.videoLoading
 import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import kotlinx.android.synthetic.main.activity_single_video_alt.*
+import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.coroutines.launch
 
 
@@ -402,10 +404,29 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        viewModel.adsActionLink.observe(this) { link ->
+            link?.let {
+                if (it.isNotEmpty()) {
+                    if (link.contains(DEEPLINK_DOMAIN)) {
+                        handleDeepLink(it, Uri.parse(it), {})
+                    } else {
+                        openUrlInBrowser(it)
+                    }
+                }
+            }
+        }
+
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
             viewModel.apply { setVideo(videoModel) }
-            if (isDownloaded)
+            if (isDownloaded) {
                 setPlayingState()
+                Toaster.message(
+                    this,
+                    R.string.video_downloaded_is_playing,
+                    Toast.LENGTH_LONG,
+                    false
+                )
+            }
         }
 
         viewModel.hasPremiumService.observe(this) {
@@ -421,8 +442,8 @@ class SingleVideoActivity : BaseActivity() {
                     viewModel.isVideoExistInDownloadList()
                 else
                     DialogManager.showNeedPremiumDialog(this,
-                        "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
-                        "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
+                        getString(R.string.dialog_need_premium_description),
+                        getString(R.string.dialog_need_premium_tittle),
 
                         onAction = {
                             SubscriptionActivity.showSubscription(
@@ -528,8 +549,8 @@ class SingleVideoActivity : BaseActivity() {
             if (it) {
                 setLockedState()
                 DialogManager.showNeedPremiumDialog(this,
-                    "می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟",
-                    "مدت زمان تماشای رایگان روزانه ات به پایان رسیده است.",
+                    getString(R.string.dialog_need_premium_description),
+                    getString(R.string.dialog_need_premium_tittle),
 
                     onAction = {
                         SubscriptionActivity.showSubscription(

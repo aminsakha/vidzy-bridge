@@ -1,0 +1,13 @@
+package ir.vidzy.data.model.response
+
+import com.google.gson.annotations.SerializedName
+
+data class StreamAdsItem(
+    @SerializedName("m3u8Link")
+    val link: String,
+    val videoHash: String,
+    val isSkippable: Boolean,
+    @SerializedName("link")
+    val actionLink: String?
+
+)
