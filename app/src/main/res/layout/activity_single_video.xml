@@ -38,6 +38,7 @@
         android:layout_height="0dp"
         android:scaleType="centerInside"
         android:visibility="gone"
+        android:layout_margin="@dimen/margin_padding_very_tiny"
         app:layout_constraintRight_toRightOf="@id/downloadBtn"
         app:layout_constraintLeft_toLeftOf="@id/downloadBtn"
         app:layout_constraintBottom_toBottomOf="@id/downloadBtn"

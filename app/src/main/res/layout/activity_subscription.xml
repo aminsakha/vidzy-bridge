@@ -18,7 +18,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton.Small"
+        style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_back_button"
@@ -27,7 +27,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnSubscriptionClose"
-        style="@style/ImageButton.Small"
+        style="@style/ImageButton"
         android:layout_marginTop="@dimen/margin_padding_xSmall"
         android:layout_marginRight="@dimen/margin_padding_small"
         app:ib_icon="@drawable/ic_close_white"

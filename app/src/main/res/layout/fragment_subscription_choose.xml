@@ -24,7 +24,7 @@
             android:layout_gravity="center"
             android:fadingEdge="horizontal"
             android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
-            android:layout_marginTop="@dimen/margin_padding_xxxLarge"
+            android:layout_marginTop="@dimen/margin_padding_xxxxLarge"
             android:layout_marginBottom="@dimen/margin_padding_xxxLarge"
             android:layout_marginLeft="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_small"
