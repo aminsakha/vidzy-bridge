@@ -1,5 +1,6 @@
 package ir.kidzyland.data.source.remote
 
+import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
@@ -572,5 +573,21 @@ class RemoteStoryDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    fun getNewChunk(url: String, range: String):Result<ByteArray>? {
+
+       when( val response =   storyApiService.progressive(url, range, storyPreferences.userToken) ) {
+          is NetworkResponse.Success  -> {
+              Log.d("Bee", "getNewChunk: Successssssssssssssssssssssl \n")
+              Log.d("Bee", "getNewChunk: ${response.body}")
+
+          }
+          else -> {
+              Log.d("Bee", "getNewChunk: Erroooooooooor ")
+          }
+      }
+
+     return null
     }
 }

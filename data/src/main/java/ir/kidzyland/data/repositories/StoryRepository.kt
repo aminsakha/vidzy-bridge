@@ -141,6 +141,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
        return storyDataSource.getFreeDownloadLimitCount()
     }
 
+    override fun getNewChunk(url: String, range: String): Result<ByteArray>? {
+        return storyDataSource.getNewChunk(url, range)
+    }
+
     override suspend fun cleanDownloadData() {
         storyDataSource.cleanDownloadData()
     }

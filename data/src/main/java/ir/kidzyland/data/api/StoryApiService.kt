@@ -5,10 +5,14 @@ import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.domain.base.Result
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface StoryApiService {
 
@@ -115,4 +119,11 @@ interface StoryApiService {
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
     ): GenericResponse<StoryListResponse>
+
+    @GET
+    fun progressive(
+        @Url url: String?,
+        @Header("Range") range: String?,
+        @Header("_token_") token: String?
+    ): GenericResponse<ByteArray>
 }
