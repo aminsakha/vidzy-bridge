@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.db.AppDatabase
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_1_2
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.db.dao.VideoDAO
@@ -26,6 +27,7 @@ object DatabaseModule {
             AppDatabase::class.java,
             "vidzy.db"
         )
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
 

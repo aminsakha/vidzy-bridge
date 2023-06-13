@@ -16,7 +16,7 @@ import ir.vidzy.data.model.entity.convertoers.Converter
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, VideoEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converter::class)
@@ -29,11 +29,12 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun videoDAO(): VideoDAO
 
-    companion object{
+    companion object {
 
-        val MIGRATION_1_2 :Migration= object : Migration(1,2) {
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE VideoEntity (id INTEGER, PRIMARY KEY(id))")
+                database.execSQL("CREATE TABLE VideoEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL, postId INTEGER NOT NULL, name TEXT NOT NULL, description TEXT,"+
+                        "hasSubscription INTEGER,thumbnail TEXT,videoHash TEXT,downloadState INTEGER,downloadedBytes INTEGER,size INTEGER,downloadLink TEXT,phoneNumber TEXT, PRIMARY KEY(id))")
             }
         }
     }
