@@ -132,7 +132,7 @@ class GridVideoListActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         videosList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title)
+            viewModel.sendClickOnVideo(video.title,video.type)
 
             when {
                 video.isVideo() -> {

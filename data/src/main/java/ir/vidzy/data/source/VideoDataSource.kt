@@ -207,7 +207,7 @@ class VideoDataSource @Inject constructor(
      */
     suspend fun registerVideoForStream(
         videoId: Long,
-        flavor: String
+        flavor: String,
     ): Result<Stream> {
         return when (val response =
             videoApiService.registerHlsVideo(videoId, getDefaultQuality(), flavor)) {
@@ -224,7 +224,6 @@ class VideoDataSource @Inject constructor(
                     } ?: kotlin.run {
                         return Result.Error(Error.Unknown)
                     }
-
                 }
                 Result.Error(Error.Unknown)
             }
@@ -325,7 +324,7 @@ class VideoDataSource @Inject constructor(
                         } ?: kotlin.run {
                             mpegStreamState?.let {
                                 return Result.Success(mpegStreamState)
-                            } ?: kotlin.run {
+                            }?: kotlin.run {
                                 Result.Error(Error.NotFound)
                             }
                         }
@@ -342,7 +341,6 @@ class VideoDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
-
         }
     }
 
@@ -381,10 +379,6 @@ class VideoDataSource @Inject constructor(
     }
 
     suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
-        Log.d(
-            "DownloadHelper",
-            "entity id is :  $entityId   , token is  :  ${vidzyPreferences.userToken}"
-        )
         return when (val response =
             videoApiService.downloadRequest(entityId, videoQuality)) {
             is NetworkResponse.Success -> {

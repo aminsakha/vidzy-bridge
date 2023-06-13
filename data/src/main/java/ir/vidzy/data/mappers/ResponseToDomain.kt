@@ -95,7 +95,8 @@ internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
         description = description,
         price = price,
         hasSubscription = hasSubscription,
-        thumbnail = imageHash
+        thumbnail = imageHash,
+        ageRange = ageRange
     )
 }
 

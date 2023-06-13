@@ -13,6 +13,7 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -196,8 +197,8 @@ class SeasonViewModel @Inject constructor(
     /**
      * send firebase events
      */
-    fun sendClickOnVideo(title: String) {
-        eventManager.clickOnVideo(title)
+    fun sendClickOnVideo(title: String , type:ProductType) {
+        eventManager.clickOnVideo(title,type)
     }
 
     private fun sendOpenCollectionEvent(title: String) {

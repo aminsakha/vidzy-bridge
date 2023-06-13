@@ -164,7 +164,7 @@ class MainActivity : BaseActivity() {
                         showLoginActivity(true)
                         return@HomeVideosAdapter
                     }
-                    viewModel.sendClickOnVideo(video.title)
+                    viewModel.sendClickOnVideo(video.title,video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)

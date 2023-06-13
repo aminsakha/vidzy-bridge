@@ -10,6 +10,7 @@ import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -123,8 +124,8 @@ class VideoGridListViewModel @Inject constructor(
     }
 
 
-    fun sendClickOnVideo(title: String) {
-        eventManager.clickOnVideo(title)
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title, type)
     }
 
     fun sendEventToFirebase() {

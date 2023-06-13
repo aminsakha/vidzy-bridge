@@ -1,5 +1,6 @@
 package ir.vidzy.data.util
 
+import android.util.Log
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import javax.inject.Inject
@@ -15,11 +16,31 @@ class TokenRefresher @Inject constructor(
     /**
      * Refresh token and save it in preferences then return new token, return null if can't refresh token
      */
-    fun refreshToken() : String? {
+    fun refreshToken(): String? {
         retryCounter += 1
         val refreshToken = vidzyPreferences.refreshToken
+        val ssoId = vidzyPreferences.userSsoId?.let {
+            it
+        } ?: kotlin.run {
+            -1
+        }
+        val mobile = vidzyPreferences.userPhoneNumber
+        val versionName = vidzyPreferences.versionName
+        val appVersion = vidzyPreferences.appVersion?.let {
+            it
+        } ?: kotlin.run {
+            -1
+        }
+
         refreshToken?.let {
-            val tokenResponse = refreshTokenApiService.refreshToken(it).execute()
+
+            val tokenResponse = refreshTokenApiService.refreshToken(
+                it,
+                ssoId.toString(),
+                mobile,
+                versionName,
+                appVersion.toString()
+            ).execute()
             if (tokenResponse.isSuccessful) {
                 resetCounter()
                 // save new token
@@ -41,7 +62,10 @@ class TokenRefresher @Inject constructor(
         return null
     }
 
-    private fun resetCounter() { retryCounter = 0}
-    private fun counterHitLimit() : Boolean = retryCounter >= RETRY_LIMIT
+    private fun resetCounter() {
+        retryCounter = 0
+    }
+
+    private fun counterHitLimit(): Boolean = retryCounter >= RETRY_LIMIT
 
 }

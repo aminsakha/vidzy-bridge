@@ -20,6 +20,7 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UsageSubscriptionStatus
+import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -204,7 +205,10 @@ class MainViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+            when (val result = updateRepositoryUseCases.checkForUpdate(
+                BuildConfig.VERSION_CODE,
+                BuildConfig.FLAVOR
+            )) {
                 is Result.Success -> {
                     if (result.data.needForceLogout && isUserLoggedIn()) {
                         userLoggedOut.value = true
@@ -283,8 +287,8 @@ class MainViewModel @Inject constructor(
      * Firebase send events methods
      */
 
-    fun sendClickOnVideo(title: String) {
-        eventManager.clickOnVideo(title)
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title, type)
     }
 
 

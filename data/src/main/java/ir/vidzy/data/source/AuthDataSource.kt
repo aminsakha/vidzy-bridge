@@ -279,6 +279,7 @@ class AuthDataSource @Inject constructor(
         )) {
             is NetworkResponse.Success -> {
                 vidzyPref.loggedInMobileNumber = phoneNumber
+                vidzyPref.userPhoneNumber = phoneNumber
                 response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
                 }
@@ -318,6 +319,7 @@ class AuthDataSource @Inject constructor(
         )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult.let {
+                    vidzyPref.userSsoId = childSSOId
                     saveUserAccessToken(it!!.accessToken, it.refreshToken)
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     getProfile(it.toDomain().toEntity())
