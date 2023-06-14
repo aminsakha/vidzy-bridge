@@ -4,9 +4,7 @@ import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.api.middleware.UseGuestToken
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface VideoApiService {
 
@@ -171,7 +169,7 @@ interface VideoApiService {
     @GET("api/stream/preparation-state")
     suspend fun getVideoStreamState(
         @Query("videoHash") videoHash: String
-    ):GenericResponse<StreamStateItem>
+    ): GenericResponse<StreamStateItem>
 
 
     /**
@@ -194,5 +192,8 @@ interface VideoApiService {
     suspend fun downloadRequest(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") videoQuality: Int
-    ) : GenericResponse<DownloadItem>
+    ): GenericResponse<DownloadItem>
+
+
+
 }

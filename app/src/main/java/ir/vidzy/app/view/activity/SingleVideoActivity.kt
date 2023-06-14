@@ -392,7 +392,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.setHasFixedSize(true)
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
-                viewModel.sendClickOnVideo(video.title)
+                viewModel.sendClickOnVideo(video.title, video.type)
                 playerFragment?.onDestroy()
                 setVideo(video)
             }
@@ -442,8 +442,8 @@ class SingleVideoActivity : BaseActivity() {
                     viewModel.isVideoExistInDownloadList()
                 else
                     DialogManager.showNeedPremiumDialog(this,
-                        getString(R.string.dialog_need_premium_description),
-                        getString(R.string.dialog_need_premium_tittle),
+                        getString(R.string.dialog_need_premium_description_download),
+                        getString(R.string.dialog_need_premium_tittle_download),
 
                         onAction = {
                             SubscriptionActivity.showSubscription(

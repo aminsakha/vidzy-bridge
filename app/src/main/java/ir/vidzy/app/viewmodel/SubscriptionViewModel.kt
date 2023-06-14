@@ -270,8 +270,7 @@ class SubscriptionViewModel @Inject constructor(
                                 stopLoading()
                             }
                             else -> {
-                                // try with wallet
-                                payWithWallet(this)
+                                paymentUrl.value = this.paymentURL
                             }
                         }
                     }
@@ -375,32 +374,6 @@ class SubscriptionViewModel @Inject constructor(
 
     }
 
-    private fun payWithWallet(subscriptionRequest: SubscriptionRequest) {
-        viewModelScope.launch {
-            when (val response = walletRepositoryUseCase.purchaseByWallet(
-                invoiceId = subscriptionRequest.invoiceId!!
-            ).also { stopLoading() }) {
-                is Result.Success -> {
-                    if (response.data) {
-                        sendSuccessfulPayments()
-                        // paid with wallet
-                        paidByWallet = true
-                        paymentUrl.value = createRedirectUrl(
-                            selectedPlan!!.seconds,
-                            isFree = false,
-                            sendLinkToParent = false
-                        )
-                    } else {
-                        paymentUrl.value = subscriptionRequest.paymentURL
-                    }
-                }
-                is Result.Error -> {
-                    // try direct payment
-                    paymentUrl.value = subscriptionRequest.paymentURL
-                }
-            }
-        }
-    }
 
     fun getCheckMarketPurchaseState() {
         marketState.value = buySubscription.getCheckMarketPurchaseState().value

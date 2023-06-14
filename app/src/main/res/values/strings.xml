@@ -245,6 +245,8 @@
     <!--need premium dialog-->
     <string name="dialog_need_premium_tittle">تماشای رایگان روزانه ات به پایان رسیده است.</string>
     <string name="dialog_need_premium_description">می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟</string>
+    <string name="dialog_need_premium_tittle_download">از این به بعد میتونی توی ویدزی کارتون دانلود کنی.</string>
+    <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه عالمه کارتون دانلود کنی؟ </string>
 
 
 

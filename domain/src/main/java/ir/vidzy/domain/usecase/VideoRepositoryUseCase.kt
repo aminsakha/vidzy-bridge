@@ -54,12 +54,12 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
         iVideoRepository.downloadRequest(entityId, videoQuality)
 
-    fun updateDownloadVideoAsDownloaded(video: Video):Boolean =
+    fun updateDownloadVideoAsDownloaded(video: Video): Boolean =
         iVideoRepository.updateDownloadVideoAsDownloaded(video)
 
-    fun updateAsPausedVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
+    fun updateAsPausedVideo(video: Video): Boolean = iVideoRepository.updateAsPausedVideo(video)
 
-    fun updateAsErrorVideo(video: Video) : Boolean  = iVideoRepository.updateAsPausedVideo(video)
+    fun updateAsErrorVideo(video: Video): Boolean = iVideoRepository.updateAsPausedVideo(video)
 
     fun isExistNotCompletedVideo(): Boolean? =
         iVideoRepository.isExistNotCompletedVideo()
@@ -69,20 +69,23 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     fun getNextDownloadingVideo(): Video? = iVideoRepository.getNextDownloadingVideo()
 
-    fun updateAsIsDownloadingVideo(video: Video) = iVideoRepository.updateAsIsDownloadingVideo(video)
+    fun updateAsIsDownloadingVideo(video: Video) =
+        iVideoRepository.updateAsIsDownloadingVideo(video)
 
-    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int)  = iVideoRepository.updateVideoDownloadedBytes(entityId,downloadedBytes)
+    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int) =
+        iVideoRepository.updateVideoDownloadedBytes(entityId, downloadedBytes)
 
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long, flavor: String ) =
-        iVideoRepository.registerVideoForStream(videoId , flavor )
+    suspend fun registerVideoForStream(videoId: Long, flavor: String) =
+        iVideoRepository.registerVideoForStream(videoId, flavor)
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)
 
-    suspend fun getVideoStreamState(videoHash: String) = iVideoRepository.getVideoStreamState(videoHash)
+    suspend fun getVideoStreamState(videoHash: String) =
+        iVideoRepository.getVideoStreamState(videoHash)
 
     /**
      * Files path

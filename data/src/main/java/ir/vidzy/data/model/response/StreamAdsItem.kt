@@ -6,6 +6,7 @@ data class StreamAdsItem(
     @SerializedName("m3u8Link")
     val link: String,
     val videoHash: String,
+    @SerializedName("skippable")
     val isSkippable: Boolean,
     @SerializedName("link")
     val actionLink: String?

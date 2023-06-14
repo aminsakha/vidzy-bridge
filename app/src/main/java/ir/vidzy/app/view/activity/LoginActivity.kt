@@ -50,7 +50,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         btnLoginAction.setTvFocusableChange()
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.getDependentUsers()
+                viewModel.isEnterPhoneNumState() -> viewModel.apply {
+                    requestOtpForParent(mobileNumber)
+                }
                 viewModel.isEnterUserDataState() -> viewModel.registerNewChild()
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {

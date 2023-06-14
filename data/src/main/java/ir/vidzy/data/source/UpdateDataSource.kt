@@ -25,7 +25,7 @@ class UpdateDataSource @Inject constructor(
      *
      */
 
-    suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
+    suspend fun checkForUpdate(currentVersionCode: Int, flavor: String): Result<UpdateInfo> {
         if (vidzyPreferences.updateCheckedOnce) {
             if (cacher.updateResponseCacheExists())
                 cacher.getUpdateResponse()?.let {
@@ -36,7 +36,7 @@ class UpdateDataSource @Inject constructor(
             return Result.Error(Error.CheckedOnce)
         }
 
-        return when (val response = updateApiService.checkForUpdate()) {
+        return when (val response = updateApiService.checkForUpdate(flavor)) {
             is NetworkResponse.Success -> {
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
@@ -64,8 +64,8 @@ class UpdateDataSource @Inject constructor(
 
     private suspend fun handleUpdateResponse(
         updateInfo: UpdateInfoResponse,
-        currentVersionCode: Int ,
-        needForceLogout : Boolean
+        currentVersionCode: Int,
+        needForceLogout: Boolean
     ): Result<UpdateInfo> {
         var isForceUpdate = false
         if (vidzyPreferences.isUserLoggedIn()) {
@@ -86,7 +86,7 @@ class UpdateDataSource @Inject constructor(
         // set default video quality
         vidzyPreferences.defaultVideoQuality =
             updateInfo.defaultQuality ?: run { vidzyPreferences.guestToken!! }
-        val info = updateInfo.toDomain(currentVersionCode, isForceUpdate , needForceLogout)
+        val info = updateInfo.toDomain(currentVersionCode, isForceUpdate, needForceLogout)
         cacher.saveUpdateResponse(info)
 
         return Result.Success(info)
@@ -97,7 +97,7 @@ class UpdateDataSource @Inject constructor(
         vidzyPreferences.updateCheckedOnce = false
     }
 
-    suspend fun setAppParameters(versionName: String, versionCode: Int){
+    suspend fun setAppParameters(versionName: String, versionCode: Int) {
         vidzyPreferences.versionName = versionName
         vidzyPreferences.appVersion = versionCode
     }

@@ -645,8 +645,8 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnShare(getVideoTitle())
     }
 
-    fun sendClickOnVideo(title: String) {
-        eventManager.clickOnVideo(title)
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title , type)
     }
 
     private fun sendIsBoughtSubscription() {

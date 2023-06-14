@@ -51,7 +51,6 @@ class LoginViewModel @Inject constructor(
     /**
      * new log in parameters
      */
-    private var isInNewLoginFlow: Boolean
     private var parentTokenId: String = ""
     private var parentAccessToken: String = ""
 
@@ -114,8 +113,6 @@ class LoginViewModel @Inject constructor(
         getAvatarsFromServer()
 
         isActivatedFreePlan = false
-
-        isInNewLoginFlow = false
     }
 
     private fun getFirebaseToken() {
@@ -336,10 +333,6 @@ class LoginViewModel @Inject constructor(
                             stopLoading()
                             showSuccessLogin()
                         }
-                        is Error.UpgradeNeed -> {
-                            isInNewLoginFlow = true
-                            requestOtpForParent(mobileNumber)
-                        }
                         else -> {
                             errorEvent.value = result.error.toEvent()
                         }
@@ -383,11 +376,7 @@ class LoginViewModel @Inject constructor(
 
 
     fun loginTheChild(dependentUserModel: DependentUserModel) {
-        if (isInNewLoginFlow) {
-            loginCurrentChild(dependentUserModel.ssoId)
-        } else {
-            requestOtpForChild()
-        }
+        loginCurrentChild(dependentUserModel.ssoId)
     }
 
     fun registerNewChild() {
@@ -398,12 +387,8 @@ class LoginViewModel @Inject constructor(
             return
 
         startLoading()
-        sendUserInfoEvent()
-        if (isInNewLoginFlow) {
-            addNewChild()
-        } else {
-            requestOtpForChild()
-        }
+        addNewChild()
+
     }
 
     private fun addNewChild() {
@@ -468,11 +453,7 @@ class LoginViewModel @Inject constructor(
             return
 
         startListeningForOtp.value = true
-        if (isInNewLoginFlow) {
-            requestOtpForParent(mobileNumber)
-        } else {
-            requestOtpForChild()
-        }
+        requestOtpForParent(mobileNumber)
     }
 
     private fun requestOtpForChild() {
@@ -492,7 +473,7 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    private fun requestOtpForParent(parentPhoneNumber: String) {
+    fun requestOtpForParent(parentPhoneNumber: String) {
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)) {
@@ -517,11 +498,7 @@ class LoginViewModel @Inject constructor(
      */
 
     fun confirmOtp() {
-        if (isInNewLoginFlow) {
-            confirmParentOtpCode()
-        } else {
-            confirmChildOtpCode()
-        }
+        confirmParentOtpCode()
     }
 
     private fun confirmChildOtpCode() {
@@ -672,7 +649,10 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+            when (val result = updateRepositoryUseCases.checkForUpdate(
+                BuildConfig.VERSION_CODE,
+                BuildConfig.FLAVOR
+            )) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
@@ -719,11 +699,7 @@ class LoginViewModel @Inject constructor(
 
 
     fun calculatePreviousState() {
-        if (isInNewLoginFlow) {
-            changeLoginState(LoginState.ENTER_PHONE_NUM)
-        } else {
-            backToTheLastState()
-        }
+        changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
 
 }

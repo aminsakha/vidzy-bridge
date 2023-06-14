@@ -78,10 +78,6 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.updateDownloadVideoAsDownloaded(video)
     }
 
-    override suspend fun registerVideoForStream(videoId: Long , flavor: String ): Result<Stream> {
-        return videoDataSource.registerVideoForStream(videoId , flavor)
-    }
-
     override fun isExistNotCompletedVideo(): Boolean? {
         return videoDataSource.isExistNotCompletedVideo()
     }
