@@ -158,7 +158,7 @@
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
     <string name="video_downloaded_is_playing">این کارتون رو از قبل دانلود کردی، برای همین به صورت آفلاین و بدون مصرف اینترنت داری تماشا میکنیش</string>
-    <string name="single_skipp_ads">رد کردن تبلیغات</string>
+    <string name="single_ads"> تبلیغات</string>
     <string name="single_action_link">ورود به لینک تبلیغ</string>
 
 
