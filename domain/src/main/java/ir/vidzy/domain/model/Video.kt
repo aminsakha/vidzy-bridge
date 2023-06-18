@@ -19,7 +19,7 @@ data class Video(
     val downloadState: DownloadState?,
     var downloadedBytes: Long? = 0,
     val size: Long? = 0,
-    val downloadLink: String? = null,
+    var downloadLink: String? = null,
     val phoneNumber: String? = null
 ) : Product(), java.io.Serializable
 

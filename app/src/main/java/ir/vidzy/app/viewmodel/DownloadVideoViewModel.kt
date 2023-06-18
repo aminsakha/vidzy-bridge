@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.checkconnectivity.CheckConnectivityModule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.*
@@ -17,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DownloadVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase
 ) : ViewModel() {
 
     val videos: MutableLiveData<List<Video>> = MutableLiveData()
@@ -32,7 +34,7 @@ class DownloadVideoViewModel @Inject constructor(
         getDownloadVideos()
     }
 
-    private fun getDownloadVideos() = videoRepositoryUseCase.invoke().onEach {
+    private fun getDownloadVideos() = downloadRepositoryUseCase.invoke().onEach {
         videos.value = it
     }.launchIn(viewModelScope)
 
@@ -43,7 +45,7 @@ class DownloadVideoViewModel @Inject constructor(
 
     fun removeVideo(video: Video) {
         viewModelScope.launch {
-            val result = videoRepositoryUseCase.removeVideo(video)
+            val result = downloadRepositoryUseCase.removeVideo(video)
         }
     }
 

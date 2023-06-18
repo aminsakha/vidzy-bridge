@@ -11,19 +11,9 @@ class FileUtil @Inject constructor(
     private val context: Context
 ) {
 
-    fun getRootDirPath(): String? {
-        return if (Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()) {
-            val file = ContextCompat.getExternalFilesDirs(
-                context.applicationContext,
-                null
-            )[0]
-            file.absolutePath
-        } else {
-            context.applicationContext.filesDir.absolutePath
-        }
-    }
 
-    private fun getFilesDirFilesPath(): String? {
+
+    fun getFilesDirFilesPath(): String? {
         return context.filesDir.path
     }
 

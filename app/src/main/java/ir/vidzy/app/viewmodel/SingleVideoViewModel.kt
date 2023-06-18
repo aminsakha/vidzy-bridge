@@ -22,10 +22,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,6 +37,7 @@ class SingleVideoViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -665,10 +663,10 @@ class SingleVideoViewModel @Inject constructor(
     fun getDownloadDetail() {
         viewModelScope.launch(Dispatchers.IO) {
 
-            isNotCompletedVideo.postValue(videoRepositoryUseCase.isExistNotCompletedVideo())
+            isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
 
             when (val result =
-                videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
+                downloadRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
                 is Result.Success -> {
                     result.data.let {
                         Log.d(
@@ -702,13 +700,13 @@ class SingleVideoViewModel @Inject constructor(
 
     fun saveVideoModel(videoModel: Video) {
         viewModelScope.launch(Dispatchers.IO) {
-            videoRepositoryUseCase.saveVideo(videoModel)
+            downloadRepositoryUseCase.saveVideo(videoModel)
         }
     }
 
     fun isVideoExistInDownloadList() {
         viewModelScope.launch(Dispatchers.IO) {
-            isVideoExitInDB.postValue(videoRepositoryUseCase.isVideoExist(videoModel.entityId))
+            isVideoExitInDB.postValue(downloadRepositoryUseCase.isVideoExist(videoModel.entityId))
         }
     }
 
@@ -720,7 +718,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun isDownloaded(entityId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            isDownloadedVideo.postValue( videoRepositoryUseCase.isDownloadedVideo(entityId))
+            isDownloadedVideo.postValue( downloadRepositoryUseCase.isDownloadedVideo(entityId))
         }
     }
 

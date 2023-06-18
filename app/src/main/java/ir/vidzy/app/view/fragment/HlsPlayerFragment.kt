@@ -17,15 +17,13 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelector
+import com.google.android.exoplayer2.ui.DefaultTimeBar
 import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
@@ -95,6 +93,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
             context?.let {
+
+                changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
 
                 val file = File(it.filesDir.path)
 
@@ -183,6 +183,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun initViews() {
 
+
         exoPlayerView.exoPlayerView.controllerAutoShow = false
         exoPlayerView.controllerShowTimeoutMs = 3000
         exoPlayerView!!.clipToOutline = true
@@ -192,6 +193,21 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+            if (visibility == View.VISIBLE) {
+                skippAdsButton.setMargins(
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    resources.getDimension(R.dimen.margin_padding_huge).toInt()
+                )
+                actionLinkButton.setMargins(
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_huge).toInt()
+                )
+
+            }
             viewModel.apply {
                 if (hasAdVideo)
                     changeAdsState(
@@ -214,9 +230,9 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             initPopupQuality()
         }
 
-        skippAdsButton.setVidzyClickListener {
+/*        skippAdsButton.setVidzyClickListener {
             viewModel.apply {
-                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement!=null && videoStream.advertisement!!.isSkippable) {
+                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
@@ -226,7 +242,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
                     hlsStream.value = videoStream
                 }
             }
-        }
+        }*/
 
         actionLinkButton.setVidzyClickListener {
             viewModel.apply {
@@ -275,8 +291,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun shakeSkipButton() {
         try {
-            YoYo.with(Techniques.Shake).duration(2000).playOn(skippAdsButton)
-            YoYo.with(Techniques.Shake).duration(2000).playOn(actionLinkButton)
+            YoYo.with(Techniques.SlideInRight).duration(700).playOn(skippAdsButton)
+            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(actionLinkButton)
         } catch (e: Exception) {
         }
     }
@@ -287,21 +303,27 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         isSkippable: Boolean?
     ) {
         if (hasAdVideo) {
+            val exoProgressBar = exoPlayerView.findViewById<DefaultTimeBar>(R.id.exo_progress)
+            exoProgressBar.setAdMarkerColor(R.color.yellow_900)
             skippAdsButton.show()
             shakeSkipButton()
-            if (showActionLinkButton)
+            if (showActionLinkButton) {
                 actionLinkButton.show()
+
+            }
 
             isSkippable?.let {
                 if (!it) {
                     skippAdsButton.gone()
-                }else{
+                } else {
                     skippAdsButton.show()
                 }
             }
         } else {
             skippAdsButton.gone()
             actionLinkButton.gone()
+            val exoProgressBar = exoPlayerView.findViewById<DefaultTimeBar>(R.id.exo_progress)
+            exoProgressBar.setPlayedColor(R.color.red_900)
         }
     }
 

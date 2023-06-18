@@ -35,32 +35,6 @@ interface IVideoRepository {
 
     suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
 
-    suspend fun saveVideo(video: Video): Boolean
-
-    suspend fun getAllCachedVideo(): Result<List<Video>>
-
-    fun getAllDownloadVideo(): Flow<List<Video>>
-
-    suspend fun removeVideo(video: Video):Boolean
-
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
-
-    fun updateDownloadVideoAsDownloaded(video: Video):Boolean
-
-    fun isExistNotCompletedVideo():Boolean?
-
-    suspend fun isDownloadedVideo(entityId: Long):Boolean
-
-    fun getNextDownloadingVideo(): Video?
-
-    fun updateAsPausedVideo(video: Video): Boolean
-
-    fun updateAsErrorVideo(video: Video): Boolean
-
-    fun updateAsIsDownloadingVideo(video: Video):Boolean
-
-    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
-
     /**
      * Stream
      */
@@ -70,13 +44,10 @@ interface IVideoRepository {
 
     suspend fun getVideoStreamState(videoHash: String):Result<StreamState>
 
-    suspend fun isVideoExist(entityId: Long): Boolean
-
 
     /**
      * Files path
      */
-    fun getRootDirPath(): String?
 
     suspend fun getFilmsBanners(): Result<List<FilmBanner>>
 

@@ -51,40 +51,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
         videoDataSource.getHomePageData(page)
 
-    override suspend fun saveVideo(video: Video): Boolean {
-        return videoDataSource.saveVideo(video)
-    }
 
-    override suspend fun getAllCachedVideo(): Result<List<Video>> {
-        return videoDataSource.getAllCachedVideo()
-    }
-
-    override fun getAllDownloadVideo(): Flow<List<Video>> {
-        return videoDataSource.getAllDownloadVideo()
-    }
-
-    override suspend fun removeVideo(video: Video): Boolean {
-        return videoDataSource.removeVideo(video)
-    }
-
-    override suspend fun downloadRequest(
-        entityId: Long,
-        videoQuality: Int
-    ): Result<DownloadStream> {
-        return videoDataSource.downloadRequest(entityId, videoQuality)
-    }
-
-    override fun updateDownloadVideoAsDownloaded(video: Video): Boolean {
-        return videoDataSource.updateDownloadVideoAsDownloaded(video)
-    }
-
-    override fun isExistNotCompletedVideo(): Boolean? {
-        return videoDataSource.isExistNotCompletedVideo()
-    }
-
-    override suspend fun isDownloadedVideo(entityId: Long): Boolean {
-        return videoDataSource.isDownloadedVideo(entityId)
-    }
 
 
     override suspend fun changeVideoForStream(
@@ -102,40 +69,12 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getFilmsBanners()
     }
 
-    override suspend fun isVideoExist(entityId: Long): Boolean {
-        return videoDataSource.isVideoExist(entityId)
-    }
-
-    override fun getRootDirPath(): String? {
-        return videoDataSource.getRootDirPath()
-    }
-
-    override fun getNextDownloadingVideo(): Video? {
-        return videoDataSource.getNextDownloadingVideo()
-    }
-
-    override fun updateAsPausedVideo(video: Video): Boolean {
-        return videoDataSource.updateAsPausedVideo(video)
-    }
-
     override suspend fun getAllFilms(
         filmName: String,
         page: Int,
         pageSize: Int
     ): Result<List<Video>> {
         return videoDataSource.getAllFilms(filmName, page, pageSize)
-    }
-
-    override fun updateAsErrorVideo(video: Video): Boolean {
-        return videoDataSource.updateAsErrorVideo(video)
-    }
-
-    override fun updateAsIsDownloadingVideo(video: Video): Boolean {
-        return videoDataSource.updateAsIsDownloadingVideo(video)
-    }
-
-    override fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
-        return videoDataSource.updateVideoDownloadedBytes(entityId, downloadedBytes)
     }
 
     override suspend fun registerVideoForStream(
