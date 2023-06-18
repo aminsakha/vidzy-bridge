@@ -236,29 +236,35 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterMobileFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.gone()
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
         btnLoginAction.text = getString(R.string.login_in_new_user)
+        btnBack.show()
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.show()
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.show()
         showFragment(LoginValidateCodeFragment())
     }
 
     private fun showAboutFragment() {
+        btnBack.show()
         showFragment(LoginAboutFragment())
     }
 
     private fun showPrivacyFragment() {
+        btnBack.show()
         showFragment(LoginPrivacyFragment())
     }
 
