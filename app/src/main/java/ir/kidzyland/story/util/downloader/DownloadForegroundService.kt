@@ -1,26 +1,20 @@
 package ir.kidzyland.story.util.downloader
 
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
 import ir.kidzy.logger.Logger
-import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.util.DownloadListener
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
-import ir.kidzyland.story.notification.NotificationManager.Companion.DAILY_NOTIFICATION_ID
 import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
@@ -30,6 +24,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.util.downloader.DownloadConstants.LINK_NOT_FOUND
 import ir.kidzyland.story.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.kidzyland.story.view.widget.Toaster
@@ -37,10 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
-import retrofit2.HttpException
 import java.io.File
-import java.io.FileOutputStream
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -52,18 +44,9 @@ class DownloadForegroundService : Service(), DownloadListener {
     @Inject
     lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
 
-    var offset = 0
-    var range = DOWNLOAD_RANGE
-    var resultArrays: ByteArray = byteArrayOf()
-
-    var downloadingStory: SingleStory? = null
+    private var downloadingStory: SingleStory? = null
 
     private val downloadListener: DownloadListener = this
-
-    var downloadJob: Disposable? = null
-
-
-    private var downloadRetryCounter = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -141,14 +124,18 @@ class DownloadForegroundService : Service(), DownloadListener {
 
                     val notification = notificationManager.buildNotification(notificationModel)
                     startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
-                    downloadStoryFile(applicationContext, downloadingStory!!)
-                }
-            } else {
 
-                if (downloadingStory != null && tempSingleStory?.entityId == downloadingStory!!.entityId)
-                    saveFile(applicationContext, DownloadState.IS_PAUSED)
-                else
-                    updateAsPausedStory(tempSingleStory!!)
+                    val file =
+                        File("${applicationContext.filesDir.path}/${downloadingStory!!.audioFile}")
+
+                    storyRepositoryUseCase.downloadStoryFile(
+                        file,
+                        downloadingStory!!,
+                        DOWNLOAD_RANGE,
+                        DOWNLOAD_TRY_AGAIN_MAX_COUNTER,
+                        downloadListener
+                    )
+                }
             }
         }
 
@@ -177,6 +164,10 @@ class DownloadForegroundService : Service(), DownloadListener {
 
     override fun onDownloadCompleted(story: SingleStory) {
         Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
+        CoroutineScope(Dispatchers.IO).launch {
+            delay(100)
+            stopSelf()
+        }
     }
 
     override fun onProgress(story: SingleStory, downloadedPercent: Int) {
@@ -194,288 +185,11 @@ class DownloadForegroundService : Service(), DownloadListener {
     }
 
     override fun onDestroy() {
-        downloadingStory?.let {
-            updateAsPausedStory(it)
-        }
-        super.onDestroy()
-        Logger.d("DOWNLOAD", "onDestroy is called ")
-    }
-
-    private fun downloadStoryFile(
-        context: Context,
-        story: SingleStory
-    ) {
         CoroutineScope(Dispatchers.IO).launch {
-
-            val preferences = StoryPreferences(
-                context.getSharedPreferences(
-                    "parentPreferences",
-                    MODE_PRIVATE
-                )
-            )
-            Logger.d("DOWNLOAD", "token is : ${preferences.userToken}")
-            Logger.d("DOWNLOAD", "link is :   ${story.downloadLink}")
-
-
-            val api = AppFactory.getApi("http://sandbox-offline-stream.pod.ir:80/")
-
-
-            resultArrays = getDownloadedBytes(story.audioFile!!)!!
-            if (story.size!!.minus(resultArrays.size) > DOWNLOAD_RANGE) {
-                offset = resultArrays.size
-                range = DOWNLOAD_RANGE
-            } else {
-                offset = resultArrays.size
-                range = story.size!!.minus(resultArrays.size).toInt()
-            }
-
-            storyRepositoryUseCase.updateAsIsDownloadingStory(downloadingStory!!)
-            getNewChunk(context, api, preferences, story.downloadLink!!, story.size!!.toLong())
-        }
-    }
-
-    private fun getNewChunk(
-        context: Context,
-        api: AppApi,
-        preferences: StoryPreferences,
-        downloadLink: String,
-        storySize: Long
-    ) {
-
-        Logger.d("DOWNLOAD", "get file from $offset with range $range ")
-
-        storyRepositoryUseCase.getNewChunk(downloadLink,"$offset-$range" )
-
-        downloadJob = api.progressive(
-            downloadLink,
-            "$offset-$range",
-            preferences.userToken
-        )
-            .subscribeOn(Schedulers.io())
-            .observeOn(Schedulers.io())
-            .subscribe(
-                { response: ResponseBody ->
-
-                    downloadRetryCounter = 0
-                    resultArrays = resultArrays.plus(response.bytes())
-
-                    Logger.d("DOWNLOAD", "resultArrays size  is : ${resultArrays.size}")
-
-                    offset += range
-
-                    downloadListener.onProgress(
-                        downloadingStory!!,
-                        (resultArrays.size.toFloat().div(storySize) * 100).toInt()
-                    )
-
-                    downloadingStory!!.downloadedBytes = resultArrays.size.toLong()
-
-
-                    if (offset >= storySize) {
-                        Logger.d(
-                            "DOWNLOAD",
-                            "offset is bigger than downloadStorySize and download is finished !"
-                        )
-                        saveFile(context, DownloadState.DOWNLOAD_COMPLETED)
-                    } else if (offset + range >= storySize) {
-                        range = storySize.toInt() - offset
-                        Logger.d("DOWNLOAD", "new range is : $range")
-                        getNewChunk(context, api, preferences, downloadLink, storySize)
-                    } else {
-                        getNewChunk(context, api, preferences, downloadLink, storySize)
-                    }
-                }
-            ) { throwable: Throwable ->
-                if (throwable is HttpException) {
-                    val exception = throwable as HttpException
-                    Logger.d("DOWNLOAD", "exception message is : ${exception.message()}")
-                    Logger.d("DOWNLOAD", "exception code is : ${exception.code()}")
-                    when (val code = throwable.code()) {
-                        NOTHING_FETCH_DATA_ERROR_CODE -> {
-                            if (downloadRetryCounter <= DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER)
-                                getNewChunk(context, api, preferences, downloadLink, storySize)
-                            else
-                                saveFile(context, DownloadState.HAS_ERROR)
-                            downloadListener.onError(
-                                NOTHING_FETCH_DATA_ERROR_CODE,
-                                "دریافت ویدیو با مشکل مواجه شده است "
-                            )
-                        }
-
-                        DownloadConstants.TOKEN_EXPIRED -> {
-                            CoroutineScope(Dispatchers.IO).launch {
-                                when (val result = storyRepositoryUseCase.refreshToken()) {
-                                    is Result.Success -> {
-                                        Logger.d(
-                                            "DOWNLOAD",
-                                            "refreshTokenAndContinueDownloading Success , token is :  ${result.data}"
-                                        )
-                                        getNewChunk(
-                                            context,
-                                            api,
-                                            preferences,
-                                            downloadLink,
-                                            storySize
-                                        )
-                                    }
-
-                                    is Result.Error -> {
-                                        Logger.d(
-                                            "DOWNLOAD",
-                                            "refreshTokenAndContinueDownloading failed , message is :  ${result.error}"
-                                        )
-                                        downloadListener.onError(
-                                            DownloadConstants.TOKEN_EXPIRED,
-                                            "token expired !! "
-                                        )
-                                    }
-
-                                    else -> {
-
-                                    }
-                                }
-                            }
-                        }
-//                        LINK_NOT_FOUND -> {
-//                            CoroutineScope(Dispatchers.IO).launch {
-//                                when (val result = storyRepositoryUseCase.downloadRequest(
-//                                    downloadingStory!!.entityId,
-//                                    240
-//                                )) {
-//                                    is Result.Success -> {
-//                                        getNewChunk(
-//                                            context,
-//                                            api,
-//                                            preferences,
-//                                            result.data.progressiveLink,
-//                                            result.data.size.toLong()
-//                                        )
-//                                    }
-//                                    is Result.Error -> {
-//                                        Logger.d("refreshTokenAndContinueDownloading failed , message is :  ${result.error}")
-//                                        downloadListener.onError(
-//                                            LINK_NOT_FOUND,
-//                                            "لینک دانلود مورد نظر یافت نشد ! "
-//                                        )
-//                                    }
-//                                }
-//                            }
-//                        }
-                        else -> {
-                            saveFile(context, DownloadState.HAS_ERROR)
-                        }
-                    }
-                } else {
-                    Logger.d(
-                        "DOWNLOAD",
-                        "exception is  not HttpException , message is : ${throwable.message}"
-                    )
-                    saveFile(context, DownloadState.HAS_ERROR)
-                }
-            }
-    }
-
-    private fun saveFile(context: Context, downloadState: DownloadState) {
-        val file = File("${context.filesDir.path}/${downloadingStory!!.audioFile}")
-        Logger.d("DOWNLOAD", "file write pass is :   ${context.filesDir.path} ")
-
-        try {
-            if (!file.exists()) {
-                file.createNewFile()
-                Logger.d("DOWNLOAD", "file write is created ! ")
-            }
-            val fos = FileOutputStream(file)
-            fos.write(resultArrays)
-            Logger.d("DOWNLOAD", "file write is written  ! ")
-            fos.close()
-            CoroutineScope(Dispatchers.IO).launch {
-
-                val resul = when (downloadState) {
-                    DownloadState.DOWNLOAD_COMPLETED -> {
-                        downloadingStory!!.downloadState = DownloadState.DOWNLOAD_COMPLETED
-                        storyRepositoryUseCase.updateDownloadStoryAsDownloaded(
-                            downloadingStory!!
-                        )
-                    }
-
-                    DownloadState.IS_PAUSED -> {
-                        storyRepositoryUseCase.updateAsPausedStory(downloadingStory!!)
-                    }
-
-                    DownloadState.HAS_ERROR -> {
-                        storyRepositoryUseCase.updateAsErrorStory(downloadingStory!!)
-                    }
-
-                    else -> {
-                        true
-                    }
-                }
-
-                if (resul) {
-                    storyRepositoryUseCase.getNextDownloadingStory()?.let {
-
-                        resetDownloadValues()
-
-                        val command = if (it.downloadedBytes!!.equals(0)) {
-                            DOWNLOAD_COMMAND_START
-                        } else DOWNLOAD_COMMAND_RESUME
-
-                        Logger.d(
-                            "DOWNLOAD",
-                            "Next Video command is :   $command and its name is :   ${it.persianName}"
-                        )
-
-                        val downloadIntent =
-                            Intent(applicationContext, DownloadForegroundService::class.java)
-                        downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, command)
-
-//                        downloadIntent.putExtra(DOWNLOAD_STORY_MODEL_KEY, it)
-
-                        ContextCompat.startForegroundService(
-                            this@DownloadForegroundService,
-                            downloadIntent
-                        )
-
-                    } ?: kotlin.run {
-                        Logger.d("DOWNLOAD", "There is no next video !")
-                        downloadingStory = null
-                        downloadJob?.dispose()
-                        Logger.d(
-                            "DOWNLOAD",
-                            "downloadJob is cancelled ?  , : ${downloadJob?.isDisposed}"
-                        )
-                        delay(100)
-                        stopSelf()
-                    }
-
-                } else
-                    downloadListener.onError(22, "Could not update model as downloaded !")
-            }
-        } catch (e: Exception) {
-            Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
-        }
-    }
-
-    private fun resetDownloadValues() {
-        offset = 0
-        range = DOWNLOAD_RANGE
-        resultArrays = byteArrayOf()
-        downloadingStory = null
-    }
-
-    private fun getDownloadedBytes(audioFile: String): ByteArray? {
-        return try {
-            val file = File("${applicationContext.filesDir.path}/$audioFile")
-            file.readBytes()
-        } catch (e: java.lang.Exception) {
-            byteArrayOf()
-        }
-
-    }
-
-    private fun updateAsPausedStory(story: SingleStory) {
-        CoroutineScope(Dispatchers.IO).launch {
-            storyRepositoryUseCase.updateAsPausedStory(story)
+            storyRepositoryUseCase.cleanDownloadData()
+        }.also {
+            super.onDestroy()
+            Logger.d("DOWNLOAD", "onDestroy is called ")
         }
     }
 

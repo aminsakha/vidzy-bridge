@@ -5,7 +5,6 @@ import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import ir.kidzyland.domain.base.Result
 import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -121,9 +120,9 @@ interface StoryApiService {
     ): GenericResponse<StoryListResponse>
 
     @GET
-    fun progressive(
+    suspend fun progressive(
         @Url url: String?,
         @Header("Range") range: String?,
         @Header("_token_") token: String?
-    ): GenericResponse<ByteArray>
+    ): ResponseBody
 }

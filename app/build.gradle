@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 2
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 3
+def versionDebug = 4
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -60,7 +60,6 @@ android {
             buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
-            buildConfigField "String", "DOWNLOAD_BASE_URL", DOWNLOAD_BASE_URL
 
             buildConfigField "String", "SLIDERS_TAG_UNIQUE_ID", SLIDERS_SANDBOX_TAG_UNIQUE_ID
             buildConfigField "String", "LIST_SERIES_CAT_ID", LIST_SANDBOX_SERIES_CAT_ID
@@ -85,7 +84,6 @@ android {
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
-            buildConfigField "String", "DOWNLOAD_BASE_URL", DOWNLOAD_BASE_URL
 
             buildConfigField "String", "SLIDERS_TAG_UNIQUE_ID", SLIDERS_PRODUCTION_TAG_UNIQUE_ID
             buildConfigField "String", "LIST_SERIES_CAT_ID", LIST_PRODUCTION_SERIES_CAT_ID

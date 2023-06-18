@@ -299,7 +299,6 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-
     /**
      * Search For stories
      */
@@ -575,19 +574,21 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    fun getNewChunk(url: String, range: String):Result<ByteArray>? {
+    suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
 
-       when( val response =   storyApiService.progressive(url, range, storyPreferences.userToken) ) {
-          is NetworkResponse.Success  -> {
-              Log.d("Bee", "getNewChunk: Successssssssssssssssssssssl \n")
-              Log.d("Bee", "getNewChunk: ${response.body}")
+        return try {
+            val response =
+                storyApiService.progressive(url, range, storyPreferences.userToken)
+                    .byteStream().readBytes()
 
-          }
-          else -> {
-              Log.d("Bee", "getNewChunk: Erroooooooooor ")
-          }
-      }
+            if (response.isNotEmpty()){
+                Result.Success(response)
+            }else {
+                Result.Error(Error.Unknown)
+            }
 
-     return null
+        }catch (e : Exception){
+            Result.Error(Error.Unknown)
+        }
     }
 }

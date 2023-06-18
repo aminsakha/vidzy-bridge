@@ -4,10 +4,13 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 interface IStoryRepository {
 
@@ -76,11 +79,11 @@ interface IStoryRepository {
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
 
-    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean
+//    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean
 
-    fun updateAsPausedStory(singleStory: SingleStory): Boolean
+//    fun updateAsPausedStory(singleStory: SingleStory): Boolean
 
-    fun getNextDownloadingStory(): SingleStory?
+//    fun getNextDownloadingStory(): SingleStory?
 
     fun getAllDownloadedStories(): Flow<List<SingleStory>>
 
@@ -102,5 +105,17 @@ interface IStoryRepository {
 
     fun getFreeDownloadLimitCount(): Int
 
-    fun getNewChunk(url: String, range: String): Result<ByteArray>?
+//    suspend fun getNewChunk(url: String, range: String): Result<ByteArray>
+    fun downloadStoryFile(
+        file: File, singleStory: SingleStory, downloadRange: Int,
+        tryAgainCount: Int,
+        downloadListener: DownloadListener
+    )
+
+
+    //Flow
+//    suspend fun downloadStoryFile(
+//        file: File, singleStory: SingleStory, downloadRange: Int,
+//        tryAgainCount: Int,
+//    ): Flow<Result<List<DownloadResponse>>>
 }

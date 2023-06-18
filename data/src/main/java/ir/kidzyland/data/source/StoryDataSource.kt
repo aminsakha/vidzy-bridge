@@ -1,5 +1,6 @@
 package ir.kidzyland.data.source
 
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -14,8 +15,15 @@ import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.models.toInt
+import ir.kidzyland.domain.util.DownloadListener
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
@@ -337,8 +345,183 @@ class StoryDataSource @Inject constructor(
         return storyPreferences.freeDownloadLimitCount
     }
 
-    fun getNewChunk(url: String, range: String): Result<ByteArray>? {
+//    suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
+//        return remoteStoryDataSource.getNewChunk(url, range)
+//    }
 
-        return remoteStoryDataSource.getNewChunk(url, range)
+    fun downloadStoryFile(
+        file: File,
+        story: SingleStory,
+        downloadRange: Int,
+        tryAgainCountLimit: Int,
+        downloadListener: DownloadListener
+    ) {
+        CoroutineScope(Dispatchers.IO).launch {
+
+            val resultArrays = try {
+                file.readBytes()
+            } catch (e: java.lang.Exception) {
+                byteArrayOf()
+            }
+
+            val offset = resultArrays.size
+            var range = downloadRange
+
+            if (story.size!!.minus(resultArrays.size) <= downloadRange) {
+                range = story.size!!.minus(resultArrays.size).toInt()
+            }
+            updateAsIsDownloadingStory(story)
+            getChunks(
+                story,
+                offset,
+                range,
+                resultArrays,
+                file,
+                tryAgainCountLimit,
+                downloadListener
+            )
+        }
+    }
+
+    private suspend fun getChunks(
+        story: SingleStory,
+        offset: Int,
+        range: Int,
+        resultArray: ByteArray,
+        file: File,
+        tryAgainCountLimit: Int,
+        downloadListener: DownloadListener,
+        downloadRetryCounter: Int = 0
+    ) {
+        var downloadRetryCounter = downloadRetryCounter
+        val storySize = story.size!!
+        when (val result = remoteStoryDataSource.getNewChunk(
+            story.downloadLink!!,
+            "$offset-$range"
+        )) {
+            is Result.Success -> {
+                val lastResultArrays = resultArray.plus(result.data)
+
+                Logger.d("DOWNLOAD", "resultArrays size  is : ${lastResultArrays.size}")
+
+                downloadListener.onProgress(
+                    story,
+                    (lastResultArrays.size.toFloat().div(storySize) * 100).toInt()
+                )
+
+                story.downloadedBytes = lastResultArrays.size.toLong()
+
+                val newOffset = offset + range
+                if (newOffset >= storySize) {
+                    Logger.d(
+                        "DOWNLOAD",
+                        "offset is bigger than downloadStorySize and download is finished !"
+                    )
+                    saveFile(
+                        story,
+                        lastResultArrays,
+                        file,
+                        DownloadState.DOWNLOAD_COMPLETED,
+                        downloadListener
+                    )
+                } else if (newOffset + range >= storySize) {
+                    val newRange = storySize.toInt() - newOffset
+                    Logger.d("DOWNLOAD", "new range is : $newRange")
+                    getChunks(
+                        story,
+                        newOffset,
+                        newRange,
+                        lastResultArrays,
+                        file,
+                        tryAgainCountLimit,
+                        downloadListener
+                    )
+                } else {
+                    getChunks(
+                        story,
+                        newOffset,
+                        range,
+                        lastResultArrays,
+                        file,
+                        tryAgainCountLimit,
+                        downloadListener
+                    )
+                }
+            }
+
+            else -> {
+                Logger.d("DOWNLOAD", "DownLOAD FAILED ")
+                delay(2000)
+                Logger.d("DOWNLOAD", "TWO SECOND DELAY ")
+
+                downloadRetryCounter += 1
+                Logger.d("DOWNLOAD", "DownLOAD Counter = $downloadRetryCounter ")
+
+                if (downloadRetryCounter <= tryAgainCountLimit) getChunks(
+                    story,
+                    offset,
+                    range,
+                    resultArray,
+                    file,
+                    tryAgainCountLimit,
+                    downloadListener,
+                    downloadRetryCounter
+                )
+                else {
+                    downloadListener.onError(21, "DownLOAD FAILED")
+                }
+            }
+        }
+    }
+
+    private fun saveFile(
+        downloadingStory: SingleStory,
+        resultArrays: ByteArray,
+        file: File,
+        downloadState: DownloadState,
+        downloadListener: DownloadListener
+    ) {
+        try {
+            if (!file.exists()) {
+                file.createNewFile()
+                Logger.d("DOWNLOAD", "file write is created ! ")
+            }
+            val fos = FileOutputStream(file)
+            fos.write(resultArrays)
+            Logger.d("DOWNLOAD", "file write is written  ! ")
+            fos.close()
+            CoroutineScope(Dispatchers.IO).launch {
+
+                val resul = when (downloadState) {
+                    DownloadState.DOWNLOAD_COMPLETED -> {
+                        downloadingStory.downloadState = downloadState
+                        updateDownloadStoryAsDownloaded(
+                            downloadingStory
+                        )
+                    }
+
+                    DownloadState.IS_PAUSED -> {
+                        updateAsPausedStory(downloadingStory)
+                    }
+
+                    DownloadState.HAS_ERROR -> {
+                        updateAsPausedStory(downloadingStory)
+                    }
+
+                    else -> {
+                        true
+                    }
+                }
+
+                if (resul) {
+                    downloadListener.onDownloadCompleted(downloadingStory)
+                } else
+                    downloadListener.onError(22, "Could not update model as downloaded !")
+            }
+
+        } catch (e: Exception) {
+            Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
+            downloadListener.onError(23, "file write Exception !")
+        }
     }
 }

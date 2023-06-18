@@ -2,10 +2,17 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
+import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
+import ir.kidzyland.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
@@ -101,17 +108,17 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
-    override fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean {
-        return storyDataSource.updateDownloadStoryAsDownloaded(singleStory)
-    }
-
-    override fun updateAsPausedStory(singleStory: SingleStory): Boolean {
-        return storyDataSource.updateAsPausedStory(singleStory)
-    }
-
-    override fun getNextDownloadingStory(): SingleStory? {
-        return storyDataSource.getNextDownloadingStory()
-    }
+//    override fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean {
+//        return storyDataSource.updateDownloadStoryAsDownloaded(singleStory)
+//    }
+//
+//    override fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+//        return storyDataSource.updateAsPausedStory(singleStory)
+//    }
+//
+//    override fun getNextDownloadingStory(): SingleStory? {
+//        return storyDataSource.getNextDownloadingStory()
+//    }
 
     override fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return storyDataSource.getAllDownloadedStories()
@@ -138,11 +145,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
     }
 
     override fun getFreeDownloadLimitCount(): Int {
-       return storyDataSource.getFreeDownloadLimitCount()
-    }
-
-    override fun getNewChunk(url: String, range: String): Result<ByteArray>? {
-        return storyDataSource.getNewChunk(url, range)
+        return storyDataSource.getFreeDownloadLimitCount()
     }
 
     override suspend fun cleanDownloadData() {
@@ -156,4 +159,30 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
     override suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
         return storyDataSource.deleteDownloadedStory(singleStory)
     }
+
+//    override suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
+//        return storyDataSource.getNewChunk(url, range)
+//    }
+
+    override fun downloadStoryFile(
+        file: File,
+        singleStory: SingleStory,
+        downloadRange: Int,
+        tryAgainCount: Int,
+        downloadListener: DownloadListener
+    ) {
+        storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount, downloadListener)
+    }
+
+
+//Flow
+
+//    override suspend fun downloadStoryFile(
+//        file: File,
+//        singleStory: SingleStory,
+//        downloadRange: Int,
+//        tryAgainCount: Int
+//    ) : Flow<Result<List<DownloadResponse>>> {
+//       return storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
+//    }
 }

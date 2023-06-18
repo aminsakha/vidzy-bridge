@@ -1,4 +1,4 @@
-package ir.kidzyland.story.util.downloader
+package ir.kidzyland.domain.util
 
 import ir.kidzyland.domain.models.SingleStory
 

@@ -693,7 +693,6 @@ class SingleStoryViewModel @Inject constructor(
                 loading.postValue(false)
 
                 if (downloadLicense.isAllowed) {
-                    cleanDownloadData()
                     showDownloadDialog.postValue(true)
 
                 } else {
@@ -709,12 +708,6 @@ class SingleStoryViewModel @Inject constructor(
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
             MainViewModel.isDownloadTableChanged = true
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
-        }
-    }
-
-    fun cleanDownloadData() {
-        viewModelScope.launch {
-            storyRepositoryUseCase.cleanDownloadData()
         }
     }
 }

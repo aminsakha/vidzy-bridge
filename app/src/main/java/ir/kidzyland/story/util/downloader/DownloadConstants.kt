@@ -20,7 +20,7 @@ object DownloadConstants {
     /**
      * constants
      */
-    const val DOWNLOAD_TRY_AGAIN_MAX_COUNTER = 5
+    const val DOWNLOAD_TRY_AGAIN_MAX_COUNTER = 10
     const val DOWNLOAD_TIME_OUT = 100
     const val DOWNLOAD_RANGE = 500000
     const val DOWNLOAD_COMMAND_START = "download_command_start"
