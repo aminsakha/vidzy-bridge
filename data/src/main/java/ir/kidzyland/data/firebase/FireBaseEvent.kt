@@ -94,11 +94,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_ARRIVE_END_LIST_OF_STORIES = "k7upm1"
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
 
-        private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = ""
-        private const val AD_TRACE_START_DOWNLOAD = ""
-        private const val AD_TRACE_PLAY_DOWNLOADED_STORY = ""
-        private const val AD_TRACE_DELETE_DOWNLOAD = ""
-
+        private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
+        private const val AD_TRACE_START_DOWNLOAD = "suhr99"
+        private const val AD_TRACE_PLAY_DOWNLOADED_STORY = "00fdb2"
+        private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
 
     }
 
@@ -481,7 +480,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_DELETE_DOWNLOAD, hashMap)
+        sendAdTraceEvent(AD_TRACE_DELETE_DOWNLOADED_STORY, hashMap)
     }
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
