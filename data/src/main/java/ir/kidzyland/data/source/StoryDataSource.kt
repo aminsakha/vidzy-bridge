@@ -284,6 +284,10 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
+    fun updateDownloadingStoryEntity(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
+    }
+
     fun updateAsPausedStory(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.updateAsPausedStory(
             singleStory.entityId,
@@ -551,7 +555,7 @@ class StoryDataSource @Inject constructor(
                 range = storySize.minus(resultArrays.size)
             }
 
-            updateAsIsDownloadingStory(story)
+//            updateAsIsDownloadingStory(story)
 
             while (offset < storySize) {
                 when (val result = remoteStoryDataSource.getNewChunk(
@@ -565,14 +569,7 @@ class StoryDataSource @Inject constructor(
                         Logger.d("DOWNLOAD", "resultArrays size  is : ${lastResultArrays.size}")
                         story.downloadedBytes = lastResultArrays.size.toLong()
 
-                        emit(
-                            Result.Success(
-                                DownloadResponse(
-                                    story,
-                                    result.data
-                                )
-                            )
-                        )
+
 
 //                        (lastResultArrays.size.toFloat().div(storySize) * 100).toInt()
 
@@ -582,6 +579,10 @@ class StoryDataSource @Inject constructor(
                                 "DOWNLOAD",
                                 "offset is bigger than downloadStorySize and download is finished !"
                             )
+                            story.downloadState = DownloadState.DOWNLOAD_COMPLETED
+                            updateDownloadingStoryEntity(story)
+
+
 
 //                            saveFile(
 //                                story,
@@ -591,6 +592,8 @@ class StoryDataSource @Inject constructor(
 //                            )
 
                         } else {
+                            story.downloadState = DownloadState.IS_DOWNLOADING
+                            updateDownloadingStoryEntity(story)
 //                            saveFile(
 //                                story,
 //                                lastResultArrays,
@@ -598,6 +601,15 @@ class StoryDataSource @Inject constructor(
 //                                DownloadState.IS_DOWNLOADING
 //                            )
                         }
+
+                        emit(
+                            Result.Success(
+                                DownloadResponse(
+                                    story,
+                                    result.data
+                                )
+                            )
+                        )
                     }
 
                     else -> {

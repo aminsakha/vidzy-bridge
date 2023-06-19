@@ -32,6 +32,7 @@ import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -67,7 +68,7 @@ class DownloadForegroundService : Service(), DownloadListener {
             val tempStoryModel = it.getParcelableExtra(DOWNLOAD_STORY_MODEL_KEY) as StoryModel?
             val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
             val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
-//            val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0L)
+            val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0L)
             val state = DownloadState.IS_DOWNLOADING
 
             var tempSingleStory: SingleStory? = null
@@ -100,7 +101,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     durationTime,
                     size,
                     link,
-                    0,
+                    bytes,
                     state,
                     category,
                     episode
@@ -147,21 +148,25 @@ class DownloadForegroundService : Service(), DownloadListener {
                             DOWNLOAD_RANGE,
                             DOWNLOAD_TRY_AGAIN_MAX_COUNTER
                         ).onStart {
-                            Logger.d("DOWNLOAD" , "DownloadFlowStarted")
+                            Logger.d("DOWNLOAD", "DownloadFlowStarted")
                         }.onEach { result ->
                             when (result) {
                                 is Result.Success -> {
-                                    Logger.d("DOWNLOAD" , "${result.data.downloadingStory}")
-                                    Logger.d("DOWNLOAD" , "byte array size is : ${result.data.resultArray.size}")
+                                    Logger.d("DOWNLOAD", "${result.data.downloadingStory}")
+                                    Logger.d(
+                                        "DOWNLOAD",
+                                        "byte array size is : ${result.data.resultArray.size}"
+                                    )
 
                                 }
+
                                 else -> {
-                                    Logger.d("DOWNLOAD" , "UnSuccess result")
+                                    Logger.d("DOWNLOAD", "UnSuccess result")
                                 }
 
                             }
                         }.onCompletion {
-                        }
+                        }.launchIn(CoroutineScope(Dispatchers.IO))
                     }
                 }
             }

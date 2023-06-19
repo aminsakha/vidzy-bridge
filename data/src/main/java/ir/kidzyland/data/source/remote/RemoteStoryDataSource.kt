@@ -1,6 +1,5 @@
 package ir.kidzyland.data.source.remote
 
-import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
@@ -581,13 +580,13 @@ class RemoteStoryDataSource @Inject constructor(
                 storyApiService.progressive(url, range, storyPreferences.userToken)
                     .byteStream().readBytes()
 
-            if (response.isNotEmpty()){
+            if (response.isNotEmpty()) {
                 Result.Success(response)
-            }else {
+            } else {
                 Result.Error(Error.Unknown)
             }
 
-        }catch (e : Exception){
+        } catch (e: Exception) {
             Result.Error(Error.Unknown)
         }
     }
