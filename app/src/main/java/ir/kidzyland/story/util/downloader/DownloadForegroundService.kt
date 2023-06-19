@@ -6,6 +6,7 @@ import android.os.IBinder
 import android.widget.Toast
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -31,6 +32,9 @@ import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -63,7 +67,7 @@ class DownloadForegroundService : Service(), DownloadListener {
             val tempStoryModel = it.getParcelableExtra(DOWNLOAD_STORY_MODEL_KEY) as StoryModel?
             val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
             val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
-            val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0)
+//            val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0L)
             val state = DownloadState.IS_DOWNLOADING
 
             var tempSingleStory: SingleStory? = null
@@ -96,7 +100,7 @@ class DownloadForegroundService : Service(), DownloadListener {
                     durationTime,
                     size,
                     link,
-                    bytes,
+                    0,
                     state,
                     category,
                     episode
@@ -128,13 +132,37 @@ class DownloadForegroundService : Service(), DownloadListener {
                     val file =
                         File("${applicationContext.filesDir.path}/${downloadingStory!!.audioFile}")
 
-                    storyRepositoryUseCase.downloadStoryFile(
-                        file,
-                        downloadingStory!!,
-                        DOWNLOAD_RANGE,
-                        DOWNLOAD_TRY_AGAIN_MAX_COUNTER,
-                        downloadListener
-                    )
+//                    storyRepositoryUseCase.downloadStoryFile(
+//                        file,
+//                        downloadingStory!!,
+//                        DOWNLOAD_RANGE,
+//                        DOWNLOAD_TRY_AGAIN_MAX_COUNTER,
+//                        downloadListener
+//                    )
+
+                    CoroutineScope(Dispatchers.IO).launch {
+                        storyRepositoryUseCase.downloadStoryFile(
+                            file,
+                            downloadingStory!!,
+                            DOWNLOAD_RANGE,
+                            DOWNLOAD_TRY_AGAIN_MAX_COUNTER
+                        ).onStart {
+                            Logger.d("DOWNLOAD" , "DownloadFlowStarted")
+                        }.onEach { result ->
+                            when (result) {
+                                is Result.Success -> {
+                                    Logger.d("DOWNLOAD" , "${result.data.downloadingStory}")
+                                    Logger.d("DOWNLOAD" , "byte array size is : ${result.data.resultArray.size}")
+
+                                }
+                                else -> {
+                                    Logger.d("DOWNLOAD" , "UnSuccess result")
+                                }
+
+                            }
+                        }.onCompletion {
+                        }
+                    }
                 }
             }
         }

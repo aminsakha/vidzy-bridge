@@ -10,6 +10,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
@@ -345,9 +346,9 @@ class StoryDataSource @Inject constructor(
         return storyPreferences.freeDownloadLimitCount
     }
 
-//    suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
-//        return remoteStoryDataSource.getNewChunk(url, range)
-//    }
+    suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
+        return remoteStoryDataSource.getNewChunk(url, range)
+    }
 
     fun downloadStoryFile(
         file: File,
@@ -522,6 +523,100 @@ class StoryDataSource @Inject constructor(
         } catch (e: Exception) {
             Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
             downloadListener.onError(23, "file write Exception !")
+        }
+    }
+
+    suspend fun downloadStoryFile(
+        file: File,
+        story: SingleStory,
+        downloadRange: Int,
+        tryAgainCountLimit: Int
+    ): Flow<Result<DownloadResponse>> {
+        Logger.d("DOWNLOAD", "Before flow Start")
+        return flow {
+            Logger.d("DOWNLOAD", "flow Start")
+
+            var resultArrays = try {
+                file.readBytes()
+            } catch (e: java.lang.Exception) {
+                byteArrayOf()
+            }
+
+            var offset = resultArrays.size
+            var range = downloadRange
+            val storySize = story.size!!.toInt()
+            var downloadRetryCounter = 0
+
+            if (storySize.minus(resultArrays.size) < downloadRange) {
+                range = storySize.minus(resultArrays.size)
+            }
+
+            updateAsIsDownloadingStory(story)
+
+            while (offset < storySize) {
+                when (val result = remoteStoryDataSource.getNewChunk(
+                    story.downloadLink!!,
+                    "$offset-$range"
+                )) {
+                    is Result.Success -> {
+                        downloadRetryCounter = 0
+
+                        val lastResultArrays = resultArrays.plus(result.data)
+                        Logger.d("DOWNLOAD", "resultArrays size  is : ${lastResultArrays.size}")
+                        story.downloadedBytes = lastResultArrays.size.toLong()
+
+                        emit(
+                            Result.Success(
+                                DownloadResponse(
+                                    story,
+                                    result.data
+                                )
+                            )
+                        )
+
+//                        (lastResultArrays.size.toFloat().div(storySize) * 100).toInt()
+
+                        offset += range
+                        if (offset >= storySize) {
+                            Logger.d(
+                                "DOWNLOAD",
+                                "offset is bigger than downloadStorySize and download is finished !"
+                            )
+
+//                            saveFile(
+//                                story,
+//                                lastResultArrays,
+//                                file,
+//                                DownloadState.DOWNLOAD_COMPLETED
+//                            )
+
+                        } else {
+//                            saveFile(
+//                                story,
+//                                lastResultArrays,
+//                                file,
+//                                DownloadState.IS_DOWNLOADING
+//                            )
+                        }
+                    }
+
+                    else -> {
+                        Logger.d("Bee", "DownLOAD FAILED ")
+                        downloadRetryCounter += 1
+                        Logger.d("Bee", "DownLOAD Counter = $downloadRetryCounter ")
+
+                        if (downloadRetryCounter <= tryAgainCountLimit)
+                            continue
+                        else {
+//                            deleteDownloadedStory(story)
+                            emit(Result.Error(ir.kidzyland.domain.base.Error.Unknown))
+                            break
+                        }
+                    }
+                }
+
+            }
+
         }
     }
 }

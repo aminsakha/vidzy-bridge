@@ -1,10 +1,12 @@
 package ir.kidzyland.domain.usecases
 
 import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
+import ir.kidzyland.domain.base.Result
 import java.io.File
 import javax.inject.Inject
 
@@ -134,13 +136,13 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     //flow
 
-//    suspend fun downloadStoryFile(
-//        file: File,
-//        singleStory: SingleStory,
-//        downloadRange: Int,
-//        tryAgainCount: Int
-//    ): Flow<Result<List<DownloadResponse>>> {
-//      return  iStoryRepository.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
-//    }
+    suspend fun downloadStoryFile(
+        file: File,
+        singleStory: SingleStory,
+        downloadRange: Int,
+        tryAgainCount: Int
+    ): Flow<Result<DownloadResponse>> {
+      return  iStoryRepository.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
+    }
 
 }

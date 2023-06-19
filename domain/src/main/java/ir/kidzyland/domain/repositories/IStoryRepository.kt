@@ -113,9 +113,9 @@ interface IStoryRepository {
     )
 
 
-    //Flow
-//    suspend fun downloadStoryFile(
-//        file: File, singleStory: SingleStory, downloadRange: Int,
-//        tryAgainCount: Int,
-//    ): Flow<Result<List<DownloadResponse>>>
+//    Flow
+    suspend fun downloadStoryFile(
+        file: File, singleStory: SingleStory, downloadRange: Int,
+        tryAgainCount: Int,
+    ): Flow<Result<DownloadResponse>>
 }

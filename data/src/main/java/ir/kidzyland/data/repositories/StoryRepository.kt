@@ -177,12 +177,12 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
 //Flow
 
-//    override suspend fun downloadStoryFile(
-//        file: File,
-//        singleStory: SingleStory,
-//        downloadRange: Int,
-//        tryAgainCount: Int
-//    ) : Flow<Result<List<DownloadResponse>>> {
-//       return storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
-//    }
+    override suspend fun downloadStoryFile(
+        file: File,
+        singleStory: SingleStory,
+        downloadRange: Int,
+        tryAgainCount: Int
+    ) : Flow<Result<DownloadResponse>> {
+       return storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
+    }
 }
