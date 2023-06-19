@@ -263,6 +263,10 @@ class MainViewModel @Inject constructor(
         eventManager.openFavePage()
     }
 
+    fun openDownloadPageEvent() {
+        eventManager.openDownloadPageEvent()
+    }
+
     private fun clickOnMuteUnMuteButtonEvent() {
         eventManager.clickOnMuteUnMuteButtonEvent()
     }

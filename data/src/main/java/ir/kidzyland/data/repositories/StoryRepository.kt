@@ -5,7 +5,6 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
-import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
@@ -171,7 +170,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         tryAgainCount: Int,
         downloadListener: DownloadListener
     ) {
-        storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount, downloadListener)
+        storyDataSource.downloadStoryFile(
+            file,
+            singleStory,
+            downloadRange,
+            tryAgainCount,
+            downloadListener
+        )
     }
 
 

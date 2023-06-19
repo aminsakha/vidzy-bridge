@@ -200,7 +200,17 @@ class MainActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-                startActivity(Intent(this@MainActivity, DownloadActivity::class.java))
+                if (viewModel.isLoggedIn()) {
+                    viewModel.openDownloadPageEvent()
+                    startActivity(Intent(this@MainActivity, DownloadActivity::class.java))
+                } else {
+                    viewModel.sendOpenLoginFromClickOnFavePagePage()
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
+                }
+
             }
 
             btnFavList.setStoryClickListener {

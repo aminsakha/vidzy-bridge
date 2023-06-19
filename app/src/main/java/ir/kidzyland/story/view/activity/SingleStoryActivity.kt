@@ -455,6 +455,8 @@ class SingleStoryActivity : BaseActivity() {
                     resources.getString(R.string.want_to_download_story),
                     onPositive = {
 
+                        viewModel.startDownloadEvent()
+
                         val titleDownloadManager =
                             TitleDownloadManager(this@SingleStoryActivity)
                         val audioUrl: String =

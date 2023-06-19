@@ -73,9 +73,14 @@ class DownloadViewModel @Inject constructor(
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
+    private fun deleteDownloadStoryEvent(entityId: Long, title: String) {
+        eventManager.deleteDownloadStoryEvent(entityId, title)
+    }
+
     suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
         if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
             MainViewModel.isDownloadTableChanged = true
+            story.persianName?.let { deleteDownloadStoryEvent(story.entityId, it) }
             resetData()
             return true
         }

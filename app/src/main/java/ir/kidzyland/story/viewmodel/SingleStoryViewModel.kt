@@ -246,9 +246,10 @@ class SingleStoryViewModel @Inject constructor(
         showSuggestedView.value = false
         suggestedIsShow = false
         getPlayer()?.clearMediaItems()
-        if (storyModel.isStoryDownloaded())
+        if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-        else
+            playDownloadStoryEvent()
+        } else
             registerStory(storyModel.entityId, resetPlayer)
     }
 
@@ -655,6 +656,24 @@ class SingleStoryViewModel @Inject constructor(
 
     fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
         eventManager.clickOnSuggestedStory(entityId, title)
+    }
+
+    fun startDownloadEvent() {
+        storyModel.persianName?.let {
+            eventManager.startDownloadStoryEvent(
+                storyModel.entityId,
+                it
+            )
+        }
+    }
+
+    private fun playDownloadStoryEvent() {
+        storyModel.persianName?.let {
+            eventManager.playDownloadStoryEvent(
+                storyModel.entityId,
+                it
+            )
+        }
     }
 
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
