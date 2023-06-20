@@ -41,5 +41,5 @@ class DownloadStoryEntity(
     @ColumnInfo(name = "downloadState")
     val downloadState: Int,
     @ColumnInfo(name = "downloadedBytes")
-    val downloadedBytes: Long?,
+    val downloadedBytes: Long,
 )

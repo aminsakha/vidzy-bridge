@@ -24,6 +24,7 @@ import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
+import retrofit2.HttpException
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -583,10 +584,17 @@ class RemoteStoryDataSource @Inject constructor(
             if (response.isNotEmpty()) {
                 Result.Success(response)
             } else {
-                Result.Error(Error.Unknown)
+                Result.Error(Error.EmptyResult)
             }
 
         } catch (e: Exception) {
+            if (e is HttpException) {
+                when (e.code()) {
+                    410 -> Result.Error(Error.NotFound)
+                    401 -> Result.Error(Error.TokenExpired)
+                    else -> Result.Error(Error.Unknown)
+                }
+            }
             Result.Error(Error.Unknown)
         }
     }

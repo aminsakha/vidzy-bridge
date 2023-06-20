@@ -10,9 +10,7 @@ import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
-import ir.kidzyland.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
-import java.io.File
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
@@ -108,18 +106,6 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
-//    override fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean {
-//        return storyDataSource.updateDownloadStoryAsDownloaded(singleStory)
-//    }
-//
-//    override fun updateAsPausedStory(singleStory: SingleStory): Boolean {
-//        return storyDataSource.updateAsPausedStory(singleStory)
-//    }
-//
-//    override fun getNextDownloadingStory(): SingleStory? {
-//        return storyDataSource.getNextDownloadingStory()
-//    }
-
     override fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return storyDataSource.getAllDownloadedStories()
     }
@@ -160,29 +146,11 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.deleteDownloadedStory(singleStory)
     }
 
-//    override suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
-//        return storyDataSource.getNewChunk(url, range)
-//    }
-
-    override fun downloadStoryFile(
-        file: File,
-        singleStory: SingleStory,
-        downloadRange: Int,
-        tryAgainCount: Int,
-        downloadListener: DownloadListener
-    ) {
-        storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount, downloadListener)
-    }
-
-
-//Flow
-
     override suspend fun downloadStoryFile(
-        file: File,
         singleStory: SingleStory,
         downloadRange: Int,
         tryAgainCount: Int
-    ) : Flow<Result<DownloadResponse>> {
-       return storyDataSource.downloadStoryFile(file, singleStory, downloadRange, tryAgainCount)
+    ): Flow<Result<DownloadResponse>> {
+        return storyDataSource.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
     }
 }

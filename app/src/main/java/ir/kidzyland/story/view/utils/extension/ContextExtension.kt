@@ -6,10 +6,13 @@ import android.content.Context
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.CalendarTool
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.BuildConfig
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -103,4 +106,30 @@ fun Context.getDeviceRamSize(): Long {
     val memInfo: ActivityManager.MemoryInfo = ActivityManager.MemoryInfo()
     actManager.getMemoryInfo(memInfo)
     return (memInfo.totalMem / (1024 * 1024))
+}
+
+
+/**
+ * Files Utils
+ ***/
+
+fun Context.saveFile(
+    resultArrays: ByteArray,
+    file: File,
+): Boolean {
+    return try {
+        if (!file.exists()) {
+            file.createNewFile()
+            Logger.d("DOWNLOAD", "file write is created ! ")
+        }
+        val fos = FileOutputStream(file)
+        fos.write(resultArrays)
+        Logger.d("DOWNLOAD", "file write is written  ! ")
+        fos.close()
+        true
+
+    } catch (e: Exception) {
+        Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
+        false
+    }
 }

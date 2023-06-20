@@ -10,7 +10,6 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.domain.util.DownloadListener
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
@@ -26,8 +25,8 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
-import ir.kidzyland.story.util.downloader.DownloadConstants.LINK_NOT_FOUND
 import ir.kidzyland.story.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
+import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +40,7 @@ import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class DownloadForegroundService : Service(), DownloadListener {
+class DownloadForegroundService : Service() {
 
     @Inject
     lateinit var notificationManager: NotificationManager
@@ -50,8 +49,6 @@ class DownloadForegroundService : Service(), DownloadListener {
     lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
 
     private var downloadingStory: SingleStory? = null
-
-    private val downloadListener: DownloadListener = this
 
     override fun onCreate() {
         super.onCreate()
@@ -130,20 +127,8 @@ class DownloadForegroundService : Service(), DownloadListener {
                     val notification = notificationManager.buildNotification(notificationModel)
                     startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
 
-                    val file =
-                        File("${applicationContext.filesDir.path}/${downloadingStory!!.audioFile}")
-
-//                    storyRepositoryUseCase.downloadStoryFile(
-//                        file,
-//                        downloadingStory!!,
-//                        DOWNLOAD_RANGE,
-//                        DOWNLOAD_TRY_AGAIN_MAX_COUNTER,
-//                        downloadListener
-//                    )
-
                     CoroutineScope(Dispatchers.IO).launch {
                         storyRepositoryUseCase.downloadStoryFile(
-                            file,
                             downloadingStory!!,
                             DOWNLOAD_RANGE,
                             DOWNLOAD_TRY_AGAIN_MAX_COUNTER
@@ -152,18 +137,67 @@ class DownloadForegroundService : Service(), DownloadListener {
                         }.onEach { result ->
                             when (result) {
                                 is Result.Success -> {
-                                    Logger.d("DOWNLOAD", "${result.data.downloadingStory}")
+
                                     Logger.d(
                                         "DOWNLOAD",
                                         "byte array size is : ${result.data.resultArray.size}"
                                     )
 
+                                    val file =
+                                        File("${applicationContext.filesDir.path}/${downloadingStory!!.audioFile}")
+                                    val allByteArrays = try {
+                                        file.readBytes()
+                                    } catch (e: java.lang.Exception) {
+                                        byteArrayOf()
+                                    }
+
+                                    val lastResultArrays =
+                                        allByteArrays.plus(result.data.resultArray)
+                                    Logger.d(
+                                        "DOWNLOAD",
+                                        "All Byte Array Size is: ${lastResultArrays.size}"
+                                    )
+
+                                    Logger.d(
+                                        "DOWNLOAD",
+                                        "Downloaded Byte Array Size is:  ${result.data.resultArray.size}"
+                                    )
+
+
+                                    if (applicationContext.saveFile(lastResultArrays, file)) {
+
+                                        if (result.data.downloadingStory.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
+                                            onDownloadCompleted(result.data.downloadingStory)
+
+                                        } else {
+                                            showProgress(
+                                                result.data.downloadingStory,
+                                                (lastResultArrays.size.toFloat()
+                                                    .div(size.toFloat()) * 100).toInt()
+                                            )
+                                        }
+
+                                        Logger.d(
+                                            "DOWNLOAD",
+                                            "Downloaded Percent is:  ${
+                                                (lastResultArrays.size.toFloat()
+                                                    .div(size.toFloat()) * 100).toInt()
+                                            }"
+                                        )
+
+                                        Logger.d(
+                                            "DOWNLOAD",
+                                            "Downloaded State is:  ${result.data.downloadingStory.downloadState}"
+                                        )
+                                    } else {
+                                        handleError(23, "file write Exception !")
+                                    }
                                 }
 
                                 else -> {
                                     Logger.d("DOWNLOAD", "UnSuccess result")
+                                    handleError(result.hashCode(), result.toString())
                                 }
-
                             }
                         }.onCompletion {
                         }.launchIn(CoroutineScope(Dispatchers.IO))
@@ -175,17 +209,16 @@ class DownloadForegroundService : Service(), DownloadListener {
         return START_NOT_STICKY
     }
 
-
     override fun onBind(intent: Intent?): IBinder? {
         Logger.d("onBind is called ")
         return null
     }
 
-    override fun onError(errorCode: Int, errorMessage: String) {
+    private fun handleError(errorCode: Int, errorMessage: String) {
         Logger.d("DOWNLOAD", "onError ,  errorCode is  :  $errorCode")
         Logger.d("DOWNLOAD", "onError ,  errorMessage is  :  $errorMessage")
 
-        if (errorCode == LINK_NOT_FOUND || errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
+        if (errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
             Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
         }
 
@@ -195,7 +228,7 @@ class DownloadForegroundService : Service(), DownloadListener {
         }
     }
 
-    override fun onDownloadCompleted(story: SingleStory) {
+    private fun onDownloadCompleted(story: SingleStory) {
         Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
@@ -203,7 +236,7 @@ class DownloadForegroundService : Service(), DownloadListener {
         }
     }
 
-    override fun onProgress(story: SingleStory, downloadedPercent: Int) {
+    private fun showProgress(story: SingleStory, downloadedPercent: Int) {
         Logger.d(
             "DOWNLOAD",
             "onProgress , story model is :   ${story.persianName} and downloadPercent is :   $downloadedPercent"
@@ -221,6 +254,7 @@ class DownloadForegroundService : Service(), DownloadListener {
         CoroutineScope(Dispatchers.IO).launch {
             storyRepositoryUseCase.cleanDownloadData()
         }.also {
+
             super.onDestroy()
             Logger.d("DOWNLOAD", "onDestroy is called ")
         }

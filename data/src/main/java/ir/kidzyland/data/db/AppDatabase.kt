@@ -50,7 +50,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "CREATE TABLE  DownloadStoryEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL,'postId' INTEGER,  'has_subscription' INTEGER," +
                             " 'audio_file' TEXT,'audio_title' TEXT, 'cover_image' TEXT, 'display_mode' TEXT,'story_collection_id' INTEGER, " +
                             "'narrators' TEXT, 'persian_name' TEXT, preview_image TEXT, 'is_faved' INTEGER, 'category' TEXT, 'text' TEXT,'episode' TEXT," +
-                            "'downloadState' INTEGER  NOT NULL,'downloadedBytes' INTEGER,PRIMARY KEY(id))"
+                            "'downloadState' INTEGER  NOT NULL,'downloadedBytes' INTEGER NOT NULL,PRIMARY KEY(id))"
                 )
             }
         }

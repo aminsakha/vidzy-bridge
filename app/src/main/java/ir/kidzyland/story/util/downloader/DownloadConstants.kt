@@ -33,5 +33,4 @@ object DownloadConstants {
      */
     const val NOTHING_FETCH_DATA_ERROR_CODE = 410
     const val TOKEN_EXPIRED = 401
-    const val LINK_NOT_FOUND = 404
 }
