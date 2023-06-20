@@ -7,9 +7,7 @@ import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
-import ir.kidzyland.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
-import java.io.File
 
 interface IStoryRepository {
 
@@ -38,8 +36,6 @@ interface IStoryRepository {
 
     suspend fun getHomePageStories(): Result<List<SingleStory>>
 
-    //suspend fun getAllInteractiveStories(): Result<List<>>
-
     suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>>
 
 
@@ -50,8 +46,6 @@ interface IStoryRepository {
     suspend fun getSuggestedStories(): Result<List<SingleStory>>
 
     fun canPlayStory(): Boolean
-
-    //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
 
@@ -78,12 +72,6 @@ interface IStoryRepository {
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
 
-//    fun updateDownloadStoryAsDownloaded(singleStory: SingleStory): Boolean
-
-//    fun updateAsPausedStory(singleStory: SingleStory): Boolean
-
-//    fun getNextDownloadingStory(): SingleStory?
-
     fun getAllDownloadedStories(): Flow<List<SingleStory>>
 
     fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
@@ -104,17 +92,8 @@ interface IStoryRepository {
 
     fun getFreeDownloadLimitCount(): Int
 
-//    suspend fun getNewChunk(url: String, range: String): Result<ByteArray>
-    fun downloadStoryFile(
-        file: File, singleStory: SingleStory, downloadRange: Int,
+    suspend fun downloadStoryFile(
+        singleStory: SingleStory, downloadRange: Int,
         tryAgainCount: Int,
-        downloadListener: DownloadListener
-    )
-
-
-    //Flow
-//    suspend fun downloadStoryFile(
-//        file: File, singleStory: SingleStory, downloadRange: Int,
-//        tryAgainCount: Int,
-//    ): Flow<Result<List<DownloadResponse>>>
+    ): Flow<Result<DownloadResponse>>
 }

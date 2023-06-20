@@ -302,7 +302,7 @@ class SingleStoryActivity : BaseActivity() {
         )
         downloadIntent.putExtra(
             DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
-            0
+            0L
         )
 
         ContextCompat.startForegroundService(

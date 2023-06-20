@@ -27,7 +27,7 @@ data class SingleStory(
     val durationTime: String?,
     val size: Long? = 0,
     val downloadLink: String? = null,
-    var downloadedBytes: Long? = 0,
+    var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
     val category: String? = null,
     val episode: String? = null,

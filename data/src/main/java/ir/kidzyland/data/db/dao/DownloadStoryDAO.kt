@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.domain.models.DownloadState
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,11 @@ interface DownloadStoryDAO {
     fun updateAsIsDownloadingStory(
         entityId: Long,
         downloadState: DownloadState = DownloadState.IS_DOWNLOADING
+    ): Int
+
+    @Update
+    fun updateDownloadingStory(
+       story: DownloadStoryEntity
     ): Int
 
     @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
