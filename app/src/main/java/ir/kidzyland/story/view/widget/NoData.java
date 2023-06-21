@@ -1,9 +1,11 @@
 package ir.kidzyland.story.view.widget;
 
 import android.content.Context;
+import android.content.Intent;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
@@ -14,6 +16,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import com.airbnb.lottie.LottieAnimationView;
 
 import ir.kidzyland.story.R;
+import ir.kidzyland.story.view.activity.DownloadActivity;
 
 public class NoData extends FrameLayout {
 
@@ -24,7 +27,11 @@ public class NoData extends FrameLayout {
     private LottieAnimationView serverErrorAnimationView;
     private TextView txtTitle;
     private TextView button;
+
+    private TextView buttonDownload;
     private ConstraintLayout rootParent;
+
+    private LinearLayout buttonsParent;
 
 
     private OnClickListener buttonClickListener;
@@ -55,12 +62,18 @@ public class NoData extends FrameLayout {
         serverErrorAnimationView = rootLayout.findViewById(R.id.serverError);
         txtTitle = rootLayout.findViewById(R.id.title);
         button = rootLayout.findViewById(R.id.btnNoDataAction);
+        buttonDownload = rootLayout.findViewById(R.id.btnDownload);
         rootParent = rootLayout.findViewById(R.id.rootParent);
+        buttonsParent = rootLayout.findViewById(R.id.buttonParent);
 
         button.setOnClickListener(view -> {
             if (buttonClickListener != null)
                 buttonClickListener.onClick(view);
         });
+
+        buttonDownload.setOnClickListener(
+                v -> getContext().startActivity(new Intent(getContext(), DownloadActivity.class))
+        );
 
         addView(rootLayout);
     }
@@ -102,7 +115,7 @@ public class NoData extends FrameLayout {
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
 
-        button.setVisibility(GONE);
+        buttonsParent.setVisibility(GONE);
         this.buttonClickListener = null;
     }
 
@@ -129,7 +142,7 @@ public class NoData extends FrameLayout {
         txtTitle.setVisibility(VISIBLE);
 
         button.setText(getContext().getString(buttonText));
-        button.setVisibility(VISIBLE);
+        buttonsParent.setVisibility(VISIBLE);
 
         this.buttonClickListener = buttonClickListener;
     }
@@ -145,7 +158,7 @@ public class NoData extends FrameLayout {
         txtTitle.setVisibility(VISIBLE);
 
         button.setText(getContext().getString(buttonText));
-        button.setVisibility(VISIBLE);
+        buttonsParent.setVisibility(VISIBLE);
 
         this.buttonClickListener = buttonClickListener;
     }
