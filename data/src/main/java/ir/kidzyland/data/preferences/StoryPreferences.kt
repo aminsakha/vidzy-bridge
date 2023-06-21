@@ -17,17 +17,17 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
         private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
 
-
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
+
+        //free download limit count
+        private const val PREF_FREE_DOWNLOAD_LIMIT_COUNT = "Pref_free_download_limit_count"
 
         //promote updating metaData
         private const val PREF_UPDATE_AGE_COUNTER = "Pref_update_age_counter"
 
-
         //saved firebase token
         private const val PREF_FIREBASE_TOKEN = "Pref_firebase_token"
-
 
         // rate in market
         private const val PREF_MARKET_RATE_COUNTER = "Pref_rate_counter"
@@ -35,7 +35,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_MARKET_RATE_ONCE = "Pref_rate_once"
 
         private val expireTolerance = 60 * 1000 // 1 min
-
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -132,6 +131,15 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
+     * free download limit count
+     */
+    var freeDownloadLimitCount: Int
+        get() = sharedPreferences.getInt(PREF_FREE_DOWNLOAD_LIMIT_COUNT, 5)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_FREE_DOWNLOAD_LIMIT_COUNT, value)
+        }
+
+    /**
      * Firebase
      */
 
@@ -160,6 +168,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_TOKEN_EXPIRE_TIME)
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_FIREBASE_TOKEN)
+            remove(PREF_FREE_DOWNLOAD_LIMIT_COUNT)
         }.apply()
     }
 

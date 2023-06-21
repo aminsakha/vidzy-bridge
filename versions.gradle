@@ -186,6 +186,9 @@ deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-c
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"
 
+//download
+deps.download = 'com.android.volley:volley:1.2.1'
+
 deps.logger = "com.orhanobut:logger:$versions.logger"
 
 deps.weak_handler = "com.github.badoo:android-weak-handler:$versions.weak_handler"

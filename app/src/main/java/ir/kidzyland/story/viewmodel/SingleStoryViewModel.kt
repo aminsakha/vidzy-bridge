@@ -22,6 +22,7 @@ import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
@@ -29,12 +30,15 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import toDomain
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -54,7 +58,10 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     lateinit var storyModel: StoryModel
+    var downloadLinkLiveData: MutableLiveData<String> = MutableLiveData()
+    var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
 
@@ -63,6 +70,8 @@ class SingleStoryViewModel @Inject constructor(
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val registerError: MutableLiveData<Boolean> = MutableLiveData()
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
+    val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
+    val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
     var resetPlayer = true
     private var refreshTokenCounter = 0
 
@@ -98,6 +107,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryTitle(): String = storyModel.persianName.toString()
 
+    fun getStoryAudioTitle(): String = storyModel.audioTitle.toString()
+
     fun getStoryImage(): String? = storyModel.coverImage
 
     fun getStorySliders(): List<String>? = storyModel.imagesGallery
@@ -107,8 +118,7 @@ class SingleStoryViewModel @Inject constructor(
     fun isStoryLocked(): Boolean = storyModel.audioFile.isNullOrBlank()
 
     fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty()
-
-    //fun isVStoryFaved(): Boolean = storyModel.isFaved
+    fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty()
 
     fun isUserLoggedIn(): Boolean = profileRepositoryUseCase.isLoggedIn()
 
@@ -126,6 +136,7 @@ class SingleStoryViewModel @Inject constructor(
                     notLoggedIn.value = false
                     ssoId = result.data.ssoId
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -170,11 +181,13 @@ class SingleStoryViewModel @Inject constructor(
                 Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
                 refreshTokenAndSetMediaSource()
             }
+
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("Mehdi", "onError SDK : updateProgressiveLinkAndResume()")
                 resetPlayer = false
                 registerStory(storyModel.entityId, resetPlayer)
             }
+
             Constants.ERROR_CODE_TIMEOUT -> {
                 dataSourceManager?.cancelTimeOutAndContinue()
                 Logger.d("SingleStoryViewModel", "get timeout")
@@ -183,6 +196,7 @@ class SingleStoryViewModel @Inject constructor(
                     errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
                 }
             }
+
             else -> {
                 sendPlayStoryErrorEvent()
                 errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
@@ -196,6 +210,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun setStory(storyModel: StoryModel) {
+        downloadLinkLiveData.value = null
         getPlayer()?.apply {
             clearMediaItems()
             stop()
@@ -216,6 +231,7 @@ class SingleStoryViewModel @Inject constructor(
                     needSubscription.value = result.data.audioFile.isNullOrEmpty()
                     story.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -230,7 +246,11 @@ class SingleStoryViewModel @Inject constructor(
         showSuggestedView.value = false
         suggestedIsShow = false
         getPlayer()?.clearMediaItems()
-        registerStory(storyModel.entityId, resetPlayer)
+        if (storyModel.isStoryDownloaded()) {
+            downloadStoryModel.value = storyModel
+            playDownloadStoryEvent()
+        } else
+            registerStory(storyModel.entityId, resetPlayer)
     }
 
     private fun getSuggestedStories() {
@@ -242,13 +262,13 @@ class SingleStoryViewModel @Inject constructor(
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
                     }
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
             }
         }
     }
-
 
     fun initialPlayer(activity: Activity) {
         if (dataSourceManager == null) {
@@ -285,6 +305,7 @@ class SingleStoryViewModel @Inject constructor(
                             }
                             storyIsLoading.value = false
                         }
+
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
                         Player.STATE_ENDED -> {
                             sendStoryEndedEvent(
@@ -315,14 +336,17 @@ class SingleStoryViewModel @Inject constructor(
                                         "onPlayerError : refreshTokenAndSetMediaSource()"
                                     )
                                 }
+
                                 HttpURLConnection.HTTP_NOT_FOUND -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error_not_found)
                                 }
+
                                 HttpURLConnection.HTTP_FORBIDDEN -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error_forbidden)
                                 }
+
                                 else -> {
                                     errorEvent.value =
                                         ErrorEvent(textRes = R.string.story_play_source_error)
@@ -356,6 +380,7 @@ class SingleStoryViewModel @Inject constructor(
                         updateTokenAndResume(it)
                     }
                 }
+
                 is Result.Error -> {
                     Logger.d("Mehdi", "refreshToken() Error = ${result.error}")
                     refreshTokenCounter++
@@ -391,7 +416,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-
     private fun updateProgressiveLinkAndResume(link: String) {
         storyIsLoading.value = true
         dataSourceManager?.let {
@@ -407,11 +431,13 @@ class SingleStoryViewModel @Inject constructor(
                     playWhenReady = true
                     prepare()
                 }
+
                 PlaybackState.STATE_FAST_FORWARDING -> {
                     seekTo(0)
                     playWhenReady = true
                     prepare()
                 }
+
                 else -> play()
             }
         }
@@ -485,24 +511,31 @@ class SingleStoryViewModel @Inject constructor(
     fun getStory() {
         slideIsLoading.value = true
         getStoryError.value = false
-        viewModelScope.launch {
-            storyIsLoading.value = true
-            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
-            when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                slideIsLoading.value = false
-            }) {
-                is Result.Success -> {
-                    getStoryError.value = false
-                    needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
-                    //if (!storyModel.audioFile.isNullOrBlank())
-                    story.value = result.data.toPresentation()
-                    showTextIcon.postValue (!TextUtils.isEmpty(result.data.text))
-                }
-                is Result.Error -> {
-                    getStoryError.value = true
-                    storyIsLoading.value = false
-                    handleError(result.error)
+        if (storyModel.isStoryDownloaded()) {
+            story.value = storyModel
+            slideIsLoading.value = false
+            storyIsLoading.value = false
+        } else {
+            viewModelScope.launch {
+                storyIsLoading.value = true
+                Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+                when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
+                    slideIsLoading.value = false
+                }) {
+                    is Result.Success -> {
+                        getStoryError.value = false
+                        needSubscription.value = result.data.audioFile.isNullOrEmpty()
+
+                        story.value = result.data.toPresentation()
+                        showTextIcon.postValue(!TextUtils.isEmpty(result.data.text))
+                    }
+
+                    is Result.Error -> {
+                        getStoryError.value = true
+                        storyIsLoading.value = false
+                        handleError(result.error)
+                    }
                 }
             }
         }
@@ -527,11 +560,13 @@ class SingleStoryViewModel @Inject constructor(
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
+                        downloadLinkLiveData.value = streamItem.link
+                        downloadSize = streamItem.size
                         if (resetPlayer) {
                             addStoryToPlayer(
                                 streamItem.userToken,
                                 streamItem.link,
-                                streamItem.duration
+                                streamItem.size
                             )
                         } else {
                             Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
@@ -539,19 +574,23 @@ class SingleStoryViewModel @Inject constructor(
                         }
                     }
                 }
+
                 is Result.Error -> {
                     storyIsLoading.value = false
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
                         }
+
                         Error.AccessDenied -> {
                             pausePlayer()
                         }
+
                         Error.Internet -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
                             registerError.value = true
                         }
+
                         else -> {
                             registerStoryErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
@@ -567,25 +606,24 @@ class SingleStoryViewModel @Inject constructor(
     /**
      * handle payment
      */
-/*    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
-        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        val paid = paymentUri?.getQueryParameter("paid")
-        if (!paid.isNullOrEmpty() && paid == "True") {
-            secondsLeft?.let {
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
-            }
-            setVideo(videoModel)
-            getVideo()
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
-        } else
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+    /*    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+            val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+            val paid = paymentUri?.getQueryParameter("paid")
+            if (!paid.isNullOrEmpty() && paid == "True") {
+                secondsLeft?.let {
+                    subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+                }
+                setVideo(videoModel)
+                getVideo()
+                messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+            } else
+                messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
 
-    }*/
+        }*/
 
     /**
      * Send Events
      */
-
     private fun sendPlayStoryEvent() {
         story.value?.entityId?.let {
             eventManager.playStoryEvent(
@@ -620,6 +658,24 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.clickOnSuggestedStory(entityId, title)
     }
 
+    fun startDownloadEvent() {
+        storyModel.persianName?.let {
+            eventManager.startDownloadStoryEvent(
+                storyModel.entityId,
+                it
+            )
+        }
+    }
+
+    private fun playDownloadStoryEvent() {
+        storyModel.persianName?.let {
+            eventManager.playDownloadStoryEvent(
+                storyModel.entityId,
+                it
+            )
+        }
+    }
+
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
@@ -642,5 +698,35 @@ class SingleStoryViewModel @Inject constructor(
         return storyRepositoryUseCase.canPlayStory()
     }
 
+    fun downloadStory() {
+        loading.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
+                messageEvent.postValue(MessageEvent(textRes = R.string.story_exist_in_download_list))
+                loading.postValue(false)
 
+            } else {
+                val job =
+                    viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
+                val downloadLicense = job.await()
+                loading.postValue(false)
+
+                if (downloadLicense.isAllowed) {
+                    showDownloadDialog.postValue(true)
+
+                } else {
+                    showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
+                }
+            }
+        }
+    }
+
+    fun saveStoryModel() {
+        Logger.d("DOWNLOAD", "saving...............................................")
+        viewModelScope.launch {
+            storyModel.downloadState = DownloadState.IS_DOWNLOADING
+            MainViewModel.isDownloadTableChanged = true
+            storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
+        }
+    }
 }

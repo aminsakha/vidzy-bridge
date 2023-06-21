@@ -53,6 +53,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "open_login_from_click_on_fave_page"
         private const val FIREBASE_ARRIVE_END_LIST_OF_STORIES = "arrive_list_of_stories"
         private const val FIREBASE_SELECT_CATEGORY = "click_category"
+        private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
+        private const val FIREBASE_START_DOWNLOAD = "start_download"
+        private const val FIREBASE_PLAY_DOWNLOADED_STORY = "play_downloaded_story"
+        private const val FIREBASE_DELETE_DOWNLOAD = "delete_download"
 
 
         // Ad trace
@@ -90,6 +94,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_ARRIVE_END_LIST_OF_STORIES = "k7upm1"
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
 
+        private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
+        private const val AD_TRACE_START_DOWNLOAD = "suhr99"
+        private const val AD_TRACE_PLAY_DOWNLOADED_STORY = "00fdb2"
+        private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
 
     }
 
@@ -427,7 +435,53 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = category
         sendAdTraceEvent(AD_TRACE_SELECT_CATEGORY, hashMap)
     }
+    fun openDownloadPageEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :openDownloadPageEvent()")
+        sendFirebaseEvent(FIREBASE_OPEN_DOWNLOAD_PAGE)
+        sendAdTraceEvent(AD_TRACE_OPEN_DOWNLOAD_PAGE)
+    }
 
+    fun startDownloadStoryEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :startDownloadStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_START_DOWNLOAD, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_START_DOWNLOAD, hashMap)
+    }
+
+    fun playDownloadStoryEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :playDownloadStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_PLAY_DOWNLOADED_STORY, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_PLAY_DOWNLOADED_STORY, hashMap)
+    }
+
+    fun deleteDownloadStoryEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :deleteDownloadStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_DELETE_DOWNLOAD, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_DELETE_DOWNLOADED_STORY, hashMap)
+    }
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {

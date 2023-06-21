@@ -70,7 +70,8 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         link,
         newFeatures,
         podBoxLink,
-        adminMobileNumber
+        adminMobileNumber,
+        freeDownloadLimitCount
     )
 }
 
@@ -101,7 +102,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         isFaved = isFaved,
         durationTime = durationTime,
         category = category,
-        episode = episode
+        episode = episode,
+        downloadState = downloadState
     )
 }
 

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -61,6 +60,19 @@
         android:visibility="gone"
         tools:visibility="visible"
         app:srcCompat="@drawable/ic_new_story" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/iconDownloaded"
+        android:layout_width="@dimen/story_new_icon_width"
+        android:layout_height="@dimen/story_new_icon_width"
+        android:padding="0dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="6dp"
+        android:layout_marginLeft="6dp"
+        android:visibility="gone"
+        tools:visibility="visible"
+        app:srcCompat="@drawable/ic_download_tag" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -33,7 +33,6 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
-import ir.kidzyland.story.viewmodel.MainViewModel.Companion.MIN_RAM_REQUIRED
 import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
@@ -45,6 +44,7 @@ class MainActivity : BaseActivity() {
         isLogin: Boolean,
         canPlay: Boolean,
         isFav: Boolean,
+        isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
@@ -56,19 +56,17 @@ class MainActivity : BaseActivity() {
             isLogin,
             canPlay,
             isFav,
+            isDownloaded,
             onFavClick,
             onShareClick,
             onOpenClick,
         )
-
     }
 
 
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
-
-
     }
 
 
@@ -88,21 +86,20 @@ class MainActivity : BaseActivity() {
 
         initView()
         initObservers()
-
     }
 
     private fun handleUiForLowMemoryDevices() {
-        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
-            binding.bgAnim.stop()
-            binding.bgAnim.gone()
-            binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
-            binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
-            binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
-            binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
-        } else {
-            binding.bgAnim.show()
-            binding.bgAnim.start()
-        }
+//        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
+//            binding.bgAnim.stop()
+//            binding.bgAnim.gone()
+        binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
+        binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
+        binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
+        binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
+//        } else {
+//            binding.bgAnim.show()
+//            binding.bgAnim.start()
+//        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -128,6 +125,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
@@ -137,6 +135,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 if (viewModel.isLoggedIn())
                     ProfileActivity.showProfile(this)
@@ -146,9 +145,11 @@ class MainActivity : BaseActivity() {
                         notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
+
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
                 StoryListActivity.showList(this)
             }
+
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
@@ -159,7 +160,6 @@ class MainActivity : BaseActivity() {
     override fun onStart() {
         viewModel.playMainIntro(this)
         super.onStart()
-
     }
 
     override fun onResume() {
@@ -171,8 +171,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isStoriesLoaded())
+        if (!viewModel.isStoriesLoaded() || MainViewModel.isDownloadTableChanged) {
             viewModel.getAllAudioStoriesOfMainPage()
+            MainViewModel.isDownloadTableChanged = false
+        }
     }
 
 
@@ -195,6 +197,20 @@ class MainActivity : BaseActivity() {
 
             btnSearch.setStoryClickListener {
                 SearchActivity.showSearch(this@MainActivity)
+            }
+
+            btnDownload.setStoryClickListener {
+                if (viewModel.isLoggedIn()) {
+                    viewModel.openDownloadPageEvent()
+                    startActivity(Intent(this@MainActivity, DownloadActivity::class.java))
+                } else {
+                    viewModel.sendOpenLoginFromClickOnFavePagePage()
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
+                }
+
             }
 
             btnFavList.setStoryClickListener {
@@ -234,11 +250,16 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    private var storyItems: MutableList<StoryImageView> = mutableListOf()
+
     private fun initObservers() {
         combineTuple(
             viewModel.stories,
             viewModel.bgParentCreated
         ).observe(this) { (stories, bgParentCreated) ->
+            storyItems.forEach { storyImageView ->
+                binding.storiesParent.removeView(storyImageView)
+            }
             if (viewModel.isStoriesLoaded() && bgParentCreated == true) {
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -249,6 +270,7 @@ class MainActivity : BaseActivity() {
                     if (index in 0 until viewModel.positions.size) {
                         val storyItem =
                             StoryImageView(this, story.previewImage, viewModel.positions[index])
+                        storyItems.add(storyItem)
 
                         storyItem.setStoryClickListener {
                             viewModel.selectedStory = story
@@ -256,6 +278,12 @@ class MainActivity : BaseActivity() {
                         }
                         if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
                             storyItem.iconNew.show()
+                        }
+
+                        if (story.isStoryDownloaded()) {
+                            storyItem.iconDownloaded.show()
+                        } else {
+                            storyItem.iconDownloaded.hide()
                         }
                         binding.storiesParent.addView(storyItem, params)
                     }
@@ -269,9 +297,9 @@ class MainActivity : BaseActivity() {
             viewModel.bgParentCreated.value = true
         }
 
-
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             if (isLoading)
                 showLoadingDialog()
             else
@@ -329,6 +357,7 @@ class MainActivity : BaseActivity() {
                     viewModel.isLoggedIn(),
                     viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
+                    viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
                         viewModel.favStory(it)
                     }, onShareClick = { entityId, title ->
@@ -341,6 +370,9 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
+
+            viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
+
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(
                     this,
@@ -407,8 +439,10 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
+        binding.btnSearch.gone()
         binding.homeNoData.show()
     }
 
@@ -420,9 +454,11 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
         binding.homeNoData.show()
+        binding.btnSearch.gone()
     }
 
     private fun showNoDataView() {
@@ -432,13 +468,16 @@ class MainActivity : BaseActivity() {
             R.string.retry
         ) {
             binding.homeNoData.gone()
+            binding.btnSearch.show()
             viewModel.getAllAudioStoriesOfMainPage()
         }
         binding.homeNoData.show()
+        binding.btnSearch.gone()
     }
 
     private fun hideNoData() {
         binding.homeNoData.gone()
+        binding.btnSearch.show()
     }
 
     private fun hideSystemUi() {
@@ -483,5 +522,4 @@ class MainActivity : BaseActivity() {
             finish()
         }
     }
-
 }

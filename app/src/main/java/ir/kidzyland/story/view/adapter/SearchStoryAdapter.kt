@@ -38,6 +38,9 @@ class SearchStoryAdapter(
             val story = getItem(position)
             binding.story = story
             binding.executePendingBindings()
+            binding.btnOpenStory.setIcon(
+                if (story.isStoryDownloaded()) R.drawable.ic_download else R.drawable.ic_play_story
+            )
             binding.storyImage.loadImageWithRoundedCornersLargeForSearch(
                 story.previewImage,
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)

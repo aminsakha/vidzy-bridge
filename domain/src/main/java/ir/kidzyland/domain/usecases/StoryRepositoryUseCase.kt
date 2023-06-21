@@ -1,10 +1,14 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IStoryRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
-
 
     /**
      * Token
@@ -48,8 +52,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun canPlayStory() = iStoryRepository.canPlayStory()
 
-    //suspend fun downloadStoryFile(storyId: Int): Result<StoryAudioFile>
-
     suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
 
     fun getAllProducts(
@@ -70,4 +72,44 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSliders() = iStoryRepository.getSliders()
 
+    suspend fun saveDownloadingStory(singleStory: SingleStory) {
+        iStoryRepository.saveDownloadingStory(singleStory)
+    }
+
+    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean =
+        iStoryRepository.updateAsIsDownloadingStory(singleStory)
+
+
+    operator fun invoke(): Flow<List<SingleStory>> =
+        iStoryRepository.getAllDownloadedStories()
+
+    fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
+
+    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
+        return iStoryRepository.checkStoryAllowedToDownload()
+    }
+
+    suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
+        return iStoryRepository.deleteDownloadedStory(story)
+    }
+
+    suspend fun cleanDownloadData() {
+        iStoryRepository.cleanDownloadData()
+    }
+
+    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
+        iStoryRepository.updateDownloadLimitCount(freeDownloadLimitCount)
+    }
+
+    fun getFreeDownloadLimitCount(): Int {
+        return iStoryRepository.getFreeDownloadLimitCount()
+    }
+
+    suspend fun downloadStoryFile(
+        singleStory: SingleStory,
+        downloadRange: Int,
+        tryAgainCount: Int
+    ): Flow<Result<DownloadResponse>> {
+        return iStoryRepository.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
+    }
 }

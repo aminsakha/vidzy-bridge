@@ -1,0 +1,20 @@
+Index: app/src/main/java/ir/kidzyland/story/model/NotificationModel.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package ir.kidzyland.story.model\r\n\r\nimport android.graphics.Bitmap\r\n\r\nclass NotificationModel(\r\n    val type: NotificationType,\r\n    val notificationId: Long,\r\n    val userId: Long,\r\n    val title: String,\r\n    val message: String,\r\n    val link: String?,\r\n    val image: Bitmap?,\r\n    val messageId: Long\r\n)\r\n\r\nenum class NotificationType {\r\n    ALERT, LINK, DOWNLOAD\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/ir/kidzyland/story/model/NotificationModel.kt b/app/src/main/java/ir/kidzyland/story/model/NotificationModel.kt
+--- a/app/src/main/java/ir/kidzyland/story/model/NotificationModel.kt	(revision 06c76a03e79f3daa1b9b2fcaed50a0e7027a7f99)
++++ b/app/src/main/java/ir/kidzyland/story/model/NotificationModel.kt	(date 1686651415075)
+@@ -11,7 +11,8 @@
+     val link: String?,
+     val image: Bitmap?,
+     val messageId: Long
+-)
++) {
++}
+ 
+ enum class NotificationType {
+     ALERT, LINK, DOWNLOAD

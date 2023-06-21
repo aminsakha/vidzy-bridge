@@ -18,6 +18,18 @@ object DialogManager {
         return null
     }
 
+    fun showConfirmationDialogNewDesign(
+        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                ConfirmationDialogNewDesign().setValues(message, onPositive, onNegative),
+                "ConfirmationDialogFragment"
+            )
+        }
+    }
+
     fun showConfirmationDialog(
         context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
     ) {
@@ -65,6 +77,7 @@ object DialogManager {
         isLogin: Boolean,
         canPlay: Boolean,
         isFav: Boolean,
+        isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
@@ -77,6 +90,7 @@ object DialogManager {
                     storyModel,
                     isLogin = isLogin,
                     isFav = isFav,
+                    isDownloaded = isDownloaded,
                     onFavClick = onFavClick,
                     onShareClick = onShareClick,
                     onOpenClick = onOpenClick,
@@ -95,6 +109,4 @@ object DialogManager {
         dialog.show(fm, tag)
 
     }
-
-
 }
