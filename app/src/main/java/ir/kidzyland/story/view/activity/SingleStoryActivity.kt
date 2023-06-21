@@ -42,6 +42,7 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.keepScreenOn
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
@@ -217,8 +218,11 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-                viewModel.downloadStory()
                 Log.d("DOWNLOAD", "download btn clicked ")
+                val isServiceRunning = applicationContext.isMyServiceRunning(
+                    DownloadForegroundService::class.java
+                )
+                viewModel.downloadStory(isServiceRunning)
             }
 
             storiesSlider.setOnPageChanged {

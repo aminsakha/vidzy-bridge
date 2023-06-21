@@ -698,11 +698,15 @@ class SingleStoryViewModel @Inject constructor(
         return storyRepositoryUseCase.canPlayStory()
     }
 
-    fun downloadStory() {
+    fun downloadStory(isServiceRunning: Boolean) {
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
-                messageEvent.postValue(MessageEvent(textRes = R.string.story_exist_in_download_list))
+            if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && isServiceRunning) {
+                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
+                loading.postValue(false)
+
+            } else if (isServiceRunning) {
+                messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 
             } else {
