@@ -234,20 +234,13 @@ class RemoteStoryDataSource @Inject constructor(
         query: String? = null,
         tags: List<String>? = null
     ): GenericResponse<StoryListResponse> {
-        return if (isLoggedIn)
-            storyApiService.getAllAudioStories(
-                page = page,
-                pageSize = pageSize,
-                query = query,
-                tags = tags
-            )
-        else
-            storyApiService.getAllAudioStoriesForGuest(
-                page = page,
-                pageSize = pageSize,
-                query = query,
-                tags = tags
-            )
+
+        return   storyApiService.getAllProducts(
+            page = page,
+            pageSize = pageSize,
+            name = query,
+            tags = tags
+        )
     }
 
     /**
