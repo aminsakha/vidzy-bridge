@@ -157,6 +157,7 @@
 
     <!--download-->
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>
+    <string name="THIS_STORY_IS_DOWNLOADED_BEFORE">این قصه رو قبلا دانلود کردی! </string>
     <string name="OTHER_STORY_IS_DOWNLOADING">یه قصه دیگه در حال دانلود شدنه! </string>
     <string name="more_than_allowed_download_count" formatted="false">نمی‌تونی بیشتر از %s تا قصه دانلود کنی!</string>
     <string name="downloaded_stories_not_found_error">با انتخاب این دکمه می‌تونی قصه‌ها رو دانلود کنی! </string>

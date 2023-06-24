@@ -705,6 +705,10 @@ class SingleStoryViewModel @Inject constructor(
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 
+            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
+                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
+                loading.postValue(false)
+
             } else if (isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
