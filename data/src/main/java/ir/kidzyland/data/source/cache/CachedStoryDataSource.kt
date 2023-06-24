@@ -113,6 +113,10 @@ class CachedStoryDataSource @Inject constructor(
         return downloadedStoryDAO.isStoryExist(entityId)
     }
 
+    suspend fun getDownloadedStory(entityId: Long): DownloadStoryEntity {
+        return downloadedStoryDAO.getStory(entityId)
+    }
+
     fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return downloadedStoryDAO.getAllDownloadedStories().map { list ->
             list!!.map {

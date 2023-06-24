@@ -513,10 +513,20 @@ class SingleStoryViewModel @Inject constructor(
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
-            story.value = storyModel
-            showTextIcon.postValue(!TextUtils.isEmpty(storyModel.text))
+            viewModelScope.launch(Dispatchers.IO) {
+                if (storyModel.text.isNullOrEmpty()) {
+                    storyModel =
+                        storyRepositoryUseCase.getDownloadedStory(storyModel.entityId)
+                            .toPresentation()
+                }
+            }.also {
+                story.value = storyModel
+                showTextIcon.value = (!TextUtils.isEmpty(storyModel.text))
+            }
+
             slideIsLoading.value = false
             storyIsLoading.value = false
+
         } else {
             viewModelScope.launch {
                 storyIsLoading.value = true

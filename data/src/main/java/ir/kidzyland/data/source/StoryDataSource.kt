@@ -2,6 +2,7 @@ package ir.kidzyland.data.source
 
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
@@ -101,6 +102,9 @@ class StoryDataSource @Inject constructor(
         }
     }
 
+    suspend fun getDownloadedStory(entityId: Long): SingleStory {
+        return cachedStoryDataSource.getDownloadedStory(entityId).toDomain()
+    }
 
     suspend fun getStory(entityId: Long): Result<SingleStory> {
         updateAllDownloadedIds()

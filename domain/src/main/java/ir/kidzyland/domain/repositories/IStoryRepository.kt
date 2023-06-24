@@ -42,6 +42,8 @@ interface IStoryRepository {
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
+    suspend fun getDownloadedStory(entityId: Long): SingleStory
+
     suspend fun registerStory(entityId: Long): Result<StreamItem>
 
     suspend fun getSuggestedStories(): Result<List<SingleStory>>
