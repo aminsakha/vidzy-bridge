@@ -514,6 +514,7 @@ class SingleStoryViewModel @Inject constructor(
 
         if (storyModel.isStoryDownloaded()) {
             story.value = storyModel
+            showTextIcon.postValue(!TextUtils.isEmpty(storyModel.text))
             slideIsLoading.value = false
             storyIsLoading.value = false
         } else {
