@@ -2,6 +2,7 @@ package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.Service
 import android.content.Context
 import android.util.DisplayMetrics
 import android.widget.Toast
@@ -132,4 +133,12 @@ fun Context.saveFile(
         Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
         false
     }
+}
+
+fun Context.isMyServiceRunning(serviceClass: Class<out Service>) = try {
+    (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+        .getRunningServices(Int.MAX_VALUE)
+        .any { it.service.className == serviceClass.name }
+} catch (e: Exception) {
+    false
 }

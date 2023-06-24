@@ -23,7 +23,7 @@ class SearchViewModel @Inject constructor(
     BaseViewModel() {
 
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val stoiresUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
     val storyNotFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -108,7 +108,7 @@ class SearchViewModel @Inject constructor(
                     } else {
                         val result = response.data.map { it.toPresentation() }
                         stories.value?.addAll(result)
-                        stoiresUpdated.value = result.toMutableList()
+                        storiesUpdated.value = result.toMutableList()
                         pageNum += 1
                     }
                 }
@@ -144,7 +144,7 @@ class SearchViewModel @Inject constructor(
                     showSuggestedTitle.value = true
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
-                        stoiresUpdated.value = suggestedStories
+                        storiesUpdated.value = suggestedStories
                     }
                 }
                 is Result.Error -> {
