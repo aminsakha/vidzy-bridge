@@ -21,7 +21,7 @@ interface DownloadStoryDAO {
     @Query("SELECT * FROM DownloadStoryEntity")
     suspend fun getAll(): List<DownloadStoryEntity>
 
-    @Query("SELECT * FROM DownloadStoryEntity WHERE id = :id")
+    @Query("SELECT * FROM DownloadStoryEntity WHERE entityId = :id")
     suspend fun getStory(id: Long): DownloadStoryEntity
 
     @Query("SELECT * FROM DownloadStoryEntity WHERE downloadState = 1")
@@ -51,7 +51,7 @@ interface DownloadStoryDAO {
 
     @Update
     fun updateDownloadingStory(
-       story: DownloadStoryEntity
+        story: DownloadStoryEntity
     ): Int
 
     @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")

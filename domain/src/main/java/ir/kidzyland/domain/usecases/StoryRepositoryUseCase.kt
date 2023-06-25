@@ -112,4 +112,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     ): Flow<Result<DownloadResponse>> {
         return iStoryRepository.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
     }
+
+    suspend fun getDownloadedStory(entityId: Long): SingleStory {
+        return iStoryRepository.getDownloadedStory(entityId)
+    }
 }

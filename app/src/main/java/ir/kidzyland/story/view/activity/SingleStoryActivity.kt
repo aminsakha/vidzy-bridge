@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
@@ -345,6 +346,9 @@ class SingleStoryActivity : BaseActivity() {
             backedOnce = false
             viewModel.updateStory(it)
             binding.storyTitle.text = viewModel.getStoryTitle()
+
+            checkAlignment()
+
             if (!TextUtils.isEmpty(viewModel.getStoryText())) {
                 viewModel.getStoryText()?.let { text ->
                     binding.storyText.text = text.htmlToString()
@@ -391,6 +395,19 @@ class SingleStoryActivity : BaseActivity() {
         }
         removeSystemUi(window)
 
+    }
+
+    /**
+     * find that text is persian or english
+     * will check title first char
+     */
+    private fun checkAlignment() {
+        if (viewModel.getStoryTitle().isNotEmpty()
+            && ((viewModel.getStoryTitle()[0].toInt() in 65..90)
+                    || (viewModel.getStoryTitle()[0].toInt() in 97..122))
+        ) {
+            binding.storyText.gravity = Gravity.LEFT
+        }
     }
 
 

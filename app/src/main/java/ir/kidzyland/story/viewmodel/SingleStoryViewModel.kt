@@ -513,9 +513,20 @@ class SingleStoryViewModel @Inject constructor(
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
-            story.value = storyModel
+            viewModelScope.launch(Dispatchers.IO) {
+                if (storyModel.text.isNullOrEmpty()) {
+                    storyModel =
+                        storyRepositoryUseCase.getDownloadedStory(storyModel.entityId)
+                            .toPresentation()
+                }
+            }.also {
+                story.value = storyModel
+                showTextIcon.value = (!TextUtils.isEmpty(storyModel.text))
+            }
+
             slideIsLoading.value = false
             storyIsLoading.value = false
+
         } else {
             viewModelScope.launch {
                 storyIsLoading.value = true
@@ -703,6 +714,10 @@ class SingleStoryViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
+                loading.postValue(false)
+
+            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
+                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
                 loading.postValue(false)
 
             } else if (isServiceRunning) {

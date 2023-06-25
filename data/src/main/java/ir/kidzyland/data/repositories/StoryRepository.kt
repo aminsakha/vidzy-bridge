@@ -60,6 +60,9 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getStory(entityId)
     }
 
+    override suspend fun getDownloadedStory(entityId: Long) =
+        storyDataSource.getDownloadedStory(entityId)
+
     override suspend fun registerStory(entityId: Long): Result<StreamItem> {
         return storyDataSource.registerStory(entityId)
     }

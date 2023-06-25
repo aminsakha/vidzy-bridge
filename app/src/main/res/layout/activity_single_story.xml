@@ -62,15 +62,15 @@
     <com.google.android.exoplayer2.ui.PlayerControlView
         android:id="@+id/storyView"
         style="@style/Player"
-        app:hide_on_touch="true"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
+        android:elevation="2dp"
+        app:auto_show="true"
+        app:hide_on_touch="true"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/suggestedStoriesList"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:surface_type="none"
-        app:auto_show = "true"
-        android:elevation="2dp"
         app:time_bar_min_update_interval="1000" />
 
     <!--    <com.airbnb.lottie.LottieAnimationView
@@ -118,6 +118,7 @@
             android:fadingEdge="vertical"
             android:fadingEdgeLength="@dimen/margin_padding_huge"
             android:gravity="right"
+            android:paddingLeft="@dimen/margin_padding_xxNormal"
             android:paddingTop="@dimen/margin_padding_xxLarge"
             android:paddingRight="@dimen/margin_padding_xxNormal"
             android:requiresFadingEdge="vertical"
