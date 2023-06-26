@@ -40,12 +40,12 @@ class DownloadViewModel @Inject constructor(
         if (isLoading())
             return
 
-        downloadListEmptyStateCause.postValue(EmptyStateCause.None)
         startLoading()
 
         storyRepositoryUseCase.invoke().onEach { list ->
             stopLoading()
             if (list.isNotEmpty()) {
+                downloadListEmptyStateCause.postValue(EmptyStateCause.None)
                 storiesUpdated.value = list.map {
                     it.toPresentation()
                 }.toMutableList()

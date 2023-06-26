@@ -67,7 +67,7 @@ class NotificationManager @Inject constructor(
      */
     fun buildNotification(
         notificationModel: NotificationModel,
-        smallIcon: Int = R.drawable.ic_parande_square,
+        smallIcon: Int = R.drawable.ic_parande_64,
     ): Notification {
 
         createNotificationChannel()
@@ -75,7 +75,7 @@ class NotificationManager @Inject constructor(
         var notificationIcon = notificationModel.image
         if (notificationIcon == null) {
             notificationIcon =
-                BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_square)
+                BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_64)
         }
 
         notificationCompatBuilder.setSmallIcon(smallIcon)

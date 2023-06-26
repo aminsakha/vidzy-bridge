@@ -250,16 +250,15 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private var storyItems: MutableList<StoryImageView> = mutableListOf()
-
     private fun initObservers() {
         combineTuple(
             viewModel.stories,
             viewModel.bgParentCreated
         ).observe(this) { (stories, bgParentCreated) ->
-            storyItems.forEach { storyImageView ->
-                binding.storiesParent.removeView(storyImageView)
-            }
+
+            binding.storiesParent.removeAllViews()
+            binding.storiesParent.invalidate()
+
             if (viewModel.isStoriesLoaded() && bgParentCreated == true) {
                 definePositions()
                 val params = RelativeLayout.LayoutParams(
@@ -269,8 +268,11 @@ class MainActivity : BaseActivity() {
                 stories?.forEachIndexed { index, story ->
                     if (index in 0 until viewModel.positions.size) {
                         val storyItem =
-                            StoryImageView(this, story.previewImage, viewModel.positions[index])
-                        storyItems.add(storyItem)
+                            StoryImageView(
+                                this,
+                                story.previewImage,
+                                viewModel.positions[index]
+                            )
 
                         storyItem.setStoryClickListener {
                             viewModel.selectedStory = story
