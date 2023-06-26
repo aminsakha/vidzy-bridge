@@ -24,6 +24,12 @@
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic">
 
+        <meta-data     android:name="com.google.firebase.messaging.default_notification_icon"
+        android:resource="@drawable/ic_parande_64"/>
+
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color"
+        android:resource="@color/color_accent" />
+
         <activity
             android:name=".view.activity.StoryDetailsActivity"
             android:exported="false"
