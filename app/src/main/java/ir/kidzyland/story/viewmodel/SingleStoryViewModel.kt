@@ -31,13 +31,9 @@ import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import toDomain
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -716,6 +712,14 @@ class SingleStoryViewModel @Inject constructor(
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 
+            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && !isServiceRunning) {
+
+               viewModelScope.launch {
+                   storyRepositoryUseCase.cleanDownloadData()
+               } .also {
+                   checkLicenseAndShowDialog()
+               }
+
             } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
                 loading.postValue(false)
@@ -725,18 +729,22 @@ class SingleStoryViewModel @Inject constructor(
                 loading.postValue(false)
 
             } else {
-                val job =
-                    viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
-                val downloadLicense = job.await()
-                loading.postValue(false)
-
-                if (downloadLicense.isAllowed) {
-                    showDownloadDialog.postValue(true)
-
-                } else {
-                    showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
-                }
+                checkLicenseAndShowDialog()
             }
+        }
+    }
+
+    private suspend fun checkLicenseAndShowDialog() {
+        val job =
+            viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
+        val downloadLicense = job.await()
+        loading.postValue(false)
+
+        if (downloadLicense.isAllowed) {
+            showDownloadDialog.postValue(true)
+
+        } else {
+            showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
         }
     }
 
@@ -744,7 +752,6 @@ class SingleStoryViewModel @Inject constructor(
         Logger.d("DOWNLOAD", "saving...............................................")
         viewModelScope.launch {
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
-            MainViewModel.isDownloadTableChanged = true
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
     }
