@@ -132,13 +132,13 @@ class CachedStoryDataSource @Inject constructor(
     }
 
     suspend fun getAllDownloadedEntityIds(): List<Long> {
-        return downloadedStoryDAO.getAll().map {
+        return downloadedStoryDAO.getAllDownloadCompleted().map {
             it.entityId
         }
     }
 
     suspend fun isStoryAllowedToDownload(allowedCount: Int): Boolean {
-        return allowedCount > downloadedStoryDAO.getAll().size
+        return allowedCount > downloadedStoryDAO.getAllDownloadCompleted().size
     }
 
     suspend fun cleanDownloadData() {

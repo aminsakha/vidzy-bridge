@@ -28,6 +28,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_M
 import ir.kidzyland.story.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -254,7 +255,7 @@ class DownloadForegroundService : Service() {
         CoroutineScope(Dispatchers.IO).launch {
             storyRepositoryUseCase.cleanDownloadData()
         }.also {
-
+            MainViewModel.isDownloadTableChanged = true
             super.onDestroy()
             Logger.d("DOWNLOAD", "onDestroy is called ")
         }

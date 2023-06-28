@@ -1,10 +1,6 @@
 package ir.kidzyland.data.db.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room.*
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.domain.models.DownloadState
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +13,9 @@ interface DownloadStoryDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(stories: List<DownloadStoryEntity>)
+
+    @Query("SELECT * FROM DownloadStoryEntity  WHERE downloadState = 1")
+    suspend fun getAllDownloadCompleted(): List<DownloadStoryEntity>
 
     @Query("SELECT * FROM DownloadStoryEntity")
     suspend fun getAll(): List<DownloadStoryEntity>
