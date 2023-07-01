@@ -234,6 +234,29 @@ class RemoteStoryDataSource @Inject constructor(
         query: String? = null,
         tags: List<String>? = null
     ): GenericResponse<StoryListResponse> {
+        return if (isLoggedIn)
+            storyApiService.getAllAudioStories(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
+        else
+            storyApiService.getAllAudioStoriesForGuest(
+                page = page,
+                pageSize = pageSize,
+                query = query,
+                tags = tags
+            )
+    }
+
+    private suspend fun getStoriesResponseForSearch(
+        isLoggedIn: Boolean,
+        page: Int,
+        pageSize: Int = 9,
+        query: String? = null,
+        tags: List<String>? = null
+    ): GenericResponse<StoryListResponse> {
 
         return   storyApiService.getAllProducts(
             page = page,
@@ -297,7 +320,7 @@ class RemoteStoryDataSource @Inject constructor(
      */
     suspend fun searchForStory(page: Int, name: String): Result<List<SingleStory>> {
         return when (val response =
-            getStoriesResponseByAuthStatus(
+            getStoriesResponseForSearch(
                 isLoggedIn = storyPreferences.isUserLoggedIn(),
                 page = page,
                 query = name
