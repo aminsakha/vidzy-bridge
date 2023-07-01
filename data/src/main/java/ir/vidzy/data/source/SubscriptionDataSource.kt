@@ -102,12 +102,13 @@ class SubscriptionDataSource @Inject constructor(
     }
 
 
-    suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long): Result<Voucher> {
+    suspend fun checkVoucher(voucherHash: String, subscriptionPlanId: Long): Result<Voucher> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
 
-        return when (val response = subscriptionApiService.checkVoucher(voucherHash ,subscriptionPlanId)) {
+        return when (val response =
+            subscriptionApiService.checkVoucher(voucherHash, subscriptionPlanId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     vidzyPreferences.voucherHash = it.hash
@@ -325,6 +326,9 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         return when (val response = subscriptionApiService.checkUserUsageSubscriptionStatus()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
@@ -347,6 +351,10 @@ class SubscriptionDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    fun isUserLogIn(): Boolean {
+        return vidzyPreferences.isUserLoggedIn()
     }
 
 }

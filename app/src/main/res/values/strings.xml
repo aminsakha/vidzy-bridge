@@ -157,9 +157,11 @@
     <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
-    <string name="video_downloaded_is_playing">این کارتون رو از قبل دانلود کردی، برای همین به صورت آفلاین و بدون مصرف اینترنت داری تماشا میکنیش</string>
+    <string name="video_downloaded_is_playing">این کارتون رو دانلود کردی، پس بدون مصرف اینترنت داری تماشا میکنی</string>
     <string name="single_ads"> تبلیغات</string>
     <string name="single_action_link">ورود به لینک تبلیغ</string>
+    <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
+
 
 
     <!--Subscription-->
@@ -195,9 +197,9 @@
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">کاربر گرامی،مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کنید.</string>
-    <string name="subscription_premium_services_title">
-        با تهیه اشتراک ویدزی از امکانات ویژه زیر \n
-        میتونی استفاده کنی</string>
+    <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی از امکانات ویژه زیر میتونی استفاده کنی</string>
+    <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
+
 
     <string name="subscription_premium_services_title_">subscription premium services title</string>
 
@@ -245,9 +247,12 @@
     <!--need premium dialog-->
     <string name="dialog_need_premium_tittle">تماشای رایگان روزانه ات به پایان رسیده است.</string>
     <string name="dialog_need_premium_description">می خوای با خرید اشتراک ویژه بدون اینترنت، یه عالمه کارتون نگاه کنی؟</string>
-    <string name="dialog_need_premium_tittle_download">از این به بعد میتونی توی ویدزی کارتون دانلود کنی.</string>
+    <string name="dialog_need_premium_tittle_download">میتونی توی ویدزی کارتون دانلود کنی.</string>
+    <string name="dialog_need_premium_tittle_resume_download">میتونی ادامه این کارتون رو دانلود کنی.</string>
     <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه عالمه کارتون دانلود کنی؟ </string>
 
+    <!--foreground service -->
+    <string name="foreground_is_downloading">در حال دانلود …</string>
 
 
 </resources>

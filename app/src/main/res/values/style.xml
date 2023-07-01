@@ -440,12 +440,21 @@
         <item name="android:text">@string/subscription_voucher_button</item>
     </style>
 
-    <style name="Button.Red">
+    <style name="Button.PremiumGreen">
         <item name="android:minWidth">10dp</item>
         <item name="android:layout_height">@dimen/subscription_voucher_height</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
-        <item name="android:background">@drawable/bg_voucher_button_red</item>
+        <item name="android:background">@drawable/bg_premium_button_greeen</item>
+        <item name="android:text">@string/subscription_voucher_button</item>
+    </style>
+
+    <style name="Button.PremiumRed">
+        <item name="android:minWidth">10dp</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:background">@drawable/bg_premium_button_red</item>
         <item name="android:text">@string/subscription_voucher_button</item>
     </style>
 

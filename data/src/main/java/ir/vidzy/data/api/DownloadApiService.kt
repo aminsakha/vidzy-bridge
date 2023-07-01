@@ -1,14 +1,12 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
+import ir.vidzy.data.api.middleware.UseGuestToken
 import ir.vidzy.data.model.response.DownloadItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import kotlinx.coroutines.flow.Flow
 import okhttp3.ResponseBody
-import retrofit2.http.GET
-import retrofit2.http.Header
-import retrofit2.http.Query
-import retrofit2.http.Url
+import retrofit2.http.*
 
 interface DownloadApiService {
 
@@ -25,4 +23,11 @@ interface DownloadApiService {
         @Query("entityId") entityId: Long,
         @Query("videoQuality") videoQuality: Int
     ): GenericResponse<DownloadItem>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @POST("api/product/publishDownloadEvent")
+    suspend fun publishDownloadEvent(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<Unit>
 }

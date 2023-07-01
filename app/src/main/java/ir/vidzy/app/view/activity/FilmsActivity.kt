@@ -17,6 +17,7 @@ import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.FilmBannerAdapter
 import ir.vidzy.app.view.adapter.FilmsAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FilmsViewModel
 import kotlinx.android.synthetic.main.activity_films.*
@@ -52,7 +53,6 @@ class FilmsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_films)
 
-
         initViews()
         initObservers()
     }
@@ -70,7 +70,7 @@ class FilmsActivity : BaseActivity() {
             itemAnimator = DefaultItemAnimator()
 //            setHasFixedSize(true)
             adapter = FilmBannerAdapter(mutableListOf(), onClick = { banner ->
-
+                viewModel.sendClickOnFilmBanner()
                 if (!banner.link.isNullOrEmpty()) {
                     if (banner.link.contains(DEEPLINK_DOMAIN)) {
                         handleDeepLink(banner.link, Uri.parse(banner.link))
@@ -113,6 +113,20 @@ class FilmsActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            DialogManager.showDownloadPageDialog(
+                this,
+                onDownloadsAction = {
+                    DownloadVideoActivity.showDownloadActivity(
+                        this,
+                        DownloadVideoActivity.State.OFFLINE_MODE
+                    )
+                },
+                onTryAgainAction = {
+                    viewModel.getAllFilms("")
+                })
+        }
 
         viewModel.filmBanners.observe(this) { banners ->
             bannersList.adapter?.let { (it as FilmBannerAdapter).addAll(banners) }
@@ -179,9 +193,11 @@ class FilmsActivity : BaseActivity() {
                     selectedSubscriptionId = subscriptionId
                 )
             }
+
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
 //                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
+
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -197,6 +213,7 @@ class FilmsActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -212,6 +229,7 @@ class FilmsActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -227,6 +245,7 @@ class FilmsActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }

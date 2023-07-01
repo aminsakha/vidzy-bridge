@@ -14,7 +14,6 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -37,7 +36,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.HlsPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
-import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
@@ -52,8 +50,6 @@ import kotlinx.android.synthetic.main.activity_single_video.root
 import kotlinx.android.synthetic.main.activity_single_video.videoImage
 import kotlinx.android.synthetic.main.activity_single_video.videoLoading
 import kotlinx.android.synthetic.main.activity_single_video.videoTitle
-import kotlinx.android.synthetic.main.activity_single_video_alt.*
-import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.coroutines.launch
 
 
@@ -120,17 +116,6 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun handleIntentData() {
 
-        if (!viewModel.isLoggedIn()) {
-            lifecycleScope.launch {
-                showLoginActivity(
-                    activity = this@SingleVideoActivity,
-                    finishLastActivity = true,
-                    timeMillis = 1000
-                )
-            }
-
-        }
-
         // get game data from intent
         intent?.extras?.apply {
 
@@ -172,6 +157,17 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
 
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
+
+        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
+            lifecycleScope.launch {
+                showLoginActivity(
+                    activity = this@SingleVideoActivity,
+                    finishLastActivity = true,
+                    timeMillis = 1000
+                )
+            }
+
+        }
 
 
         registerBtn.setTvFocusableChange()
@@ -393,6 +389,7 @@ class SingleVideoActivity : BaseActivity() {
         relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
             if (!isFullScreen) {
                 viewModel.sendClickOnVideo(video.title, video.type)
+                viewModel.sendClickOnRelatedVideo()
                 playerFragment?.onDestroy()
                 setVideo(video)
             }
@@ -403,6 +400,25 @@ class SingleVideoActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
+
+        // download
+        downloadBtn.setVidzyClickListener {
+            Log.d("downloadVideoFile", "setVidzyClickListener ")
+            viewModel.apply {
+                sendClickOnDownloadIcon(videoModel.title)
+            }
+            if (!viewModel.isLoggedIn()) {
+                showLoginActivity(true)
+                return@setVidzyClickListener
+            }
+            DialogManager.showConfirmationDialog(
+                this,
+                getString(R.string.single_do_you_want_to_download),
+                onPositive = {
+                    viewModel.isVideoExistInDownloadList()
+                },
+                onNegative = {})
+        }
 
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
@@ -429,32 +445,8 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.hasPremiumService.observe(this) {
-            // download
-            downloadBtn.setVidzyClickListener {
-                Log.d("downloadVideoFile", "setVidzyClickListener ")
-                if (!viewModel.isLoggedIn()) {
-                    showLoginActivity(true)
-                    return@setVidzyClickListener
-                }
+        viewModel.hasPremiumService.observe(this) { hasPremium ->
 
-                if (it)
-                    viewModel.isVideoExistInDownloadList()
-                else
-                    DialogManager.showNeedPremiumDialog(this,
-                        getString(R.string.dialog_need_premium_description_download),
-                        getString(R.string.dialog_need_premium_tittle_download),
-
-                        onAction = {
-                            SubscriptionActivity.showSubscription(
-                                this,
-                                BuildConfig.PAYMENT_REDIRECT_URL
-                            )
-                            finish()
-                        }, onCancel = {
-                            finish()
-                        })
-            }
         }
 
         viewModel.isVideoExitInDB.observe(this) {
@@ -473,79 +465,90 @@ class SingleVideoActivity : BaseActivity() {
                 downloadBtn.unFade()
                 Logger.d("download link is :  $link")
 
-                DialogManager.showConfirmationDialog(
-                    this,
-                    " میخوای این ویدیو رو دانلود کنی؟",
-                    onPositive = {
-                        viewModel.saveVideoModel(
-                            Video(
-                                viewModel.videoModel.postId,
-                                viewModel.videoModel.entityId,
-                                ProductType.Episode,
-                                viewModel.videoModel.title,
-                                null,
-                                0,
-                                true,
-                                viewModel.videoModel.image,
-                                true,
-                                viewModel.videoModel.videoHash,
-                                viewModel.videoModel.ageRange,
-                                viewModel.videoModel.publishYear,
-                                viewModel.videoModel.order,
-                                viewModel.videoModel.duration,
-                                DownloadState.IS_DOWNLOADING,
-                                0,
-                                viewModel.downloadVideoSize.toLong(),
-                                it, viewModel.getSavedMobileNumber()
-                            )
+                viewModel.saveVideoModel(
+                    Video(
+                        viewModel.videoModel.postId,
+                        viewModel.videoModel.entityId,
+                        ProductType.Episode,
+                        viewModel.videoModel.title,
+                        null,
+                        0,
+                        true,
+                        viewModel.videoModel.image,
+                        true,
+                        viewModel.videoModel.videoHash,
+                        viewModel.videoModel.ageRange,
+                        viewModel.videoModel.publishYear,
+                        viewModel.videoModel.order,
+                        viewModel.videoModel.duration,
+                        DownloadState.IS_DOWNLOADING,
+                        0,
+                        viewModel.downloadVideoSize.toLong(),
+                        it, viewModel.getSavedMobileNumber()
+                    )
+                )
+
+                if (viewModel.isNotCompletedVideo.value!!) {
+                    Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
+                } else {
+                    val downloadIntent =
+                        Intent(this, DownloadForegroundService::class.java)
+
+                    downloadIntent.putExtra(
+                        DOWNLOAD_COMMAND_KEY,
+                        DOWNLOAD_COMMAND_START
+                    )
+                    downloadIntent.putExtra(
+                        DOWNLOAD_VIDEO_MODEL_KEY,
+                        Video(
+                            viewModel.videoModel.postId,
+                            viewModel.videoModel.entityId,
+                            viewModel.videoModel.type,
+                            viewModel.videoModel.title,
+                            null,
+                            0,
+                            false,
+                            viewModel.videoModel.image,
+                            false,
+                            viewModel.videoModel.videoHash,
+                            viewModel.videoModel.ageRange,
+                            viewModel.videoModel.publishYear,
+                            viewModel.videoModel.order,
+                            viewModel.videoModel.duration,
+                            DownloadState.IS_DOWNLOADING,
+                            0,
+                            viewModel.downloadVideoSize.toLong(),
+                            it
                         )
+                    )
 
-                        if (viewModel.isNotCompletedVideo.value!!) {
-                            Toaster.message(this, "به صف دانلود اضافه شد.", Toast.LENGTH_LONG)
-                        } else {
-                            val downloadIntent =
-                                Intent(this, DownloadForegroundService::class.java)
-
-                            downloadIntent.putExtra(
-                                DOWNLOAD_COMMAND_KEY,
-                                DOWNLOAD_COMMAND_START
-                            )
-                            downloadIntent.putExtra(
-                                DOWNLOAD_VIDEO_MODEL_KEY,
-                                Video(
-                                    viewModel.videoModel.postId,
-                                    viewModel.videoModel.entityId,
-                                    viewModel.videoModel.type,
-                                    viewModel.videoModel.title,
-                                    null,
-                                    0,
-                                    false,
-                                    viewModel.videoModel.image,
-                                    false,
-                                    viewModel.videoModel.videoHash,
-                                    viewModel.videoModel.ageRange,
-                                    viewModel.videoModel.publishYear,
-                                    viewModel.videoModel.order,
-                                    viewModel.videoModel.duration,
-                                    DownloadState.IS_DOWNLOADING,
-                                    0,
-                                    viewModel.downloadVideoSize.toLong(),
-                                    it
-                                )
-                            )
-
-                            startForegroundService(downloadIntent)
-                        }
-                    },
-                    onNegative = {})
+                    startForegroundService(downloadIntent)
+                }
             } ?: kotlin.run {
                 downloadLoading.gone()
                 downloadBtn.unFade()
             }
         }
 
+        viewModel.needDownloadPremiumService.observe(this) {
+            DialogManager.showNeedPremiumDialog(this,
+                getString(R.string.dialog_need_premium_description_download),
+                getString(R.string.dialog_need_premium_tittle_download),
 
-        viewModel.needPremiumService.observe(this) {
+                onAction = {
+                    viewModel.sendClickOnYesPremiumDownloadDialog()
+                    SubscriptionActivity.showSubscription(
+                        this,
+                        BuildConfig.PAYMENT_REDIRECT_URL
+                    )
+                    finish()
+                }, onCancel = {
+                    viewModel.sendClickOnNoPremiumDownloadDialog()
+                })
+        }
+
+
+        viewModel.needVideoPremiumService.observe(this) {
             if (it) {
                 setLockedState()
                 DialogManager.showNeedPremiumDialog(this,
@@ -553,11 +556,13 @@ class SingleVideoActivity : BaseActivity() {
                     getString(R.string.dialog_need_premium_tittle),
 
                     onAction = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     }, onCancel = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             } else {
@@ -719,9 +724,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-
         try {
-            videoView.destroy()
             viewModel.releaseExo()
         } catch (e: Exception) {
             Logger.d(Log.getStackTraceString(e))

@@ -41,6 +41,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         // app
         private const val PREF_APP_VERSION = "Pref_app_version"
         private const val PREF_VERSION_NAME = "Pref_version_name"
+        private const val PREF_EPISODE_NUMBER = "Pref_episode_number"
+        private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
 
 
         // subscription
@@ -226,6 +228,26 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
                 value
             )
         }
+
+    var allowedEpisodeNumber: String?
+        get() = sharedPreferences.getString(PREF_EPISODE_NUMBER, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_EPISODE_NUMBER,
+                value
+            )
+        }
+
+    var allowedWatchTimeFilm: String?
+        get() = sharedPreferences.getString(PREF_WATCH_TIME_FILM, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_WATCH_TIME_FILM,
+                value
+            )
+        }
+
+
 
     /**
      * Promotion

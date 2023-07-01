@@ -16,9 +16,9 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton.Small"
+        style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        app:ib_icon="@drawable/ic_close_white"
+        app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
@@ -90,15 +90,15 @@
 
 
 
-    <!--    <com.airbnb.lottie.LottieAnimationView
+        <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/filmsLoading"
             style="@style/LottieLoadingView"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />-->
+            app:layout_constraintTop_toTopOf="parent" />
 
-<!--    <ir.vidzy.app.view.widget.FullScreenNoData
+    <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/filmsNoData"
         style="@style/NoData"
         android:layout_width="0dp"
@@ -108,7 +108,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />-->
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

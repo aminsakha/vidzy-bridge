@@ -78,7 +78,7 @@
                         app:lottie_rawRes="@raw/ic_premium"
                         app:lottie_autoPlay="true"
                         app:lottie_renderMode="automatic"
-                        android:visibility="gone"
+                        android:visibility="visible"
                         app:lottie_loop="true"
                         app:lottie_speed="2"
                         app:layout_constraintRight_toRightOf="parent"

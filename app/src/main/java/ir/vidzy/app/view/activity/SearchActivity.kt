@@ -102,6 +102,7 @@ class SearchActivity : BaseActivity() {
     private fun searchForTheWord() {
         edtSearchFor.text.toString().let { word ->
             viewModel.searchTheWord(word)
+            viewModel.sendClickOnSearchBoxSearchPage(word)
         }
     }
 

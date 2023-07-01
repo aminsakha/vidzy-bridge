@@ -33,16 +33,21 @@ interface IVideoRepository {
 
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
-    suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
+    suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
+
+    suspend fun publishMiddleViewEvent(entityId: Long)
+
+    fun getAllowedEpisodeNumber(): String?
+
 
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long , flavor: String): Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
-    suspend fun getVideoStreamState(videoHash: String):Result<StreamState>
+    suspend fun getVideoStreamState(videoHash: String): Result<StreamState>
 
 
     /**
@@ -51,6 +56,8 @@ interface IVideoRepository {
 
     suspend fun getFilmsBanners(): Result<List<FilmBanner>>
 
-    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int): Result<List<Video>>
+    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>>
+
+    fun getAllowedWatchTimeFilm(): String?
 
 }

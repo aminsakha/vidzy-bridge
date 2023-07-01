@@ -10,91 +10,65 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!--        style="@style/Player"-->
+
         <com.google.android.exoplayer2.ui.PlayerView
             android:id="@+id/exoPlayerView"
-            style="@style/Player"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/black_transparent_10"
+            app:controller_layout_id="@layout/player_control_view"
             app:use_controller="true" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/skippAdsButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_padding_xTiny"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            android:layout_marginRight="@dimen/margin_padding_xTiny"
-            android:paddingLeft="@dimen/margin_padding_small"
-            android:paddingRight="@dimen/margin_padding_small"
-            android:paddingTop="@dimen/margin_padding_tiny"
-            android:visibility="visible"
-            android:paddingBottom="@dimen/margin_padding_tiny"
-            android:background="@drawable/bg_skipp_icon">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/imageViewSkip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_skipp_ads"
-                android:visibility="invisible"
-                android:padding="@dimen/margin_padding_very_tiny"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
-
-            <TextView
-                android:id="@+id/skippTextView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginRight="@dimen/margin_padding_very_tiny"
-                android:textColor="@color/white"
-                android:text="@string/single_ads"/>
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/actionLinkButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/margin_padding_xTiny"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
             android:layout_marginLeft="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_xTiny"
+            android:background="@drawable/bg_skipp_icon"
             android:paddingLeft="@dimen/margin_padding_small"
-            android:paddingRight="@dimen/margin_padding_small"
             android:paddingTop="@dimen/margin_padding_tiny"
-            android:visibility="visible"
+            android:paddingRight="@dimen/margin_padding_small"
             android:paddingBottom="@dimen/margin_padding_tiny"
-            android:background="@drawable/bg_skipp_icon">
+            android:elevation="@dimen/margin_padding_huge"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent">
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/imageViewAction"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_ads_action_link"
                 android:padding="@dimen/margin_padding_very_tiny"
-                app:layout_constraintRight_toRightOf="parent"
+                android:src="@drawable/ic_ads_action_link"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
                 android:id="@+id/actionLinkTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:layout_constraintRight_toLeftOf="@+id/imageViewAction"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
+                android:text="@string/single_action_link"
+                android:elevation="@dimen/margin_padding_huge"
                 android:textColor="@color/white"
-                android:text="@string/single_action_link"/>
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintRight_toLeftOf="@+id/imageViewAction"
+                app:layout_constraintTop_toTopOf="parent" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <View
+            android:id="@+id/lockController"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/margin_padding_huge"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:clickable="true"
+            android:elevation="@dimen/margin_padding_xLarge"
+            android:visibility="gone"
+            android:focusable="true" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

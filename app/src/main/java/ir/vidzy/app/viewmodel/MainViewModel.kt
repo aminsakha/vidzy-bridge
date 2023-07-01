@@ -291,6 +291,34 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnVideo(title, type)
     }
 
+    fun clickOnPremiumIconHomePage() {
+        eventManager.clickOnPremiumIconHomePage()
+    }
+
+    fun clickOnDownloadIconHomePage() {
+        eventManager.clickOnDownloadIconHomePage()
+    }
+
+    fun sendClickOnFilmIconHomePage() {
+        eventManager.clickOnFilmIconHomePage()
+    }
+
+    fun sendClickOnCollectionIconHomePage() {
+        eventManager.clickOnCollectionIconHomePage()
+    }
+
+    fun sendClickOnSearchIconHomePage() {
+        eventManager.clickOnSearchIconHomePage()
+    }
+
+    fun sendClickOnNoUpdateDialog(){
+        eventManager.clickOnNoUpdateDialog()
+    }
+
+    fun sendClickOnYesUpdateDialog(){
+        eventManager.clickOnYesUpdateDialog()
+    }
+
 
     /**
      * Media player initialization

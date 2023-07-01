@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.downloader.EventBusModel
 import ir.vidzy.app.mappers.toPresentation
@@ -82,6 +83,12 @@ class DownloadVideoActivity : BaseActivity() {
         EventBus.getDefault().register(this);
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        viewModel.updateActiveSubscriptionStatus()
+    }
+
     override fun onStop() {
         super.onStop()
 
@@ -106,18 +113,53 @@ class DownloadVideoActivity : BaseActivity() {
             onStartClick = { video, position ->
 
                 if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
-                    if (!viewModel.checkLoggedInStatus()) {
+                    if (!viewModel.isLoggedIn()) {
                         showLoginActivity(true)
                         return@DownloadVideoAdapter
+                    } else {
+                        viewModel.hasPremiumService.value?.let {
+                            if (!it) {
+                                DialogManager.showNeedPremiumDialog(this,
+                                    getString(R.string.dialog_need_premium_description_download),
+                                    getString(R.string.dialog_need_premium_tittle_resume_download),
+
+                                    onAction = {
+                                        SubscriptionActivity.showSubscription(
+                                            this,
+                                            BuildConfig.PAYMENT_REDIRECT_URL
+                                        )
+                                    }, onCancel = {
+                                    })
+
+                                return@DownloadVideoAdapter
+                            }
+                        }
+
                     }
                 }
 
 
                 when (video.downloadState) {
                     DownloadState.DOWNLOAD_COMPLETED -> {
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnPlayDownloadedVideo(video.name, mode)
+                        }
                         SingleVideoActivity.showDownloadedVideo(this, video.toPresentation())
                     }
                     DownloadState.IS_PAUSED -> {
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnResumeDownloadingVideo(video.name, mode)
+                        }
                         val downloadIntent = Intent(this, DownloadForegroundService::class.java)
                         downloadIntent.putExtra(
                             DownloadConstants.DOWNLOAD_COMMAND_KEY,
@@ -131,7 +173,14 @@ class DownloadVideoActivity : BaseActivity() {
                         startForegroundService(downloadIntent)
                     }
                     DownloadState.IS_DOWNLOADING -> {
-
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnPauseDownloadingVideo(video.name, mode)
+                        }
                         val downloadIntent = Intent(this, DownloadForegroundService::class.java)
                         downloadIntent.putExtra(
                             DownloadConstants.DOWNLOAD_COMMAND_KEY,
@@ -154,11 +203,20 @@ class DownloadVideoActivity : BaseActivity() {
                     )
                     return@DownloadVideoAdapter
                 }
+                val mode = viewModel.isInternetConnected.value?.let {
+                    if (it) "online" else "offline"
+                } ?: kotlin.run {
+                    "online"
+                }
+                viewModel.apply {
+                    sendClickOnRemoveDownloadedVideo(video.name, mode)
+                }
                 DialogManager.showConfirmationDialog(
                     this,
                     "میخوای این ویدیو رو پاک کنی ؟ ",
                     onPositive = {
                         viewModel.removeVideo(video)
+                        applicationContext.deleteFile(video.videoHash)
                     },
                     onNegative = {
                     })

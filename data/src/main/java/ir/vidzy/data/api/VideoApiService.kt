@@ -81,6 +81,14 @@ interface VideoApiService {
         @Query("postId") postId: Long,
     ): GenericResponse<Unit>
 
+    @UseGuestToken
+    @NeedAuthentication
+    @POST("api/product/publishMiddleViewEvent")
+    suspend fun publishMiddleViewEvent(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<Unit>
+
+
     /**
      * Search for videos by a name
      */
@@ -147,7 +155,7 @@ interface VideoApiService {
 
     @UseGuestToken
     @NeedAuthentication
-    @GET("api/stream/registerHLS")
+    @GET("api/stream/registerHLS/v2")
     suspend fun registerHlsVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,

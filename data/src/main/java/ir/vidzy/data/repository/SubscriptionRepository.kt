@@ -112,5 +112,9 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.checkUserUsageSubscriptionStatus()
     }
 
+    override fun isUserLogIn(): Boolean {
+        return subscriptionDataSource.isUserLogIn()
+    }
+
 
 }

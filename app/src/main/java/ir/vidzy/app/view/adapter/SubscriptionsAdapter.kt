@@ -1,12 +1,17 @@
 package ir.vidzy.app.view.adapter
 
+import android.text.Spannable
+import android.text.Spanned
+import android.text.style.StrikethroughSpan
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowSubscriptionBinding
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
+
 
 class SubscriptionsAdapter(
     items: MutableList<SubscriptionModel>,
@@ -39,13 +44,16 @@ class SubscriptionsAdapter(
                 0 -> {
                     binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
                 }
+
                 1 -> {
                     binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
                 }
+
                 2 -> {
                     binding.planParent.setBackgroundResource(R.drawable.bg_subscription_yellow)
                 }
             }
+
 
             binding.root.setVidzyClickListener {
                 selectedId = item.id

@@ -2,12 +2,12 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DownloadStream
+import ir.vidzy.domain.model.DownloadVideo
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.util.DownloadListener
 import kotlinx.coroutines.flow.Flow
 
 interface IDownloadRepository {
-
 
     suspend fun saveVideo(video: Video): Boolean
 
@@ -16,8 +16,6 @@ interface IDownloadRepository {
     fun getAllDownloadVideo(): Flow<List<Video>>
 
     suspend fun removeVideo(video: Video):Boolean
-
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
 
     fun updateDownloadVideoAsDownloaded(video: Video):Boolean
 
@@ -37,9 +35,14 @@ interface IDownloadRepository {
 
     suspend fun isVideoExist(entityId: Long): Boolean
 
-    fun getRootDirPath(): String?
+    /**
+     * api service
+     */
 
-    suspend fun performDownloadVideo(video: Video, downloadListener: DownloadListener):Result<Video>
+    fun performDownloadVideo(video: Video,offset: Int, range: Int):Flow<Result<DownloadVideo>>
 
+    suspend fun publishDownloadEvent(entityId: Long) : Result<Unit>
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
 
 }

@@ -1,15 +1,17 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.fragment_subscription_premium_services.*
+import kotlinx.android.synthetic.main.fragment_subscription_premium_services.btnShowSubscription
+import kotlinx.android.synthetic.main.fragment_subscription_premium_services.subTitle
 
 
 class SubscriptionPremiumServicesFragment : BaseFragment() {
@@ -36,13 +38,30 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        initViews()
+        initObservers()
+    }
+
+    fun initViews(){
+        subTitle.text =
+            "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
+
         btnShowSubscription.setVidzyClickListener {
             viewModel.apply {
+                viewModel.sendClickOnSeeSubscriptionsList()
                 showSelectPlanState()
             }
         }
     }
+    fun initObservers() {
+        viewModel.hasSubscription.observe(this) { hasSubscription ->
+            if (hasSubscription)
+                btnShowSubscription.gone()
+            else
+                btnShowSubscription.show()
+        }
 
+    }
 
     override fun onDestroy() {
         super.onDestroy()

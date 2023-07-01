@@ -74,7 +74,7 @@ interface SubscriptionApiService {
     ): GenericResponse<String>
 
     @NeedAuthentication
-    @POST("api/product/checkIsAllowedToContinueWatch")
+    @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
     suspend fun saveWatchTime(
         @Query("entityId") entityId : Long,
         @Query("watchTime") watchTime : Long,
@@ -82,8 +82,10 @@ interface SubscriptionApiService {
     ): GenericResponse<Boolean>
 
 
+
+
     @NeedAuthentication
-    @GET("api/admin/report/check-days-number-passed-related-to-subscription-status")
+    @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
     suspend fun checkUserUsageSubscriptionStatus():GenericResponse<UsageSubscriptionStatusItem>
 
 }

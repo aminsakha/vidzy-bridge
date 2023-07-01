@@ -27,6 +27,21 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"/>
 
+    <TextView
+        android:id="@+id/subTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:fontFamily="@font/pelak"
+        android:textSize="@dimen/text_size_xNormal"
+        android:gravity="center"
+        android:textColor="@color/white"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"/>
+
     <androidx.cardview.widget.CardView
         android:id="@+id/internetHolder"
         android:layout_width="0dp"
@@ -36,7 +51,7 @@
         app:layout_constraintDimensionRatio="H,1:1"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintBottom_toTopOf="@+id/btnShowSubscription"
-        app:layout_constraintTop_toBottomOf="@+id/title"
+        app:layout_constraintTop_toBottomOf="@+id/subTitle"
         app:layout_constraintRight_toLeftOf="@id/unlimitedViewHolder">
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -105,7 +120,7 @@
         app:layout_constraintLeft_toRightOf="@+id/internetHolder"
         app:layout_constraintRight_toLeftOf="@+id/qualityViewHolder"
         app:layout_constraintBottom_toTopOf="@+id/btnShowSubscription"
-        app:layout_constraintTop_toBottomOf="@+id/title"
+        app:layout_constraintTop_toBottomOf="@+id/subTitle"
         >
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -173,7 +188,7 @@
         app:layout_constraintLeft_toRightOf="@+id/unlimitedViewHolder"
         app:layout_constraintRight_toLeftOf="@+id/adFreeViewHolder"
         app:layout_constraintBottom_toTopOf="@+id/btnShowSubscription"
-        app:layout_constraintTop_toBottomOf="@+id/title">
+        app:layout_constraintTop_toBottomOf="@+id/subTitle">
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -240,7 +255,7 @@
         app:layout_constraintLeft_toRightOf="@+id/qualityViewHolder"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintBottom_toTopOf="@+id/btnShowSubscription"
-        app:layout_constraintTop_toBottomOf="@+id/title">
+        app:layout_constraintTop_toBottomOf="@+id/subTitle">
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -302,7 +317,7 @@
         style="@style/Button.White"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:text="مشاهده طرح های اشتراک"
+        android:text="@string/subscription_show_sub_list"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

@@ -53,7 +53,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.isEnterPhoneNumState() -> viewModel.apply {
                     requestOtpForParent(mobileNumber)
                 }
-                viewModel.isEnterUserDataState() -> viewModel.registerNewChild()
+                viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
                         viewModel.showEnterUserData()
@@ -61,7 +61,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         this.message(message = R.string.max_dependent_user_count)
                 }
                 else -> {
-                    viewModel.confirmOtp()
+                    viewModel.confirmOtp(this)
                 }
             }
         }
@@ -164,12 +164,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 updateModel.description,
                 updateModel.newFeatures,
                 onPositive = {
+                    viewModel.sendClickOnYesUpdateDialog()
                     openAppPageInMarket(
                         directLink = updateModel.link,
                         podBoxLink = updateModel.podBoxLink
                     )
                 },
                 onDismiss = {
+                    viewModel.sendClickOnNoUpdateDialog()
                     if (updateModel.isForceUpdate)
                         finish()
                 }

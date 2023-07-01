@@ -33,6 +33,11 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.createPlayedEvent(entityId, postId)
     }
 
+    override suspend fun publishMiddleViewEvent(entityId: Long) {
+        videoDataSource.publishMiddleViewEvent(entityId)
+    }
+
+
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return videoDataSource.getRelatedVideos(videoId, page)
     }
@@ -51,7 +56,9 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
         videoDataSource.getHomePageData(page)
 
-
+    override fun getAllowedEpisodeNumber() : String? {
+        return videoDataSource.getAllowedEpisodeNumber()
+    }
 
 
     override suspend fun changeVideoForStream(
@@ -75,6 +82,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         pageSize: Int
     ): Result<List<Video>> {
         return videoDataSource.getAllFilms(filmName, page, pageSize)
+    }
+
+    override fun getAllowedWatchTimeFilm(): String? {
+        return videoDataSource.getAllowedWatchTimeFilm()
     }
 
     override suspend fun registerVideoForStream(

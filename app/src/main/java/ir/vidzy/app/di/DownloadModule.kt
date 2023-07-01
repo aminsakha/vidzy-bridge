@@ -13,7 +13,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.DownloadRepository
 import ir.vidzy.data.source.DownloadDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.data.util.FileUtil
 import ir.vidzy.domain.repository.IDownloadRepository
 import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 
@@ -42,8 +41,6 @@ class DownloadModule {
         downloadApiService: DownloadApiService,
         videoDataSource: VideoDataSource,
         vidzyPreferences: VidzyPreferences,
-        fileUtil: FileUtil,
-        @ApplicationContext context: Context
-    ) = DownloadDataSource(downloadApiService,videoDataSource, videoDAO, vidzyPreferences, fileUtil,context)
+    ) = DownloadDataSource(downloadApiService,videoDataSource, videoDAO, vidzyPreferences)
 
 }

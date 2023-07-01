@@ -59,22 +59,22 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         super.onCreate(savedInstanceState)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
-        if (!BuildConfig.DEBUG)
-            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-                try {
-                    val intent = CrashActivity.createIntent(
-                        this@BaseActivity,
-                        throwable.toString(),
-                        getStackTrace(throwable)
-                    )
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-                exitProcess(0)
+//        if (!BuildConfig.DEBUG)
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val intent = CrashActivity.createIntent(
+                    this@BaseActivity,
+                    throwable.toString(),
+                    getStackTrace(throwable)
+                )
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
+            exitProcess(0)
+        }
     }
 
     /**
@@ -209,9 +209,11 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
                     selectedSubscriptionId = subscriptionId
                 )
             }
+
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 buySubscriptionAction
             }
+
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -227,6 +229,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -242,6 +245,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -257,6 +261,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }

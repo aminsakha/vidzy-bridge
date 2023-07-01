@@ -76,24 +76,28 @@ class MainActivity : BaseActivity() {
         // searchBox
         btnShowSearchBox.setTvFocusableChange()
         btnShowSearchBox.setVidzyClickListener {
+            viewModel.sendClickOnSearchIconHomePage()
             SearchActivity.showSearch(this)
         }
 
         // collection
         btnShowCollection.setTvFocusableChange()
         btnShowCollection.setVidzyClickListener {
+            viewModel.sendClickOnCollectionIconHomePage()
             showCollectionActivity()
         }
 
         //film products
         btnShowFilms.setTvFocusableChange()
         btnShowFilms.setVidzyClickListener {
+            viewModel.sendClickOnFilmIconHomePage()
             FilmsActivity.showMoviesActivity(this)
         }
 
         //downloads
         btnShowDownloads.setTvFocusableChange()
         btnShowDownloads.setVidzyClickListener {
+            viewModel.clickOnDownloadIconHomePage()
             DownloadVideoActivity.showDownloadActivity(
                 this,
                 DownloadVideoActivity.State.NORMAL_MODE
@@ -115,6 +119,7 @@ class MainActivity : BaseActivity() {
         //premium
         btnShowPremium.setTvFocusableChange()
         btnShowPremium.setVidzyClickListener {
+            viewModel.clickOnPremiumIconHomePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
@@ -164,9 +169,10 @@ class MainActivity : BaseActivity() {
                         showLoginActivity(true)
                         return@HomeVideosAdapter
                     }
-                    viewModel.sendClickOnVideo(video.title,video.type)
+                    viewModel.sendClickOnVideo(video.title, video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
+
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -204,18 +210,18 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-/*        homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry
-            , backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.loadHomeData()
-            }
-        )
-        homeNoData.show()*/
+        /*        homeNoData.setData(
+                    R.drawable.bg_connection_error_fullscreen,
+                    R.string.error_no_network,
+                    R.string.retry
+                    , backClickListener = {
+                        finish()
+                    }, buttonClickListener = {
+                        hideEmptyState()
+                        viewModel.loadHomeData()
+                    }
+                )
+                homeNoData.show()*/
 
     }
 
@@ -262,12 +268,12 @@ class MainActivity : BaseActivity() {
         }
 
 
-        viewModel.hasPremiumService.observe(this) {
+/*        viewModel.hasPremiumService.observe(this) {
             if (it)
                 btnShowPremium.gone()
             else
                 btnShowPremium.show()
-        }
+        }*/
 
         viewModel.getInternetConnection().observe(this) {
             if (it)
@@ -357,12 +363,14 @@ class MainActivity : BaseActivity() {
                 updateModel.description,
                 updateModel.newFeatures,
                 onPositive = {
+                    viewModel.sendClickOnYesUpdateDialog()
                     openAppPageInMarket(
                         directLink = updateModel.link,
                         podBoxLink = updateModel.podBoxLink
                     )
                 },
                 onDismiss = {
+                    viewModel.sendClickOnNoUpdateDialog()
                     if (updateModel.isForceUpdate)
                         finish()
                 }
@@ -466,9 +474,11 @@ class MainActivity : BaseActivity() {
                     selectedSubscriptionId = subscriptionId
                 )
             }
+
             link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
+
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -484,6 +494,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -499,6 +510,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -514,6 +526,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }

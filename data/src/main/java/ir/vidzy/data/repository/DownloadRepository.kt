@@ -3,6 +3,7 @@ package ir.vidzy.data.repository
 import ir.vidzy.data.source.DownloadDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DownloadStream
+import ir.vidzy.domain.model.DownloadVideo
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IDownloadRepository
 import ir.vidzy.domain.util.DownloadListener
@@ -52,12 +53,12 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
         return downloadDataSource.isVideoExist(entityId)
     }
 
-    override fun getRootDirPath(): String? {
-        return downloadDataSource.getRootDirPath()
+    override fun performDownloadVideo(video: Video,offset: Int, range: Int):Flow<Result<DownloadVideo>> {
+        return downloadDataSource.performDownloadVideo(video,offset, range)
     }
 
-    override suspend fun performDownloadVideo(video: Video, downloadListener: DownloadListener):Result<Video> {
-        return downloadDataSource.performDownloadVideo(video , downloadListener)
+    override suspend fun publishDownloadEvent(entityId: Long) : Result<Unit> {
+        return downloadDataSource.publishDownloadEvent(entityId)
     }
 
     override fun getNextDownloadingVideo(): Video? {

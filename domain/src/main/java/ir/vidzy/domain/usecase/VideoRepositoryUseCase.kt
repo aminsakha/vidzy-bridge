@@ -28,6 +28,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun createPlayEvent(entityId: Long, postId: Long) =
         iVideoRepository.createPlayEvent(entityId, postId)
 
+    suspend fun publishMiddleViewEvent(entityId: Long) =
+        iVideoRepository.publishMiddleViewEvent(entityId)
+
     suspend fun getRelatedVideos(videoId: Long, page: Int) =
         iVideoRepository.getRelatedVideos(videoId, page)
 
@@ -40,6 +43,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
         iVideoRepository.getFreeVideos(page, pageSize)
+
+    fun getAllowedEpisodeNumber() = iVideoRepository.getAllowedEpisodeNumber()
+
 
     /**
      * Stream
@@ -60,4 +66,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getFilmsBanners() = iVideoRepository.getFilmsBanners()
 
     suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int) = iVideoRepository.getAllFilms(filmName,page, pageSize)
+
+
+    fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()
 }

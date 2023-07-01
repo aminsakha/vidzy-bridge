@@ -74,7 +74,7 @@
 
         <TextView
             android:id="@+id/btnAction"
-            style="@style/Button.Voucher"
+            style="@style/Button.PremiumGreen"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/margin_padding_xNormal"
@@ -90,7 +90,7 @@
 
         <TextView
             android:id="@+id/btnCancel"
-            style="@style/Button.Red"
+            style="@style/Button.PremiumRed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/margin_padding_xTiny"

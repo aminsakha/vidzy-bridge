@@ -23,7 +23,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.WalletRepositoryUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -32,7 +34,7 @@ class SubscriptionViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
-    private val walletRepositoryUseCase: WalletRepositoryUseCase
+    private val videoRepositoryUseCase: VideoRepositoryUseCase
 ) : BaseViewModel() {
 
     private var selectedPlan: SubscriptionModel? = null
@@ -51,6 +53,8 @@ class SubscriptionViewModel @Inject constructor(
 
     var needObservePlans: Boolean = true
 
+    var hasSubscription: MutableLiveData<Boolean> = MutableLiveData()
+
     private var lastState: SubscriptionState? = null
     var voucher = ""
 
@@ -63,6 +67,8 @@ class SubscriptionViewModel @Inject constructor(
     var entityId: String? = ""
 
     init {
+        hasSubscription.value = false
+        hasSubscription.value = hasSubscription()
         paymentIsSuccessful.value = false
         showPremiumServicesState()
     }
@@ -122,6 +128,8 @@ class SubscriptionViewModel @Inject constructor(
      * Selected plan
      */
 
+    fun isUserLogIn(): Boolean = subscriptionRepositoryUseCase.isUserLogIn()
+
     fun selectedPlanName(): String? = selectedPlan?.name
 
 
@@ -131,7 +139,6 @@ class SubscriptionViewModel @Inject constructor(
         needObservePlans = needObserve
         viewModelScope.launch {
             startLoading()
-
             when (val response =
                 subscriptionRepositoryUseCase.getAllSubscriptionPlans()
                     .also {
@@ -142,6 +149,7 @@ class SubscriptionViewModel @Inject constructor(
                 is Result.Success -> {
                     subscriptionPlans.value = response.data.map { it.toPresentation() }
                 }
+
                 is Result.Error -> handleError(response.error)
             }
         }
@@ -164,6 +172,7 @@ class SubscriptionViewModel @Inject constructor(
     }
 
     fun checkVoucher(voucherHash: String) {
+        sendClickOnVoucherButton()
         if (TextUtils.isEmpty(voucherHash)) {
             errorEvent.value = (R.string.subscription_voucher_not_set_error).toErrorEvent()
             return
@@ -175,9 +184,11 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val response =
-                subscriptionRepositoryUseCase.checkVoucher(voucherHash , selectedPlan!!.id).also { stopLoading() }) {
+                subscriptionRepositoryUseCase.checkVoucher(voucherHash, selectedPlan!!.id)
+                    .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
+                        sendCheckVoucherSuccessful()
                         voucher = voucherHash
                         calculatePrices(response.data.discountPercentage.toFloat())
                         messageEvent.value =
@@ -187,18 +198,26 @@ class SubscriptionViewModel @Inject constructor(
                             (R.string.subscription_voucher_not_active_error).toErrorEvent()
                     }
                 }
+
                 is Result.Error -> {
+                    sendCheckVoucherFailed()
                     when (response.error) {
                         is Error.NotFound -> errorEvent.value =
                             (R.string.subscription_voucher_not_found_error).toErrorEvent()
+
                         is Error.AlreadyUsed -> errorEvent.value =
                             (R.string.subscription_voucher_already_used_error).toErrorEvent()
+
                         else -> handleError(response.error)
                     }
                 }
             }
         }
     }
+
+    fun getAllowedEpisodeNumber() = videoRepositoryUseCase.getAllowedEpisodeNumber()
+
+    fun getAllowedWatchTimeFilm() = videoRepositoryUseCase.getAllowedWatchTimeFilm()
 
     /**
      * Payment process
@@ -218,9 +237,11 @@ class SubscriptionViewModel @Inject constructor(
             paidByWallet -> {
                 return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
             }
+
             sendLinkToParent -> {
                 return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
             }
+
             else -> {
                 redirectUrl?.let {
                     return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId"
@@ -261,6 +282,7 @@ class SubscriptionViewModel @Inject constructor(
                                 stopLoading()
                                 paymentIsSuccessful.value = true
                             }
+
                             isActivated -> {
                                 // it is a free plan, so activated
                                 sendSuccessfulPayments()
@@ -269,12 +291,14 @@ class SubscriptionViewModel @Inject constructor(
                                     createRedirectUrl(seconds, true, sendLikToParent)
                                 stopLoading()
                             }
+
                             else -> {
                                 paymentUrl.value = this.paymentURL
                             }
                         }
                     }
                 }
+
                 is Result.Error -> {
                     stopLoading()
                     if (BuildConfig.FLAVOR == SubscriptionActivity.PLAYSTORE_VERSION) {
@@ -330,6 +354,7 @@ class SubscriptionViewModel @Inject constructor(
                 is Result.Success -> {
                     setMarketModelToNull()
                     if (result.data) {
+                        sendBuyingSubscriptionIsSuccessful(selectedPlan?.name, BuildConfig.FLAVOR)
                         buySubscription.consumeProduct(
                             context = context,
                             purchaseToken
@@ -339,7 +364,9 @@ class SubscriptionViewModel @Inject constructor(
                         Logger.d("bazaar validation api response is false !")
                     }
                 }
+
                 else -> {
+                    sendBuyingSubscriptionIsNotSuccessful(selectedPlan?.name, BuildConfig.FLAVOR)
                     stopLoading()
                     setMarketModelToNull()
                     buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
@@ -362,9 +389,11 @@ class SubscriptionViewModel @Inject constructor(
             PeriodType.DAILY -> {
                 24 * 60 * 60 * 1000L
             }
+
             PeriodType.MONTHLY -> {
                 30 * 24 * 60 * 60 * 1000L
             }
+
             PeriodType.YEARLY -> {
                 12 * 30 * 24 * 60 * 60 * 1000L
             }
@@ -399,10 +428,37 @@ class SubscriptionViewModel @Inject constructor(
         eventManager.clickOnBuySubscriptionButton()
     }
 
+    fun sendClickOnSeeSubscriptionsList() {
+        eventManager.clickOnSeeSubscriptionsList()
+    }
+
+    fun sendClickOnSubscriptionPlan(name: String) {
+        eventManager.clickOnSubscriptionPlan(name)
+    }
+
+    private fun sendClickOnVoucherButton() {
+        eventManager.clickOnVoucherButton()
+    }
+
+    private fun sendCheckVoucherSuccessful() {
+        eventManager.checkVoucherSuccessful()
+    }
+
+    private fun sendCheckVoucherFailed() {
+        eventManager.checkVoucherFailed()
+    }
+
+    private fun sendBuyingSubscriptionIsSuccessful(name: String?, flavor: String) {
+        eventManager.buyingSubscriptionIsSuccessful(name, flavor)
+    }
+
+    private fun sendBuyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {
+        eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
+    }
+
     fun getProductId(): String? {
         return selectedPlan?.id.toString()
     }
-
 
     fun checkMarketPurchase(context: Context) {
         viewModelScope.launch {
@@ -446,11 +502,13 @@ class SubscriptionViewModel @Inject constructor(
                         buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
                     }
                 }
+
                 is Result.Error -> {
                     buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
                 }
             }
         }
     }
+
 
 }

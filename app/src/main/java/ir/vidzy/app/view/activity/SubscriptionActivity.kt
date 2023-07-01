@@ -90,21 +90,6 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initView() {
-/*        btnSubscriptionAction.setVidzyClickListener {
-            when {
-                viewModel.isSelectPlanState() -> viewModel.showSetVoucherState(
-                    viewModel.getProductId(),
-                    this,
-                    activityResultRegistry
-                )
-                viewModel.isSetVoucherState() -> viewModel.payThePrice(
-                    false,
-                    "",
-                    this,
-                    activityResultRegistry
-                )
-            }
-        }*/
 
         btnSubscriptionClose.setVidzyClickListener {
             finish()
@@ -279,6 +264,8 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
+
+
     }
 
     /**
@@ -321,11 +308,6 @@ class SubscriptionActivity : BaseActivity() {
         super.onResume()
 
         loadSubscriptions()
-
-        if (viewModel.hasSubscription()) {
-            Toaster.message(this, R.string.subscription_not_end, Toast.LENGTH_LONG)
-            finish()
-        }
     }
 
     private fun loadSubscriptions() {

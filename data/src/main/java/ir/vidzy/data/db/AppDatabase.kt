@@ -33,8 +33,11 @@ abstract class AppDatabase : RoomDatabase() {
 
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("CREATE TABLE VideoEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL, postId INTEGER NOT NULL, name TEXT NOT NULL, description TEXT,"+
-                        "hasSubscription INTEGER,thumbnail TEXT,videoHash TEXT,downloadState INTEGER,downloadedBytes INTEGER,size INTEGER,downloadLink TEXT,phoneNumber TEXT, PRIMARY KEY(id))")
+                database.execSQL(
+                    "CREATE TABLE VideoEntity (id INTEGER NOT NULL, entityId INTEGER NOT NULL,'postId' INTEGER NOT NULL,'name' TEXT NOT NULL,'description' TEXT," +
+                            "'hasSubscription' INTEGER NOT NULL,'thumbnail' TEXT,'videoHash' TEXT,'downloadState' INTEGER NOT NULL,'downloadedBytes' INTEGER NOT NULL,'size' INTEGER NOT NULL,'downloadLink' TEXT,'phoneNumber' TEXT, PRIMARY KEY(id))"
+                )
+                database.execSQL("CREATE UNIQUE INDEX index_VideoEntity_entityId ON VideoEntity (entityId)")
             }
         }
     }

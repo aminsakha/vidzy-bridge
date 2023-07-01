@@ -38,35 +38,6 @@ class SearchViewModel @Inject constructor(
         videos.value = arrayListOf()
     }
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
-    fun enterSearchActivity() {
-        eventManager.enterSearchActivity()
-    }
-
-    fun searchTheWord(keyword: String) {
-        if (TextUtils.isEmpty(keyword)) {
-            searchKeyword = keyword
-            clearAdapter.value = true
-            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
-            return
-        }
-
-        if (!isTheSameWord(keyword)) {
-            // it's new keyword
-            clearAdapter.value = true
-            searchKeyword = keyword
-            hasMoreVideos = true
-            pageNum = 1
-            videos.value?.clear()
-            noVideosFound.value = false
-        }
-
-        searchForVideos()
-    }
-
     private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
 
     fun loadNextPage() {
@@ -113,5 +84,43 @@ class SearchViewModel @Inject constructor(
             }
         }
     }
+
+    fun searchTheWord(keyword: String) {
+        if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            clearAdapter.value = true
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
+        }
+
+        if (!isTheSameWord(keyword)) {
+            // it's new keyword
+            clearAdapter.value = true
+            searchKeyword = keyword
+            hasMoreVideos = true
+            pageNum = 1
+            videos.value?.clear()
+            noVideosFound.value = false
+        }
+
+        searchForVideos()
+    }
+
+    /**
+     * firebase events
+     */
+
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title, type)
+    }
+
+    fun enterSearchActivity() {
+        eventManager.enterSearchActivity()
+    }
+
+    fun sendClickOnSearchBoxSearchPage(name: String) {
+        eventManager.clickOnSearchBoxSearchPage(name)
+    }
+
 
 }

@@ -1,5 +1,6 @@
 package ir.vidzy.domain.usecase
 
+import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IDownloadRepository
 import ir.vidzy.domain.util.DownloadListener
@@ -16,9 +17,6 @@ class DownloadRepositoryUseCase(private val iDownloadRepository: IDownloadReposi
     suspend fun isVideoExist(entityId: Long) = iDownloadRepository.isVideoExist(entityId)
 
     suspend fun removeVideo(video: Video) = iDownloadRepository.removeVideo(video)
-
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
-        iDownloadRepository.downloadRequest(entityId, videoQuality)
 
     fun updateDownloadVideoAsDownloaded(video: Video): Boolean =
         iDownloadRepository.updateDownloadVideoAsDownloaded(video)
@@ -38,12 +36,17 @@ class DownloadRepositoryUseCase(private val iDownloadRepository: IDownloadReposi
     fun updateAsIsDownloadingVideo(video: Video) =
         iDownloadRepository.updateAsIsDownloadingVideo(video)
 
-    fun updateVideoDownloadedBytes(entityId: Long, downloadedBytes: Int) =
-        iDownloadRepository.updateVideoDownloadedBytes(entityId, downloadedBytes)
+    /**
+     * api service
+     */
 
-    fun getRootDirPath() = iDownloadRepository.getRootDirPath()
+    fun performDownloadVideo(video: Video, offset: Int, range: Int) =
+        iDownloadRepository.performDownloadVideo(video, offset, range)
 
-    suspend fun performDownloadVideo(video: Video, downloadListener: DownloadListener) =
-        iDownloadRepository.performDownloadVideo(video , downloadListener)
+    suspend fun publishDownloadEvent(entityId: Long): Result<Unit> =
+        iDownloadRepository.publishDownloadEvent(entityId)
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
+        iDownloadRepository.downloadRequest(entityId, videoQuality)
 
 }

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SerialModel
@@ -34,10 +35,11 @@ class CollectionActivity : BaseActivity() {
     private var selectedAgeRange: AgeRange = AgeRange.NONE
     private val collectionItems: ArrayList<SerialModel> = arrayListOf()
 
-/*    private val isBannerTypeUI: Boolean =
-        BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"*/
+    /*    private val isBannerTypeUI: Boolean =
+            BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"*/
 
     private val isBannerTypeUI: Boolean = true
+    private var isAgeRangeInitialized = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,27 +52,6 @@ class CollectionActivity : BaseActivity() {
 
     private fun initViews() {
 
-        // scroll smoothly
-        lifecycleScope.launch(Dispatchers.Main) {
-            delay(300)
-            appBarLayout.setExpanded(false)
-            delay(700)
-            appBarLayout.setExpanded(true)
-
-        }
-
-        if (!isBannerTypeUI) {
-            viewModel.enterCollectionActivityNotBanner()
-            bannerAgeRangeHolder_2_5.gone()
-            bannerAgeRangeHolder_6_9.gone()
-            bannerAgeRangeHolder_10_plus.gone()
-        } else {
-            viewModel.enterCollectionActivityBanner()
-            ageRangeHolder_2_5.gone()
-            ageRangeHolder_6_9.gone()
-            ageRangeHolder_10_plus.gone()
-        }
-
         viewModel.enterCollectionActivity()
         val rowCount = 5
         val layoutManager = RtlGridLayoutManager(this, rowCount)
@@ -80,9 +61,10 @@ class CollectionActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
 
-        collectionAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
-        })
+        collectionAdapter =
+            CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+                SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
+            })
 
         val bannerWidth =
             (windowManager.defaultDisplay.width - 3 * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) - 2 * resources.getDimensionPixelSize(
@@ -122,7 +104,8 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.addAll(list)
                 selectedAgeRange = AgeRange.AGE_2_5
                 ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_2_5)
-                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_10_plus.background =
+                    getDrawable(R.drawable.bg_age_range_icon_white)
                 ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
             } else {
                 selectedAgeRange = AgeRange.NONE
@@ -151,7 +134,8 @@ class CollectionActivity : BaseActivity() {
                 selectedAgeRange = AgeRange.NONE
                 collectionAdapter.clear()
                 collectionAdapter.addAll(collectionItems)
-                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_10_plus.background =
+                    getDrawable(R.drawable.bg_age_range_icon_white)
             }
         }
 
@@ -168,7 +152,8 @@ class CollectionActivity : BaseActivity() {
                 collectionAdapter.addAll(list)
                 selectedAgeRange = AgeRange.AGE_6_9
                 ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_6_9)
-                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_icon_white)
+                ageRangeHolder_10_plus.background =
+                    getDrawable(R.drawable.bg_age_range_icon_white)
                 ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
             } else {
                 selectedAgeRange = AgeRange.NONE
@@ -319,13 +304,16 @@ class CollectionActivity : BaseActivity() {
                     })
         }
 
-
         viewModel.loading.observe(this) { isLoading ->
             collectionLoading.changeState(isLoading)
         }
 
         viewModel.serialsUpdated.observe(this) { videos ->
             collectionItems.addAll(videos)
+            if (videos.isNotEmpty() && !isAgeRangeInitialized) {
+                initializeBannerUi()
+                isAgeRangeInitialized = true
+            }
             if (selectedAgeRange == AgeRange.NONE)
                 collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
             else {
@@ -336,11 +324,13 @@ class CollectionActivity : BaseActivity() {
                             if (item.ageRange in 2..5)
                                 list!!.add(item)
                     }
+
                     AgeRange.AGE_6_9 -> {
                         for (item in videos)
                             if (item.ageRange in 6..9)
                                 list!!.add(item)
                     }
+
                     AgeRange.AGE_10_PLUS -> {
                         for (item in videos)
                             if (item.ageRange >= 10)
@@ -372,8 +362,6 @@ class CollectionActivity : BaseActivity() {
             } else showServerEmptyState()
         }
 
-
-
         viewModel.noVideosFound.observe(this) {
             if (it) {
                 collectionNoData.unFade()
@@ -387,7 +375,9 @@ class CollectionActivity : BaseActivity() {
         if (remove) {
             collectionList.setMargins(topMarginPx = 0)
         } else {
-            collectionList.setMargins(topMarginPx = resources.getDimension(R.dimen.margin_padding_normal).toInt())
+            collectionList.setMargins(
+                topMarginPx = resources.getDimension(R.dimen.margin_padding_normal).toInt()
+            )
         }
     }
 
@@ -421,6 +411,41 @@ class CollectionActivity : BaseActivity() {
             })
 
         collectionNoData.show()
+    }
+
+    private fun initializeBannerUi() {
+        // scroll smoothly
+        lifecycleScope.launch(Dispatchers.Main) {
+            try {
+                delay(300)
+                appBarLayout.setExpanded(false)
+                delay(700)
+                appBarLayout.setExpanded(true)
+
+            } catch (e: Exception) {
+                e.message?.let {
+                    Logger.d(it)
+                }
+            }
+        }
+
+        if (!isBannerTypeUI) {
+            viewModel.enterCollectionActivityNotBanner()
+            bannerAgeRangeHolder_2_5.gone()
+            bannerAgeRangeHolder_6_9.gone()
+            bannerAgeRangeHolder_10_plus.gone()
+            ageRangeHolder_2_5.show()
+            ageRangeHolder_6_9.show()
+            ageRangeHolder_10_plus.show()
+        } else {
+            viewModel.enterCollectionActivityBanner()
+            ageRangeHolder_2_5.gone()
+            ageRangeHolder_6_9.gone()
+            ageRangeHolder_10_plus.gone()
+            bannerAgeRangeHolder_2_5.show()
+            bannerAgeRangeHolder_6_9.show()
+            bannerAgeRangeHolder_10_plus.show()
+        }
     }
 
     enum class AgeRange {

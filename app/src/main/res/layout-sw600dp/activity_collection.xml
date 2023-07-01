@@ -17,9 +17,9 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton.Small"
+        style="@style/ImageButton"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        app:ib_icon="@drawable/ic_close_white"
+        app:ib_icon="@drawable/ic_back_button"
         app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
@@ -34,6 +34,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
+        android:id="@+id/pageTitle"
         style="@style/Text.White.Bold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -56,6 +57,278 @@
         app:layout_constraintTop_toBottomOf="@id/btnBack"
         tools:visibility="visible" />
 
+    <!--age range   buttons -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/ageRangeHolder_2_5"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:background="@drawable/bg_age_range_icon_white"
+        android:padding="@dimen/margin_padding_very_tiny"
+        android:visibility="gone"
+        app:layout_constraintRight_toLeftOf="@id/pageTitle"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintLeft_toRightOf="@id/ageRangeHolder_6_9"
+        app:layout_constraintTop_toTopOf="@+id/vidzyIcon">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/ageRange_2_5"
+            android:layout_width="@dimen/collection_age_range_icon_size"
+            android:layout_height="@dimen/collection_age_range_icon_size"
+            android:background="@drawable/bg_age_range_icon_2_5"
+            android:padding="@dimen/collection_button_border_width"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/pic_age_range_2_5" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:gravity="center_vertical"
+            android:paddingLeft="@dimen/margin_padding_xSmall"
+            android:text="2 تا 5 سال"
+            android:textColor="@color/black"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/ageRange_2_5"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/ageRangeHolder_6_9"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:visibility="gone"
+        android:background="@drawable/bg_age_range_icon_white"
+        android:padding="@dimen/margin_padding_very_tiny"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintLeft_toRightOf="@+id/ageRangeHolder_10_plus"
+        app:layout_constraintRight_toLeftOf="@+id/ageRangeHolder_2_5"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/ageRange_6_9"
+            android:layout_width="@dimen/collection_age_range_icon_size"
+            android:layout_height="@dimen/collection_age_range_icon_size"
+            android:background="@drawable/bg_age_range_icon_6_9"
+            android:padding="@dimen/collection_button_border_width"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/pic_age_range_6_9" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:gravity="center_vertical"
+            android:paddingLeft="@dimen/margin_padding_xSmall"
+            android:text="6 تا 9 سال"
+            android:textColor="@color/black"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/ageRange_6_9"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/ageRangeHolder_10_plus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:visibility="gone"
+        android:background="@drawable/bg_age_range_icon_white"
+        android:padding="@dimen/margin_padding_very_tiny"
+        app:layout_constraintLeft_toRightOf="@id/btnBack"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintRight_toLeftOf="@id/ageRangeHolder_6_9"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/ageRange_10_plus"
+            android:layout_width="@dimen/collection_age_range_icon_size"
+            android:layout_height="@dimen/collection_age_range_icon_size"
+            android:background="@drawable/bg_age_range_icon_10_plus"
+            android:padding="@dimen/collection_button_border_width"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/pic_age_range_10_plus" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:gravity="center_vertical"
+            android:paddingLeft="@dimen/margin_padding_xSmall"
+            android:text="10 + سال"
+            android:textColor="@color/black"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/ageRange_10_plus"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.25" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!--age range banners -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bannerAgeRangeHolder_2_5"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toRightOf="@id/bannerAgeRangeHolder_6_9"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/charactersList">
+
+        <FrameLayout
+            android:id="@+id/imageAgaRange_2_5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/transparent"
+            android:padding="@dimen/collection_banner_border_width"
+            app:layout_constraintBottom_toTopOf="@+id/triangle_2"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/bannerPic_2_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@mipmap/banner_age_range_2_5" />
+
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/triangle_2"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/bg_triangle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bannerAgeRangeHolder_6_9"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toRightOf="@id/bannerAgeRangeHolder_10_plus"
+        app:layout_constraintRight_toLeftOf="@id/bannerAgeRangeHolder_2_5"
+        app:layout_constraintTop_toBottomOf="@+id/charactersList">
+
+        <FrameLayout
+            android:id="@+id/imageAgaRange_6_9"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/transparent"
+            android:padding="@dimen/collection_banner_border_width"
+            app:layout_constraintBottom_toTopOf="@+id/triangle_6"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/bannerPic_6_9"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@mipmap/banner_age_range_6_9" />
+
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/triangle_6"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/bg_triangle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bannerAgeRangeHolder_10_plus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@+id/bannerAgeRangeHolder_6_9"
+        app:layout_constraintTop_toBottomOf="@+id/charactersList">
+
+        <FrameLayout
+            android:id="@+id/imageAgaRange_10_plus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/transparent"
+            android:padding="@dimen/collection_banner_border_width"
+            app:layout_constraintBottom_toTopOf="@+id/triangle_10"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/bannerPic_10_plus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scaleType="fitCenter"
+                app:srcCompat="@mipmap/banner_age_range_10_plus" />
+
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/triangle_10"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/bg_triangle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/collectionList"
@@ -68,16 +341,16 @@
         android:scrollbarStyle="outsideOverlay"
         android:verticalScrollbarPosition="right"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/charactersList" />
+        app:layout_constraintTop_toBottomOf="@id/bannerAgeRangeHolder_10_plus" />
 
 
-    <!--    <com.airbnb.lottie.LottieAnimationView
+        <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/collectionLoading"
             style="@style/LottieLoadingView"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />-->
+            app:layout_constraintTop_toTopOf="parent" />
 
     <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/collectionNoData"
@@ -90,6 +363,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

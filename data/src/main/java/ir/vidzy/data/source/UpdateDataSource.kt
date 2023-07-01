@@ -41,6 +41,8 @@ class UpdateDataSource @Inject constructor(
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
                     vidzyPreferences.guestToken = it.guestToken
+                    vidzyPreferences.allowedWatchTimeFilm = (it.allowedWatchTimeFilm/60).toString()
+                    vidzyPreferences.allowedEpisodeNumber = it.allowedEpisodeNumber.toString()
                     //check forceLogoutId with preference forceLogoutId
                     var needForceLogout = false
                     if (it.forceLogoutFlag && it.forceLogoutId != vidzyPreferences.forceLogoutId) {
