@@ -1,5 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -93,6 +94,11 @@ class StoryListViewModel @Inject constructor(
         categoryModel: TagTreeModel? = null,
         collectionId: Long? = null
     ) {
+//
+//        Log.d("Bee", "        categoryName: $categoryName,\n" +
+//                "        categoryModel: $categoryModel,\n" +
+//                "        collectionId: $collectionId")
+
         if (categoryName == selectedCategory && noDataIsNotVisible)
             return
         sendSelectCategoryEvent(categoryName)

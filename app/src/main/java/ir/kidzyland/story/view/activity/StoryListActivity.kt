@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
@@ -27,6 +28,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
@@ -141,21 +143,23 @@ class StoryListActivity : BaseActivity() {
                 CategoryAdapter(arrayListOf(), onClick = { category ->
 
                     if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                        if (!collections.isNullOrEmpty()) {
+                        if (collections.isNotEmpty()) {
                             initCollectionList(collections)
                             subTagsList.adapter.let {
                                 (it as CollectionAdapter).selectSubTag(0)
-                                collections[0].entityId.let {
+                                collections[0].entityId.let { entityId ->
                                     viewModel.selectNewCategories(
-                                        categoryName = "",
-                                        collectionId = it
+                                        categoryName = category.displayName!!,
+                                        collectionId = entityId
                                     )
                                 }
                             }
                         } else {
+                            //TODO it should be handle in a correct way
+                            // you will fetch collection again
                             Toaster.error(
                                 context = applicationContext,
-                                getString(R.string.error_no_story_found_for_this_category)
+                                getString(R.string.error_no_story_found_for_this_category) // TODO bad error message
                             )
                             binding.storyList.hide()
                             binding.slider.hide()
@@ -164,7 +168,11 @@ class StoryListActivity : BaseActivity() {
                         initSubCategoryList(category.children)
                         subTagsList.adapter?.let {
                             (it as SubCategoryAdapter).selectSubTag(0)
-                            category.children[0].name?.let { viewModel.selectNewCategories(it) }
+                            category.children[0].name?.let { childName ->
+                                viewModel.selectNewCategories(
+                                    childName
+                                )
+                            }
                         }
                     } else {
                         subTagsList.gone()
@@ -406,14 +414,34 @@ class StoryListActivity : BaseActivity() {
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
+
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+
+                dataUri?.let {
+                    dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
+                        doSliderAction(
+                            tagTreeCode,
+                            dataUri.getQueryParameter("tagModelName"),
+                            dataUri.getQueryParameter("collectionId")
+                        )
+                    }
+                }
+            }
         }
     }
 
     private fun handleSliderAction(index: Int) {
-        val banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
+        var banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
+
+        banner?.link =
+            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
+//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
+//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
+//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=63cb7922f1ed6&tagModelName=&collectionId="
+
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
-                handleDeepLink(banner.link, null)
+                handleDeepLink(banner.link!!, banner.link!!.toUri())
             } else {
                 banner?.link?.let { openUrlInBrowser(it) }
             }
@@ -423,6 +451,106 @@ class StoryListActivity : BaseActivity() {
                 StoryDetailsActivity.showStory(this, it)
             }.also {
                 hideLoading()
+            }
+        }
+
+//       val tagTreeModelList = viewModel.categories.value
+//        categoriesList.adapter.let {
+//            collections
+//        }
+
+//        Log.d("Bee", viewModel.selectedCategory)
+//
+//        viewModel.selectedCategory = "جدیدها"
+//        loadData()
+////        viewModel.selectNewCategories("پرنده")
+//        Log.d("Bee", viewModel.selectedCategory)
+
+
+//        categoriesList.findViewHolderForLayoutPosition(2)?.itemView?.performClick()
+//        doSliderAction("63cb7a4125367", null, 98654)
+    }
+
+    private fun doSliderAction(tagTreeCode: String, tagModelName: String?, collectionId: String?) {
+
+        if (viewModel.categories.value!!.isNotEmpty()) {
+
+            for (category in viewModel.categories.value!!) {
+
+                if (tagTreeCode == category.code) {
+                    viewModel.categories.value!![0].selected = false
+                    categoriesList.adapter?.notifyItemChanged(0)
+
+                    category.selected = true
+                    categoriesList.scrollToPosition(category.order!!.toInt())
+                    categoriesList.adapter?.notifyItemChanged(category.order.toInt())
+
+
+                    if (tagTreeCode == BuildConfig.LIST_SERIES_CAT_ID) {
+                        if (collections.isNotEmpty()) {
+
+                            var selectedPosition = 0
+                            for (collection in collections) {
+                                if (collectionId?.toInt() == collection.entityId.toInt()) {
+                                    try {
+                                        selectedPosition = collections.indexOf(collection)
+                                        break
+                                    } catch (_: java.lang.Exception) {
+                                    }
+                                }
+                            }
+
+                            initCollectionList(collections)
+                            subTagsList.adapter.let {
+                                (it as CollectionAdapter).selectSubTag(selectedPosition)
+                                collections[selectedPosition].entityId.let { entityId ->
+                                    viewModel.selectNewCategories(
+                                        categoryName = category.displayName!!,
+                                        collectionId = entityId
+                                    )
+                                }
+                                subTagsList.scrollToPosition(selectedPosition)
+                            }
+
+                        } else {
+                            //TODO it should be handle in a correct way
+                            // you will fetch collection again
+                            Toaster.error(
+                                context = applicationContext,
+                                getString(R.string.error_no_story_found_for_this_category) // TODO bad error message
+                            )
+                            binding.storyList.hide()
+                            binding.slider.hide()
+                        }
+                    } else if (tagModelName == null && category.children?.isEmpty() == true) {
+                        viewModel.selectNewCategories(category.displayName!!, category)
+
+                    } else if (category.children?.isEmpty() == false) {
+                        var selectedPosition = 0
+                        for (tagModel in category.children) {
+                            if (tagModel.name == tagModelName) try {
+                                selectedPosition = category.children.indexOf(tagModel)
+                                break
+                            } catch (_: java.lang.Exception) {
+                            }
+                        }
+
+                        initSubCategoryList(category.children)
+                        subTagsList.adapter?.let {
+                            (it as SubCategoryAdapter).selectSubTag(selectedPosition)
+                            category.children[selectedPosition].name?.let { childName ->
+                                viewModel.selectNewCategories(
+                                    childName
+                                )
+                            }
+                        }
+                        viewModel.selectNewCategories(
+                            category.children[selectedPosition].name!!,
+                            category
+                        )
+                        subTagsList.scrollToPosition(selectedPosition)
+                    }
+                }
             }
         }
     }

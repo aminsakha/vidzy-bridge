@@ -9,7 +9,7 @@ data class BannerModel(
     val file: String?,
     val fileType: String?,
     val image: String?,
-    val link: String?,
+    var link: String?,
     val order: String?,
     val title: String?,
     val productIds: List<Int>?,
