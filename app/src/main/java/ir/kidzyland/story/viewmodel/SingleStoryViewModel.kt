@@ -707,22 +707,18 @@ class SingleStoryViewModel @Inject constructor(
 
     fun downloadStory(isServiceRunning: Boolean) {
         loading.value = true
+
         viewModelScope.launch(Dispatchers.IO) {
             if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 
-            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && !isServiceRunning) {
-
-               viewModelScope.launch {
-                   storyRepositoryUseCase.cleanDownloadData()
-               } .also {
-                   checkLicenseAndShowDialog()
-               }
-
             } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
                 loading.postValue(false)
+                viewModelScope.launch {
+                    storyRepositoryUseCase.cleanDownloadData()
+                }
 
             } else if (isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
