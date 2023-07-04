@@ -90,6 +90,7 @@ fun ImageView.loadStoryImage(
                     target: Target<Drawable>?,
                     isFirstResource: Boolean
                 ): Boolean {
+                    // crash on stories with no image when activity destroy
                     val runnable = Runnable { loadStoryImage(imageUrl) }
                     handler.postDelayed(runnable, 1)
                     return true
