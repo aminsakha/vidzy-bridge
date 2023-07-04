@@ -1,5 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,6 +49,9 @@ class StoryListViewModel @Inject constructor(
     private var getStoriesJob: Job? = null
     private var getCollectionJob: Job? = null
 
+    private var getAllCollectionCounter = 0
+
+
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
     fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
@@ -93,6 +97,7 @@ class StoryListViewModel @Inject constructor(
         categoryModel: TagTreeModel? = null,
         collectionId: Long? = null
     ) {
+
         if (categoryName == selectedCategory && noDataIsNotVisible)
             return
         sendSelectCategoryEvent(categoryName)
@@ -125,12 +130,19 @@ class StoryListViewModel @Inject constructor(
         getCollectionJob = storyRepositoryUseCase.getAllCollections().onEach { result ->
             when (result) {
                 is Result.Success -> {
+                    getAllCollectionCounter = 0
                     collections.value = result.data.map { it.toPresentation() }
                 }
+
                 is Result.Error -> {
-                    when (result.error) {
-                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        else -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                    getAllCollectionCounter += 1
+                    if (getAllCollectionCounter < 5)
+                        getAllCollections()
+                    else {
+                        when (result.error) {
+                            is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                            else -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
                     }
                 }
             }
