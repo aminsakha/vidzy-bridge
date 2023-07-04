@@ -346,6 +346,18 @@ class MainActivity : BaseActivity() {
 
         viewModel.showPopUp.observe(this) { showPopUp ->
             if (showPopUp) {
+
+                if (!viewModel.isLoggedIn()) {
+                    viewModel.selectedStory!!.persianName?.let {
+                        viewModel.sendGuestClickOnStoryEvent(
+                            viewModel.selectedStory!!.entityId,
+                            it
+                        )
+                    }
+                }
+
+
+
                 showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
@@ -354,10 +366,15 @@ class MainActivity : BaseActivity() {
                     viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
                         viewModel.favStory(it)
+
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)
+
                     }, onOpenClick = { entityId, title ->
-                        viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
+                        if (viewModel.isLoggedIn())
+                            viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
+                        else
+                            viewModel.sendGuestOpenLoginPageFromStoryEvent(entityId, title)
                     }
                 )
             }

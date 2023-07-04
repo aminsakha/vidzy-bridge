@@ -38,6 +38,8 @@ class StoryDetailsViewModel @Inject constructor(
     val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
 
+    var isGuestClicked = false
+
     fun getProfile() {
         profileRepositoryUseCase.getProfile(false).onEach { result ->
             when (result) {
@@ -154,4 +156,15 @@ class StoryDetailsViewModel @Inject constructor(
         return storyRepositoryUseCase.canPlayStory()
     }
 
+    fun sendGuestOpenLoginPageFromStoryEvent() {
+        eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+    }
+
+    fun prepareGuestClickEvent(){
+        isGuestClicked = true
+    }
+    fun sendGuestClickOnStoryEvent() {
+        eventManager.guestClickOnStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+        isGuestClicked = false
+    }
 }

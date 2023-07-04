@@ -35,7 +35,7 @@ class MainViewModel @Inject constructor(
     companion object {
         const val MIN_RAM_REQUIRED = 3200
         const val NEW_TAG = "New"
-        var isDownloadTableChanged : Boolean = false
+        var isDownloadTableChanged: Boolean = false
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -292,5 +292,13 @@ class MainViewModel @Inject constructor(
 
     fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
         storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
+    }
+
+    fun sendGuestOpenLoginPageFromStoryEvent(entityId: Long, title: String) {
+        eventManager.guestOpenLoginPageFromStoryEvent(entityId, title)
+    }
+
+    fun sendGuestClickOnStoryEvent(entityId: Long, title: String) {
+        eventManager.guestClickOnStoryEvent(entityId, title)
     }
 }

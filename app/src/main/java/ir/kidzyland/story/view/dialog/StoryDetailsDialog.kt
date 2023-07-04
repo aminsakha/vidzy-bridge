@@ -119,8 +119,9 @@ class StoryDetailsDialog : BaseDialog() {
                     btnOpenStoryClicked = true
 
                     storyModel?.let { story ->
+                        onOpenClick(story.entityId, story.persianName.toString())
+
                         if (canPlay) {
-                            onOpenClick(story.entityId, story.persianName.toString())
                             SingleStoryActivity.playStory(requireContext(), story)
                         } else
                             showLoginActivity(
