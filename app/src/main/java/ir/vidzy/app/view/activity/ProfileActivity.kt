@@ -41,6 +41,8 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
+
+
     }
 
     private fun initViews() {
@@ -188,6 +190,14 @@ class ProfileActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.newProfile.observe(this) {
+            if (viewModel.isThereChange()){
+                btnUpdateProfile.show()
+            }else{
+                btnUpdateProfile.gone()
+            }
+        }
+
         viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
             changeSubscriptionStatus(timeEnd)
         }
@@ -215,6 +225,7 @@ class ProfileActivity : BaseActivity() {
         viewModel.dismissAvatarsPopup.observe(this) { dismiss ->
             if (dismiss) {
                 avatarsDialog?.dismiss()
+                finish()
             }
         }
 
