@@ -160,15 +160,6 @@ class MainActivity : BaseActivity() {
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
-                    viewModel.notLoggedIn.value?.let {
-                        if (it) {
-                            showLoginActivity(true)
-                            return@HomeVideosAdapter
-                        }
-                    } ?: kotlin.run {
-                        showLoginActivity(true)
-                        return@HomeVideosAdapter
-                    }
                     viewModel.sendClickOnVideo(video.title, video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }

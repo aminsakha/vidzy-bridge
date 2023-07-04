@@ -10,6 +10,8 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import kotlinx.android.synthetic.main.dialog_base.btnNegative
+import kotlinx.android.synthetic.main.dialog_base.btnPositive
 import kotlinx.android.synthetic.main.dialog_need_premium.*
 
 class NeedPremiumDialog : BaseDialog() {
@@ -56,12 +58,12 @@ class NeedPremiumDialog : BaseDialog() {
         }, 500)
 
         //click listeners
-        btnAction.setVidzyClickListener {
+        btnPositive.setVidzyClickListener {
             onAction()
             dismiss()
         }
 
-        btnCancel.setVidzyClickListener {
+        btnNegative.setVidzyClickListener {
             onCancel()
             dismiss()
         }

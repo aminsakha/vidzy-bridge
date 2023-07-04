@@ -60,9 +60,6 @@ class VideoGridListViewModel @Inject constructor(
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.CHARACTER_DATA
             }
-            GridVideoListActivity.DOWNLOADED_VIDEOS_ACTIVITY_TYPE -> {
-                this.activityType.value = ActivityType.DOWNLOADED_VIDEOS
-            }
         }
     }
 

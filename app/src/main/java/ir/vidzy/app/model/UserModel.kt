@@ -18,4 +18,10 @@ data class UserModel(
         else
             context.getString(R.string.default_username)
     }
+
+    override fun equals(other: Any?): Boolean {
+        return if (other is UserModel) {
+            other.userId == this.userId && other.age == this.age && other.avatar == this.avatar && other.fullName == this.fullName
+        } else false
+    }
 }

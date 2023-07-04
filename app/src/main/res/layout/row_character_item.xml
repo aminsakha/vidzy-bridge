@@ -17,7 +17,7 @@
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_small"
-        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:layout_marginLeft="@dimen/margin_padding_small"
         android:focusable="true"
         android:background="@drawable/bg_collection_character">
 

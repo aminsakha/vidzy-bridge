@@ -20,13 +20,22 @@
         android:layout_marginTop="@dimen/statusbar_height"
         app:ib_icon="@drawable/ic_back_button" />
 
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/vidzyIcon"
+        style="@style/ImageButton"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        app:ib_icon="@drawable/ic_vidzy_white"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/pageTitle"
         style="@style/Text.White.Bold"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         app:layout_constraintTop_toTopOf="@+id/btnBack"
         app:layout_constraintBottom_toBottomOf="@+id/btnBack"
-        android:gravity="center"
+        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
         android:text="@string/favourites_title"
         android:textSize="@dimen/text_size_header" />
 

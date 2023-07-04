@@ -27,7 +27,6 @@ class GridVideoListActivity : BaseActivity() {
         const val FAVOURITE_ACTIVITY_TYPE = "favourite_activity_type"
         const val FREE_VIDEOS_ACTIVITY_TYPE = "free_videos_activity_type"
         const val CHARACTER_DATA_ACTIVITY_TYPE = "character_data_activity_type"
-        const val DOWNLOADED_VIDEOS_ACTIVITY_TYPE = "downloaded_video_activity_type"
 
         private const val CHARACTER_NAME = "character_name"
 
@@ -50,12 +49,6 @@ class GridVideoListActivity : BaseActivity() {
             val intent = Intent(context, GridVideoListActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE, CHARACTER_DATA_ACTIVITY_TYPE)
             intent.putExtra(CHARACTER_NAME, characterName)
-            context.startActivity(intent)
-        }
-
-        fun showDownloadedVideosActivity(context: Context) {
-            val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, DOWNLOADED_VIDEOS_ACTIVITY_TYPE)
             context.startActivity(intent)
         }
     }
@@ -88,6 +81,7 @@ class GridVideoListActivity : BaseActivity() {
                         R.string.favourites_not_found_error
                     )
                 }
+
                 FREE_VIDEOS_ACTIVITY_TYPE -> {
                     pageTitle.text = resources.getString(R.string.free_videos_title)
                     videosNoData.setData(
@@ -95,6 +89,7 @@ class GridVideoListActivity : BaseActivity() {
                         R.string.video_list_not_found
                     )
                 }
+
                 CHARACTER_DATA_ACTIVITY_TYPE -> {
                     intent.getStringExtra(CHARACTER_NAME).let { characterName ->
                         viewModel.characterName = characterName!!
@@ -104,14 +99,6 @@ class GridVideoListActivity : BaseActivity() {
                     videosNoData.setData(
                         R.drawable.ic_no_video,
                         R.string.video_list_not_found
-                    )
-                }
-                DOWNLOADED_VIDEOS_ACTIVITY_TYPE -> {
-                    pageTitle.text =
-                        getString(R.string.video_downloaded_list_page_name)
-                    videosNoData.setData(
-                        R.drawable.ic_no_video,
-                        R.string.video_list_not_downloaded_found
                     )
                 }
             }
@@ -132,16 +119,13 @@ class GridVideoListActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         videosList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title,video.type)
+            viewModel.sendClickOnVideo(video.title, video.type)
 
             when {
                 video.isVideo() -> {
-                    if (currentActivityType != DOWNLOADED_VIDEOS_ACTIVITY_TYPE) {
-                        SingleVideoActivity.showVideo(this, video)
-                    } else {
-                        SingleVideoActivity.showDownloadedVideo(this, video)
-                    }
+                    SingleVideoActivity.showDownloadedVideo(this, video)
                 }
+
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -149,9 +133,7 @@ class GridVideoListActivity : BaseActivity() {
         videosList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
-                if (currentActivityType != DOWNLOADED_VIDEOS_ACTIVITY_TYPE) {
-                    viewModel.getVideoList()
-                }
+                viewModel.getVideoList()
             }
         })
 

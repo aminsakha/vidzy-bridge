@@ -14,7 +14,7 @@ interface VideoDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveVideo(videoEntity: VideoEntity)
 
-    @Query("SELECT * FROM VideoEntity WHERE downloadState = :downloadState")
+    @Query("SELECT * FROM VideoEntity WHERE downloadState = :downloadState ORDER BY id")
     suspend fun getAllDownloadedVideos(downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED): List<VideoEntity>?
 
     @Query("SELECT * FROM VideoEntity ORDER BY id DESC")
@@ -22,6 +22,9 @@ interface VideoDAO {
 
     @Query("SELECT * FROM VideoEntity WHERE phoneNumber=:mobile ORDER BY id DESC")
     fun getAllVideos(mobile: String): Flow<List<VideoEntity>?>
+
+    @Query("SELECT * FROM VideoEntity WHERE entityId = :entityId")
+    suspend fun getVideo(entityId: Long):VideoEntity?
 
     @Query("DELETE FROM VideoEntity WHERE entityId = :entityId")
     suspend fun remove(entityId: Long)
@@ -50,6 +53,12 @@ interface VideoDAO {
 
     @Query("SELECT * FROM videoentity WHERE downloadState = :downloadState ORDER BY id LIMIT 1")
     fun getNextDownloadingVideo(downloadState: DownloadState = DownloadState.IS_DOWNLOADING): VideoEntity?
+
+    @Query("SELECT * FROM videoentity WHERE downloadState = :downloadState AND entityId != :entityId ORDER BY id LIMIT 1")
+    fun getNextPlayingVideo(
+        entityId: Long,
+        downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED
+    ): VideoEntity?
 
     @Query("UPDATE videoentity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
     fun updateAsPausedVideo(
