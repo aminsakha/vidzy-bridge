@@ -7,11 +7,13 @@ import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.fragment_subscription_premium_services.btnShowSubscription
 import kotlinx.android.synthetic.main.fragment_subscription_premium_services.subTitle
+import kotlinx.android.synthetic.main.fragment_subscription_premium_services.title
 
 
 class SubscriptionPremiumServicesFragment : BaseFragment() {
@@ -42,9 +44,7 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
         initObservers()
     }
 
-    fun initViews(){
-        subTitle.text =
-            "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
+    fun initViews() {
 
         btnShowSubscription.setVidzyClickListener {
             viewModel.apply {
@@ -53,15 +53,35 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
             }
         }
     }
+
     fun initObservers() {
-        viewModel.hasSubscription.observe(this) { hasSubscription ->
-            if (hasSubscription)
-                btnShowSubscription.gone()
-            else
-                btnShowSubscription.show()
+
+        viewModel.subscriptionTimeEnds.observe(requireActivity()) {
+            changeSubscriptionStatus(it)
         }
 
     }
+
+    private fun changeSubscriptionStatus(timeEnd: Long) {
+        if (timeEnd - System.currentTimeMillis() > 0) {
+            title.text = getString(R.string.subscription_premium_service_has_subscription_title)
+            btnShowSubscription.gone()
+
+            subTitle.text = timeLeft(
+                (timeEnd - System.currentTimeMillis()) / 1000
+            )
+        } else {
+            subTitle.text =
+                "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
+            btnShowSubscription.show()
+        }
+    }
+
+    private fun timeLeft(secondsLeft: Long): String =
+        getString(
+            R.string.subscription_time_left, requireContext().relativeDateSubscription(secondsLeft)
+        )
+
 
     override fun onDestroy() {
         super.onDestroy()

@@ -148,7 +148,7 @@
 
         <TextView
             android:id="@+id/btnPayFactor"
-            style="@style/Button.Voucher.Yellow"
+            style="@style/Button.Primary"
             android:text="@string/subscription_voucher_action_button"
             android:layout_marginBottom="@dimen/margin_padding_normal"
             app:layout_constraintLeft_toLeftOf="@id/centerHolder"
