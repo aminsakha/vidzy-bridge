@@ -75,52 +75,48 @@
 
     <RelativeLayout
         android:id="@+id/btnNegative"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/iconSize_xxLarge"
         android:layout_marginBottom="8dp"
         android:background="@drawable/bg_accept_update"
         android:gravity="center"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="@id/bgDialogUpdate"
+        app:layout_constraintDimensionRatio="w,188:50"
         app:layout_constraintBottom_toTopOf="@+id/btnPositive"
-        app:layout_constraintDimensionRatio="H,188:50"
         app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
         app:layout_constraintStart_toStartOf="@id/bgDialogUpdate">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnNegativeText"
             style="@style/Text.White.Bold"
-            android:layout_width="100dp"
-            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
             android:text="خیر"
             android:textSize="@dimen/text_size_header" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/btnPositive"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/iconSize_xxLarge"
         android:background="@drawable/bg_accept_confirm_dialog"
         android:gravity="center"
         android:orientation="horizontal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintDimensionRatio="H,188:50"
+        app:layout_constraintDimensionRatio="w,188:50"
         app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintTop_toTopOf="@id/bgDialogUpdate"
-        app:layout_constraintVertical_bias="0.9">
+        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnPositiveText"
             style="@style/Text.White.Bold"
-            android:layout_width="100dp"
-            android:layout_height="@dimen/iconSize_xLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
             android:text="بله"
             android:textSize="@dimen/text_size_header" />
     </RelativeLayout>

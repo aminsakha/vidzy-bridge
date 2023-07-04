@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
@@ -27,6 +28,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
@@ -140,35 +142,26 @@ class StoryListActivity : BaseActivity() {
             categoriesList.adapter =
                 CategoryAdapter(arrayListOf(), onClick = { category ->
 
-                    if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                        if (!collections.isNullOrEmpty()) {
-                            initCollectionList(collections)
-                            subTagsList.adapter.let {
-                                (it as CollectionAdapter).selectSubTag(0)
-                                collections[0].entityId.let {
+                    if (category.displayName == viewModel.selectedCategory) {
+                        //do Nothing
+                    } else {
+                        if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
+                            selectCollection(category.displayName.toString())
+
+                        } else if (!category.children.isNullOrEmpty()) {
+                            initSubCategoryList(category.children)
+                            subTagsList.adapter?.let {
+                                (it as SubCategoryAdapter).selectSubTag(0)
+                                category.children[0].name?.let { childName ->
                                     viewModel.selectNewCategories(
-                                        categoryName = "",
-                                        collectionId = it
+                                        childName
                                     )
                                 }
                             }
                         } else {
-                            Toaster.error(
-                                context = applicationContext,
-                                getString(R.string.error_no_story_found_for_this_category)
-                            )
-                            binding.storyList.hide()
-                            binding.slider.hide()
+                            subTagsList.gone()
+                            category.name?.let { viewModel.selectNewCategories(it, category) }
                         }
-                    } else if (!category.children.isNullOrEmpty()) {
-                        initSubCategoryList(category.children)
-                        subTagsList.adapter?.let {
-                            (it as SubCategoryAdapter).selectSubTag(0)
-                            category.children[0].name?.let { viewModel.selectNewCategories(it) }
-                        }
-                    } else {
-                        subTagsList.gone()
-                        category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
         }
@@ -406,14 +399,48 @@ class StoryListActivity : BaseActivity() {
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
+
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+
+                dataUri?.let {
+                    dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
+                        openCategory(
+                            tagTreeCode,
+                            dataUri.getQueryParameter("tagModelName"),
+                            dataUri.getQueryParameter("collectionId")
+                        )
+                    }
+                }
+            }
         }
     }
 
     private fun handleSliderAction(index: Int) {
-        val banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
+        var banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
+
+//        banner?.link =
+
+//            دنباله دار ها با کالکشن آیدی
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
+
+//           دنباله دار ها بدون کالکشن آیدی
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId="
+
+
+        //قصه گو ها با اسم قصه گو
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
+
+        //قصه گو ها بدون اسم قصه گو
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
+
+
+        // بدون سابتگ
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7aa45030f&tagModelName=&collectionId="
+
+
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
-                handleDeepLink(banner.link, null)
+                handleDeepLink(banner.link!!, banner.link!!.toUri())
             } else {
                 banner?.link?.let { openUrlInBrowser(it) }
             }
@@ -424,6 +451,105 @@ class StoryListActivity : BaseActivity() {
             }.also {
                 hideLoading()
             }
+        }
+    }
+
+    private fun openCategory(tagTreeCode: String, tagModelName: String?, collectionId: String?) {
+
+        if (viewModel.categories.value!!.isNotEmpty()) {
+
+            viewModel.categories.value!!.forEachIndexed { index, category ->
+                if (tagTreeCode == category.code) {
+
+                    //unselect banner category
+                    viewModel.categories.value!![0].selected = false
+                    categoriesList.adapter?.notifyItemChanged(0)
+
+                    //select category
+                    category.selected = true
+                    categoriesList.scrollToPosition(index)
+                    categoriesList.adapter?.notifyItemChanged(index)
+
+                    //if selected category is collection
+                    if (tagTreeCode == BuildConfig.LIST_SERIES_CAT_ID) {
+                        selectCollection(category.displayName ?: "", collectionId ?: "")
+
+                    } else if (category.children?.isEmpty() == true) {
+                        viewModel.selectNewCategories(category.name!!, category)
+
+                    } else if (category.children?.isEmpty() == false) {
+                        var selectedPosition = 0
+
+                        if (!tagModelName.isNullOrEmpty())
+                            for (tagModel in category.children) {
+                                if (tagModel.name == tagModelName) try {
+                                    selectedPosition = category.children.indexOf(tagModel)
+                                    break
+                                } catch (_: java.lang.Exception) {
+                                }
+                            }
+
+                        initSubCategoryList(category.children)
+                        subTagsList.adapter?.let {
+                            (it as SubCategoryAdapter).selectSubTag(selectedPosition)
+                            category.children[selectedPosition].name?.let { childName ->
+                                viewModel.selectNewCategories(
+                                    childName
+                                )
+                            }
+                        }
+                        viewModel.selectNewCategories(
+                            category.children[selectedPosition].name!!,
+                            category
+                        )
+                        subTagsList.scrollToPosition(selectedPosition)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun selectCollection(categoryName: String, collectionId: String? = "") {
+
+        if (collections.isNotEmpty()) {
+
+            var selectedPosition = 0
+
+            try {
+                collectionId?.toInt().let {
+                    for (collection in collections) {
+                        if (collectionId?.toInt() == collection.entityId.toInt()) {
+                            try {
+                                selectedPosition = collections.indexOf(collection)
+                                break
+                            } catch (_: java.lang.Exception) {
+                            }
+                        }
+                    }
+                }
+            } catch (_: java.lang.Exception) {
+            }
+
+            initCollectionList(collections)
+            subTagsList.adapter.let {
+                (it as CollectionAdapter).selectSubTag(selectedPosition)
+                collections[selectedPosition].entityId.let { entityId ->
+                    viewModel.selectNewCategories(
+                        categoryName ?: "دنباله\u200Cدارامون",
+                        collectionId = collections[selectedPosition].entityId
+                    )
+                }
+                subTagsList.scrollToPosition(selectedPosition)
+            }
+
+        } else {
+            Toaster.error(
+                context = applicationContext,
+                getString(R.string.error_no_collection_found_for_this_category)
+            )
+            viewModel.getAllCollections()
+            binding.storyList.hide()
+            binding.slider.hide()
         }
     }
 

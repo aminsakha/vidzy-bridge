@@ -3,7 +3,6 @@ package ir.kidzyland.story.util.downloader
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import android.widget.Toast
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.domain.base.Result
@@ -25,9 +24,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
-import ir.kidzyland.story.util.downloader.DownloadConstants.NOTHING_FETCH_DATA_ERROR_CODE
 import ir.kidzyland.story.view.utils.extension.saveFile
-import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -191,13 +188,13 @@ class DownloadForegroundService : Service() {
                                             "Downloaded State is:  ${result.data.downloadingStory.downloadState}"
                                         )
                                     } else {
-                                        handleError(23, "file write Exception !")
+                                        handleError()
                                     }
                                 }
 
                                 else -> {
                                     Logger.d("DOWNLOAD", "UnSuccess result")
-                                    handleError(result.hashCode(), result.toString())
+                                    handleError()
                                 }
                             }
                         }.onCompletion {
@@ -215,14 +212,8 @@ class DownloadForegroundService : Service() {
         return null
     }
 
-    private fun handleError(errorCode: Int, errorMessage: String) {
-        Logger.d("DOWNLOAD", "onError ,  errorCode is  :  $errorCode")
-        Logger.d("DOWNLOAD", "onError ,  errorMessage is  :  $errorMessage")
-
-        if (errorCode == NOTHING_FETCH_DATA_ERROR_CODE) {
-            Toaster.message(applicationContext, errorMessage, Toast.LENGTH_LONG)
-        }
-
+    private fun handleError() {
+        Logger.d("DOWNLOAD", "onError ,  دانلود قصه با خطا مواجه شد ")
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
