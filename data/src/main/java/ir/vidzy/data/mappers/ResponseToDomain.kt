@@ -252,7 +252,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         productId = productId,
         periodType = periodType,
         periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId, imageHash
+        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice()
     )
 }
 
@@ -327,6 +327,6 @@ internal fun CharacterItem.toDomain(): Character {
  */
 
 internal fun FilmBannerItem.toDomain(): FilmBanner {
-    return FilmBanner(postId, entityId, imageHash, gifHash, jsonAnimationHash, link, order)
+    return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
 }
 

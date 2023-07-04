@@ -46,7 +46,7 @@ class FilmsViewModel @Inject constructor(
 
     }
 
-    fun getFilmBanners() {
+    private fun getFilmBanners() {
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = videoRepositoryUseCase.getFilmsBanners()) {
                 is ir.vidzy.domain.base.Result.Success -> {
