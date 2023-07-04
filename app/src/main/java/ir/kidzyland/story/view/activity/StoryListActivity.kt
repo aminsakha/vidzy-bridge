@@ -142,41 +142,26 @@ class StoryListActivity : BaseActivity() {
             categoriesList.adapter =
                 CategoryAdapter(arrayListOf(), onClick = { category ->
 
-                    if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                        if (collections.isNotEmpty()) {
-                            initCollectionList(collections)
-                            subTagsList.adapter.let {
-                                (it as CollectionAdapter).selectSubTag(0)
-                                collections[0].entityId.let { entityId ->
+                    if (category.displayName == viewModel.selectedCategory) {
+                        //do Nothing
+                    } else {
+                        if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
+                            selectCollection(category.displayName.toString())
+
+                        } else if (!category.children.isNullOrEmpty()) {
+                            initSubCategoryList(category.children)
+                            subTagsList.adapter?.let {
+                                (it as SubCategoryAdapter).selectSubTag(0)
+                                category.children[0].name?.let { childName ->
                                     viewModel.selectNewCategories(
-                                        categoryName = category.displayName!!,
-                                        collectionId = entityId
+                                        childName
                                     )
                                 }
                             }
                         } else {
-                            //TODO it should be handle in a correct way
-                            // you will fetch collection again
-                            Toaster.error(
-                                context = applicationContext,
-                                getString(R.string.error_no_story_found_for_this_category) // TODO bad error message
-                            )
-                            binding.storyList.hide()
-                            binding.slider.hide()
+                            subTagsList.gone()
+                            category.name?.let { viewModel.selectNewCategories(it, category) }
                         }
-                    } else if (!category.children.isNullOrEmpty()) {
-                        initSubCategoryList(category.children)
-                        subTagsList.adapter?.let {
-                            (it as SubCategoryAdapter).selectSubTag(0)
-                            category.children[0].name?.let { childName ->
-                                viewModel.selectNewCategories(
-                                    childName
-                                )
-                            }
-                        }
-                    } else {
-                        subTagsList.gone()
-                        category.name?.let { viewModel.selectNewCategories(it, category) }
                     }
                 })
         }
@@ -419,7 +404,7 @@ class StoryListActivity : BaseActivity() {
 
                 dataUri?.let {
                     dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
-                        doSliderAction(
+                        openCategory(
                             tagTreeCode,
                             dataUri.getQueryParameter("tagModelName"),
                             dataUri.getQueryParameter("collectionId")
@@ -433,11 +418,25 @@ class StoryListActivity : BaseActivity() {
     private fun handleSliderAction(index: Int) {
         var banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
 
-        banner?.link =
-            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
-//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
-//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
-//            "sandbox.kidzy.land/deeplink?schema=parandeh&/list/&tagTreeCode=63cb7922f1ed6&tagModelName=&collectionId="
+//        banner?.link =
+
+//            دنباله دار ها با کالکشن آیدی
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
+
+//           دنباله دار ها بدون کالکشن آیدی
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId="
+
+
+        //قصه گو ها با اسم قصه گو
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
+
+        //قصه گو ها بدون اسم قصه گو
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
+
+
+        // بدون سابتگ
+//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7aa45030f&tagModelName=&collectionId="
+
 
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
@@ -453,87 +452,42 @@ class StoryListActivity : BaseActivity() {
                 hideLoading()
             }
         }
-
-//       val tagTreeModelList = viewModel.categories.value
-//        categoriesList.adapter.let {
-//            collections
-//        }
-
-//        Log.d("Bee", viewModel.selectedCategory)
-//
-//        viewModel.selectedCategory = "جدیدها"
-//        loadData()
-////        viewModel.selectNewCategories("پرنده")
-//        Log.d("Bee", viewModel.selectedCategory)
-
-
-//        categoriesList.findViewHolderForLayoutPosition(2)?.itemView?.performClick()
-//        doSliderAction("63cb7a4125367", null, 98654)
     }
 
-    private fun doSliderAction(tagTreeCode: String, tagModelName: String?, collectionId: String?) {
+    private fun openCategory(tagTreeCode: String, tagModelName: String?, collectionId: String?) {
 
         if (viewModel.categories.value!!.isNotEmpty()) {
 
-            for (category in viewModel.categories.value!!) {
-
+            viewModel.categories.value!!.forEachIndexed { index, category ->
                 if (tagTreeCode == category.code) {
+
+                    //unselect banner category
                     viewModel.categories.value!![0].selected = false
                     categoriesList.adapter?.notifyItemChanged(0)
 
+                    //select category
                     category.selected = true
-                    categoriesList.scrollToPosition(category.order!!.toInt())
-                    categoriesList.adapter?.notifyItemChanged(category.order.toInt())
+                    categoriesList.scrollToPosition(index)
+                    categoriesList.adapter?.notifyItemChanged(index)
 
-
+                    //if selected category is collection
                     if (tagTreeCode == BuildConfig.LIST_SERIES_CAT_ID) {
-                        if (collections.isNotEmpty()) {
+                        selectCollection(category.displayName ?: "", collectionId ?: "")
 
-                            var selectedPosition = 0
-                            for (collection in collections) {
-                                if (collectionId?.toInt() == collection.entityId.toInt()) {
-                                    try {
-                                        selectedPosition = collections.indexOf(collection)
-                                        break
-                                    } catch (_: java.lang.Exception) {
-                                    }
-                                }
-                            }
-
-                            initCollectionList(collections)
-                            subTagsList.adapter.let {
-                                (it as CollectionAdapter).selectSubTag(selectedPosition)
-                                collections[selectedPosition].entityId.let { entityId ->
-                                    viewModel.selectNewCategories(
-                                        categoryName = category.displayName!!,
-                                        collectionId = entityId
-                                    )
-                                }
-                                subTagsList.scrollToPosition(selectedPosition)
-                            }
-
-                        } else {
-                            //TODO it should be handle in a correct way
-                            // you will fetch collection again
-                            Toaster.error(
-                                context = applicationContext,
-                                getString(R.string.error_no_story_found_for_this_category) // TODO bad error message
-                            )
-                            binding.storyList.hide()
-                            binding.slider.hide()
-                        }
-                    } else if (tagModelName == null && category.children?.isEmpty() == true) {
-                        viewModel.selectNewCategories(category.displayName!!, category)
+                    } else if (category.children?.isEmpty() == true) {
+                        viewModel.selectNewCategories(category.name!!, category)
 
                     } else if (category.children?.isEmpty() == false) {
                         var selectedPosition = 0
-                        for (tagModel in category.children) {
-                            if (tagModel.name == tagModelName) try {
-                                selectedPosition = category.children.indexOf(tagModel)
-                                break
-                            } catch (_: java.lang.Exception) {
+
+                        if (!tagModelName.isNullOrEmpty())
+                            for (tagModel in category.children) {
+                                if (tagModel.name == tagModelName) try {
+                                    selectedPosition = category.children.indexOf(tagModel)
+                                    break
+                                } catch (_: java.lang.Exception) {
+                                }
                             }
-                        }
 
                         initSubCategoryList(category.children)
                         subTagsList.adapter?.let {
@@ -552,6 +506,50 @@ class StoryListActivity : BaseActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun selectCollection(categoryName: String, collectionId: String? = "") {
+
+        if (collections.isNotEmpty()) {
+
+            var selectedPosition = 0
+
+            try {
+                collectionId?.toInt().let {
+                    for (collection in collections) {
+                        if (collectionId?.toInt() == collection.entityId.toInt()) {
+                            try {
+                                selectedPosition = collections.indexOf(collection)
+                                break
+                            } catch (_: java.lang.Exception) {
+                            }
+                        }
+                    }
+                }
+            } catch (_: java.lang.Exception) {
+            }
+
+            initCollectionList(collections)
+            subTagsList.adapter.let {
+                (it as CollectionAdapter).selectSubTag(selectedPosition)
+                collections[selectedPosition].entityId.let { entityId ->
+                    viewModel.selectNewCategories(
+                        categoryName ?: "دنباله\u200Cدارامون",
+                        collectionId = collections[selectedPosition].entityId
+                    )
+                }
+                subTagsList.scrollToPosition(selectedPosition)
+            }
+
+        } else {
+            Toaster.error(
+                context = applicationContext,
+                getString(R.string.error_no_collection_found_for_this_category)
+            )
+            viewModel.getAllCollections()
+            binding.storyList.hide()
+            binding.slider.hide()
         }
     }
 
