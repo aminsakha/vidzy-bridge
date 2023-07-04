@@ -81,7 +81,6 @@ class MainActivity : BaseActivity() {
         setContentView(binding.root)
         handleUiForLowMemoryDevices()
         FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
-        //binding.bgAnim.enableMergePathsForKitKatAndAbove(true)
         handleIntentData(intent)
 
         initView()
@@ -89,17 +88,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleUiForLowMemoryDevices() {
-//        if (getDeviceRamSize() <= MIN_RAM_REQUIRED) {
-//            binding.bgAnim.stop()
-//            binding.bgAnim.gone()
         binding.bgImage1.setImageResource(R.drawable.bg_no_anim_low_memory_1)
         binding.bgImage2.setImageResource(R.drawable.bg_no_anim_low_memory_2)
         binding.bgImage3.setImageResource(R.drawable.bg_no_anim_low_memory_3)
         binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
-//        } else {
-//            binding.bgAnim.show()
-//            binding.bgAnim.start()
-//        }
     }
 
     override fun onNewIntent(intent: Intent?) {
