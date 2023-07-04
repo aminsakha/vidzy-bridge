@@ -51,6 +51,7 @@ class DownloadDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
@@ -58,6 +59,7 @@ class DownloadDataSource @Inject constructor(
                     else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
+
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
@@ -185,6 +187,7 @@ class DownloadDataSource @Inject constructor(
                                 }
                             }
                         }
+
                         TOKEN_EXPIRED -> {
                             when (val result = videoDataSource.refreshToken()) {
                                 is Result.Success -> {
@@ -194,6 +197,7 @@ class DownloadDataSource @Inject constructor(
                                     )
                                     continue
                                 }
+
                                 is Result.Error -> {
                                     Logger.d(
                                         "vidzyDownload",
@@ -209,6 +213,7 @@ class DownloadDataSource @Inject constructor(
                             }
 
                         }
+
                         LINK_NOT_FOUND -> {
                             when (val result =
                                 downloadRequest(
@@ -223,6 +228,7 @@ class DownloadDataSource @Inject constructor(
                                     )
                                     continue
                                 }
+
                                 is Result.Error -> {
                                     Logger.d(
                                         "vidzyDownload",
@@ -238,6 +244,7 @@ class DownloadDataSource @Inject constructor(
                             }
 
                         }
+
                         else -> {
                             updateAsErrorVideo(downloadingVideo)
                             getNextDownloadingVideo()?.let {
@@ -272,6 +279,7 @@ class DownloadDataSource @Inject constructor(
                 )
                 Result.Success(Unit)
             }
+
             else -> {
                 Logger.d(
                     "vidzyDownload",
@@ -344,6 +352,24 @@ class DownloadDataSource @Inject constructor(
 
     fun getNextDownloadingVideo(): Video? {
         return videoDAO.getNextDownloadingVideo()?.toDomain()
+    }
+
+    suspend fun getNextPlayingVideo(entityId: Long): Video? {
+        val list = videoDAO.getAllDownloadedVideos()
+        val playingVideo = videoDAO.getVideo(entityId)
+        if (!list.isNullOrEmpty() && playingVideo != null) {
+            for (video in list) {
+                if (video.entityId != entityId && video.id > playingVideo.id) {
+                    return video.toDomain()
+                }
+            }
+            if (list[list.lastIndex].entityId == playingVideo.entityId) {
+                return list[0]?.toDomain()
+            }
+        } else {
+            return null
+        }
+        return null
     }
 
     fun updateAsPausedVideo(video: Video): Boolean {

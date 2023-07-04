@@ -35,6 +35,8 @@ interface IDownloadRepository {
 
     suspend fun isVideoExist(entityId: Long): Boolean
 
+    suspend fun getNextPlayingVideo(entityId: Long): Video?
+
     /**
      * api service
      */

@@ -53,6 +53,10 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
         return downloadDataSource.isVideoExist(entityId)
     }
 
+    override suspend fun getNextPlayingVideo(entityId: Long): Video? {
+        return downloadDataSource.getNextPlayingVideo(entityId)
+    }
+
     override fun performDownloadVideo(video: Video,offset: Int, range: Int):Flow<Result<DownloadVideo>> {
         return downloadDataSource.performDownloadVideo(video,offset, range)
     }

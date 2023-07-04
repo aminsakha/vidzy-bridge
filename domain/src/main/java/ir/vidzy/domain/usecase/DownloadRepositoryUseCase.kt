@@ -32,9 +32,12 @@ class DownloadRepositoryUseCase(private val iDownloadRepository: IDownloadReposi
         iDownloadRepository.isDownloadedVideo(entityId)
 
     fun getNextDownloadingVideo(): Video? = iDownloadRepository.getNextDownloadingVideo()
+    suspend fun getNextPlayingVideo(entityId: Long): Video? = iDownloadRepository.getNextPlayingVideo(entityId)
 
     fun updateAsIsDownloadingVideo(video: Video) =
         iDownloadRepository.updateAsIsDownloadingVideo(video)
+
+
 
     /**
      * api service

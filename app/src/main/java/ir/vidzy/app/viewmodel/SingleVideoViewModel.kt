@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -53,7 +54,8 @@ class SingleVideoViewModel @Inject constructor(
     var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val needVideoPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needRegisterVideoPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -115,6 +117,7 @@ class SingleVideoViewModel @Inject constructor(
             SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
                 this.activityType = SingleActivityType.ONLINE
             }
+
             SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
                 this.activityType = SingleActivityType.OFFLINE
             }
@@ -145,13 +148,13 @@ class SingleVideoViewModel @Inject constructor(
         if (activityType == SingleActivityType.ONLINE) {
             this.videoModel = videoModel
 
-/*            runBlocking {
-                if (isVideoExist(videoModel.entityId).await()) {
+            /*            runBlocking {
+                            if (isVideoExist(videoModel.entityId).await()) {
 
-                } else {
-                    initialPlayer(videoWebView!!)
-                }
-            }*/
+                            } else {
+                                initialPlayer(videoWebView!!)
+                            }
+                        }*/
 
             videoTitleChanged.value = videoModel.title
             getFavFromDb()
@@ -178,10 +181,11 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
-                    needVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
                     video.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -189,14 +193,15 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getNextVideoData(videoId: Long) {
+    private fun getNextVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {
-                    needVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
                     video.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     playRelativeVideo()
                 }
@@ -249,10 +254,11 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     Logger.d("javad", "result.data is ${result.data}")
                     sentWatchTime = totalWatchedTime
-                    needVideoPremiumService.value = !result.data
+                    needWatchingPremiumService.value = !result.data
                     if (!result.data)
                         premiumTimerJob?.cancel()
                 }
+
                 is Result.Error -> {
                     Logger.d("javad", "error message is : ${result.error}")
                 }
@@ -278,6 +284,7 @@ class SingleVideoViewModel @Inject constructor(
 //                refreshTokenAndSetMediaSource()
                 refreshTokenChecking()
             }
+
             else -> {
                 eventManager.videoErrorEvent()
                 errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
@@ -295,6 +302,7 @@ class SingleVideoViewModel @Inject constructor(
 //                        podStreamer?.setToken(result.data)
                     }
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -321,7 +329,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun resumeVideo() {
         updateActiveSubscriptionStatus()
-        val needSubscribe = needVideoPremiumService.value?.let {
+        val needSubscribe = needRegisterVideoPremiumService.value?.let {
             it
         } ?: kotlin.run {
             false
@@ -389,6 +397,7 @@ class SingleVideoViewModel @Inject constructor(
                 } else {
 //                    handleNoRelatedVideo()
                 }
+
             is Result.Error -> {
                 handleNoRelatedVideo(result.error)
             }
@@ -423,7 +432,7 @@ class SingleVideoViewModel @Inject constructor(
                         hasAdVideo = false
                         hlsStream.value = result.data
                     } else {
-                        needVideoPremiumService.postValue(false)
+                        needRegisterVideoPremiumService.postValue(false)
                         needRegisterAgain.value = false
 
                         result.data.advertisement?.let {
@@ -443,11 +452,13 @@ class SingleVideoViewModel @Inject constructor(
                     }
 
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
+
                         Error.AccessDenied -> {
                             pauseVideo()
 //                            needSubscription.postValue(true)
@@ -456,9 +467,10 @@ class SingleVideoViewModel @Inject constructor(
                             if (needDialog)
                                 needInformationDialog.value = true
 
-                            needVideoPremiumService.value = true
+                            needRegisterVideoPremiumService.value = true
 
                         }
+
                         else -> {
                             needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
@@ -595,6 +607,7 @@ class SingleVideoViewModel @Inject constructor(
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -607,6 +620,7 @@ class SingleVideoViewModel @Inject constructor(
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
+
                 false -> {
                     videoModel.isFaved = false
                     favedStateSwitched.value = false
@@ -632,6 +646,7 @@ class SingleVideoViewModel @Inject constructor(
                     videoModel.isFaved = false
                     favedStateSwitched.value = false
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -747,6 +762,7 @@ class SingleVideoViewModel @Inject constructor(
 
                     }
                 }
+
                 is Result.Error -> {
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
                     videoDownloadLink.postValue(null)
@@ -754,9 +770,11 @@ class SingleVideoViewModel @Inject constructor(
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
+
                         Error.AccessDenied -> {
                             needDownloadPremiumService.postValue(true)
                         }
+
                         else -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }
@@ -803,8 +821,40 @@ class SingleVideoViewModel @Inject constructor(
                 is Result.Success -> {
                     hasPremiumService.value = result.data > 0
                 }
+
                 is Result.Error -> {
                     hasPremiumService.value = false
+                }
+            }
+        }
+    }
+
+    fun getNextVideo() {
+        when (activityType) {
+            SingleActivityType.ONLINE -> {
+                if (hasAdVideo) {
+                    if (isVideoStreamInitialized) {
+                        sendEndAdsEvent(hlsStream.value!!.videoHash)
+                        viewModelScope.launch {
+//                            delay(1500)
+                            hasAdVideo = false
+                        }
+                        hlsStream.value = videoStream
+
+                    }
+                } else {
+                    // play next video
+                    sendEndVideoEvent()
+                    getNextVideoData(videoModel.entityId)
+                }
+            }
+            SingleActivityType.OFFLINE -> {
+                viewModelScope.launch(Dispatchers.IO) {
+                    downloadRepositoryUseCase.getNextPlayingVideo(videoModel.entityId)?.let {
+                        withContext(Dispatchers.Main){
+                            setVideo(it.toPresentation())
+                        }
+                    }
                 }
             }
         }

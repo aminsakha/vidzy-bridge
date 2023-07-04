@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.*
@@ -28,7 +27,6 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
-import kotlinx.coroutines.launch
 import java.io.File
 
 
@@ -109,15 +107,22 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                 videoPlayer!!.playWhenReady = true
                 exoPlayerView.player = videoPlayer
+                videoPlayer!!.addListener(this)
 
             }
 
         }
 
-        viewModel.needVideoPremiumService.observe(requireActivity()) {
+        viewModel.needWatchingPremiumService.observe(requireActivity()) {
             if (it)
                 videoPlayer?.release()
         }
+
+        viewModel.needRegisterVideoPremiumService.observe(requireActivity()) {
+            if (it)
+                videoPlayer?.release()
+        }
+
 
         viewModel.hlsStream.observe(requireActivity()) { stream ->
 
@@ -196,7 +201,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
                     0,
                     0,
-                    resources.getDimension(R.dimen.margin_padding_huge).toInt()
+                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
                 )
 
             }
@@ -222,20 +227,20 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             initPopupQuality()
         }
 
-/*        skippAdsButton.setVidzyClickListener {
-            viewModel.apply {
-                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
-                    videoPlayer?.release()
-                    startLoading()
-                    viewModelScope.launch {
-//                        delay(1000)
-                        hasAdVideo = false
-                    }
+        /*        skippAdsButton.setVidzyClickListener {
+                    viewModel.apply {
+                        if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                            videoPlayer?.release()
+                            startLoading()
+                            viewModelScope.launch {
+        //                        delay(1000)
+                                hasAdVideo = false
+                            }
 
-                    hlsStream.value = videoStream
-                }
-            }
-        }*/
+                            hlsStream.value = videoStream
+                        }
+                    }
+                }*/
 
         actionLinkButton.setVidzyClickListener {
             viewModel.apply {
@@ -296,6 +301,9 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         isSkippable: Boolean?
     ) {
         if (hasAdVideo) {
+            exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
+            playerHolder.gone()
+            exo_progress.hideScrubber(false)
             resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             lockController.show()
             shakeSkipButton()
@@ -303,15 +311,18 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 actionLinkButton.show()
 
             }
-/*            isSkippable?.let {
-                if (!it) {
-                    skippAdsButton.gone()
-                } else {
-                    skippAdsButton.show()
-                }
-            }*/
+            /*            isSkippable?.let {
+                            if (!it) {
+                                skippAdsButton.gone()
+                            } else {
+                                skippAdsButton.show()
+                            }
+                        }*/
         } else {
+            exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
+            exo_progress.showScrubber()
             actionLinkButton.gone()
+            playerHolder.show()
             lockController.gone()
         }
     }
@@ -341,7 +352,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
             currentPosition = videoPlayer?.currentPosition
             viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId,true)
+                viewModel.registerVideo(videoModel.entityId, true)
             }
         }
     }
@@ -383,25 +394,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     override fun onPlaybackStateChanged(playbackState: Int) {
         super.onPlaybackStateChanged(playbackState)
 
-        if (playbackState == Player.STATE_ENDED)
-            viewModel.apply {
-                if (hasAdVideo) {
-                    if (isVideoStreamInitialized) {
-                        sendEndAdsEvent(viewModel.hlsStream.value!!.videoHash)
-                        videoPlayer?.release()
-                        viewModelScope.launch {
-//                            delay(1500)
-                            hasAdVideo = false
-                        }
-                        hlsStream.value = videoStream
+        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
+        if (playbackState == Player.STATE_ENDED){
+            videoPlayer?.release()
+            viewModel.getNextVideo()
+        }
 
-                    }
-                } else {
-                    // play next video
-                    sendEndVideoEvent()
-                    getNextVideoData(videoModel.entityId)
-                }
-            }
     }
+
+
 
 }

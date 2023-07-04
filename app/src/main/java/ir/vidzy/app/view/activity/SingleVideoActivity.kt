@@ -307,7 +307,7 @@ class SingleVideoActivity : BaseActivity() {
         btnVideoAction.show()
         videoImage.show()
         btnVideoAction.setVidzyClickListener {
-            checkPlayingVideoState()
+            showVideoPremiumDialog()
         }
         if (isFullScreen)
             animateVideoToFullscreenAndBack()
@@ -548,23 +548,19 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
-        viewModel.needVideoPremiumService.observe(this) {
+        viewModel.needWatchingPremiumService.observe(this) {
             if (it) {
                 setLockedState()
-                DialogManager.showNeedPremiumDialog(this,
-                    getString(R.string.dialog_need_premium_description),
-                    getString(R.string.dialog_need_premium_tittle),
+                showVideoPremiumDialog(true)
+            } else {
+                setNotLockedState()
+            }
+        }
 
-                    onAction = {
-                        viewModel.sendClickOnYesPremiumTimeDialog()
-                        SubscriptionActivity.showSubscription(
-                            this,
-                            BuildConfig.PAYMENT_REDIRECT_URL
-                        )
-                    }, onCancel = {
-                        viewModel.sendClickOnNoPremiumTimeDialog()
-                        finish()
-                    })
+        viewModel.needRegisterVideoPremiumService.observe(this) {
+            if (it) {
+                setLockedState()
+                showVideoPremiumDialog()
             } else {
                 setNotLockedState()
             }
@@ -698,6 +694,26 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
+    }
+
+    private fun showVideoPremiumDialog(finishPage: Boolean = false) {
+        DialogManager.showNeedPremiumDialog(this,
+            getString(R.string.dialog_need_premium_description),
+            getString(R.string.dialog_need_premium_tittle),
+
+            onAction = {
+                viewModel.sendClickOnYesPremiumTimeDialog()
+                SubscriptionActivity.showSubscription(
+                    this,
+                    BuildConfig.PAYMENT_REDIRECT_URL
+                )
+            }, onCancel = {
+                viewModel.sendClickOnNoPremiumTimeDialog()
+                viewModel.apply {
+                    if (finishPage)
+                        finish()
+                }
+            })
     }
 
     override fun onResume() {
