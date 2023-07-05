@@ -43,6 +43,9 @@ class SubscriptionViewModel @Inject constructor(
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
 
+    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
+
+
     enum class SubscriptionState { PREMIUM_SERVICES, SELECT_PLAN, SET_VOUCHER }
 
     var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
@@ -57,6 +60,7 @@ class SubscriptionViewModel @Inject constructor(
 
     private var lastState: SubscriptionState? = null
     var voucher = ""
+    var discountPrice = 0
 
     var price = 0
     var tax = 0
@@ -71,6 +75,7 @@ class SubscriptionViewModel @Inject constructor(
         hasSubscription.value = hasSubscription()
         paymentIsSuccessful.value = false
         showPremiumServicesState()
+        getSubscriptionTimeEnds()
     }
 
     /**
@@ -124,6 +129,10 @@ class SubscriptionViewModel @Inject constructor(
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
+    private fun getSubscriptionTimeEnds() {
+        subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
+    }
+
     /**
      * Selected plan
      */
@@ -157,6 +166,7 @@ class SubscriptionViewModel @Inject constructor(
 
     fun setSelectedPlan(plan: SubscriptionModel?) {
         voucher = ""
+        discountPrice = 0
         selectedPlan = plan
         calculatePrices()
     }
@@ -164,6 +174,7 @@ class SubscriptionViewModel @Inject constructor(
     private fun calculatePrices(discountPercent: Float = 0F) {
         selectedPlan?.let {
             val discount: Int = (it.price * (discountPercent / 100)).toInt()
+            discountPrice = discount
             price = (it.price - discount)
             tax = (price * it.taxRate).toInt()
             total = (price + tax)

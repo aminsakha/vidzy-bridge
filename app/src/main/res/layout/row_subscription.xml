@@ -61,12 +61,21 @@
             app:layout_constraintTop_toBottomOf="@id/verticalGuideLine2" />
 
         <!--price-->
+
+        <TextView
+            android:id="@+id/beforeDiscountPrice"
+            android:layout_width="match_parent"
+            style="@style/Text.White"
+            selectable="@{true}"
+            app:layout_constraintTop_toBottomOf="@+id/planName"
+            android:text="@{String.format(@string/subscription_plan_price, plan.beforeDiscountPrice)}" />
+
         <TextView
             android:id="@+id/planPrice"
             android:layout_width="match_parent"
             style="@style/Text.White.Bold"
             selectable="@{true}"
-            app:layout_constraintTop_toBottomOf="@+id/planName"
+            app:layout_constraintTop_toBottomOf="@+id/beforeDiscountPrice"
             android:text="@{String.format(@string/subscription_plan_price, plan.price)}" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

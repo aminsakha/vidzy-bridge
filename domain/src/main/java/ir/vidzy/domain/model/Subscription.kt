@@ -11,7 +11,8 @@ data class Subscription(
     val seconds: Long,
     val cafeBazarProductId: String = "",
     val myketProductId: String = "",
-    val imageHash: String?
+    val imageHash: String?,
+    val beforeDiscountPrice: Int
 )
 
 enum class PeriodType {
@@ -39,6 +40,6 @@ data class SubscriptionRequest(
 
 
 data class UsageSubscriptionStatus(
-    val isCandidForPurchase:Boolean,
-    val isCandidForReserve:Boolean
+    val isCandidForPurchase: Boolean,
+    val isCandidForReserve: Boolean
 )

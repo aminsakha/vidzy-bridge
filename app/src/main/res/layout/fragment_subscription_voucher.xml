@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,9 +9,8 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srcCompat="@mipmap/bg_premium_page"
-        android:scaleType="centerCrop"/>
-
+        android:scaleType="centerCrop"
+        app:srcCompat="@mipmap/bg_premium_page" />
 
 
     <androidx.constraintlayout.widget.Guideline
@@ -35,37 +33,36 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_dialogs_white_border"
         android:padding="20dp"
-        app:layout_constraintTop_toTopOf="@id/topGuideline"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
         app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
         app:layout_constraintRight_toRightOf="@id/rightGuideline"
-        android:background="@drawable/bg_dialogs_white_border">
+        app:layout_constraintTop_toTopOf="@id/topGuideline">
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/centerHolder"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintGuide_percent=".5"
-            android:orientation="vertical"/>
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent=".5" />
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/centerHorizontalGuideLine"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintGuide_percent=".4"
-            android:orientation="horizontal"/>
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent=".4" />
 
-        <!--    voucher-->
+        <!--voucher-->
         <TextView
             android:id="@+id/voucherTextView"
             style="@style/Text.White.Bold.Voucher"
-            android:text="@string/subscription_voucher_title"
             android:layout_marginBottom="@dimen/margin_padding_normal"
-            app:layout_constraintBottom_toTopOf="@+id/priceTextView"
-            app:layout_constraintRight_toRightOf="parent"
+            android:text="@string/subscription_voucher_title"
+            app:layout_constraintBottom_toTopOf="@+id/voucherInformation"
             app:layout_constraintLeft_toRightOf="@+id/voucherParent"
-            />
+            app:layout_constraintRight_toRightOf="parent" />
 
         <LinearLayout
             android:id="@+id/voucherParent"
@@ -74,10 +71,10 @@
             android:background="@drawable/bg_voucher_parent"
             android:orientation="horizontal"
             android:padding="1dp"
-            app:layout_constraintTop_toTopOf="@id/voucherTextView"
             app:layout_constraintBottom_toBottomOf="@id/voucherTextView"
+            app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@id/voucherTextView"
-            app:layout_constraintLeft_toLeftOf="parent">
+            app:layout_constraintTop_toTopOf="@id/voucherTextView">
 
             <TextView
                 android:id="@+id/btnSetVoucher"
@@ -91,15 +88,27 @@
                 android:singleLine="true" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/voucherInformation"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:paddingRight="@dimen/margin_padding_tiny"
+            android:text="4500 تومان از مبلغ قابل پرداخت شما کم شد. "
+            android:visibility="visible"
+            android:textColor="@color/white"
+            android:fontFamily="@font/pelak"
+            app:layout_constraintLeft_toLeftOf="@+id/voucherParent"
+            app:layout_constraintRight_toRightOf="@+id/voucherParent"
+            app:layout_constraintBottom_toTopOf="@+id/centerHorizontalGuideLine"
+            app:layout_constraintTop_toBottomOf="@+id/voucherParent"/>
+
 
         <TextView
             android:id="@+id/priceTextView"
             style="@style/Text.White.Bold.Voucher"
             android:text="@string/subscription_voucher_price_title"
             app:layout_constraintRight_toRightOf="@id/voucherTextView"
-            app:layout_constraintTop_toTopOf="@id/centerHorizontalGuideLine"
-            app:layout_constraintBottom_toBottomOf="@id/centerHorizontalGuideLine"
-             />
+            app:layout_constraintTop_toTopOf="@id/centerHorizontalGuideLine" />
 
         <TextView
             android:id="@+id/txtSubscriptionPrice"
@@ -119,15 +128,13 @@
             app:layout_constraintTop_toTopOf="@+id/txtSubscriptionPrice" />
 
 
-
-
         <TextView
             android:id="@+id/lastPrice"
             style="@style/Text.White.Bold.Voucher"
             android:text="@string/subscription_voucher_total_title"
             app:layout_constraintBottom_toBottomOf="@+id/txtSubscriptionTotal"
-            app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTotal"
-            app:layout_constraintRight_toRightOf="@id/voucherTextView"/>
+            app:layout_constraintRight_toRightOf="@id/voucherTextView"
+            app:layout_constraintTop_toTopOf="@+id/txtSubscriptionTotal" />
 
         <TextView
             android:id="@+id/txtSubscriptionTotal"
@@ -149,12 +156,11 @@
         <TextView
             android:id="@+id/btnPayFactor"
             style="@style/Button.Primary"
-            android:text="@string/subscription_voucher_action_button"
             android:layout_marginBottom="@dimen/margin_padding_normal"
-            app:layout_constraintLeft_toLeftOf="@id/centerHolder"
-            app:layout_constraintRight_toRightOf="@id/centerHolder"
+            android:text="@string/subscription_voucher_action_button"
             app:layout_constraintBottom_toBottomOf="parent"
-            />
+            app:layout_constraintLeft_toLeftOf="@id/centerHolder"
+            app:layout_constraintRight_toRightOf="@id/centerHolder" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
