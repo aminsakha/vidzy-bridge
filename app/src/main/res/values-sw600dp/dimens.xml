@@ -65,6 +65,8 @@
     <!--NoData-->
     <dimen name="nodata_icon_size">200dp</dimen>
     <dimen name="nodata_side_margin">80dp</dimen>
+    <dimen name="nodata_button_height">80dp</dimen>
+
 
     <!--button-->
     <dimen name="primary_btn_height">70dp</dimen>
