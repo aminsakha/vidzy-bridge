@@ -123,7 +123,7 @@ class GridVideoListActivity : BaseActivity() {
 
             when {
                 video.isVideo() -> {
-                    SingleVideoActivity.showDownloadedVideo(this, video)
+                    SingleVideoActivity.showVideo(this, video)
                 }
 
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)

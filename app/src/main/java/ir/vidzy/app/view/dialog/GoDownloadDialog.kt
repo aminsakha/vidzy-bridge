@@ -46,13 +46,13 @@ class GoDownloadDialog : BaseDialog() {
         }, 200)
 
         //click listeners
-        btnActionHolder.setVidzyClickListener {
+        btnAction.setVidzyClickListener {
             onDownloadsAction()
             dismiss()
         }
 
 
-        btnTryAgainHolder.setVidzyClickListener {
+        btnTryAgain.setVidzyClickListener {
             onTryAgainAction()
             dismiss()
         }
