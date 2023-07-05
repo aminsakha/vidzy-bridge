@@ -11,16 +11,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
-import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -121,12 +112,17 @@ class StoryDetailsActivity : BaseActivity() {
                     viewModel.getIsStoryDownloaded(story.entityId)
 
                     delay(500)
-                    MusicManager.getInstance().playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
+                    MusicManager.getInstance()
+                        .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
                 }
 
                 viewModel.getFavFromDb(it.id)
                 if (viewModel.storyId != null) {
                     initView()
+                }
+
+                if (viewModel.isGuestClicked){
+                    viewModel.sendGuestClickOnStoryEvent()
                 }
             }
         }
@@ -225,11 +221,13 @@ class StoryDetailsActivity : BaseActivity() {
                                 story
                             )
                         }
-                    } else
+                    } else {
+                        viewModel.sendGuestOpenLoginPageFromStoryEvent()
                         showLoginActivity(
                             true,
                             notLoginText = getString(R.string.error_not_login_open_story)
                         )
+                    }
 
                     MusicManager.getInstance().stopStoryTitleSound(false)
 
@@ -290,6 +288,8 @@ class StoryDetailsActivity : BaseActivity() {
         } else {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
             binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
+
+            viewModel.prepareGuestClickEvent()
         }
     }
 
