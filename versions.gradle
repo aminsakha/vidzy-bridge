@@ -248,7 +248,7 @@ ext.versions = versions
 
 //Repositories
 static def addRepos(RepositoryHandler handler) {
-    handler.mavenLocal()
+    handler.maven { url "https://maven.google.com" }
     handler.google()
     handler.jcenter()
     handler.mavenCentral()
