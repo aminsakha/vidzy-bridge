@@ -88,6 +88,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getAllowedWatchTimeFilm()
     }
 
+    override fun getFilmWatchTimeInterval(): Long {
+        return videoDataSource.getFilmWatchTimeInterval()
+    }
+
     override suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String): Result<Stream> {

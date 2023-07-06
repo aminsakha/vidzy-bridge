@@ -28,12 +28,15 @@ class SubscriptionDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -52,6 +55,10 @@ class SubscriptionDataSource @Inject constructor(
         vidzyPreferences.subscriptionTimeEnds = milliSeconds
     }
 
+    fun setSubscriptionStatus(status: String) {
+        vidzyPreferences.subscriptionStatus = status
+    }
+
     suspend fun getActiveSubscriptionPlan(): Result<Long> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
@@ -60,17 +67,22 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSubscriptionTimeLeft(it.remained)
+                    setSubscriptionStatus(it.status)
                 } ?: kotlin.run {
                     setSubscriptionTimeLeft(0)
+                    setSubscriptionStatus("")
                 }
                 Result.Success(getSubscriptionTimeLeft())
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -89,12 +101,15 @@ class SubscriptionDataSource @Inject constructor(
                     Result.Success(0)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -116,12 +131,15 @@ class SubscriptionDataSource @Inject constructor(
                 }
                 Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -150,12 +168,15 @@ class SubscriptionDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -168,6 +189,7 @@ class SubscriptionDataSource @Inject constructor(
             is Result.Success -> {
                 true
             }
+
             else -> {
                 Log.d("FreeSubscriptionPlan", " requestFreePlans   : ${response.toString()} ")
                 false
@@ -197,6 +219,7 @@ class SubscriptionDataSource @Inject constructor(
                 }
                 Result.Success(false)
             }
+
             else -> {
                 Result.Success(false)
             }
@@ -232,12 +255,15 @@ class SubscriptionDataSource @Inject constructor(
                 Logger.d("remained Time is :  $remainedTime")
                 Result.Success(response.body.singleResult!!)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -264,12 +290,15 @@ class SubscriptionDataSource @Inject constructor(
                 Logger.d("remained Time is :  $remainedTime")
                 Result.Success(response.body.singleResult!!)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -287,6 +316,7 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 result.body.singleResult!!
             }
+
             else -> {
                 null
             }
@@ -313,12 +343,15 @@ class SubscriptionDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 Result.Success(response.body.singleResult!!)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -341,12 +374,15 @@ class SubscriptionDataSource @Inject constructor(
                     Result.Error(Error.Unknown)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

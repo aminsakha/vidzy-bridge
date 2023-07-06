@@ -39,6 +39,8 @@ interface IVideoRepository {
 
     fun getAllowedEpisodeNumber(): String?
 
+    fun getFilmWatchTimeInterval(): Long
+
 
     /**
      * Stream

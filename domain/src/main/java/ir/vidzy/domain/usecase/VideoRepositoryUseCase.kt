@@ -69,4 +69,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
 
     fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()
+
+    fun getFilmWatchTimeInterval(): Long = iVideoRepository.getFilmWatchTimeInterval()
 }

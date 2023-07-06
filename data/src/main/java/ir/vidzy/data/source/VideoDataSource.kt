@@ -36,6 +36,7 @@ class VideoDataSource @Inject constructor(
                     }
                     Result.Error(Error.NotLoggedIn)
                 }
+
                 else -> {
                     Result.Error(Error.NotLoggedIn)
                 }
@@ -61,12 +62,15 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -81,12 +85,15 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -101,12 +108,15 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -137,12 +147,15 @@ class VideoDataSource @Inject constructor(
                 }
                 return Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -163,12 +176,15 @@ class VideoDataSource @Inject constructor(
                 }
                 return Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -188,12 +204,15 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -225,6 +244,7 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
@@ -232,6 +252,7 @@ class VideoDataSource @Inject constructor(
                     else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
+
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
@@ -257,6 +278,7 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
@@ -264,6 +286,7 @@ class VideoDataSource @Inject constructor(
                     else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
+
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
@@ -296,9 +319,11 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -330,12 +355,15 @@ class VideoDataSource @Inject constructor(
                 }
                 Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -364,12 +392,15 @@ class VideoDataSource @Inject constructor(
                     Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -385,12 +416,15 @@ class VideoDataSource @Inject constructor(
                     Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -398,6 +432,9 @@ class VideoDataSource @Inject constructor(
     }
 
     fun getAllowedWatchTimeFilm() = vidzyPreferences.allowedWatchTimeFilm
+
+    fun getFilmWatchTimeInterval() =
+        vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
 
 
 }

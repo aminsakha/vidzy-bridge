@@ -57,7 +57,13 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
     fun initObservers() {
 
         viewModel.subscriptionTimeEnds.observe(requireActivity()) {
-            changeSubscriptionStatus(it)
+            if (viewModel.hasSubscription()){
+                changeSubscriptionStatus(it)
+            }else{
+                subTitle.text =
+                    "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
+                btnShowSubscription.show()
+            }
         }
 
     }
@@ -71,9 +77,8 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
                 (timeEnd - System.currentTimeMillis()) / 1000
             )
         } else {
-            subTitle.text =
-                "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
-            btnShowSubscription.show()
+            subTitle.text = getString(R.string.profile_you_have_subscription)
+            btnShowSubscription.gone()
         }
     }
 

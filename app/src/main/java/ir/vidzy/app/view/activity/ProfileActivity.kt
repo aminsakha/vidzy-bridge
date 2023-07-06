@@ -6,20 +6,34 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadAvatar
+import ir.vidzy.app.util.extension.relativeDateSubscription
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
-import kotlinx.android.synthetic.main.activity_profile.*
+import kotlinx.android.synthetic.main.activity_profile.ageRangeList
+import kotlinx.android.synthetic.main.activity_profile.btnBack
+import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
+import kotlinx.android.synthetic.main.activity_profile.btnLogout
+import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
+import kotlinx.android.synthetic.main.activity_profile.editAvatar
+import kotlinx.android.synthetic.main.activity_profile.edtUsername
+import kotlinx.android.synthetic.main.activity_profile.leftArrow
+import kotlinx.android.synthetic.main.activity_profile.rightArrow
+import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
+import kotlinx.android.synthetic.main.activity_profile.userAvatar
 
 
 @AndroidEntryPoint
@@ -102,8 +116,8 @@ class ProfileActivity : BaseActivity() {
             )
             btnBuySubscription.gone()
         } else {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
-            btnBuySubscription.show()
+            subscriptionStatus.text = getString(R.string.profile_you_have_subscription)
+            btnBuySubscription.gone()
         }
     }
 
@@ -199,7 +213,12 @@ class ProfileActivity : BaseActivity() {
         }
 
         viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
-            changeSubscriptionStatus(timeEnd)
+            if (viewModel.hasSubscription()){
+                changeSubscriptionStatus(timeEnd)
+            }else{
+                subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
+                btnBuySubscription.show()
+            }
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->

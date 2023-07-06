@@ -56,7 +56,7 @@ class SubscriptionViewModel @Inject constructor(
 
     var needObservePlans: Boolean = true
 
-    var hasSubscription: MutableLiveData<Boolean> = MutableLiveData()
+
 
     private var lastState: SubscriptionState? = null
     var voucher = ""
@@ -71,8 +71,6 @@ class SubscriptionViewModel @Inject constructor(
     var entityId: String? = ""
 
     init {
-        hasSubscription.value = false
-        hasSubscription.value = hasSubscription()
         paymentIsSuccessful.value = false
         showPremiumServicesState()
         getSubscriptionTimeEnds()

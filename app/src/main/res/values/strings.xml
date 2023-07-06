@@ -122,6 +122,7 @@
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
     <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
+    <string name="profile_you_have_subscription">اشتراک فعال داری</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>

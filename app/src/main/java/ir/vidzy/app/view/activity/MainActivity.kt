@@ -201,7 +201,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        /*        homeNoData.setData(
+                homeNoData.setData(
                     R.drawable.bg_connection_error_fullscreen,
                     R.string.error_no_network,
                     R.string.retry
@@ -212,7 +212,7 @@ class MainActivity : BaseActivity() {
                         viewModel.loadHomeData()
                     }
                 )
-                homeNoData.show()*/
+                homeNoData.show()
 
     }
 
@@ -324,7 +324,9 @@ class MainActivity : BaseActivity() {
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
                 EmptyStateCause.None -> hideEmptyState()
-                else -> {}
+                else -> {
+                    showNoInternetEmptyState()
+                }
             }
         }
 

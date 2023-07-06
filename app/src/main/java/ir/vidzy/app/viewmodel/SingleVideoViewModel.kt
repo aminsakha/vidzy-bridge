@@ -485,13 +485,12 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun startPremiumTimer() {
         premiumTimerJob?.cancel()
-        premiumTimerJob = premiumTimer(1000, 60000) {
+        premiumTimerJob = premiumTimer(1000, getFilmWatchTimeInterval() * 60000) {
             Logger.d(
                 "javad",
                 "startPremiumTimer is trig , watch is : $totalWatchedTime and hlsWatchTime is :  $sentWatchTime"
             )
             saveWatchTime(totalWatchedTime - sentWatchTime)
-
         }
     }
 
@@ -538,6 +537,8 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
     }
+
+    fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
 
 
     /**
@@ -848,10 +849,11 @@ class SingleVideoViewModel @Inject constructor(
                     getNextVideoData(videoModel.entityId)
                 }
             }
+
             SingleActivityType.OFFLINE -> {
                 viewModelScope.launch(Dispatchers.IO) {
                     downloadRepositoryUseCase.getNextPlayingVideo(videoModel.entityId)?.let {
-                        withContext(Dispatchers.Main){
+                        withContext(Dispatchers.Main) {
                             setVideo(it.toPresentation())
                         }
                     }
