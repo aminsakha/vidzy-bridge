@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.downloader.EventBusModel
+import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
@@ -280,7 +280,7 @@ class DownloadVideoActivity : BaseActivity() {
 
     //updating list item using service
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onMessageEvent(event: EventBusModel?) {
+    fun onMessageEvent(event: EventBusDownloadModel?) {
         event?.let {
             var position: Int? = null
             for (i in 0 until downloadAdapter.getRecyclerviewList().size) {

@@ -29,6 +29,8 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
+import ir.vidzy.app.util.downloader.EventBusDownloadModel
+import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
@@ -51,6 +53,9 @@ import kotlinx.android.synthetic.main.activity_single_video.videoImage
 import kotlinx.android.synthetic.main.activity_single_video.videoLoading
 import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 
 @AndroidEntryPoint
@@ -112,6 +117,13 @@ class SingleVideoActivity : BaseActivity() {
         handleIntentData()
         initViews()
         initObservers()
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        if (!EventBus.getDefault().isRegistered(this))
+            EventBus.getDefault().register(this);
     }
 
     private fun handleIntentData() {
@@ -808,6 +820,23 @@ class SingleVideoActivity : BaseActivity() {
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
             setVideo(viewModel.videoModel)
+        }
+    }
+
+    //updating download icon item using service
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onMessageEvent(event: EventBusVideoModel?) {
+        event?.let {
+            if (viewModel.videoModel.entityId == event.entityId && !event.isFinished) {
+                downloadLoading.show()
+                downloadBtn.fade()
+            } else {
+                downloadBtn.unFade()
+                downloadLoading.gone()
+            }
+        } ?: kotlin.run {
+            downloadBtn.unFade()
+            downloadLoading.gone()
         }
     }
 }

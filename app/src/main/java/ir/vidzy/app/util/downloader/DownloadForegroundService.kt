@@ -2,7 +2,6 @@ package ir.vidzy.app.util.downloader
 
 import android.app.Notification
 import android.app.Service
-import android.content.Entity
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -19,14 +18,12 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.extension.getDownloadedBytes
 import ir.vidzy.app.util.extension.getFilesDirFilesPath
-import ir.vidzy.app.util.extension.saveFile
 import ir.vidzy.app.util.extension.writeBytesToFile
 import ir.vidzy.data.util.DownloadConstants
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import ir.vidzy.domain.util.DownloadListener
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.greenrobot.eventbus.EventBus
@@ -135,8 +132,13 @@ class DownloadForegroundService : Service() {
                                     updateNotificationManager(video, downloadedPercent)
                                 }
                             }
+
                             is Result.Error -> {
                                 Logger.d("vidzyDownload", "error  is ...................")
+                                downloadingVideo?.let { video->
+                                    EventBus.getDefault()
+                                        .post(EventBusVideoModel(video.entityId, true))
+                                }
                                 stopDownloadService()
                             }
                         }
@@ -228,7 +230,10 @@ class DownloadForegroundService : Service() {
         )
 
         EventBus.getDefault()
-            .post(EventBusModel(video.name, downloadedPercent, video.entityId))
+            .post(EventBusDownloadModel(video.name, downloadedPercent, video.entityId))
+
+        EventBus.getDefault()
+            .post(EventBusVideoModel(video.entityId, false))
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -251,6 +256,7 @@ class DownloadForegroundService : Service() {
                 is Result.Success -> {
                     stopDownloadService()
                 }
+
                 else -> {
                     stopDownloadService()
                 }
