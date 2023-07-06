@@ -32,6 +32,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
 
+        private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
+
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
 
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
@@ -41,10 +43,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         // app
         private const val PREF_APP_VERSION = "Pref_app_version"
         private const val PREF_VERSION_NAME = "Pref_version_name"
+        private const val PREF_EPISODE_NUMBER = "Pref_episode_number"
+        private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
+        private const val PREF_WATCH_TIME_FILM_INTERVAL = "Pref_watch_time_film_interval"
 
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
+        private const val PREF_USAGE_SUBSCRIPTION_STATUS = "Pref_usage_subscription_status"
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
@@ -168,8 +174,21 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             )
         }
 
+    var subscriptionStatus: String
+        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_STATUS, "") ?: kotlin.run { "" }
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_SUBSCRIPTION_STATUS,
+                value
+            )
+        }
+
+    private fun subscriptionStatusIsConfirm(): Boolean {
+        return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
+    }
+
     fun hasSubscription(): Boolean =
-        isUserLoggedIn() && (subscriptionTimeEnds - System.currentTimeMillis()) > 0
+        isUserLoggedIn() && subscriptionStatusIsConfirm()
 
 
     var voucherHash: String?
@@ -181,6 +200,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             )
         }
 
+    /**
+     * user usage subscription status
+     */
+    var userEndSubscriptionDialogShowed: Boolean
+        get() = sharedPreferences.getBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, value)
+        }
 
     /**
      * Update
@@ -217,6 +244,34 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
                 value
             )
         }
+
+    var allowedEpisodeNumber: String?
+        get() = sharedPreferences.getString(PREF_EPISODE_NUMBER, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_EPISODE_NUMBER,
+                value
+            )
+        }
+
+    var allowedWatchTimeFilm: String?
+        get() = sharedPreferences.getString(PREF_WATCH_TIME_FILM, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_WATCH_TIME_FILM,
+                value
+            )
+        }
+
+    var howMuchMinutesShouldFilmWatchTimeToBeSentToBackend: Long
+        get() = sharedPreferences.getLong(PREF_WATCH_TIME_FILM_INTERVAL, 3)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_WATCH_TIME_FILM_INTERVAL,
+                value
+            )
+        }
+
 
     /**
      * Promotion
@@ -258,8 +313,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
             remove(PREF_LAST_SEEN_PROMOTION)
+            remove(PREF_LOGGED_IN_MOBILE_NUMBER)
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
+            remove(PREF_WATCH_TIME_FILM_INTERVAL)
         }.apply()
     }
 

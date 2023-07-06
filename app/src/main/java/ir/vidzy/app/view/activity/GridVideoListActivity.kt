@@ -11,6 +11,7 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
@@ -55,7 +56,6 @@ class GridVideoListActivity : BaseActivity() {
     private val viewModel: VideoGridListViewModel by viewModels()
 
 
-
     private var currentActivityType: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,6 +81,7 @@ class GridVideoListActivity : BaseActivity() {
                         R.string.favourites_not_found_error
                     )
                 }
+
                 FREE_VIDEOS_ACTIVITY_TYPE -> {
                     pageTitle.text = resources.getString(R.string.free_videos_title)
                     videosNoData.setData(
@@ -88,6 +89,7 @@ class GridVideoListActivity : BaseActivity() {
                         R.string.video_list_not_found
                     )
                 }
+
                 CHARACTER_DATA_ACTIVITY_TYPE -> {
                     intent.getStringExtra(CHARACTER_NAME).let { characterName ->
                         viewModel.characterName = characterName!!
@@ -117,10 +119,13 @@ class GridVideoListActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
         videosList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title,video.type)
+            viewModel.sendClickOnVideo(video.title, video.type)
 
             when {
-                video.isVideo() -> SingleVideoActivity.showVideo(this, video)
+                video.isVideo() -> {
+                    SingleVideoActivity.showVideo(this, video)
+                }
+
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -132,12 +137,27 @@ class GridVideoListActivity : BaseActivity() {
             }
         })
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             finish()
         }
     }
 
     private fun initObservers() {
+
+        viewModel.getInternetConnection().observe(this) {
+            DialogManager.showDownloadPageDialog(
+                this,
+                onDownloadsAction = {
+                    DownloadVideoActivity.showDownloadActivity(
+                        this,
+                        DownloadVideoActivity.State.OFFLINE_MODE
+                    )
+                },
+                onTryAgainAction = {
+                    viewModel.getVideoList()
+                })
+        }
 
         viewModel.loading.observe(this) { isLoading ->
             videosLoading.changeState(isLoading)
@@ -157,7 +177,6 @@ class GridVideoListActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
                 EmptyStateCause.Data -> videosNoData.unFade()
                 else -> showServerEmptyState()
@@ -179,21 +198,6 @@ class GridVideoListActivity : BaseActivity() {
         }
 
         viewModel.resetData()
-    }
-
-
-    private fun showNoInternetEmptyState() {
-        videoFullScreenNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getVideoList()
-            }
-        )
-        videoFullScreenNoData.show()
     }
 
     private fun hideEmptyState() {

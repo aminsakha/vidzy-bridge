@@ -40,27 +40,41 @@ class ProfileViewModel @Inject constructor(
     }
 
     val profile: MutableLiveData<UserModel> = MutableLiveData()
+    val newProfile: MutableLiveData<UserModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
 
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
+    fun isThereChange(): Boolean {
+        return profile.value != newProfile.value
+    }
 
     fun setNewName(newName: String) {
-        profile.value?.fullName = newName
+        newProfile.value?.fullName = newName
+        newProfile.apply {
+            value = value
+        }
     }
 
     fun setNewAge(newAge: Int) {
-        profile.value?.age = newAge
+        newProfile.value?.age = newAge
+        newProfile.apply {
+            value = value
+        }
     }
 
     fun setNewAvatar(newAvatar: String?) {
-        profile.value?.avatar = newAvatar
+        newProfile.value?.avatar = newAvatar
+        newProfile.apply {
+            value = value
+        }
     }
 
     init {
         profile.value = UserModel(0, null, null, 1)
+        newProfile.value = UserModel(0, null, null, 1)
     }
 
     fun getProfile() {
@@ -71,7 +85,9 @@ class ProfileViewModel @Inject constructor(
                     is Result.Success -> {
                         notLoggedIn.value = false
                         profile.value = result.data.toPresentation()
+                        newProfile.value = result.data.toPresentation()
                     }
+
                     is Result.Error -> {
                         if (result.error is Error.NotLoggedIn)
                             notLoggedIn.value = true
@@ -84,8 +100,10 @@ class ProfileViewModel @Inject constructor(
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
 
     fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 0 }
+    fun getNewUserAge(): Int = newProfile.value?.age ?: kotlin.run { 0 }
 
     fun getUserAvatar(): String? = profile.value?.avatar
+    fun getNewUserAvatar(): String? = newProfile.value?.avatar
 
 
     private fun isAgeOk(age: Int): Boolean = age > 0
@@ -93,7 +111,7 @@ class ProfileViewModel @Inject constructor(
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
     fun updateProfile(loginSuccessString: String) {
-        val newUserName = profile.value?.fullName ?: kotlin.run { "" }
+        val newUserName = newProfile.value?.fullName ?: kotlin.run { "" }
         if (!isNameOk(newUserName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
             return
@@ -112,7 +130,7 @@ class ProfileViewModel @Inject constructor(
             return
         }
 
-        if (!isAgeOk(getUserAge())) {
+        if (!isAgeOk(getNewUserAge())) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
             return
         }
@@ -125,21 +143,25 @@ class ProfileViewModel @Inject constructor(
             when (val result =
                 profileRepositoryUseCase.updateProfile(
                     newUserName,
-                    getUserAge(),
-                    getUserAvatar()
+                    getNewUserAge(),
+                    getNewUserAvatar()
                 )) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     messageEvent.value = MessageEvent(text = loginSuccessString)
                     // set new age
-                    val currentProfile = profile.value!!
-                    currentProfile.age = getUserAge()
-                    currentProfile.fullName = newUserName
-                    currentProfile.avatar = getUserAvatar()
+/*                    val currentProfile = UserModel(
+                        profile.value!!.userId,
+                        newUserName,
+                        getUserAvatar(),
+                        getUserAge()
+                    )
 
                     profile.value = currentProfile
+                    newProfile.value = currentProfile*/
                     dismissAvatarsPopup.value = true
                 }
+
                 is Result.Error -> handleError(result.error)
             }
             stopLoading()
@@ -153,6 +175,7 @@ class ProfileViewModel @Inject constructor(
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
                 }
+
                 else -> {
                     avatars.value = arrayListOf()
                 }
@@ -173,6 +196,7 @@ class ProfileViewModel @Inject constructor(
                 is Result.Success -> {
                     userLoggedOut.value = true
                 }
+
                 is Result.Error -> handleError(result.error)
             }
             loading.value = false
@@ -200,6 +224,8 @@ class ProfileViewModel @Inject constructor(
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }
+
+    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
 
 }

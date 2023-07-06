@@ -4,9 +4,7 @@ import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.api.middleware.UseGuestToken
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface VideoApiService {
 
@@ -83,6 +81,14 @@ interface VideoApiService {
         @Query("postId") postId: Long,
     ): GenericResponse<Unit>
 
+    @UseGuestToken
+    @NeedAuthentication
+    @POST("api/product/publishMiddleViewEvent")
+    suspend fun publishMiddleViewEvent(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<Unit>
+
+
     /**
      * Search for videos by a name
      */
@@ -149,7 +155,7 @@ interface VideoApiService {
 
     @UseGuestToken
     @NeedAuthentication
-    @GET("api/stream/registerHLS")
+    @GET("api/stream/registerHLS/v2")
     suspend fun registerHlsVideo(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
@@ -171,7 +177,7 @@ interface VideoApiService {
     @GET("api/stream/preparation-state")
     suspend fun getVideoStreamState(
         @Query("videoHash") videoHash: String
-    ):GenericResponse<StreamStateItem>
+    ): GenericResponse<StreamStateItem>
 
 
     /**

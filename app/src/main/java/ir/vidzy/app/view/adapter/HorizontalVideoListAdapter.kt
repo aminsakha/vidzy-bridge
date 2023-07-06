@@ -7,6 +7,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class HorizontalVideoListAdapter(
@@ -37,6 +38,7 @@ class HorizontalVideoListAdapter(
             binding.video = video
             binding.executePendingBindings()
             binding.parent.setVidzyClickListener { onClick(video) }
+            binding.parent.setTvFocusableChange()
         }
     }
 

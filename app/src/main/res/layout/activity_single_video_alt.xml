@@ -96,12 +96,6 @@
             android:layout_height="match_parent"
             android:alpha="0"/>
 
-        <WebView
-            android:id="@+id/videoView"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"
-            android:background="@color/black_transparent_10"/>
-
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnPlayVideo"
             style="@style/ImageButton.Big"

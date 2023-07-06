@@ -70,6 +70,12 @@ versions.eventbus = "3.3.1"
 //Image Loading
 versions.glide = "4.12.0"
 
+//event bus
+versions.event_bus = "3.3.1"
+
+//rxjava adapter
+versions.rxjava_adapter = "2.4.0"
+
 //Crash Reporting library
 versions.crash_reporter = "1.1.0"
 // Logger
@@ -157,6 +163,9 @@ deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 deps.exo_player_hls = "com.google.android.exoplayer:exoplayer-hls:$versions.exo_player"
 deps.video_layout = "com.github.AsynctaskCoffee:VideoLayout:$versions.video_layout"
 
+deps.event_bus = "org.greenrobot:eventbus:$versions.event_bus"
+
+deps.rxjava_adapter = "com.squareup.retrofit2:adapter-rxjava2:$versions.rxjava_adapter"
 
 deps.kotlin = "org.jetbrains.kotlin:kotlin-stdlib:$versions.kotlin"
 deps.core_ktx = "androidx.core:core-ktx:$versions.core_ktx"

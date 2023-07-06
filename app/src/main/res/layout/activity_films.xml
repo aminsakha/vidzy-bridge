@@ -34,9 +34,9 @@
 
                     <ir.vidzy.app.view.widget.ImageButton
                         android:id="@+id/btnBack"
-                        style="@style/ImageButton.Small"
+                        style="@style/ImageButton"
                         android:layout_marginLeft="@dimen/margin_padding_small"
-                        app:ib_icon="@drawable/ic_close_white"
+                        app:ib_icon="@drawable/ic_back_button"
                         app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />

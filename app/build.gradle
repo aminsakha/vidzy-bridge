@@ -10,8 +10,8 @@ plugins {
 
 //app versioning
 def versionMajor = 1
-def versionMinor = 8
-def versionPatch = 4
+def versionMinor = 9
+def versionPatch = 1
 def versionDebug = 1
 
 
@@ -222,6 +222,7 @@ dependencies {
 
     implementation deps.eventbus
 
+
     //blur view
     implementation deps.blur_view
 
@@ -231,6 +232,11 @@ dependencies {
     //myket in app billing
     myketImplementation deps.myket
 
+    //rx java adapter
+    implementation deps.rxjava_adapter
+
+    // event bus
+    implementation deps.event_bus
 }
 
 

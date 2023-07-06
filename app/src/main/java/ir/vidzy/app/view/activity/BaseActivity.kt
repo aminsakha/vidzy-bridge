@@ -3,6 +3,7 @@ package ir.vidzy.app.view.activity
 import android.app.Activity
 import android.content.Intent
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
@@ -20,6 +22,24 @@ import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
 open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
+
+
+    // Deep Link Actions
+    companion object {
+        const val ACTION_BUY_SUBSCRIPTION = "subscription"
+        private const val ACTION_OPEN_FILM = "films"
+        private const val ACTION_OPEN_SEASON = "episodes"
+        private const val ACTION_OPEN_SERIAL = "seasons"
+        private const val ACTION_EDIT_PROFILE = "profile"
+        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+
+        private const val REDIRECT_URL_KEY = "redirectUrl"
+
+        private const val TOAST_DELAY_TIME: Long = 1000
+        const val DEEPLINK_DOMAIN = "kidzy.land"
+
+    }
+
 
     /**
      * Loading dialog
@@ -39,22 +59,22 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         super.onCreate(savedInstanceState)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
-        if (!BuildConfig.DEBUG)
-            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-                try {
-                    val intent = CrashActivity.createIntent(
-                        this@BaseActivity,
-                        throwable.toString(),
-                        getStackTrace(throwable)
-                    )
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-                exitProcess(0)
+//        if (!BuildConfig.DEBUG)
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val intent = CrashActivity.createIntent(
+                    this@BaseActivity,
+                    throwable.toString(),
+                    getStackTrace(throwable)
+                )
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
+            exitProcess(0)
+        }
     }
 
     /**
@@ -111,14 +131,22 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
 
     fun showLoginActivity(
         showToast: Boolean = true,
-        notLoginText: String = this.getString(R.string.error_not_login)
+        notLoginText: String = this.getString(R.string.error_not_login),
+        timeMillis: Long = 1500,
+        activity: Activity? = null,
+        finishLastActivity: Boolean = false
     ) {
         lifecycleScope.launch {
             if (showToast) {
                 Toaster.mustLoginMessage(this@BaseActivity, notLoginText)
-                delay(1500)
+                delay(timeMillis)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
+            if (finishLastActivity)
+                activity?.let {
+                    it.finish()
+                }
+
         }
     }
 
@@ -152,5 +180,93 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             MusicManager.getInstance().resumeMusic()
         }
     }
+
+    fun handleDeepLink(
+        link: String,
+        dataUri: Uri? = null,
+        buySubscriptionAction: (Unit) -> Unit,
+    ) {
+        when {
+            link.contains(BaseActivity.ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+                var subscriptionId: Long? = null
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                        Logger.e(e)
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                        Logger.e(e)
+                    }
+                }
+
+                SubscriptionActivity.showSubscription(
+                    this,
+                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                    selectedSubscriptionId = subscriptionId
+                )
+            }
+
+            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+                buySubscriptionAction
+            }
+
+            link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
+                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
+                    try {
+                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                    try {
+                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                ProfileActivity.showProfile(this)
+            }
+        }
+    }
+
 
 }

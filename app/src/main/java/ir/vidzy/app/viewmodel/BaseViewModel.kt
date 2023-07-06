@@ -17,6 +17,17 @@ open class BaseViewModel : ViewModel() {
     val errorEvent = MutableLiveData<ErrorEvent>()
     val messageEvent = MutableLiveData<MessageEvent>()
 
+    private val internetDisconnected = MutableLiveData<Boolean>()
+
+
+    fun setNoInternet() {
+        internetDisconnected.value = true
+    }
+
+    fun getInternetConnection(): MutableLiveData<Boolean>{
+        return internetDisconnected
+    }
+
     fun startLoading() {
         loading.value = true
     }

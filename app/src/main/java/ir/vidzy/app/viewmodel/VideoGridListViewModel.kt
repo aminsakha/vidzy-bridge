@@ -12,6 +12,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -22,12 +23,13 @@ class VideoGridListViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val characterRepositoryUseCase: CharacterRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
     var characterName = ""
 
-    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA }
+    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA, DOWNLOADED_VIDEOS }
 
     private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
@@ -74,6 +76,9 @@ class VideoGridListViewModel @Inject constructor(
                 ActivityType.CHARACTER_DATA -> {
                     characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
                 }
+                ActivityType.DOWNLOADED_VIDEOS -> {
+                    downloadRepositoryUseCase.getAllCachedVideo()
+                }
                 else -> {
                     videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
                 }
@@ -99,13 +104,17 @@ class VideoGridListViewModel @Inject constructor(
             handleError(error)
         } else {
             if (videosPageNum == 1) {
-                videoEmptyState.postValue(
-                    when (error) {
-                        is Error.Internet -> EmptyStateCause.Internet
-                        is Error.NotFound -> EmptyStateCause.Data
-                        else -> EmptyStateCause.Server
+                when (error) {
+                    is Error.Internet -> {
+                        setNoInternet()
                     }
-                )
+                    is Error.NotFound -> videoEmptyState.postValue(
+                        EmptyStateCause.Data
+                    )
+                    else -> videoEmptyState.postValue(
+                        EmptyStateCause.Server
+                    )
+                }
             } else {
                 error?.let { handleError(it) }
                 hasMoreVideos = false

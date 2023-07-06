@@ -76,7 +76,8 @@ fun Video.toPresentation(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration
+        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
+        offlineUrl = downloadLink
     )
 }
 
@@ -110,7 +111,8 @@ fun HomeModel.toVideoModel(): VideoModel {
         price = price,
         hasSubscription = hasSubscription,
         isFaved = isFaved,
-        ageRange, publishYear, order, null
+        ageRange, publishYear, order, null,
+        offlineUrl = null
     )
 }
 
@@ -144,7 +146,7 @@ fun Subscription.toPresentation(): SubscriptionModel {
         seconds,
         cafeBazarProductId,
         myketProductId,
-        productId
+        productId, imageHash, beforeDiscountPrice
     )
 }
 
@@ -159,7 +161,7 @@ fun SubscriptionModel.toDomain(): Subscription {
         taxRate,
         seconds,
         cafeBazarProductId,
-        myketProductId
+        myketProductId, imageHash, beforeDiscountPrice
     )
 }
 
@@ -201,8 +203,5 @@ internal fun Character.toPresentation(): CharacterModel {
  */
 
 internal fun FilmBanner.toPresentation(): FilmBannerModel {
-    return FilmBannerModel(entityId, postId, imageHash, gifHash, jsonAnimationHash, link, order)
+    return FilmBannerModel(imageHash, gifHash, jsonAnimationHash, link)
 }
-
-
-

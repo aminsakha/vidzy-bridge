@@ -4,6 +4,7 @@ import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) :
@@ -32,6 +33,11 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.createPlayedEvent(entityId, postId)
     }
 
+    override suspend fun publishMiddleViewEvent(entityId: Long) {
+        videoDataSource.publishMiddleViewEvent(entityId)
+    }
+
+
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return videoDataSource.getRelatedVideos(videoId, page)
     }
@@ -50,12 +56,15 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
         videoDataSource.getHomePageData(page)
 
-
-    override suspend fun registerVideoForStream(videoId: Long , flavor: String ): Result<Stream> {
-        return videoDataSource.registerVideoForStream(videoId , flavor)
+    override fun getAllowedEpisodeNumber() : String? {
+        return videoDataSource.getAllowedEpisodeNumber()
     }
 
-    override suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream> {
+
+    override suspend fun changeVideoForStream(
+        videoId: Long,
+        produceLink: String
+    ): Result<Stream> {
         return videoDataSource.changeVideoForStream(produceLink, videoId)
     }
 
@@ -67,8 +76,26 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getFilmsBanners()
     }
 
-    override suspend fun getAllFilms(filmName:String , page: Int, pageSize: Int): Result<List<Video>> {
-        return videoDataSource.getAllFilms(filmName,page, pageSize)
+    override suspend fun getAllFilms(
+        filmName: String,
+        page: Int,
+        pageSize: Int
+    ): Result<List<Video>> {
+        return videoDataSource.getAllFilms(filmName, page, pageSize)
     }
 
+    override fun getAllowedWatchTimeFilm(): String? {
+        return videoDataSource.getAllowedWatchTimeFilm()
+    }
+
+    override fun getFilmWatchTimeInterval(): Long {
+        return videoDataSource.getFilmWatchTimeInterval()
+    }
+
+    override suspend fun registerVideoForStream(
+        videoId: Long,
+        flavor: String): Result<Stream> {
+        return videoDataSource.registerVideoForStream(videoId, flavor)
+    }
 }
+

@@ -5,10 +5,13 @@ import android.content.Context
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.CalendarTool
 import ir.vidzy.app.view.widget.Toaster
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -117,3 +120,61 @@ private fun getDateString(timeStamp: Long): String {
     )
     return cal.iranianDate
 }
+
+/**
+ * File Utils
+ **/
+
+
+fun Context.getFilesDirFilesPath(): String? {
+    return this.filesDir.path
+}
+
+fun Context.deleteFile(fileName: String) {
+    try {
+        val path = getFilesDirFilesPath()
+        val file = File("${path}/${fileName}")
+        val deleted: Boolean = file.delete()
+        if (!deleted) {
+            val deleted2: Boolean = file.getCanonicalFile().delete()
+            if (!deleted2) {
+                val deleted3: Boolean = this.deleteFile(file.getName())
+            }
+        }
+    } catch (e: Exception) {
+        Logger.e("${e.message}")
+    }
+}
+
+fun Context.writeBytesToFile(fileOutput: String, bytes: ByteArray) {
+    val saltOutFile = FileOutputStream(fileOutput, true)
+    saltOutFile.write(bytes)
+    saltOutFile.close()
+}
+
+fun Context.saveFile(videoHash: String, resultArrays: ByteArray) {
+    val file = File("${getFilesDirFilesPath()}/${videoHash}")
+    Logger.d("vidzyDownload", "file write pass is :   ${getFilesDirFilesPath()} ")
+
+    if (!file.exists()) {
+        file.createNewFile()
+        Logger.d("vidzyDownload", "file write is created ! ")
+    }
+
+    writeBytesToFile(
+        "${getFilesDirFilesPath()}/${videoHash}",
+        resultArrays
+    )
+    Logger.d("vidzyDownload", "file write is written  ! ")
+}
+
+
+fun Context.getDownloadedBytes(videoHash: String): Long {
+    return try {
+        val file = File("${getFilesDirFilesPath()}/$videoHash")
+        file.length()
+    } catch (e: java.lang.Exception) {
+        0
+    }
+}
+

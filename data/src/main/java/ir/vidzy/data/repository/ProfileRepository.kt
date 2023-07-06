@@ -28,10 +28,12 @@ class ProfileRepository @Inject constructor(
         val cachedData = cachedProfileDataSource.getUserProfile()
         emit(cachedData)
         if (needUpdated) {
-            if (!isLoggedIn())
+            if (isLoggedIn()) {
+                val remoteData = remoteProfileDataSource.getUserProfile()
+                emit(remoteData)
+            } else {
                 emit(Result.Error(Error.NotLoggedIn))
-            val remoteData = remoteProfileDataSource.getUserProfile()
-            emit(remoteData)
+            }
         }
     }
 
@@ -61,6 +63,8 @@ class ProfileRepository @Inject constructor(
     override suspend fun getAvatarsForLogin(): Result<List<Avatar>> {
         return remoteProfileDataSource.getAvatarsListForGuest()
     }
+
+    override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
 
 
 }

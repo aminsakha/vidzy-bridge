@@ -5,10 +5,12 @@ import javax.inject.Inject
 
 class UpdateRepositoryUseCases @Inject constructor(private val iUpdateRepository: IUpdateRepository) {
 
-    suspend fun checkForUpdate(currentVersionCode: Int, flavor:String) = iUpdateRepository.checkForUpdate(currentVersionCode, flavor)
+    suspend fun checkForUpdate(currentVersionCode: Int, flavor: String) =
+        iUpdateRepository.checkForUpdate(currentVersionCode,flavor)
 
     suspend fun resetCheckUpdateFlag() = iUpdateRepository.resetCheckUpdateFlag()
 
-    suspend fun setAppParameters(versionName: String, versionCode: Int)  = iUpdateRepository.setAppParameters(versionName,versionCode)
+    suspend fun setAppParameters(versionName: String, versionCode: Int) =
+        iUpdateRepository.setAppParameters(versionName, versionCode)
 
 }

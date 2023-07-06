@@ -19,6 +19,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.delay
@@ -55,8 +56,13 @@ class MainViewModel @Inject constructor(
     val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
+    //subscription
+    val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
+
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
+    val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
     private var canSendHomeListEvent = true
     private var canSendBannerListEvent = true
@@ -66,6 +72,7 @@ class MainViewModel @Inject constructor(
         // set initial value
         isMute.value = false
         homeVideos.value = arrayListOf()
+        getUsageSubscriptionStatus()
     }
 
 
@@ -126,14 +133,28 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private fun getUsageSubscriptionStatus() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
+                is Result.Success -> {
+                    userUsageSubscriptionStatus.value = result.data
+                }
+                is Result.Error -> {
+                    Logger.d("Error , getting user usage subscription status ")
+                }
+            }
+        }
+    }
+
     private fun handleNoVideo(error: Error? = null) {
         if (videosPageNumber == 1) {
-            videoEmptyState.postValue(
-                when (error) {
-                    is Error.Internet -> EmptyStateCause.Internet
-                    else -> EmptyStateCause.Server
+            when (error) {
+                is Error.Internet -> {
+                    setNoInternet()
                 }
-            )
+                else -> videoEmptyState.postValue(EmptyStateCause.Server)
+            }
+
         } else {
             error?.let { handleError(it) }
             hasMoreVideos = false
@@ -167,7 +188,14 @@ class MainViewModel @Inject constructor(
 
     private fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+                is Result.Success -> {
+                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                }
+                is Result.Error -> {
+                    hasPremiumService.value = false
+                }
+            }
         }
     }
 
@@ -261,6 +289,34 @@ class MainViewModel @Inject constructor(
 
     fun sendClickOnVideo(title: String, type: ProductType) {
         eventManager.clickOnVideo(title, type)
+    }
+
+    fun clickOnPremiumIconHomePage() {
+        eventManager.clickOnPremiumIconHomePage()
+    }
+
+    fun clickOnDownloadIconHomePage() {
+        eventManager.clickOnDownloadIconHomePage()
+    }
+
+    fun sendClickOnFilmIconHomePage() {
+        eventManager.clickOnFilmIconHomePage()
+    }
+
+    fun sendClickOnCollectionIconHomePage() {
+        eventManager.clickOnCollectionIconHomePage()
+    }
+
+    fun sendClickOnSearchIconHomePage() {
+        eventManager.clickOnSearchIconHomePage()
+    }
+
+    fun sendClickOnNoUpdateDialog(){
+        eventManager.clickOnNoUpdateDialog()
+    }
+
+    fun sendClickOnYesUpdateDialog(){
+        eventManager.clickOnYesUpdateDialog()
     }
 
 
