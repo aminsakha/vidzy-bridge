@@ -7,8 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+import com.google.android.exoplayer2.Player.Listener
+import com.google.android.exoplayer2.Player.STATE_READY
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
@@ -18,13 +22,15 @@ import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
+import java.io.File
 
 
-class HlsPlayerFragment : BaseFragment(), Player.Listener {
+class HlsPlayerFragment : BaseFragment(), Listener {
     override fun fragmentTag(): String {
         return "HlsPlayerFragment"
     }
@@ -34,7 +40,6 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private var trackSelector: TrackSelector? = null
     var videoPlayer: SimpleExoPlayer? = null
-
 
 
     private lateinit var viewModel: SingleVideoViewModel
@@ -52,14 +57,13 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         savedInstanceState: Bundle?
     ): View? {
         viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
-        Logger.d("javad", "***** onCreateView ******")
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_hls_player, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Logger.d("javad", "***** onViewCreated ******")
+
         initViews()
         initObservers()
     }
@@ -81,11 +85,57 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun initObservers() {
 
+        viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
+            context?.let {
+
+                changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
+                exo_quality.gone()
+
+                val file = File(it.filesDir.path)
+
+
+                videoPlayer = SimpleExoPlayer.Builder(it).build()
+
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
+                videoPlayer!!.setMediaItem(mediaItem)
+                videoPlayer!!.prepare()
+
+                exoPlayerView!!.clipToOutline = true
+                exoPlayerView.controllerAutoShow = true
+                exoPlayerView.useController = true
+
+                videoPlayer!!.playWhenReady = true
+                exoPlayerView.player = videoPlayer
+                videoPlayer!!.addListener(this)
+
+            }
+
+        }
+
+        viewModel.needWatchingPremiumService.observe(requireActivity()) {
+            if (it)
+                videoPlayer?.release()
+        }
+
+        viewModel.needRegisterVideoPremiumService.observe(requireActivity()) {
+            if (it)
+                videoPlayer?.release()
+        }
+
+
         viewModel.hlsStream.observe(requireActivity()) { stream ->
 
             stream?.link?.let { link ->
 
+                changeAdsState(
+                    viewModel.hasAdVideo,
+                    stream.advertisement?.actionLink != null,
+                    stream.advertisement?.isSkippable
+                )
+
                 videoPlayer?.release()
+                val playLink = if (viewModel.hasAdVideo) stream.advertisement?.link else link
 
                 // Create a data source factory.
                 val headersMap: MutableMap<String, String> = HashMap()
@@ -95,41 +145,39 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
                 // Create a HLS media source pointing to a playlist uri.
                 val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
-                    .createMediaSource(MediaItem.fromUri(stream.link!!))
-
-
-
+                    .createMediaSource(MediaItem.fromUri(playLink!!))
 
                 fragmentContext?.let {
 
-                    Logger.d("hlsPlayerTest" , "this is  :  $this")
+                    Logger.d("hlsPlayerTest", "this is  :  $this")
 
-                        // Create a player instance.
-                        Logger.d("hlsPlayerTest", "trackSelector is initialized ")
-                        trackSelector = DefaultTrackSelector(requireContext())
-                        videoPlayer = SimpleExoPlayer.Builder(requireContext())
-                            .setTrackSelector(trackSelector as DefaultTrackSelector).build()
-
-                    viewModel.videoPlayer = videoPlayer
-
-                        // Set the media source to be played.
-                        videoPlayer!!.setMediaSource(hlsMediaSource)
-
-                        videoPlayer!!.addListener(this)
+                    // Create a player instance.
+                    Logger.d("hlsPlayerTest", "trackSelector is initialized ")
+                    trackSelector = DefaultTrackSelector(requireContext())
+                    videoPlayer = SimpleExoPlayer.Builder(requireContext())
+                        .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
 
-                        // Prepare the player.
-                        videoPlayer!!.playWhenReady = true
+                    viewModel.hlsVideoPlayer = videoPlayer
 
-                        videoPlayer!!.prepare()
-                        exoPlayerView.player = videoPlayer
+                    // Set the media source to be played.
+                    videoPlayer!!.setMediaSource(hlsMediaSource)
 
-                        currentPosition?.let {
-                            videoPlayer?.seekTo(it)
-                        }
-                        currentPosition = null
+                    videoPlayer!!.addListener(this)
 
+
+                    // Prepare the player.
+                    videoPlayer!!.playWhenReady = true
+
+                    videoPlayer!!.prepare()
+                    exoPlayerView.player = videoPlayer
+
+                    currentPosition?.let {
+                        videoPlayer?.seekTo(it)
                     }
+                    currentPosition = null
+
+                }
             }
 
         }
@@ -138,7 +186,8 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
     private fun initViews() {
 
-        exoPlayerView.controllerAutoShow = false
+
+        exoPlayerView.exoPlayerView.controllerAutoShow = false
         exoPlayerView.controllerShowTimeoutMs = 3000
         exoPlayerView!!.clipToOutline = true
         exoPlayerView.useController = true
@@ -147,10 +196,57 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
 
         exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+            if (visibility == View.VISIBLE) {
+                actionLinkButton.setMargins(
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
+                )
+
+            }
+            viewModel.apply {
+                if (hasAdVideo)
+                    changeAdsState(
+                        visibility == View.VISIBLE,
+                        videoStream.advertisement?.actionLink != null,
+                        videoStream.advertisement?.isSkippable
+                    )
+            }
+        }
+
+
+        viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
+            if (isDownloaded)
+                exo_quality.gone()
+            else
+                exo_quality.show()
         }
 
         exo_quality.setOnClickListener {
             initPopupQuality()
+        }
+
+        /*        skippAdsButton.setVidzyClickListener {
+                    viewModel.apply {
+                        if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                            videoPlayer?.release()
+                            startLoading()
+                            viewModelScope.launch {
+        //                        delay(1000)
+                                hasAdVideo = false
+                            }
+
+                            hlsStream.value = videoStream
+                        }
+                    }
+                }*/
+
+        actionLinkButton.setVidzyClickListener {
+            viewModel.apply {
+                adsActionLink.value = hlsStream.value?.advertisement?.actionLink
+                viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
+            }
         }
 
     }
@@ -192,6 +288,46 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         trackDialog.show()
     }
 
+    private fun shakeSkipButton() {
+        try {
+            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(actionLinkButton)
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun changeAdsState(
+        hasAdVideo: Boolean,
+        showActionLinkButton: Boolean,
+        isSkippable: Boolean?
+    ) {
+        if (hasAdVideo) {
+            exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
+            playerHolder.gone()
+            exo_progress.hideScrubber(false)
+            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
+            lockController.show()
+            shakeSkipButton()
+            if (showActionLinkButton) {
+                actionLinkButton.show()
+
+            }
+            /*            isSkippable?.let {
+                            if (!it) {
+                                skippAdsButton.gone()
+                            } else {
+                                skippAdsButton.show()
+                            }
+                        }*/
+        } else {
+            exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
+            exo_progress.showScrubber()
+            actionLinkButton.gone()
+            playerHolder.show()
+            lockController.gone()
+        }
+    }
+
+
     private fun isVideoRenderer(
         mappedTrackInfo: MappingTrackSelector.MappedTrackInfo,
         rendererIndex: Int
@@ -216,7 +352,7 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
             currentPosition = videoPlayer?.currentPosition
             viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId)
+                viewModel.registerVideo(videoModel.entityId, true)
             }
         }
     }
@@ -225,12 +361,47 @@ class HlsPlayerFragment : BaseFragment(), Player.Listener {
         super.onPlayerErrorChanged(error)
     }
 
+    override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int
+    ) {
+        super.onPositionDiscontinuity(oldPosition, newPosition, reason)
+        Log.d(
+            "playertest",
+            "onPositionDiscontinuity : oldPosition = ${oldPosition.positionMs} and newPosition = ${newPosition.positionMs}"
+        )
+
+        viewModel.apply {
+            halfDurationOfVideo?.let {
+                if (!hasAdVideo && newPosition.positionMs / 1000 > it) {
+                    viewModel.publishMiddleViewEvent()
+                }
+
+            }
+
+        }
+    }
+
+    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+        super.onPlayerStateChanged(playWhenReady, playbackState)
+        Log.d("playertest", "onPlayerStateChanged :  ${videoPlayer?.duration}")
+        if (playbackState == STATE_READY)
+            viewModel.halfDurationOfVideo = videoPlayer?.duration?.div(1000)?.div(2)
+
+    }
+
     override fun onPlaybackStateChanged(playbackState: Int) {
         super.onPlaybackStateChanged(playbackState)
 
-        if (playbackState == Player.STATE_ENDED)
-            viewModel.apply {
-                getNextVideoData(videoModel.entityId)
-            }
+        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
+        if (playbackState == Player.STATE_ENDED){
+            videoPlayer?.release()
+            viewModel.getNextVideo()
+        }
+
     }
+
+
+
 }

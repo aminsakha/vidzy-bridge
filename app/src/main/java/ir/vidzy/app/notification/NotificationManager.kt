@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -27,6 +26,9 @@ object NotificationManager {
     private const val DAILY_NOTIFICATION_ID = 1
 
     private lateinit var notificationManager: NotificationManager
+    private lateinit var notification: NotificationCompat.Builder
+
+    private lateinit var downloadNotification: NotificationCompat.Builder
 
     /**
      *  init notification manager and create channel if not exists
@@ -78,7 +80,6 @@ object NotificationManager {
             .setContentTitle(title)
             .setContentText(message)
             .setContentIntent(pendingIntent)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
     }
 
@@ -91,14 +92,53 @@ object NotificationManager {
     ) {
         createNotificationChannel(context)
 
-        val notification = buildNotification(
+        notification = buildNotification(
             context = context,
             title = notificationModel.title,
             message = notificationModel.message,
             largeIcon = notificationModel.image,
             pendingIntent = createIntentFormNotification(context, notificationModel)
-        ).build()
-        notificationManager.notify(DAILY_NOTIFICATION_ID, notification)
+        )
+
+
+
+        notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build())
+    }
+
+    fun cancelNotification() {
+        notificationManager.cancel(DAILY_NOTIFICATION_ID)
+    }
+
+    fun getDownloadNotification(
+        context: Context,
+        notificationModel: NotificationModel
+    ): NotificationCompat.Builder {
+        return if (::downloadNotification.isInitialized) {
+            downloadNotification
+        } else {
+            createNotificationChannel(context)
+
+            downloadNotification = buildNotification(
+                context = context,
+                title = notificationModel.title,
+                message = notificationModel.message,
+                largeIcon = notificationModel.image,
+                pendingIntent = createIntentFormNotification(context, notificationModel)
+            )
+
+            downloadNotification
+        }
+    }
+
+    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String) {
+        if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
+            downloadNotification.setProgress(100, updatedValue, false)
+                .setOnlyAlertOnce(true)
+            notificationManager.notify(DAILY_NOTIFICATION_ID, downloadNotification.build());
+
+            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
+            downloadNotification.setContentTitle(" $show    $newTitle")
+        }
     }
 
     private fun createIntentFormNotification(

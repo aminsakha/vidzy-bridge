@@ -22,18 +22,34 @@
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
-    <color name="dialog_bg_color_light">#b01679EF</color>
-    <color name="dialog_stroke_color">#FFC738</color>
+    <color name="dialog_bg_color_light">#b08A1AFB</color>
+    <color name="dialog_stroke_color">#FFFFFF</color>
 
     <!--    buttons-->
     <color name="button_primary_color">#FFC738</color>
     <color name="button_green_color">#6EC622</color>
     <color name="button_primary_text_color">#2E005E</color>
 
+    <!--player-->
+    <color name="player_played_seek_bar">#FF2D3A</color>
+
+
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#711CFD</color>
     <color name="scroll_bar_track">#9900057C</color>
+
+    <!--subscription-->
+    <color name="subscription_bg_purple">#A145FF</color>
+    <color name="subscription_bg_blue">#2FBEFC</color>
+    <color name="subscription_bg_green">#70CA50</color>
+    <color name="subscription_bg_yellow">#F3C728</color>
+    <color name="subscription_bg_red">#F20D6D</color>
+    <color name="subscription_plan_bg_yellow">#F2B745</color>
+    <color name="subscription_plan_bg_pink">#FC54B9</color>
+    <color name="subscription_plan_bg_blue">#20B5CC</color>
+
+
 
 
     <!--    EditProfile-->
@@ -52,6 +68,10 @@
     <color name="collection_age_range_purple">#B43BFF</color>
     <color name="collection_age_range_yellow">#FFC738</color>
 
+
+    <!--  Download Activity  -->
+    <color name="download_item_bg">#8A1AFB</color>
+    <color name="download_progress_color">#36A9E1</color>
 
     <!--*** Default material pallet ****-->
 

@@ -107,4 +107,7 @@ class RemoteProfileDataSource @Inject constructor(
 
     }
 
+    fun getSavedMobileNumber(): String? = vidzyPreferences.loggedInMobileNumber
+
+
 }

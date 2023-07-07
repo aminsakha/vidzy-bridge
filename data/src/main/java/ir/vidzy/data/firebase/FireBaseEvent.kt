@@ -64,7 +64,49 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_CHARACTER_DATA_ACTIVITY = "enter_data_character_activity"
         private const val FIREBASE_CLICK_ON_HOME_BANNER = "click_on_home_banner"
         private const val FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST = "home_banner_end_list"
-
+        private const val FIREBASE_CLICK_ON_PREMIUM_ICON_HOME_PAGE =
+            "click_on_premium_icon_home_page"
+        private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE =
+            "click_on_download_icon_home_page"
+        private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE =
+            "click_on_download_icon_single_page"
+        private const val FIREBASE_CLICK_ON_SEE_SUBSCRIPTIONS_LIST =
+            "click_on_see_subscriptions_list"
+        private const val FIREBASE_CLICK_ON_SUBSCRIPTION_PLAN = "click_on_subscription_plan"
+        private const val FIREBASE_CLICK_ON_PLAY_DOWNLOADED_VIDEO =
+            "click_on_play_downloaded_video_from_download_page"
+        private const val FIREBASE_CLICK_ON_REMOVE_DOWNLOADED_VIDEO =
+            "click_on_remove_downloaded_video_from_download_page"
+        private const val FIREBASE_CLICK_ON_RESUME_DOWNLOADING_VIDEO =
+            "click_on_resume_downloading_video"
+        private const val FIREBASE_CLICK_ON_PAUSE_DOWNLOADING_VIDEO =
+            "click_on_pause_downloading_video"
+        private const val FIREBASE_CLICK_ON_FILM_BANNER = "click_on_film_banner"
+        private const val FIREBASE_CLICK_ON_FILM_ICON_HOME_PAGE = "click_on_film_icon_home_page"
+        private const val FIREBASE_CLICK_ON_Collection_ICON_HOME_PAGE =
+            "click_on_collection_icon_home_page"
+        private const val FIREBASE_CLICK_ON_SKIPP_ADS_SINGLE_PAGE = "click_on_skipp_ads_single_page"
+        private const val FIREBASE_CLICK_ON_ADS_LINK_SINGLE_PAGE = "click_on_ads_link_single_page"
+        private const val FIREBASE_END_ADS_SINGLE_PAGE = "end_ads_single_page"
+        private const val FIREBASE_CLICK_ON_SEARCH_ICON_HOME_PAGE = "click_on_search_icon_home_page"
+        private const val FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE =
+            "click_on_search_box_single_page"
+        private const val FIREBASE_CLICK_ON_YES_PREMIUM_TIME_DIALOG =
+            "click_on_yes_premium_time_dialog"
+        private const val FIREBASE_CLICK_ON_NO_PREMIUM_TIME_DIALOG =
+            "click_on_no_premium_time_dialog"
+        private const val FIREBASE_CLICK_ON_NO_PREMIUM_DOWNLOAD_DIALOG =
+            "click_on_no_premium_download_dialog"
+        private const val FIREBASE_CLICK_ON_YES_PREMIUM_DOWNLOAD_DIALOG =
+            "click_on_yes_premium_download_dialog"
+        private const val FIREBASE_CLICK_ON_VOUCHER_BUTTON = "click_on_voucher_button"
+        private const val FIREBASE_CHECK_VOUCHER_SUCCESSFUL = "check_voucher_successful"
+        private const val FIREBASE_CHECK_VOUCHER_FAILED = "check_voucher_failed"
+        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL="buying_subscription_is_successful"
+        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL="buying_subscription_is_not_successful"
+        private const val FIREBASE_CLICK_ON_RELATED_VIDEO = "click_on_related_video"
+        private const val FIREBASE_CLICK_ON_YES_UPDATE_DIALOG = "click_on_yes_update_dialog"
+        private const val FIREBASE_CLICK_ON_NO_UPDATE_DIALOG = "click_on_yes_update_dialog"
 
         // AdTrace
         private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
@@ -91,6 +133,153 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
+    }
+
+    fun clickOnYesUpdateDialog(){
+        sendFirebaseEvent(FIREBASE_CLICK_ON_YES_UPDATE_DIALOG)
+    }
+
+    fun clickOnNoUpdateDialog(){
+        sendFirebaseEvent(FIREBASE_CLICK_ON_NO_UPDATE_DIALOG)
+    }
+
+    fun clickOnRelatedVideo(){
+        sendFirebaseEvent(FIREBASE_CLICK_ON_RELATED_VIDEO)
+    }
+
+    fun buyingSubscriptionIsSuccessful(name: String?, flavor: String){
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, flavor)
+        }
+        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL,bundle)
+    }
+
+    fun buyingSubscriptionIsNotSuccessful(name: String?, flavor: String){
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, flavor)
+        }
+        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL,bundle)
+    }
+
+    fun checkVoucherFailed() {
+        sendFirebaseEvent(FIREBASE_CHECK_VOUCHER_FAILED)
+    }
+
+    fun checkVoucherSuccessful() {
+        sendFirebaseEvent(FIREBASE_CHECK_VOUCHER_SUCCESSFUL)
+    }
+
+    fun clickOnVoucherButton() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_VOUCHER_BUTTON)
+    }
+
+    fun clickOnYesPremiumTimeDialog() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_YES_PREMIUM_TIME_DIALOG)
+    }
+
+    fun clickOnNoPremiumTimeDialog() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_NO_PREMIUM_TIME_DIALOG)
+    }
+
+    fun clickOnYesPremiumDownloadDialog() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_YES_PREMIUM_DOWNLOAD_DIALOG)
+    }
+
+    fun clickOnNoPremiumDownloadDialog() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_NO_PREMIUM_DOWNLOAD_DIALOG)
+    }
+
+
+    fun clickOnSearchBoxSearchPage(name: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE, bundle)
+    }
+
+    fun clickOnSearchIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_ICON_HOME_PAGE)
+    }
+
+    fun endAdsSinglePage(videoHash: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, videoHash) }
+        sendFirebaseEvent(FIREBASE_END_ADS_SINGLE_PAGE, bundle)
+    }
+
+    fun clickOnAdsLinkSinglePage(link: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, link) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_ADS_LINK_SINGLE_PAGE, bundle)
+    }
+
+    fun clickOnSkippAdsSinglePage(videoHash: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, videoHash) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SKIPP_ADS_SINGLE_PAGE, bundle)
+    }
+
+    fun clickOnCollectionIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_Collection_ICON_HOME_PAGE)
+    }
+
+    fun clickOnFilmIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_FILM_ICON_HOME_PAGE)
+    }
+
+    fun clickOnFilmBanner() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_FILM_BANNER)
+    }
+
+    fun clickOnPauseDownloadedVideo(name: String, mode: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, mode)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PAUSE_DOWNLOADING_VIDEO, bundle)
+    }
+
+    fun clickOnResumeDownloadedVideo(name: String, mode: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, mode)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_RESUME_DOWNLOADING_VIDEO, bundle)
+    }
+
+    fun clickOnRemoveDownloadedVideo(name: String, mode: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, mode)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_REMOVE_DOWNLOADED_VIDEO, bundle)
+    }
+
+    fun clickOnPlayDownloadedVideo(name: String, mode: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, mode)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PLAY_DOWNLOADED_VIDEO, bundle)
+    }
+
+    fun clickOnDownloadIconSinglePage(name: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE, bundle)
+    }
+
+    fun clickOnSubscriptionPlan(planName: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, planName) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SUBSCRIPTION_PLAN, bundle)
+    }
+
+    fun clickOnSeeSubscriptionsList() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEE_SUBSCRIPTIONS_LIST)
+    }
+
+    fun clickOnPremiumIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PREMIUM_ICON_HOME_PAGE)
+    }
+
+    fun clickOnDownloadIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE)
     }
 
     fun homeScreenEndList() {

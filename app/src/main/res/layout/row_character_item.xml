@@ -14,10 +14,11 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="@dimen/collection_character_width"
         android:layout_height="@dimen/collection_character_height"
-        android:layout_marginTop="@dimen/margin_padding_xTiny"
-        android:layout_marginRight="@dimen/margin_padding_xTiny"
-        android:layout_marginBottom="@dimen/margin_padding_xTiny"
-        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:focusable="true"
         android:background="@drawable/bg_collection_character">
 
         <ImageView

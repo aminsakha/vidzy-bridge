@@ -14,7 +14,8 @@
         android:layout_height="@dimen/film_banner_item_height"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_marginBottom="@dimen/margin_padding_normal">
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:nextFocusDown="@id/bannerPicture">
 
         <ImageView
             android:id="@+id/bannerPicture"

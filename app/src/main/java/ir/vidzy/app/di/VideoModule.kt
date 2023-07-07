@@ -14,7 +14,6 @@ import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
@@ -44,7 +43,7 @@ class VideoModule {
     fun providesVideoDataSource(
         videoApiService: VideoApiService,
         authApiService: AuthApiService,
-        vidzyPreferences: VidzyPreferences
+        vidzyPreferences: VidzyPreferences,
     ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
 
 

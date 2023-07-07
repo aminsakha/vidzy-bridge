@@ -136,5 +136,53 @@ object DialogManager {
         )
     }
 
+    fun showEndOrReservationDialog(
+        context: Context,
+        message: String,
+        tittle: String,
+        onAction: () -> Unit,
+        onClose: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ReservationDialog().setValues(
+                message, tittle, onAction, onClose
+            ), ""
+        )
+    }
+
+    fun showNeedPremiumDialog(
+        context: Context,
+        message: String,
+        tittle: String,
+        onAction: () -> Unit,
+        onCancel: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            NeedPremiumDialog().setValues(
+                message,
+                tittle,
+                onCancel,
+                onAction,
+            ), ""
+        )
+    }
+
+
+    fun showDownloadPageDialog(
+        context: Context,
+        onDownloadsAction: () -> Unit,
+        onTryAgainAction: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            GoDownloadDialog().setValues(
+                onDownloadsAction,
+                onTryAgainAction
+            ), ""
+        )
+    }
+
 
 }

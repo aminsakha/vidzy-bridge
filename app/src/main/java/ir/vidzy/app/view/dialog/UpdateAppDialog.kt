@@ -78,21 +78,17 @@ class UpdateAppDialog : BaseDialog() {
         //click listeners
         btnPositive.setVidzyClickListener {
             onPositive()
-            dismiss()
+            closeDialog(dialogParent)
         }
 
         btnNegative.setVidzyClickListener {
-            dismiss()
+            closeDialog(dialogParent)
         }
     }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        try {
-            onDismiss()
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
+        onDismiss()
     }
 
 }

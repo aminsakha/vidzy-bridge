@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
@@ -27,6 +28,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun createPlayEvent(entityId: Long, postId: Long) =
         iVideoRepository.createPlayEvent(entityId, postId)
 
+    suspend fun publishMiddleViewEvent(entityId: Long) =
+        iVideoRepository.publishMiddleViewEvent(entityId)
+
     suspend fun getRelatedVideos(videoId: Long, page: Int) =
         iVideoRepository.getRelatedVideos(videoId, page)
 
@@ -40,17 +44,20 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
         iVideoRepository.getFreeVideos(page, pageSize)
 
+    fun getAllowedEpisodeNumber() = iVideoRepository.getAllowedEpisodeNumber()
+
 
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long, flavor: String ) =
-        iVideoRepository.registerVideoForStream(videoId , flavor )
+    suspend fun registerVideoForStream(videoId: Long, flavor: String) =
+        iVideoRepository.registerVideoForStream(videoId, flavor)
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
         iVideoRepository.changeVideoForStream(videoId, produceLink)
 
-    suspend fun getVideoStreamState(videoHash: String) = iVideoRepository.getVideoStreamState(videoHash)
+    suspend fun getVideoStreamState(videoHash: String) =
+        iVideoRepository.getVideoStreamState(videoHash)
 
     /**
      * Films
@@ -59,4 +66,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getFilmsBanners() = iVideoRepository.getFilmsBanners()
 
     suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int) = iVideoRepository.getAllFilms(filmName,page, pageSize)
+
+
+    fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()
+
+    fun getFilmWatchTimeInterval(): Long = iVideoRepository.getFilmWatchTimeInterval()
 }

@@ -51,12 +51,29 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
             else
                 viewModel.checkVoucher(edtVoucher.text.toString())
         }
+
+        btnPayFactor.setVidzyClickListener {
+            activity?.apply {
+                viewModel.payThePrice(
+                    false,
+                    "",
+                    this,
+                    activityResultRegistry
+                )
+            }
+        }
     }
 
     private fun setPrices() {
         txtSubscriptionPrice.text = viewModel.price.toCurrency()
-        txtSubscriptionTax.text = viewModel.tax.toCurrency()
         txtSubscriptionTotal.text = viewModel.total.toCurrency()
+        if (viewModel.discountPrice != 0) {
+            voucherInformation.show()
+            voucherInformation.text =
+                "${viewModel.discountPrice.toCurrency()} تومان از مبلغ قابل پرداخت شما کم شد."
+        } else {
+            voucherInformation.gone()
+        }
     }
 
     private fun initObservers() {

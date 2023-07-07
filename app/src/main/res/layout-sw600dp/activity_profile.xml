@@ -28,20 +28,20 @@
 
 
                 <ir.vidzy.app.view.widget.ImageButton
-                    android:id="@+id/btnBack"
+                    android:id="@+id/btnLogout"
                     style="@style/ImageButton"
                     android:layout_marginRight="@dimen/margin_padding_small"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
-                    app:ib_icon="@drawable/ic_close_white"
+                    app:ib_icon="@drawable/ic_logout"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <ir.vidzy.app.view.widget.ImageButton
-                    android:id="@+id/btnLogout"
+                    android:id="@+id/btnBack"
                     style="@style/ImageButton"
+                    app:ib_icon="@drawable/ic_back_button"
                     android:layout_marginLeft="@dimen/margin_padding_small"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
-                    app:ib_icon="@drawable/ic_logout"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 

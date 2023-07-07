@@ -14,17 +14,18 @@
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:orientation="horizontal">
 
-        <ir.vidzy.app.view.widget.ImageButton
-            style="@style/ImageButton.Big"
-            android:id="@+id/btnPositive"
-            android:layout_marginRight="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_ok" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnNegative"
+            app:ib_icon="@drawable/ic_denied"
             style="@style/ImageButton.Big"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_denied" />
+            android:layout_marginRight="@dimen/margin_padding_normal" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnPositive"
+            app:ib_icon="@drawable/ic_ok"
+            style="@style/ImageButton.Big"
+            android:layout_marginLeft="@dimen/margin_padding_normal" />
 
     </LinearLayout>
 

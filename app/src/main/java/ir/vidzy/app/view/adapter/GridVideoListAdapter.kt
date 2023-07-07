@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowGridVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class GridVideoListAdapter(
@@ -39,6 +40,7 @@ class GridVideoListAdapter(
             binding.parent.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 3F) / 5F).toInt()
             binding.parent.setVidzyClickListener { onClick(video) }
+            binding.parent.setTvFocusableChange()
         }
     }
 

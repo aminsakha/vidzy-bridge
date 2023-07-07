@@ -85,7 +85,7 @@ class SeasonActivity : BaseActivity() {
         // noData
         seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
         if (!viewModel.title.value.isNullOrBlank()) {
-            txtTitle.text = viewModel.title.value
+            txtTitle.text = ". ${viewModel.title.value}"
         }
         initSeasonList()
 
@@ -174,7 +174,7 @@ class SeasonActivity : BaseActivity() {
         }
 
         viewModel.title.observe(this) {
-            txtTitle.text = it
+            txtTitle.text = ". $it"
         }
 
         viewModel.needToCloseActivity.observe(this) {

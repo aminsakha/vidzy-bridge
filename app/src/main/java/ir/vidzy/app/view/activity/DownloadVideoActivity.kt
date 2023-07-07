@@ -1,0 +1,299 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.util.downloader.EventBusDownloadModel
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.util.downloader.DownloadConstants
+import ir.vidzy.app.util.downloader.DownloadForegroundService
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.adapter.DownloadVideoAdapter
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.DownloadVideoViewModel
+import ir.vidzy.domain.model.DownloadState
+import kotlinx.android.synthetic.main.activity_download_video.*
+import kotlinx.android.synthetic.main.activity_download_video.btnBack
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+
+
+@AndroidEntryPoint
+class DownloadVideoActivity : BaseActivity() {
+
+    private val viewModel: DownloadVideoViewModel by viewModels()
+    lateinit var downloadAdapter: DownloadVideoAdapter
+
+    enum class State {
+        NORMAL_MODE, OFFLINE_MODE
+    }
+
+
+    private var activityMode: State? = null
+
+    companion object {
+
+        private const val ACTIVITY_TYPE = "activity_type"
+
+        fun showDownloadActivity(context: Context, activityMode: State) {
+            val intent = Intent(context, DownloadVideoActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, activityMode)
+            context.startActivity(intent)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_download_video)
+
+        handleActivityTypeIntent()
+        removeSystemUi(window)
+        initViews()
+        initObservers()
+    }
+
+    private fun handleActivityTypeIntent() {
+        try {
+            activityMode = intent.getSerializableExtra(ACTIVITY_TYPE)!! as State
+        } catch (e: Exception) {
+            activityMode = State.NORMAL_MODE
+        }
+
+        if (activityMode == DownloadVideoActivity.State.OFFLINE_MODE)
+            viewModel.startCheckInternetTimer()
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        EventBus.getDefault().register(this);
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        viewModel.updateActiveSubscriptionStatus()
+    }
+
+    override fun onStop() {
+        super.onStop()
+
+        EventBus.getDefault().unregister(this);
+    }
+
+    fun initViews() {
+
+        configDownloadEmptyState()
+
+        downloadsList.layoutManager =
+            RtlGridLayoutManager(this, 2, LinearLayoutManager.VERTICAL, false)
+        downloadsList.itemAnimator = DefaultItemAnimator()
+        downloadsList.setHasFixedSize(true)
+
+        val itemWidth =
+            (windowManager.defaultDisplay.width - 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) / 2
+
+
+        downloadAdapter = DownloadVideoAdapter(
+            (itemWidth / 2.5).toInt(), arrayListOf(),
+            onStartClick = { video, position ->
+
+                if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
+                    if (!viewModel.isLoggedIn()) {
+                        showLoginActivity(true)
+                        return@DownloadVideoAdapter
+                    } else {
+                        viewModel.hasPremiumService.value?.let {
+                            if (!it) {
+                                DialogManager.showNeedPremiumDialog(this,
+                                    getString(R.string.dialog_need_premium_description_download),
+                                    getString(R.string.dialog_need_premium_tittle_resume_download),
+
+                                    onAction = {
+                                        SubscriptionActivity.showSubscription(
+                                            this,
+                                            BuildConfig.PAYMENT_REDIRECT_URL
+                                        )
+                                    }, onCancel = {
+                                    })
+
+                                return@DownloadVideoAdapter
+                            }
+                        }
+
+                    }
+                }
+
+
+                when (video.downloadState) {
+                    DownloadState.DOWNLOAD_COMPLETED -> {
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnPlayDownloadedVideo(video.name, mode)
+                        }
+                        SingleVideoActivity.showDownloadedVideo(this, video.toPresentation())
+                    }
+                    DownloadState.IS_PAUSED -> {
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnResumeDownloadingVideo(video.name, mode)
+                        }
+                        val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                            DownloadConstants.DOWNLOAD_COMMAND_RESUME
+                        )
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY,
+                            video
+                        )
+
+                        startForegroundService(downloadIntent)
+                    }
+                    DownloadState.IS_DOWNLOADING -> {
+                        viewModel.apply {
+                            val mode = isInternetConnected.value?.let {
+                                if (it) "online" else "offline"
+                            } ?: kotlin.run {
+                                "online"
+                            }
+                            sendClickOnPauseDownloadingVideo(video.name, mode)
+                        }
+                        val downloadIntent = Intent(this, DownloadForegroundService::class.java)
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                            DownloadConstants.DOWNLOAD_COMMAND_PAUSE
+                        )
+                        downloadIntent.putExtra(
+                            DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY,
+                            video
+                        )
+
+                        startForegroundService(downloadIntent)
+                    }
+                }
+            }, onRemoveClick = { video, position ->
+                if (video.downloadState == DownloadState.IS_DOWNLOADING) {
+                    Toaster.message(
+                        this,
+                        "این ویدیو در حال دانلود است، ابتدا آن را متوقف کنید ! ",
+                        Toast.LENGTH_LONG
+                    )
+                    return@DownloadVideoAdapter
+                }
+                val mode = viewModel.isInternetConnected.value?.let {
+                    if (it) "online" else "offline"
+                } ?: kotlin.run {
+                    "online"
+                }
+                viewModel.apply {
+                    sendClickOnRemoveDownloadedVideo(video.name, mode)
+                }
+                DialogManager.showConfirmationDialog(
+                    this,
+                    "میخوای این ویدیو رو پاک کنی ؟ ",
+                    onPositive = {
+                        viewModel.removeVideo(video)
+                        applicationContext.deleteFile(video.videoHash)
+                    },
+                    onNegative = {
+                    })
+            })
+        downloadsList.adapter = downloadAdapter
+
+        btnBack.setTvFocusableChange()
+        btnBack.setVidzyClickListener {
+            onBackPressed()
+        }
+    }
+
+    fun initObservers() {
+        viewModel.videos.observe(this) { videos ->
+            if (videos.isNotEmpty()) {
+                downloadsList.adapter?.let {
+                    videoFullScreenNoData.gone()
+                    (it as DownloadVideoAdapter).updateDownloadListItems(videos)
+                }
+            } else {
+                videoFullScreenNoData.show()
+            }
+        }
+
+        viewModel.downloadingModel.observe(this) {
+            it?.let { map ->
+                val position = map["position"]
+                val downloadedPercent = map["downloadedPercent"]
+                updateRecyclerAdapter(position!!, downloadedPercent!!)
+            }
+        }
+
+        viewModel.isInternetConnected.observe(this) {
+            if (it)
+                Toaster.message(this, "به نظر میرسه اینترنتت وصل شده")
+        }
+    }
+
+    private fun configDownloadEmptyState() {
+        videoFullScreenNoData.setData(
+            R.drawable.bg_download_empty_full_screen,
+            R.string.error_download_is_empty,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+            }, actionVisibility = false
+        )
+        videoFullScreenNoData.gone()
+    }
+
+    private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {
+        val viewHolder = getRecyclerViewHolder(position)
+        viewHolder?.updateProgressBar(downloadedPercent)
+    }
+
+    private fun getRecyclerViewHolder(position: Int): DownloadVideoAdapter.DownloadViewHolder? {
+        val holder = downloadsList.findViewHolderForAdapterPosition(position)
+        return if (holder != null) holder as DownloadVideoAdapter.DownloadViewHolder else null
+    }
+
+
+    //updating list item using service
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onMessageEvent(event: EventBusDownloadModel?) {
+        event?.let {
+            var position: Int? = null
+            for (i in 0 until downloadAdapter.getRecyclerviewList().size) {
+                if (downloadAdapter.getRecyclerviewList()[i].entityId == it.entityId) {
+                    position = i
+                }
+            }
+
+            position?.let { position ->
+                updateRecyclerAdapter(position, it.percent)
+            }
+
+        }
+    }
+
+}

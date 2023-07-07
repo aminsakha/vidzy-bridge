@@ -28,9 +28,9 @@
 
                     <ir.vidzy.app.view.widget.ImageButton
                         android:id="@+id/btnBack"
-                        style="@style/ImageButton.Small"
+                        style="@style/ImageButton"
                         android:layout_marginLeft="@dimen/margin_padding_small"
-                        app:ib_icon="@drawable/ic_close_white"
+                        app:ib_icon="@drawable/ic_back_button"
                         app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
@@ -63,6 +63,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
                         android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                        android:visibility="gone"
                         android:background="@drawable/bg_age_range_icon_white"
                         android:padding="@dimen/margin_padding_very_tiny"
                         app:layout_constraintRight_toLeftOf="@id/pageTitle"
@@ -112,6 +113,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
                         android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                        android:visibility="gone"
                         android:background="@drawable/bg_age_range_icon_white"
                         android:padding="@dimen/margin_padding_very_tiny"
                         app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
@@ -161,6 +163,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
                         android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                        android:visibility="gone"
                         android:background="@drawable/bg_age_range_icon_white"
                         android:padding="@dimen/margin_padding_very_tiny"
                         app:layout_constraintLeft_toRightOf="@id/btnBack"
@@ -225,6 +228,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginRight="@dimen/margin_padding_normal"
+                        android:visibility="gone"
                         app:layout_constraintLeft_toRightOf="@id/bannerAgeRangeHolder_6_9"
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/charactersList">
@@ -264,6 +268,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginRight="@dimen/margin_padding_normal"
+                        android:visibility="gone"
                         app:layout_constraintLeft_toRightOf="@id/bannerAgeRangeHolder_10_plus"
                         app:layout_constraintRight_toLeftOf="@id/bannerAgeRangeHolder_2_5"
                         app:layout_constraintTop_toBottomOf="@+id/charactersList">
@@ -303,6 +308,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="@dimen/margin_padding_normal"
+                        android:visibility="gone"
                         android:layout_marginRight="@dimen/margin_padding_normal"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toLeftOf="@+id/bannerAgeRangeHolder_6_9"

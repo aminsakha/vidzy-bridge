@@ -10,7 +10,9 @@ data class Subscription(
     val taxRate: Float,
     val seconds: Long,
     val cafeBazarProductId: String = "",
-    val myketProductId: String = ""
+    val myketProductId: String = "",
+    val imageHash: String?,
+    val beforeDiscountPrice: Int
 )
 
 enum class PeriodType {
@@ -35,3 +37,9 @@ data class SubscriptionRequest(
 ) {
     fun isConfirmed(): Boolean = status == "SUBSCRIPTION_CONFIRM"
 }
+
+
+data class UsageSubscriptionStatus(
+    val isCandidForPurchase: Boolean,
+    val isCandidForReserve: Boolean
+)

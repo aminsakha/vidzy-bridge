@@ -7,6 +7,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.FilmBannerModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FilmsViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     val filmBanners: MutableLiveData<MutableList<FilmBannerModel>> = MutableLiveData()
@@ -44,7 +46,7 @@ class FilmsViewModel @Inject constructor(
 
     }
 
-    fun getFilmBanners() {
+    private fun getFilmBanners() {
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = videoRepositoryUseCase.getFilmsBanners()) {
                 is ir.vidzy.domain.base.Result.Success -> {
@@ -81,10 +83,10 @@ class FilmsViewModel @Inject constructor(
                 videoRepositoryUseCase.getAllFilms(filmName, filmPageNum, filmItemsSize)
                     .also { stopLoading() }) {
                 is ir.vidzy.domain.base.Result.Success -> {
-                    if (result.data.isNullOrEmpty()){
-                        if (filmPageNum!=1)
+                    if (result.data.isNullOrEmpty()) {
+                        if (filmPageNum != 1)
                             hasMoreFilms = false
-                    }else{
+                    } else {
                         val list = result.data.map { item -> item.toPresentation() }.toMutableList()
                         films.postValue(list)
                         filmPageNum += 1
@@ -100,16 +102,23 @@ class FilmsViewModel @Inject constructor(
     private fun handleNoSerials(error: Error? = null) {
         if (filmPageNum == 1) {
             noVideosFound.value = true
-            filmEmptyState.postValue(
-                when (error) {
-                    is Error.Internet -> EmptyStateCause.Internet
-                    else -> EmptyStateCause.Server
-                }
-            )
+            when (error) {
+                is Error.Internet -> setNoInternet()
+                else -> filmEmptyState.postValue(EmptyStateCause.Server)
+            }
+
         } else {
             error?.let { handleError(it) }
             hasMoreFilms = false
         }
+    }
+
+    /**
+     * film banner
+     */
+
+    fun sendClickOnFilmBanner() {
+        eventManager.clickOnFilmBanner()
     }
 
 }

@@ -1,13 +1,14 @@
 package ir.vidzy.app.di
 
+
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.*
-import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.api.middleware.HeaderInterceptor
+import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.TokenRefresher
@@ -92,6 +93,12 @@ object NetworkModule {
             .build()
 
         return retrofit.create(RefreshTokenApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDownloadApiService(retrofit: Retrofit): DownloadApiService {
+        return retrofit.create(DownloadApiService::class.java)
     }
 
     @Provides

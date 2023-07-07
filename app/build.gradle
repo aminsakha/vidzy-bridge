@@ -222,6 +222,7 @@ dependencies {
 
     implementation deps.eventbus
 
+
     //blur view
     implementation deps.blur_view
 
@@ -231,6 +232,11 @@ dependencies {
     //myket in app billing
     myketImplementation deps.myket
 
+    //rx java adapter
+    implementation deps.rxjava_adapter
+
+    // event bus
+    implementation deps.event_bus
 }
 
 

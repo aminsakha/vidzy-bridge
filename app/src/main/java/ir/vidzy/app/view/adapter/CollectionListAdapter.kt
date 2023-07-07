@@ -7,6 +7,7 @@ import ir.vidzy.app.databinding.RowCollectionVideoBinding
 import ir.vidzy.app.databinding.RowGridVideoBinding
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CollectionListAdapter (
@@ -38,6 +39,7 @@ class CollectionListAdapter (
             binding.executePendingBindings()
             binding.parent.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
+            binding.parent.setTvFocusableChange()
             binding.parent.setVidzyClickListener { onClick(serial) }
         }
     }

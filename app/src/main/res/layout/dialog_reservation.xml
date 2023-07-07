@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@color/dialog_back_color"
+    tools:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog.Reservation" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog.Reservation" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Reservation" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Reservation" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftCloseGuideline"
+        style="@style/GuideLine.Left.Dialog.Reservation.Icon"
+        />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topCloseGuideline"
+        style="@style/GuideLine.Top.Dialog.Reservation.Icon"/>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/promotionContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_dialogs_white_border"
+        android:padding="@dimen/dialog_stroke_width"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+        <TextView
+            android:id="@+id/txtTittle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/text_size_dialog_tittle"
+            android:gravity="right"
+            style="@style/Text.White.Bold"
+            android:paddingRight="@dimen/margin_padding_xSmall"
+            android:paddingTop="@dimen/margin_padding_xSmall"
+            app:layout_constraintTop_toTopOf="@+id/promotionContent"
+            app:layout_constraintRight_toRightOf="@+id/promotionContent"
+            app:layout_constraintLeft_toLeftOf="@+id/promotionContent"
+            />
+
+
+        <TextView
+            android:id="@+id/dialogDescription"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center|center_vertical"
+            android:layout_marginRight="@dimen/margin_padding_dialog"
+            android:layout_marginLeft="@dimen/margin_padding_dialog"
+            android:orientation="vertical"
+            android:padding="@dimen/margin_padding_small"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtTittle"
+            app:layout_constraintBottom_toTopOf="@+id/btnAction"/>
+
+
+        <TextView
+            android:id="@+id/btnAction"
+            style="@style/Button.Primary"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:text="@string/dialog_reservation_subscription_button"
+            android:textSize="@dimen/text_size_dialog_txt"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton.MainMenu"
+        app:ib_icon="@drawable/ic_close_yellow"
+        android:layout_marginTop="-55dp"
+        app:layout_constraintLeft_toLeftOf="@+id/leftCloseGuideline"
+        app:layout_constraintRight_toRightOf="@+id/leftCloseGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topCloseGuideline"
+        app:layout_constraintBottom_toBottomOf="@id/topCloseGuideline"/>
+
+
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+

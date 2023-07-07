@@ -10,7 +10,7 @@ interface UpdateApiService {
     @GET("api/content/getApplicationInfo")
     suspend fun checkForUpdate(
         @Query("marketType")
-        flavor: String
+        marketType: String
     ): GenericResponse<UpdateInfoResponse>
 
 }

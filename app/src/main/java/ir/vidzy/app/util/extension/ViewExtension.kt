@@ -87,6 +87,19 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
     setTextColor(ContextCompat.getColor(context, color))
 }
 
+fun View.setTvFocusableChange() {
+    this.setOnFocusChangeListener { view, hasFocus ->
+        if (hasFocus) {
+            scaleX = 1.08F
+            scaleY = 1.08F
+        } else {
+            scaleX = 1.0F
+            scaleY = 1.0F
+        }
+
+    }
+}
+
 /**
  * Custom click listener
  **/
@@ -102,7 +115,7 @@ fun View.setVidzyClickListener(onClick: () -> Unit) {
         scaleDown.duration = 200
         scaleDown.interpolator = AccelerateDecelerateInterpolator()
         scaleDown.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator?) {
+            override fun onAnimationEnd(animation: Animator) {
                 onClick()
             }
         })

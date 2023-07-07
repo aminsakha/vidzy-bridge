@@ -8,6 +8,7 @@ import ir.vidzy.app.databinding.RowDependentUserBinding
 import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
+import ir.vidzy.app.util.extension.setTvFocusableChange
 
 class DependentUsersAdapter(
     objects: MutableList<DependentUserModel>,
@@ -43,6 +44,7 @@ class DependentUsersAdapter(
                 onClick(dependentUser)
                 selectDependentUser(position)
             }
+            binding.dependentUserHolder.setTvFocusableChange()
         }
     }
 

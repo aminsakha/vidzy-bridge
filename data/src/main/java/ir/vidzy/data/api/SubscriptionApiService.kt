@@ -5,6 +5,7 @@ import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import ir.vidzy.domain.model.Voucher
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface SubscriptionApiService {
@@ -71,5 +72,20 @@ interface SubscriptionApiService {
         @Query("bazarProductId") bazarProductId: String,
         @Query("vouchers") vouchers: Array<String>
     ): GenericResponse<String>
+
+    @NeedAuthentication
+    @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
+    suspend fun saveWatchTime(
+        @Query("entityId") entityId : Long,
+        @Query("watchTime") watchTime : Long,
+        @Query("marketType") marketType : String,
+    ): GenericResponse<Boolean>
+
+
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
+    suspend fun checkUserUsageSubscriptionStatus():GenericResponse<UsageSubscriptionStatusItem>
 
 }

@@ -1,8 +1,12 @@
 package ir.vidzy.app.view.activity
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -46,10 +50,16 @@ class SplashActivity : BaseActivity() {
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
-            delay(6000)
-            MusicManager.getInstance().stopSplashSound()
-            startMainActivity()
-
+            splashVideo.addAnimatorListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    super.onAnimationEnd(animation)
+                    lifecycleScope.launch {
+                        delay(3000)
+                        MusicManager.getInstance().stopSplashSound()
+                        startMainActivity()
+                    }
+                }
+            })
         }
     }
 

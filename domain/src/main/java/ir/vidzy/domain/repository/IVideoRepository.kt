@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
+import kotlinx.coroutines.flow.Flow
 
 
 interface IVideoRepository {
@@ -32,23 +33,33 @@ interface IVideoRepository {
 
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
-    suspend fun getHomeData(page: Int) : Result<List<HomeGroup>>
+    suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
+
+    suspend fun publishMiddleViewEvent(entityId: Long)
+
+    fun getAllowedEpisodeNumber(): String?
+
+    fun getFilmWatchTimeInterval(): Long
+
 
     /**
      * Stream
      */
-    suspend fun registerVideoForStream(videoId: Long , flavor: String): Result<Stream>
+    suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
 
     suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
 
-    suspend fun getVideoStreamState(videoHash: String):Result<StreamState>
+    suspend fun getVideoStreamState(videoHash: String): Result<StreamState>
+
 
     /**
-     * Films
+     * Files path
      */
 
     suspend fun getFilmsBanners(): Result<List<FilmBanner>>
 
-    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int): Result<List<Video>>
+    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>>
+
+    fun getAllowedWatchTimeFilm(): String?
 
 }

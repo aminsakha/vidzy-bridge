@@ -40,6 +40,7 @@
             android:layout_height="@dimen/search_box_height"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="@dimen/margin_padding_small"
+            android:focusable="true"
             android:layout_margin="@dimen/margin_padding_tiny"
             app:srcCompat="@drawable/ic_magnifier" />
 
@@ -48,6 +49,8 @@
             style="@style/EditText.Search"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:focusable="true"
+            android:textColorHint="@color/white"
             android:layout_marginLeft="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_large"
             android:layout_weight="1" />
@@ -66,7 +69,6 @@
         android:fadingEdge="vertical"
         android:paddingTop="@dimen/margin_padding_normal"
         />
-
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/searchLoading"
         style="@style/LottieLoadingView"

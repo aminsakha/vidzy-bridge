@@ -2,6 +2,7 @@ package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
 
@@ -41,7 +42,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         id: Long,
         cafeBazarProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ) = iSubscriptionRepository.validateBazarPaymentAndActivatePodSubscription(
         id,
         cafeBazarProductId,
@@ -54,7 +55,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         id: Long,
         myketProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ) = iSubscriptionRepository.validateMyketPaymentAndActivatePodSubscription(
         id,
         myketProductId,
@@ -75,5 +76,12 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
         iSubscriptionRepository.getLastActiveSubscriptionOfUser()
 
+    suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
+        iSubscriptionRepository.saveWatchTime(entityId, watchTime, marketType)
+
+    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
+        iSubscriptionRepository.checkUserUsageSubscriptionStatus()
+
+    fun isUserLogIn(): Boolean =iSubscriptionRepository.isUserLogIn()
 
 }

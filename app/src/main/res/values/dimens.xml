@@ -34,6 +34,7 @@
     <dimen name="margin_padding_xLarge">40dp</dimen>
     <dimen name="margin_padding_xxLarge">50dp</dimen>
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
+    <dimen name="margin_padding_xxxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
     <dimen name="margin_padding_promotion">100dp</dimen>
@@ -79,7 +80,11 @@
     <dimen name="image_button_small_size">50dp</dimen>
     <dimen name="image_button_size">65dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
-    <dimen name="image_button_main_menu_size">63dp</dimen>
+    <dimen name="image_button_main_menu_size">65dp</dimen>
+    <dimen name="button_stroke_width">3dp</dimen>
+    <dimen name="button_corner_radius">10dp</dimen>
+
+
 
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
@@ -103,6 +108,16 @@
     <item name="dialog_fit_left_guideline_percent" format="float" type="dimen">0.2</item>
     <item name="dialog_fit_right_guideline_percent" format="float" type="dimen">0.8</item>
 
+    <!--    reservation dialogs-->
+    <item name="reservation_dialog_fit_top_guideline_percent" format="float" type="dimen">0.25</item>
+    <item name="reservation_dialog_fit_bottom_guideline_percent" format="float" type="dimen">0.75</item>
+    <item name="reservation_dialog_fit_left_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="reservation_dialog_fit_right_guideline_percent" format="float" type="dimen">0.85</item>
+    <item name="reservation_dialog_fit_left_guideline_percent_close_icon" format="float" type="dimen">0.17</item>
+    <item name="reservation_dialog_fit_top_guideline_percent_close_icon" format="float" type="dimen">0.28</item>
+
+
+
     <!--Toaster-->
     <dimen name="toaster_icon_size">30dp</dimen>
     <dimen name="toaster_text_max_width">250dp</dimen>
@@ -110,7 +125,7 @@
 
     <!--NoData-->
     <dimen name="nodata_icon_size">120dp</dimen>
-    <dimen name="nodata_button_height">40dp</dimen>
+    <dimen name="nodata_button_height">45dp</dimen>
     <dimen name="nodata_side_margin">40dp</dimen>
 
     <!--button-->
@@ -206,7 +221,6 @@
     <dimen name="film_banner_item_width">450dp</dimen>
     <dimen name="film_banner_item_height">169dp</dimen>
 
-
     <!--Collection-->
     <dimen name="collection_video_item_width">158dp</dimen>
     <dimen name="collection_age_range_radius">15dp</dimen>
@@ -216,11 +230,20 @@
 
 
 
+    <!--Download-->
+    <dimen name="download_item_height">97dp</dimen>
+    <dimen name="download_item_width">156dp</dimen>
+
+
     <!--Subscription-->
     <dimen name="subscription_item_width">180dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
+    <dimen name="subscription_select_plan_top_margin">80dp</dimen>
+    <dimen name="subscription_select_plan_bottom_margin">60dp</dimen>
+    <dimen name="subscription_list_left_margin">35dp</dimen>
+    <dimen name="subscription_list_right_margin">35dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>

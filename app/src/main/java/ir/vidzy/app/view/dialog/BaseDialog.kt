@@ -7,7 +7,13 @@ import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.util.removeSystemUi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.logging.Logger
 
 open class BaseDialog : DialogFragment() {
 
@@ -70,6 +76,19 @@ open class BaseDialog : DialogFragment() {
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    fun closeDialog(parent: View) {
+        lifecycleScope.launch {
+            try {
+                YoYo.with(Techniques.FadeOutDown).duration(300).playOn(parent)
+                delay(300)
+                dismiss()
+            } catch (e: Exception) {
+                ir.kidzy.logger.Logger.e(e)
+            }
+
         }
     }
 

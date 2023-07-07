@@ -9,9 +9,19 @@ data class SubscriptionItem(
     val price: Int,
     val taxRate: Float,
     val cafeBazarProductId: String,
-    val myketProductId: String
+    val myketProductId: String,
+    val imageHash: String?,
+    val description: String
 ) {
     fun getPriceInToman(): Int = price / 10
+
+    fun getBeforeDiscountPrice(): Int {
+        return try {
+            description.toInt() / 10
+        } catch (e: Exception) {
+            0
+        }
+    }
 }
 
 data class ActiveSubscriptionItem(
@@ -27,6 +37,11 @@ data class SubscriptionRequestItem(
     val toDate: Long,
     val invoiceId: Long?,
     val paymentGatewayURL: String?
+)
+
+data class UsageSubscriptionStatusItem(
+    val isCandidForPurchase: Boolean,
+    val isCandidForReserve: Boolean
 )
 
 data class VoucherItem(

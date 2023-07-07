@@ -74,6 +74,7 @@
         android:id="@+id/btnLoginAction"
         style="@style/Button.Primary"
         android:text="@string/login_confirm_button"
+        android:focusable="true"
         android:textColor="@color/black"
         app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
         app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent"
@@ -90,6 +91,7 @@
         app:layout_constraintTop_toBottomOf="@id/loginContentFrameParent"
         android:layout_marginRight="@dimen/margin_padding_large"
         android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:focusable="true"
         android:text="@string/login_privacy" />
 
     <TextView
@@ -106,6 +108,7 @@
         style="@style/ImageButton"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:focusable="true"
         android:layout_marginTop="@dimen/margin_padding_xSmall"
         android:layout_marginLeft="@dimen/margin_padding_small"
         app:ib_icon="@drawable/ic_back_button" />
