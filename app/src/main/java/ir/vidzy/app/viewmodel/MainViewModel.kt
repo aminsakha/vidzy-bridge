@@ -72,7 +72,9 @@ class MainViewModel @Inject constructor(
         // set initial value
         isMute.value = false
         homeVideos.value = arrayListOf()
-        getUsageSubscriptionStatus()
+
+        //TODO has not been tested , so it was commented.
+//        getUsageSubscriptionStatus()
     }
 
 
@@ -133,6 +135,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    //TODO has not been tested , so it was commented.
     private fun getUsageSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
