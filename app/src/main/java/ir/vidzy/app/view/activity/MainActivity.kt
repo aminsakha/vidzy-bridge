@@ -253,10 +253,10 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
-        viewModel.userUsageSubscriptionStatus.observe(this) {
+/*        viewModel.userUsageSubscriptionStatus.observe(this) {
             if (it.isCandidForPurchase)
                 showEndSubscriptionDialog()
-        }
+        }*/
 
 
 /*        viewModel.hasPremiumService.observe(this) {
