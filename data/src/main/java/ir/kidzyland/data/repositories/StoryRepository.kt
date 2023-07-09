@@ -4,6 +4,8 @@ import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
+import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
@@ -58,6 +60,9 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getStory(entityId)
     }
 
+    override suspend fun getDownloadedStory(entityId: Long) =
+        storyDataSource.getDownloadedStory(entityId)
+
     override suspend fun registerStory(entityId: Long): Result<StreamItem> {
         return storyDataSource.registerStory(entityId)
     }
@@ -98,5 +103,57 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun getAllCollections(): Flow<Result<List<Collection>>> {
         return storyDataSource.getAllCollection()
+    }
+
+    override fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
+        return storyDataSource.updateAsIsDownloadingStory(singleStory)
+    }
+
+    override fun getAllDownloadedStories(): Flow<List<SingleStory>> {
+        return storyDataSource.getAllDownloadedStories()
+    }
+
+    override fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean {
+        return storyDataSource.updateStoryDownloadedBytes(entityId, downloadedBytes)
+    }
+
+    override fun isStoryExist(entityId: Long): Boolean {
+        return storyDataSource.isStoryExist(entityId)
+    }
+
+    override suspend fun isStoryAllowedToDownload(): Boolean {
+        return storyDataSource.isStoryAllowedToDownload()
+    }
+
+    override suspend fun checkStoryAllowedToDownload(): DownloadLicense {
+        return storyDataSource.checkStoryAllowedToDownload()
+    }
+
+    override fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
+        storyDataSource.updateDownloadLimitCount(freeDownloadLimitCount)
+    }
+
+    override fun getFreeDownloadLimitCount(): Int {
+        return storyDataSource.getFreeDownloadLimitCount()
+    }
+
+    override suspend fun cleanDownloadData() {
+        storyDataSource.cleanDownloadData()
+    }
+
+    override suspend fun saveDownloadingStory(singleStory: SingleStory) {
+        storyDataSource.saveDownloadingStory(singleStory)
+    }
+
+    override suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
+        return storyDataSource.deleteDownloadedStory(singleStory)
+    }
+
+    override suspend fun downloadStoryFile(
+        singleStory: SingleStory,
+        downloadRange: Int,
+        tryAgainCount: Int
+    ): Flow<Result<DownloadResponse>> {
+        return storyDataSource.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
     }
 }

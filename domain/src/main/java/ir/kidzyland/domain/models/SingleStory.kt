@@ -25,6 +25,27 @@ data class SingleStory(
     override val type: ProductType = ProductType.SingleStory,
     val isFaved: Boolean,
     val durationTime: String?,
+    val size: Long? = 0,
+    val downloadLink: String? = null,
+    var downloadedBytes: Long = 0,
+    var downloadState: DownloadState?,
     val category: String? = null,
-    val episode: String? = null
+    val episode: String? = null,
 ) : Product()
+
+enum class DownloadState(val value: Int) {
+    IS_DOWNLOADING(0),
+    DOWNLOAD_COMPLETED(1),
+    IS_PAUSED(2),
+    HAS_ERROR(3)
+}
+
+//Int to Enum
+inline fun <reified DownloadState : Enum<DownloadState>> Int.toDownloadState(): DownloadState? {
+    return enumValues<DownloadState>().firstOrNull { it.ordinal == this }
+}
+
+//Enum to Int
+inline fun <reified DownloadState : Enum<DownloadState>> DownloadState.toInt(): Int {
+    return this.ordinal
+}

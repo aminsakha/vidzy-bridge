@@ -1,10 +1,9 @@
 package ir.kidzyland.data.mappers
 
+import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.User
-import ir.kidzyland.domain.models.UserMetaData
+import ir.kidzyland.domain.models.*
 
 internal fun User.toEntity(): UserEntity {
     return UserEntity(
@@ -32,5 +31,28 @@ internal fun SingleStory.toEntity(category : String): StoryEntity {
         previewImage = previewImage,
         isFaved = isFaved,
         category = category
+    )
+}
+
+internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
+    return DownloadStoryEntity(
+        id = id,
+        entityId = entityId,
+        postId = postId,
+        hasSubscription = hasSubscription,
+        audioTitle = audioTitle,
+        audioFile = audioFile,
+        coverImage = coverImage,
+        displayMode = displayMode,
+        storyCollectionId = storyCollectionId,
+        narrators = narrators,
+        persianName = persianName,
+        previewImage = previewImage,
+        isFaved = isFaved,
+        category = category,
+        text = text,
+        episode = episode,
+        downloadedBytes = downloadedBytes,
+        downloadState = downloadState!!.toInt()
     )
 }

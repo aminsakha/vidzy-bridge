@@ -141,7 +141,7 @@ class SearchActivity : BaseActivity() {
                 hideSuggestedView()
         }
 
-        viewModel.stoiresUpdated.observe(this) { stories ->
+        viewModel.storiesUpdated.observe(this) { stories ->
             binding.blurView.setBlurEnabled(true)
             binding.searchList.adapter?.let { (it as SearchStoryAdapter).addAll(stories) }
         }

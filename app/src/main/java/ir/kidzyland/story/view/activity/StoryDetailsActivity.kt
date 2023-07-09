@@ -32,20 +32,22 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_OPEN_FROM_LIST = "extra_open_from_list"
         private const val EXTRA__OPEN_FROM_FAVE = "extra_open_from_fave"
         private const val EXTRA__OPEN_FROM_SEARCH = "extra_open_from_search"
-
+        private const val EXTRA__OPEN_FROM_DOWNLOAD = "extra_open_from_download"
 
         fun showStory(
             context: Context,
             story: StoryModel,
             openFromList: Boolean = false,
             openFromFave: Boolean = false,
-            openFromSearch: Boolean = false
+            openFromSearch: Boolean = false,
+            openFromDownload: Boolean = false
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_OPEN_FROM_LIST, openFromList)
             intent.putExtra(EXTRA__OPEN_FROM_FAVE, openFromFave)
             intent.putExtra(EXTRA__OPEN_FROM_SEARCH, openFromSearch)
+            intent.putExtra(EXTRA__OPEN_FROM_DOWNLOAD, openFromDownload)
             context.startActivity(intent)
         }
 
@@ -107,12 +109,20 @@ class StoryDetailsActivity : BaseActivity() {
             story?.let {
                 initView()
                 CoroutineScope(Dispatchers.IO).launch {
+                    viewModel.getIsStoryDownloaded(story.entityId)
+
                     delay(500)
-                    MusicManager.getInstance().playStoryTitle(story.audioTitle)
+                    MusicManager.getInstance()
+                        .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
                 }
+
                 viewModel.getFavFromDb(it.id)
                 if (viewModel.storyId != null) {
                     initView()
+                }
+
+                if (viewModel.isGuestClicked){
+                    viewModel.sendGuestClickOnStoryEvent()
                 }
             }
         }
@@ -121,14 +131,26 @@ class StoryDetailsActivity : BaseActivity() {
             changeFavBtnUi(isFav)
         }
 
+        viewModel.isDownloaded.observe(this) { isDownloaded ->
+            if (isDownloaded) {
+                binding.tagDownloaded.show()
+//                viewModel.story.value?.downloadState = DownloadState.DOWNLOAD_COMPLETED
+            } else {
+                binding.tagDownloaded.hide()
+//                viewModel.story.value?.downloadState = DownloadState.IS_DOWNLOADING
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             when (errorEvent.textRes.toErrorEvent().textRes) {
                 R.string.error_no_network -> {
                     showInternetError()
                 }
+
                 R.string.error_server_unknown -> {
                     showServerError()
                 }
+
                 else -> {
                     errorEvent.showToast(this)
                 }
@@ -178,16 +200,19 @@ class StoryDetailsActivity : BaseActivity() {
                                         story.persianName.toString()
                                     )
                                 }
+
                                 StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE -> {
                                     viewModel.sendPlayStoryFromSearchPageEvent(
                                         story.entityId,
                                         story.persianName.toString()
                                     )
                                 }
+
                                 StoryDetailsViewModel.OpenFromPage.FAVE_PAGE -> {
 
                                 }
-                                else -> {
+
+                                StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE -> {
 
                                 }
                             }
@@ -196,11 +221,13 @@ class StoryDetailsActivity : BaseActivity() {
                                 story
                             )
                         }
-                    } else
+                    } else {
+                        viewModel.sendGuestOpenLoginPageFromStoryEvent()
                         showLoginActivity(
                             true,
                             notLoginText = getString(R.string.error_not_login_open_story)
                         )
+                    }
 
                     MusicManager.getInstance().stopStoryTitleSound(false)
 
@@ -261,6 +288,8 @@ class StoryDetailsActivity : BaseActivity() {
         } else {
             binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
             binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
+
+            viewModel.prepareGuestClickEvent()
         }
     }
 
@@ -274,6 +303,8 @@ class StoryDetailsActivity : BaseActivity() {
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.FAVE_PAGE
                 else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_SEARCH, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE
+                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_DOWNLOAD, false) == true)
+                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE
                 else {
                     //nothing
                 }

@@ -41,6 +41,10 @@ class GridStoryListAdapter(
             binding.story = story
             binding.executePendingBindings()
 
+            binding.btnOpenStory.setIcon(
+                if (story.isStoryDownloaded()) R.drawable.ic_download else R.drawable.ic_play_story
+            )
+
             binding.bgItem.layoutParams.width = itemWidth
             binding.bgItem.layoutParams.height = (itemWidth * 1.3f).toInt()
 

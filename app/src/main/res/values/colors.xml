@@ -150,6 +150,7 @@
     <!--Yellow-->
     <color name="yellow_300">#FFF176</color>
     <color name="yellow_500">#FFEB3B</color>
+    <color name="yellow_600">#FCEB24</color>
     <color name="yellow_700">#FBC02D</color>
     <color name="yellow_900">#F57F17</color>
 

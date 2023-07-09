@@ -13,6 +13,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -28,13 +29,16 @@ class StoryDetailsViewModel @Inject constructor(
     BaseViewModel() {
 
     enum class OpenFromPage {
-        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE
+        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE, DOWNLOAD_PAGE
     }
 
     var openFromPage: OpenFromPage = OpenFromPage.LIST_PAGE
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
+    val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
+
+    var isGuestClicked = false
 
     fun getProfile() {
         profileRepositoryUseCase.getProfile(false).onEach { result ->
@@ -42,6 +46,7 @@ class StoryDetailsViewModel @Inject constructor(
                 is Result.Success -> {
                     notLoggedIn.value = false
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -58,6 +63,7 @@ class StoryDetailsViewModel @Inject constructor(
                 is Result.Success -> {
                     story.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -96,6 +102,7 @@ class StoryDetailsViewModel @Inject constructor(
                         favouriteRepositoryUseCases.deleteFav(story.id)
                     }
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -107,8 +114,23 @@ class StoryDetailsViewModel @Inject constructor(
                 true -> {
                     isFav.value = true
                 }
+
                 false -> {
                     isFav.value = false
+                }
+            }
+        }
+    }
+
+    fun getIsStoryDownloaded(entityId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            when (storyRepositoryUseCase.isStoryExist(entityId)) {
+                true -> {
+                    isDownloaded.postValue(true)
+                }
+
+                false -> {
+                    isDownloaded.postValue(false)
                 }
             }
         }
@@ -134,4 +156,15 @@ class StoryDetailsViewModel @Inject constructor(
         return storyRepositoryUseCase.canPlayStory()
     }
 
+    fun sendGuestOpenLoginPageFromStoryEvent() {
+        eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+    }
+
+    fun prepareGuestClickEvent(){
+        isGuestClicked = true
+    }
+    fun sendGuestClickOnStoryEvent() {
+        eventManager.guestClickOnStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+        isGuestClicked = false
+    }
 }
