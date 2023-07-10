@@ -93,6 +93,12 @@ internal fun SingleStory.toPresentation(): StoryModel {
         displayMode = displayMode,
         englishName = englishName,
         narrators = narrators,
+        aboutStory = aboutStory,
+        author = author,
+        editor = editor,
+        translator = translator,
+        illustrator = illustrator,
+        soundDesigner = soundDesigner,
         persianName = persianName,
         previewImage = previewImage,
         price = price,
@@ -111,7 +117,7 @@ internal fun SingleStory.toPresentation(): StoryModel {
  * Collection
  */
 internal fun Collection.toPresentation(): CollectionModel {
-    return  CollectionModel(
+    return CollectionModel(
         id, entityId, price, previewImage, persianName, coverImage
     )
 }

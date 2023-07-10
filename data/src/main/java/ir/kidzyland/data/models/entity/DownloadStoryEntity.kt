@@ -26,6 +26,18 @@ class DownloadStoryEntity(
     val storyCollectionId: Long?,
     @ColumnInfo(name = "narrators")
     val narrators: String?,
+    @ColumnInfo(name = "aboutStory")
+    val aboutStory: String?,
+    @ColumnInfo(name = "author")
+    val author: String?,
+    @ColumnInfo(name = "editor")
+    val editor: String?,
+    @ColumnInfo(name = "translator")
+    val translator: String?,
+    @ColumnInfo(name = "illustrator")
+    val illustrator: String?,
+    @ColumnInfo(name = "soundDesigner")
+    val soundDesigner: String?,
     @ColumnInfo(name = "persian_name")
     val persianName: String?,
     @ColumnInfo(name = "preview_image")

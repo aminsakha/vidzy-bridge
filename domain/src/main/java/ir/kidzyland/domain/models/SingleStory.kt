@@ -31,6 +31,12 @@ data class SingleStory(
     var downloadState: DownloadState?,
     val category: String? = null,
     val episode: String? = null,
+    val aboutStory: String? = null,
+    val author: String? = null,
+    val editor: String? = null,
+    val translator: String? = null,
+    val illustrator: String? = null,
+    val soundDesigner: String? = null
 ) : Product()
 
 enum class DownloadState(val value: Int) {

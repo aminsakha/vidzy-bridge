@@ -99,7 +99,13 @@ class DownloadForegroundService : Service() {
                     bytes,
                     state,
                     category,
-                    episode
+                    episode,
+                    aboutStory,
+                    author,
+                    editor,
+                    translator,
+                    illustrator,
+                    soundDesigner
                 )
             }
 
