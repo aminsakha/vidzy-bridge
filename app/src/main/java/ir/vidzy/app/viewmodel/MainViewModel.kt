@@ -13,6 +13,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.data.firebase.EventManager
@@ -62,6 +63,8 @@ class MainViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    val vpnIsConnected: MutableLiveData<Boolean> = MutableLiveData()
+
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
     private var canSendHomeListEvent = true
@@ -71,6 +74,7 @@ class MainViewModel @Inject constructor(
     init {
         // set initial value
         isMute.value = false
+        vpnIsConnected.value = false
         homeVideos.value = arrayListOf()
         getUsageSubscriptionStatus()
     }
@@ -83,6 +87,7 @@ class MainViewModel @Inject constructor(
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -125,6 +130,7 @@ class MainViewModel @Inject constructor(
                         handleNoVideo()
                     }
                 }
+
                 is Result.Error -> {
                     handleNoVideo(response.error)
                 }
@@ -139,6 +145,7 @@ class MainViewModel @Inject constructor(
                 is Result.Success -> {
                     userUsageSubscriptionStatus.value = result.data
                 }
+
                 is Result.Error -> {
                     Logger.d("Error , getting user usage subscription status ")
                 }
@@ -152,6 +159,7 @@ class MainViewModel @Inject constructor(
                 is Error.Internet -> {
                     setNoInternet()
                 }
+
                 else -> videoEmptyState.postValue(EmptyStateCause.Server)
             }
 
@@ -192,6 +200,7 @@ class MainViewModel @Inject constructor(
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
                 }
+
                 is Result.Error -> {
                     hasPremiumService.value = false
                 }
@@ -225,6 +234,7 @@ class MainViewModel @Inject constructor(
                         }
                     }
                 }
+
                 is Result.Error -> {
                     Logger.d("Error in checking for update ")
                 }
@@ -311,11 +321,11 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnSearchIconHomePage()
     }
 
-    fun sendClickOnNoUpdateDialog(){
+    fun sendClickOnNoUpdateDialog() {
         eventManager.clickOnNoUpdateDialog()
     }
 
-    fun sendClickOnYesUpdateDialog(){
+    fun sendClickOnYesUpdateDialog() {
         eventManager.clickOnYesUpdateDialog()
     }
 
@@ -355,6 +365,11 @@ class MainViewModel @Inject constructor(
     fun showSubscriptionActivity(context: Context) {
         val intent = Intent(context, SubscriptionActivity::class.java)
         context.startActivity(intent)
+    }
+
+    fun isVpnConnected(context: Context) {
+        Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
+        vpnIsConnected.value = context.vpnIsConnected()
     }
 
     private fun sendIsBoughtSubscription() {

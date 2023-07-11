@@ -291,7 +291,7 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.getInternetConnection().observe(this) {
             if (it)
-                DialogManager.showDownloadPageDialog(
+                DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
                         DownloadVideoActivity.showDownloadActivity(

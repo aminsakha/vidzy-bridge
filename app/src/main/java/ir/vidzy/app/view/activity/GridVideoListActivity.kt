@@ -146,7 +146,7 @@ class GridVideoListActivity : BaseActivity() {
     private fun initObservers() {
 
         viewModel.getInternetConnection().observe(this) {
-            DialogManager.showDownloadPageDialog(
+            DialogManager.showOfflineDialog(
                 this,
                 onDownloadsAction = {
                     DownloadVideoActivity.showDownloadActivity(

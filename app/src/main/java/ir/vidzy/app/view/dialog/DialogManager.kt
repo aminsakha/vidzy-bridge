@@ -170,16 +170,25 @@ object DialogManager {
     }
 
 
-    fun showDownloadPageDialog(
+    fun showOfflineDialog(
         context: Context,
         onDownloadsAction: () -> Unit,
         onTryAgainAction: () -> Unit
     ) {
         showDialogFragment(
             context,
-            GoDownloadDialog().setValues(
+            OfflineDialog().setValues(
                 onDownloadsAction,
                 onTryAgainAction
+            ), ""
+        )
+    }
+
+
+    fun showVpnDialog(context: Context) {
+        showDialogFragment(
+            context,
+            VpnDialog().setValues(
             ), ""
         )
     }

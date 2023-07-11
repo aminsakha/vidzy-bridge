@@ -2,8 +2,13 @@ package ir.vidzy.app.util.extension
 
 import android.app.Activity
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -14,6 +19,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
+
 
 fun Context.message(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toaster.message(this, message, duration)
@@ -32,6 +38,29 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 }
 
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
+
+
+/**
+ * VPN
+ */
+
+fun Context.vpnIsConnected(): Boolean {
+    val connectivityManager =
+        this.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    val vpnInUse = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val activeNetwork: Network? = connectivityManager.activeNetwork
+        val caps: NetworkCapabilities? = connectivityManager.getNetworkCapabilities(activeNetwork)
+        caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ?: kotlin.run {
+            false
+        }
+    } else {
+        connectivityManager.activeNetworkInfo?.type == ConnectivityManager.TYPE_VPN
+    }
+
+
+    return vpnInUse
+}
 
 /**
  * View Utils

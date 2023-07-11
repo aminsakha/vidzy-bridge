@@ -67,6 +67,8 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
+        viewModel.isVpnConnected(this)
+
         userAvatar.setTvFocusableChange()
 
         btnShowMore.setVidzyClickListener {
@@ -201,18 +203,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-                homeNoData.setData(
-                    R.drawable.bg_connection_error_fullscreen,
-                    R.string.error_no_network,
-                    R.string.retry
-                    , backClickListener = {
-                        finish()
-                    }, buttonClickListener = {
-                        hideEmptyState()
-                        viewModel.loadHomeData()
-                    }
-                )
-                homeNoData.show()
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
+        homeNoData.show()
 
     }
 
@@ -253,22 +254,27 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.vpnIsConnected.observe(this) { vpnIsConnected ->
+            if (vpnIsConnected)
+                DialogManager.showVpnDialog(this)
+        }
+
         viewModel.userUsageSubscriptionStatus.observe(this) {
             if (it.isCandidForPurchase)
                 showEndSubscriptionDialog()
         }
 
 
-/*        viewModel.hasPremiumService.observe(this) {
-            if (it)
-                btnShowPremium.gone()
-            else
-                btnShowPremium.show()
-        }*/
+        /*        viewModel.hasPremiumService.observe(this) {
+                    if (it)
+                        btnShowPremium.gone()
+                    else
+                        btnShowPremium.show()
+                }*/
 
         viewModel.getInternetConnection().observe(this) {
             if (it)
-                DialogManager.showDownloadPageDialog(
+                DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
                         DownloadVideoActivity.showDownloadActivity(

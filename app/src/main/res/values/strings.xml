@@ -258,4 +258,9 @@
     <string name="foreground_is_downloading">در حال دانلود …</string>
 
 
+    <!--vpn dialog -->
+    <string name="dialog_vpn_tittle">فیلترشکنت وصله ):</string>
+    <string name="dialog_vpn_description">برای استفاده از اینترنت نیم بها باید فیلتر شکنتو قطع کنی</string>
+
+
 </resources>
