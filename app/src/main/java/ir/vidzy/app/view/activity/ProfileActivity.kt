@@ -12,12 +12,28 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadAvatar
+import ir.vidzy.app.util.extension.relativeDateSubscription
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
-import kotlinx.android.synthetic.main.activity_profile.*
+import kotlinx.android.synthetic.main.activity_profile.ageRangeList
+import kotlinx.android.synthetic.main.activity_profile.btnBack
+import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
+import kotlinx.android.synthetic.main.activity_profile.btnLogout
+import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
+import kotlinx.android.synthetic.main.activity_profile.editAvatar
+import kotlinx.android.synthetic.main.activity_profile.edtUsername
+import kotlinx.android.synthetic.main.activity_profile.leftArrow
+import kotlinx.android.synthetic.main.activity_profile.rightArrow
+import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
+import kotlinx.android.synthetic.main.activity_profile.userAvatar
 
 
 @AndroidEntryPoint
@@ -39,11 +55,19 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
+
+
     }
 
     private fun initViews() {
         initAgeRange()
 
+        edtUsername.setTvFocusableChange()
+        edtUsername.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                edtUsername.showSoftKey(this)
+        }
+        edtUsername.showSoftInputOnFocus = true
         edtUsername.addTextChangedListener(object : TextWatcher {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
                 viewModel.setNewName(s.toString())
@@ -59,6 +83,7 @@ class ProfileActivity : BaseActivity() {
         })
 
         //click listeners
+        btnUpdateProfile.setTvFocusableChange()
         btnUpdateProfile.setVidzyClickListener {
             viewModel.updateProfile(
                 getString(
@@ -68,15 +93,19 @@ class ProfileActivity : BaseActivity() {
             )
         }
 
+        editAvatar.setTvFocusableChange()
         editAvatar.setVidzyClickListener { showAvatarsDialog() }
 
+        btnBuySubscription.setTvFocusableChange()
         btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
+        btnLogout.setTvFocusableChange()
         btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
     }
 
@@ -87,8 +116,8 @@ class ProfileActivity : BaseActivity() {
             )
             btnBuySubscription.gone()
         } else {
-            subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
-            btnBuySubscription.show()
+            subscriptionStatus.text = getString(R.string.profile_you_have_subscription)
+            btnBuySubscription.gone()
         }
     }
 
@@ -175,8 +204,21 @@ class ProfileActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.newProfile.observe(this) {
+            if (viewModel.isThereChange()){
+                btnUpdateProfile.show()
+            }else{
+                btnUpdateProfile.gone()
+            }
+        }
+
         viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
-            changeSubscriptionStatus(timeEnd)
+            if (viewModel.hasSubscription()){
+                changeSubscriptionStatus(timeEnd)
+            }else{
+                subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
+                btnBuySubscription.show()
+            }
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -202,6 +244,7 @@ class ProfileActivity : BaseActivity() {
         viewModel.dismissAvatarsPopup.observe(this) { dismiss ->
             if (dismiss) {
                 avatarsDialog?.dismiss()
+                finish()
             }
         }
 

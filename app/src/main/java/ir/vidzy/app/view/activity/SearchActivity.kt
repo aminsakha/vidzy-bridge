@@ -12,10 +12,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
+import kotlinx.android.synthetic.main.activity_grid_video_list.*
 import kotlinx.android.synthetic.main.activity_search.*
+import kotlinx.android.synthetic.main.activity_search.btnBack
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
@@ -67,14 +70,21 @@ class SearchActivity : BaseActivity() {
             }
         })
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             onBackPressed()
         }
 
         // Search actions
+        btnSearch.setTvFocusableChange()
         btnSearch.setVidzyClickListener {
             hideKeyboard(edtSearchFor)
             searchForTheWord()
+        }
+
+        edtSearchFor.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                edtSearchFor.showSoftKey(this)
         }
 
         edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
@@ -92,6 +102,7 @@ class SearchActivity : BaseActivity() {
     private fun searchForTheWord() {
         edtSearchFor.text.toString().let { word ->
             viewModel.searchTheWord(word)
+            viewModel.sendClickOnSearchBoxSearchPage(word)
         }
     }
 

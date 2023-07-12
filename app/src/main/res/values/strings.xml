@@ -13,13 +13,21 @@
     <string name="currency">تومان</string>
 
     <!--errors-->
-    <string name="error_no_network">انگار اینترنتت قطع شده!</string>
+    <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="error_server_timeout">
         <br>
          به نظر میرسه مشکلی پیش اومده! \n
         </br>
         <br>
          لطفا دوباره امتحان کن\n
+        </br>
+    </string>
+    <string name="error_download_is_empty">
+        <br>
+         هنوز کارتونی رو توی ویدزی دانلود نکردی، \n
+        </br>
+        <br>
+         میتونی اولین دانلودت رو انجام بدی\n
         </br>
     </string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
@@ -114,6 +122,7 @@
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
     <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
+    <string name="profile_you_have_subscription">اشتراک فعال داری</string>
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
@@ -127,7 +136,7 @@
 
 
     <!--Single Video-->
-    <string name="video_added_to_favourite">رفت تو لیست کارتون‌هایی که دوست داری</string>
+    <string name="video_added_to_favourite">رفت تو لیست علاقه مندی ها </string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
     <string name="video_share_description" formatted="false">سلام. من دارم یه کارتون می‌بینم که خیلی باحاله. اسمش اینه: %s. تو هم ویدزی رو نصب کن و بیا با هم ببینیم. تازه کلی کارتون دیگه هم اینجا هست.زودی بیاااا.</string>
     <string name="video_play_source_error">مشکلی در دریافت ویدیو بوجود آمد</string>
@@ -145,6 +154,15 @@
     <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
+    <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
+    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
+    <string name="video_premium_yes">بله</string>
+    <string name="video_premium_no">خیر</string>
+    <string name="video_downloaded_is_playing">این کارتون رو دانلود کردی، پس بدون مصرف اینترنت داری تماشا میکنی</string>
+    <string name="single_ads"> تبلیغات</string>
+    <string name="single_action_link">ورود به لینک تبلیغ</string>
+    <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
+
 
 
     <!--Subscription-->
@@ -180,21 +198,40 @@
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید در بازار لاگین کنید! "</string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی ویدیو رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">کاربر گرامی،مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کنید.</string>
+    <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
+    <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
+    <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
+
+
+
+    <string name="subscription_premium_services_title_">subscription premium services title</string>
 
 
     <!--grid video list activity -->
-    <string name="favourites_title">کارتون‌هایی که دوست داری</string>
+    <string name="favourites_title">. علاقه مندی ها</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
     <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
     <string name="finished_subscription">اتمام اشتراک</string>
     <string name="gift_subscription">یه لحظه صبر کن </string>
     <string name="video_list_not_found">هیچ ویدیویی یافت نشد ): </string>
-    <string name="page_title_character_name" formatted="false">ویدیوهای %s</string>
+    <string name="video_list_not_downloaded_found">هنوز ویدیویی را دانلود نکرده اید ): </string>
+    <string name="video_downloaded_list_page_name">. ویدیوهای دانلود شده </string>
+    <string name="page_title_character_name" formatted="false">. ویدیوهای %s</string>
 
     <!--free videos-->
-    <string name="free_videos_title">ویدیوهای رایگان</string>
+    <string name="free_videos_title">. ویدیوهای رایگان</string>
     <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
+    <string name="downloads_tittle">. دانلود ها</string>
+    <string name="app_describe">"ویدیو برای کودکان "</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
+    <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>
+    <string name="dialog_download_description_text">ولی میتونی کارتون های دانلود شده رو ببینی یا تلاش کنی دوباره به اینترنت وصل بشی !</string>
+
+
+    <!--download activity-->
+    <string name="dialog_download_try_again">تلاش مجدد</string>
+    <string name="dialog_download_downloads">تماشای دانلودها</string>
+
 
     <!--film videos-->
     <string name="film_page_title">. سینمایی ها</string>
@@ -202,6 +239,23 @@
     <!--collection videos-->
     <string name="collection_page_title">. مجموعه ها</string>
 
+    <!-- reservation dialog -->
+    <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>
+    <string name="dialog_reservation_subscription_tittle">اشتراکت تا دو روز دیگه تموم میشه.</string>
+    <string name="dialog_reservation_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو رزرو کن.</string>
+    <string name="dialog_buy_subscription_button">خرید اشتراک</string>
+    <string name="dialog_buy_subscription_tittle">اشتراکت تموم شده.</string>
+    <string name="dialog_buy_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو بخر.</string>
+
+    <!--need premium dialog-->
+    <string name="dialog_need_premium_tittle">ای بابا، تماشای رایگان روزانه تو تموم شد!! </string>
+    <string name="dialog_need_premium_description">می خوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی؟</string>
+    <string name="dialog_need_premium_tittle_download">دانلود کارتون فقط با اشتراک ویژه</string>
+    <string name="dialog_need_premium_tittle_resume_download">میتونی ادامه این کارتون رو دانلود کنی.</string>
+    <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی، اونم بدون اینترنت؟</string>
+
+    <!--foreground service -->
+    <string name="foreground_is_downloading">در حال دانلود …</string>
 
 
 </resources>

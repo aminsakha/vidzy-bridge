@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
@@ -41,14 +42,23 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(items, viewModel.initialSelectedSubscription) { plan ->
-            viewModel.setSelectedPlan(plan)
-            activity?.let {
-                (it as SubscriptionActivity).setActionButtonText(
-                    getString(
-                        R.string.subscription_plan_selected,
-                        viewModel.selectedPlanName()
+
+            if (!viewModel.isUserLogIn()){
+                showLoginActivity(requireContext(),true)
+                return@SubscriptionsAdapter
+            }
+
+            viewModel.apply {
+                currentState
+                activity?.let {
+                    viewModel.sendClickOnSubscriptionPlan(plan.name)
+                    setSelectedPlan(plan)
+                    showSetVoucherState(
+                        getProductId(),
+                        requireContext(),
+                        it.activityResultRegistry
                     )
-                )
+                }
             }
         }
         subscriptionsList.adapter = adapter

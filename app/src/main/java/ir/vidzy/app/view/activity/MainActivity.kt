@@ -11,8 +11,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -25,6 +23,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -68,47 +67,76 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
+        userAvatar.setTvFocusableChange()
+
         btnShowMore.setVidzyClickListener {
             homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
         }
 
         // searchBox
+        btnShowSearchBox.setTvFocusableChange()
         btnShowSearchBox.setVidzyClickListener {
+            viewModel.sendClickOnSearchIconHomePage()
             SearchActivity.showSearch(this)
         }
 
         // collection
+        btnShowCollection.setTvFocusableChange()
         btnShowCollection.setVidzyClickListener {
+            viewModel.sendClickOnCollectionIconHomePage()
             showCollectionActivity()
         }
 
+        //film products
+        btnShowFilms.setTvFocusableChange()
+        btnShowFilms.setVidzyClickListener {
+            viewModel.sendClickOnFilmIconHomePage()
+            FilmsActivity.showMoviesActivity(this)
+        }
+
+        //downloads
+        btnShowDownloads.setTvFocusableChange()
+        btnShowDownloads.setVidzyClickListener {
+            viewModel.clickOnDownloadIconHomePage()
+            DownloadVideoActivity.showDownloadActivity(
+                this,
+                DownloadVideoActivity.State.NORMAL_MODE
+            )
+        }
+
         // favourites products
+        userFavourites.setTvFocusableChange()
         userFavourites.setVidzyClickListener {
             GridVideoListActivity.showFavouritesActivity(this)
         }
+
         // toggle bg song
+        playMute.setTvFocusableChange()
         playMute.setVidzyClickListener {
             viewModel.toggleMainIntro()
         }
 
-        //film products
-        btnShowFilms.setVidzyClickListener {
-            FilmsActivity.showMoviesActivity(this)
+        //premium
+        btnShowPremium.setTvFocusableChange()
+        btnShowPremium.setVidzyClickListener {
+            viewModel.clickOnPremiumIconHomePage()
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
-
 
         //home lists
         initHomeList()
 
     }
 
-    private fun shakeCollectionIcon() {
+    private fun scrollHomeIcons() {
         try {
-            YoYo.with(Techniques.Pulse)
-                .delay(4000)
-                .duration(1500)
-                .repeat(5)
-                .playOn(btnShowCollection)
+
+            lifecycleScope.launch(Dispatchers.IO) {
+                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.bottom) }
+                delay(1000)
+                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.top) }
+            }
+
         } catch (e: Exception) {
             e.stackTrace
         }
@@ -132,9 +160,10 @@ class MainActivity : BaseActivity() {
         homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
             when {
                 video.isVideo() -> {
-                    viewModel.sendClickOnVideo(video.title,video.type)
+                    viewModel.sendClickOnVideo(video.title, video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
+
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -172,17 +201,19 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.loadHomeData()
-            }
-        )
-        homeNoData.show()
+                homeNoData.setData(
+                    R.drawable.bg_connection_error_fullscreen,
+                    R.string.error_no_network,
+                    R.string.retry
+                    , backClickListener = {
+                        finish()
+                    }, buttonClickListener = {
+                        hideEmptyState()
+                        viewModel.loadHomeData()
+                    }
+                )
+                homeNoData.show()
+
     }
 
     private fun showServerEmptyState() {
@@ -221,6 +252,34 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+/*        viewModel.userUsageSubscriptionStatus.observe(this) {
+            if (it.isCandidForPurchase)
+                showEndSubscriptionDialog()
+        }*/
+
+
+/*        viewModel.hasPremiumService.observe(this) {
+            if (it)
+                btnShowPremium.gone()
+            else
+                btnShowPremium.show()
+        }*/
+
+        viewModel.getInternetConnection().observe(this) {
+            if (it)
+                DialogManager.showDownloadPageDialog(
+                    this,
+                    onDownloadsAction = {
+                        DownloadVideoActivity.showDownloadActivity(
+                            this,
+                            DownloadVideoActivity.State.OFFLINE_MODE
+                        )
+                    },
+                    onTryAgainAction = {
+                        viewModel.loadHomeData()
+                    })
+        }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
@@ -264,9 +323,10 @@ class MainActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
                 EmptyStateCause.None -> hideEmptyState()
-                else -> showServerEmptyState()
+                else -> {
+                    showNoInternetEmptyState()
+                }
             }
         }
 
@@ -276,7 +336,7 @@ class MainActivity : BaseActivity() {
                 (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
                 scrollToTheTop()
                 if (videoGroups.size > 0)
-                    shakeCollectionIcon()
+                    scrollHomeIcons()
             }
         }
 
@@ -296,12 +356,14 @@ class MainActivity : BaseActivity() {
                 updateModel.description,
                 updateModel.newFeatures,
                 onPositive = {
+                    viewModel.sendClickOnYesUpdateDialog()
                     openAppPageInMarket(
                         directLink = updateModel.link,
                         podBoxLink = updateModel.podBoxLink
                     )
                 },
                 onDismiss = {
+                    viewModel.sendClickOnNoUpdateDialog()
                     if (updateModel.isForceUpdate)
                         finish()
                 }
@@ -337,6 +399,18 @@ class MainActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
+    }
+
+    private fun showEndSubscriptionDialog() {
+        DialogManager.showEndOrReservationDialog(
+            this,
+            getString(R.string.dialog_buy_subscription_description),
+            getString(R.string.dialog_buy_subscription_tittle), onAction = {
+                SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
+            }, onClose = {
+
+            }
+        )
     }
 
 
@@ -393,9 +467,11 @@ class MainActivity : BaseActivity() {
                     selectedSubscriptionId = subscriptionId
                 )
             }
+
             link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
                 dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
+
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -411,6 +487,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -426,6 +503,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -441,6 +519,7 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 ProfileActivity.showProfile(this)
             }

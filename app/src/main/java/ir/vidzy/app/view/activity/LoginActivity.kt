@@ -47,9 +47,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initView() {
+        btnLoginAction.setTvFocusableChange()
         btnLoginAction.setVidzyClickListener {
             when {
-                viewModel.isEnterPhoneNumState() -> viewModel.requestForOtpCode()
+                viewModel.isEnterPhoneNumState() -> viewModel.apply {
+                    requestOtpForParent(mobileNumber)
+                }
                 viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
@@ -63,18 +66,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
+        btnAbout.setTvFocusableChange()
         btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
         }
 
+        btnPrivacy.setTvFocusableChange()
         btnPrivacy.setVidzyClickListener {
             viewModel.showPrivacyPolicy()
         }
 
+        btnLoginClose.setTvFocusableChange()
         btnLoginClose.setVidzyClickListener {
             finish()
         }
 
+        btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
             onBackPressed()
         }
@@ -157,12 +164,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 updateModel.description,
                 updateModel.newFeatures,
                 onPositive = {
+                    viewModel.sendClickOnYesUpdateDialog()
                     openAppPageInMarket(
                         directLink = updateModel.link,
                         podBoxLink = updateModel.podBoxLink
                     )
                 },
                 onDismiss = {
+                    viewModel.sendClickOnNoUpdateDialog()
                     if (updateModel.isForceUpdate)
                         finish()
                 }
@@ -229,29 +238,35 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterMobileFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.gone()
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
         btnLoginAction.text = getString(R.string.login_in_new_user)
+        btnBack.show()
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.show()
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
         btnLoginAction.text = getString(R.string.login_confirm_button)
+        btnBack.show()
         showFragment(LoginValidateCodeFragment())
     }
 
     private fun showAboutFragment() {
+        btnBack.show()
         showFragment(LoginAboutFragment())
     }
 
     private fun showPrivacyFragment() {
+        btnBack.show()
         showFragment(LoginPrivacyFragment())
     }
 

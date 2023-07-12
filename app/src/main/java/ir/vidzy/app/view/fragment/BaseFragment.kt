@@ -1,10 +1,18 @@
 package ir.vidzy.app.view.fragment
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.PopupEvent
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 abstract class BaseFragment : Fragment() {
 
@@ -54,5 +62,27 @@ abstract class BaseFragment : Fragment() {
 
     fun showToast(@StringRes textRes: Int) {
         activity?.let { it1 -> Toaster.message(it1, textRes) }
+    }
+
+    fun showLoginActivity(
+        context: Context,
+        showToast: Boolean = true,
+        notLoginText: String = this.getString(R.string.error_not_login),
+        timeMillis: Long = 1500,
+        activity: Activity? = null,
+        finishLastActivity: Boolean = false
+    ) {
+        lifecycleScope.launch {
+            if (showToast) {
+                Toaster.mustLoginMessage(context, notLoginText)
+                delay(timeMillis)
+            }
+            startActivity(Intent(context, LoginActivity::class.java))
+            if (finishLastActivity)
+                activity?.let {
+                    it.finish()
+                }
+
+        }
     }
 }

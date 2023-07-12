@@ -36,17 +36,7 @@
             android:layout_height="match_parent"
             android:layout_gravity="center">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/premiumIcon"
-                style="@style/PremiumIcon"
-                android:layout_alignLeft="@+id/videoLockParent"
-                android:layout_alignBottom="@+id/videoLockParent"
-                android:layout_alignParentLeft="false"
-                android:layout_marginBottom="90dp"
-                android:elevation="2dp"
-                android:visibility="@{video.premium ? View.VISIBLE : View.GONE}"
-                app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
-                app:layout_constraintLeft_toLeftOf="@id/videoLockParent" />
+
 
             <TextView
                 android:id="@+id/txtTitle"
@@ -60,7 +50,6 @@
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:layout_marginRight="@dimen/margin_padding_xTiny"
                 android:layout_marginBottom="@dimen/margin_padding_tiny"
-                android:layout_toRightOf="@+id/premiumIcon"
                 android:elevation="2dp"
                 android:ellipsize="marquee"
                 android:gravity="right"
@@ -69,7 +58,6 @@
                 android:text="@{video.title}"
                 android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
-                app:layout_constraintLeft_toRightOf="@id/premiumIcon"
                 app:layout_constraintRight_toRightOf="@id/videoLockParent"
                 tools:text="خوک صورتی" />
 

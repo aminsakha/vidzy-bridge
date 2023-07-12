@@ -130,7 +130,9 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        videoHash = videoHash, ageRange, publishYear, order, duration
+        videoHash = videoHash, ageRange, publishYear, order, duration,
+        downloadState = null,
+        null, null,
     )
 }
 
@@ -177,13 +179,27 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
 }
 
 
-internal fun StreamItem.toDomain(userToken: String, defaultQuality: String) =
-    Stream(userToken, videoHash, defaultQuality, consumLink, produceLink, manifest, link, null)
+internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Stream =
+    Stream(
+        userToken,
+        videoHash,
+        defaultQuality,
+        link,
+        advertisement?.toDomain()
+    )
+
+internal fun StreamAdsItem.toDomain(): StreamAds {
+    return StreamAds(videoHash, link, isSkippable, actionLink)
+}
 
 internal fun StreamStateItem.toDomain(): StreamState {
     val streamType: StreamType =
         if (this.streamType == "HLS") StreamType.HLS else StreamType.MPEG_DASH
     return StreamState(streamType, quality, segmentStatus)
+}
+
+internal fun DownloadItem.toDomain(token: String): DownloadStream {
+    return DownloadStream(progressiveLink, videoHash, size, token)
 }
 
 /**
@@ -236,7 +252,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         productId = productId,
         periodType = periodType,
         periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId
+        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice()
     )
 }
 
@@ -255,6 +271,13 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
 
 internal fun VoucherItem.toDomain(): Voucher {
     return Voucher(active, hash, name, discountPercentage)
+}
+
+internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
+    return UsageSubscriptionStatus(
+        isCandidForPurchase && !isEndDialogShowedBefore,
+        isCandidForReserve
+    )
 }
 
 /**
@@ -304,6 +327,6 @@ internal fun CharacterItem.toDomain(): Character {
  */
 
 internal fun FilmBannerItem.toDomain(): FilmBanner {
-    return FilmBanner(postId, entityId, imageHash, gifHash, jsonAnimationHash, link, order)
+    return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
 }
 

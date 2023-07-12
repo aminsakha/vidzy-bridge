@@ -8,6 +8,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/playerHolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -50,6 +51,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/seekBarHolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
@@ -78,7 +80,8 @@
             android:layout_marginRight="7dp"
             android:layout_weight="1"
             app:buffered_color="@color/gray400"
-            app:played_color="#FF2D3A"
+            app:played_color="@color/player_played_seek_bar"
+            android:allowClickWhenDisabled="false"
             app:scrubber_drawable="@drawable/player_scrubber"
             app:unplayed_color="@color/white" />
 

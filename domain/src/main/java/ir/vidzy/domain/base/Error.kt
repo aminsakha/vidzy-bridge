@@ -34,4 +34,7 @@ sealed class Error {
 
     // create child error
     object CreateChild : Error()
+
+    // finish foreground service
+    object FinishDownload :Error()
 }

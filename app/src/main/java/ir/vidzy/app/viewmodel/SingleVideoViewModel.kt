@@ -1,9 +1,10 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ExoPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -13,17 +14,19 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.usecase.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -34,15 +37,16 @@ class SingleVideoViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel()  {
+) : BaseViewModel() {
 
-    private var streamIsReady: Boolean = false
     private var lastRegisterJob: Job? = null
     private lateinit var refreshTokenJob: Job
 
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
+    var offlineVideo: MutableLiveData<VideoModel> = MutableLiveData()
 
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
@@ -50,11 +54,15 @@ class SingleVideoViewModel @Inject constructor(
     var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
+    val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needRegisterVideoPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
+    var hlsVideoPlayer: ExoPlayer? = null
+
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -62,21 +70,58 @@ class SingleVideoViewModel @Inject constructor(
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
-    private var resetStreamPlayer = false
-
-    private var isAllowedRefreshToken = true
-
 
     var hlsStream: MutableLiveData<Stream> = MutableLiveData()
-    var videoPlayer: SimpleExoPlayer? = null
-
+    var adsActionLink: MutableLiveData<String?> = MutableLiveData()
+    var halfDurationOfVideo: Long? = null
+    private var publishMiddleSent = false
+    private var publishMiddleJob: Job? = null
 
 
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
+    val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
+
+
+    val isVideoExitInDB: MutableLiveData<Boolean> = MutableLiveData()
+    val isNotCompletedVideo: MutableLiveData<Boolean> = MutableLiveData()
+    val isDownloadedVideo: MutableLiveData<Boolean> = MutableLiveData()
+
+    var videoDownloadLink: MutableLiveData<String?> = MutableLiveData()
+    var downloadVideoSize: Int = 0
+
+    private enum class SingleActivityType { ONLINE, OFFLINE }
+
+    private var activityType: SingleActivityType = SingleActivityType.ONLINE
+
+
+    private var premiumTimerJob: Job? = null
+    private var totalWatchedTime: Long = 0
+    private var sentWatchTime: Long = 0
+
+    val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+
+    var hasAdVideo: Boolean = false
+    lateinit var videoStream: Stream
+    val isVideoStreamInitialized get() = this::videoStream.isInitialized
+
 
     init {
+        videoIsDownloading.value = false
         needRegisterAgain.value = false
+        isNotCompletedVideo.value = false
+    }
+
+    fun setSingleActivityType(activityType: String) {
+        when (activityType) {
+            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.ONLINE
+            }
+
+            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.OFFLINE
+            }
+        }
     }
 
 
@@ -89,7 +134,7 @@ class SingleVideoViewModel @Inject constructor(
     fun isVideoFaved(): Boolean = videoModel.isFaved
 
 
-    fun checkLoggedInStatus() = profileRepositoryUseCase.isLoggedIn()
+    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
     /**
      * Video player
@@ -100,29 +145,47 @@ class SingleVideoViewModel @Inject constructor(
 
         hlsStream.value = null
 
-        this.videoModel = videoModel
-        videoTitleChanged.value = videoModel.title
-        getFavFromDb()
+        if (activityType == SingleActivityType.ONLINE) {
+            this.videoModel = videoModel
 
-        // reload related videos
-        relativeVideosPageNumber = 1
-        hasMoreRelatedVideo = true
-        relativeVideos.value?.clear()
+            /*            runBlocking {
+                            if (isVideoExist(videoModel.entityId).await()) {
 
-        videoIsLoading.value = true
+                            } else {
+                                initialPlayer(videoWebView!!)
+                            }
+                        }*/
 
-        registerAndGetRelativeVideos()
+            videoTitleChanged.value = videoModel.title
+            getFavFromDb()
 
+            // reload related videos
+            relativeVideosPageNumber = 1
+            hasMoreRelatedVideo = true
+            relativeVideos.value?.clear()
+
+            videoIsLoading.value = true
+
+            registerAndGetRelativeVideos()
+
+
+        } else {
+
+            this.videoModel = videoModel
+            videoTitleChanged.value = videoModel.title
+            this.offlineVideo.value = videoModel
+        }
     }
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
                     video.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -130,14 +193,15 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getNextVideoData(videoId: Long) {
+    private fun getNextVideoData(videoId: Long) {
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
                     video.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     playRelativeVideo()
                 }
@@ -172,14 +236,36 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-
-
     private fun playNextVideo(videoModel: VideoModel) {
         Logger.d("update video model, title is: ${videoModel.title}")
         this.videoModel = videoModel
         videoTitleChanged.postValue(videoModel.title)
         getFavFromDb()
-        registerVideo(videoModel.entityId)
+    }
+
+    private fun saveWatchTime(desiredWatchTime: Long) {
+        Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.saveWatchTime(
+                videoModel.entityId,
+                desiredWatchTime, BuildConfig.FLAVOR
+            )
+            ) {
+                is Result.Success -> {
+                    Logger.d("javad", "result.data is ${result.data}")
+                    sentWatchTime = totalWatchedTime
+                    needWatchingPremiumService.value = !result.data
+                    if (!result.data)
+                        premiumTimerJob?.cancel()
+                }
+
+                is Result.Error -> {
+                    Logger.d("javad", "error message is : ${result.error}")
+                }
+            }
+
+        }
+
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
@@ -192,13 +278,13 @@ class SingleVideoViewModel @Inject constructor(
         return -1
     }
 
-
     private fun handleVideoError(errorCode: Int) {
         when (errorCode) {
             HttpURLConnection.HTTP_UNAUTHORIZED -> {
 //                refreshTokenAndSetMediaSource()
                 refreshTokenChecking()
             }
+
             else -> {
                 eventManager.videoErrorEvent()
                 errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
@@ -213,9 +299,10 @@ class SingleVideoViewModel @Inject constructor(
                 videoRepositoryUseCase.refreshToken()) {
                 is Result.Success -> {
                     if (result.data != token) {
-
+//                        podStreamer?.setToken(result.data)
                     }
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -233,13 +320,16 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+
     fun pauseVideo() {
         lastRegisterJob?.cancel()
         videoIsPlaying.postValue(false)
+        hlsVideoPlayer?.pause()
     }
 
     fun resumeVideo() {
-        val needSubscribe = needSubscription.value?.let {
+        updateActiveSubscriptionStatus()
+        val needSubscribe = needRegisterVideoPremiumService.value?.let {
             it
         } ?: kotlin.run {
             false
@@ -249,6 +339,9 @@ class SingleVideoViewModel @Inject constructor(
                 registerVideo(videoModel.entityId)
             }
         }
+
+        if (hasAdVideo)
+            hlsVideoPlayer?.play()
     }
 
     fun isVideoLoading(): Boolean = videoIsLoading.value == true
@@ -264,7 +357,11 @@ class SingleVideoViewModel @Inject constructor(
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
             getRelativeVideos()
-            registerVideo(videoModel.entityId)
+            if (isDownloadedVideo.value!!) {
+                offlineVideo.value = videoModel
+            } else {
+                registerVideo(videoModel.entityId)
+            }
         }
     }
 
@@ -300,6 +397,7 @@ class SingleVideoViewModel @Inject constructor(
                 } else {
 //                    handleNoRelatedVideo()
                 }
+
             is Result.Error -> {
                 handleNoRelatedVideo(result.error)
             }
@@ -320,7 +418,9 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun registerVideo(entityId: Long) {
+    fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
+        hlsVideoPlayer?.release()
+        publishMiddleSent = false
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(
@@ -328,25 +428,49 @@ class SingleVideoViewModel @Inject constructor(
                 BuildConfig.FLAVOR
             )) {
                 is Result.Success -> {
-                    sendPlayVideoEvent(videoModel.title)
-                    needSubscription.postValue(false)
-                    needRegisterAgain.value = false
-                    hlsStream.value = result.data
+                    if (secondRegister) {
+                        hasAdVideo = false
+                        hlsStream.value = result.data
+                    } else {
+                        needRegisterVideoPremiumService.postValue(false)
+                        needRegisterAgain.value = false
+
+                        result.data.advertisement?.let {
+                            hasAdVideo = true
+                            videoStream = result.data
+                        } ?: kotlin.run {
+                            hasAdVideo = false
+                        }
+                        hlsStream.value = result.data
+
+                        if (videoModel.type == ProductType.Film)
+                            startPremiumTimer()
+
+                        startPlayerWatchTimeTimer()
+
+                        sendPlayVideoEvent(getVideoTitle())
+                    }
+
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
+
                         Error.AccessDenied -> {
                             pauseVideo()
-                            needSubscription.postValue(true)
+//                            needSubscription.postValue(true)
                             val needDialog: Boolean =
                                 subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
                             if (needDialog)
                                 needInformationDialog.value = true
 
+                            needRegisterVideoPremiumService.value = true
+
                         }
+
                         else -> {
                             needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
@@ -358,6 +482,63 @@ class SingleVideoViewModel @Inject constructor(
             videoIsLoading.postValue(false)
         }
     }
+
+    private fun startPremiumTimer() {
+        premiumTimerJob?.cancel()
+        premiumTimerJob = premiumTimer(1000, getFilmWatchTimeInterval() * 60000) {
+            Logger.d(
+                "javad",
+                "startPremiumTimer is trig , watch is : $totalWatchedTime and hlsWatchTime is :  $sentWatchTime"
+            )
+            saveWatchTime(totalWatchedTime - sentWatchTime)
+        }
+    }
+
+    private inline fun premiumTimer(
+        delayMillis: Long = 0,
+        repeatMillis: Long = 20000,
+        crossinline action: () -> Unit
+    ) = viewModelScope.launch {
+        delay(delayMillis)
+        if (repeatMillis > 0) {
+            while (true) {
+                action()
+                delay(repeatMillis)
+            }
+        } else {
+            action()
+        }
+    }
+
+    private inline fun startPlayerWatchTimeTimer(
+        delayMillis: Long = 0,
+        repeatMillis: Long = 1000
+    ) = viewModelScope.launch {
+        delay(delayMillis)
+        if (repeatMillis > 0) {
+            while (true) {
+                hlsVideoPlayer?.let {
+                    Logger.d("javad", "player is counting ... ")
+                    if (it.isPlaying) {
+                        totalWatchedTime += 1
+                        halfDurationOfVideo?.let { halfDurationOfVideo ->
+                            hlsVideoPlayer?.currentPosition?.let { currentPosition ->
+                                if (!hasAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
+                                    publishMiddleViewEvent()
+                                }
+
+                            }
+
+                        }
+                    }
+                }
+
+                delay(repeatMillis)
+            }
+        }
+    }
+
+    fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
 
 
     /**
@@ -376,6 +557,7 @@ class SingleVideoViewModel @Inject constructor(
             }
             sendIsBoughtSubscription()
             if (::videoModel.isInitialized) {
+                setVideo(videoModel)
                 setVideo(videoModel)
             } else {
                 entityId?.let {
@@ -413,15 +595,20 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                favouriteRepositoryUseCase.addToFavourites(videoModel.entityId, videoModel.postId)
+                favouriteRepositoryUseCase.addToFavourites(
+                    videoModel.entityId,
+                    videoModel.postId
+                )
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     favouriteRepositoryUseCase.insertFav(videoModel.postId)
                     sendClickOnFave(title = getVideoTitle())
-                    messageEvent.value = MessageEvent(textRes = R.string.video_added_to_favourite)
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.video_added_to_favourite)
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -434,6 +621,7 @@ class SingleVideoViewModel @Inject constructor(
                     videoModel.isFaved = true
                     favedStateSwitched.value = true
                 }
+
                 false -> {
                     videoModel.isFaved = false
                     favedStateSwitched.value = false
@@ -459,6 +647,7 @@ class SingleVideoViewModel @Inject constructor(
                     videoModel.isFaved = false
                     favedStateSwitched.value = false
                 }
+
                 is Result.Error -> handleError(result.error)
             }
         }
@@ -475,6 +664,17 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
+    fun publishMiddleViewEvent() {
+        if (!publishMiddleSent) {
+            publishMiddleSent = true
+            publishMiddleJob = viewModelScope.launch {
+                delay(2000)
+                Log.d("playertest", "publishMiddleViewEvent: ")
+                videoRepositoryUseCase.publishMiddleViewEvent(videoModel.entityId)
+            }
+        }
+    }
+
     fun sendOpenSubscriptionFromSinglePage() {
         eventManager.openSubscriptionFromSinglePage()
 
@@ -484,12 +684,20 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnFave(title)
     }
 
+    fun sendEndVideoEvent() {
+        eventManager.videoEndEvent()
+    }
+
+    fun sendEndAdsEvent(videoHash: String) {
+        eventManager.endAdsSinglePage(videoHash)
+    }
+
     fun sendClickOnShare() {
         eventManager.clickOnShare(getVideoTitle())
     }
 
-    fun sendClickOnVideo(title: String , type:ProductType) {
-        eventManager.clickOnVideo(title,type)
+    fun sendClickOnVideo(title: String, type: ProductType) {
+        eventManager.clickOnVideo(title, type)
     }
 
     private fun sendIsBoughtSubscription() {
@@ -498,6 +706,160 @@ class SingleVideoViewModel @Inject constructor(
 
     private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
+    }
+
+    fun sendClickOnDownloadIcon(name: String) {
+        eventManager.clickOnDownloadIconSinglePage(name)
+    }
+
+    fun sendClickOnSkippIcon(videoHash: String) {
+        eventManager.clickOnSkippAdsSinglePage(videoHash)
+    }
+
+    fun sendClickOnAdsLink(link: String) {
+        eventManager.clickOnAdsLinkSinglePage(link)
+    }
+
+    fun sendClickOnYesPremiumTimeDialog() {
+        eventManager.clickOnYesPremiumTimeDialog()
+    }
+
+    fun sendClickOnNoPremiumTimeDialog() {
+        eventManager.clickOnNoPremiumTimeDialog()
+    }
+
+    fun sendClickOnYesPremiumDownloadDialog() {
+        eventManager.clickOnYesPremiumDownloadDialog()
+    }
+
+    fun sendClickOnNoPremiumDownloadDialog() {
+        eventManager.clickOnNoPremiumDownloadDialog()
+    }
+
+    fun sendClickOnRelatedVideo() {
+        eventManager.clickOnRelatedVideo()
+    }
+
+
+    fun releaseExo() {
+        hlsVideoPlayer?.release()
+    }
+
+    fun getDownloadDetail() {
+        viewModelScope.launch(Dispatchers.IO) {
+
+            isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
+
+            when (val result =
+                downloadRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
+                is Result.Success -> {
+                    result.data.let {
+                        Log.d(
+                            "DownloadHelper",
+                            "result is : ${it.progressiveLink} ,  ${it.size}  , ${it.videoHash}"
+                        )
+                        downloadVideoSize = it.size
+                        videoDownloadLink.postValue(it.progressiveLink)
+
+                    }
+                }
+
+                is Result.Error -> {
+                    Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
+                    videoDownloadLink.postValue(null)
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                        }
+
+                        Error.AccessDenied -> {
+                            needDownloadPremiumService.postValue(true)
+                        }
+
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+
+    fun saveVideoModel(videoModel: Video) {
+        viewModelScope.launch(Dispatchers.IO) {
+            downloadRepositoryUseCase.saveVideo(videoModel)
+        }
+    }
+
+    fun isVideoExistInDownloadList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            isVideoExitInDB.postValue(downloadRepositoryUseCase.isVideoExist(videoModel.entityId))
+        }
+    }
+
+    fun isExistNotCompletedVideo() {
+        viewModelScope.launch(Dispatchers.IO) {
+
+        }
+    }
+
+    fun isDownloaded(entityId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isDownloadedVideo.postValue(downloadRepositoryUseCase.isDownloadedVideo(entityId))
+        }
+    }
+
+    fun getSavedMobileNumber() = profileRepositoryUseCase.getSavedMobileNumber()
+
+    /**
+     * update subscription status each time main opens
+     */
+
+    private fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+                is Result.Success -> {
+                    hasPremiumService.value = result.data > 0
+                }
+
+                is Result.Error -> {
+                    hasPremiumService.value = false
+                }
+            }
+        }
+    }
+
+    fun getNextVideo() {
+        when (activityType) {
+            SingleActivityType.ONLINE -> {
+                if (hasAdVideo) {
+                    if (isVideoStreamInitialized) {
+                        sendEndAdsEvent(hlsStream.value!!.videoHash)
+                        viewModelScope.launch {
+//                            delay(1500)
+                            hasAdVideo = false
+                        }
+                        hlsStream.value = videoStream
+
+                    }
+                } else {
+                    // play next video
+                    sendEndVideoEvent()
+                    getNextVideoData(videoModel.entityId)
+                }
+            }
+
+            SingleActivityType.OFFLINE -> {
+                viewModelScope.launch(Dispatchers.IO) {
+                    downloadRepositoryUseCase.getNextPlayingVideo(videoModel.entityId)?.let {
+                        withContext(Dispatchers.Main) {
+                            setVideo(it.toPresentation())
+                        }
+                    }
+                }
+            }
+        }
     }
 
 

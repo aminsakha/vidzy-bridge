@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -113,7 +114,6 @@ class LoginViewModel @Inject constructor(
         getAvatarsFromServer()
 
         isActivatedFreePlan = false
-
     }
 
     private fun getFirebaseToken() {
@@ -299,6 +299,50 @@ class LoginViewModel @Inject constructor(
         errorEvent.value = ErrorEvent(text = "")
     }
 
+
+    /**
+     * Get dependent user and check if the new login flow is enabled or not
+     */
+    fun getDependentUsers() {
+        if (!isMobileNumberValid())
+            return
+
+        if (isLoading())
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val result = mobileNumber.let {
+                authRepositoryUseCase.getDependentUsers(mobileNumber = it)
+            }.also { stopLoading() }) {
+                is Result.Success -> {
+                    sendMobileNumberEvent()
+                    if (result.data.isNullOrEmpty()) {
+                        showEnterUserData()
+                    } else {
+                        dependentUsers.value = result.data.map { dependentUser ->
+                            dependentUser.toPresentation()
+                        }.toMutableList()
+
+                        showDependentUsersLogin()
+                    }
+                }
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.TestUser -> {
+                            // show successful login
+                            stopLoading()
+                            showSuccessLogin()
+                        }
+                        else -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Get children of parent in the new login flow
      */
@@ -347,7 +391,6 @@ class LoginViewModel @Inject constructor(
             return
 
         startLoading()
-        sendUserInfoEvent()
         addNewChild(context)
 
     }
@@ -367,6 +410,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
                     if (result.data)
                         isActivatedFreePlan = true
+                    sendUserInfoEvent()
                     showSuccessLogin()
                 }
                 is Result.Error -> {
@@ -415,10 +459,9 @@ class LoginViewModel @Inject constructor(
 
         startListeningForOtp.value = true
         requestOtpForParent(mobileNumber)
-
     }
 
-    private fun requestOtpForParent(parentPhoneNumber: String) {
+    fun requestOtpForParent(parentPhoneNumber: String) {
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)) {
@@ -561,7 +604,10 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE , BuildConfig.FLAVOR)) {
+            when (val result = updateRepositoryUseCases.checkForUpdate(
+                BuildConfig.VERSION_CODE,
+                BuildConfig.FLAVOR
+            )) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
@@ -609,7 +655,14 @@ class LoginViewModel @Inject constructor(
 
     fun calculatePreviousState() {
         changeLoginState(LoginState.ENTER_PHONE_NUM)
+    }
 
+    fun sendClickOnNoUpdateDialog(){
+        eventManager.clickOnNoUpdateDialog()
+    }
+
+    fun sendClickOnYesUpdateDialog(){
+        eventManager.clickOnYesUpdateDialog()
     }
 
 }
