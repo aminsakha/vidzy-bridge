@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
@@ -369,6 +370,58 @@ class VideoDataSource @Inject constructor(
             }
         }
     }
+
+    /**
+     * Download
+     */
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
+        return when (val response =
+            videoApiService.downloadRequest(entityId, videoQuality)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { item ->
+                    return vidzyPreferences.userToken?.let {
+                        Result.Success(item.toDomain(it))
+                    } ?: kotlin.run {
+                        Result.Error(Error.NotLoggedIn)
+                    }
+                }
+                Result.Error(Error.Unknown)
+            }
+
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+                }
+            }
+
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun publishDownloadEvent(entityId: Long): Result<Unit> {
+        return when (val result = videoApiService.publishDownloadEvent(entityId)) {
+            is NetworkResponse.Success -> {
+                Logger.d(
+                    "vidzyDownload",
+                    "publishDownloadEvent success"
+                )
+                Result.Success(Unit)
+            }
+
+            else -> {
+                Logger.d(
+                    "vidzyDownload",
+                    "publishDownloadEvent failed"
+                )
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     /**
      * Films

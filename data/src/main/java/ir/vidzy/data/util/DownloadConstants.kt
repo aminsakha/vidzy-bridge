@@ -7,8 +7,8 @@ object DownloadConstants {
      * constants
      */
     const val DOWNLOAD_TRY_AGAIN_MAX_COUNTER = 5
-    const val DOWNLOAD_RANGE = 500000
-    const val DOWNLOAD_SAVE_RANGE = DOWNLOAD_RANGE * 10
+    const val DOWNLOAD_RANGE = 499000
+    const val DOWNLOAD_SAVE_RANGE = DOWNLOAD_RANGE * 5
 
 
 

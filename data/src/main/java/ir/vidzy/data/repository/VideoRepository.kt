@@ -72,6 +72,13 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getVideoStreamState(videoHash)
     }
 
+    override suspend fun downloadRequest(
+        entityId: Long,
+        videoQuality: Int
+    ): Result<DownloadStream> {
+        return videoDataSource.downloadRequest(entityId,videoQuality)
+    }
+
     override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
         return videoDataSource.getFilmsBanners()
     }
@@ -97,5 +104,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         flavor: String): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId, flavor)
     }
+
+
 }
 

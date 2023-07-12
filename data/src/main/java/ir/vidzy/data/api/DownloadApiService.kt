@@ -10,24 +10,11 @@ import retrofit2.http.*
 
 interface DownloadApiService {
 
-
     @GET
     suspend fun downloadNewChunk(
         @Url url: String, @Header("Range") range: String, @Header("_token_") token: String
     ):ResponseBody
 
 
-    @NeedAuthentication
-    @GET("api/stream/download-request")
-    suspend fun downloadRequest(
-        @Query("entityId") entityId: Long,
-        @Query("videoQuality") videoQuality: Int
-    ): GenericResponse<DownloadItem>
 
-    @UseGuestToken
-    @NeedAuthentication
-    @POST("api/product/publishDownloadEvent")
-    suspend fun publishDownloadEvent(
-        @Query("entityId") entityId: Long,
-    ): GenericResponse<Unit>
 }

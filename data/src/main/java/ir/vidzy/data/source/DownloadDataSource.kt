@@ -1,5 +1,6 @@
 package ir.vidzy.data.source
 
+import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.DownloadApiService
 import ir.vidzy.data.db.dao.VideoDAO
@@ -22,7 +23,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.ResponseBody
 import retrofit2.HttpException
+import retrofit2.Response
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -38,32 +43,6 @@ class DownloadDataSource @Inject constructor(
     /**
      * api service
      */
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
-        return when (val response =
-            downloadApiService.downloadRequest(entityId, videoQuality)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    return vidzyPreferences.userToken?.let {
-                        Result.Success(item.toDomain(it))
-                    } ?: kotlin.run {
-                        Result.Error(Error.NotLoggedIn)
-                    }
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
 
     fun performDownloadVideo(
         video: Video, offset: Int, range: Int
@@ -99,6 +78,15 @@ class DownloadDataSource @Inject constructor(
                         vidzyPreferences.userToken!!
                     ).byteStream().readBytes()
 
+                if (response.size < range) {
+                    throw HttpException(
+                        Response.error<ResponseBody>(
+                            LINK_NOT_FOUND, ResponseBody.create(
+                                "plain/text".toMediaTypeOrNull(), "some content"
+                            )
+                        )
+                    )
+                }
 
                 downloadRetryCounter = 0
                 resultArrays = resultArrays.plus(response)
@@ -136,7 +124,7 @@ class DownloadDataSource @Inject constructor(
 
                     val resul = updateDownloadVideoAsDownloaded(downloadingVideo)
                     if (resul) {
-                        publishDownloadEvent(video.entityId)
+                        videoDataSource.publishDownloadEvent(video.entityId)
                         getNextDownloadingVideo()?.let {
                             Logger.d(
                                 "vidzyDownload",
@@ -195,6 +183,7 @@ class DownloadDataSource @Inject constructor(
                                         "vidzyDownload",
                                         "refreshTokenAndContinueDownloading Success , token is :  ${result.data}"
                                     )
+                                    delay(2000)
                                     continue
                                 }
 
@@ -216,7 +205,7 @@ class DownloadDataSource @Inject constructor(
 
                         LINK_NOT_FOUND -> {
                             when (val result =
-                                downloadRequest(
+                                videoDataSource.downloadRequest(
                                     downloadingVideo!!.entityId,
                                     240
                                 )) {
@@ -266,26 +255,6 @@ class DownloadDataSource @Inject constructor(
                         emit(Result.Error(Error.FinishDownload))
                     }
                 }
-            }
-        }
-    }
-
-    suspend fun publishDownloadEvent(entityId: Long): Result<Unit> {
-        return when (val result = downloadApiService.publishDownloadEvent(entityId)) {
-            is NetworkResponse.Success -> {
-                Logger.d(
-                    "vidzyDownload",
-                    "publishDownloadEvent success"
-                )
-                Result.Success(Unit)
-            }
-
-            else -> {
-                Logger.d(
-                    "vidzyDownload",
-                    "publishDownloadEvent failed"
-                )
-                Result.Error(Error.Unknown)
             }
         }
     }

@@ -15,6 +15,7 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SingleVideoActivity
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -88,7 +89,7 @@ class SingleVideoViewModel @Inject constructor(
     val isDownloadedVideo: MutableLiveData<Boolean> = MutableLiveData()
 
     var videoDownloadLink: MutableLiveData<String?> = MutableLiveData()
-    var downloadVideoSize: Int = 0
+    var downloadVideoSize: Long = 0
 
     private enum class SingleActivityType { ONLINE, OFFLINE }
 
@@ -751,7 +752,7 @@ class SingleVideoViewModel @Inject constructor(
             isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
 
             when (val result =
-                downloadRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
+                videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
                 is Result.Success -> {
                     result.data.let {
                         Log.d(
