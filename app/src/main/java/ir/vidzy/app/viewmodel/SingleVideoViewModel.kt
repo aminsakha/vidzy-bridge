@@ -751,8 +751,11 @@ class SingleVideoViewModel @Inject constructor(
 
             isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
 
+            videoIsLoading.postValue(true)
             when (val result =
-                videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240)) {
+                videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240).also {
+                    videoIsLoading.postValue(false)
+                }) {
                 is Result.Success -> {
                     result.data.let {
                         Log.d(
