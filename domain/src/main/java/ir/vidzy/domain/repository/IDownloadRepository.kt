@@ -43,8 +43,4 @@ interface IDownloadRepository {
 
     fun performDownloadVideo(video: Video,offset: Int, range: Int):Flow<Result<DownloadVideo>>
 
-    suspend fun publishDownloadEvent(entityId: Long) : Result<Unit>
-
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
-
 }

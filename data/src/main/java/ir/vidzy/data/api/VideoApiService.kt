@@ -179,6 +179,24 @@ interface VideoApiService {
         @Query("videoHash") videoHash: String
     ): GenericResponse<StreamStateItem>
 
+    /**
+     * Download
+     */
+
+    @NeedAuthentication
+    @GET("api/stream/download-request")
+    suspend fun downloadRequest(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") videoQuality: Int
+    ): GenericResponse<DownloadItem>
+
+    @UseGuestToken
+    @NeedAuthentication
+    @POST("api/product/publishDownloadEvent")
+    suspend fun publishDownloadEvent(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<Unit>
+
 
     /**
      * Films

@@ -534,6 +534,8 @@ class SingleVideoActivity : BaseActivity() {
                         )
                     )
 
+                    Toaster.message(this, getString(R.string.single_download_is_started), Toast.LENGTH_LONG)
+
                     startForegroundService(downloadIntent)
                 }
             } ?: kotlin.run {
