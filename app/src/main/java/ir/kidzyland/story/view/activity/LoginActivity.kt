@@ -17,6 +17,7 @@ import ir.kidzyland.story.view.fragment.*
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
+import kotlinx.android.synthetic.main.activity_login_intro.*
 
 
 @AndroidEntryPoint
@@ -74,12 +75,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             btnBack.setStoryClickListener {
                 onBackPressed()
             }
+
+            info_btnLoginAction.setStoryClickListener {
+                loginInfoParent.gone()
+                viewModel.showEnterPhoneNum()
+            }
         }
     }
 
     private fun initObserver() {
         viewModel.currentState.observe(this) { loginState ->
             when (loginState) {
+                LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
                 LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
                 LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
@@ -183,6 +190,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
      * Fragments
      */
 
+    private fun showLoginInfo() {
+        binding.apply {
+            loginInfoParent.show()
+        }
+    }
+
     private fun showEnterMobileFragment() {
         binding.title.fade()
         binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
@@ -239,7 +252,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun handleBackPressed() {
         when {
-            viewModel.isEnterPhoneNumState() -> {
+            viewModel.isLoginInfoState() -> {
                 showMainActivity()
             }
             else -> {

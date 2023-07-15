@@ -116,6 +116,12 @@
     <item name="login_left_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="login_right_guideline_percent" format="float" type="dimen">0.85</item>
 
+    <!--Login_info-->
+    <item name="login_info_top_guideline_percent" format="float" type="dimen">0.08</item>
+    <item name="login_info_bottom_guideline_percent" format="float" type="dimen">0.8</item>
+    <item name="login_info_left_guideline_percent" format="float" type="dimen">0.02</item>
+    <item name="login_info_right_guideline_percent" format="float" type="dimen">0.98</item>
+
     <!--Single-->
     <item name="single_top_guideline_percent" format="float" type="dimen">0.08</item>
     <item name="single_bottom_guideline_percent" format="float" type="dimen">0.8</item>

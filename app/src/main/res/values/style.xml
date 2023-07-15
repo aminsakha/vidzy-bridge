@@ -148,12 +148,14 @@
 
     <style name="GuideLine.RightDialog_">
         <item name="android:orientation">vertical</item>
-        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_bottom_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_bottom_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.LeftDialog_">
         <item name="android:orientation">vertical</item>
-        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_medium_top_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Top.Dialog">
@@ -235,7 +237,6 @@
     </style>
 
 
-
     <!--Button-->
     <style name="Button">
         <item name="android:layout_height">@dimen/primary_btn_height</item>
@@ -256,6 +257,10 @@
 
     <style name="Button.Primary">
         <item name="android:background">@drawable/bg_button_primary</item>
+    </style>
+
+    <style name="Button.Primary.square">
+        <item name="android:background">@drawable/bg_accept_confirm_dialog</item>
     </style>
 
     <style name="Button.Primary.NoData">
@@ -399,8 +404,6 @@
     </style>
 
     <!--Login-->
-
-    <!--Login-->
     <style name="GuideLine.Top.Login">
         <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
     </style>
@@ -415,6 +418,24 @@
 
     <style name="GuideLine.Left.Login">
         <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
+    </style>
+
+    <!--Login_info-->
+    <style name="GuideLine.Top.Login.info">
+        <item name="layout_constraintGuide_percent">@dimen/login_info_top_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Bottom.Login.info">
+        <item name="layout_constraintGuide_percent">@dimen/login_info_bottom_guideline_percent
+        </item>
+    </style>
+
+    <style name="GuideLine.Right.Login.info">
+        <item name="layout_constraintGuide_percent">@dimen/login_info_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Login.info">
+        <item name="layout_constraintGuide_percent">@dimen/login_info_left_guideline_percent</item>
     </style>
 
 

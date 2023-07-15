@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/loginInfoParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/appCompatImageView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        app:srcCompat="@drawable/bg_login_info" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/info_topGuideline"
+        style="@style/GuideLine.Top.Login.info" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/info_bottomGuideline"
+        style="@style/GuideLine.Bottom.Login.info" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/info_leftGuideline"
+        style="@style/GuideLine.Left.Login.info" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/info_rightGuideline"
+        style="@style/GuideLine.Right.Login.info" />
+
+
+    <LinearLayout
+        android:id="@+id/info_loginContentFrameParent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_login_page"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toTopOf="@id/info_bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@id/info_rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/info_leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/info_topGuideline">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/margin_padding_xLarge"
+            android:layout_marginTop="@dimen/margin_padding_xLarge"
+            android:layout_weight="0.35"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_login_info" />
+
+        <ScrollView
+            android:id="@+id/info_parent"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.65"
+            android:padding="12dp"
+            android:scrollbars="vertical">
+
+            <TextView
+                android:id="@+id/info_loginContentFrame"
+                style="@style/Text.White.Bold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="12dp"
+                android:gravity="right"
+                android:lineSpacingExtra="4dp"
+                android:paddingBottom="32dp"
+                android:text="@string/login_info_text"
+                android:textSize="16dp" />
+
+        </ScrollView>
+
+    </LinearLayout>
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/info_btnLoginActionParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintBottom_toBottomOf="@id/info_bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/info_loginContentFrameParent"
+        app:layout_constraintStart_toStartOf="@+id/info_loginContentFrameParent"
+        app:layout_constraintTop_toBottomOf="@id/info_bottomGuideline">
+
+        <TextView
+            android:id="@+id/info_btnLoginAction"
+            style="@style/Button.Primary.square"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:text="@string/login_im_new_user" />
+    </com.gigamole.library.ShadowLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/noLoginInfoText"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/margin_padding_xLarge"
+        android:paddingTop="@dimen/margin_padding_xTiny"
+        android:paddingRight="@dimen/margin_padding_xLarge"
+        android:paddingBottom="@dimen/margin_padding_xTiny"
+        android:text="پخش قصه بدون ثبت نام (3)"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/info_bottomGuideline" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
