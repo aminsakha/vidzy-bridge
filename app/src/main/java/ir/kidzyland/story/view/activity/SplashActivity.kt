@@ -30,8 +30,6 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
- //       initViews()
     }
 
     override fun onStart() {
@@ -65,19 +63,26 @@ class SplashActivity : AppCompatActivity() {
                         super.onAnimationEnd(animation)
                         lifecycleScope.launch {
 //                            delay(1000)
-                            startMainActivity()
+
+                            if (viewModel.isOnBoardingPageHasShown())
+                                startMainActivity()
+                            else
+                                startOnBoardingActivity()
                         }
                     }
                 })
             }
         }
+    }
 
-
+    private fun startOnBoardingActivity() {
+        startActivity(Intent(this@SplashActivity, OnBoardingActivity::class.java))
+        viewModel.setOnBoardingPageHasShown(true)
+        finish()
     }
 
     private fun startMainActivity() {
         startActivity(Intent(this@SplashActivity, MainActivity::class.java))
         finish()
     }
-
 }
