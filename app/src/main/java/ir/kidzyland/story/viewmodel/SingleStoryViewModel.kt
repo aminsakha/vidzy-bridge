@@ -78,6 +78,7 @@ class SingleStoryViewModel @Inject constructor(
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
+    val showInfoIcon: MutableLiveData<Boolean> = MutableLiveData()
     var sliders: MutableLiveData<List<String>> = MutableLiveData()
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
@@ -234,7 +235,6 @@ class SingleStoryViewModel @Inject constructor(
             }
         }
     }
-
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
@@ -500,9 +500,32 @@ class SingleStoryViewModel @Inject constructor(
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
 
-    /**
-     * Get story's hash
-     */
+    fun getStoryInfo(): String {
+        var info = ""
+
+        storyModel.author?.let {
+            info += "نویسنده: ${storyModel.author}\n"
+        }
+        storyModel.editor?.let {
+            info += "ویراستار: ${storyModel.editor}\n"
+        }
+        storyModel.translator?.let {
+            info += "مترجم: ${storyModel.translator}\n"
+        }
+        storyModel.illustrator?.let {
+            info += "تصویرگر: ${storyModel.illustrator}\n"
+        }
+        storyModel.soundDesigner?.let {
+            info += "طراح صدا و تدوین\u200cگر: ${storyModel.soundDesigner}\n"
+        }
+        storyModel.narrators?.let {
+            info += "گویندگان: ${storyModel.narrators}\n"
+        }
+        storyModel.aboutStory?.let {
+            info += "\nدرباره قصه: \n${storyModel.aboutStory}"
+        }
+        return info
+    }
 
     fun getStory() {
         slideIsLoading.value = true
@@ -518,6 +541,7 @@ class SingleStoryViewModel @Inject constructor(
             }.also {
                 story.value = storyModel
                 showTextIcon.value = (!TextUtils.isEmpty(storyModel.text))
+                showInfoIcon.value = (!TextUtils.isEmpty(getStoryInfo()))
             }
 
             slideIsLoading.value = false
@@ -536,6 +560,7 @@ class SingleStoryViewModel @Inject constructor(
 
                         story.value = result.data.toPresentation()
                         showTextIcon.postValue(!TextUtils.isEmpty(result.data.text))
+                        showInfoIcon.postValue(!TextUtils.isEmpty(getStoryInfo()))
                     }
 
                     is Result.Error -> {

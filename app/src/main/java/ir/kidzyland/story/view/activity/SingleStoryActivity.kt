@@ -33,41 +33,20 @@ import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
+import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.disableKeepScreenOn
-import ir.kidzyland.story.view.utils.extension.fade
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.htmlToString
-import ir.kidzyland.story.view.utils.extension.isFade
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVisible
-import ir.kidzyland.story.view.utils.extension.keepScreenOn
-import ir.kidzyland.story.view.utils.extension.loadStoryImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
-import ir.kidzyland.story.view.utils.extension.toSeconds
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import kotlinx.android.synthetic.main.activity_single_story.btnDownload
-import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
-import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
-import kotlinx.android.synthetic.main.player_control_view.exo_duration
-import kotlinx.android.synthetic.main.player_control_view.view.exo_play
-import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.android.synthetic.main.activity_single_story.*
+import kotlinx.android.synthetic.main.player_control_view.*
+import kotlinx.android.synthetic.main.player_control_view.view.*
+import kotlinx.coroutines.*
 import java.io.File
-import java.util.Timer
+import java.util.*
 import kotlin.math.roundToInt
 
 
@@ -98,6 +77,7 @@ class SingleStoryActivity : BaseActivity() {
     private val viewModel: SingleStoryViewModel by viewModels()
     private var backedOnce = false
     private var storyHasText = false
+    private var storyHasInfo = false
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
@@ -208,10 +188,13 @@ class SingleStoryActivity : BaseActivity() {
             storyTitle.text = viewModel.getStoryTitle()
 
             btnStoryText.setStoryClickListener {
-                animateStoryTextParent()
-                toggleShowingPlayMode(true)
-                createDelayForHidingSlider()
+                showTextLayer(STORY_TEXT)
             }
+
+            btnStoryInfo.setStoryClickListener {
+                showTextLayer(STORY_INFO)
+            }
+
             storyText.movementMethod = ScrollingMovementMethod()
 
             btnBack.setStoryClickListener {
@@ -278,6 +261,67 @@ class SingleStoryActivity : BaseActivity() {
         updateSeekBarPlayer()
     }
 
+    var selecTedType: TextType? = null
+    private fun showTextLayer(textType: TextType) {
+
+        if (binding.storyTextParent.isVisible() && selecTedType == textType) {
+            animateStoryTextParent()
+            toggleShowingPlayMode(true)
+            createDelayForHidingSlider()
+
+            selecTedType = null
+
+        }else if (binding.storyTextParent.isVisible()){
+            when (textType) {
+                STORY_INFO -> {
+                    if (!TextUtils.isEmpty(viewModel.getStoryInfo())) {
+
+                        Log.d("INFO_TEXT",viewModel.getStoryInfo())
+
+                        viewModel.getStoryInfo().let { info ->
+                            binding.storyText.text = info
+                        }
+                    }
+                }
+
+                STORY_TEXT -> {
+                    if (!TextUtils.isEmpty(viewModel.getStoryText())) {
+                        viewModel.getStoryText()?.let { text ->
+                            binding.storyText.text = text.htmlToString()
+                        }
+                    }
+                }
+            }
+
+            selecTedType = textType
+
+        }else {
+            animateStoryTextParent()
+            toggleShowingPlayMode(true)
+            createDelayForHidingSlider()
+
+            when (textType) {
+                STORY_INFO -> {
+                    if (!TextUtils.isEmpty(viewModel.getStoryInfo())) {
+                        viewModel.getStoryInfo().let { info ->
+                            binding.storyText.text = info
+                        }
+                    }
+                }
+
+                STORY_TEXT -> {
+                    if (!TextUtils.isEmpty(viewModel.getStoryText())) {
+                        viewModel.getStoryText()?.let { text ->
+                            binding.storyText.text = text.htmlToString()
+                        }
+                    }
+                }
+            }
+
+            selecTedType = textType
+        }
+    }
+
     private fun downloadAndSaveStory() {
 
         viewModel.saveStoryModel()
@@ -339,7 +383,6 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-
     private fun setStory(story: StoryModel?) {
         story?.let {
             createDelayForHidingSlider()
@@ -349,11 +392,11 @@ class SingleStoryActivity : BaseActivity() {
 
             checkAlignment()
 
-            if (!TextUtils.isEmpty(viewModel.getStoryText())) {
-                viewModel.getStoryText()?.let { text ->
-                    binding.storyText.text = text.htmlToString()
-                }
-            }
+//            if (!TextUtils.isEmpty(viewModel.getStoryText())) {
+//                viewModel.getStoryText()?.let { text ->
+//                    binding.storyText.text = text.htmlToString()
+//                }
+//            }
 
             // set image to background
             val picture = viewModel.storyModel.previewImage
@@ -634,6 +677,11 @@ class SingleStoryActivity : BaseActivity() {
             storyHasText = showTextIcon
             if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
         }
+
+        viewModel.showInfoIcon.observe(this) { showInfoIcon ->
+            storyHasInfo = showInfoIcon
+            if (showInfoIcon) binding.btnStoryInfo.show() else binding.btnStoryInfo.gone()
+        }
     }
 
     private fun showSuggestedStories() {
@@ -698,6 +746,9 @@ class SingleStoryActivity : BaseActivity() {
             if (storyHasText) {
                 binding.btnStoryText.show()
             }
+            if (storyHasInfo) {
+                binding.btnStoryInfo.show()
+            }
             if (viewModel.isDownloadReady()) {
                 binding.btnDownload.show()
             }
@@ -713,6 +764,10 @@ class SingleStoryActivity : BaseActivity() {
             }
             if (storyHasText) {
                 binding.btnStoryText.hide()
+            }
+
+            if (storyHasInfo) {
+                binding.btnStoryInfo.gone()
             }
         }
         removeSystemUi(window)
@@ -765,5 +820,10 @@ class SingleStoryActivity : BaseActivity() {
             isPermitToRunTimer = true
             createDelayForHidingSlider()
         }
+    }
+
+    enum class TextType {
+        STORY_INFO,
+        STORY_TEXT
     }
 }
