@@ -683,6 +683,17 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
+    private fun sendFreeDownloadLimitReachedEvent(freeDownloadLimitCount: Int) {
+        storyModel.persianName?.let {
+            eventManager.freeDownloadLimitReachedEvent(
+                storyModel.entityId,
+                it,
+                freeDownloadLimitCount
+            )
+        }
+    }
+
+
     private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
@@ -741,6 +752,7 @@ class SingleStoryViewModel @Inject constructor(
 
         } else {
             showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
+            sendFreeDownloadLimitReachedEvent(downloadLicense.allowedCount)
         }
     }
 
