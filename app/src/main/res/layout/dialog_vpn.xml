@@ -30,7 +30,7 @@
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@mipmap/bg_vpn_dialog"
+        android:background="@drawable/bg_vpn_is_connected"
         android:padding="@dimen/dialog_stroke_width"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"

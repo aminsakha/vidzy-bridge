@@ -2,14 +2,18 @@ package ir.vidzy.app.util.extension
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
+import com.google.android.play.core.review.ReviewException
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.model.ReviewErrorCode
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -18,7 +22,9 @@ import ir.vidzy.app.view.widget.Toaster
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 
 fun Context.message(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
@@ -153,8 +159,6 @@ private fun getDateString(timeStamp: Long): String {
 /**
  * File Utils
  **/
-
-
 fun Context.getFilesDirFilesPath(): String? {
     return this.filesDir.path
 }
@@ -204,6 +208,55 @@ fun Context.getDownloadedBytes(videoHash: String): Long {
         file.length()
     } catch (e: java.lang.Exception) {
         0
+    }
+}
+
+/**
+ * call
+ */
+fun Context.callToNumber(phone: String) {
+    try {
+        val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))
+        this.startActivity(intent)
+    } catch (e: Exception) {
+        Logger.d(e.stackTraceToString())
+    }
+}
+
+/**
+ * Rate
+ */
+
+fun Context.giveMarketRate() {
+    when (BuildConfig.FLAVOR) {
+        "myket" -> {
+            val url = "myket://comment?id=" + "ir.vidzy.app.debug"
+            val intent = Intent()
+            intent.action = Intent.ACTION_VIEW
+            intent.data = Uri.parse(url)
+            this.startActivity(intent)
+
+        }
+
+        "bazaar" -> {
+            val url = "bazaar://details?id=" + "ir.vidzy.app.debug"
+            val intent = Intent(Intent.ACTION_EDIT)
+            intent.data = Uri.parse(url)
+            intent.setPackage("com.farsitel.bazaar")
+            this.startActivity(intent)
+        }
+
+        "playstore" -> {
+            val manager = ReviewManagerFactory.create(this)
+            manager.requestReviewFlow().addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    manager.launchReviewFlow(this as Activity, task.result)
+                } else {
+                    @ReviewErrorCode val reviewErrorCode =
+                        (task.exception as ReviewException).errorCode
+                }
+            }
+        }
     }
 }
 

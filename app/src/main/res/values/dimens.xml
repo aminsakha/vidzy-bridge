@@ -182,6 +182,7 @@
     <dimen name="home_main_menu_grid_left_padding">40dp</dimen>
     <dimen name="home_main_menu_category_image_size">80dp</dimen>
     <dimen name="home_main_menu_category_image_corner_size">40dp</dimen>
+
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">70dp</dimen>
     <dimen name="edit_profile_avatar_bg_corner_radios">27dp</dimen>
@@ -189,6 +190,7 @@
     <dimen name="edit_profile_avatar_tab_height">40dp</dimen>
     <dimen name="edit_profile_avatar_list_height">160dp</dimen>
     <dimen name="edit_profile_avatar_list_item_size">50dp</dimen>
+    <dimen name="edit_profile_progress_bar_thickness">6dp</dimen>
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>

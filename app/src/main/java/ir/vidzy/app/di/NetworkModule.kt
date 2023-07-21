@@ -155,4 +155,10 @@ object NetworkModule {
         return retrofit.create(CharacterApiService::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun provideRateApiService(retrofit: Retrofit): RateApiService {
+        return retrofit.create(RateApiService::class.java)
+    }
+
 }

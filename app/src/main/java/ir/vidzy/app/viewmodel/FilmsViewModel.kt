@@ -3,20 +3,26 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.FilmBannerModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.RateRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class FilmsViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val rateRepositoryUseCase: RateRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -27,12 +33,16 @@ class FilmsViewModel @Inject constructor(
 
     val films: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
 
+    val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
+
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val filmEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     init {
         resetData()
+        isUserAllowedToRate()
     }
+
 
     private fun resetData() {
 
@@ -61,6 +71,7 @@ class FilmsViewModel @Inject constructor(
                     }
 
                 }
+
                 is ir.vidzy.domain.base.Result.Error -> {
 
                 }
@@ -92,6 +103,7 @@ class FilmsViewModel @Inject constructor(
                         filmPageNum += 1
                     }
                 }
+
                 is ir.vidzy.domain.base.Result.Error -> {
                     handleNoSerials(result.error)
                 }
@@ -120,5 +132,33 @@ class FilmsViewModel @Inject constructor(
     fun sendClickOnFilmBanner() {
         eventManager.clickOnFilmBanner()
     }
+
+    /**
+     * Rate
+     */
+
+    private fun isUserAllowedToRate() {
+        viewModelScope.launch {
+            when (val result = rateRepositoryUseCase.isUserAllowedToRate(BuildConfig.FLAVOR)) {
+                is Result.Success -> {
+                    showRateDialog.value = result.data
+                }
+
+                is Result.Error -> {
+                    showRateDialog.value = false
+                    Logger.d(result.error.toString())
+                }
+            }
+        }
+    }
+
+    fun setDontShowDate(){
+        rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
+    }
+
+    fun setRememberMeDate(){
+        rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
+    }
+
 
 }

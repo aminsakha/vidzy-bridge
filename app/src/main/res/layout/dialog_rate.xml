@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:alpha="0"
+    android:background="@color/dialog_back_color"
+    tools:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left.Dialog.Fit" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right.Dialog.Fit" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top.Dialog.Fit" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom.Dialog.Fit" />
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/promotionContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_rate_dialog"
+        android:padding="@dimen/dialog_stroke_width"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnClose"
+            app:ib_icon="@drawable/ic_close"
+            style="@style/ImageButton"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:padding="@dimen/margin_padding_tiny"/>
+
+        <TextView
+            android:id="@+id/dialogTitle"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_dialog"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:layout_marginRight="@dimen/margin_padding_dialog"
+            android:fontFamily="@font/pelak_bold"
+            android:gravity="center|center_vertical"
+            android:orientation="vertical"
+            android:text="@string/dialog_rate_tittle"
+            android:textSize="@dimen/text_size_xNormal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <TextView
+            android:id="@+id/dialogDescription"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_xxxLarge"
+            android:layout_marginRight="@dimen/margin_padding_xxxLarge"
+            android:fontFamily="@font/pelak"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:text="@string/dialog_rate_description"
+            android:textColor="@color/white"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
+
+            />
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/dontShowCheckBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleX="1.40"
+            android:scaleY="1.40"
+            android:buttonTint="@color/green_500"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            app:layout_constraintBottom_toTopOf="@+id/btnRememberMe"
+            app:layout_constraintRight_toRightOf="@+id/btnRememberMe"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dialog_rate_dont_show"
+            android:textColor="@color/white"
+            android:textSize="@dimen/text_size_small"
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:fontFamily="@font/pelak_bold"
+            app:layout_constraintRight_toLeftOf="@+id/dontShowCheckBox"
+            app:layout_constraintTop_toTopOf="@+id/dontShowCheckBox"
+            app:layout_constraintBottom_toBottomOf="@+id/dontShowCheckBox"/>
+
+        <TextView
+            android:id="@+id/btnRememberMe"
+            style="@style/Button.Primary.NoData"
+            android:text="@string/dialog_remember_me_btn"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintLeft_toRightOf="@+id/btnAction"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+
+        <TextView
+            android:id="@+id/btnAction"
+            style="@style/Button.Primary.NoData"
+            android:fontFamily="@font/pelak_bold"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:text="@string/dialog_action_go_btn"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/btnRememberMe"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+

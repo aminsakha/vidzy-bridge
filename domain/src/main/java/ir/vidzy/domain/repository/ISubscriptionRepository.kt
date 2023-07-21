@@ -8,6 +8,7 @@ interface ISubscriptionRepository {
     fun saveSubscriptionTimeEnds(milliSeconds: Long)
 
     fun getSubscriptionTimeEnds(): Long
+    fun getSubscriptionPlanPercentage(): Int
 
     fun hasSubscription(): Boolean
 

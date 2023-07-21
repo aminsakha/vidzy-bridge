@@ -120,7 +120,7 @@
     <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسم وارد کنی</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
-    <string name="dialog_update_profile_no_subscription">اشتراک نداری :(</string>
+    <string name="dialog_update_profile_no_subscription">اشتراک ویدزی بخر، یه دنیا کارتون ببین</string>
     <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
 
@@ -179,7 +179,7 @@
     <string name="subscription_time_less_than_hour">کمتر از یک ساعت از زمان اشتراکت مونده</string>
     <string name="subscription_time_less_than_day">کمتر از یک روز از زمان اشتراکت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
-    <string name="subscription_time_left">اشتراک فعال تا %s</string>
+    <string name="subscription_time_left">  %s مانده تا پایان اشتراک </string>
     <string name="subscription_voucher_title">کد تخفیف : </string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
@@ -261,6 +261,18 @@
     <!--vpn dialog -->
     <string name="dialog_vpn_tittle">فیلترشکنت وصله ):</string>
     <string name="dialog_vpn_description">برای استفاده از اینترنت نیم بها باید فیلتر شکنتو قطع کنی</string>
+
+    <!--support dialog -->
+    <string name="dialog_support_tittle">پشتیبانی</string>
+    <string name="dialog_support_description">هر سوالی داری از ما بپرس</string>
+    <string name="dialog_support_call_support">تماس با پشتیبانی</string>
+
+    <!--rate dialog-->
+    <string name="dialog_rate_tittle">از ویدزی خوشت اومده (:</string>
+    <string name="dialog_rate_description">نظرت درباره ویدزی برای ما خیلی ارزشمنده. منتظر امتیاز دادنت هستیم</string>
+    <string name="dialog_remember_me_btn">الان نه </string>
+    <string name="dialog_action_go_btn">برو بریم</string>
+    <string name="dialog_rate_dont_show">فعلا به من نشون نده</string>
 
 
 </resources>

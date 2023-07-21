@@ -193,5 +193,33 @@ object DialogManager {
         )
     }
 
+    fun showSupportDialog(
+        context: Context,
+        onAction: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            SupportDialog().setValues(
+                onAction,
+            ), ""
+        )
+    }
+
+    fun showRateDialog(
+        context: Context,
+        onGoAction: () -> Unit,
+        onRememberMe: () -> Unit,
+        onDontShowAction: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            RateDialog().setValues(
+                onGoAction,
+                onRememberMe,
+                onDontShowAction
+            ), ""
+        )
+    }
+
 
 }

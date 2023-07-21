@@ -220,12 +220,17 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
+    fun getSubscriptionPlanPercentage() = subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
 
+
+    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
+
+    /**
+     * event
+     */
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }
-
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
 
 }
