@@ -157,7 +157,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      * Update
      */
     var onBoardingPageHasShown: Boolean
-        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, true)
+        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, false)
         set(value) = sharedPreferences.edit {
             it.putBoolean(ON_BOARDING_PAGE_HAS_SHOWN, value)
         }
@@ -186,11 +186,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     fun isTokenExpired(): Boolean {
         return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
-    }
-
-
-    fun isOnBoardingPageHasShown() {
-        TODO("Not yet implemented")
     }
 
 }
