@@ -157,7 +157,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      * Update
      */
     var onBoardingPageHasShown: Boolean
-        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, false)
+        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, true)
         set(value) = sharedPreferences.edit {
             it.putBoolean(ON_BOARDING_PAGE_HAS_SHOWN, value)
         }
