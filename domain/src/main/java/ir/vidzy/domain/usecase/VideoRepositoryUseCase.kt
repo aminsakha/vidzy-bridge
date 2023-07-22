@@ -60,6 +60,13 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
         iVideoRepository.getVideoStreamState(videoHash)
 
     /**
+     * Download
+     */
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
+        iVideoRepository.downloadRequest(entityId, videoQuality)
+
+    /**
      * Films
      */
 

@@ -325,7 +325,7 @@ class MainActivity : BaseActivity() {
             when (state) {
                 EmptyStateCause.None -> hideEmptyState()
                 else -> {
-                    showNoInternetEmptyState()
+                    showServerEmptyState()
                 }
             }
         }
