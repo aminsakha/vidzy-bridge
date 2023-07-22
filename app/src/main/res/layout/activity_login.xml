@@ -118,7 +118,7 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <include layout="@layout/activity_login_intro" android:visibility="visible" />
+    <include layout="@layout/activity_login_reason" android:visibility="visible" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"

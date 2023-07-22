@@ -17,7 +17,7 @@ import ir.kidzyland.story.view.fragment.*
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_login_intro.*
+import kotlinx.android.synthetic.main.activity_login_reason.*
 
 
 @AndroidEntryPoint
