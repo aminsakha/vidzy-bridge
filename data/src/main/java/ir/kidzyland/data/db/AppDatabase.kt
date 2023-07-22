@@ -16,7 +16,7 @@ import ir.kidzyland.data.models.entity.UserEntity
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -52,6 +52,17 @@ abstract class AppDatabase : RoomDatabase() {
                             "'narrators' TEXT, 'persian_name' TEXT, preview_image TEXT, 'is_faved' INTEGER, 'category' TEXT, 'text' TEXT,'episode' TEXT," +
                             "'downloadState' INTEGER  NOT NULL,'downloadedBytes' INTEGER NOT NULL,PRIMARY KEY(id))"
                 )
+            }
+        }
+
+        val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN aboutStory TEXT")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN author TEXT")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN editor TEXT ")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN translator TEXT")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN illustrator TEXT")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN soundDesigner TEXT")
             }
         }
     }
