@@ -173,7 +173,7 @@
         android:elevation="@dimen/cardview_default_elevation"
         android:padding="0dp"
         android:visibility="gone"
-        app:ib_icon="@drawable/ic_toast_error"
+        app:ib_icon="@drawable/ic_info"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
