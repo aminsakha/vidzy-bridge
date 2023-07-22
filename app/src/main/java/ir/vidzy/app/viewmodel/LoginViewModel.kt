@@ -220,15 +220,19 @@ class LoginViewModel @Inject constructor(
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
             }
+
             !mobileNumber.startsWith("09") -> {
                 errorEvent.value = R.string.login_mobile_error_without_zero.toErrorEvent()
             }
+
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {
                 errorEvent.value = R.string.login_mobile_error_short.toErrorEvent()
             }
+
             !mobileNumber.onlyContainNumber() -> {
                 errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
             }
+
             else -> {
                 mobileError.value = false
                 return true
@@ -243,14 +247,19 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(username) -> errorEvent.value =
                 R.string.login_username_error_empty.toErrorEvent()
+
             username.length < USERNAME_MIN_LENGTH -> errorEvent.value =
                 R.string.login_username_error_short.toErrorEvent()
+
             username.onlyContainNumber() -> errorEvent.value =
                 ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
+
             username.containPhoneNumber() -> errorEvent.value =
                 ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
+
             username.containForbiddenNames() -> errorEvent.value =
                 ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
+
             else -> {
                 usernameError.value = false
                 return true
@@ -282,9 +291,11 @@ class LoginViewModel @Inject constructor(
             TextUtils.isEmpty(otpCode) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
             }
+
             otpCode.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
             }
+
             else -> {
                 return true
             }
@@ -327,6 +338,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.TestUser -> {
@@ -334,6 +346,7 @@ class LoginViewModel @Inject constructor(
                             stopLoading()
                             showSuccessLogin()
                         }
+
                         else -> {
                             errorEvent.value = result.error.toEvent()
                         }
@@ -365,6 +378,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.TestUser) {
                         // show successful login
@@ -413,11 +427,13 @@ class LoginViewModel @Inject constructor(
                     sendUserInfoEvent()
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.CreateChild -> {
                             getParentChildren(context)
                         }
+
                         else -> {
                             errorEvent.value = result.error.toEvent()
                         }
@@ -442,6 +458,7 @@ class LoginViewModel @Inject constructor(
 
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -472,7 +489,18 @@ class LoginViewModel @Inject constructor(
                     }
                     resetAndStartTimer()
                 }
-                is Result.Error -> errorEvent.value = result.error.toEvent()
+
+                is Result.Error ->{
+                    when (result.error) {
+                        is Error.TestUser -> {
+                            showSuccessLogin()
+                        }
+
+                        else -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
+                }
             }
         }
     }
@@ -501,6 +529,7 @@ class LoginViewModel @Inject constructor(
                     response.data
                     getParentChildren(context)
                 }
+
                 is Result.Error -> {
                     errorEvent.value = response.error.toEvent()
                 }
@@ -591,6 +620,7 @@ class LoginViewModel @Inject constructor(
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList
                 }
+
                 else -> {
                     avatars.value = arrayListOf()
                 }
@@ -619,6 +649,7 @@ class LoginViewModel @Inject constructor(
                         }
                     }
                 }
+
                 is Result.Error -> {
                     Logger.d("Error in checking for update ")
                 }
@@ -657,11 +688,11 @@ class LoginViewModel @Inject constructor(
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
 
-    fun sendClickOnNoUpdateDialog(){
+    fun sendClickOnNoUpdateDialog() {
         eventManager.clickOnNoUpdateDialog()
     }
 
-    fun sendClickOnYesUpdateDialog(){
+    fun sendClickOnYesUpdateDialog() {
         eventManager.clickOnYesUpdateDialog()
     }
 
