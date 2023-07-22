@@ -29,6 +29,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_REGISTER_STORY_ERROR = "register_story_error"
         private const val FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME = "open_home_page_screen_time"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
+        private const val FIREBASE_LOGIN_REASON_DISMISSED = "login_reason_dismissed"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
@@ -77,6 +78,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
         private const val AD_TRACE_LOGIN_DEPENDENT_USER = "ffop7u"
+        private const val AD_TRACE_LOGIN_REASON_DISMISSED = "v6y2g2"
         private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
         private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
         private const val AD_TRACE_CLICK_ON_ABOUT_US = "rwl0gj"
@@ -116,6 +118,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :loginAsDependentUser()")
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
+    }
+
+    fun loginReasonDismissed() {
+        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed()")
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED)
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED)
     }
 
     fun signupAsDependentUser() {

@@ -757,4 +757,7 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
+    fun sendLoginReasonDismissed() {
+        eventManager.loginReasonDismissed()
+    }
 }

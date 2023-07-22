@@ -253,6 +253,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun handleBackPressed() {
         when {
             viewModel.isLoginInfoState() -> {
+                viewModel.sendLoginReasonDismissed()
                 showMainActivity()
             }
             else -> {
