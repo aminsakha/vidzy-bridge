@@ -200,6 +200,34 @@ class AuthDataSource @Inject constructor(
     }
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<Unit> {
+
+        if (parentPhoneNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+            // get user access token
+            when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
+                is NetworkResponse.Success -> {
+                    response.body.singleResult?.let { tokenResponse ->
+                        saveUserAccessToken(
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_REFRESH_TOKEN
+                        )
+                        val userEntity = UserEntity(
+                            BuildConfig.TESTER_USER_ID.toLong(),
+                            tokenResponse.accessToken,
+                            BuildConfig.TESTER_USERNAME,
+                            null,
+                            null,
+                            null,
+                            null,
+                            0
+                        )
+                        getProfile(userEntity)
+                        return Result.Error(Error.TestUser)
+                    }
+                }
+            }
+            Result.Error(Error.Unknown)
+        }
+
         return when (val response =
             authApiService.requestOTPForParent(RequestOTPParenBody(mobileNumber = parentPhoneNumber))) {
             is NetworkResponse.Success -> {
