@@ -10,6 +10,7 @@ import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.delay
@@ -81,6 +82,10 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         App.isApplicationUp = true
         lifecycleScope.launch {
             MusicManager.getInstance().resumeMusic()
+        }
+
+        if (this.javaClass.simpleName != "SingleStoryActivity") {
+            removeSystemUi(window)
         }
     }
 

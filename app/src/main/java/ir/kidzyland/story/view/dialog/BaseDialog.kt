@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.dialog
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -7,8 +8,11 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import ir.kidzyland.story.R
+import ir.kidzyland.story.util.removeSystemUi
 
 open class BaseDialog : DialogFragment() {
+
+    var myWindow: Window? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,6 +37,11 @@ open class BaseDialog : DialogFragment() {
             e.printStackTrace()
         }
         return super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        myWindow = activity?.window
     }
 
     override fun onActivityCreated(arg0: Bundle?) {
@@ -76,6 +85,10 @@ open class BaseDialog : DialogFragment() {
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+
+        myWindow?.let {
+            removeSystemUi(it)
         }
         super.onDestroy()
     }
