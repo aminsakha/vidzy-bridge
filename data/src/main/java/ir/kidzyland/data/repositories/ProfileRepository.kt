@@ -47,4 +47,12 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.logout()
     }
 
+    override fun isOnBoardingPageHasShown(): Boolean {
+      return  profileDataSource.isOnBoardingPageHasShown()
+    }
+
+    override fun setOnBoardingPageHasShown(shown: Boolean) {
+        profileDataSource.setOnBoardingPageHasShown(shown)
+    }
+
 }

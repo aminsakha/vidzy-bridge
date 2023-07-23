@@ -41,7 +41,7 @@ class LoginViewModel @Inject constructor(
     }
 
 
-    enum class LoginState { ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
+    enum class LoginState { SHOW_LOGIN_INFO, ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
 
 
     private var childLoginProcess: Boolean = false
@@ -96,7 +96,7 @@ class LoginViewModel @Inject constructor(
     init {
         childLoginProcess = false
         getFirebaseToken()
-        showEnterPhoneNum()
+        showLoginInfo()
         dependentUsers.value = arrayListOf()
         getSavedLoggedInData()
 
@@ -168,8 +168,13 @@ class LoginViewModel @Inject constructor(
     }
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
+    fun isLoginInfoState(): Boolean = currentState.value == LoginState.SHOW_LOGIN_INFO
 
-    private fun showEnterPhoneNum() {
+    private fun showLoginInfo() {
+        changeLoginState(LoginState.SHOW_LOGIN_INFO)
+    }
+
+    fun showEnterPhoneNum() {
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
     }
@@ -752,4 +757,7 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
+    fun sendLoginReasonDismissed() {
+        eventManager.loginReasonDismissed()
+    }
 }

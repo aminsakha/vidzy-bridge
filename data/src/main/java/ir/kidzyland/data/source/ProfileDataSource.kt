@@ -1,7 +1,6 @@
 package ir.kidzyland.data.source
 
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
@@ -13,7 +12,6 @@ import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -126,5 +124,11 @@ class ProfileDataSource @Inject constructor(
         userDAO.removeTable()
     }
 
+    fun isOnBoardingPageHasShown(): Boolean {
+        return storyPreferences.onBoardingPageHasShown
+    }
 
+    fun setOnBoardingPageHasShown(shown: Boolean) {
+        storyPreferences.onBoardingPageHasShown = shown
+    }
 }

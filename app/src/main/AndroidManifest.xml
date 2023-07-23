@@ -24,11 +24,13 @@
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic">
 
-        <meta-data     android:name="com.google.firebase.messaging.default_notification_icon"
-        android:resource="@drawable/ic_parande_64"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_parande_64" />
 
-        <meta-data android:name="com.google.firebase.messaging.default_notification_color"
-        android:resource="@color/color_accent" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/color_accent" />
 
         <activity
             android:name=".view.activity.StoryDetailsActivity"
@@ -72,16 +74,16 @@
             </intent-filter>
         </activity>
 
-<!--        <activity-->
-<!--            android:name=".view.activity.OfflineModeActivity"-->
-<!--            android:exported="false"-->
-<!--            android:launchMode="singleTop"-->
-<!--            android:screenOrientation="landscape" />-->
 
         <activity
             android:name=".view.activity.DownloadActivity"
             android:exported="false"
             android:launchMode="singleTop"
+            android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".view.activity.OnBoardingActivity"
+            android:exported="false"
             android:screenOrientation="landscape" />
 
         <activity
@@ -122,7 +124,7 @@
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
 
-        <service android:name=".util.downloader.DownloadForegroundService"/>
+        <service android:name=".util.downloader.DownloadForegroundService" />
 
         <!-- firebase -->
         <service
@@ -143,7 +145,6 @@
                 <action android:name="com.android.vending.INSTALL_REFERRER" />
             </intent-filter>
         </receiver>
-
 
     </application>
 

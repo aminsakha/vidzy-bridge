@@ -27,4 +27,8 @@ interface IProfileRepository {
 
     suspend fun logout(): Result<Unit>
 
+    fun isOnBoardingPageHasShown(): Boolean
+
+    fun setOnBoardingPageHasShown(shown : Boolean)
+
 }

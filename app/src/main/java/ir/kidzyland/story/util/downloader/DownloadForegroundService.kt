@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.IBinder
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
@@ -45,6 +46,9 @@ class DownloadForegroundService : Service() {
 
     @Inject
     lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
+
+    @Inject
+    lateinit var eventManager: EventManager
 
     private var downloadingStory: SingleStory? = null
 
@@ -99,7 +103,13 @@ class DownloadForegroundService : Service() {
                     bytes,
                     state,
                     category,
-                    episode
+                    episode,
+                    aboutStory,
+                    author,
+                    editor,
+                    translator,
+                    illustrator,
+                    soundDesigner
                 )
             }
 
@@ -214,6 +224,10 @@ class DownloadForegroundService : Service() {
 
     private fun handleError() {
         Logger.d("DOWNLOAD", "onError ,  دانلود قصه با خطا مواجه شد ")
+        downloadingStory?.let {
+            sendDownloadStoryErrorEvent(it)
+        }
+
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
@@ -222,11 +236,14 @@ class DownloadForegroundService : Service() {
 
     private fun onDownloadCompleted(story: SingleStory) {
         Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
+        sendDownloadStoryDoneEvent(story)
+
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
         }
     }
+
 
     private fun showProgress(story: SingleStory, downloadedPercent: Int) {
         Logger.d(
@@ -255,6 +272,18 @@ class DownloadForegroundService : Service() {
     private fun updateAsIsDownloadingStory(singleStory: SingleStory) {
         CoroutineScope(Dispatchers.IO).launch {
             storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
+        }
+    }
+
+    private fun sendDownloadStoryErrorEvent(story: SingleStory) {
+        story.persianName?.let {
+            eventManager.downloadStoryErrorEvent(story.entityId, it)
+        }
+    }
+
+    private fun sendDownloadStoryDoneEvent(story: SingleStory) {
+        story.persianName?.let {
+            eventManager.downloadStoryDoneEvent(story.entityId, it)
         }
     }
 }
