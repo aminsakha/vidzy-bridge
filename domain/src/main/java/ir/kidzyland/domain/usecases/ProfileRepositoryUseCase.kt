@@ -34,5 +34,10 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     suspend fun logout() = profileRepository.logout()
 
+    fun isMusicMute(): Boolean =
+        profileRepository.isMusicMute()
+
+    fun setMusicMute(mute : Boolean)  =
+        profileRepository.setMusicMute(mute)
 
 }

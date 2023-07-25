@@ -131,4 +131,10 @@ class ProfileDataSource @Inject constructor(
     fun setOnBoardingPageHasShown(shown: Boolean) {
         storyPreferences.onBoardingPageHasShown = shown
     }
+
+    fun isMusicMute(): Boolean = storyPreferences.isBackgroundMusicMute
+
+    fun setMusicMute(mute: Boolean) {
+        storyPreferences.isBackgroundMusicMute = mute
+    }
 }

@@ -62,7 +62,7 @@ class MainViewModel @Inject constructor(
 
     init {
         timeStart = System.currentTimeMillis()
-        isMute.value = false
+        isMute.value = isMusicMute()
         stories.value = mutableListOf()
         showPopUp.value = false
     }
@@ -213,6 +213,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
+                if (isMusicMute()){
+                    MusicManager.getInstance().muteMusic()
+                }
             }
         }
     }
@@ -228,10 +231,10 @@ class MainViewModel @Inject constructor(
         clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
+            setMusicMute(true)
         } else {
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
+            setMusicMute(false)
         }
     }
 
@@ -301,4 +304,13 @@ class MainViewModel @Inject constructor(
     fun sendGuestClickOnStoryEvent(entityId: Long, title: String) {
         eventManager.guestClickOnStoryEvent(entityId, title)
     }
+
+    private fun setMusicMute(mute: Boolean) {
+        isMute.value = mute
+        profileRepositoryUseCase.setMusicMute(mute)
+    }
+
+    fun isMusicMute(): Boolean =
+        profileRepositoryUseCase.isMusicMute()
+
 }

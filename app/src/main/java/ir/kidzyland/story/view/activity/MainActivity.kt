@@ -156,7 +156,7 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value = MusicManager.getInstance().isMute
+        viewModel.isMute.value = viewModel.isMusicMute()
         viewModel.getProfile()
         viewModel.checkForUpdate()
         loadData()

@@ -20,6 +20,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
+        //check for music is mute
+        private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
+
         //check for on boarding Page
         private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
 
@@ -163,12 +166,21 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
-     * onboarding
+     * onBoarding
      */
     var updateCheckedOnce: Boolean
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
+        }
+
+    /**
+     * backgroundMusic
+     */
+    var isBackgroundMusicMute: Boolean
+        get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value)
         }
 
 

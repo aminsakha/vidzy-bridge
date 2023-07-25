@@ -31,4 +31,7 @@ interface IProfileRepository {
 
     fun setOnBoardingPageHasShown(shown : Boolean)
 
+    fun isMusicMute(): Boolean
+
+    fun setMusicMute(mute: Boolean)
 }
