@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.dialog
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -228,7 +227,7 @@ class StoryDetailsDialog : BaseDialog() {
                 Toaster.message(requireContext(), notLoginText)
                 delay(1500)
             }
-            startActivity(Intent(requireContext(), LoginActivity::class.java))
+            LoginActivity.openActivityWithStoryInfo(requireContext(), storyModel!!)
             if (finish)
                 dismiss()
         }

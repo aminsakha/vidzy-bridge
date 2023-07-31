@@ -313,4 +313,11 @@ class MainViewModel @Inject constructor(
     fun isMusicMute(): Boolean =
         profileRepositoryUseCase.isMusicMute()
 
+    private fun getGustPlayRemainCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayLimitCount() - profileRepositoryUseCase.getGuestPlayedStoryCount()
+    }
+
+    fun isGuestAllowedToPlayStory(): Boolean {
+        return getGustPlayRemainCount() > 0
+    }
 }

@@ -17,6 +17,7 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.*
 import kotlinx.coroutines.launch
@@ -45,6 +46,9 @@ class LoginViewModel @Inject constructor(
 
 
     private var childLoginProcess: Boolean = false
+
+    var storyModel: StoryModel? = null
+    var storyId: Long? = null
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
@@ -722,6 +726,17 @@ class LoginViewModel @Inject constructor(
         }
     }
 
+    fun getGuestPlayLimitCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayLimitCount()
+    }
+
+    fun getGuestPlayRemainCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayRemainCount()
+    }
+
+    fun isGuestAllowedToPlayStory(): Boolean {
+        return getGuestPlayRemainCount() > 0
+    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
