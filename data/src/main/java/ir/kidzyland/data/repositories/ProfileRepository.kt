@@ -55,12 +55,9 @@ class ProfileRepository @Inject constructor(
         profileDataSource.setOnBoardingPageHasShown(shown)
     }
 
-
     override fun isMusicMute(): Boolean = profileDataSource.isMusicMute()
 
     override fun setMusicMute(mute: Boolean) = profileDataSource.setMusicMute(mute)
-
-    override fun getGustPlayRemainCount() : Int = profileDataSource.getGustPlayRemainCount()
 
     override fun getGuestPlayedStoryCount(): Int = profileDataSource.getGuestPlayedStoryCount()
 
