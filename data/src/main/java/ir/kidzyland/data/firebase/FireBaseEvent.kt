@@ -30,6 +30,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME = "open_home_page_screen_time"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_LOGIN_REASON_DISMISSED = "login_reason_dismissed"
+        private const val FIREBASE_LOGIN_REASON_OPEN_STORY_AS_GUEST = "login_reason_open_story_as_guest"
+        private const val FIREBASE_LOGIN_REASON_REGISTER_CLICKED = "login_reason_register_clicked"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
@@ -79,6 +81,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
         private const val AD_TRACE_LOGIN_DEPENDENT_USER = "ffop7u"
         private const val AD_TRACE_LOGIN_REASON_DISMISSED = "v6y2g2"
+        private const val AD_TRACE_LOGIN_REASON_OPEN_STORY_AS_GUEST = "94ec3y"
+        private const val AD_TRACE_LOGIN_REASON_REGISTER_CLICKED = "1lnpog"
         private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
         private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
         private const val AD_TRACE_CLICK_ON_ABOUT_US = "rwl0gj"
@@ -120,10 +124,40 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
     }
 
-    fun loginReasonDismissed() {
-        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed()")
-        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED)
-        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED)
+    fun loginReasonDismissed(remainingFreeStory: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed(), remainingFreeStory :$remainingFreeStory\"")
+        val bundle = Bundle().apply {
+            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+        }
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED, hashMap)
+    }
+
+    fun openStoryAsGuestClicked(remainingFreeStory: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :openStoryAsGuestClicked(), remainingFreeStory :$remainingFreeStory")
+        val bundle = Bundle().apply {
+            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+        }
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_OPEN_STORY_AS_GUEST, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_OPEN_STORY_AS_GUEST, hashMap)
+    }
+
+    fun loginReasonRegisterClicked(remainingFreeStory: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :loginButtonClicked(), remainingFreeStory :$remainingFreeStory")
+        val bundle = Bundle().apply {
+            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+        }
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_REGISTER_CLICKED, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED, hashMap)
     }
 
     fun signupAsDependentUser() {
