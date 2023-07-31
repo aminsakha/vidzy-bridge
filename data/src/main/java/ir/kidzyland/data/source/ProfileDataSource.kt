@@ -137,4 +137,18 @@ class ProfileDataSource @Inject constructor(
     fun setMusicMute(mute: Boolean) {
         storyPreferences.isBackgroundMusicMute = mute
     }
+
+    fun getGustPlayRemainCount() : Int = storyPreferences.getGustPlayRemainCount()
+
+    fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
+
+    fun setGuestPlayedStoryCount(count: Int) {
+        storyPreferences.gustPlayedStoryCount = count
+    }
+
+    fun getGuestPlayLimitCount(): Int = storyPreferences.gustPlayLimitCount
+
+    fun setGuestPlayLimitCount(count: Int) {
+        storyPreferences.gustPlayLimitCount = count
+    }
 }

@@ -48,7 +48,7 @@ class ProfileRepository @Inject constructor(
     }
 
     override fun isOnBoardingPageHasShown(): Boolean {
-      return  profileDataSource.isOnBoardingPageHasShown()
+        return profileDataSource.isOnBoardingPageHasShown()
     }
 
     override fun setOnBoardingPageHasShown(shown: Boolean) {
@@ -58,6 +58,24 @@ class ProfileRepository @Inject constructor(
 
     override fun isMusicMute(): Boolean = profileDataSource.isMusicMute()
 
-    override fun setMusicMute(mute: Boolean)  = profileDataSource.setMusicMute(mute)
+    override fun setMusicMute(mute: Boolean) = profileDataSource.setMusicMute(mute)
+
+    override fun getGustPlayRemainCount() : Int = profileDataSource.getGustPlayRemainCount()
+
+    override fun getGuestPlayedStoryCount(): Int = profileDataSource.getGuestPlayedStoryCount()
+
+    override fun setGuestPlayedStoryCount(playedCount: Int) {
+        profileDataSource.setGuestPlayedStoryCount(playedCount)
+    }
+
+    override fun getGuestPlayLimitCount(): Int = profileDataSource.getGuestPlayLimitCount()
+
+    override fun setGuestPlayLimitCount(limitCount: Int) {
+        profileDataSource.setGuestPlayLimitCount(limitCount)
+    }
+
+    override fun getGuestPlayRemainCount(): Int {
+        return profileDataSource.getGustPlayRemainCount()
+    }
 
 }

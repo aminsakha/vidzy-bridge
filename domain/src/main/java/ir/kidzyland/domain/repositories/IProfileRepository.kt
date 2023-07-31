@@ -29,9 +29,20 @@ interface IProfileRepository {
 
     fun isOnBoardingPageHasShown(): Boolean
 
-    fun setOnBoardingPageHasShown(shown : Boolean)
+    fun setOnBoardingPageHasShown(shown: Boolean)
 
     fun isMusicMute(): Boolean
 
     fun setMusicMute(mute: Boolean)
+
+    fun getGuestPlayedStoryCount(): Int
+
+    fun setGuestPlayedStoryCount(playedCount: Int)
+
+    fun getGuestPlayLimitCount(): Int
+
+    fun setGuestPlayLimitCount(limitCount: Int)
+
+    fun getGuestPlayRemainCount(): Int
+
 }
