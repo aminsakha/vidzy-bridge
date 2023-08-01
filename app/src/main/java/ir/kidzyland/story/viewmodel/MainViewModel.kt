@@ -297,6 +297,10 @@ class MainViewModel @Inject constructor(
         storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
     }
 
+    fun setStoryLimitCountForGuest(playLimitCount: Int) {
+        profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
+    }
+
     fun sendGuestOpenLoginPageFromStoryEvent(entityId: Long, title: String) {
         eventManager.guestOpenLoginPageFromStoryEvent(entityId, title)
     }

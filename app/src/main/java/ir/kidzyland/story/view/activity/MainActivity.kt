@@ -20,7 +20,6 @@ import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.dialog.StoryDetailsDialog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -383,6 +382,9 @@ class MainActivity : BaseActivity() {
         viewModel.updateReady.observe(this) { updateModel ->
 
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
+            updateModel.storyLimitCountForGuestUser?.let {
+                viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
+            }
 
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(

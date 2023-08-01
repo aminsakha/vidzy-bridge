@@ -71,10 +71,10 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         newFeatures,
         podBoxLink,
         adminMobileNumber,
-        freeDownloadLimitCount
+        freeDownloadLimitCount,
+        storyLimitCountForGuestUser
     )
 }
-
 
 internal fun SingleStory.toPresentation(): StoryModel {
     return StoryModel(

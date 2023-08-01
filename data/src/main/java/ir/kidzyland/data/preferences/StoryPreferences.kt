@@ -197,7 +197,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     var gustPlayLimitCount: Int
-        get() = sharedPreferences.getInt(GUST_PLAY_STORY_LIMIT_COUNT, 3)
+        get() = sharedPreferences.getInt(GUST_PLAY_STORY_LIMIT_COUNT, 0)
         set(value) = sharedPreferences.edit {
             it.putInt(GUST_PLAY_STORY_LIMIT_COUNT, value)
         }
