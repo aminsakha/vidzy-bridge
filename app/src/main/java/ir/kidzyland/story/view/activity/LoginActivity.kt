@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.UnderlineSpan
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -102,29 +104,38 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-            gustPlayStoryRemainCount.text = getString(
-                R.string.login_guest_play_remain_count,
-                viewModel.getGuestPlayRemainCount().toString()
-            )
+            if (viewModel.isGuestAllowedToPlayStory()) {
 
-            gustPlayStoryRemainCount.setStoryClickListener {
-                viewModel.sendGoToPlayStoryAsGuestEvent(viewModel.getGuestPlayRemainCount())
+                val text = getString(
+                    R.string.login_guest_play_remain_count,
+                    viewModel.getGuestPlayRemainCount().toString()
+                )
+                val content = SpannableString(text)
+                content.setSpan(UnderlineSpan(), 0, content.length, 0)
+                gustPlayStoryRemainCount.text = content
 
-                if (viewModel.isGuestAllowedToPlayStory()) {
+                gustPlayStoryRemainCount.setStoryClickListener {
+                    viewModel.sendGoToPlayStoryAsGuestEvent(viewModel.getGuestPlayRemainCount())
+
                     if (viewModel.storyModel != null) {
-                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyModel!!, true)
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyModel!!,
+                            true
+                        )
 
                     } else if (viewModel.storyId != null) {
-                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyId!!, true)
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyId!!,
+                            true
+                        )
                     }
                     finish()
-                } else {
-                    val message = getString(
-                        R.string.login_guest_limit_message,
-                        viewModel.getGuestPlayLimitCount().toString()
-                    )
-                    Toaster.message(this@LoginActivity, message)
                 }
+
+            } else {
+                gustPlayStoryRemainCount.hide()
             }
         }
     }
