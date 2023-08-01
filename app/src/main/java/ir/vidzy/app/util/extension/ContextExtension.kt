@@ -250,7 +250,11 @@ fun Context.giveMarketRate() {
             val manager = ReviewManagerFactory.create(this)
             manager.requestReviewFlow().addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    manager.launchReviewFlow(this as Activity, task.result)
+                    val result = task.result
+                    val flow = manager.launchReviewFlow(this as Activity, result)
+                    flow.addOnCompleteListener {
+
+                    }
                 } else {
                     @ReviewErrorCode val reviewErrorCode =
                         (task.exception as ReviewException).errorCode

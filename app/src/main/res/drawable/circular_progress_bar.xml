@@ -13,6 +13,7 @@
         <gradient
             android:angle="0"
             android:endColor="@color/green_500"
+            android:centerColor="@color/orange_500"
             android:startColor="@color/red_500"
             android:type="sweep"
             android:useLevel="false" />

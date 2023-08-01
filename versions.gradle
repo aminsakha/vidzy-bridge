@@ -230,7 +230,7 @@ deps.bazaar = "com.github.cafebazaar.Poolakey:poolakey:$versions.bazaar"
 deps.myket= "com.github.myketstore:myket-billing-client:$versions.myket"
 
 //play store review
-deps.play_store_review_core = "com.google.android.play:review:$versions.play_store_review"
+deps.play_store_review = "com.google.android.play:review:$versions.play_store_review"
 deps.play_store_review_ktx = "com.google.android.play:review-ktx:$versions.play_store_review"
 
 deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_reporter"

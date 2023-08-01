@@ -21,6 +21,46 @@
             app:use_controller="true" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/skippAdsButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_xTiny"
+            android:background="@drawable/bg_skipp_icon"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:paddingTop="@dimen/margin_padding_tiny"
+            android:paddingRight="@dimen/margin_padding_small"
+            android:paddingBottom="@dimen/margin_padding_tiny"
+            android:elevation="@dimen/margin_padding_huge"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imageViewAds"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/margin_padding_very_tiny"
+                android:src="@drawable/ic_ads_action_link"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/adsTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/single_ads"
+                android:elevation="@dimen/margin_padding_huge"
+                android:textColor="@color/white"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintRight_toLeftOf="@+id/imageViewAds"
+                app:layout_constraintTop_toTopOf="parent" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/actionLinkButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

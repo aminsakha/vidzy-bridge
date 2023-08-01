@@ -119,6 +119,7 @@ class FilmsActivity : BaseActivity() {
                 DialogManager.showRateDialog(this,
                     onGoAction = {
                         this.giveMarketRate()
+                        viewModel.setDontShowDate()
                     }, onRememberMe = {
                         viewModel.setRememberMeDate()
                     }, onDontShowAction = {

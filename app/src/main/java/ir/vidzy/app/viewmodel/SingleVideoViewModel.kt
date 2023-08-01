@@ -73,6 +73,7 @@ class SingleVideoViewModel @Inject constructor(
 
     var hlsStream: MutableLiveData<Stream> = MutableLiveData()
     var adsActionLink: MutableLiveData<String?> = MutableLiveData()
+    var activeSkippAdsButton: MutableLiveData<Boolean> = MutableLiveData()
     var halfDurationOfVideo: Long? = null
     private var publishMiddleSent = false
     private var publishMiddleJob: Job? = null
@@ -521,10 +522,16 @@ class SingleVideoViewModel @Inject constructor(
                     Logger.d("javad", "player is counting ... ")
                     if (it.isPlaying) {
                         totalWatchedTime += 1
+
                         halfDurationOfVideo?.let { halfDurationOfVideo ->
                             hlsVideoPlayer?.currentPosition?.let { currentPosition ->
                                 if (!hasAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
                                     publishMiddleViewEvent()
+                                }
+
+                                if (hasAdVideo && currentPosition>10000){
+                                    // active skipp ads button
+                                    activeSkippAdsButton.value = true
                                 }
 
                             }
@@ -538,7 +545,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
+    private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
 
 
     /**
