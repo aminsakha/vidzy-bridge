@@ -43,7 +43,7 @@
         android:gravity="right"
         android:paddingTop="@dimen/margin_padding_normal"
         android:paddingRight="@dimen/margin_padding_large"
-        android:textColor="@color/gray200"
+        android:textColor="@color/white"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:textSize="@dimen/text_size_xxNormal"
         app:layout_constraintBottom_toBottomOf="parent"
