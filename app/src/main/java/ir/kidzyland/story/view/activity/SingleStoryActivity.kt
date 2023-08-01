@@ -59,16 +59,19 @@ class SingleStoryActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
+        private const val EXTRA_GUEST_MODE = "story_extra_guest"
 
-        fun playStory(context: Context, story: StoryModel) {
+        fun playStory(context: Context, story: StoryModel, guestMode: Boolean = false) {
             val intent = Intent(context, SingleStoryActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
+            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
             context.startActivity(intent)
         }
 
-        fun playStory(context: Context, entityId: Long) {
+        fun playStory(context: Context, entityId: Long, guestMode: Boolean = false) {
             val intent = Intent(context, SingleStoryActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
+            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
             context.startActivity(intent)
         }
     }
@@ -78,6 +81,7 @@ class SingleStoryActivity : BaseActivity() {
     private var backedOnce = false
     private var storyHasText = false
     private var storyHasInfo = false
+    private var guestMode = false
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
@@ -96,7 +100,6 @@ class SingleStoryActivity : BaseActivity() {
 
         initializePlayer()
         handleIntentData()
-        initViews()
         initObservers()
     }
 
@@ -123,8 +126,12 @@ class SingleStoryActivity : BaseActivity() {
     private fun handleIntentData() {
         // get story data from intent
         intent?.extras?.apply {
+            if (containsKey(EXTRA_GUEST_MODE))
+                guestMode = getBoolean(EXTRA_GUEST_MODE)
+
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
+                initViews()
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
@@ -215,32 +222,34 @@ class SingleStoryActivity : BaseActivity() {
                 }
             }
 
-            val rowCount = 5
-            val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
-            suggestedStoriesList.layoutManager = layoutManager
-            suggestedStoriesList.itemAnimator = DefaultItemAnimator()
-            suggestedStoriesList.setHasFixedSize(true)
-            val itemWidth =
-                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_small
-                ) - resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
-                ) - resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxLarge
-                )) / rowCount
-            suggestedStoriesList.adapter =
-                SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    hideSuggestedStories()
-                    toggleShowingPlayMode(true)
-                    removeSystemUi(window)
-                    viewModel.clickOnSuggestedStoryEvent(
-                        story.entityId,
-                        story.persianName.toString()
-                    )
-                    viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
-                    viewModel.setStory(story)
-                    viewModel.getStory()
-                })
+            if (!guestMode) {
+                val rowCount = 5
+                val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
+                suggestedStoriesList.layoutManager = layoutManager
+                suggestedStoriesList.itemAnimator = DefaultItemAnimator()
+                suggestedStoriesList.setHasFixedSize(true)
+                val itemWidth =
+                    (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                        R.dimen.margin_padding_small
+                    ) - resources.getDimensionPixelOffset(
+                        R.dimen.margin_padding_xxxLarge
+                    ) - resources.getDimensionPixelOffset(
+                        R.dimen.margin_padding_xxLarge
+                    )) / rowCount
+                suggestedStoriesList.adapter =
+                    SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                        hideSuggestedStories()
+                        toggleShowingPlayMode(true)
+                        removeSystemUi(window)
+                        viewModel.clickOnSuggestedStoryEvent(
+                            story.entityId,
+                            story.persianName.toString()
+                        )
+                        viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
+                        viewModel.setStory(story)
+                        viewModel.getStory()
+                    })
+            }
 
             storiesSlider.setItemClickListener { adapterView, view, i, l ->
                 toggleShowingPlayMode(!isShowingState)
@@ -271,12 +280,12 @@ class SingleStoryActivity : BaseActivity() {
 
             selecTedType = null
 
-        }else if (binding.storyTextParent.isVisible()){
+        } else if (binding.storyTextParent.isVisible()) {
             when (textType) {
                 STORY_INFO -> {
                     if (!TextUtils.isEmpty(viewModel.getStoryInfo())) {
 
-                        Log.d("INFO_TEXT",viewModel.getStoryInfo())
+                        Log.d("INFO_TEXT", viewModel.getStoryInfo())
 
                         viewModel.getStoryInfo().let { info ->
                             binding.storyText.text = info
@@ -295,7 +304,7 @@ class SingleStoryActivity : BaseActivity() {
 
             selecTedType = textType
 
-        }else {
+        } else {
             animateStoryTextParent()
             toggleShowingPlayMode(true)
             createDelayForHidingSlider()
@@ -391,12 +400,6 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.text = viewModel.getStoryTitle()
 
             checkAlignment()
-
-//            if (!TextUtils.isEmpty(viewModel.getStoryText())) {
-//                viewModel.getStoryText()?.let { text ->
-//                    binding.storyText.text = text.htmlToString()
-//                }
-//            }
 
             // set image to background
             val picture = viewModel.storyModel.previewImage
@@ -496,7 +499,6 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-
     private fun hideSystemUi() {
         binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -505,7 +507,6 @@ class SingleStoryActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
     }
-
 
     /**
      * Observers
@@ -630,7 +631,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.showSuggestedView.observe(this) { isShow ->
-            if (isShow) {
+            if (isShow && !guestMode) {
                 binding.suggestedStoriesList.adapter?.let {
                     if (viewModel.isSuggestedStoriesLoaded()) {
                         (it as SuggestedStoryAdapter).clear()
@@ -656,7 +657,8 @@ class SingleStoryActivity : BaseActivity() {
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
                 //binding.storyView.show()
-                hideSuggestedStories()
+                if (!guestMode)
+                    hideSuggestedStories()
                 keepScreenOn()
                 createDelayForHidingSlider()
             } else {
@@ -666,11 +668,12 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.story.observe(this) {
             setStory(it)
+            initViews()
         }
 
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) btnDownload.hide()
-            else btnDownload.show()
+            else if (!guestMode) btnDownload.show()
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -749,7 +752,7 @@ class SingleStoryActivity : BaseActivity() {
             if (storyHasInfo) {
                 binding.btnStoryInfo.show()
             }
-            if (viewModel.isDownloadReady()) {
+            if (viewModel.isDownloadReady() && !guestMode) {
                 binding.btnDownload.show()
             }
         } else {
@@ -759,7 +762,7 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
-            if (viewModel.isDownloadReady()) {
+            if (viewModel.isDownloadReady() && !guestMode) {
                 binding.btnDownload.gone()
             }
             if (storyHasText) {

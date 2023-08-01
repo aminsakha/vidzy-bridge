@@ -112,10 +112,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
                     if (viewModel.storyModel != null) {
-                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyModel!!)
+                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyModel!!, true)
 
                     } else if (viewModel.storyId != null) {
-                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyModel!!)
+                        SingleStoryActivity.playStory(this@LoginActivity, viewModel.storyId!!, true)
                     }
                     finish()
                 } else {

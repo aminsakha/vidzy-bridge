@@ -134,10 +134,8 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.isDownloaded.observe(this) { isDownloaded ->
             if (isDownloaded) {
                 binding.tagDownloaded.show()
-//                viewModel.story.value?.downloadState = DownloadState.DOWNLOAD_COMPLETED
             } else {
                 binding.tagDownloaded.hide()
-//                viewModel.story.value?.downloadState = DownloadState.IS_DOWNLOADING
             }
         }
 
@@ -223,10 +221,14 @@ class StoryDetailsActivity : BaseActivity() {
                         }
                     } else {
                         viewModel.sendGuestOpenLoginPageFromStoryEvent()
-                        showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_open_story)
-                        )
+                        if (viewModel.storyId!=null){
+                            LoginActivity.openActivityWithStoryInfo(this@StoryDetailsActivity,viewModel.storyId!!)
+                        }else{
+                            showLoginActivity(
+                                true,
+                                notLoginText = getString(R.string.error_not_login_open_story)
+                            )
+                        }
                     }
 
                     MusicManager.getInstance().stopStoryTitleSound(false)
