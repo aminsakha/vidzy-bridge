@@ -124,39 +124,51 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
     }
 
-    fun loginReasonDismissed(remainingFreeStory: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed(), remainingFreeStory :$remainingFreeStory\"")
+    fun loginReasonDismissed(remainingFreeStory: Int,entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed(), remainingFreeStory :$remainingFreeStory , title :$title")
         val bundle = Bundle().apply {
             putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED, hashMap)
     }
 
-    fun openStoryAsGuestClicked(remainingFreeStory: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryAsGuestClicked(), remainingFreeStory :$remainingFreeStory")
+    fun openStoryAsGuestClicked(remainingFreeStory: Int,entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :openStoryAsGuestClicked(), remainingFreeStory :$remainingFreeStory , title :$title")
         val bundle = Bundle().apply {
             putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_OPEN_STORY_AS_GUEST, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_OPEN_STORY_AS_GUEST, hashMap)
     }
 
-    fun loginReasonRegisterClicked(remainingFreeStory: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :loginButtonClicked(), remainingFreeStory :$remainingFreeStory")
+    fun loginReasonRegisterClicked(remainingFreeStory: Int,entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :loginButtonClicked(), remainingFreeStory :$remainingFreeStory, title :$title")
         val bundle = Bundle().apply {
             putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_REGISTER_CLICKED, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED, hashMap)
     }
 

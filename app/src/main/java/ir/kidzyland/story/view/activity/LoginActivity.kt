@@ -100,6 +100,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
 
             info_btnLoginAction.setStoryClickListener {
+                viewModel.sendLoginReasonRegisterClickedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
+
                 loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
             }
@@ -115,7 +121,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 gustPlayStoryRemainCount.text = content
 
                 gustPlayStoryRemainCount.setStoryClickListener {
-                    viewModel.sendGoToPlayStoryAsGuestEvent(viewModel.getGuestPlayRemainCount())
+
+                    viewModel.sendGoToPlayStoryAsGuestEvent(
+                        viewModel.getGuestPlayRemainCount(),
+                        getGustStoryId(),
+                        getGustStoryTitle()
+                    )
 
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
@@ -321,13 +332,30 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun handleBackPressed() {
         when {
             viewModel.isLoginInfoState() -> {
-                viewModel.sendLoginReasonDismissedEvent(viewModel.getGuestPlayRemainCount())
+                // one of these events will be sent
+
+                viewModel.sendLoginReasonDismissedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
                 showMainActivity()
             }
             else -> {
                 viewModel.backToTheLastState()
             }
         }
+    }
+
+    private fun getGustStoryId(): Long {
+        return if (viewModel.storyId != null) viewModel.storyId!!
+        else if (viewModel.storyModel != null) viewModel.storyModel!!.entityId
+        else 0
+    }
+
+    private fun getGustStoryTitle(): String {
+        return if (viewModel.storyModel != null) viewModel.storyModel!!.persianName ?: ""
+        else ""
     }
 
 }

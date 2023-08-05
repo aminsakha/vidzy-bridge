@@ -772,16 +772,16 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
-    fun sendLoginReasonDismissedEvent(remainingFreeStory: Int) {
-        eventManager.loginReasonDismissed(remainingFreeStory)
+    fun sendLoginReasonDismissedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
 
-    fun sendGoToPlayStoryAsGuestEvent(remainingFreeStory: Int) {
-        eventManager.openStoryAsGuestClicked(remainingFreeStory)
+    fun sendGoToPlayStoryAsGuestEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.openStoryAsGuestClicked(remainingFreeStory, entityId, title)
     }
 
-    fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int) {
-        eventManager.loginReasonRegisterClicked(remainingFreeStory)
+    fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }
 
 }
