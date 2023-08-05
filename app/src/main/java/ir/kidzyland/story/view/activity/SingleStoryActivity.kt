@@ -273,6 +273,8 @@ class SingleStoryActivity : BaseActivity() {
     var selecTedType: TextType? = null
     private fun showTextLayer(textType: TextType) {
 
+        checkAlignment(textType)
+
         if (binding.storyTextParent.isVisible() && selecTedType == textType) {
             animateStoryTextParent()
             toggleShowingPlayMode(true)
@@ -399,8 +401,6 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.updateStory(it)
             binding.storyTitle.text = viewModel.getStoryTitle()
 
-            checkAlignment()
-
             // set image to background
             val picture = viewModel.storyModel.previewImage
             if (!picture.isNullOrEmpty()) {
@@ -447,13 +447,16 @@ class SingleStoryActivity : BaseActivity() {
      * find that text is persian or english
      * will check title first char
      */
-    private fun checkAlignment() {
+    private fun checkAlignment(textType: TextType) {
+
         if (viewModel.getStoryTitle().isNotEmpty()
             && ((viewModel.getStoryTitle()[0].toInt() in 65..90)
                     || (viewModel.getStoryTitle()[0].toInt() in 97..122))
-        ) {
+            && textType == STORY_TEXT
+        )
             binding.storyText.gravity = Gravity.LEFT
-        }
+        else
+            binding.storyText.gravity = Gravity.RIGHT
     }
 
 
