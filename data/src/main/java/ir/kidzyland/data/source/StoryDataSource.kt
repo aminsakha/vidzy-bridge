@@ -165,6 +165,7 @@ class StoryDataSource @Inject constructor(
                 when (val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])) {
                     is Result.Success -> {
                         updateItemsDownloadState(cachedData.data)
+                        emit(Result.Success(cachedData.data))
                         remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
                     }
 

@@ -29,6 +29,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_REGISTER_STORY_ERROR = "register_story_error"
         private const val FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME = "open_home_page_screen_time"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
+        private const val FIREBASE_LOGIN_REASON_DISMISSED = "login_reason_dismissed"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
@@ -60,6 +61,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_START_DOWNLOAD = "start_download"
         private const val FIREBASE_PLAY_DOWNLOADED_STORY = "play_downloaded_story"
         private const val FIREBASE_DELETE_DOWNLOAD = "delete_download"
+        private const val FIREBASE_DOWNLOAD_DONE = "download_done"
+        private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
+        private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
 
 
         // Ad trace
@@ -74,6 +78,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
         private const val AD_TRACE_LOGIN_DEPENDENT_USER = "ffop7u"
+        private const val AD_TRACE_LOGIN_REASON_DISMISSED = "v6y2g2"
         private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
         private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
         private const val AD_TRACE_CLICK_ON_ABOUT_US = "rwl0gj"
@@ -103,6 +108,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_START_DOWNLOAD = "suhr99"
         private const val AD_TRACE_PLAY_DOWNLOADED_STORY = "00fdb2"
         private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
+        private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
+        private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
+        private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
 
     }
 
@@ -110,6 +118,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :loginAsDependentUser()")
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
+    }
+
+    fun loginReasonDismissed() {
+        Logger.d(ANALYTICS_EVENTS, " :loginReasonDismissed()")
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED)
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED)
     }
 
     fun signupAsDependentUser() {
@@ -257,7 +271,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.EXTEND_SESSION] = screenTimeInMillis.toString()
         sendAdTraceEvent(AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME, hashMap)
     }
-
 
     fun clickOnShare(title: String, entityId: Long) {
         Logger.d(ANALYTICS_EVENTS, " :clickOnShare(), title : $title")
@@ -505,7 +518,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_DOWNLOADED_STORY, hashMap)
     }
 
-    fun deleteDownloadStoryEvent(entityId: Long, title: String) {
+    fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :deleteDownloadStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
@@ -517,6 +530,50 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_DELETE_DOWNLOADED_STORY, hashMap)
+    }
+
+    fun downloadStoryErrorEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :downloadStoryErrorEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_ERROR, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_DOWNLOAD_ERROR, hashMap)
+    }
+
+    fun freeDownloadLimitReachedEvent(entityId: Long, title: String, freeDownloadLimitCount : Int) {
+        Logger.d(ANALYTICS_EVENTS, " :freeDownloadLimitReachedEvent(), title :$title, freeDownloadLimitCount: $freeDownloadLimitCount")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            putInt(FirebaseAnalytics.Param.LEVEL, freeDownloadLimitCount)
+        }
+        sendFirebaseEvent(FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        hashMap[FirebaseAnalytics.Param.LEVEL] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED, hashMap)
+    }
+
+    fun downloadStoryDoneEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :downloadStoryDoneEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_DONE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_DOWNLOAD_DONE, hashMap)
     }
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {

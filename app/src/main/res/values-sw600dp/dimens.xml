@@ -195,7 +195,7 @@
     <dimen name="nodata_icon_size_height">230dp</dimen>
 
 
-    <dimen name="content_top_padding">22dp</dimen>
+    <dimen name="content_top_padding">32dp</dimen>
     <dimen name="profile_wheel_view_radius">440dp</dimen>
     <dimen name="story_details_dialog_image_width">250dp</dimen>
     <dimen name="profile_wheel_item_radius">40dp</dimen>

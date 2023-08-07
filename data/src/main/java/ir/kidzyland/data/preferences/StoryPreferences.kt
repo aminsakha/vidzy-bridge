@@ -20,6 +20,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
+        //check for on boarding Page
+        private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
+
         //free download limit count
         private const val PREF_FREE_DOWNLOAD_LIMIT_COUNT = "Pref_free_download_limit_count"
 
@@ -152,6 +155,15 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     /**
      * Update
+     */
+    var onBoardingPageHasShown: Boolean
+        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(ON_BOARDING_PAGE_HAS_SHOWN, value)
+        }
+
+    /**
+     * onboarding
      */
     var updateCheckedOnce: Boolean
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)

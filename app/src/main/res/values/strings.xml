@@ -56,10 +56,12 @@
     <string name="splash_version" formatted="false">Version : %s</string>
 
     <!--Onboarding-->
-    <string name="slide_one_title">عنوان اسلاید شماره یک</string>
+    <string name="slide_one_title">سلام دوست من، خوش اومدی!</string>
     <string name="slide_one_description">توضیحات اسلاید شماره یک</string>
-    <string name="slide_two_title">عنوان اسلاید شماره دو</string>
-    <string name="slide_two_description">توضیحات اسلاید شماره دو</string>
+    <string name="slide_two_title">پرنده براتون چیا داره؟</string>
+    <string name="slide_two_description">. یه عالمه قصه رایگان\n. با دسته‌بندی های مختلف\n. تهیه شده توسط یک تیم حرفه‌ای\n. حتی به زبان‌ها و گویش‌های مختلف\n. زیر نظر روانشناس کودک\n</string>
+    <string name="slide_three_title">عنوان اسلاید شماره سه</string>
+    <string name="slide_three_description">. توی یک محیط شاد و رویایی\n. که به راحتی می‌تونی ازش استفاده کنی\n. اینجا تند تند قصه اضافه میشه\n. هیچوقت تموم نمیشه و همیشه سرگرمی\nپس بپر بریم.</string>
 
     <!--App intro library-->
     <string name="app_intro_skip_button">بی خیال</string>
@@ -82,7 +84,6 @@
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="profile_updated_successfully">چه عکس قشنگی انتخاب کردی!</string>
     <string name="profile_page_update_avatar">انتخاب</string>
-
 
 
     <!--Login-->
@@ -116,6 +117,7 @@
     <string name="login_username_error_short">نام کاربری باید بیش از دو کاراکتر داشته باشد</string>
     <string name="login_user_age_error">لطفا سن را وارد کنید</string>
     <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
+    <string name="login_info_text">می‌دونی چرا ازت میخوایم ثبت نام کنی؟\n . چون با ثبت نام میتونی همه\u200cی قصه‌ها رو ببینی و بشنوی\n . میتونی اون قصه‌هایی رو که دوست داری دانلود کنی و بدون اینترنت هم گوششون بدی.\n  . میتونی قصه‌های مورد علاقه ات  رو مشخص کنی و برای دوستات هم بفرستی.\n  . و تازه با ثبت نام در اینجا میتونی به چند تا اپلیکیشن کارتون و بازی دیگه هم، از محصولات کیدزی، دسترسی داشته باشی. </string>
 
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
