@@ -6,6 +6,7 @@ sealed class Product {
     abstract val entityId: Long
     abstract val postId : Long?
     abstract val imagesGallery: List<String>?
+    abstract val imagesGalleryModels: List<ImageGalleryModel>?
     abstract val storyCollectionId: Long?
     abstract val tags: List<String>?
     abstract val timelineId: Long?
@@ -29,3 +30,8 @@ sealed class Product {
 enum class ProductType {
     SingleStory, Collection, Episode
 }
+
+data class ImageGalleryModel(
+    val hash: String,
+    val displayTime: String
+)

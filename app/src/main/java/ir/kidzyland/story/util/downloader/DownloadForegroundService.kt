@@ -78,6 +78,7 @@ class DownloadForegroundService : Service() {
                     entityId,
                     postId,
                     imagesGallery,
+                    imagesGalleryModels = null,
                     storyCollectionId,
                     tags,
                     timelineId,

@@ -8,6 +8,7 @@ fun StoryModel.toDomain(): SingleStory {
         entityId = entityId,
         postId = postId,
         imagesGallery = imagesGallery,
+        imagesGalleryModels = null,
         storyCollectionId = storyCollectionId,
         episode = episode,
         tags = tags,
