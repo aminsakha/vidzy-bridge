@@ -30,9 +30,9 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
         private const val EXTRA_OPEN_FROM_LIST = "extra_open_from_list"
-        private const val EXTRA__OPEN_FROM_FAVE = "extra_open_from_fave"
-        private const val EXTRA__OPEN_FROM_SEARCH = "extra_open_from_search"
-        private const val EXTRA__OPEN_FROM_DOWNLOAD = "extra_open_from_download"
+        private const val EXTRA_OPEN_FROM_FAVE = "extra_open_from_fave"
+        private const val EXTRA_OPEN_FROM_SEARCH = "extra_open_from_search"
+        private const val EXTRA_OPEN_FROM_DOWNLOAD = "extra_open_from_download"
 
         fun showStory(
             context: Context,
@@ -45,9 +45,9 @@ class StoryDetailsActivity : BaseActivity() {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_OPEN_FROM_LIST, openFromList)
-            intent.putExtra(EXTRA__OPEN_FROM_FAVE, openFromFave)
-            intent.putExtra(EXTRA__OPEN_FROM_SEARCH, openFromSearch)
-            intent.putExtra(EXTRA__OPEN_FROM_DOWNLOAD, openFromDownload)
+            intent.putExtra(EXTRA_OPEN_FROM_FAVE, openFromFave)
+            intent.putExtra(EXTRA_OPEN_FROM_SEARCH, openFromSearch)
+            intent.putExtra(EXTRA_OPEN_FROM_DOWNLOAD, openFromDownload)
             context.startActivity(intent)
         }
 
@@ -301,11 +301,11 @@ class StoryDetailsActivity : BaseActivity() {
                 viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
                 if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_LIST, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.LIST_PAGE
-                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_FAVE, false) == true)
+                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_FAVE, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.FAVE_PAGE
-                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_SEARCH, false) == true)
+                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_SEARCH, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE
-                else if (intent.extras?.getBoolean(EXTRA__OPEN_FROM_DOWNLOAD, false) == true)
+                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_DOWNLOAD, false) == true)
                     viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE
                 else {
                     //nothing
