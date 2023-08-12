@@ -46,10 +46,8 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
 
 
         val useGuestTokenAnnotation =
-            if (BuildConfig.FLAVOR == "playstore" || (!storyPreferences.isUserLoggedIn() && storyPreferences.getGustPlayRemainCount() > 0)) {
-                original.tag(Invocation::class.java)?.method()
-                    ?.getAnnotation(UseGuestToken::class.java)
-            } else null
+            original.tag(Invocation::class.java)?.method()
+                ?.getAnnotation(UseGuestToken::class.java)
 
 
         val userToken = storyPreferences.userToken
