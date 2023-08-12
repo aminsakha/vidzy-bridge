@@ -42,7 +42,7 @@ class SearchViewModel @Inject constructor(
         stories.value = arrayListOf()
     }
 
-    fun sendOpenStoryFromSearchPage(entityId: Long, title: String) {
+    fun sendOpenStoryFromSearchPageEvent(entityId: Long, title: String) {
         eventManager.openStoryFromSearchPageEvent(entityId, title)
     }
 
@@ -98,6 +98,9 @@ class SearchViewModel @Inject constructor(
                         stopLoading()
                     }) {
                 is Result.Success -> {
+                    if (pageNum == 1) {
+                        sendSearchStoryResultEvent(searchKeyword, response.data.size)
+                    }
                     if (response.data.isNullOrEmpty()) {
                         // show noData
                         if (pageNum == 1) {
@@ -127,6 +130,8 @@ class SearchViewModel @Inject constructor(
                             handleError(response.error)
                         }
                     }
+
+                    sendSearchStoryErrorEvent(searchKeyword, response.error.toString())
                 }
             }
         }
@@ -156,5 +161,17 @@ class SearchViewModel @Inject constructor(
 
     private fun sendSearchStoryEvent(searchWord: String) {
         eventManager.searchStoryEvent(searchWord)
+    }
+
+    private fun sendSearchStoryErrorEvent(searchWord: String, error: String) {
+        eventManager.searchStoryErrorEvent(searchWord, error)
+    }
+
+    private fun sendSearchStoryResultEvent(searchWord: String, foundStoriesCount: Int) {
+        eventManager.searchStoryResultEvent(searchWord, foundStoriesCount)
+    }
+
+    fun sendOpenSuggestedStoryFromSearchPage(entityId: Long, title: String) {
+        eventManager.openSuggestedStoryFromSearchPage(entityId, title)
     }
 }

@@ -689,7 +689,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
-        eventManager.clickOnSuggestedStory(entityId, title)
+        eventManager.clickOnSuggestedStoryInPlayer(entityId, title)
     }
 
     fun startDownloadEvent() {

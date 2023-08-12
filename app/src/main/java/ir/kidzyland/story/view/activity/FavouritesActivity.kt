@@ -61,6 +61,8 @@ class FavouritesActivity : BaseActivity() {
                 )) / rowCount
             favouritesList.adapter =
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    viewModel.openStoryFromFavoritePage(story.entityId, story.persianName ?: "")
+
                     StoryDetailsActivity.showStory(
                         this@FavouritesActivity,
                         story.entityId
