@@ -17,6 +17,7 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.*
 import kotlinx.coroutines.launch
@@ -45,6 +46,9 @@ class LoginViewModel @Inject constructor(
 
 
     private var childLoginProcess: Boolean = false
+
+    var storyModel: StoryModel? = null
+    var storyId: Long? = null
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
@@ -722,6 +726,17 @@ class LoginViewModel @Inject constructor(
         }
     }
 
+    fun getGuestPlayLimitCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayLimitCount()
+    }
+
+    fun getGuestPlayRemainCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayRemainCount()
+    }
+
+    fun isGuestAllowedToPlayStory(): Boolean {
+        return getGuestPlayRemainCount() > 0
+    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -757,7 +772,16 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
-    fun sendLoginReasonDismissed() {
-        eventManager.loginReasonDismissed()
+    fun sendLoginReasonDismissedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
+
+    fun sendGoToPlayStoryAsGuestEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.openStoryAsGuestClicked(remainingFreeStory, entityId, title)
+    }
+
+    fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+        eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
+    }
+
 }

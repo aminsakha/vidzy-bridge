@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DownloadViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -27,7 +29,7 @@ class DownloadViewModel @Inject constructor(
     fun isDownloadStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
     init {
-        isMute.value = MusicManager.getInstance().isMute
+        isMute.value = isMusicMute()
         resetData()
     }
 
@@ -62,10 +64,10 @@ class DownloadViewModel @Inject constructor(
         clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
+            setMusicMute(true)
         } else {
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
+            setMusicMute(false)
         }
     }
 
@@ -86,4 +88,12 @@ class DownloadViewModel @Inject constructor(
         }
         return false
     }
+
+    private fun setMusicMute(mute: Boolean) {
+        isMute.value = mute
+        profileRepositoryUseCase.setMusicMute(mute)
+    }
+
+    private fun isMusicMute(): Boolean =
+        profileRepositoryUseCase.isMusicMute()
 }

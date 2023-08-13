@@ -20,6 +20,13 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
+        //check for music is mute
+        private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
+
+        //guest play story count
+        private const val GUST_PLAYED_STORY_COUNT = "gust_Played_Story_Count"
+        private const val GUST_PLAY_STORY_LIMIT_COUNT = "gust_Play_Story_limit_Count"
+
         //check for on boarding Page
         private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
 
@@ -163,7 +170,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
-     * onboarding
+     * onBoarding
      */
     var updateCheckedOnce: Boolean
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
@@ -171,6 +178,33 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
         }
 
+    /**
+     * backgroundMusic
+     */
+    var isBackgroundMusicMute: Boolean
+        get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value)
+        }
+
+    /**
+     * guest play limit
+     */
+    var gustPlayedStoryCount: Int
+        get() = sharedPreferences.getInt(GUST_PLAYED_STORY_COUNT, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(GUST_PLAYED_STORY_COUNT, value)
+        }
+
+    var gustPlayLimitCount: Int
+        get() = sharedPreferences.getInt(GUST_PLAY_STORY_LIMIT_COUNT, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(GUST_PLAY_STORY_LIMIT_COUNT, value)
+        }
+
+    fun getGustPlayRemainCount(): Int {
+        return gustPlayLimitCount - gustPlayedStoryCount
+    }
 
     fun clearAll() {
         sharedPreferences.edit().apply {

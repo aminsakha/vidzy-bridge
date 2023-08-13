@@ -1,7 +1,11 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.UnderlineSpan
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -13,6 +17,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.fragment.*
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
@@ -27,6 +32,23 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
 
+    companion object {
+        private const val EXTRA_STORY = "story_extra"
+        private const val EXTRA_STORY_ID = "story_extra_id"
+
+        fun openActivityWithStoryInfo(context: Context, story: StoryModel) {
+            val intent = Intent(context, LoginActivity::class.java)
+            intent.putExtra(EXTRA_STORY, story)
+            context.startActivity(intent)
+        }
+
+        fun openActivityWithStoryInfo(context: Context, entityId: Long) {
+            val intent = Intent(context, LoginActivity::class.java)
+            intent.putExtra(EXTRA_STORY_ID, entityId)
+            context.startActivity(intent)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
@@ -34,6 +56,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         //viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
+        handleIntentData()
 
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
@@ -77,8 +100,64 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
 
             info_btnLoginAction.setStoryClickListener {
+                viewModel.sendLoginReasonRegisterClickedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
+
                 loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
+            }
+
+            if (viewModel.isGuestAllowedToPlayStory()) {
+
+                val text = getString(
+                    R.string.login_guest_play_remain_count,
+                    viewModel.getGuestPlayRemainCount().toString()
+                )
+                val content = SpannableString(text)
+                content.setSpan(UnderlineSpan(), 0, content.length, 0)
+                gustPlayStoryRemainCount.text = content
+
+                gustPlayStoryRemainCount.setStoryClickListener {
+
+                    viewModel.sendGoToPlayStoryAsGuestEvent(
+                        viewModel.getGuestPlayRemainCount(),
+                        getGustStoryId(),
+                        getGustStoryTitle()
+                    )
+
+                    if (viewModel.storyModel != null) {
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyModel!!,
+                            true
+                        )
+
+                    } else if (viewModel.storyId != null) {
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyId!!,
+                            true
+                        )
+                    }
+                    finish()
+                }
+
+            } else {
+                gustPlayStoryRemainCount.hide()
+            }
+        }
+    }
+
+    private fun handleIntentData() {
+        // get story data from intent
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_STORY)) {
+                viewModel.storyModel = getParcelable(EXTRA_STORY)!!
+            } else if (containsKey(EXTRA_STORY_ID)) {
+                viewModel.storyId = getLong(EXTRA_STORY_ID)
             }
         }
     }
@@ -253,13 +332,30 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun handleBackPressed() {
         when {
             viewModel.isLoginInfoState() -> {
-                viewModel.sendLoginReasonDismissed()
+                // one of these events will be sent
+
+                viewModel.sendLoginReasonDismissedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
                 showMainActivity()
             }
             else -> {
                 viewModel.backToTheLastState()
             }
         }
+    }
+
+    private fun getGustStoryId(): Long {
+        return if (viewModel.storyId != null) viewModel.storyId!!
+        else if (viewModel.storyModel != null) viewModel.storyModel!!.entityId
+        else 0
+    }
+
+    private fun getGustStoryTitle(): String {
+        return if (viewModel.storyModel != null) viewModel.storyModel!!.persianName ?: ""
+        else ""
     }
 
 }

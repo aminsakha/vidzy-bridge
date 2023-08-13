@@ -91,6 +91,7 @@ class StoryDetailsViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav_star
                             )
                         favouriteRepositoryUseCases.insertFav(story.id)
+                        sendAddToFavoriteEvent(story.entityId, story.persianName)
                     } else {
                         isFav.value = false
                         story.isFaved = false
@@ -100,6 +101,7 @@ class StoryDetailsViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav
                             )
                         favouriteRepositoryUseCases.deleteFav(story.id)
+                        sendRemoveFavoriteEvent(story.entityId, story.persianName)
                     }
                 }
 
@@ -160,11 +162,20 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
     }
 
-    fun prepareGuestClickEvent(){
+    fun prepareGuestClickEvent() {
         isGuestClicked = true
     }
+
     fun sendGuestClickOnStoryEvent() {
         eventManager.guestClickOnStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
         isGuestClicked = false
+    }
+
+    private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.addFavoriteStory(entityId, title, EventManager.DetailsPlace.DETAILS_ACTIVITY)
+    }
+
+    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.removeFavoriteStory(entityId, title, EventManager.DetailsPlace.DETAILS_ACTIVITY)
     }
 }

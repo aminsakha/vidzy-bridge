@@ -604,6 +604,8 @@ class SingleStoryViewModel @Inject constructor(
                             Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
                             streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
                         }
+
+                        addOneToGuestPlayedStory()
                     }
                 }
 
@@ -687,7 +689,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
-        eventManager.clickOnSuggestedStory(entityId, title)
+        eventManager.clickOnSuggestedStoryInPlayer(entityId, title)
     }
 
     fun startDownloadEvent() {
@@ -738,7 +740,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun canPlayStory(): Boolean {
-        return storyRepositoryUseCase.canPlayStory()
+        return storyRepositoryUseCase.canPlayStory() || isGuestAllowedToPlayStory()
     }
 
     fun downloadStory(isServiceRunning: Boolean) {
@@ -787,5 +789,20 @@ class SingleStoryViewModel @Inject constructor(
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
+    }
+
+    private fun getGuestPlayRemainCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayRemainCount()
+    }
+
+    private fun isGuestAllowedToPlayStory(): Boolean {
+        return getGuestPlayRemainCount() > 0
+    }
+    private fun addOneToGuestPlayedStory() {
+        Logger.d("GustStory", "gust PlayRemainCount is : " + getGuestPlayRemainCount())
+        Logger.d("GustStory", "gust Played one time : " + getGuestPlayRemainCount())
+        profileRepositoryUseCase.addOneToGuestPlayedStory()
+        Logger.d("GustStory", "now gust PlayRemainCount is : " + getGuestPlayRemainCount())
+        Logger.d("GustStory", "------------------------------------------------------------------------------------ " )
     }
 }

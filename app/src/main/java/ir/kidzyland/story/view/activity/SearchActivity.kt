@@ -63,6 +63,12 @@ class SearchActivity : BaseActivity() {
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
                 StoryDetailsActivity.showStory(this@SearchActivity, story.entityId)
+                if (viewModel.showSuggestedTitle.value == true){
+                    viewModel.sendOpenSuggestedStoryFromSearchPage(story.entityId, story.persianName ?: "")
+
+                }else{
+                    viewModel.sendOpenStoryFromSearchPageEvent(story.entityId, story.persianName ?: "")
+                }
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {

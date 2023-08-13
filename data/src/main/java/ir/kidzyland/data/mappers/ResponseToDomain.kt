@@ -147,6 +147,11 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
             freeDownloadLimitCount.value.toInt()
         } catch (e: Exception) {
             null
+        },
+        storyLimitCountForGuestUser = try {
+            storyLimitCountForGuestUser.value.toInt()
+        } catch (e: Exception) {
+            null
         }
     )
 }

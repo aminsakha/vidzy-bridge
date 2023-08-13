@@ -62,7 +62,6 @@ interface StoryApiService {
     suspend fun getMyFavoriteStories(
     ): GenericResponse<StoryListResponse>
 
-    @UseGuestToken
     @NeedAuthentication
     @GET("/api/Stream/RegisterFile")
     suspend fun registerStory(
@@ -70,6 +69,11 @@ interface StoryApiService {
     ): GenericResponse<StreamItemResponse>
 
     @UseGuestToken
+    @GET("/api/Stream/RegisterFile")
+    suspend fun registerStoryForGuest(
+        @Query("storyId") entityId: Long
+    ): GenericResponse<StreamItemResponse>
+
     @NeedAuthentication
     @GET("/api/Story/GetSuggestedStories")
     suspend fun getSuggestedStories(

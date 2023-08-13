@@ -177,7 +177,14 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun registerStory(
         entityId: Long
     ): Result<StreamItem> {
-        return when (val response = storyApiService.registerStory(entityId)) {
+        return when (
+            val response =
+                if (!storyPreferences.isUserLoggedIn() && storyPreferences.getGustPlayRemainCount() > 0) {
+                    storyApiService.registerStoryForGuest(entityId)
+                } else {
+                    storyApiService.registerStory(entityId)
+                }
+        ) {
             is NetworkResponse.Success -> {
                 response.body.let {
                     val userToken =
@@ -258,7 +265,7 @@ class RemoteStoryDataSource @Inject constructor(
         tags: List<String>? = null
     ): GenericResponse<StoryListResponse> {
 
-        return   storyApiService.getAllProducts(
+        return storyApiService.getAllProducts(
             page = page,
             pageSize = pageSize,
             name = query,

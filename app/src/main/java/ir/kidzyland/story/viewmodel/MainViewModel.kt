@@ -62,7 +62,7 @@ class MainViewModel @Inject constructor(
 
     init {
         timeStart = System.currentTimeMillis()
-        isMute.value = false
+        isMute.value = isMusicMute()
         stories.value = mutableListOf()
         showPopUp.value = false
     }
@@ -152,6 +152,13 @@ class MainViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav_star
                             )
                         favouriteRepositoryUseCases.insertFav(id)
+                        selectedStory?.let {
+                            sendAddToFavoriteEvent(
+                                selectedStory!!.entityId,
+                                selectedStory!!.persianName
+                            )
+                        }
+
                     } else {
                         isFav.value = false
                         messageEvent.value =
@@ -160,6 +167,12 @@ class MainViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav
                             )
                         favouriteRepositoryUseCases.deleteFav(id)
+                        selectedStory?.let {
+                            sendRemoveFavoriteEvent(
+                                selectedStory!!.entityId,
+                                selectedStory!!.persianName
+                            )
+                        }
                     }
                 }
 
@@ -213,6 +226,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
+                if (isMusicMute()) {
+                    MusicManager.getInstance().muteMusic()
+                }
             }
         }
     }
@@ -228,10 +244,10 @@ class MainViewModel @Inject constructor(
         clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
+            setMusicMute(true)
         } else {
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
+            setMusicMute(false)
         }
     }
 
@@ -294,11 +310,39 @@ class MainViewModel @Inject constructor(
         storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
     }
 
+    fun setStoryLimitCountForGuest(playLimitCount: Int) {
+        profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
+    }
+
     fun sendGuestOpenLoginPageFromStoryEvent(entityId: Long, title: String) {
         eventManager.guestOpenLoginPageFromStoryEvent(entityId, title)
     }
 
     fun sendGuestClickOnStoryEvent(entityId: Long, title: String) {
         eventManager.guestClickOnStoryEvent(entityId, title)
+    }
+
+    private fun setMusicMute(mute: Boolean) {
+        isMute.value = mute
+        profileRepositoryUseCase.setMusicMute(mute)
+    }
+
+    fun isMusicMute(): Boolean =
+        profileRepositoryUseCase.isMusicMute()
+
+    private fun getGustPlayRemainCount(): Int {
+        return profileRepositoryUseCase.getGuestPlayLimitCount() - profileRepositoryUseCase.getGuestPlayedStoryCount()
+    }
+
+    fun isGuestAllowedToPlayStory(): Boolean {
+        return getGustPlayRemainCount() > 0
+    }
+
+    private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.addFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)
+    }
+
+    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.removeFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)
     }
 }

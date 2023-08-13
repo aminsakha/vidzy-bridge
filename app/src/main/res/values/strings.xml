@@ -103,6 +103,7 @@
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_parent_my_dad">بابام</string>
+    <string name="login_guest_play_remain_count" formatted="false">پخش قصه بدون ثبت نام (%s)</string>
     <string name="login_choose_parent_my_mom">مامانم</string>
     <string name="login_lets_go_next_step">ادامه</string>
     <string name="login_choose_dependent_user">حساب‌های کاربری قبلی</string>
@@ -127,6 +128,7 @@
     <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+    <string name="login_guest_limit_message" formatted="false">برای شندیدن بیش از %s قصه باید وارد بشی</string>
 
 
     <!--Single story-->
