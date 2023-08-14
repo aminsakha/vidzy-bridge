@@ -284,13 +284,10 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        if (viewModel.canPlayStory()) {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
-        } else {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
+        binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+        binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
 
+        if (!viewModel.canPlayStory()) {
             viewModel.prepareGuestClickEvent()
         }
     }
