@@ -23,7 +23,10 @@ class AppIntroFragment : Fragment() {
     @StringRes
     private var descriptionRes: Int? = null
 
-    private var showOnStart: Boolean = false
+    @StringRes
+    private var actionButtonText: Int? = null
+
+    private var showActionButton: Boolean = false
     private var onAction: (() -> Unit)? = null
 
     private lateinit var binding: FragmentIntroBinding
@@ -32,13 +35,15 @@ class AppIntroFragment : Fragment() {
         @DrawableRes image: Int,
         @StringRes title: Int? = null,
         @StringRes description: Int? = null,
-        showOnStart: Boolean = false,
+        @StringRes actionButtonText: Int? = null,
+        showActionButton: Boolean = false,
         onAction: (() -> Unit)? = null
     ): AppIntroFragment {
         imageRes = image
         titleRes = title
         descriptionRes = description
-        this.showOnStart = showOnStart
+        this.actionButtonText = actionButtonText
+        this.showActionButton = showActionButton
         this.onAction = onAction
         return this
     }
@@ -70,7 +75,11 @@ class AppIntroFragment : Fragment() {
                 description.setText(it)
             }
 
-            if (showOnStart) {
+            actionButtonText?.let {
+                btnStart.text = getString(it)
+            }
+
+            if (showActionButton) {
                 btnStartParent.apply {
                     show()
                     setStoryClickListener {

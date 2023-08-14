@@ -22,23 +22,31 @@ class OnBoardingActivity : AppIntro() {
         addSlide(
             AppIntroFragment().setInitialValues(
                 R.mipmap.obboarding_one_min,
-                R.string.slide_one_title
-            )
+                R.string.slide_one_title,
+                actionButtonText = R.string.app_intro_next_button,
+                showActionButton = true
+            ) {
+                findViewById<View>(R.id.next).performClick()
+            }
         )
 
         addSlide(
             AppIntroFragment().setInitialValues(
                 R.mipmap.onboarding_two_min,
                 R.string.slide_two_title,
-                R.string.slide_two_description
-            )
+                R.string.slide_two_description,
+                actionButtonText = R.string.app_intro_next_button,
+                showActionButton = true
+            ) {
+                findViewById<View>(R.id.next).performClick()
+            }
         )
 
         addSlide(
             AppIntroFragment().setInitialValues(
                 R.mipmap.onboarding_three_min,
                 description = R.string.slide_three_description,
-                showOnStart = true
+                showActionButton = true
             ) {
                 showNextActivity()
             }
@@ -61,8 +69,8 @@ class OnBoardingActivity : AppIntro() {
             unselectedIndicatorColor = ContextCompat.getColor(this, R.color.gray300)
         )
 
-        setNextArrowColor(ContextCompat.getColor(this, R.color.color_accent))
-        setBackArrowColor(ContextCompat.getColor(this, R.color.color_accent))
+        setNextArrowColor(ContextCompat.getColor(this, R.color.white))
+        setBackArrowColor(ContextCompat.getColor(this, R.color.white))
 
 //        setDoneText("@string/app_intro_done_button")
 //        setColorDoneText(R.color.color_accent)
