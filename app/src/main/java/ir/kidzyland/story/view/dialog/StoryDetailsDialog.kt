@@ -186,13 +186,8 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun initOpenStoryButton() {
-        if (canPlay) {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
-        } else {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
-        }
+        binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+        binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
     }
 
     override fun onPause() {
