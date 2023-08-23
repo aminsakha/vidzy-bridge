@@ -53,6 +53,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
         private const val PREF_DONT_SHOW_DATE_RATE = "Pref_dont_show_date_rate"
 
+        // setting
+        private const val PREF_PARENT_PASSWORD = "Pref_parent_password"
+
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -339,6 +342,17 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
 
     /**
+     * setting
+     */
+
+    var parentPassword: String?
+        get() = sharedPreferences.getString(PREF_PARENT_PASSWORD, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_PASSWORD, value)
+        }
+
+
+    /**
      * Clear preferences
      */
 
@@ -355,6 +369,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
             remove(PREF_WATCH_TIME_FILM_INTERVAL)
+            remove(PREF_PARENT_PASSWORD)
         }.apply()
     }
 

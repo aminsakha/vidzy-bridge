@@ -133,6 +133,10 @@ android {
         dataBinding = true
     }
 
+    viewBinding {
+        enabled = true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -239,8 +243,9 @@ dependencies {
     implementation deps.event_bus
 
     //play store review
-    implementation deps.play_store_review_core
+    implementation deps.play_store_review
     implementation deps.play_store_review_ktx
+
 
 
 }

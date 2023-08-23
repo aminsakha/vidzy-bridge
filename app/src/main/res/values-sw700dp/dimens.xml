@@ -112,6 +112,9 @@
     <dimen name="nodata_icon_size">220dp</dimen>
     <dimen name="nodata_side_margin">180dp</dimen>
 
+    <!--edit text-->
+    <dimen name="edit_text_corner_radius">30dp</dimen>
+
 
     <!--button-->
     <dimen name="primary_btn_height">80dp</dimen>
@@ -232,5 +235,8 @@
     <dimen name="login_dependent_users_list_height">400dp</dimen>
     <dimen name="collection_character_width">130dp</dimen>
     <dimen name="collection_character_height">130dp</dimen>
+
+    <!--setting-->
+    <dimen name="setting_stroke_width">3dp</dimen>
 
 </resources>

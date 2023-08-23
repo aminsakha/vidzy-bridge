@@ -32,6 +32,12 @@
                 android:value="" />
         </activity>
         <activity
+            android:name=".view.activity.SettingActivity"
+            android:screenOrientation="landscape"
+            android:exported="false">
+        </activity>
+
+        <activity
             android:name=".view.activity.DownloadVideoActivity"
             android:screenOrientation="landscape"
             android:exported="false" /> <!-- support very long phone -->

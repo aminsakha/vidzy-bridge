@@ -9,9 +9,10 @@ import android.text.TextUtils
 import android.text.TextWatcher
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.firebase.messaging.reporting.MessagingClientEvent.SDKPlatform
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.callToNumber
@@ -21,26 +22,37 @@ import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.SettingBaseFragment
+import ir.vidzy.app.view.fragment.SettingCreatePasswordFragment
+import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
+import ir.vidzy.app.view.fragment.SettingPasswordCreatedFragment
 import ir.vidzy.app.viewmodel.ProfileViewModel
+import ir.vidzy.app.viewmodel.SettingViewModel
 import kotlinx.android.synthetic.main.activity_profile.ageRangeList
 import kotlinx.android.synthetic.main.activity_profile.btnBack
 import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
+import kotlinx.android.synthetic.main.activity_profile.btnClose
 import kotlinx.android.synthetic.main.activity_profile.btnLogout
+import kotlinx.android.synthetic.main.activity_profile.btnSetting
 import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
 import kotlinx.android.synthetic.main.activity_profile.editAvatar
 import kotlinx.android.synthetic.main.activity_profile.edtUsername
 import kotlinx.android.synthetic.main.activity_profile.leftArrow
 import kotlinx.android.synthetic.main.activity_profile.progressBarrParent
+import kotlinx.android.synthetic.main.activity_profile.promotionContent
 import kotlinx.android.synthetic.main.activity_profile.rightArrow
 import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
 import kotlinx.android.synthetic.main.activity_profile.supportBtn
+import kotlinx.android.synthetic.main.activity_profile.transparentView
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
-import kotlinx.android.synthetic.main.row_download_video.view.downloadingProgressBar
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -55,6 +67,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private val viewModel: ProfileViewModel by viewModels()
+    private val settingViewModel: SettingViewModel by viewModels()
     private var avatarsDialog: DialogFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,12 +128,36 @@ class ProfileActivity : BaseActivity() {
         btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
 
+
+
         supportBtn.setTvFocusableChange()
         supportBtn.setVidzyClickListener {
             DialogManager.showSupportDialog(this) {
                 this.callToNumber("09211165726")
             }
         }
+
+        /**
+         * Setting
+         */
+
+        btnClose.setVidzyClickListener {
+            settingViewModel.resetViewModel()
+            showHideSettingDialog(false)
+        }
+
+        btnSetting.setTvFocusableChange()
+        btnSetting.setVidzyClickListener {
+            // show dialog
+            if (settingViewModel.isSetPassword()) {
+                settingViewModel.setCurrentState(SettingViewModel.SettingDialogState.ENTER_PASSWORD)
+            } else {
+                settingViewModel.setCurrentState(SettingViewModel.SettingDialogState.BASE)
+            }
+            showHideSettingDialog(true)
+        }
+
+
     }
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
@@ -128,9 +165,12 @@ class ProfileActivity : BaseActivity() {
             subscriptionProgress.show()
             subscriptionProgress.isIndeterminate = false;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                subscriptionProgress.setProgress(viewModel.getSubscriptionPlanPercentage(), true)
+                subscriptionProgress.setProgress(
+                    100 - viewModel.getSubscriptionPlanPercentage(),
+                    true
+                )
             } else {
-                subscriptionProgress.progress = viewModel.getSubscriptionPlanPercentage()
+                subscriptionProgress.progress = 100 - viewModel.getSubscriptionPlanPercentage()
             }
             subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
@@ -283,6 +323,61 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
+        /**
+         * setting observers
+         */
+        settingViewModel.currentState.observe(this) {
+            Logger.d("SettingDialogState", "SettingDialogState : ${it.toString()}")
+            when (it) {
+                SettingViewModel.SettingDialogState.BASE -> {
+                    showFragment(SettingBaseFragment(), R.id.settingFragmentContainer, true)
+                }
+
+                SettingViewModel.SettingDialogState.CREATE_PASSWORD -> {
+                    showFragment(
+                        SettingCreatePasswordFragment(),
+                        R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.PASSWORD_CREATED -> {
+                    showFragment(
+                        SettingPasswordCreatedFragment(), R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.ENTER_PASSWORD -> {
+                    showFragment(
+                        SettingEnterPasswordFragment(),
+                        R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.FINISH -> {
+                    showHideSettingDialog(false)
+                    finish()
+                    SettingActivity.showSettingActivity(this)
+                }
+            }
+        }
+
+        settingViewModel.errorEvent.observe(this) {
+            it.showToast(this)
+        }
+
+    }
+
+    private fun showHideSettingDialog(show: Boolean) {
+        if (show) {
+            promotionContent.show()
+            transparentView.show()
+        } else {
+            promotionContent.gone()
+            transparentView.gone()
+        }
     }
 
     override fun onResume() {

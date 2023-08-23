@@ -164,7 +164,6 @@
     <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
 
 
-
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک</string>
     <string name="subscription_plan_button_title">خرید اشتراک</string>
@@ -201,7 +200,6 @@
     <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
     <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
     <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
-
 
 
     <string name="subscription_premium_services_title_">subscription premium services title</string>
@@ -273,6 +271,32 @@
     <string name="dialog_remember_me_btn">الان نه </string>
     <string name="dialog_action_go_btn">برو بریم</string>
     <string name="dialog_rate_dont_show">فعلا به من نشون نده</string>
+
+
+    <!--setting dialog-->
+    <string name="dialog_setting_confirm">ادامه</string>
+    <string name="dialog_setting_go">برو بریم</string>
+    <string name="dialog_setting_ok">تایید</string>
+    <string name="activity_setting_header">. تنظیمات والدین</string>
+    <string name="activity_setting_report_header">گزارش مشاهدات </string>
+    <string name="activity_setting_password_header">رمز عبور </string>
+    <string name="activity_setting_report_description">امکان اینکه ببینید فرزندتان چه چیزی تماشا می کند :</string>
+    <string name="activity_setting_password_description">رمز عبور شما باید هشت کاراکتر باشد.</string>
+    <string name="setting_dialog_enter_password">رمز عبور خود را وارد کنید ..</string>
+    <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
+    <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده ام</string>
+    <string name="setting_dialog_create_password"><![CDATA[رمز عبور خودم را ایجاد کنم >]]></string>
+    <string name="setting_dialog_forgetPassword_send">رمز عبور برایت شما پیامک شد.</string>
+    <string name="setting_dialog_forgetPassword_not_send">مشکلی در ارسال رمز عبور پیش آمده</string>
+    <string name="setting_dialog_enter_sms_password">رمز عبور پیامک شده را وارد کنید.</string>
+    <string name="setting_dialog_password_saved">ایجاد رمز عبور با موفقیت ثبت شد.</string>
+    <string name="setting_activity_save">ثبت نهایی</string>
+    <string name="setting_activity_current_password">رمز عبور فعلی</string>
+    <string name="setting_activity_new_password">رمز عبور جدید</string>
+    <string name="setting_activity_new_password_confirm">تکرار رمز عبور جدید</string>
+    <string name="setting_activity_changes_saved">تغییرات با موفقیت ذخیره شد.</string>
+    <string name="setting_activity_changes_not_saved">ذخیره تغییرات با شکست مواجه شد.</string>
+    <string name="setting_activity_wrong_previous_password">رمز عبور قبلی اشتباه وارد شده است.</string>
 
 
 </resources>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/margin_padding_xTiny"
+    tools:context=".view.fragment.SettingBaseFragment">
+
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/verticalGuideLine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.45" />
+
+    <GridView
+        android:id="@+id/keyboard"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xxxLarge"
+        android:layout_marginBottom="@dimen/margin_padding_xTiny"
+        android:horizontalSpacing="6dp"
+        android:numColumns="3"
+        android:verticalSpacing="6dp"
+        app:layout_constraintBottom_toTopOf="@+id/btnConfirm"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@+id/verticalGuideLine"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/btnConfirm"
+        style="@style/Button.Primary.NoData"
+        android:layout_marginBottom="@dimen/margin_padding_xSmall"
+        android:fontFamily="@font/pelak_bold"
+        android:text="@string/dialog_setting_confirm"
+        android:textSize="@dimen/text_size_dialog"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="@id/keyboard"
+        app:layout_constraintRight_toRightOf="@id/keyboard" />
+
+    <TextView
+        android:id="@+id/pageTittle"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:fontFamily="@font/pelak_bold"
+        android:text="فقط والدین"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/pageSubTittle"
+        style="@style/Text.White"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:fontFamily="@font/pelak"
+        android:gravity="right"
+        android:text="برای وارد شدن لطفا پاسخ خود را وارد نمایید"
+        android:textSize="@dimen/text_size_normal"
+        app:layout_constraintLeft_toRightOf="@id/verticalGuideLine"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/keyboard" />
+
+    <TextView
+        android:id="@+id/multiplyTextView"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:fontFamily="@font/pelak_bold"
+        android:gravity="center"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintLeft_toRightOf="@id/verticalGuideLine"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/pageSubTittle" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/answerTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLength="2"
+        android:backgroundTint="@color/white"
+        android:fontFamily="@font/pelak_bold"
+        android:textColor="@color/primary_color"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintLeft_toLeftOf="@id/verticalGuideLine"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/multiplyTextView" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="3dp"
+        android:background="@color/white"
+        app:layout_constraintLeft_toLeftOf="@+id/multiplyTextView"
+        app:layout_constraintRight_toRightOf="@+id/multiplyTextView"
+        app:layout_constraintTop_toBottomOf="@+id/answerTextView" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/passwordImageView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:srcCompat="@drawable/ic_create_password"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/btnConfirm" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/setPasswordTextView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/white"
+        android:fontFamily="@font/pelak"
+        android:text="@string/setting_dialog_create_password"
+        android:gravity="right"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
+        app:layout_constraintRight_toLeftOf="@+id/passwordImageView"
+        app:layout_constraintTop_toTopOf="@+id/btnConfirm"
+        app:layout_constraintLeft_toRightOf="@id/verticalGuideLine"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

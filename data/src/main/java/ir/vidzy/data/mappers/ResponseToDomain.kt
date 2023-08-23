@@ -330,3 +330,14 @@ internal fun FilmBannerItem.toDomain(): FilmBanner {
     return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
 }
 
+/**
+ * Setting
+ */
+
+internal fun SettingItem.toDomain(): UserSetting {
+    return UserSetting(limitedWatchTimeInMinutes, enableSendSMS, periodTypeSendingSMS, password)
+}
+
+internal fun UserSetting.toData(): SettingItem {
+    return SettingItem(limitedWatchTimeInMinutes, enableSendSMS, periodTypeSendingSMS, password)
+}
