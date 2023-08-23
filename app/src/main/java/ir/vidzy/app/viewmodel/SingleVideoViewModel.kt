@@ -221,7 +221,9 @@ class SingleVideoViewModel @Inject constructor(
                     playList[currentlyPlayedVideo + 1]
             } else {
                 // play first related video
-                playList[0]
+                if (playList.isNotEmpty())
+                    playList[0]
+                else null
             }
 
             nextVideo?.let {
@@ -230,11 +232,16 @@ class SingleVideoViewModel @Inject constructor(
                 // exit fullscreen and stop loading
                 videoIsLoading.value = false
                 videoIsPlaying.value = false
-                pauseVideo()
+                replayPlayer()
                 fullscreenStateChanged.postValue(false)
 
             }
         }
+    }
+
+    private fun replayPlayer(){
+        hlsVideoPlayer?.seekTo(0);
+        hlsVideoPlayer?.playWhenReady = true;
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
@@ -270,10 +277,14 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
-        relativeVideos.value?.forEachIndexed { index, video ->
-            video.videoHash?.let {
-                if (it == videoHash)
-                    return index
+        relativeVideos.value?.let { list ->
+            if (list.isNotEmpty()) {
+                list.forEachIndexed { index, video ->
+                    video.videoHash?.let {
+                        if (it == videoHash)
+                            return index
+                    }
+                }
             }
         }
         return -1
