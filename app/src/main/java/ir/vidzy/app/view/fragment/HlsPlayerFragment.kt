@@ -22,11 +22,12 @@ import com.google.android.exoplayer2.upstream.DataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
-import kotlinx.android.synthetic.main.fragment_hls_player.*
-import kotlinx.android.synthetic.main.fragment_hls_player.view.*
-import kotlinx.android.synthetic.main.player_control_view.*
+import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
+import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
+import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
 import java.io.File
 
 
@@ -35,6 +36,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         return "HlsPlayerFragment"
     }
 
+    private lateinit var binding: FragmentHlsPlayerBinding
     private var fragmentContext: Context? = null
 
 
@@ -57,8 +59,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         savedInstanceState: Bundle?
     ): View? {
         viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_hls_player, container, false)
+        binding = FragmentHlsPlayerBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -89,7 +91,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             context?.let {
 
                 changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
-                exo_quality.gone()
+                binding.exoPlayerView.exo_quality.gone()
+
 
                 val file = File(it.filesDir.path)
 
@@ -101,12 +104,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 videoPlayer!!.setMediaItem(mediaItem)
                 videoPlayer!!.prepare()
 
-                exoPlayerView!!.clipToOutline = true
-                exoPlayerView.controllerAutoShow = true
-                exoPlayerView.useController = true
+                binding.exoPlayerView!!.clipToOutline = true
+                binding.exoPlayerView.controllerAutoShow = true
+                binding.exoPlayerView.useController = true
 
                 videoPlayer!!.playWhenReady = true
-                exoPlayerView.player = videoPlayer
+                binding.exoPlayerView.player = videoPlayer
                 videoPlayer!!.addListener(this)
 
             }
@@ -170,7 +173,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     videoPlayer!!.playWhenReady = true
 
                     videoPlayer!!.prepare()
-                    exoPlayerView.player = videoPlayer
+                    binding.exoPlayerView.player = videoPlayer
 
                     currentPosition?.let {
                         videoPlayer?.seekTo(it)
@@ -187,17 +190,17 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private fun initViews() {
 
 
-        exoPlayerView.exoPlayerView.controllerAutoShow = false
-        exoPlayerView.controllerShowTimeoutMs = 3000
-        exoPlayerView!!.clipToOutline = true
-        exoPlayerView.useController = true
+        binding.exoPlayerView.controllerAutoShow = false
+        binding.exoPlayerView.controllerShowTimeoutMs = 3000
+        binding.exoPlayerView.clipToOutline = true
+        binding.exoPlayerView.useController = true
 
         videoPlayer?.addListener(this)
 
-        exoPlayerView.setControllerVisibilityListener { visibility ->
+        binding.exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
             if (visibility == View.VISIBLE) {
-                actionLinkButton.setMargins(
+                binding.actionLinkButton.setMargins(
                     resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
                     0,
                     0,
@@ -218,12 +221,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
         viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
             if (isDownloaded)
-                exo_quality.gone()
+                binding.exoPlayerView.exo_quality.gone()
             else
-                exo_quality.show()
+                binding.exoPlayerView.exo_quality.show()
         }
 
-        exo_quality.setOnClickListener {
+        binding.exoPlayerView.exo_quality.setOnClickListener {
             initPopupQuality()
         }
 
@@ -242,7 +245,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     }
                 }*/
 
-        actionLinkButton.setVidzyClickListener {
+        binding.actionLinkButton.setVidzyClickListener {
             viewModel.apply {
                 adsActionLink.value = hlsStream.value?.advertisement?.actionLink
                 viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
@@ -263,7 +266,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
         var videoRenderer: Int? = null
 
-        if (mappedTrackInfo == null) return else exo_quality.visibility = View.VISIBLE
+        if (mappedTrackInfo == null) return else binding.exoPlayerView.exo_quality.visibility = View.VISIBLE
 
         for (i in 0 until mappedTrackInfo.rendererCount) {
             if (isVideoRenderer(mappedTrackInfo, i)) {
@@ -272,7 +275,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         }
 
         if (videoRenderer == null) {
-            exo_quality.visibility = View.GONE
+            binding.exoPlayerView.exo_quality.visibility = View.GONE
             return
         }
 
@@ -290,7 +293,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun shakeSkipButton() {
         try {
-            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(actionLinkButton)
+            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(binding.actionLinkButton)
         } catch (e: Exception) {
         }
     }
@@ -301,14 +304,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         isSkippable: Boolean?
     ) {
         if (hasAdVideo) {
-            exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
-            playerHolder.gone()
-            exo_progress.hideScrubber(false)
+            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
+            binding.exoPlayerView.playerHolder.gone()
+            binding.exoPlayerView.exo_progress.hideScrubber(false)
             resources.getDimension(R.dimen.margin_padding_tiny).toInt()
-            lockController.show()
+            binding.lockController.show()
             shakeSkipButton()
             if (showActionLinkButton) {
-                actionLinkButton.show()
+                binding.actionLinkButton.show()
 
             }
             /*            isSkippable?.let {
@@ -319,11 +322,11 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                             }
                         }*/
         } else {
-            exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
-            exo_progress.showScrubber()
-            actionLinkButton.gone()
-            playerHolder.show()
-            lockController.gone()
+            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
+            binding.exoPlayerView.exo_progress.showScrubber()
+            binding.actionLinkButton.gone()
+            binding.exoPlayerView.playerHolder.show()
+            binding.lockController.gone()
         }
     }
 
@@ -395,13 +398,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         super.onPlaybackStateChanged(playbackState)
 
         Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
-        if (playbackState == Player.STATE_ENDED){
+        if (playbackState == Player.STATE_ENDED) {
             videoPlayer?.release()
             viewModel.getNextVideo()
         }
 
     }
-
 
 
 }
