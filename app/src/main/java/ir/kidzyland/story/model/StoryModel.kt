@@ -11,6 +11,7 @@ data class StoryModel(
     val entityId: Long,
     val postId: Long?,
     val imagesGallery: List<String>?,
+    val imagesGalleryTimes: List<String>?,
     val storyCollectionId: Long?,
     val tags: List<String>?,
     val timelineId: Long?,
