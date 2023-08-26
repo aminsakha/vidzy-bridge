@@ -45,6 +45,8 @@ import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.onEach
 import java.io.File
 import java.util.*
 import kotlin.math.roundToInt
@@ -85,12 +87,19 @@ class SingleStoryActivity : BaseActivity() {
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
+    var timerJob: Job? = null
 
     var isPermitToChangePage = true
     var isShowingState = true
     var pageTimer = Timer()
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
+
+    // Create the timer flow
+    val timer = (0..Int.MAX_VALUE)
+        .asSequence()
+        .asFlow()
+        .onEach { delay(2_000) } // specify delay
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -407,7 +416,7 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-            if (!viewModel.getStorySliders().isNullOrEmpty())
+            if (!viewModel.getStorySliders().isNullOrEmpty()) {
                 viewModel.getStorySliders()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
@@ -418,7 +427,23 @@ class SingleStoryActivity : BaseActivity() {
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
-            else
+
+                if (!viewModel.getStorySlidersTime().isNullOrEmpty()) {
+                    viewModel.getStorySlidersTime()?.let { times ->
+                        binding.storiesSlider.addAllSlidesStartTimes(times.map { timeMillis ->
+                            try {
+                                timeMillis.toInt() * 2 - 2
+                            } catch (e: java.lang.Exception) {
+                                0
+                            }
+                        })
+                    }
+
+                } else {
+
+                }
+
+            } else
                 viewModel.getStoryImage()?.let { image ->
                     val imageList = listOf(image)
                     binding.storiesSlider.removeAllViews()
@@ -726,12 +751,21 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
+        timerJob = CoroutineScope(Dispatchers.Main).launch {
+            timer.collect {
+                Log.d("Bee", "bling: ${it}")
 
+                storiesSlider.updateSliderItem(
+                    viewModel.getPlayerCurrentPosition()
+                )
+            }
+        }
     }
 
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
+        timerJob?.cancel()
     }
 
 
@@ -807,7 +841,6 @@ class SingleStoryActivity : BaseActivity() {
 
             binding.storyView.setShowMultiWindowTimeBar(false)
             updateSeekBarPlayer()
-
         }
     }
 

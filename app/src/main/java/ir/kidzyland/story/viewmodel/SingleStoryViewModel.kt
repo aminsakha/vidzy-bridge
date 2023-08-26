@@ -109,6 +109,7 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryImage(): String? = storyModel.coverImage
 
     fun getStorySliders(): List<String>? = storyModel.imagesGallery
+    fun getStorySlidersTime(): List<String>? = storyModel.imagesGalleryTimes
 
     fun getStoryText(): String? = storyModel.text
 
@@ -291,7 +292,7 @@ class SingleStoryViewModel @Inject constructor(
             storyPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
-                    Logger.d("player state changed to : $state")
+                    Logger.d("BEE", "player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> {
                             if (readyForFirstTime) {
@@ -798,11 +799,30 @@ class SingleStoryViewModel @Inject constructor(
     private fun isGuestAllowedToPlayStory(): Boolean {
         return getGuestPlayRemainCount() > 0
     }
+
     private fun addOneToGuestPlayedStory() {
         Logger.d("GustStory", "gust PlayRemainCount is : " + getGuestPlayRemainCount())
         Logger.d("GustStory", "gust Played one time : " + getGuestPlayRemainCount())
         profileRepositoryUseCase.addOneToGuestPlayedStory()
         Logger.d("GustStory", "now gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d("GustStory", "------------------------------------------------------------------------------------ " )
+        Logger.d(
+            "GustStory",
+            "------------------------------------------------------------------------------------ "
+        )
     }
+
+    fun getPlayerCurrentPosition(): Int {
+        Logger.d(
+            "BEE",
+            "player Duration is: ${getPlayer()?.contentDuration}\n"
+        )
+        Logger.d(
+            "BEE",
+            "player time changed to: ${getPlayer()?.contentPosition}\n"
+        )
+
+        return getPlayer()?.contentPosition?.toInt()?.div(1000) ?: 0
+    }
+
+
 }

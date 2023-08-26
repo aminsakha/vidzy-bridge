@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.RelativeLayout
@@ -20,16 +19,18 @@ import java.util.*
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
-    private lateinit var onViewPagerClicked : () -> Unit
+    private lateinit var onViewPagerClicked: () -> Unit
     private var itemClickListener: AdapterView.OnItemClickListener? = null
     private lateinit var onPageChanged: () -> Unit
 
     //Custom attributes
     private var mustLoopSlides = true
-    private var slideShowInterval = 10000L
+    private var slideShowInterval = 1000L
 
     private var slideCount = 0
     private var currentPageNumber = 0
+
+    private var sliderItemsStartTimes: List<Int>? = null
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -83,6 +84,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+
+        //TODO DOUBLE CODE
         viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
@@ -96,10 +99,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         }
 
         if (slideCount > 1) setupTimer()
-    }
-
-    fun deleteAllItems (){
-
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
@@ -131,7 +130,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     override fun run() {
-        slideToNextPage()
+//        slideToNextPage()
     }
 
     // setters
@@ -171,8 +170,65 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         }
     }
 
+    fun slide(pageNumber: Int) {
+        Log.d("BeeB", "slide to  $pageNumber")
+
+        try {
+//            if (currentPageNumber < slideCount)
+//                currentPageNumber += 1
+//            else
+//                currentPageNumber = 1
+            viewPager.setCurrentItem(pageNumber, true)
+            handler.removeCallbacksAndMessages(null)
+        } catch (e: Exception) {
+        }
+    }
+
     private fun generateId(): Int {
         return Math.abs(Random().nextInt(5000 - 1000 + 1) + 1000)
+    }
+
+    fun addAllSlidesStartTimes(startSeconds: List<Int>) {
+        this.sliderItemsStartTimes = startSeconds
+    }
+
+    fun updateSliderItem(playerCurrentPosition: Int) {
+        sliderItemsStartTimes?.let {
+            if (sliderItemsStartTimes!!.size > 1) {
+
+                var slideNum = 0
+
+                sliderItemsStartTimes!!.forEachIndexed { index, time ->
+
+                    Log.d(
+                        "Bee",
+                        "current time Is : $playerCurrentPosition, itemStartTimeIs : $time"
+                    )
+                    if (playerCurrentPosition > time) {
+
+                        slideNum = index
+                        Log.d("Bee", "slide num increased to $slideNum")
+
+                        if (sliderItemsStartTimes!!.size - 1 == index && currentPageNumber != slideNum) {
+
+                            slide(slideNum)
+                        }
+
+                    } else {
+                        Log.d(
+                            "BeeB",
+                            "current time Is : $playerCurrentPosition, itemStartTimeIs : $time"
+                        )
+                        Log.d(
+                            "BeeB",
+                            "slide num increased to $slideNum , current page num is $currentPageNumber"
+                        )
+                        if (currentPageNumber != slideNum)
+                            slide(slideNum)
+                    }
+                }
+            }
+        }
     }
 
     companion object {
