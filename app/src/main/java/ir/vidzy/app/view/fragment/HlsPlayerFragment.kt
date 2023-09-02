@@ -24,6 +24,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
@@ -87,10 +88,26 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initObservers() {
 
+        viewModel.remainedSkippTime.observe(requireActivity()) { remainedSkippTime ->
+            if (remainedSkippTime < 1) {
+                // todo active skippable icon and change its text
+                binding.apply {
+                    skippButton.isClickable = true
+                    skipTextView.text = "رد کردن تبلیغ"
+                }
+            } else {
+                binding.skipTextView.text = "$remainedSkippTime"
+            }
+        }
+
         viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
             context?.let {
 
-                changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
+                changeAdsState(
+                    hasAdVideo = false,
+                    showActionLinkButton = false,
+                    isSkippable = true
+                )
                 binding.exoPlayerView.exo_quality.gone()
 
 
@@ -134,7 +151,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 changeAdsState(
                     viewModel.hasAdVideo,
                     stream.advertisement?.actionLink != null,
-                    stream.advertisement?.isSkippable
+                    stream.advertisement?.isSkippable,
+                    adsHash = viewModel.getVideoImage()
                 )
 
                 videoPlayer?.release()
@@ -206,6 +224,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     0,
                     resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
                 )
+                binding.skippButton.setMargins(
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
+                )
 
             }
             viewModel.apply {
@@ -266,7 +290,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
         var videoRenderer: Int? = null
 
-        if (mappedTrackInfo == null) return else binding.exoPlayerView.exo_quality.visibility = View.VISIBLE
+        if (mappedTrackInfo == null) return else binding.exoPlayerView.exo_quality.visibility =
+            View.VISIBLE
 
         for (i in 0 until mappedTrackInfo.rendererCount) {
             if (isVideoRenderer(mappedTrackInfo, i)) {
@@ -294,6 +319,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private fun shakeSkipButton() {
         try {
             YoYo.with(Techniques.SlideInLeft).duration(500).playOn(binding.actionLinkButton)
+            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(binding.skippButton)
         } catch (e: Exception) {
         }
     }
@@ -301,30 +327,43 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private fun changeAdsState(
         hasAdVideo: Boolean,
         showActionLinkButton: Boolean,
-        isSkippable: Boolean?
+        isSkippable: Boolean?,
+        adsHash: String? = ""
     ) {
         if (hasAdVideo) {
+
+            binding.exoPlayerView.controllerHideOnTouch = false
+
+            if (adsHash!!.isNotEmpty())
+                binding.imageViewSkip.loadImageWithRoundedCorners(
+                    adsHash,
+                    resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius),
+                    RoundedCornersTransformations.CornerType.RIGHT
+                )
             binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
             binding.exoPlayerView.playerHolder.gone()
             binding.exoPlayerView.exo_progress.hideScrubber(false)
-            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
+//            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
+            binding.skippButton.show()
             shakeSkipButton()
             if (showActionLinkButton) {
                 binding.actionLinkButton.show()
 
             }
-            /*            isSkippable?.let {
-                            if (!it) {
-                                skippAdsButton.gone()
-                            } else {
-                                skippAdsButton.show()
-                            }
-                        }*/
+            isSkippable?.let {
+                if (isSkippable) {
+                    viewModel.setSkippTimer()
+                } else {
+
+                }
+            }
         } else {
+            binding.exoPlayerView.controllerHideOnTouch = true
             binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
             binding.exoPlayerView.exo_progress.showScrubber()
             binding.actionLinkButton.gone()
+            binding.skippButton.gone()
             binding.exoPlayerView.playerHolder.show()
             binding.lockController.gone()
         }

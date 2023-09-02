@@ -189,7 +189,7 @@ internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Str
     )
 
 internal fun StreamAdsItem.toDomain(): StreamAds {
-    return StreamAds(videoHash, link, isSkippable, actionLink)
+    return StreamAds(videoHash, link, isSkippable, actionLink,skipAfterInSeconds, duration, imageHash)
 }
 
 internal fun StreamStateItem.toDomain(): StreamState {

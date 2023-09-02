@@ -1,6 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
+import android.os.CountDownTimer
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -15,7 +16,6 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -105,6 +105,9 @@ class SingleVideoViewModel @Inject constructor(
     var hasAdVideo: Boolean = false
     lateinit var videoStream: Stream
     val isVideoStreamInitialized get() = this::videoStream.isInitialized
+
+    var skippTimer: Job? = null
+    val remainedSkippTime: MutableLiveData<Int> = MutableLiveData()
 
 
     init {
@@ -239,7 +242,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun replayPlayer(){
+    private fun replayPlayer() {
         hlsVideoPlayer?.seekTo(0);
         hlsVideoPlayer?.playWhenReady = true;
     }
@@ -875,6 +878,25 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun setSkippTimer() {
+        var spendTime = 0
+        val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
+        remainedSkippTime.value = skipAfterInSeconds
+        skippTimer =
+            premiumTimer(1000, 1000) {
+                spendTime += 1
+                if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
+                    remainedSkippTime.value = skipAfterInSeconds - spendTime
+                }
+            }
+
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        skippTimer?.cancel()
     }
 
 
