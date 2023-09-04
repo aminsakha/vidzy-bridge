@@ -27,10 +27,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var mustLoopSlides = true
     private var slideShowInterval = 1000L
 
-    private var slideCount = 0
+    var slideCount = 0
     private var currentPageNumber = 0
-
-    private var sliderItemsStartTimes: List<Int>? = null
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -171,13 +169,9 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     fun slide(pageNumber: Int) {
-        Log.d("BeeB", "slide to  $pageNumber")
+        Log.d("BeeB", "--------------------------------------------------> slide to  $pageNumber")
 
         try {
-//            if (currentPageNumber < slideCount)
-//                currentPageNumber += 1
-//            else
-//                currentPageNumber = 1
             viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {
@@ -186,49 +180,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     private fun generateId(): Int {
         return Math.abs(Random().nextInt(5000 - 1000 + 1) + 1000)
-    }
-
-    fun addAllSlidesStartTimes(startSeconds: List<Int>) {
-        this.sliderItemsStartTimes = startSeconds
-    }
-
-    fun updateSliderItem(playerCurrentPosition: Int) {
-        sliderItemsStartTimes?.let {
-            if (sliderItemsStartTimes!!.size > 1) {
-
-                var slideNum = 0
-
-                sliderItemsStartTimes!!.forEachIndexed { index, time ->
-
-                    Log.d(
-                        "Bee",
-                        "current time Is : $playerCurrentPosition, itemStartTimeIs : $time"
-                    )
-                    if (playerCurrentPosition > time) {
-
-                        slideNum = index
-                        Log.d("Bee", "slide num increased to $slideNum")
-
-                        if (sliderItemsStartTimes!!.size - 1 == index && currentPageNumber != slideNum) {
-
-                            slide(slideNum)
-                        }
-
-                    } else {
-                        Log.d(
-                            "BeeB",
-                            "current time Is : $playerCurrentPosition, itemStartTimeIs : $time"
-                        )
-                        Log.d(
-                            "BeeB",
-                            "slide num increased to $slideNum , current page num is $currentPageNumber"
-                        )
-                        if (currentPageNumber != slideNum)
-                            slide(slideNum)
-                    }
-                }
-            }
-        }
     }
 
     companion object {

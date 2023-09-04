@@ -57,6 +57,12 @@ class SingleStoryActivity : BaseActivity() {
 
     private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
+    private var sliderItemsStartTimes: List<Int>? = null
+    private var nextSlideTime: Int = 0
+    private var nextCalculatedPageNumber: Int = 0
+    private var currentCalculatedPageNumber: Int = 0
+    private var userSlideChangeTimer: Int = 0
+    private var isUserSlides = true
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -99,7 +105,7 @@ class SingleStoryActivity : BaseActivity() {
     val timer = (0..Int.MAX_VALUE)
         .asSequence()
         .asFlow()
-        .onEach { delay(2_000) } // specify delay
+        .onEach { delay(1_000) } // specify delay
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -229,6 +235,13 @@ class SingleStoryActivity : BaseActivity() {
                 CoroutineScope(Dispatchers.Main).launch {
                     binding.storyView.setShowMultiWindowTimeBar(false)
                 }
+
+                if (isUserSlides)
+                    userSlideChangeTimer = 10
+                else
+                    isUserSlides = true
+
+                calculateNextSlideTime()
             }
 
             if (!guestMode) {
@@ -428,19 +441,30 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storiesSlider.unFade()
                 }
 
-                if (!viewModel.getStorySlidersTime().isNullOrEmpty()) {
+                // check slider Images has times
+                if (!viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {
+
                     viewModel.getStorySlidersTime()?.let { times ->
-                        binding.storiesSlider.addAllSlidesStartTimes(times.map { timeMillis ->
+
+                        sliderItemsStartTimes = times.map { timeMillis ->
                             try {
-                                timeMillis.toInt() * 2 - 2
+                                //Todo -1
+                                timeMillis.toInt() - 1
                             } catch (e: java.lang.Exception) {
                                 0
                             }
-                        })
+                        }
                     }
 
-                } else {
+                    calculateNextSlideTime()
 
+                    // if slider images has no times and more than one
+                } else if (storiesSlider.slideCount > 1) {
+
+                    sliderItemsStartTimes = evaluateSlidesStartTimes(storiesSlider.slideCount * 20,storiesSlider.slideCount)
+
+                } else {
+                    // slider has one slide
                 }
 
             } else
@@ -454,18 +478,17 @@ class SingleStoryActivity : BaseActivity() {
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
-
-
-            // check lock state
-            /*     if (viewModel.isVideoLocked()) {
-                     setLockedState()
-                 } else {
-                     setNotLockedState()
-                 }*/
-
         }
         removeSystemUi(window)
+    }
 
+    private fun evaluateSlidesStartTimes(duration: Int, slideCount : Int): List<Int> {
+        val list = arrayListOf<Int>()
+        val chunk = duration / slideCount
+        for (c in 0 until slideCount) {
+            list.add(c * chunk)
+        }
+        return list
     }
 
     /**
@@ -751,15 +774,7 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
-        timerJob = CoroutineScope(Dispatchers.Main).launch {
-            timer.collect {
-                Log.d("Bee", "bling: ${it}")
-
-                storiesSlider.updateSliderItem(
-                    viewModel.getPlayerCurrentPosition()
-                )
-            }
-        }
+        startTimer()
     }
 
     override fun onPause() {
@@ -768,10 +783,98 @@ class SingleStoryActivity : BaseActivity() {
         timerJob?.cancel()
     }
 
-
     override fun onDestroy() {
         viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
         super.onDestroy()
+    }
+
+    private var lastPlayerPosition = 0
+
+    private fun startTimer() {
+        timerJob = CoroutineScope(Dispatchers.Main).launch {
+            timer.collect {
+
+                // check if seekbar changed mannualy
+                if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
+                    calculateNextSlideTime()
+                    Log.d(
+                        "BeeB",
+                        "Seekbar changed ========================================================================="
+                    )
+                }
+                lastPlayerPosition = viewModel.getPlayerCurrentPosition()
+
+                Log.d(
+                    "BeeB",
+                    "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
+                )
+
+                if (userSlideChangeTimer > 0) {
+                    if (userSlideChangeTimer == 1)
+                        calculateNextSlideTime()
+                    userSlideChangeTimer--
+                    Log.d(
+                        "BeeB",
+                        "user------------------------------CountDownTimer: $userSlideChangeTimer"
+                    )
+                    return@collect
+                }
+
+                if (storiesSlider.getCurrentPosition() != currentCalculatedPageNumber) {
+                    isUserSlides = false
+                    storiesSlider.slide(currentCalculatedPageNumber)
+                    return@collect
+                }
+
+                if (viewModel.getPlayerCurrentPosition() >= (nextSlideTime)) {
+                    isUserSlides = false
+                    currentCalculatedPageNumber = nextCalculatedPageNumber
+                    storiesSlider.slide(nextCalculatedPageNumber)
+                }
+            }
+        }
+    }
+
+    private fun calculateNextSlideTime() {
+
+        Log.d("BeeB", "--------------------calculate slide time--------------------")
+        sliderItemsStartTimes?.let {
+            if (sliderItemsStartTimes!!.size > 1) {
+                sliderItemsStartTimes!!.asReversed().forEachIndexed { index, time ->
+                    if (viewModel.getPlayerCurrentPosition() >= time) {
+
+                        //last page
+                        if (index == 0) {
+                            nextSlideTime = Int.MAX_VALUE
+                            nextCalculatedPageNumber = 0
+                            currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
+
+                            Log.d(
+                                "BeeB",
+                                "current Calculated Page: $currentCalculatedPageNumber"
+                            )
+                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            return
+
+                        } else {
+                            nextSlideTime =
+                                sliderItemsStartTimes!![sliderItemsStartTimes!!.size - index]
+                            nextCalculatedPageNumber = sliderItemsStartTimes!!.size - index
+                            currentCalculatedPageNumber = nextCalculatedPageNumber - 1
+
+                            Log.d(
+                                "BeeB",
+                                "current Calculated Page: $currentCalculatedPageNumber"
+                            )
+                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            return
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fun toggleShowingPlayMode(show: Boolean) {
@@ -821,7 +924,6 @@ class SingleStoryActivity : BaseActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
-
 
     // resize slider view
     private fun resizeSlider(view: View, showState: Boolean) {
