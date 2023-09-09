@@ -58,7 +58,7 @@ class SingleStoryActivity : BaseActivity() {
     private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
     private var sliderItemsStartTimes: List<Int>? = null
-    private var nextSlideTime: Int = 0
+    private var nextSlideTime: Int = 1
     private var nextCalculatedPageNumber: Int = 0
     private var currentCalculatedPageNumber: Int = 0
     private var userSlideChangeTimer: Int = 0
