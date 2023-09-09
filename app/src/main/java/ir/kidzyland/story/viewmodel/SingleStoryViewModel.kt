@@ -320,7 +320,7 @@ class SingleStoryViewModel @Inject constructor(
                 override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
                     super.onPlayerStateChanged(playWhenReady, playbackState)
 
-                    if (playWhenReady){
+                    if (playWhenReady) {
                         storyDuration.value = storyPlayer!!.duration
                     }
                 }
@@ -743,6 +743,15 @@ class SingleStoryViewModel @Inject constructor(
                     story.value?.persianName.toString()
                 )
             }
+    }
+
+    fun sendUserChangedStorySliderEvent() {
+        story.value?.entityId?.let {
+            eventManager.userChangedStorySliderEvent(
+                ssoId,
+                story.value?.persianName.toString()
+            )
+        }
     }
 
     private fun sendStoryEndedEvent(entityId: Long, title: String) {

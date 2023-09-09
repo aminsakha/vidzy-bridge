@@ -44,6 +44,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_SUGGESTED_STORY = "click_on_suggested_story"
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
         private const val FIREBASE_OPEN_STORY_FROM_SEARCH_PAGE = "open_story_from_search_page"
+        private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
         private const val FIREBASE_PLAY_STORY_PER_SSO_ID = "play_story_per_sso_id"
@@ -95,6 +96,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_CLICK_ON_SUGGESTED_STORY = "w3ja5a"
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
         private const val AD_TRACE_OPEN_STORY_FROM_SEARCH_PAGE = "4vi7j2"
+        private const val AD_TRACE_STORY_SLIDER_CHANGED_BY_USER = "nqlk0c"
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
         private const val AD_TRACE_PLAY_STORY_PER_SSO_ID = "3rny8a"
@@ -501,6 +503,21 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.CAMPAIGN] = ssoId
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_PER_SSO_ID, hashMap)
+    }
+
+    fun userChangedStorySliderEvent(ssoId: String, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :userChangedStorySlider(), title :$title")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_STORY_SLIDER_CHANGED_BY_USER, bundle)
+
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.CAMPAIGN] = ssoId
+        sendAdTraceEvent(AD_TRACE_STORY_SLIDER_CHANGED_BY_USER, hashMap)
     }
 
 

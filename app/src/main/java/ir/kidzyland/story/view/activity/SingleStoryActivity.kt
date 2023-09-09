@@ -822,8 +822,10 @@ class SingleStoryActivity : BaseActivity() {
                 )
 
                 if (userSlideChangeTimer > 0) {
-                    if (userSlideChangeTimer == 1)
+                    if (userSlideChangeTimer == 1){
+                        viewModel.sendUserChangedStorySliderEvent()
                         calculateNextSlideTime()
+                    }
                     userSlideChangeTimer--
                     Log.d(
                         "BeeB",
