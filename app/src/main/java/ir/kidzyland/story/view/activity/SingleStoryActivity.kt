@@ -57,12 +57,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
-    private var sliderItemsStartTimes: List<Int>? = null
-    private var nextSlideTime: Int = 1
-    private var nextCalculatedPageNumber: Int = 0
-    private var currentCalculatedPageNumber: Int = 0
-    private var userSlideChangeTimer: Int = 0
-    private var isUserSlides = true
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -236,12 +230,12 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storyView.setShowMultiWindowTimeBar(false)
                 }
 
-                if (isUserSlides)
-                    userSlideChangeTimer = 10
+                if (viewModel.isUserSlides)
+                    viewModel.userSlideChangeTimer = 10
                 else
-                    isUserSlides = true
+                    viewModel.isUserSlides = true
 
-                calculateNextSlideTime()
+                viewModel.calculateNextSlideTime()
             }
 
             if (!guestMode) {
@@ -446,7 +440,7 @@ class SingleStoryActivity : BaseActivity() {
 
                     viewModel.getStorySlidersTime()?.let { times ->
 
-                        sliderItemsStartTimes = times.map { timeMillis ->
+                        viewModel.sliderItemsStartTimes = times.map { timeMillis ->
                             try {
                                 //Todo -1
                                 timeMillis.toInt() - 1
@@ -456,7 +450,7 @@ class SingleStoryActivity : BaseActivity() {
                         }
                     }
 
-                    calculateNextSlideTime()
+                    viewModel.calculateNextSlideTime()
 
                     // if slider images has no times and more than one
                 } else if (storiesSlider.slideCount > 1) {
@@ -727,10 +721,10 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyDuration.observe(this) {
-            if (it > 0 && storiesSlider.slideCount > 1 && sliderItemsStartTimes == null) {
-                sliderItemsStartTimes =
+            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+                viewModel.sliderItemsStartTimes =
                     evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
-                calculateNextSlideTime()
+                viewModel.calculateNextSlideTime()
             }
         }
 
@@ -808,7 +802,7 @@ class SingleStoryActivity : BaseActivity() {
 
                 // check if seekbar changed mannualy
                 if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
-                    calculateNextSlideTime()
+                    viewModel.calculateNextSlideTime()
                     Log.d(
                         "BeeB",
                         "Seekbar changed ========================================================================="
@@ -821,71 +815,29 @@ class SingleStoryActivity : BaseActivity() {
                     "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
                 )
 
-                if (userSlideChangeTimer > 0) {
-                    if (userSlideChangeTimer == 1){
+                if (viewModel.userSlideChangeTimer > 0) {
+                    if (viewModel.userSlideChangeTimer == 1) {
                         viewModel.sendUserChangedStorySliderEvent()
-                        calculateNextSlideTime()
+                        viewModel.calculateNextSlideTime()
                     }
-                    userSlideChangeTimer--
+                    viewModel.userSlideChangeTimer--
                     Log.d(
                         "BeeB",
-                        "user------------------------------CountDownTimer: $userSlideChangeTimer"
+                        "user------------------------------CountDownTimer: ${viewModel.userSlideChangeTimer}"
                     )
                     return@collect
                 }
 
-                if (storiesSlider.getCurrentPosition() != currentCalculatedPageNumber) {
-                    isUserSlides = false
-                    storiesSlider.slide(currentCalculatedPageNumber)
+                if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+                    viewModel.isUserSlides = false
+                    storiesSlider.slide(viewModel.currentCalculatedPageNumber)
                     return@collect
                 }
 
-                if (viewModel.getPlayerCurrentPosition() >= (nextSlideTime)) {
-                    isUserSlides = false
-                    currentCalculatedPageNumber = nextCalculatedPageNumber
-                    storiesSlider.slide(nextCalculatedPageNumber)
-                }
-            }
-        }
-    }
-
-    private fun calculateNextSlideTime() {
-
-        Log.d("BeeB", "--------------------calculate slide time--------------------")
-        sliderItemsStartTimes?.let {
-            if (sliderItemsStartTimes!!.size > 1) {
-                sliderItemsStartTimes!!.asReversed().forEachIndexed { index, time ->
-                    if (viewModel.getPlayerCurrentPosition() >= time) {
-
-                        //last page
-                        if (index == 0) {
-                            nextSlideTime = Int.MAX_VALUE
-                            nextCalculatedPageNumber = 0
-                            currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
-
-                            Log.d(
-                                "BeeB",
-                                "current Calculated Page: $currentCalculatedPageNumber"
-                            )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
-                            return
-
-                        } else {
-                            nextSlideTime =
-                                sliderItemsStartTimes!![sliderItemsStartTimes!!.size - index]
-                            nextCalculatedPageNumber = sliderItemsStartTimes!!.size - index
-                            currentCalculatedPageNumber = nextCalculatedPageNumber - 1
-
-                            Log.d(
-                                "BeeB",
-                                "current Calculated Page: $currentCalculatedPageNumber"
-                            )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
-                            return
-                        }
-                    }
+                if (viewModel.getPlayerCurrentPosition() >= (viewModel.nextSlideTime)) {
+                    viewModel.isUserSlides = false
+                    viewModel.currentCalculatedPageNumber = viewModel.nextCalculatedPageNumber
+                    storiesSlider.slide(viewModel.nextCalculatedPageNumber)
                 }
             }
         }
