@@ -461,13 +461,17 @@ class SingleStoryActivity : BaseActivity() {
                     // if slider images has no times and more than one
                 } else if (storiesSlider.slideCount > 1) {
 
-                    sliderItemsStartTimes = evaluateSlidesStartTimes(storiesSlider.slideCount * 20,storiesSlider.slideCount)
+//                    sliderItemsStartTimes = evaluateSlidesStartTimes(
+//                        storiesSlider.slideCount * 20,
+//                        storiesSlider.slideCount
+//                    )
 
                 } else {
                     // slider has one slide
                 }
 
             } else
+            // slider has no slide and use cover image
                 viewModel.getStoryImage()?.let { image ->
                     val imageList = listOf(image)
                     binding.storiesSlider.removeAllViews()
@@ -482,7 +486,7 @@ class SingleStoryActivity : BaseActivity() {
         removeSystemUi(window)
     }
 
-    private fun evaluateSlidesStartTimes(duration: Int, slideCount : Int): List<Int> {
+    private fun evaluateSlidesStartTimes(duration: Int, slideCount: Int): ArrayList<Int> {
         val list = arrayListOf<Int>()
         val chunk = duration / slideCount
         for (c in 0 until slideCount) {
@@ -720,6 +724,14 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.story.observe(this) {
             setStory(it)
             initViews()
+        }
+
+        viewModel.storyDuration.observe(this) {
+            if (it > 0 && storiesSlider.slideCount > 1 && sliderItemsStartTimes == null) {
+                sliderItemsStartTimes =
+                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
+                calculateNextSlideTime()
+            }
         }
 
         viewModel.downloadLinkLiveData.observe(this) {

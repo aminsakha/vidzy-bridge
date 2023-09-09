@@ -73,6 +73,7 @@ class SingleStoryViewModel @Inject constructor(
 
     private var startPlayingTime: Long = 0
     private var storyDurationTime: Long = 0
+    val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
@@ -315,6 +316,14 @@ class SingleStoryViewModel @Inject constructor(
                     }
                 }
 
+
+                override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+                    super.onPlayerStateChanged(playWhenReady, playbackState)
+
+                    if (playWhenReady){
+                        storyDuration.value = storyPlayer!!.duration
+                    }
+                }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
@@ -823,6 +832,4 @@ class SingleStoryViewModel @Inject constructor(
 
         return getPlayer()?.contentPosition?.toInt()?.div(1000) ?: 0
     }
-
-
 }
