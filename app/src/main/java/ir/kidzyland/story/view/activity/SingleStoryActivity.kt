@@ -423,8 +423,8 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-            if (!viewModel.getStorySliders().isNullOrEmpty()) {
-                viewModel.getStorySliders()?.let { slides ->
+            if (!viewModel.getStorySlides().isNullOrEmpty()) {
+                viewModel.getStorySlides()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
@@ -435,8 +435,16 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storiesSlider.unFade()
                 }
 
-                // check slider Images has times
-                if (!viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {
+                if (storiesSlider.slideCount > 1) {
+                    viewModel.hasSliderMoreThanOneSlide = true
+                    startTimer()
+
+                } else {
+                    viewModel.hasSliderMoreThanOneSlide = false
+                    return@let
+                }
+
+                if (!viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {                 // check slider Images have time
 
                     viewModel.getStorySlidersTime()?.let { times ->
 
@@ -451,17 +459,7 @@ class SingleStoryActivity : BaseActivity() {
                     }
 
                     viewModel.calculateNextSlideTime()
-
-                    // if slider images has no times and more than one
-                } else if (storiesSlider.slideCount > 1) {
-
-//                    sliderItemsStartTimes = evaluateSlidesStartTimes(
-//                        storiesSlider.slideCount * 20,
-//                        storiesSlider.slideCount
-//                    )
-
-                } else {
-                    // slider has one slide
+                    return@let
                 }
 
             } else
@@ -780,7 +778,8 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
-        startTimer()
+        if (viewModel.hasSliderMoreThanOneSlide)
+            startTimer()
     }
 
     override fun onPause() {

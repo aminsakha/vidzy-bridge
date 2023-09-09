@@ -88,6 +88,7 @@ class SingleStoryViewModel @Inject constructor(
     var sliderItemsStartTimes: List<Int>? = null
     var userSlideChangeTimer: Int = 0
     var isUserSlides = true
+    var hasSliderMoreThanOneSlide: Boolean = false
 
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
@@ -117,7 +118,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryImage(): String? = storyModel.coverImage
 
-    fun getStorySliders(): List<String>? = storyModel.imagesGallery
+    fun getStorySlides(): List<String>? = storyModel.imagesGallery
     fun getStorySlidersTime(): List<String>? = storyModel.imagesGalleryTimes
 
     fun getStoryText(): String? = storyModel.text
