@@ -806,6 +806,7 @@ class SingleStoryActivity : BaseActivity() {
                         "BeeB",
                         "Seekbar changed ========================================================================="
                     )
+                    viewModel.userSlideChangeTimer = 0
                 }
                 lastPlayerPosition = viewModel.getPlayerCurrentPosition()
 
