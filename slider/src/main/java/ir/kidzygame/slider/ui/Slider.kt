@@ -29,6 +29,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     var slideCount = 0
     private var currentPageNumber = 0
+    private var autoSlide = false
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -41,6 +42,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         defStyleAttr
     ) {
         parseCustomAttributes(attrs)
+    }
+
+    fun setAutoSlide(autoSlide: Boolean) {
+        this.autoSlide = autoSlide
     }
 
     private fun parseCustomAttributes(attributeSet: AttributeSet?) {
@@ -128,7 +133,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     override fun run() {
-//        slideToNextPage()
+        if (autoSlide)
+            slideToNextPage()
     }
 
     // setters
