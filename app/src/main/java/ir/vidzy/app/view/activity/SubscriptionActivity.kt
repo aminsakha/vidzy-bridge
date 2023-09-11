@@ -15,9 +15,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.isBazaarVersion
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -26,6 +29,9 @@ import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_subscription.*
 
 
@@ -91,6 +97,9 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initView() {
 
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
+
         btnSubscriptionClose.setVidzyClickListener {
             finish()
         }
@@ -105,6 +114,14 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initObserver() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.subscriptionPlans.observe(this) {
             if (!viewModel.needObservePlans) {
@@ -129,6 +146,7 @@ class SubscriptionActivity : BaseActivity() {
                     )
                     finish()
                 }
+
                 MarketPurchaseState.FAILED_CONSUMED -> {
                     if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
                         Toaster.message(
@@ -149,6 +167,7 @@ class SubscriptionActivity : BaseActivity() {
                     }
 
                 }
+
                 MarketPurchaseState.VALIDATION_FAILED -> {
                     //show try again Dialog
                     DialogManager.showTryAgainDialog(
@@ -160,11 +179,13 @@ class SubscriptionActivity : BaseActivity() {
                             finish()
                         })
                 }
+
                 MarketPurchaseState.LOADING -> {
                     if (!viewModel.isLoading()) {
                         viewModel.startLoading()
                     }
                 }
+
                 else -> {
                     viewModel.loadSubscriptionsPlans(true)
                 }
@@ -200,6 +221,7 @@ class SubscriptionActivity : BaseActivity() {
                     showSelectPlanFragment()
                     viewModel.getCheckMarketPurchaseState()
                 }
+
                 SubscriptionViewModel.SubscriptionState.SET_VOUCHER -> showSetVoucherFragment()
             }
 
@@ -265,7 +287,6 @@ class SubscriptionActivity : BaseActivity() {
         }
 
 
-
     }
 
     /**
@@ -298,6 +319,7 @@ class SubscriptionActivity : BaseActivity() {
             viewModel.isPremiumServicesState() -> {
                 finish()
             }
+
             else -> {
                 viewModel.backToTheLastState()
             }

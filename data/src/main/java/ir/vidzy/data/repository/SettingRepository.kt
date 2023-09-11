@@ -33,4 +33,22 @@ class SettingRepository @Inject constructor(
     override fun getSettingPassword(): String {
         return settingDataSource.getSettingPassword()
     }
+
+    override fun getUsedUsageTime(): Long {
+        return settingDataSource.getUsedUsageTime()
+    }
+
+    override fun getWholeUsageTime(): Long {
+        return settingDataSource.getWholeUsageTime()
+    }
+
+    override fun isPermittedToUseApp(): Boolean {
+        return settingDataSource.isPermittedToUseApp()
+    }
+
+    override fun calculateUsedUsageTime(usageTime: Long) {
+        return settingDataSource.calculateUsedUsageTime(usageTime)
+    }
+
+
 }

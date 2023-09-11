@@ -15,6 +15,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -25,6 +26,9 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
 import ir.vidzy.domain.model.DownloadState
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_download_video.*
 import kotlinx.android.synthetic.main.activity_download_video.btnBack
 import org.greenrobot.eventbus.EventBus
@@ -96,6 +100,8 @@ class DownloadVideoActivity : BaseActivity() {
     }
 
     fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         configDownloadEmptyState()
 
@@ -230,6 +236,15 @@ class DownloadVideoActivity : BaseActivity() {
     }
 
     fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            }else{
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.videos.observe(this) { videos ->
             if (videos.isNotEmpty()) {
                 downloadsList.adapter?.let {

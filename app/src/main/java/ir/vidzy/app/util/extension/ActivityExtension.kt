@@ -17,9 +17,12 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.SettingActivity
+import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.*
+import kotlin.system.exitProcess
 
 
 /**
@@ -93,9 +96,11 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isPodBoxVersion -> {
                 openUrlInBrowser(podBoxLink)
             }
+
             isDirectVersion -> {
                 openUrlInBrowser(directLink)
             }
+
             else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
@@ -103,6 +108,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isBazaarVersion -> {
                 "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
             }
+
             else -> {
                 "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
             }
@@ -178,4 +184,16 @@ fun Activity.keepScreenOn() {
 
 fun Activity.disableKeepScreenOn() {
     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+fun Activity.initializeUsageTimerLocker(renewalView: View, exitView: View) {
+
+    renewalView.setVidzyClickListener {
+        SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
+    }
+
+    exitView.setVidzyClickListener {
+        finishAffinity()
+    }
+
 }

@@ -335,9 +335,9 @@ internal fun FilmBannerItem.toDomain(): FilmBanner {
  */
 
 internal fun SettingItem.toDomain(): UserSetting {
-    return UserSetting(limitedWatchTimeInMinutes, enableSendSMS, periodTypeSendingSMS, password)
+    return UserSetting(inAppPresenceLimitationHourPerDay, enableSendSMS, periodTypeSendingSMS, password)
 }
 
 internal fun UserSetting.toData(): SettingItem {
-    return SettingItem(limitedWatchTimeInMinutes, enableSendSMS, periodTypeSendingSMS, password)
+    return SettingItem(inAppPresenceLimitationHourPerDay, enableSendSMS, periodTypeSendingSMS, password)
 }

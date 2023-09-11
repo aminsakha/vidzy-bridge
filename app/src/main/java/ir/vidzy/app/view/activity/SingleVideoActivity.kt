@@ -41,6 +41,9 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.android.synthetic.main.activity_single_video.btnBack
 import kotlinx.android.synthetic.main.activity_single_video.btnShare
@@ -167,6 +170,8 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
@@ -412,6 +417,14 @@ class SingleVideoActivity : BaseActivity() {
      * Observers
      */
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
 
         // download
         downloadBtn.setVidzyClickListener {

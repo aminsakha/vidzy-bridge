@@ -281,6 +281,7 @@
     <string name="activity_setting_report_header">گزارش مشاهدات </string>
     <string name="activity_setting_password_header">رمز عبور </string>
     <string name="activity_setting_report_description">امکان اینکه ببینید فرزندتان چه چیزی تماشا می کند :</string>
+    <string name="activity_setting_usage_timer_description">شما با فعال کردن زمان، می توانید مشخص کنید فرزندتان چه مقدار از زمانش را به مشاهده بپردازد.</string>
     <string name="activity_setting_password_description">رمز عبور شما باید هشت کاراکتر باشد.</string>
     <string name="setting_dialog_enter_password">رمز عبور خود را وارد کنید ..</string>
     <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
@@ -297,6 +298,9 @@
     <string name="setting_activity_changes_saved">تغییرات با موفقیت ذخیره شد.</string>
     <string name="setting_activity_changes_not_saved">ذخیره تغییرات با شکست مواجه شد.</string>
     <string name="setting_activity_wrong_previous_password">رمز عبور قبلی اشتباه وارد شده است.</string>
+    <string name="activity_setting_usage_timer_header">میزان استفاده روزانه</string>
+    <string name="setting_usage_timer_whole_time">مقدار تماشای روزانه : %s ساعت</string>
+    <string name="setting_usage_timer_remain_time"> %s ساعت</string>
 
 
 </resources>

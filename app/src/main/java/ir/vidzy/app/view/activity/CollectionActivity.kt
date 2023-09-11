@@ -19,6 +19,8 @@ import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
 import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -50,7 +52,21 @@ class CollectionActivity : BaseActivity() {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        Logger.d("tst", "onResume collection")
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        Logger.d("tst", "onPause collection")
+
+    }
+
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         viewModel.enterCollectionActivity()
         val rowCount = 5
@@ -288,6 +304,14 @@ class CollectionActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            }else{
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.showRateDialog.observe(this) { isAllowed ->
             if (isAllowed) {

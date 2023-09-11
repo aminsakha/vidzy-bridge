@@ -8,14 +8,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.fragment.SettingBaseFragment
 import ir.vidzy.app.view.fragment.SettingReportFragment
 import ir.vidzy.app.view.fragment.SettingChangePasswordFragment
+import ir.vidzy.app.view.fragment.SettingCreatePasswordFragment
+import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
+import ir.vidzy.app.view.fragment.SettingPasswordCreatedFragment
+import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
 import kotlinx.android.synthetic.main.activity_films.filmsLoading
 
@@ -23,13 +31,25 @@ import kotlinx.android.synthetic.main.activity_films.filmsLoading
 class SettingActivity : AppCompatActivity() {
 
 
+    private var currentActivityType = SETTING_TYPE_WITHOUT_PASS
+
+
     companion object {
 
         const val LEAST_SETTING_CHARACTER_LENGTH = 6
+        const val SETTING_TYPE_WITHOUT_PASS = "without_password"
+        const val SETTING_TYPE_WITH_PASS = "with_password"
+        const val SETTING_TYPE_KEY = "setting_activity_type"
 
-        fun showSettingActivity(context: Context) {
-            context.startActivity(Intent(context, SettingActivity::class.java))
+        fun showSettingActivity(
+            context: Context,
+            activityType: String = SETTING_TYPE_WITHOUT_PASS
+        ) {
+            val intent = Intent(context, SettingActivity::class.java)
+            intent.putExtra(SETTING_TYPE_KEY, activityType)
+            context.startActivity(intent)
         }
+
 
     }
 
@@ -47,16 +67,71 @@ class SettingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
-
         binding = ActivitySettingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        handleIntentData()
         initViews()
         initObservers()
 
     }
 
+    private fun handleIntentData() {
+        // get game data from intent
+        intent?.extras?.apply {
+
+            if (containsKey(SETTING_TYPE_KEY)) {
+                currentActivityType = getString(SETTING_TYPE_KEY)!!
+            }
+        }
+    }
+
     private fun initObservers() {
+
+        /**
+         * setting observers
+         */
+        settingViewModel.currentState.observe(this) {
+            Logger.d("SettingDialogState", "SettingDialogState : ${it.toString()}")
+            when (it) {
+                SettingViewModel.SettingDialogState.BASE -> {
+                    showFragment(SettingBaseFragment(), R.id.settingFragmentContainer, true)
+                }
+
+                SettingViewModel.SettingDialogState.CREATE_PASSWORD -> {
+                    showFragment(
+                        SettingCreatePasswordFragment(),
+                        R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.PASSWORD_CREATED -> {
+                    showFragment(
+                        SettingPasswordCreatedFragment(), R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.ENTER_PASSWORD -> {
+                    showFragment(
+                        SettingEnterPasswordFragment(),
+                        R.id.settingFragmentContainer,
+                        true
+                    )
+                }
+
+                SettingViewModel.SettingDialogState.FINISH -> {
+                    binding.promotionContent.gone()
+                    binding.transparentView.gone()
+                    removeSystemUi(window)
+                }
+            }
+        }
+
+        settingViewModel.errorEvent.observe(this) {
+            it.showToast(this)
+        }
 
         settingViewModel.settingSaved.observe(this) {
             finish()
@@ -88,6 +163,20 @@ class SettingActivity : AppCompatActivity() {
 
     private fun initViews() {
 
+        if (currentActivityType == SETTING_TYPE_WITH_PASS) {
+            binding.promotionContent.show()
+            binding.transparentView.show()
+            // show dialog
+            if (settingViewModel.isSetPassword()) {
+                settingViewModel.setCurrentState(SettingViewModel.SettingDialogState.ENTER_PASSWORD)
+            } else {
+                settingViewModel.setCurrentState(SettingViewModel.SettingDialogState.BASE)
+            }
+        } else {
+            binding.promotionContent.gone()
+            binding.transparentView.gone()
+        }
+
         settingViewModel.getUserSettings()
         firstInitialization()
 
@@ -112,6 +201,13 @@ class SettingActivity : AppCompatActivity() {
 
         }
 
+        binding.btnUsageTimer.setVidzyClickListener {
+            if (isAlreadyNotSelected(binding.btnUsageTimer)) {
+                selectDesiredItem(binding.btnUsageTimer)
+                showFragment(SettingUsageTimerFragment(), R.id.settingFragmentHolder)
+            }
+        }
+
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }
@@ -120,12 +216,15 @@ class SettingActivity : AppCompatActivity() {
     private fun firstInitialization() {
         whiteIcons[R.id.btnSetPassword] = R.drawable.ic_lock_white
         whiteIcons[R.id.btnShowReposts] = R.drawable.ic_calendar_white
+        whiteIcons[R.id.btnUsageTimer] = R.drawable.ic_setting_timer_white
 
         pinkIcons[R.id.btnSetPassword] = R.drawable.ic_lock_pink
         pinkIcons[R.id.btnShowReposts] = R.drawable.ic_calendar_pink
+        pinkIcons[R.id.btnUsageTimer] = R.drawable.ic_setting_timer_light
 
         viewIcons[R.id.btnSetPassword] = binding.btnSetPassword
         viewIcons[R.id.btnShowReposts] = binding.btnShowReposts
+        viewIcons[R.id.btnUsageTimer] = binding.btnUsageTimer
 
         selectDesiredItem(binding.btnShowReposts)
         showFragment(SettingReportFragment(), R.id.settingFragmentHolder)

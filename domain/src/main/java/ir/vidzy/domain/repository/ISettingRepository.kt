@@ -17,4 +17,9 @@ interface ISettingRepository {
 
     fun getSettingPassword(): String
 
+    fun getUsedUsageTime(): Long
+    fun getWholeUsageTime(): Long
+    fun isPermittedToUseApp(): Boolean
+    fun calculateUsedUsageTime(usageTime: Long)
+
 }

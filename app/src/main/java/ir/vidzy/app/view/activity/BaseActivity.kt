@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.DialogFragment
@@ -14,11 +15,20 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.CollectionViewModel
+import ir.vidzy.app.viewmodel.SettingViewModel
+import ir.vidzy.app.viewmodel.UsageTimerViewModel
+import ir.vidzy.domain.usecase.SettingRepositoryUseCase
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 import kotlin.system.exitProcess
 
 open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
@@ -39,6 +49,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         const val DEEPLINK_DOMAIN = "kidzy.land"
 
     }
+
+    /**
+     * setting (timer)
+     */
+    var startResumeTime: Long = 0
+    var activityUsageTime: Long = 0
+    val usageTimerViewModel: UsageTimerViewModel by viewModels()
 
 
     /**
@@ -97,11 +114,28 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             MusicManager.getInstance().resumeMusic()
         }
         removeSystemUi(window)
+        usageTimerViewModel.checkAppUsagePermission()
+        Logger.d("tst", "onResume base")
+        startResumeTime = System.currentTimeMillis() / 1000
     }
 
     override fun onPause() {
         super.onPause()
+        activityUsageTime = System.currentTimeMillis() / 1000 - startResumeTime
         MusicManager.getInstance().pauseMusic()
+        usageTimerViewModel.calculateUsedUsageTime(activityUsageTime)
+        Logger.d("tst", "onPause base")
+
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        usageTimerViewModel.usageTimerIsFinished.value?.let { isFinished ->
+            if (isFinished) {
+                finishAffinity()
+            }
+        }
+
     }
 
     /**

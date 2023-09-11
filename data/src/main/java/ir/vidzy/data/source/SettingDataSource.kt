@@ -9,6 +9,7 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UserSetting
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SettingDataSource @Inject constructor(
@@ -21,6 +22,12 @@ class SettingDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSettingPassword(it.password)
+                    it.inAppPresenceLimitationHourPerDay?.let { limitedWatchTimeInMinutes ->
+                        setWholeUsageTime(limitedWatchTimeInMinutes.toLong())
+                        setUsageTimerStatus(limitedWatchTimeInMinutes > 0)
+                    } ?: kotlin.run {
+                        setUsageTimerStatus(false)
+                    }
                     Result.Success(it.toDomain())
                 } ?: kotlin.run {
                     Result.Error(Error.NotFound)
@@ -76,6 +83,13 @@ class SettingDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     setSettingPassword(userSetting.password)
+                    userSetting.inAppPresenceLimitationHourPerDay?.let { limitedWatchTimeInMinutes ->
+                        setWholeUsageTime(limitedWatchTimeInMinutes.toLong())
+                        setUsageTimerStatus(limitedWatchTimeInMinutes > 0)
+                    } ?: kotlin.run {
+                        setUsageTimerStatus(false)
+                    }
+
                     Result.Success(it)
                 } ?: kotlin.run {
                     Result.Error(Error.NotFound)
@@ -104,5 +118,39 @@ class SettingDataSource @Inject constructor(
         } ?: kotlin.run {
             ""
         }
+    }
+
+    fun usageTimerIsActive(): Boolean = vidzyPreferences.usageTimerIsActive
+
+    private fun setUsageTimerStatus(isActive: Boolean) {
+        vidzyPreferences.usageTimerIsActive = isActive
+    }
+
+    private fun setWholeUsageTime(time: Long) {
+        vidzyPreferences.wholeUsageTime = time * 3600
+    }
+
+
+    fun getUsedUsageTime(): Long = vidzyPreferences.usedUsageTime
+    fun getWholeUsageTime(): Long = vidzyPreferences.wholeUsageTime
+
+    fun calculateUsedUsageTime(usageTime: Long) {
+        if (usageTimerIsActive()) {
+            val usedTime = vidzyPreferences.usedUsageTime
+            vidzyPreferences.usedUsageTime = usedTime + usageTime
+            vidzyPreferences.lastSaveUsageTimeDate = System.currentTimeMillis() / 1000
+        }
+    }
+
+    fun getLastSaveUsageTimeDate() = vidzyPreferences.lastSaveUsageTimeDate
+
+    fun isPermittedToUseApp(): Boolean {
+        val lastSavedTime = getLastSaveUsageTimeDate()
+        val currentTime = System.currentTimeMillis() / 1000
+        val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.SECONDS)
+        if (days > 0) {
+            vidzyPreferences.usedUsageTime = 0
+        }
+        return !usageTimerIsActive() || (usageTimerIsActive() && getWholeUsageTime() - getUsedUsageTime() > 0)
     }
 }

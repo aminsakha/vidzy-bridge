@@ -23,7 +23,7 @@ class DownloadVideoViewModel @Inject constructor(
     private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
-) : ViewModel() {
+) : BaseViewModel() {
 
     val videos: MutableLiveData<List<Video>> = MutableLiveData()
 

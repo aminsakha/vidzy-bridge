@@ -20,6 +20,9 @@ import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.FilmsViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_films.*
 
 @AndroidEntryPoint
@@ -62,6 +65,8 @@ class FilmsActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
 
         val bannerLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
@@ -113,6 +118,15 @@ class FilmsActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            }else{
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.showRateDialog.observe(this) { isAllowed ->
             if (isAllowed) {

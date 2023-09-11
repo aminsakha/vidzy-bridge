@@ -22,6 +22,9 @@ import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -66,6 +69,8 @@ class MainActivity : BaseActivity() {
     }
 
     private fun initView() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         viewModel.isVpnConnected(this)
 
@@ -253,6 +258,14 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            }else{
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.vpnIsConnected.observe(this) { vpnIsConnected ->
             if (vpnIsConnected)

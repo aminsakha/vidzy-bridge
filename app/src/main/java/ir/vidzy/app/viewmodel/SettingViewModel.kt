@@ -20,8 +20,6 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingViewModel @Inject constructor(
     private val settingRepositoryUseCase: SettingRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -226,4 +224,7 @@ class SettingViewModel @Inject constructor(
         else
             false
     }
+
+    fun getUsedUsageTime() = settingRepositoryUseCase.getUsedUsageTime()
+    fun getWholeUsageTime() = settingRepositoryUseCase.getWholeUsageTime()
 }

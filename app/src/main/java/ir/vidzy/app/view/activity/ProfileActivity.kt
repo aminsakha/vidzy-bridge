@@ -17,6 +17,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -33,6 +34,9 @@ import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
 import ir.vidzy.app.view.fragment.SettingPasswordCreatedFragment
 import ir.vidzy.app.viewmodel.ProfileViewModel
 import ir.vidzy.app.viewmodel.SettingViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_profile.ageRangeList
 import kotlinx.android.synthetic.main.activity_profile.btnBack
 import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
@@ -80,6 +84,9 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         initAgeRange()
 
         edtUsername.setTvFocusableChange()
@@ -140,7 +147,7 @@ class ProfileActivity : BaseActivity() {
         /**
          * Setting
          */
-
+        btnClose.setTvFocusableChange()
         btnClose.setVidzyClickListener {
             settingViewModel.resetViewModel()
             showHideSettingDialog(false)
@@ -264,6 +271,14 @@ class ProfileActivity : BaseActivity() {
 
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.newProfile.observe(this) {
             if (viewModel.isThereChange()) {
