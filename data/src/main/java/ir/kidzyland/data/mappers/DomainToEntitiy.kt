@@ -45,7 +45,7 @@ internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
 
         for (model in imagesGalleryModels!!) {
             (imagesGallery as MutableList<String>).add(model.hash)
-            (imagesGalleryTimes as MutableList<String>).add(model.displayTime)
+            (imagesGalleryTimes as MutableList<String>).add(model.displayTime?:"")
         }
     }
 

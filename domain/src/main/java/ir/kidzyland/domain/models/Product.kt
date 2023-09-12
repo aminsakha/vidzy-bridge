@@ -32,5 +32,5 @@ enum class ProductType {
 
 data class ImageGalleryModel(
     val hash: String,
-    val displayTime: String
+    val displayTime: String?
 )
