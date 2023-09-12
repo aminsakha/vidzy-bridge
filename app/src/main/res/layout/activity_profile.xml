@@ -8,8 +8,8 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srcCompat="@drawable/bg_simple"
-        android:scaleType="centerCrop" />
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_simple" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -77,8 +77,8 @@
                     android:id="@+id/subscriptionHolder"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/margin_padding_xSmall"
                     android:background="@drawable/bg_edit_texts_transparent"
+                    android:padding="@dimen/margin_padding_xSmall"
                     app:layout_constraintLeft_toLeftOf="@+id/userAvatarParent"
                     app:layout_constraintRight_toRightOf="@+id/userAvatarParent"
                     app:layout_constraintTop_toBottomOf="@+id/userAvatarParent">
@@ -88,14 +88,13 @@
                         style="@style/Text.Bold"
                         android:paddingLeft="@dimen/margin_padding_xNormal"
                         android:paddingRight="@dimen/margin_padding_small"
-                        android:textSize="@dimen/text_size_xNormal"
                         android:text="@string/dialog_update_profile_no_subscription"
-                        app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
-                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription"
+                        android:textSize="@dimen/text_size_xNormal"
                         app:layout_constraintBottom_toBottomOf="@+id/btnBuySubscription"
-                        app:layout_constraintRight_toLeftOf="@+id/subscriptionProgress"
                         app:layout_constraintLeft_toRightOf="@+id/btnBuySubscription"
-                         />
+                        app:layout_constraintRight_toLeftOf="@+id/subscriptionProgress"
+                        app:layout_constraintStart_toEndOf="@+id/btnBuySubscription"
+                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription" />
 
                     <TextView
                         android:id="@+id/btnBuySubscription"
@@ -124,22 +123,21 @@
                         app:layout_constraintBottom_toBottomOf="@+id/btnBuySubscription"
                         app:layout_constraintLeft_toRightOf="@+id/subscriptionStatus"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription">
-                    </com.gigamole.library.ShadowLayout>
+                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription"></com.gigamole.library.ShadowLayout>
 
                     <ProgressBar
                         android:id="@+id/subscriptionProgress"
+                        style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="0dp"
                         android:layout_height="0dp"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:progress="100"
+                        android:indeterminate="false"
                         android:padding="@dimen/margin_padding_xTiny"
+                        android:progress="100"
+                        android:progressDrawable="@drawable/circular_progress_bar"
                         app:layout_constraintBottom_toBottomOf="@+id/progressBarrParent"
                         app:layout_constraintLeft_toLeftOf="@+id/progressBarrParent"
                         app:layout_constraintRight_toRightOf="@+id/progressBarrParent"
-                        app:layout_constraintTop_toTopOf="@+id/progressBarrParent"
-                        android:progressDrawable="@drawable/circular_progress_bar"
-                        android:indeterminate="false"/>
+                        app:layout_constraintTop_toTopOf="@+id/progressBarrParent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -247,15 +245,17 @@
         android:id="@+id/supportBtn"
         style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_margin="@dimen/margin_padding_tiny"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
-        <ImageView
+        <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/supportImage"
             android:layout_width="@dimen/edit_profile_avatar_size"
             android:layout_height="@dimen/edit_profile_avatar_size"
             android:layout_margin="@dimen/margin_padding_xTiny"
-            android:src="@drawable/ic_support" />
+            app:lottie_autoPlay="true"
+            app:lottie_loop="false"
+            app:lottie_rawRes="@raw/ic_support" />
 
     </com.gigamole.library.ShadowLayout>
 

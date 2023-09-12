@@ -225,6 +225,8 @@ class ProfileViewModel @Inject constructor(
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
+    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
+
     /**
      * event
      */

@@ -62,8 +62,6 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
-
-
     }
 
     private fun initViews() {
@@ -118,7 +116,7 @@ class ProfileActivity : BaseActivity() {
         supportBtn.setTvFocusableChange()
         supportBtn.setVidzyClickListener {
             DialogManager.showSupportDialog(this) {
-                this.callToNumber("09211165726")
+                this.callToNumber(viewModel.getSupportNumber())
             }
         }
     }

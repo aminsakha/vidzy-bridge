@@ -60,6 +60,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+
+        //support number
+        private const val PREF_SUPPORT_NUMBER = "Pref_support_number"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -194,7 +197,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putInt(
                 PREF_SUBSCRIPTION_PERCENTAGE,
-                 value
+                value
             )
         }
 
@@ -324,7 +327,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putLong(
                 PREF_REMEMBER_ME_DATE_RATE,
-                 value
+                value
             )
         }
 
@@ -335,6 +338,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
                 PREF_DONT_SHOW_DATE_RATE,
                 value
             )
+        }
+
+    var supportNumber: String?
+        get() = sharedPreferences.getString(PREF_SUPPORT_NUMBER, "0921")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_SUPPORT_NUMBER, value)
         }
 
 

@@ -17,4 +17,6 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun getSavedMobileNumber() = profileRepository.getSavedMobileNumber()
 
+    fun getSupportNumber() = profileRepository.getSupportNumber()
+
 }
