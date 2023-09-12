@@ -794,6 +794,7 @@ class SingleStoryActivity : BaseActivity() {
     private var lastPlayerPosition = 0
 
     private fun startTimer() {
+        viewModel.userSlideChangeTimer = 0
         timerJob?.cancel()
         timerJob = CoroutineScope(Dispatchers.Main).launch {
             timer.collect {
