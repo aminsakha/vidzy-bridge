@@ -465,14 +465,12 @@ class SingleStoryActivity : BaseActivity() {
 
                         viewModel.sliderItemsStartTimes = times.map { timeMillis ->
                             try {
-                                //Todo -1
-                                timeMillis.toInt() - 1
+                                timeMillis.toInt()
                             } catch (e: java.lang.Exception) {
                                 0
                             }
                         }
                     }
-
                     viewModel.calculateNextSlideTime()
                     return@let
                 }
