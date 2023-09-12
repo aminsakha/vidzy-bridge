@@ -486,7 +486,13 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun sendUserStoryInfo(duration: Long) {
-        storyDurationTime = storyModel.durationTime?.toLong() ?: duration
+        storyDurationTime = try {
+            storyModel.durationTime?.toLong() ?: duration
+
+        } catch (e: java.lang.Exception){
+            duration
+        }
+
         if (startPlayingTime > 0) {
             createUserStoryInfo()
         }

@@ -2,6 +2,8 @@ package ir.kidzyland.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.kidzyland.data.db.dao.DownloadStoryDAO
@@ -12,6 +14,7 @@ import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.util.ImageGalleryConvertor
 
 
 @Database(
@@ -19,6 +22,8 @@ import ir.kidzyland.data.models.entity.UserEntity
     version = 5,
     exportSchema = false
 )
+
+@TypeConverters(ImageGalleryConvertor::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userDAO(): UserDAO

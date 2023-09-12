@@ -10,7 +10,6 @@ data class StoryItem(
     val entityId: Long,
     val fields: Fields,
     val id: Long,
-    val imagesGallery: List<String>,
     val imagesGalleryModels: List<ImageGalleryModel>,
     val tags: List<String>?,
     val timelineId: Long?,

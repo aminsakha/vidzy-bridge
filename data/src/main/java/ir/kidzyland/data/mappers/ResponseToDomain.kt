@@ -161,7 +161,6 @@ internal fun StoryItem.toDomain(): SingleStory {
         id = id,
         entityId = entityId,
         postId = userPostInfo?.postId,
-        imagesGallery = imagesGallery,
         imagesGalleryModels = imagesGalleryModels,
         tags = tags,
         timelineId = timelineId,

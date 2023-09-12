@@ -410,6 +410,21 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
+//    binding.storiesSlider.removeAllViews()
+//    val list = listOf(
+//        "LXQHCD4R1RM82KFY",
+//        "HNH3Q9NPA4Y24TSN",
+//        "D7TYC6O2U5KVXBXA",
+//        "I9VNXAPRDUQ4T863",
+//        "46JTIDDVCYCE8T9O",
+//        "46JTIDDVCYCE8T9O",
+//        "ZWAYXZUGE5D2X5OR",
+//        "B5AAJTU54L4JDPLD"
+//    )
+//    binding.storiesSlider.addSlides(list.map {
+//        Slide(createImageUrlFromHash(it))
+//    })
+
     private fun setStory(story: StoryModel?) {
         story?.let {
             createDelayForHidingSlider()
@@ -444,7 +459,7 @@ class SingleStoryActivity : BaseActivity() {
                     return@let
                 }
 
-                if (!viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {                 // check slider Images have time
+                if (viewModel.getStorySlidersTime() != null && !viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {                 // check slider Images have time
 
                     viewModel.getStorySlidersTime()?.let { times ->
 

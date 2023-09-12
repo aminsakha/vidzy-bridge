@@ -5,7 +5,6 @@ sealed class Product {
     abstract val id: Long
     abstract val entityId: Long
     abstract val postId : Long?
-    abstract val imagesGallery: List<String>?
     abstract val imagesGalleryModels: List<ImageGalleryModel>?
     abstract val storyCollectionId: Long?
     abstract val tags: List<String>?
