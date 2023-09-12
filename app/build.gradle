@@ -239,7 +239,7 @@ dependencies {
     implementation deps.event_bus
 
     //play store review
-    implementation deps.play_store_review_core
+    implementation deps.play_store_review
     implementation deps.play_store_review_ktx
 
 
