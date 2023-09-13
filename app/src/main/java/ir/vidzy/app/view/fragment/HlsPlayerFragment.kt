@@ -345,7 +345,10 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         actionImageHash: String? = ""
     ) {
         if (hasAdVideo) {
+            binding.exoPlayerView.controllerShowTimeoutMs = 0
             binding.exoPlayerView.controllerHideOnTouch = false
+            if (!binding.exoPlayerView.isControllerVisible)
+                binding.exoPlayerView.showController()
 
             if (adsHash!!.isNotEmpty())
                 binding.imageViewSkip.loadImageWithRoundedCorners(
@@ -367,16 +370,17 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     if (it.isNotEmpty()) {
                         binding.imageViewAction.show()
                         binding.imageViewAction.loadImageWithRoundedCorners(
-                            adsHash,
+                            it,
                             resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius)
                         )
-                    }else{
+                    } else {
                         binding.imageViewAction.gone()
                     }
                 }
             }
         } else {
             binding.exoPlayerView.controllerHideOnTouch = true
+            binding.exoPlayerView.controllerShowTimeoutMs = 2000
             binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
             binding.exoPlayerView.exo_progress.showScrubber()
             binding.actionLinkButton.gone()
@@ -460,7 +464,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         }
 
     }
-
 
 
 }

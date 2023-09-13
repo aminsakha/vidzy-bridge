@@ -587,7 +587,8 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsControllerIsVisible.observe(this) {
             if (it) {
                 btnFullScreenToggle.show()
-                videoTitle.unFade()
+                if (!viewModel.hasAdVideo)
+                    videoTitle.unFade()
                 btnFullScreenToggle.unFade()
             } else {
                 videoTitle.fade()

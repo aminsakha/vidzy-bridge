@@ -549,9 +549,10 @@ class SingleVideoViewModel @Inject constructor(
                                     publishMiddleViewEvent()
                                 }
 
-                                if (hasAdVideo && currentPosition>10000){
+                                if (hasAdVideo && currentPosition > 10000) {
                                     // active skipp ads button
-                                    activeSkippAdsButton.value = true
+                                    if (activeSkippAdsButton.value == false)
+                                        activeSkippAdsButton.value = true
                                 }
 
                             }
