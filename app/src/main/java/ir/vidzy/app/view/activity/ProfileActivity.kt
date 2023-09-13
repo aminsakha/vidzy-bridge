@@ -88,7 +88,7 @@ class ProfileActivity : BaseActivity() {
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
-                    viewModel.getUserName(this)
+                    viewModel.getNewUserName(this)
                 )
             )
         }
