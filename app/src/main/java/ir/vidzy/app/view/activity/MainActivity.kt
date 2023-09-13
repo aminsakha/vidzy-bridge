@@ -203,17 +203,18 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.loadHomeData()
-            }
-        )
-        homeNoData.show()
+                homeNoData.setData(
+                    R.drawable.bg_connection_error_fullscreen,
+                    R.string.error_no_network,
+                    R.string.retry
+                    , backClickListener = {
+                        finish()
+                    }, buttonClickListener = {
+                        hideEmptyState()
+                        viewModel.loadHomeData()
+                    }
+                )
+                homeNoData.show()
 
     }
 

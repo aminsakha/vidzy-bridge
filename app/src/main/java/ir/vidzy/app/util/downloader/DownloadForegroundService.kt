@@ -250,20 +250,6 @@ class DownloadForegroundService : Service() {
         }
     }
 
-    private fun publishDownloadEvent(entityId: Long) {
-        CoroutineScope(Dispatchers.IO).launch {
-            when (downloadRepositoryUseCase.publishDownloadEvent(entityId)) {
-                is Result.Success -> {
-                    stopDownloadService()
-                }
-
-                else -> {
-                    stopDownloadService()
-                }
-            }
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         Logger.d("vidzyDownload", "onDestroy is called ")

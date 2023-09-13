@@ -84,6 +84,8 @@ object NetworkModule {
         // because of circular dependency, have to create another retrofit instance for refreshing token
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             .build()
 
         val retrofit = Retrofit.Builder()
@@ -97,7 +99,18 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideDownloadApiService(retrofit: Retrofit): DownloadApiService {
+    fun provideDownloadApiService(): DownloadApiService {
+        // because of circular dependency, have to create another retrofit instance for refreshing token
+        val okHttpClient = OkHttpClient.Builder()
+            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .build()
+
+        val retrofit = Retrofit.Builder()
+            .addConverterFactory(GsonConverterFactory.create())
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(okHttpClient)
+            .build()
+
         return retrofit.create(DownloadApiService::class.java)
     }
 

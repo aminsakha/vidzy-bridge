@@ -51,6 +51,12 @@ interface IVideoRepository {
 
     suspend fun getVideoStreamState(videoHash: String): Result<StreamState>
 
+    /**
+     * Download
+     */
+
+    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
+
 
     /**
      * Files path

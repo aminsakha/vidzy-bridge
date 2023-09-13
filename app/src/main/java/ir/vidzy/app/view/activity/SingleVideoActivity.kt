@@ -534,6 +534,12 @@ class SingleVideoActivity : BaseActivity() {
                         )
                     )
 
+                    Toaster.message(
+                        this,
+                        getString(R.string.single_download_is_started),
+                        Toast.LENGTH_LONG
+                    )
+
                     startForegroundService(downloadIntent)
                 }
             } ?: kotlin.run {
@@ -645,7 +651,8 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-            videoTitle.text = newTitle
+            if (!viewModel.hasAdVideo)
+                videoTitle.text = newTitle
         }
 
         viewModel.fullscreenStateChanged.observe(this) {
