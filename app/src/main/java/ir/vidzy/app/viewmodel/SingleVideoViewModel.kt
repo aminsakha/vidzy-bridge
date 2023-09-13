@@ -450,9 +450,14 @@ class SingleVideoViewModel @Inject constructor(
                         needRegisterVideoPremiumService.postValue(false)
                         needRegisterAgain.value = false
 
+
+
                         result.data.advertisement?.let {
                             hasAdVideo = true
                             videoStream = result.data
+                            if (it.isSkippable) {
+                                setSkippTimer()
+                            }
                         } ?: kotlin.run {
                             hasAdVideo = false
                         }
@@ -881,14 +886,19 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun setSkippTimer() {
+
         var spendTime = 0
         val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
         remainedSkippTime.value = skipAfterInSeconds
+        Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
         skippTimer =
-            premiumTimer(1000, 1000) {
+            premiumTimer(1500, 1000) {
                 spendTime += 1
                 if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
+                    Logger.d("setSkippTimer_javad", "spendTime $spendTime")
                     remainedSkippTime.value = skipAfterInSeconds - spendTime
+                    if (skipAfterInSeconds == spendTime)
+                        skippTimer?.cancel()
                 }
             }
 

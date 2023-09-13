@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.*
@@ -29,6 +30,7 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
 import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
+import kotlinx.coroutines.launch
 import java.io.File
 
 
@@ -89,6 +91,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private fun initObservers() {
 
         viewModel.remainedSkippTime.observe(requireActivity()) { remainedSkippTime ->
+            Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
             if (remainedSkippTime < 1) {
                 // todo active skippable icon and change its text
                 binding.apply {
@@ -96,7 +99,11 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     skipTextView.text = "رد کردن تبلیغ"
                 }
             } else {
-                binding.skipTextView.text = "$remainedSkippTime"
+                binding.apply {
+                    skipTextView.text = "$remainedSkippTime ثانیه "
+                    skippButton.isClickable = false
+                }
+
             }
         }
 
@@ -152,7 +159,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     viewModel.hasAdVideo,
                     stream.advertisement?.actionLink != null,
                     stream.advertisement?.isSkippable,
-                    adsHash = viewModel.getVideoImage()
+                    adsHash = viewModel.getVideoImage(),
+                    actionImageHash = stream.advertisement?.imageHash
                 )
 
                 videoPlayer?.release()
@@ -242,7 +250,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-
         viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
             if (isDownloaded)
                 binding.exoPlayerView.exo_quality.gone()
@@ -254,20 +261,20 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             initPopupQuality()
         }
 
-        /*        skippAdsButton.setVidzyClickListener {
-                    viewModel.apply {
-                        if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
-                            videoPlayer?.release()
-                            startLoading()
-                            viewModelScope.launch {
-        //                        delay(1000)
-                                hasAdVideo = false
-                            }
-
-                            hlsStream.value = videoStream
-                        }
+        binding.skippButton.setVidzyClickListener {
+            viewModel.apply {
+                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                    videoPlayer?.release()
+                    startLoading()
+                    viewModelScope.launch {
+                        //                        delay(1000)
+                        hasAdVideo = false
                     }
-                }*/
+
+                    hlsStream.value = videoStream
+                }
+            }
+        }
 
         binding.actionLinkButton.setVidzyClickListener {
             viewModel.apply {
@@ -318,8 +325,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun shakeSkipButton() {
         try {
-            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(binding.actionLinkButton)
-            YoYo.with(Techniques.SlideInLeft).duration(500).playOn(binding.skippButton)
+            YoYo.with(Techniques.SlideInLeft).duration(200).playOn(binding.actionLinkButton)
+            YoYo.with(Techniques.SlideInLeft).duration(200).playOn(binding.skippButton)
         } catch (e: Exception) {
         }
     }
@@ -328,10 +335,10 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         hasAdVideo: Boolean,
         showActionLinkButton: Boolean,
         isSkippable: Boolean?,
-        adsHash: String? = ""
+        adsHash: String? = "",
+        actionImageHash: String? = ""
     ) {
         if (hasAdVideo) {
-
             binding.exoPlayerView.controllerHideOnTouch = false
 
             if (adsHash!!.isNotEmpty())
@@ -340,6 +347,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius),
                     RoundedCornersTransformations.CornerType.RIGHT
                 )
+
             binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
             binding.exoPlayerView.playerHolder.gone()
             binding.exoPlayerView.exo_progress.hideScrubber(false)
@@ -349,13 +357,16 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             shakeSkipButton()
             if (showActionLinkButton) {
                 binding.actionLinkButton.show()
-
-            }
-            isSkippable?.let {
-                if (isSkippable) {
-                    viewModel.setSkippTimer()
-                } else {
-
+                actionImageHash?.let {
+                    if (it.isNotEmpty()) {
+                        binding.imageViewAction.show()
+                        binding.imageViewAction.loadImageWithRoundedCorners(
+                            adsHash,
+                            resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius)
+                        )
+                    }else{
+                        binding.imageViewAction.gone()
+                    }
                 }
             }
         } else {
