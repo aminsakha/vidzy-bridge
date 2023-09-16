@@ -231,7 +231,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
 
                 if (viewModel.isUserSlides)
-                    viewModel.userSlideChangeTimer = 10
+                   viewModel.updateUserSliderTimerWaitingCount()
                 else
                     viewModel.isUserSlides = true
 

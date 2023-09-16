@@ -33,6 +33,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //free download limit count
         private const val PREF_FREE_DOWNLOAD_LIMIT_COUNT = "Pref_free_download_limit_count"
 
+        //user changed slider waiting timer count
+        private const val PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT = "Pref_user_changed_slider_waiting_timer_count"
+
         //promote updating metaData
         private const val PREF_UPDATE_AGE_COUNTER = "Pref_update_age_counter"
 
@@ -147,6 +150,15 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getInt(PREF_FREE_DOWNLOAD_LIMIT_COUNT, 5)
         set(value) = sharedPreferences.edit {
             it.putInt(PREF_FREE_DOWNLOAD_LIMIT_COUNT, value)
+        }
+
+    /**
+     * user changed slider waiting timer count in SingleStoryActivity
+     */
+    var userChangedSliderWaitingTimerCount: Int
+        get() = sharedPreferences.getInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, 10)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, value)
         }
 
     /**

@@ -152,6 +152,11 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
             storyLimitCountForGuestUser.value.toInt()
         } catch (e: Exception) {
             null
+        },
+        userChangedSliderTimerCount = try {
+            userChangedSliderTimerCount.value.toInt()
+        } catch (e: Exception) {
+            null
         }
     )
 }

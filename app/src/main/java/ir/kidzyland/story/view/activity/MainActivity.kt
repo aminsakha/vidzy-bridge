@@ -386,6 +386,8 @@ class MainActivity : BaseActivity() {
                 viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
             }
 
+            viewModel.updateUserChangedSliderTimerCount(updateModel.userChangedSliderTimerCount)
+
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(
                     this,

@@ -859,4 +859,8 @@ class SingleStoryViewModel @Inject constructor(
     fun getPlayerCurrentPosition(): Int {
         return getPlayer()?.contentPosition?.toInt()?.div(1000) ?: 0
     }
+
+    fun updateUserSliderTimerWaitingCount() {
+       userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
+    }
 }

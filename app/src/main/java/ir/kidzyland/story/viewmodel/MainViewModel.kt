@@ -297,6 +297,10 @@ class MainViewModel @Inject constructor(
         storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
     }
 
+    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        storyRepositoryUseCase.updateUserChangedSliderTimerCount(timerCount)
+    }
+
     fun setStoryLimitCountForGuest(playLimitCount: Int) {
         profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
     }

@@ -72,7 +72,8 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         podBoxLink,
         adminMobileNumber,
         freeDownloadLimitCount,
-        storyLimitCountForGuestUser
+        storyLimitCountForGuestUser,
+        userChangedSliderTimerCount
     )
 }
 

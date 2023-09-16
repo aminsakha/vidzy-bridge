@@ -105,6 +105,14 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.getFreeDownloadLimitCount()
     }
 
+     fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+         iStoryRepository.updateUserChangedSliderTimerCount(timerCount)
+    }
+
+     fun getUserChangedSliderTimerCount(): Int {
+        return iStoryRepository.getUserChangedSliderTimerCount()
+    }
+
     suspend fun downloadStoryFile(
         singleStory: SingleStory,
         downloadRange: Int,
