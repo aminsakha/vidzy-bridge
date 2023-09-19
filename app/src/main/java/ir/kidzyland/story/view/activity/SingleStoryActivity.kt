@@ -454,7 +454,9 @@ class SingleStoryActivity : BaseActivity() {
                             } catch (e: java.lang.Exception) {
                                 0
                             }
-                        }
+                        }.sorted().toMutableList()
+
+                        viewModel.sliderItemsStartTimes!![0] = 0
                     }
                     viewModel.calculateNextSlideTime()
                     return@let

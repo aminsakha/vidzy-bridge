@@ -85,7 +85,7 @@ class SingleStoryViewModel @Inject constructor(
     var nextSlideTime: Int = 1
     var nextCalculatedPageNumber: Int = 0
     var currentCalculatedPageNumber: Int = 0
-    var sliderItemsStartTimes: List<Int>? = null
+    var sliderItemsStartTimes: MutableList<Int>? = null
     var userSlideChangeTimer: Int = 0
     var isUserSlides = true
     var hasSliderMoreThanOneSlide: Boolean = false
