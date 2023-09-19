@@ -30,6 +30,7 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
 import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -101,13 +102,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             if (remainedSkippTime < 1) {
                 // todo active skippable icon and change its text
                 binding.apply {
-                    skippButton.isClickable = true
+                    changeAdsClickableState(true)
                     skipTextView.text = "رد کردن تبلیغ"
                 }
             } else {
                 binding.apply {
                     skipTextView.text = "$remainedSkippTime ثانیه "
-                    skippButton.isClickable = false
+                    changeAdsClickableState(false)
+
                 }
 
             }
@@ -162,7 +164,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             stream?.link?.let { link ->
 
                 changeAdsState(
-                    viewModel.hasAdVideo,
+                    viewModel.isAdVideo,
                     stream.advertisement?.actionLink != null,
                     stream.advertisement?.isSkippable,
                     adsHash = viewModel.getVideoImage(),
@@ -170,7 +172,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 )
 
                 videoPlayer?.release()
-                val playLink = if (viewModel.hasAdVideo) stream.advertisement?.link else link
+                val playLink = if (viewModel.isAdVideo) stream.advertisement?.link else link
 
                 // Create a data source factory.
                 val headersMap: MutableMap<String, String> = HashMap()
@@ -247,7 +249,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
             }
             viewModel.apply {
-                if (hasAdVideo)
+                if (isAdVideo)
                     changeAdsState(
                         visibility == View.VISIBLE,
                         videoStream.advertisement?.actionLink != null,
@@ -267,14 +269,15 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             initPopupQuality()
         }
 
+        changeAdsClickableState(false)
         binding.skippButton.setVidzyClickListener {
             viewModel.apply {
-                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                if (isVideoStreamInitialized && isAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
                         //                        delay(1000)
-                        hasAdVideo = false
+                        isAdVideo = false
                     }
 
                     hlsStream.value = videoStream
@@ -289,6 +292,11 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
+    }
+
+    private fun changeAdsClickableState(isClickable: Boolean) {
+        binding.skippButton.isEnabled = isClickable
+        binding.skippButton.isFocusable = isClickable
     }
 
     override fun onDestroy() {
@@ -366,6 +374,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             shakeSkipButton()
             if (showActionLinkButton) {
                 binding.actionLinkButton.show()
+
+                binding.actionLinkTextView.text = viewModel.hlsStream.value?.let { stream ->
+                    stream.advertisement?.tittle?.let {
+                        it.ifEmpty { getString(R.string.single_action_link) }
+                    } ?: kotlin.run {
+                        getString(R.string.single_action_link)
+                    }
+                }
                 actionImageHash?.let {
                     if (it.isNotEmpty()) {
                         binding.imageViewAction.show()
@@ -437,7 +453,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
         viewModel.apply {
             halfDurationOfVideo?.let {
-                if (!hasAdVideo && newPosition.positionMs / 1000 > it) {
+                if (!isAdVideo && newPosition.positionMs / 1000 > it) {
                     viewModel.publishMiddleViewEvent()
                 }
 
@@ -457,11 +473,23 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     override fun onPlaybackStateChanged(playbackState: Int) {
         super.onPlaybackStateChanged(playbackState)
 
-        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
-        if (playbackState == Player.STATE_ENDED) {
-            videoPlayer?.pause()
-            viewModel.getNextVideo()
+        when (playbackState) {
+            Player.STATE_READY -> {
+                viewModel.apply {
+                    if (isAdVideo) {
+                        setSkippTimer()
+                    }
+
+                }
+            }
+
+            Player.STATE_ENDED -> {
+                videoPlayer?.pause()
+                viewModel.getNextVideo()
+            }
         }
+        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
+
 
     }
 
