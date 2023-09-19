@@ -41,10 +41,10 @@ class SubCategoryAdapter(
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
                         binding.root.context,
-                        R.color.primary_color_dark
+                        R.color.white
                     )
                 )
-                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_selected)
+                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_selected_2)
             } else {
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
@@ -52,7 +52,7 @@ class SubCategoryAdapter(
                         R.color.color_sub_text_not_selected
                     )
                 )
-                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags)
+                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_2)
             }
             binding.root.setOnClickListener {
                 onClick(category)

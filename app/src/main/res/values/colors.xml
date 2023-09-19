@@ -29,6 +29,9 @@
     <color name="toaster_border_color">#FFFFFF</color>
     <color name="toaster_divider_color">#FFFFFF</color>
 
+    <!--cat-->
+    <color name="sub_cat_bg_color">#094097</color>
+
     <!--dialogs-->
     <color name="dialog_bg_color">@color/white_transparent_10</color>
     <color name="dialog_bg_color_white">@color/white_transparent_30</color>
@@ -203,7 +206,8 @@
     <color name="single_story_page_player_buffer">#6D2258</color>
     <color name="single_story_page_player_played">#FF00A8</color>
     <color name="single_story_bg">#141533</color>
-    <color name="color_sub_text_not_selected">#ADADAD</color>
+    <color name="color_collection_text_not_selected">#ADADAD</color>
+    <color name="color_sub_text_not_selected">#B2C9FB</color>
 
 
 </resources>
