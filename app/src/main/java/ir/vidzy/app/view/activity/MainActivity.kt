@@ -67,8 +67,6 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
-        viewModel.isVpnConnected(this)
-
         userAvatar.setTvFocusableChange()
 
         btnShowMore.setVidzyClickListener {
@@ -203,18 +201,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-                homeNoData.setData(
-                    R.drawable.bg_connection_error_fullscreen,
-                    R.string.error_no_network,
-                    R.string.retry
-                    , backClickListener = {
-                        finish()
-                    }, buttonClickListener = {
-                        hideEmptyState()
-                        viewModel.loadHomeData()
-                    }
-                )
-                homeNoData.show()
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
+        homeNoData.show()
 
     }
 
@@ -386,12 +383,12 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             if (allowToShowPromotionDialog) {
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                    if (viewModel.isUserLoggedIn()) {
-                        // go to subscription activity
-                        viewModel.showSubscriptionActivity(this)
-                    } else {
-                        // got to login activity
-                        showLoginActivity()
+                    if (!link.isNullOrEmpty()) {
+                        if (link.contains(DEEPLINK_DOMAIN)) {
+                            handleDeepLink(link, Uri.parse(link))
+                        } else {
+                            openUrlInBrowser(link)
+                        }
                     }
                     viewModel.sendBannerClickedEvent()
                 }, onDismiss = {
@@ -540,7 +537,7 @@ class MainActivity : BaseActivity() {
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
-        viewModel.checkForUpdate()
+        viewModel.checkForUpdate(this)
     }
 
     override fun onStart() {
