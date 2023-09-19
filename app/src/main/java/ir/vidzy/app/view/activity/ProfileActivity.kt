@@ -39,6 +39,7 @@ import kotlinx.android.synthetic.main.activity_profile.rightArrow
 import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
 import kotlinx.android.synthetic.main.activity_profile.supportBtn
+import kotlinx.android.synthetic.main.activity_profile.supportImage
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
 import kotlinx.android.synthetic.main.row_download_video.view.downloadingProgressBar
 
@@ -114,6 +115,8 @@ class ProfileActivity : BaseActivity() {
         btnBack.setVidzyClickListener { onBackPressed() }
 
         supportBtn.setTvFocusableChange()
+        supportBtn.gone()
+        supportImage.gone()
         supportBtn.setVidzyClickListener {
             DialogManager.showSupportDialog(this) {
                 this.callToNumber(viewModel.getSupportNumber())

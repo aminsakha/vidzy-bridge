@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
-import android.os.CountDownTimer
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -103,7 +102,7 @@ class SingleVideoViewModel @Inject constructor(
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
-    var hasAdVideo: Boolean = false
+    var isAdVideo: Boolean = false
     lateinit var videoStream: Stream
     val isVideoStreamInitialized get() = this::videoStream.isInitialized
 
@@ -356,7 +355,7 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
 
-        if (hasAdVideo)
+        if (isAdVideo)
             hlsVideoPlayer?.play()
     }
 
@@ -445,7 +444,7 @@ class SingleVideoViewModel @Inject constructor(
             )) {
                 is Result.Success -> {
                     if (secondRegister) {
-                        hasAdVideo = false
+                        isAdVideo = false
                         hlsStream.value = result.data
                     } else {
                         needRegisterVideoPremiumService.postValue(false)
@@ -454,13 +453,10 @@ class SingleVideoViewModel @Inject constructor(
 
 
                         result.data.advertisement?.let {
-                            hasAdVideo = true
+                            isAdVideo = true
                             videoStream = result.data
-                            if (it.isSkippable) {
-                                setSkippTimer()
-                            }
                         } ?: kotlin.run {
-                            hasAdVideo = false
+                            isAdVideo = false
                         }
                         hlsStream.value = result.data
 
@@ -545,11 +541,11 @@ class SingleVideoViewModel @Inject constructor(
 
                         halfDurationOfVideo?.let { halfDurationOfVideo ->
                             hlsVideoPlayer?.currentPosition?.let { currentPosition ->
-                                if (!hasAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
+                                if (!isAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
                                     publishMiddleViewEvent()
                                 }
 
-                                if (hasAdVideo && currentPosition > 10000) {
+                                if (isAdVideo && currentPosition > 10000) {
                                     // active skipp ads button
                                     if (activeSkippAdsButton.value == false)
                                         activeSkippAdsButton.value = true
@@ -864,12 +860,12 @@ class SingleVideoViewModel @Inject constructor(
     fun getNextVideo() {
         when (activityType) {
             SingleActivityType.ONLINE -> {
-                if (hasAdVideo) {
+                if (isAdVideo) {
                     if (isVideoStreamInitialized) {
                         sendEndAdsEvent(hlsStream.value!!.videoHash)
                         viewModelScope.launch {
 //                            delay(1500)
-                            hasAdVideo = false
+                            isAdVideo = false
                         }
                         hlsStream.value = videoStream
 
@@ -894,21 +890,22 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun setSkippTimer() {
-
-        var spendTime = 0
-        val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
-        remainedSkippTime.value = skipAfterInSeconds
-        Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
-        skippTimer =
-            premiumTimer(1500, 1000) {
-                spendTime += 1
-                if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
-                    Logger.d("setSkippTimer_javad", "spendTime $spendTime")
-                    remainedSkippTime.value = skipAfterInSeconds - spendTime
-                    if (skipAfterInSeconds == spendTime)
-                        skippTimer?.cancel()
+        if (::videoStream.isInitialized && videoStream.advertisement!!.isSkippable) {
+            var spendTime = 0
+            val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
+            remainedSkippTime.value = skipAfterInSeconds
+            Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
+            skippTimer =
+                premiumTimer(1500, 1000) {
+                    spendTime += 1
+                    if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
+                        Logger.d("setSkippTimer_javad", "spendTime $spendTime")
+                        remainedSkippTime.value = skipAfterInSeconds - spendTime
+                        if (skipAfterInSeconds == spendTime)
+                            skippTimer?.cancel()
+                    }
                 }
-            }
+        }
 
     }
 

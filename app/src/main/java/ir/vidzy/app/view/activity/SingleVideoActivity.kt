@@ -29,7 +29,6 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
-import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
@@ -587,7 +586,7 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsControllerIsVisible.observe(this) {
             if (it) {
                 btnFullScreenToggle.show()
-                if (!viewModel.hasAdVideo)
+                if (!viewModel.isAdVideo)
                     videoTitle.unFade()
                 btnFullScreenToggle.unFade()
             } else {
@@ -652,7 +651,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-            if (!viewModel.hasAdVideo)
+            if (!viewModel.isAdVideo)
                 videoTitle.text = newTitle
         }
 
