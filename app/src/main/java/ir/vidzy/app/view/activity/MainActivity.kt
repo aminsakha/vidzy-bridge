@@ -201,18 +201,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-                homeNoData.setData(
-                    R.drawable.bg_connection_error_fullscreen,
-                    R.string.error_no_network,
-                    R.string.retry
-                    , backClickListener = {
-                        finish()
-                    }, buttonClickListener = {
-                        hideEmptyState()
-                        viewModel.loadHomeData()
-                    }
-                )
-                homeNoData.show()
+        homeNoData.setData(
+            R.drawable.bg_connection_error_fullscreen,
+            R.string.error_no_network,
+            R.string.retry, backClickListener = {
+                finish()
+            }, buttonClickListener = {
+                hideEmptyState()
+                viewModel.loadHomeData()
+            }
+        )
+        homeNoData.show()
 
     }
 
@@ -253,22 +252,27 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
-/*        viewModel.userUsageSubscriptionStatus.observe(this) {
+        viewModel.vpnIsConnected.observe(this) { vpnIsConnected ->
+            if (vpnIsConnected)
+                DialogManager.showVpnDialog(this)
+        }
+
+        viewModel.userUsageSubscriptionStatus.observe(this) {
             if (it.isCandidForPurchase)
                 showEndSubscriptionDialog()
-        }*/
+        }
 
 
-/*        viewModel.hasPremiumService.observe(this) {
-            if (it)
-                btnShowPremium.gone()
-            else
-                btnShowPremium.show()
-        }*/
+        /*        viewModel.hasPremiumService.observe(this) {
+                    if (it)
+                        btnShowPremium.gone()
+                    else
+                        btnShowPremium.show()
+                }*/
 
         viewModel.getInternetConnection().observe(this) {
             if (it)
-                DialogManager.showDownloadPageDialog(
+                DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
                         DownloadVideoActivity.showDownloadActivity(
@@ -325,7 +329,7 @@ class MainActivity : BaseActivity() {
             when (state) {
                 EmptyStateCause.None -> hideEmptyState()
                 else -> {
-                    showServerEmptyState()
+                    showNoInternetEmptyState()
                 }
             }
         }
@@ -379,12 +383,12 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             if (allowToShowPromotionDialog) {
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                    if (viewModel.isUserLoggedIn()) {
-                        // go to subscription activity
-                        viewModel.showSubscriptionActivity(this)
-                    } else {
-                        // got to login activity
-                        showLoginActivity()
+                    if (!link.isNullOrEmpty()) {
+                        if (link.contains(DEEPLINK_DOMAIN)) {
+                            handleDeepLink(link, Uri.parse(link))
+                        } else {
+                            openUrlInBrowser(link)
+                        }
                     }
                     viewModel.sendBannerClickedEvent()
                 }, onDismiss = {
@@ -533,7 +537,7 @@ class MainActivity : BaseActivity() {
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
-        viewModel.checkForUpdate()
+        viewModel.checkForUpdate(this)
     }
 
     override fun onStart() {

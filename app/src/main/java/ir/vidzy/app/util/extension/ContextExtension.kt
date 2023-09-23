@@ -2,9 +2,18 @@ package ir.vidzy.app.util.extension
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
+import com.google.android.play.core.review.ReviewException
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.model.ReviewErrorCode
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -13,7 +22,10 @@ import ir.vidzy.app.view.widget.Toaster
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
 
 fun Context.message(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toaster.message(this, message, duration)
@@ -32,6 +44,29 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 }
 
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
+
+
+/**
+ * VPN
+ */
+
+fun Context.vpnIsConnected(): Boolean {
+    val connectivityManager =
+        this.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    val vpnInUse = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val activeNetwork: Network? = connectivityManager.activeNetwork
+        val caps: NetworkCapabilities? = connectivityManager.getNetworkCapabilities(activeNetwork)
+        caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ?: kotlin.run {
+            false
+        }
+    } else {
+        connectivityManager.activeNetworkInfo?.type == ConnectivityManager.TYPE_VPN
+    }
+
+
+    return vpnInUse
+}
 
 /**
  * View Utils
@@ -124,8 +159,6 @@ private fun getDateString(timeStamp: Long): String {
 /**
  * File Utils
  **/
-
-
 fun Context.getFilesDirFilesPath(): String? {
     return this.filesDir.path
 }
@@ -175,6 +208,58 @@ fun Context.getDownloadedBytes(videoHash: String): Long {
         file.length()
     } catch (e: java.lang.Exception) {
         0
+    }
+}
+
+/**
+ * call
+ */
+fun Context.callToNumber(phone: String) {
+    try {
+        val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))
+        this.startActivity(intent)
+    } catch (e: Exception) {
+        Logger.d(e.stackTraceToString())
+    }
+}
+
+/**
+ * Rate
+ */
+
+fun Context.giveMarketRate() {
+    try {
+        when (BuildConfig.FLAVOR) {
+            "myket" -> {
+                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                    data = Uri.parse("myket://comment?id=${BuildConfig.APPLICATION_ID}")
+                })
+            }
+
+            "bazaar" -> {
+                startActivity(Intent(Intent.ACTION_EDIT).apply {
+                    data = Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}")
+                    setPackage("com.farsitel.bazaar")
+                })
+            }
+
+            "playstore" -> {
+                val manager = ReviewManagerFactory.create(this)
+                manager.requestReviewFlow().addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        val result = task.result
+                        val flow = manager.launchReviewFlow(this as Activity, result)
+                        flow.addOnCompleteListener {
+
+                        }
+                    } else {
+                        @ReviewErrorCode val reviewErrorCode =
+                            (task.exception as ReviewException).errorCode
+                    }
+                }
+            }
+        }
+    }catch (e:Exception){
     }
 }
 

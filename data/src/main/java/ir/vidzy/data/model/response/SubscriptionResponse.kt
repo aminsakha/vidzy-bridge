@@ -27,7 +27,8 @@ data class SubscriptionItem(
 data class ActiveSubscriptionItem(
     val plan: SubscriptionItem,
     val status: String,
-    val remained: Long
+    val remained: Long,
+    val usedSubscriptionPercentage: Int
 )
 
 data class SubscriptionRequestItem(

@@ -32,6 +32,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
 
+        private const val PREF_SUBSCRIPTION_PERCENTAGE = "Pref_subscription_percentage"
+
         private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
 
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
@@ -47,6 +49,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
         private const val PREF_WATCH_TIME_FILM_INTERVAL = "Pref_watch_time_film_interval"
 
+        // Rate
+        private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
+        private const val PREF_DONT_SHOW_DATE_RATE = "Pref_dont_show_date_rate"
+
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -54,6 +60,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+
+        //support number
+        private const val PREF_SUPPORT_NUMBER = "Pref_support_number"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -183,6 +192,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             )
         }
 
+    var usedSubscriptionPercentage: Int
+        get() = sharedPreferences.getInt(PREF_SUBSCRIPTION_PERCENTAGE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(
+                PREF_SUBSCRIPTION_PERCENTAGE,
+                value
+            )
+        }
+
+
     private fun subscriptionStatusIsConfirm(): Boolean {
         return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
     }
@@ -300,6 +319,33 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_BACKGROUND_MUSIC_STATE, value)
         }
 
+    /**
+     * Rate parameters
+     */
+    var rememberMeDateRate: Long
+        get() = sharedPreferences.getLong(PREF_REMEMBER_ME_DATE_RATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_REMEMBER_ME_DATE_RATE,
+                value
+            )
+        }
+
+    var dontShowDateRate: Long
+        get() = sharedPreferences.getLong(PREF_DONT_SHOW_DATE_RATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_DONT_SHOW_DATE_RATE,
+                value
+            )
+        }
+
+    var supportNumber: String?
+        get() = sharedPreferences.getString(PREF_SUPPORT_NUMBER, "0921")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_SUPPORT_NUMBER, value)
+        }
+
 
     /**
      * Clear preferences
@@ -312,6 +358,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_REFRESH_TOKEN)
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
+            remove(PREF_SUBSCRIPTION_PERCENTAGE)
             remove(PREF_LAST_SEEN_PROMOTION)
             remove(PREF_LOGGED_IN_MOBILE_NUMBER)
             remove(PREF_USER_MOBILE_NUMBER)

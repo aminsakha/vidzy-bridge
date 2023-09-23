@@ -50,6 +50,9 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
+    fun getSubscriptionPlanPercentage(): Int {
+        return vidzyPreferences.usedSubscriptionPercentage
+    }
 
     fun setSubscriptionTimeLeft(milliSeconds: Long) {
         vidzyPreferences.subscriptionTimeEnds = milliSeconds
@@ -59,6 +62,16 @@ class SubscriptionDataSource @Inject constructor(
         vidzyPreferences.subscriptionStatus = status
     }
 
+    fun setSubscriptionParameters(
+        milliSeconds: Long,
+        status: String,
+        usedSubscriptionPercentage: Int
+    ) {
+        vidzyPreferences.subscriptionTimeEnds = milliSeconds
+        vidzyPreferences.subscriptionStatus = status
+        vidzyPreferences.usedSubscriptionPercentage = usedSubscriptionPercentage
+    }
+
     suspend fun getActiveSubscriptionPlan(): Result<Long> {
         if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
@@ -66,11 +79,17 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    setSubscriptionTimeLeft(it.remained)
-                    setSubscriptionStatus(it.status)
+                    setSubscriptionParameters(
+                        it.remained,
+                        it.status,
+                        it.usedSubscriptionPercentage
+                    )
+//                    setSubscriptionTimeLeft(it.remained)
+//                    setSubscriptionStatus(it.status)
                 } ?: kotlin.run {
-                    setSubscriptionTimeLeft(0)
-                    setSubscriptionStatus("")
+                    setSubscriptionParameters(0, "", 0)
+//                    setSubscriptionTimeLeft(0)
+//                    setSubscriptionStatus("")
                 }
                 Result.Success(getSubscriptionTimeLeft())
             }

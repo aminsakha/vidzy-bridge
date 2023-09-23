@@ -170,16 +170,53 @@ object DialogManager {
     }
 
 
-    fun showDownloadPageDialog(
+    fun showOfflineDialog(
         context: Context,
         onDownloadsAction: () -> Unit,
         onTryAgainAction: () -> Unit
     ) {
         showDialogFragment(
             context,
-            GoDownloadDialog().setValues(
+            OfflineDialog().setValues(
                 onDownloadsAction,
                 onTryAgainAction
+            ), ""
+        )
+    }
+
+
+    fun showVpnDialog(context: Context) {
+        showDialogFragment(
+            context,
+            VpnDialog().setValues(
+            ), ""
+        )
+    }
+
+    fun showSupportDialog(
+        context: Context,
+        onAction: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            SupportDialog().setValues(
+                onAction,
+            ), ""
+        )
+    }
+
+    fun showRateDialog(
+        context: Context,
+        onGoAction: () -> Unit,
+        onRememberMe: () -> Unit,
+        onDontShowAction: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            RateDialog().setValues(
+                onGoAction,
+                onRememberMe,
+                onDontShowAction
             ), ""
         )
     }

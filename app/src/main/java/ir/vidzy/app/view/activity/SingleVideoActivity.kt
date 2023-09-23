@@ -29,7 +29,6 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
-import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
@@ -534,7 +533,11 @@ class SingleVideoActivity : BaseActivity() {
                         )
                     )
 
-                    Toaster.message(this, getString(R.string.single_download_is_started), Toast.LENGTH_LONG)
+                    Toaster.message(
+                        this,
+                        getString(R.string.single_download_is_started),
+                        Toast.LENGTH_LONG
+                    )
 
                     startForegroundService(downloadIntent)
                 }
@@ -583,7 +586,8 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsControllerIsVisible.observe(this) {
             if (it) {
                 btnFullScreenToggle.show()
-                videoTitle.unFade()
+                if (!viewModel.isAdVideo)
+                    videoTitle.unFade()
                 btnFullScreenToggle.unFade()
             } else {
                 videoTitle.fade()
@@ -647,7 +651,8 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-            videoTitle.text = newTitle
+            if (!viewModel.isAdVideo)
+                videoTitle.text = newTitle
         }
 
         viewModel.fullscreenStateChanged.observe(this) {

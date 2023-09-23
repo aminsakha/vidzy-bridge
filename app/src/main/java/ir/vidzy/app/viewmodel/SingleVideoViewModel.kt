@@ -15,7 +15,6 @@ import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -74,6 +73,7 @@ class SingleVideoViewModel @Inject constructor(
 
     var hlsStream: MutableLiveData<Stream> = MutableLiveData()
     var adsActionLink: MutableLiveData<String?> = MutableLiveData()
+    var activeSkippAdsButton: MutableLiveData<Boolean> = MutableLiveData()
     var halfDurationOfVideo: Long? = null
     private var publishMiddleSent = false
     private var publishMiddleJob: Job? = null
@@ -102,9 +102,12 @@ class SingleVideoViewModel @Inject constructor(
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
-    var hasAdVideo: Boolean = false
+    var isAdVideo: Boolean = false
     lateinit var videoStream: Stream
     val isVideoStreamInitialized get() = this::videoStream.isInitialized
+
+    var skippTimer: Job? = null
+    val remainedSkippTime: MutableLiveData<Int> = MutableLiveData()
 
 
     init {
@@ -221,7 +224,9 @@ class SingleVideoViewModel @Inject constructor(
                     playList[currentlyPlayedVideo + 1]
             } else {
                 // play first related video
-                playList[0]
+                if (playList.isNotEmpty())
+                    playList[0]
+                else null
             }
 
             nextVideo?.let {
@@ -230,11 +235,16 @@ class SingleVideoViewModel @Inject constructor(
                 // exit fullscreen and stop loading
                 videoIsLoading.value = false
                 videoIsPlaying.value = false
-                pauseVideo()
+                replayPlayer()
                 fullscreenStateChanged.postValue(false)
 
             }
         }
+    }
+
+    private fun replayPlayer() {
+        hlsVideoPlayer?.seekTo(0);
+        hlsVideoPlayer?.playWhenReady = true;
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
@@ -270,10 +280,14 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun findVideoHashInRelatedVideos(videoHash: String): Int {
-        relativeVideos.value?.forEachIndexed { index, video ->
-            video.videoHash?.let {
-                if (it == videoHash)
-                    return index
+        relativeVideos.value?.let { list ->
+            if (list.isNotEmpty()) {
+                list.forEachIndexed { index, video ->
+                    video.videoHash?.let {
+                        if (it == videoHash)
+                            return index
+                    }
+                }
             }
         }
         return -1
@@ -341,7 +355,7 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
 
-        if (hasAdVideo)
+        if (isAdVideo)
             hlsVideoPlayer?.play()
     }
 
@@ -430,17 +444,19 @@ class SingleVideoViewModel @Inject constructor(
             )) {
                 is Result.Success -> {
                     if (secondRegister) {
-                        hasAdVideo = false
+                        isAdVideo = false
                         hlsStream.value = result.data
                     } else {
                         needRegisterVideoPremiumService.postValue(false)
                         needRegisterAgain.value = false
 
+
+
                         result.data.advertisement?.let {
-                            hasAdVideo = true
+                            isAdVideo = true
                             videoStream = result.data
                         } ?: kotlin.run {
-                            hasAdVideo = false
+                            isAdVideo = false
                         }
                         hlsStream.value = result.data
 
@@ -522,10 +538,17 @@ class SingleVideoViewModel @Inject constructor(
                     Logger.d("javad", "player is counting ... ")
                     if (it.isPlaying) {
                         totalWatchedTime += 1
+
                         halfDurationOfVideo?.let { halfDurationOfVideo ->
                             hlsVideoPlayer?.currentPosition?.let { currentPosition ->
-                                if (!hasAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
+                                if (!isAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
                                     publishMiddleViewEvent()
+                                }
+
+                                if (isAdVideo && currentPosition > 10000) {
+                                    // active skipp ads button
+                                    if (activeSkippAdsButton.value == false)
+                                        activeSkippAdsButton.value = true
                                 }
 
                             }
@@ -539,7 +562,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
+    private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
 
 
     /**
@@ -837,12 +860,12 @@ class SingleVideoViewModel @Inject constructor(
     fun getNextVideo() {
         when (activityType) {
             SingleActivityType.ONLINE -> {
-                if (hasAdVideo) {
+                if (isAdVideo) {
                     if (isVideoStreamInitialized) {
                         sendEndAdsEvent(hlsStream.value!!.videoHash)
                         viewModelScope.launch {
 //                            delay(1500)
-                            hasAdVideo = false
+                            isAdVideo = false
                         }
                         hlsStream.value = videoStream
 
@@ -864,6 +887,31 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun setSkippTimer() {
+        if (::videoStream.isInitialized && videoStream.advertisement!!.isSkippable) {
+            var spendTime = 0
+            val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
+            remainedSkippTime.value = skipAfterInSeconds
+            Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
+            skippTimer =
+                premiumTimer(1500, 1000) {
+                    spendTime += 1
+                    if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
+                        Logger.d("setSkippTimer_javad", "spendTime $spendTime")
+                        remainedSkippTime.value = skipAfterInSeconds - spendTime
+                        if (skipAfterInSeconds == spendTime)
+                            skippTimer?.cancel()
+                    }
+                }
+        }
+
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        skippTimer?.cancel()
     }
 
 

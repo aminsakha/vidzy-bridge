@@ -289,9 +289,23 @@ class CollectionActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.showRateDialog.observe(this) { isAllowed ->
+            if (isAllowed) {
+                DialogManager.showRateDialog(this,
+                    onGoAction = {
+                        this.giveMarketRate()
+                        viewModel.setDontShowDate()
+                    }, onRememberMe = {
+                        viewModel.setRememberMeDate()
+                    }, onDontShowAction = {
+                        viewModel.setDontShowDate()
+                    })
+            }
+        }
+
         viewModel.getInternetConnection().observe(this) {
             if (it)
-                DialogManager.showDownloadPageDialog(
+                DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
                         DownloadVideoActivity.showDownloadActivity(

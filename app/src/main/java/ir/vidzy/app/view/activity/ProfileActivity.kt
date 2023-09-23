@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -9,9 +10,11 @@ import android.text.TextWatcher
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.firebase.messaging.reporting.MessagingClientEvent.SDKPlatform
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.relativeDateSubscription
@@ -31,9 +34,14 @@ import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
 import kotlinx.android.synthetic.main.activity_profile.editAvatar
 import kotlinx.android.synthetic.main.activity_profile.edtUsername
 import kotlinx.android.synthetic.main.activity_profile.leftArrow
+import kotlinx.android.synthetic.main.activity_profile.progressBarrParent
 import kotlinx.android.synthetic.main.activity_profile.rightArrow
+import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
+import kotlinx.android.synthetic.main.activity_profile.supportBtn
+import kotlinx.android.synthetic.main.activity_profile.supportImage
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
+import kotlinx.android.synthetic.main.row_download_video.view.downloadingProgressBar
 
 
 @AndroidEntryPoint
@@ -55,8 +63,6 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
-
-
     }
 
     private fun initViews() {
@@ -88,7 +94,7 @@ class ProfileActivity : BaseActivity() {
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
-                    viewModel.getUserName(this)
+                    viewModel.getNewUserName(this)
                 )
             )
         }
@@ -107,10 +113,26 @@ class ProfileActivity : BaseActivity() {
 
         btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
+
+        supportBtn.setTvFocusableChange()
+        supportBtn.gone()
+        supportImage.gone()
+        supportBtn.setVidzyClickListener {
+            DialogManager.showSupportDialog(this) {
+                this.callToNumber(viewModel.getSupportNumber())
+            }
+        }
     }
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
+            subscriptionProgress.show()
+            subscriptionProgress.isIndeterminate = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                subscriptionProgress.setProgress(viewModel.getSubscriptionPlanPercentage(), true)
+            } else {
+                subscriptionProgress.progress = viewModel.getSubscriptionPlanPercentage()
+            }
             subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
             )
@@ -205,19 +227,21 @@ class ProfileActivity : BaseActivity() {
     private fun initObservers() {
 
         viewModel.newProfile.observe(this) {
-            if (viewModel.isThereChange()){
+            if (viewModel.isThereChange()) {
                 btnUpdateProfile.show()
-            }else{
+            } else {
                 btnUpdateProfile.gone()
             }
         }
 
         viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
-            if (viewModel.hasSubscription()){
+            if (viewModel.hasSubscription()) {
                 changeSubscriptionStatus(timeEnd)
-            }else{
+            } else {
                 subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
                 btnBuySubscription.show()
+                subscriptionProgress.gone()
+                progressBarrParent.gone()
             }
         }
 
