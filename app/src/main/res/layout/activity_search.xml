@@ -64,22 +64,19 @@
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/btnSearch"
-                    android:layout_width="@dimen/search_box_height"
-                    android:layout_height="@dimen/search_box_height"
-                    android:layout_marginLeft="@dimen/margin_padding_xSmall"
-                    android:layout_marginTop="@dimen/margin_padding_xTiny"
-                    android:layout_marginBottom="@dimen/margin_padding_xTiny"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_width="@dimen/search_button_width"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_search_box_button"
                     android:padding="@dimen/margin_padding_tiny"
-                    app:srcCompat="@drawable/ic_magnifier" />
+                    app:srcCompat="@drawable/ic_mic_search_white" />
 
                 <EditText
                     android:id="@+id/edtSearchFor"
                     style="@style/EditText.Search"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/margin_padding_small"
-                    android:layout_marginRight="@dimen/margin_padding_large"
+                    android:layout_marginRight="@dimen/margin_padding_small"
                     android:layout_weight="1" />
 
             </LinearLayout>

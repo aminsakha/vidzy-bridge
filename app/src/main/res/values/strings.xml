@@ -158,7 +158,8 @@
     <!-- Search-->
     <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
-    <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
+    <string name="voice_search_hint">اسم قصه رو بگو</string>
+    <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
 
     <!--download-->
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>

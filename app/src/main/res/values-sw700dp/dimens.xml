@@ -119,7 +119,6 @@
     <dimen name="row_horizontal_avatar_padding_margin">0dp</dimen>
 
 
-
     <!--Toaster-->
     <dimen name="toaster_icon_size">35dp</dimen>
     <dimen name="toaster_text_max_width">300dp</dimen>
@@ -167,7 +166,6 @@
     <dimen name="home_icons_margin">14dp</dimen>
 
 
-
     <!-- story Details dialog-->
     <dimen name="story_details_close_width">60dp</dimen>
 
@@ -210,6 +208,7 @@
     <dimen name="row_search_story_bottom_height">25dp</dimen>
     <dimen name="search_item_height">337dp</dimen>
     <dimen name="search_item_width">250dp</dimen>
+    <dimen name="search_button_width">130dp</dimen>
     <dimen name="search_list_margin_top">120dp</dimen>
     <dimen name="search_play_button_margin_top">6dp</dimen>
     <dimen name="single_story_retry_width">150dp</dimen>
