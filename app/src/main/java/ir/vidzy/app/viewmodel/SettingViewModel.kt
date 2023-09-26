@@ -11,9 +11,8 @@ import ir.vidzy.app.view.activity.SettingActivity.Companion.LEAST_SETTING_CHARAC
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UserSetting
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.SettingRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,6 +38,13 @@ class SettingViewModel @Inject constructor(
     var newPassword = ""
     var confirmNewPassword = ""
     var enteredPreviousPassword = ""
+
+    val getSettingState: MutableLiveData<SettingState> = MutableLiveData()
+
+    enum class SettingState {
+        Success,
+        Failure
+    }
 
 
     init {
@@ -128,10 +134,13 @@ class SettingViewModel @Inject constructor(
                     Logger.d("getUserSetting", "Success")
                     userSetting = result.data
                     newUserSetting.value = result.data
+                    getSettingState.value = SettingState.Success
+
                 }
 
                 is Result.Error -> {
                     Logger.d("getUserSetting", "Error , ${result.error}")
+                    getSettingState.value = SettingState.Failure
                 }
             }
         }
@@ -180,7 +189,7 @@ class SettingViewModel @Inject constructor(
         saveSettingChanges(false)
     }
 
-    fun saveSettingChanges(isDialogState: Boolean) {
+    private fun saveSettingChanges(isDialogState: Boolean) {
         startLoading()
 
         viewModelScope.launch {

@@ -153,4 +153,5 @@ class SettingDataSource @Inject constructor(
         }
         return !usageTimerIsActive() || (usageTimerIsActive() && getWholeUsageTime() - getUsedUsageTime() > 0)
     }
+
 }

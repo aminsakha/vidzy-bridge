@@ -1,10 +1,11 @@
 package ir.vidzy.app.view.fragment
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CompoundButton
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentSettingReportBinding
@@ -23,8 +24,21 @@ class SettingReportFragment : BaseFragment() {
     private lateinit var binding: FragmentSettingReportBinding
 
 
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        Log.d("fragmentState", "onAttach : ReportFragment , context is : ${getContext()}")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("fragmentState", "onCreate : ReportFragment")
+
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("fragmentState", "onDestroy : ReportFragment")
+
     }
 
     override fun onCreateView(
@@ -49,9 +63,9 @@ class SettingReportFragment : BaseFragment() {
     private fun initViews() {
 
         binding.reportSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked){
+            if (isChecked) {
                 binding.reportSwitch.setBackgroundResource(R.drawable.bg_switch_button_putple)
-            }else
+            } else
                 binding.reportSwitch.setBackgroundResource(R.drawable.bg_setting_switch_button)
         }
 
@@ -131,7 +145,7 @@ class SettingReportFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        viewModel.newUserSetting.observe(requireActivity()) {newUserSetting->
+        viewModel.newUserSetting.observe(requireActivity()) { newUserSetting ->
             newUserSetting?.let {
                 handleReportSwitchButton(it.enableSendSMS!!, it.periodTypeSendingSMS)
             }

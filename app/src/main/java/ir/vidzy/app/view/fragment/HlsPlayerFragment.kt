@@ -24,7 +24,10 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.viewmodel.SettingViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.app.viewmodel.UsageTimerViewModel
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.fragment_hls_player.*
 import kotlinx.android.synthetic.main.fragment_hls_player.view.*
 import kotlinx.android.synthetic.main.player_control_view.*
@@ -45,6 +48,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
 
     private lateinit var viewModel: SingleVideoViewModel
+    private lateinit var timerViewModel: UsageTimerViewModel
+
 
     private var currentPosition: Long? = null
 
@@ -59,6 +64,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         savedInstanceState: Bundle?
     ): View? {
         viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
+        timerViewModel = ViewModelProvider(requireActivity()).get(UsageTimerViewModel::class.java)
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_hls_player, container, false)
     }
@@ -87,6 +93,13 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initObservers() {
 
+        timerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                videoPlayer?.pause()
+            }
+        }
+
+
         viewModel.activeSkippAdsButton.observe(this) { isActive ->
             if (isActive) {
                 changeAdsState(true, showActionLinkButton = true, isSkippable = true)
@@ -96,7 +109,11 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
             context?.let {
 
-                changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = false)
+                changeAdsState(
+                    hasAdVideo = false,
+                    showActionLinkButton = false,
+                    isSkippable = false
+                )
                 exo_quality.gone()
 
                 val file = File(it.filesDir.path)

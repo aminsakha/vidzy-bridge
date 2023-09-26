@@ -746,6 +746,7 @@ class SingleVideoActivity : BaseActivity() {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
     override fun onStop() {

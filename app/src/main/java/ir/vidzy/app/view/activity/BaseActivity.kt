@@ -53,8 +53,6 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     /**
      * setting (timer)
      */
-    var startResumeTime: Long = 0
-    var activityUsageTime: Long = 0
     val usageTimerViewModel: UsageTimerViewModel by viewModels()
 
 
@@ -116,14 +114,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         removeSystemUi(window)
         usageTimerViewModel.checkAppUsagePermission()
         Logger.d("tst", "onResume base")
-        startResumeTime = System.currentTimeMillis() / 1000
+        usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
     }
 
     override fun onPause() {
         super.onPause()
-        activityUsageTime = System.currentTimeMillis() / 1000 - startResumeTime
         MusicManager.getInstance().pauseMusic()
-        usageTimerViewModel.calculateUsedUsageTime(activityUsageTime)
+        usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 -  usageTimerViewModel.startResumeTime)
         Logger.d("tst", "onPause base")
 
     }

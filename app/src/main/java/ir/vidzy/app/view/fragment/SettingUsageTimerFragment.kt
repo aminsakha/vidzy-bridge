@@ -1,6 +1,8 @@
 package ir.vidzy.app.view.fragment
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,9 +29,23 @@ class SettingUsageTimerFragment : BaseFragment() {
 
     var prevProgress: Int = 0
 
+    private lateinit var context: Context
 
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        Log.d("fragmentState", "onAttach : UsageTimerFragment , context is : ${getContext()}")
+        this.context = getContext()!!
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("fragmentState", "onCreate : UsageTimerFragment")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("fragmentState", "onDestroy : UsageTimerFragment")
+
     }
 
     override fun onCreateView(
@@ -71,7 +87,7 @@ class SettingUsageTimerFragment : BaseFragment() {
                 binding.remainUsageTimerTextView.show()
                 binding.remainUsageTimerHolderTextView.show()
                 binding.wholeUsageTimerTextView.text =
-                    getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
+                    context.getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
 
             } else {
                 binding.usageTimerSwitch.setBackgroundResource(R.drawable.bg_setting_switch_button)
@@ -101,7 +117,7 @@ class SettingUsageTimerFragment : BaseFragment() {
                 seekBar?.let {
                     prevProgress = it.progress
                     binding.wholeUsageTimerTextView.text =
-                        getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
+                        context.getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
 
                     if (binding.usageTimerSwitch.isChecked) {
                         val setting = viewModel.newUserSetting.value
@@ -137,7 +153,7 @@ class SettingUsageTimerFragment : BaseFragment() {
 
         context?.let {
             binding.remainUsageTimerTextView.text =
-                getString(R.string.setting_usage_timer_remain_time, remainTime.toString())
+                context.getString(R.string.setting_usage_timer_remain_time, remainTime.toString())
 
         }
         if (switchIsOff) {
@@ -161,7 +177,7 @@ class SettingUsageTimerFragment : BaseFragment() {
             binding.remainUsageTimerHolderTextView.show()
             binding.timerProgressBar.progress = inAppPresenceLimitationHourPerDay!!
             binding.wholeUsageTimerTextView.text =
-                getString(
+                context.getString(
                     R.string.setting_usage_timer_whole_time,
                     inAppPresenceLimitationHourPerDay!!.toString()
                 )
