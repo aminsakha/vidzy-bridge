@@ -229,6 +229,29 @@ internal fun UpdateInfoResponse.toDomain(
     )
 }
 
+internal fun GeneralSettingResponse.toDomain(
+    currentVersionCode: Int,
+    isForceUpdate: Boolean,
+    needForceLogout: Boolean
+): UpdateInfo {
+    val isUpdateReady = try {
+        appSettings.lastVersion.toInt() > currentVersionCode
+    } catch (e: Exception) {
+        false
+    }
+    val isForce = try {
+        appSettings.leastVersion.toInt() > currentVersionCode || isForceUpdate
+    } catch (e: Exception) {
+        false
+    }
+
+    return UpdateInfo(
+        isUpdateReady = isUpdateReady,
+        isForceUpdate = isForce,
+        title, description, link, newFeatures, podBoxLink, needForceLogout = needForceLogout
+    )
+}
+
 /**
  * Subscription
  */
