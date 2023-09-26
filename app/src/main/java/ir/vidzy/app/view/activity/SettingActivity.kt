@@ -12,10 +12,12 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.fragment.SettingBaseFragment
 import ir.vidzy.app.view.fragment.SettingReportFragment
@@ -87,6 +89,14 @@ class SettingActivity : AppCompatActivity() {
     }
 
     private fun initObservers() {
+
+        settingViewModel.getSettingState.observe(this) {
+            changeSettingState(false, it)
+            if (it == SettingViewModel.SettingState.Success) {
+                selectDesiredItem(binding.btnShowReposts)
+                showFragment(SettingReportFragment(), R.id.settingFragmentHolder)
+            }
+        }
 
         /**
          * setting observers
@@ -177,8 +187,9 @@ class SettingActivity : AppCompatActivity() {
             binding.transparentView.gone()
         }
 
-        settingViewModel.getUserSettings()
         firstInitialization()
+        changeSettingState(true)
+        settingViewModel.getUserSettings()
 
         binding.btnConfirm.setVidzyClickListener {
             settingViewModel.apply {
@@ -226,8 +237,46 @@ class SettingActivity : AppCompatActivity() {
         viewIcons[R.id.btnShowReposts] = binding.btnShowReposts
         viewIcons[R.id.btnUsageTimer] = binding.btnUsageTimer
 
-        selectDesiredItem(binding.btnShowReposts)
-        showFragment(SettingReportFragment(), R.id.settingFragmentHolder)
+//        selectDesiredItem(binding.btnShowReposts)
+//        showFragment(SettingReportFragment(), R.id.settingFragmentHolder)
+
+        binding.settingNoData.setData(
+            R.drawable.ic_no_video,
+            R.string.setting_activity_setting_failure,
+            R.string.retry,
+            buttonClickListener = {
+                changeSettingState(true)
+                settingViewModel.getUserSettings()
+            }
+        )
+    }
+
+    private fun changeSettingState(
+        isLoading: Boolean,
+        state: SettingViewModel.SettingState = SettingViewModel.SettingState.Failure
+    ) {
+        if (!isLoading)
+            when (state) {
+                SettingViewModel.SettingState.Success -> {
+                    binding.settingNoData.fade()
+                    binding.iconsScrollView.show()
+                    binding.btnConfirm.show()
+                    binding.settingFragmentHolder.show()
+                }
+
+                SettingViewModel.SettingState.Failure -> {
+                    binding.settingNoData.unFade()
+                    binding.iconsScrollView.gone()
+                    binding.btnConfirm.gone()
+                    binding.settingFragmentHolder.gone()
+                }
+            }
+        else {
+            binding.settingNoData.fade()
+            binding.iconsScrollView.gone()
+            binding.btnConfirm.gone()
+            binding.settingFragmentHolder.gone()
+        }
     }
 
 

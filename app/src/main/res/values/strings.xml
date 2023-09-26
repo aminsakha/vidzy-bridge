@@ -296,6 +296,7 @@
     <string name="setting_activity_new_password">رمز عبور جدید</string>
     <string name="setting_activity_new_password_confirm">تکرار رمز عبور جدید</string>
     <string name="setting_activity_changes_saved">تغییرات با موفقیت ذخیره شد.</string>
+    <string name="setting_activity_setting_failure">دریافت اطلاعات با شکست مواجه شد.</string>
     <string name="setting_activity_changes_not_saved">ذخیره تغییرات با شکست مواجه شد.</string>
     <string name="setting_activity_wrong_previous_password">رمز عبور قبلی اشتباه وارد شده است.</string>
     <string name="activity_setting_usage_timer_header">میزان استفاده روزانه</string>
