@@ -1,5 +1,7 @@
 package ir.vidzy.data.model.response
 
+import com.google.gson.annotations.SerializedName
+
 data class SubscriptionItem(
     val id: Long,
     val productId: Long,
@@ -49,7 +51,14 @@ data class VoucherItem(
     val active: Boolean,
     val hash: String,
     val name: String,
-    val discountPercentage: Int
+    val discountPercentage: Int,
+    @SerializedName("allowedProducts")
+    val ignoreSubscriptionPlans: MutableList<IgnoreSubscriptionPlanItem>
+)
+
+data class IgnoreSubscriptionPlanItem(
+    val planProductId: Int,
+    val planProductTitle: String
 )
 
 data class VoucherUsageItem(

@@ -24,6 +24,7 @@ data class Voucher(
     val hash: String,
     val name: String,
     val discountPercentage: Int,
+    val ignoreSubscriptionPlans: MutableList<Int>
 )
 
 data class SubscriptionRequest(

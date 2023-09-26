@@ -27,16 +27,8 @@ interface SubscriptionApiService {
     @GET("api/usersubscription/validate-voucher")
     suspend fun checkVoucher(
         @Query("hash") voucherHash: String,
-        @Query("subscriptionPlanId") subscriptionPlanId : Long
     ): GenericResponse<VoucherItem>
 
-    @NeedAuthentication
-    @GET("api/usersubscription/getVoucherUsageList")
-    suspend fun getVoucherUsage(
-        @Query("voucherHash") voucherHash: String,
-        @Query("offset") offset: Int = 0,
-        @Query("size") size: Int = 1,
-    ): GenericResponse<VoucherUsageItem>
 
     @NeedAuthentication
     @GET("api/usersubscription/requestSubscriptionPlanByUser")

@@ -21,11 +21,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
-import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import ir.vidzy.domain.usecase.WalletRepositoryUseCase
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -38,6 +35,7 @@ class SubscriptionViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlanBackground: Int? = null
 
     val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
@@ -55,7 +53,6 @@ class SubscriptionViewModel @Inject constructor(
     var initialSelectedSubscription: Long? = null
 
     var needObservePlans: Boolean = true
-
 
 
     private var lastState: SubscriptionState? = null
@@ -139,6 +136,8 @@ class SubscriptionViewModel @Inject constructor(
 
     fun selectedPlanName(): String? = selectedPlan?.name
 
+    fun getSelectedPlan() = selectedPlan
+
 
     fun loadSubscriptionsPlans(needObserve: Boolean) {
         /*if (isLoading())
@@ -169,17 +168,6 @@ class SubscriptionViewModel @Inject constructor(
         calculatePrices()
     }
 
-    private fun calculatePrices(discountPercent: Float = 0F) {
-        selectedPlan?.let {
-            val discount: Int = (it.price * (discountPercent / 100)).toInt()
-            discountPrice = discount
-            price = (it.price - discount)
-            tax = (price * it.taxRate).toInt()
-            total = (price + tax)
-            pricesChanged.value = true
-        }
-    }
-
     fun checkVoucher(voucherHash: String) {
         sendClickOnVoucherButton()
         if (TextUtils.isEmpty(voucherHash)) {
@@ -193,13 +181,17 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val response =
-                subscriptionRepositoryUseCase.checkVoucher(voucherHash, selectedPlan!!.id)
+                subscriptionRepositoryUseCase.checkVoucher(voucherHash)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
                         sendCheckVoucherSuccessful()
                         voucher = voucherHash
-                        calculatePrices(response.data.discountPercentage.toFloat())
+//                        calculatePrices(response.data.discountPercentage.toFloat())
+                        calculatePricesAfterVoucher(
+                            response.data.ignoreSubscriptionPlans,
+                            response.data.discountPercentage.toFloat()
+                        )
                         messageEvent.value =
                             MessageEvent(textRes = R.string.subscription_voucher_applied)
                     } else {
@@ -221,6 +213,43 @@ class SubscriptionViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun calculatePrices(discountPercent: Float = 0F) {
+        selectedPlan?.let {
+            val discount: Int = (it.price * (discountPercent / 100)).toInt()
+            discountPrice = discount
+            price = (it.price - discount)
+            tax = (price * it.taxRate).toInt()
+            total = (price + tax)
+            pricesChanged.value = true
+        }
+    }
+
+    private fun calculatePricesAfterVoucher(
+        ignoreSubscriptionPlans: MutableList<Int>,
+        discountPercent: Float
+    ) {
+        val subscriptionsList = subscriptionPlans.value
+        subscriptionPlans.value = subscriptionsList?.map { item ->
+            var thereIs = false
+            ignoreSubscriptionPlans.forEach { ignoreItem ->
+                if (item.productId.toInt() == ignoreItem) {
+                    thereIs = true
+                }
+            }
+            if (!thereIs) {
+                val discount: Int = (item.price * (discountPercent / 100)).toInt()
+                val price = (item.price - discount)
+                /*               tax = (price * item.taxRate).toInt()
+                               total = (price + tax)
+                               pricesChanged.value = true*/
+                item.beforeDiscountPrice = item.price
+                item.price = price
+            }
+            item
+
         }
     }
 

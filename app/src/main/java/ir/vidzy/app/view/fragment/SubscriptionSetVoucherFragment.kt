@@ -38,19 +38,6 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     private fun initView() {
 
         setPrices()
-        btnSetVoucher.setVidzyClickListener {
-            if (BuildConfig.FLAVOR == SubscriptionActivity.MYKET_VERSION)
-                context?.let {
-                    Toaster.message(
-                        it,
-                        messageRes = R.string.subscription_do_not_use_myket_market,
-                        Toast.LENGTH_LONG,
-                        false
-                    )
-                }
-            else
-                viewModel.checkVoucher(edtVoucher.text.toString())
-        }
 
         btnPayFactor.setVidzyClickListener {
             activity?.apply {
@@ -65,15 +52,15 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     }
 
     private fun setPrices() {
-        txtSubscriptionPrice.text = viewModel.price.toCurrency()
-        txtSubscriptionTotal.text = viewModel.total.toCurrency()
+        planImage.loadImage(viewModel.getSelectedPlan()?.imageHash)
+        planNameTextView.text = viewModel.selectedPlanName()
+        planPriceTextView.text = viewModel.total.toCurrency()
         if (viewModel.discountPrice != 0) {
-            voucherInformation.show()
-            voucherInformation.text =
-                "${viewModel.discountPrice.toCurrency()} تومان از مبلغ قابل پرداخت شما کم شد."
-        } else {
+            voucherTextView.text =
+                "${viewModel.discountPrice.toCurrency()}"
+        }/* else {
             voucherInformation.gone()
-        }
+        }*/
     }
 
     private fun initObservers() {

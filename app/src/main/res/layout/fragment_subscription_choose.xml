@@ -16,6 +16,32 @@
         android:gravity="center"
         >
 
+
+        <LinearLayout
+            android:id="@+id/voucherParent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_voucher_parent"
+            android:orientation="horizontal"
+            android:padding="1dp"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/btnSetVoucher"
+                style="@style/Button.Voucher.Purple" />
+
+            <EditText
+                android:id="@+id/edtVoucher"
+                style="@style/EditText.Voucher"
+                android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                android:maxLength="15"
+                android:singleLine="true" />
+        </LinearLayout>
+
+
         <!--subscriptions-->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/subscriptionsList"

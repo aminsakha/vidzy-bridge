@@ -469,7 +469,7 @@
     </style>
 
     <style name="Text.White.Bold.Voucher">
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
     <declare-styleable name="CoustomTextView_strokeColor"/>

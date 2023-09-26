@@ -270,7 +270,13 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
 }
 
 internal fun VoucherItem.toDomain(): Voucher {
-    return Voucher(active, hash, name, discountPercentage)
+    return Voucher(
+        active,
+        hash,
+        name,
+        discountPercentage,
+        ignoreSubscriptionPlans?.map { item -> item.planProductId }.toMutableList()
+    )
 }
 
 internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
@@ -335,9 +341,19 @@ internal fun FilmBannerItem.toDomain(): FilmBanner {
  */
 
 internal fun SettingItem.toDomain(): UserSetting {
-    return UserSetting(inAppPresenceLimitationHourPerDay, enableSendSMS, periodTypeSendingSMS, password)
+    return UserSetting(
+        inAppPresenceLimitationHourPerDay,
+        enableSendSMS,
+        periodTypeSendingSMS,
+        password
+    )
 }
 
 internal fun UserSetting.toData(): SettingItem {
-    return SettingItem(inAppPresenceLimitationHourPerDay, enableSendSMS, periodTypeSendingSMS, password)
+    return SettingItem(
+        inAppPresenceLimitationHourPerDay,
+        enableSendSMS,
+        periodTypeSendingSMS,
+        password
+    )
 }
