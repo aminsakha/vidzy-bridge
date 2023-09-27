@@ -76,6 +76,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_DOWNLOAD_DONE = "download_done"
         private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
         private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
+        private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
 
         // Ad trace
@@ -132,7 +133,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
         private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
-
+        private const val AD_TRACE_STORY_SLIDER_CHANGED_BY_USER = "nqlk0c"
     }
 
     fun loginAsDependentUser() {
