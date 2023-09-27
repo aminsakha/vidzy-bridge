@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
@@ -151,7 +152,7 @@ class SearchActivity : BaseActivity() {
             res?.get(0).toString()
             res?.get(0)?.let {
                 binding.edtSearchFor.hint = it
-                viewModel.searchTheWord(it)
+                viewModel.searchTheWord(it,EventManager.SearchType.SEARCH_TYPE_VOICE)
             }
         }
     }
@@ -177,7 +178,7 @@ class SearchActivity : BaseActivity() {
     private fun searchForTheWord() {
         viewModel.suggestedStories.clear()
         binding.edtSearchFor.text.toString().let { word ->
-            viewModel.searchTheWord(word)
+            viewModel.searchTheWord(word, EventManager.SearchType.SEARCH_TYPE_TEXT)
         }
     }
 

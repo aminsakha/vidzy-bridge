@@ -557,41 +557,53 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON)
     }
 
-    fun searchStoryEvent(searchWord: String) {
-        Logger.d(ANALYTICS_EVENTS, " :searchStoryEvent(), searchWord :$searchWord")
+    fun searchStoryEvent(searchWord: String, searchType : SearchType) {
+        Logger.d(ANALYTICS_EVENTS, " :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType.searchType)
         }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = searchWord
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY, hashMap)
     }
 
-    fun searchStoryErrorEvent(searchWord: String, error: String) {
-        Logger.d(ANALYTICS_EVENTS, " :searchStoryErrorEvent(), searchWord :$searchWord, error: $error")
+    fun searchStoryErrorEvent(searchWord: String, error: String, searchType : SearchType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType"
+        )
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType.searchType)
         }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY_ERROR, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = searchWord
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY_ERROR, hashMap)
     }
 
-    fun searchStoryResultEvent(searchWord: String, foundStoriesCount: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :searchStoryResultEvent(), searchWord :$searchWord,  foundStoriesCount: $foundStoriesCount")
+    fun searchStoryResultEvent(searchWord: String, foundStoriesCount: Int, searchType : SearchType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :searchStoryResultEvent(), searchWord :$searchWord,  foundStoriesCount: $foundStoriesCount, searchType: $searchType"
+        )
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, foundStoriesCount.toString())
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType.searchType)
         }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY_RESULT, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = searchWord
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = foundStoriesCount.toString()
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY_RESULT, hashMap)
     }
 
@@ -781,5 +793,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     enum class DetailsPlace(val place: String) {
         MAIN_POP_UP("Main Activity Pop Up"),
         DETAILS_ACTIVITY("Details Activity")
+    }
+
+    enum class SearchType(val searchType: String) {
+        SEARCH_TYPE_VOICE("search type voice"),
+        SEARCH_TYPE_TEXT("search type text"),
     }
 }
