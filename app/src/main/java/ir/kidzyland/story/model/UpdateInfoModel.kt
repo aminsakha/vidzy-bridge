@@ -10,5 +10,6 @@ data class UpdateInfoModel(
     val podBoxLink: String,
     val adminMobileNumber: String?,
     val freeDownloadLimitCount: Int?,
-    val storyLimitCountForGuestUser: Int?
+    val storyLimitCountForGuestUser: Int?,
+    val userChangedSliderTimerCount: Int?
 )

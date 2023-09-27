@@ -624,6 +624,21 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_PER_SSO_ID, hashMap)
     }
 
+    fun userChangedStorySliderEvent(ssoId: String, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :userChangedStorySlider(), title :$title")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_STORY_SLIDER_CHANGED_BY_USER, bundle)
+
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.CAMPAIGN] = ssoId
+        sendAdTraceEvent(AD_TRACE_STORY_SLIDER_CHANGED_BY_USER, hashMap)
+    }
+
 
     fun storyEndedEvent(entityId: Long, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :storyEndedEvent(), title :$title")

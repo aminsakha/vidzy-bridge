@@ -72,16 +72,32 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         podBoxLink,
         adminMobileNumber,
         freeDownloadLimitCount,
-        storyLimitCountForGuestUser
+        storyLimitCountForGuestUser,
+        userChangedSliderTimerCount
     )
 }
 
 internal fun SingleStory.toPresentation(): StoryModel {
+
+    var imagesGallery: List<String>? = null
+    var imagesGalleryTimes: List<String>? = null
+
+    imagesGalleryModels?.let {
+        imagesGallery = mutableListOf()
+        imagesGalleryTimes = mutableListOf()
+
+        for (model in imagesGalleryModels!!) {
+                (imagesGallery as MutableList<String>).add(model.hash)
+                (imagesGalleryTimes as MutableList<String>).add(model.displayTime?:"")
+        }
+    }
+
     return StoryModel(
         id = id,
         entityId = entityId,
         postId = postId,
         imagesGallery = imagesGallery,
+        imagesGalleryTimes = imagesGalleryTimes,
         storyCollectionId = storyCollectionId,
         tags = tags,
         timelineId = timelineId,

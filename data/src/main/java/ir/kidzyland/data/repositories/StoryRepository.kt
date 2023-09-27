@@ -137,6 +137,14 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getFreeDownloadLimitCount()
     }
 
+    override fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        storyDataSource.updateUserChangedSliderTimerCount(timerCount)
+    }
+
+    override fun getUserChangedSliderTimerCount(): Int {
+        return storyDataSource.getUserChangedSliderTimerCount()
+    }
+
     override suspend fun cleanDownloadData() {
         storyDataSource.cleanDownloadData()
     }

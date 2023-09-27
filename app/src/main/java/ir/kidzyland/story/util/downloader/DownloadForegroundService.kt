@@ -8,6 +8,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.ImageGalleryModel
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import toDomain
 import java.io.File
 import javax.inject.Inject
 
@@ -73,11 +75,22 @@ class DownloadForegroundService : Service() {
             var tempSingleStory: SingleStory? = null
 
             tempStoryModel?.apply {
+
+                var imagesGalleryModels: List<ImageGalleryModel>? = null
+                imagesGalleryTimes?.let {
+                    imagesGalleryModels = mutableListOf()
+                    imagesGalleryTimes.forEachIndexed { index, time ->
+                        (imagesGalleryModels as MutableList<ImageGalleryModel>).add(
+                            ImageGalleryModel(imagesGallery!![index], imagesGalleryTimes[index])
+                        )
+                    }
+                }
+
                 tempSingleStory = SingleStory(
                     id,
                     entityId,
                     postId,
-                    imagesGallery,
+                    imagesGalleryModels = imagesGalleryModels,
                     storyCollectionId,
                     tags,
                     timelineId,

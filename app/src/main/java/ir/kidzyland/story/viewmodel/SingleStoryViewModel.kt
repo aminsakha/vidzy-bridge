@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import android.app.Activity
 import android.media.session.PlaybackState
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
@@ -73,13 +74,22 @@ class SingleStoryViewModel @Inject constructor(
 
     private var startPlayingTime: Long = 0
     private var storyDurationTime: Long = 0
+    val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
     val showInfoIcon: MutableLiveData<Boolean> = MutableLiveData()
-    var sliders: MutableLiveData<List<String>> = MutableLiveData()
+
+    var nextSlideTime: Int = 1
+    var nextCalculatedPageNumber: Int = 0
+    var currentCalculatedPageNumber: Int = 0
+    var sliderItemsStartTimes: MutableList<Int>? = null
+    var userSlideChangeTimer: Int = 0
+    var isUserSlides = true
+    var hasSliderMoreThanOneSlide: Boolean = false
+
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
 
@@ -108,7 +118,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryImage(): String? = storyModel.coverImage
 
-    fun getStorySliders(): List<String>? = storyModel.imagesGallery
+    fun getStorySlides(): List<String>? = storyModel.imagesGallery
+    fun getStorySlidersTime(): List<String>? = storyModel.imagesGalleryTimes
 
     fun getStoryText(): String? = storyModel.text
 
@@ -135,8 +146,7 @@ class SingleStoryViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
-                        notLoggedIn.value = true
+                    if (result.error is Error.NotLoggedIn) notLoggedIn.value = true
                 }
             }
         }.launchIn(viewModelScope)
@@ -160,8 +170,7 @@ class SingleStoryViewModel @Inject constructor(
 
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
-        if (startPlayingTime == 0L)
-            startPlaying()
+        if (startPlayingTime == 0L) startPlaying()
         storyPlayer?.let {
             mediaSource?.let { it1 ->
                 it.addMediaSource(it1)
@@ -245,8 +254,7 @@ class SingleStoryViewModel @Inject constructor(
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
             playDownloadStoryEvent()
-        } else
-            registerStory(storyModel.entityId, resetPlayer)
+        } else registerStory(storyModel.entityId, resetPlayer)
     }
 
     private fun getSuggestedStories() {
@@ -268,20 +276,14 @@ class SingleStoryViewModel @Inject constructor(
 
     fun initialPlayer(activity: Activity) {
         if (dataSourceManager == null) {
-            dataSourceManager =
-                ProgressiveSourceHelper.Factory(
-                    if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
-                    else
-                        SERVER_ADDRESS_PRODUCTION
-                )
-                    .setListener(this@SingleStoryViewModel)
-                    .setActivity(activity)
-                    .setToken(storyRepositoryUseCase.getToken())
-                    .createProgressiveDataSource()
+            dataSourceManager = ProgressiveSourceHelper.Factory(
+                if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
+                else SERVER_ADDRESS_PRODUCTION
+            ).setListener(this@SingleStoryViewModel).setActivity(activity)
+                .setToken(storyRepositoryUseCase.getToken()).createProgressiveDataSource()
         }
         dataSourceManager?.let {
-            if (BuildConfig.DEBUG)
-                it.activeLog()
+            if (BuildConfig.DEBUG) it.activeLog()
         }
 
         if (storyPlayer == null) {
@@ -291,7 +293,7 @@ class SingleStoryViewModel @Inject constructor(
             storyPlayer?.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
                     super.onPlaybackStateChanged(state)
-                    Logger.d("player state changed to : $state")
+                    Logger.d("BEE", "player state changed to : $state")
                     when (state) {
                         Player.STATE_READY -> {
                             if (readyForFirstTime) {
@@ -305,8 +307,7 @@ class SingleStoryViewModel @Inject constructor(
                         Player.STATE_BUFFERING -> storyIsLoading.value = true
                         Player.STATE_ENDED -> {
                             sendStoryEndedEvent(
-                                storyModel.entityId,
-                                storyModel.persianName.toString()
+                                storyModel.entityId, storyModel.persianName.toString()
                             )
                             storyIsPlaying.value = false
                             showSuggested()
@@ -314,6 +315,14 @@ class SingleStoryViewModel @Inject constructor(
                     }
                 }
 
+
+                override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+                    super.onPlayerStateChanged(playWhenReady, playbackState)
+
+                    if (playWhenReady) {
+                        storyDuration.value = storyPlayer!!.duration
+                    }
+                }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
@@ -328,8 +337,7 @@ class SingleStoryViewModel @Inject constructor(
                             when (it.responseCode) {
                                 HttpURLConnection.HTTP_UNAUTHORIZED -> {
                                     Logger.d(
-                                        "Mehdi",
-                                        "onPlayerError : refreshTokenAndSetMediaSource()"
+                                        "Mehdi", "onPlayerError : refreshTokenAndSetMediaSource()"
                                     )
                                 }
 
@@ -382,8 +390,7 @@ class SingleStoryViewModel @Inject constructor(
                     refreshTokenCounter++
                     if (refreshTokenCounter <= REFRESH_TOKEN_MAX_COUNTER) {
                         refreshTokenAndSetMediaSource()
-                    } else
-                        handleError(result.error)
+                    } else handleError(result.error)
                 }
             }
         }
@@ -479,7 +486,13 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun sendUserStoryInfo(duration: Long) {
-        storyDurationTime = storyModel.durationTime?.toLong() ?: duration
+        storyDurationTime = try {
+            storyModel.durationTime?.toLong() ?: duration
+
+        } catch (e: java.lang.Exception){
+            duration
+        }
+
         if (startPlayingTime > 0) {
             createUserStoryInfo()
         }
@@ -492,9 +505,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun sendScreenTimeEvent() {
         timeEnd = System.currentTimeMillis()
         sendPlayStoryScreenTimeEvent(
-            storyModel.entityId,
-            storyModel.persianName.toString(),
-            timeEnd - timeStart
+            storyModel.entityId, storyModel.persianName.toString(), timeEnd - timeStart
         )
     }
 
@@ -534,9 +545,8 @@ class SingleStoryViewModel @Inject constructor(
         if (storyModel.isStoryDownloaded()) {
             viewModelScope.launch(Dispatchers.IO) {
                 if (storyModel.text.isNullOrEmpty()) {
-                    storyModel =
-                        storyRepositoryUseCase.getDownloadedStory(storyModel.entityId)
-                            .toPresentation()
+                    storyModel = storyRepositoryUseCase.getDownloadedStory(storyModel.entityId)
+                        .toPresentation()
                 }
             }.also {
                 story.value = storyModel
@@ -596,9 +606,7 @@ class SingleStoryViewModel @Inject constructor(
                         downloadSize = streamItem.size
                         if (resetPlayer) {
                             addStoryToPlayer(
-                                streamItem.userToken,
-                                streamItem.link,
-                                streamItem.size
+                                streamItem.userToken, streamItem.link, streamItem.size
                             )
                         } else {
                             Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
@@ -661,8 +669,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun sendPlayStoryEvent() {
         story.value?.entityId?.let {
             eventManager.playStoryEvent(
-                it,
-                story.value?.persianName.toString()
+                it, story.value?.persianName.toString()
             )
         }
     }
@@ -672,8 +679,7 @@ class SingleStoryViewModel @Inject constructor(
             if (sendPlayStoryErrorEventsOnce) {
                 sendPlayStoryErrorEventsOnce = false
                 eventManager.playStoryErrorEvent(
-                    it,
-                    story.value?.persianName.toString()
+                    it, story.value?.persianName.toString()
                 )
             }
         }
@@ -682,8 +688,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun registerStoryErrorEvent() {
         story.value?.entityId?.let {
             eventManager.registerStoryErrorEvent(
-                it,
-                story.value?.persianName.toString()
+                it, story.value?.persianName.toString()
             )
         }
     }
@@ -695,8 +700,7 @@ class SingleStoryViewModel @Inject constructor(
     fun startDownloadEvent() {
         storyModel.persianName?.let {
             eventManager.startDownloadStoryEvent(
-                storyModel.entityId,
-                it
+                storyModel.entityId, it
             )
         }
     }
@@ -704,8 +708,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun playDownloadStoryEvent() {
         storyModel.persianName?.let {
             eventManager.playDownloadStoryEvent(
-                storyModel.entityId,
-                it
+                storyModel.entityId, it
             )
         }
     }
@@ -713,9 +716,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun sendFreeDownloadLimitReachedEvent(freeDownloadLimitCount: Int) {
         storyModel.persianName?.let {
             eventManager.freeDownloadLimitReachedEvent(
-                storyModel.entityId,
-                it,
-                freeDownloadLimitCount
+                storyModel.entityId, it, freeDownloadLimitCount
             )
         }
     }
@@ -726,13 +727,19 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun sendPlayStoryPerSSOIDEvent() {
-        if (isLoggedIn())
-            story.value?.entityId?.let {
-                eventManager.playStoryPerSSOIDEvent(
-                    ssoId,
-                    story.value?.persianName.toString()
-                )
-            }
+        if (isLoggedIn()) story.value?.entityId?.let {
+            eventManager.playStoryPerSSOIDEvent(
+                ssoId, story.value?.persianName.toString()
+            )
+        }
+    }
+
+    fun sendUserChangedStorySliderEvent() {
+        story.value?.entityId?.let {
+            eventManager.userChangedStorySliderEvent(
+                ssoId, story.value?.persianName.toString()
+            )
+        }
     }
 
     private fun sendStoryEndedEvent(entityId: Long, title: String) {
@@ -769,8 +776,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private suspend fun checkLicenseAndShowDialog() {
-        val job =
-            viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
+        val job = viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
         val downloadLicense = job.await()
         loading.postValue(false)
 
@@ -798,11 +804,63 @@ class SingleStoryViewModel @Inject constructor(
     private fun isGuestAllowedToPlayStory(): Boolean {
         return getGuestPlayRemainCount() > 0
     }
+
     private fun addOneToGuestPlayedStory() {
         Logger.d("GustStory", "gust PlayRemainCount is : " + getGuestPlayRemainCount())
         Logger.d("GustStory", "gust Played one time : " + getGuestPlayRemainCount())
         profileRepositoryUseCase.addOneToGuestPlayedStory()
         Logger.d("GustStory", "now gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d("GustStory", "------------------------------------------------------------------------------------ " )
+        Logger.d(
+            "GustStory",
+            "------------------------------------------------------------------------------------ "
+        )
+    }
+
+    fun calculateNextSlideTime() {
+        Log.d("BeeB", "--------------------calculate slide time--------------------")
+
+        sliderItemsStartTimes?.let {
+            if (sliderItemsStartTimes!!.size > 1) {
+                sliderItemsStartTimes!!.asReversed().forEachIndexed { index, time ->
+                    if (getPlayerCurrentPosition() >= time) {
+
+                        //last page
+                        if (index == 0) {
+                            nextSlideTime = Int.MAX_VALUE
+                            nextCalculatedPageNumber = 0
+                            currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
+
+                            Log.d(
+                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                            )
+                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            return
+
+                        } else {
+                            nextSlideTime =
+                                sliderItemsStartTimes!![sliderItemsStartTimes!!.size - index]
+                            nextCalculatedPageNumber = sliderItemsStartTimes!!.size - index
+                            currentCalculatedPageNumber = nextCalculatedPageNumber - 1
+
+                            Log.d(
+                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                            )
+                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            return
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun getPlayerCurrentPosition(): Int {
+        return getPlayer()?.contentPosition?.toInt()?.div(1000) ?: 0
+    }
+
+    fun updateUserSliderTimerWaitingCount() {
+       userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
     }
 }

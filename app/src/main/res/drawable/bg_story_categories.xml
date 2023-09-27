@@ -5,7 +5,7 @@
     android:viewportHeight="102">
   <path
       android:pathData="M4,16C4,7.16 11.16,0 20,0H707C715.84,0 723,7.16 723,16V78C723,86.84 715.84,94 707,94H20C11.16,94 4,86.84 4,78V16Z"
-      android:fillColor="#002574"/>
+      android:fillColor="#2071F2"/>
   <group>
     <clip-path
         android:pathData="M4,16C4,7.16 11.16,0 20,0H707C715.84,0 723,7.16 723,16V78C723,86.84 715.84,94 707,94H20C11.16,94 4,86.84 4,78V16Z"/>
@@ -15,5 +15,5 @@
   </group>
   <path
       android:pathData="M4,39H723V75C723,83.84 715.84,91 707,91H20C11.16,91 4,83.84 4,75V39Z"
-      android:fillColor="#0079C1"/>
+      android:fillColor="#3096FF"/>
 </vector>
