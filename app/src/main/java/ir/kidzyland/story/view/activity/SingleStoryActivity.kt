@@ -140,7 +140,6 @@ class SingleStoryActivity : BaseActivity() {
 
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
-                initViews()
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
