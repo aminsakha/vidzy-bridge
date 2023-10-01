@@ -25,6 +25,7 @@ class SearchViewModel @Inject constructor(
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
     val storyNotFound: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedTitle: MutableLiveData<Boolean> = MutableLiveData() //2
     val suggestedStories: MutableList<StoryModel> = arrayListOf() //2
@@ -39,6 +40,7 @@ class SearchViewModel @Inject constructor(
     init {
         stopLoading()
         stories.value = arrayListOf()
+        searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
     fun sendOpenStoryFromSearchPageEvent(entityId: Long, title: String) {
@@ -167,5 +169,11 @@ class SearchViewModel @Inject constructor(
 
     fun sendOpenSuggestedStoryFromSearchPage(entityId: Long, title: String) {
         eventManager.openSuggestedStoryFromSearchPage(entityId, title)
+    }
+
+    enum class SearchButtonMode {
+        VOICE_READY,
+        SEARCH_READY,
+        CLEAR_READY
     }
 }

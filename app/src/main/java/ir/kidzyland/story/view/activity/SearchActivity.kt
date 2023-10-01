@@ -73,11 +73,17 @@ class SearchActivity : BaseActivity() {
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
                 StoryDetailsActivity.showStory(this@SearchActivity, story.entityId)
-                if (viewModel.showSuggestedTitle.value == true){
-                    viewModel.sendOpenSuggestedStoryFromSearchPage(story.entityId, story.persianName ?: "")
+                if (viewModel.showSuggestedTitle.value == true) {
+                    viewModel.sendOpenSuggestedStoryFromSearchPage(
+                        story.entityId,
+                        story.persianName ?: ""
+                    )
 
-                }else{
-                    viewModel.sendOpenStoryFromSearchPageEvent(story.entityId, story.persianName ?: "")
+                } else {
+                    viewModel.sendOpenStoryFromSearchPageEvent(
+                        story.entityId,
+                        story.persianName ?: ""
+                    )
                 }
             })
             searchList.addOnScrollListener(object :
@@ -102,10 +108,16 @@ class SearchActivity : BaseActivity() {
             btnSearch.setStoryClickListener {
                 hideKeyboard(edtSearchFor)
 
-                if (binding.edtSearchFor.text.toString().isEmpty()) {
-                    askSpeechInput()
-                } else {
-                    searchForTheWord()
+                when (viewModel.searchButtonMode.value) {
+                    SearchViewModel.SearchButtonMode.VOICE_READY -> {
+                        askSpeechInput()
+                    }
+                    SearchViewModel.SearchButtonMode.SEARCH_READY -> {
+                        searchForTheWord()
+                    }
+                    else -> {
+                        edtSearchFor.text.clear()
+                    }
                 }
             }
 
@@ -116,10 +128,11 @@ class SearchActivity : BaseActivity() {
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
                     if (p0.isNullOrEmpty()) {
-                        btnSearch.setImageResource(R.drawable.ic_mic_search_white)
-                        edtSearchFor.hint = getString(R.string.search_text_hint)
+                        viewModel.searchButtonMode.value =
+                            SearchViewModel.SearchButtonMode.VOICE_READY
                     } else {
-                        btnSearch.setImageResource(R.drawable.ic_magnifier)
+                        viewModel.searchButtonMode.value =
+                            SearchViewModel.SearchButtonMode.SEARCH_READY
                     }
                 }
 
@@ -151,8 +164,8 @@ class SearchActivity : BaseActivity() {
             val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             res?.get(0).toString()
             res?.get(0)?.let {
-                binding.edtSearchFor.hint = it
-                viewModel.searchTheWord(it,EventManager.SearchType.SEARCH_TYPE_VOICE)
+                binding.edtSearchFor.setText(it)
+                viewModel.searchTheWord(it, EventManager.SearchType.SEARCH_TYPE_VOICE)
             }
         }
     }
@@ -214,6 +227,7 @@ class SearchActivity : BaseActivity() {
         viewModel.storiesUpdated.observe(this) { stories ->
             binding.blurView.setBlurEnabled(true)
             binding.searchList.adapter?.let { (it as SearchStoryAdapter).addAll(stories) }
+            viewModel.searchButtonMode.value = SearchViewModel.SearchButtonMode.CLEAR_READY
         }
 
         viewModel.clearAdapter.observe(this) { clear ->
@@ -224,6 +238,24 @@ class SearchActivity : BaseActivity() {
         viewModel.errorEvent.observe(this) { errorEvent ->
             binding.blurView.setBlurEnabled(false)
             errorEvent.showToast(this)
+        }
+
+        viewModel.searchButtonMode.observe(this) {
+
+            when (it) {
+                SearchViewModel.SearchButtonMode.VOICE_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_mic_search_white)
+
+                }
+                SearchViewModel.SearchButtonMode.SEARCH_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_magnifire)
+
+                }
+                SearchViewModel.SearchButtonMode.CLEAR_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_close_narrow)
+
+                }
+            }
         }
     }
 
