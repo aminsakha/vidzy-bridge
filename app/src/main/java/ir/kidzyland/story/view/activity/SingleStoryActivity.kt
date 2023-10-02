@@ -713,8 +713,8 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.story.observe(this) {
-            setStory(it)
             initViews()
+            setStory(it)
         }
 
         viewModel.storyDuration.observe(this) {

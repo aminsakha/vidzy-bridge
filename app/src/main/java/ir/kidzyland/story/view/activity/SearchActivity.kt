@@ -227,7 +227,7 @@ class SearchActivity : BaseActivity() {
         viewModel.storiesUpdated.observe(this) { stories ->
             binding.blurView.setBlurEnabled(true)
             binding.searchList.adapter?.let { (it as SearchStoryAdapter).addAll(stories) }
-            viewModel.searchButtonMode.value = SearchViewModel.SearchButtonMode.CLEAR_READY
+//            viewModel.searchButtonMode.value = SearchViewModel.SearchButtonMode.CLEAR_READY
         }
 
         viewModel.clearAdapter.observe(this) { clear ->

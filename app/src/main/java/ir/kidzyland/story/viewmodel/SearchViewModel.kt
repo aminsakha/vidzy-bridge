@@ -96,6 +96,7 @@ class SearchViewModel @Inject constructor(
                 storyRepositoryUseCase.searchForStory(page = pageNum, searchKeyword)
                     .also {
                         stopLoading()
+                       searchButtonMode.value = SearchButtonMode.CLEAR_READY
                     }) {
                 is Result.Success -> {
                     if (pageNum == 1) {
