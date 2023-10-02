@@ -110,6 +110,9 @@ class SingleVideoViewModel @Inject constructor(
     val remainedSkippTime: MutableLiveData<Int> = MutableLiveData()
 
 
+    val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
+
+
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
@@ -371,12 +374,12 @@ class SingleVideoViewModel @Inject constructor(
 
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
-            getRelativeVideos()
             if (isDownloadedVideo.value!!) {
                 offlineVideo.value = videoModel
             } else {
                 registerVideo(videoModel.entityId)
             }
+            getRelativeVideos()
         }
     }
 

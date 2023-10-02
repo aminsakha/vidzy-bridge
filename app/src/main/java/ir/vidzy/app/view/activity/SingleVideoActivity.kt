@@ -10,6 +10,7 @@ import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
@@ -22,13 +23,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
@@ -41,16 +42,6 @@ import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.android.synthetic.main.activity_single_video.btnBack
-import kotlinx.android.synthetic.main.activity_single_video.btnShare
-import kotlinx.android.synthetic.main.activity_single_video.playerParent
-import kotlinx.android.synthetic.main.activity_single_video.relativeNoData
-import kotlinx.android.synthetic.main.activity_single_video.relativeVideoList
-import kotlinx.android.synthetic.main.activity_single_video.relativeVideosLoading
-import kotlinx.android.synthetic.main.activity_single_video.root
-import kotlinx.android.synthetic.main.activity_single_video.videoImage
-import kotlinx.android.synthetic.main.activity_single_video.videoLoading
-import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -123,6 +114,18 @@ class SingleVideoActivity : BaseActivity() {
 
         if (!EventBus.getDefault().isRegistered(this))
             EventBus.getDefault().register(this);
+    }
+
+    //its overrided for tv dpad
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        viewModel.dpadIsSelected.value = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER) && isFullScreen
+
+        return super.onKeyDown(keyCode, event)
+
     }
 
     private fun handleIntentData() {

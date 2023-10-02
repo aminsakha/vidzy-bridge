@@ -27,10 +27,16 @@ import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
+import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
+import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
+import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
+import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
+import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
 import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -67,6 +73,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         return binding.root
     }
 
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -90,6 +97,11 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+            if (!binding.exoPlayerView.isControllerVisible)
+                binding.exoPlayerView.showController()
+        }
 
         viewModel.activeSkippAdsButton.observe(this) { isActive ->
             if (isActive) {
@@ -223,6 +235,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initViews() {
 
+        initializeControllerViewsForTv()
+
 
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
@@ -291,6 +305,17 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
             }
         }
+
+    }
+
+    private fun initializeControllerViewsForTv() {
+        exoPlayerView.exo_rew.setTvFocusableChange()
+        exoPlayerView.exo_shuffle.setTvFocusableChange()
+        exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
+        exoPlayerView.exo_play.setTvFocusableChange()
+        exoPlayerView.exo_pause.setTvFocusableChange()
+        exoPlayerView.exo_ffwd.setTvFocusableChange()
+        exoPlayerView.exo_quality.setTvFocusableChange()
 
     }
 

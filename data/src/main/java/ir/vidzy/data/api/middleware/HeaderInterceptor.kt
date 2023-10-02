@@ -38,30 +38,22 @@ class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferenc
         // check need authentication or not
         val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
-        val useGuestTokenAnnotation = original.tag(Invocation::class.java)?.method()
-            ?.getAnnotation(UseGuestToken::class.java)
 
         when {
-            useGuestTokenAnnotation != null -> {
-                vidzyPreferences.guestToken?.let {
-                    requestBuilder.addHeader(
-                        "accessToken",
-                        vidzyPreferences.userToken ?: kotlin.run { it })
-                }
-            }
             needAuthAnnotation != null -> vidzyPreferences.userToken?.let {
                 requestBuilder.addHeader("accessToken", it)
             }
         }
+
 
         vidzyPreferences.apply {
             userSsoId?.let {
                 requestBuilder.addHeader("ssoId", it.toString())
             }
 
-            userPhoneNumber?.let {
+/*            userPhoneNumber?.let {
                 requestBuilder.addHeader("mobile", it)
-            }
+            }*/
 
             versionName?.let {
                 requestBuilder.addHeader("versionName", it)
