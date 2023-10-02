@@ -57,7 +57,6 @@ class SubscriptionViewModel @Inject constructor(
     var needObservePlans: Boolean = true
 
 
-
     private var lastState: SubscriptionState? = null
     var voucher = ""
     var discountPrice = 0
@@ -413,8 +412,8 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-    fun getCheckMarketPurchaseState() {
-        marketState.value = buySubscription.getCheckMarketPurchaseState().value
+    fun getCheckMarketPurchaseState():MutableLiveData<MarketPurchaseState?> {
+        return buySubscription.getCheckMarketPurchaseState()
     }
 
     /**
