@@ -353,6 +353,17 @@ class StoryDataSource @Inject constructor(
         return storyPreferences.freeDownloadLimitCount
     }
 
+
+    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        if (timerCount != null) {
+            storyPreferences.userChangedSliderWaitingTimerCount = timerCount
+        }
+    }
+
+    fun getUserChangedSliderTimerCount(): Int {
+        return storyPreferences.userChangedSliderWaitingTimerCount
+    }
+
     suspend fun downloadStoryFile(
         story: SingleStory,
         downloadRange: Int,

@@ -4,7 +4,7 @@ data class SingleStory(
     override val id: Long,
     override val entityId: Long,
     override val postId: Long?,
-    override val imagesGallery: List<String>?,
+    override val imagesGalleryModels: List<ImageGalleryModel>?,
     override val storyCollectionId: Long? = null,
     override val tags: List<String>?,
     override val timelineId: Long?,

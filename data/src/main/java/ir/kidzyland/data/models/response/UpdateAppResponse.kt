@@ -19,5 +19,6 @@ data class UpdateItem(
     val podBoxLink: FieldValue?,
     val adminMobileNumber: FieldValue,
     val freeDownloadLimitCount : FieldValue,
-    val storyLimitCountForGuestUser : FieldValue
+    val storyLimitCountForGuestUser : FieldValue,
+    val userChangedSliderTimerCount : FieldValue
 )

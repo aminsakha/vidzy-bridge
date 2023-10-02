@@ -1,5 +1,7 @@
 package ir.kidzyland.data.models.response
 
+import ir.kidzyland.domain.models.ImageGalleryModel
+
 data class StoryListResponse(
     val entities: List<StoryItem>
 )
@@ -8,7 +10,7 @@ data class StoryItem(
     val entityId: Long,
     val fields: Fields,
     val id: Long,
-    val imagesGallery: List<String>,
+    val imagesGalleryModels: List<ImageGalleryModel>,
     val tags: List<String>?,
     val timelineId: Long?,
     val userPostInfo: UserPostInfoItem?,
@@ -36,7 +38,7 @@ data class Fields(
     val studio: FieldValue?,
     val summaryFile: FieldValue?,
     val text: FieldValue?,
-    val durationTime : FieldValue?
+    val durationTime: FieldValue?
 )
 
 data class UserPostInfoItem(

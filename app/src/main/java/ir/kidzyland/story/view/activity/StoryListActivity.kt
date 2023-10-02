@@ -291,6 +291,7 @@ class StoryListActivity : BaseActivity() {
             binding.slider.addSlides(sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
+            binding.slider.setAutoSlide(true)
             YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                 .playOn(binding.slider)
             binding.slider.unFade()

@@ -45,6 +45,8 @@ import kotlinx.android.synthetic.main.activity_single_story.*
 import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.onEach
 import java.io.File
 import java.util.*
 import kotlin.math.roundToInt
@@ -85,12 +87,19 @@ class SingleStoryActivity : BaseActivity() {
 
     var viewTimer = Timer()
     var sliderJob: Job? = null
+    var timerJob: Job? = null
 
     var isPermitToChangePage = true
     var isShowingState = true
     var pageTimer = Timer()
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
+
+    // Create the timer flow
+    val timer = (0..Int.MAX_VALUE)
+        .asSequence()
+        .asFlow()
+        .onEach { delay(1_000) } // specify delay
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,7 +140,6 @@ class SingleStoryActivity : BaseActivity() {
 
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
-                initViews()
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
@@ -220,6 +228,13 @@ class SingleStoryActivity : BaseActivity() {
                 CoroutineScope(Dispatchers.Main).launch {
                     binding.storyView.setShowMultiWindowTimeBar(false)
                 }
+
+                if (viewModel.isUserSlides)
+                   viewModel.updateUserSliderTimerWaitingCount()
+                else
+                    viewModel.isUserSlides = true
+
+                viewModel.calculateNextSlideTime()
             }
 
             if (!guestMode) {
@@ -407,8 +422,8 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-            if (!viewModel.getStorySliders().isNullOrEmpty())
-                viewModel.getStorySliders()?.let { slides ->
+            if (!viewModel.getStorySlides().isNullOrEmpty()) {
+                viewModel.getStorySlides()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
                         Slide(createImageUrlFromHash(imageHash))
@@ -418,7 +433,36 @@ class SingleStoryActivity : BaseActivity() {
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
-            else
+
+                if (storiesSlider.slideCount > 1) {
+                    viewModel.hasSliderMoreThanOneSlide = true
+                    startTimer()
+
+                } else {
+                    viewModel.hasSliderMoreThanOneSlide = false
+                    return@let
+                }
+
+                if (viewModel.getStorySlidersTime() != null && !viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {                 // check slider Images have time
+
+                    viewModel.getStorySlidersTime()?.let { times ->
+
+                        viewModel.sliderItemsStartTimes = times.map { timeMillis ->
+                            try {
+                                timeMillis.toInt()
+                            } catch (e: java.lang.Exception) {
+                                0
+                            }
+                        }.sorted().toMutableList()
+
+                        viewModel.sliderItemsStartTimes!![0] = 0
+                    }
+                    viewModel.calculateNextSlideTime()
+                    return@let
+                }
+
+            } else
+            // slider has no slide and use cover image
                 viewModel.getStoryImage()?.let { image ->
                     val imageList = listOf(image)
                     binding.storiesSlider.removeAllViews()
@@ -429,18 +473,17 @@ class SingleStoryActivity : BaseActivity() {
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
-
-
-            // check lock state
-            /*     if (viewModel.isVideoLocked()) {
-                     setLockedState()
-                 } else {
-                     setNotLockedState()
-                 }*/
-
         }
         removeSystemUi(window)
+    }
 
+    private fun evaluateSlidesStartTimes(duration: Int, slideCount: Int): ArrayList<Int> {
+        val list = arrayListOf<Int>()
+        val chunk = duration / slideCount
+        for (c in 0 until slideCount) {
+            list.add(c * chunk)
+        }
+        return list
     }
 
     /**
@@ -674,6 +717,14 @@ class SingleStoryActivity : BaseActivity() {
             initViews()
         }
 
+        viewModel.storyDuration.observe(this) {
+            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+                viewModel.sliderItemsStartTimes =
+                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
+                viewModel.calculateNextSlideTime()
+            }
+        }
+
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) btnDownload.hide()
             else if (!guestMode) btnDownload.show()
@@ -726,18 +777,71 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
-
+        if (viewModel.hasSliderMoreThanOneSlide)
+            startTimer()
     }
 
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
+        timerJob?.cancel()
     }
-
 
     override fun onDestroy() {
         viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
         super.onDestroy()
+    }
+
+    private var lastPlayerPosition = 0
+
+    private fun startTimer() {
+        viewModel.userSlideChangeTimer = 0
+        timerJob?.cancel()
+        timerJob = CoroutineScope(Dispatchers.Main).launch {
+            timer.collect {
+
+                // check if seekbar changed mannualy
+                if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
+                    viewModel.calculateNextSlideTime()
+                    Log.d(
+                        "BeeB",
+                        "Seekbar changed ========================================================================="
+                    )
+                    viewModel.userSlideChangeTimer = 0
+                }
+                lastPlayerPosition = viewModel.getPlayerCurrentPosition()
+
+                Log.d(
+                    "BeeB",
+                    "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
+                )
+
+                if (viewModel.userSlideChangeTimer > 0) {
+                    if (viewModel.userSlideChangeTimer == 1) {
+                        viewModel.sendUserChangedStorySliderEvent()
+                        viewModel.calculateNextSlideTime()
+                    }
+                    viewModel.userSlideChangeTimer--
+                    Log.d(
+                        "BeeB",
+                        "user------------------------------CountDownTimer: ${viewModel.userSlideChangeTimer}"
+                    )
+                    return@collect
+                }
+
+                if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+                    viewModel.isUserSlides = false
+                    storiesSlider.slide(viewModel.currentCalculatedPageNumber)
+                    return@collect
+                }
+
+                if (viewModel.getPlayerCurrentPosition() >= (viewModel.nextSlideTime)) {
+                    viewModel.isUserSlides = false
+                    viewModel.currentCalculatedPageNumber = viewModel.nextCalculatedPageNumber
+                    storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+                }
+            }
+        }
     }
 
     fun toggleShowingPlayMode(show: Boolean) {
@@ -788,7 +892,6 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-
     // resize slider view
     private fun resizeSlider(view: View, showState: Boolean) {
         var scaleX = 1.1f
@@ -807,7 +910,6 @@ class SingleStoryActivity : BaseActivity() {
 
             binding.storyView.setShowMultiWindowTimeBar(false)
             updateSeekBarPlayer()
-
         }
     }
 

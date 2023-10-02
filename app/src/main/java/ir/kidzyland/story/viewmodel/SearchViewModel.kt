@@ -5,7 +5,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -26,6 +25,7 @@ class SearchViewModel @Inject constructor(
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
     val storyNotFound: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedTitle: MutableLiveData<Boolean> = MutableLiveData() //2
     val suggestedStories: MutableList<StoryModel> = arrayListOf() //2
@@ -40,6 +40,7 @@ class SearchViewModel @Inject constructor(
     init {
         stopLoading()
         stories.value = arrayListOf()
+        searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
     fun sendOpenStoryFromSearchPageEvent(entityId: Long, title: String) {
@@ -52,7 +53,7 @@ class SearchViewModel @Inject constructor(
 
     fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty() //2
 
-    fun searchTheWord(keyword: String) {
+    fun searchTheWord(keyword: String, searchType: EventManager.SearchType) {
         if (TextUtils.isEmpty(keyword)) {
             searchKeyword = keyword
             clearAdapter.value = true
@@ -70,8 +71,8 @@ class SearchViewModel @Inject constructor(
             storyNotFound.value = false
             showSuggestedTitle.value = false
         }
-        sendSearchStoryEvent(keyword)
-        searchForStories()
+        sendSearchStoryEvent(keyword, searchType)
+        searchForStories(searchType)
     }
 
     private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
@@ -80,10 +81,9 @@ class SearchViewModel @Inject constructor(
         if (TextUtils.isEmpty(searchKeyword)) {
             return
         }
-        searchForStories()
     }
 
-    private fun searchForStories() {
+    private fun searchForStories(searchType: EventManager.SearchType) {
         if (isLoading())
             return
         if (!hasMoreStories)
@@ -99,7 +99,7 @@ class SearchViewModel @Inject constructor(
                     }) {
                 is Result.Success -> {
                     if (pageNum == 1) {
-                        sendSearchStoryResultEvent(searchKeyword, response.data.size)
+                        sendSearchStoryResultEvent(searchKeyword, response.data.size, searchType)
                     }
                     if (response.data.isNullOrEmpty()) {
                         // show noData
@@ -116,22 +116,10 @@ class SearchViewModel @Inject constructor(
                     }
                 }
                 is Result.Error -> {
-                    when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            if (pageNum == 1) {
-                                storyNotFound.value = true
-                                getSuggestedStories()
-                            } else
-                                hasMoreStories = false
-
-                        }
-                        else -> {
-                            handleError(response.error)
-                        }
-                    }
-
-                    sendSearchStoryErrorEvent(searchKeyword, response.error.toString())
+                    getSuggestedStories()
+                    hasMoreStories = false
+                    handleError(response.error)
+                    sendSearchStoryErrorEvent(searchKeyword, response.error.toString(), searchType)
                 }
             }
         }
@@ -159,19 +147,33 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    private fun sendSearchStoryEvent(searchWord: String) {
-        eventManager.searchStoryEvent(searchWord)
+    private fun sendSearchStoryEvent(searchWord: String, searchType: EventManager.SearchType) {
+        eventManager.searchStoryEvent(searchWord, searchType)
     }
 
-    private fun sendSearchStoryErrorEvent(searchWord: String, error: String) {
-        eventManager.searchStoryErrorEvent(searchWord, error)
+    private fun sendSearchStoryErrorEvent(
+        searchWord: String,
+        error: String,
+        searchType: EventManager.SearchType
+    ) {
+        eventManager.searchStoryErrorEvent(searchWord, error, searchType)
     }
 
-    private fun sendSearchStoryResultEvent(searchWord: String, foundStoriesCount: Int) {
-        eventManager.searchStoryResultEvent(searchWord, foundStoriesCount)
+    private fun sendSearchStoryResultEvent(
+        searchWord: String,
+        foundStoriesCount: Int,
+        searchType: EventManager.SearchType
+    ) {
+        eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
     }
 
     fun sendOpenSuggestedStoryFromSearchPage(entityId: Long, title: String) {
         eventManager.openSuggestedStoryFromSearchPage(entityId, title)
+    }
+
+    enum class SearchButtonMode {
+        VOICE_READY,
+        SEARCH_READY,
+        CLEAR_READY
     }
 }
