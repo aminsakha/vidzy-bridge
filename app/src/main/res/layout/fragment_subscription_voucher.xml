@@ -83,8 +83,6 @@
             <EditText
                 android:id="@+id/edtVoucher"
                 style="@style/EditText.Voucher"
-                android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-                android:maxLength="15"
                 android:singleLine="true" />
         </LinearLayout>
 
