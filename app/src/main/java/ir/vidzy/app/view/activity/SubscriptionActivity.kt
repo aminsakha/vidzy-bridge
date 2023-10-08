@@ -15,12 +15,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.isBazaarVersion
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -29,9 +26,6 @@ import ir.vidzy.app.view.fragment.SubscriptionSelectPlanFragment
 import ir.vidzy.app.view.fragment.SubscriptionSetVoucherFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_subscription.*
 
 
@@ -97,9 +91,6 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initView() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
-
-
         btnSubscriptionClose.setVidzyClickListener {
             finish()
         }
@@ -115,19 +106,10 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initObserver() {
 
-        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-            if (isFinished) {
-                usageTimerLockView.show()
-            } else {
-                usageTimerLockView.gone()
-            }
-        }
-
         viewModel.subscriptionPlans.observe(this) {
             if (!viewModel.needObservePlans) {
                 if (BuildConfig.FLAVOR == BAZAAR_VERSION)
                     initService()
-
                 if (BuildConfig.FLAVOR == MYKET_VERSION) {
                     viewModel.checkMarketPurchase(this@SubscriptionActivity)
                     listIsLoadedInMyket = true
@@ -135,7 +117,8 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        viewModel.marketState.observe(this) { marketState ->
+        viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
+            ir.kidzy.logger.Logger.d("marketState is :  ${marketState?.name}")
             when (marketState) {
                 MarketPurchaseState.CONSUMED -> {
                     Toaster.message(
@@ -186,7 +169,7 @@ class SubscriptionActivity : BaseActivity() {
                     }
                 }
 
-                else -> {
+                MarketPurchaseState.NOT_LOADING -> {
                     viewModel.loadSubscriptionsPlans(true)
                 }
 
@@ -220,6 +203,7 @@ class SubscriptionActivity : BaseActivity() {
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> {
                     showSelectPlanFragment()
                     viewModel.getCheckMarketPurchaseState()
+                    loadSubscriptions()
                 }
 
                 SubscriptionViewModel.SubscriptionState.SET_VOUCHER -> showSetVoucherFragment()
@@ -329,7 +313,8 @@ class SubscriptionActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        loadSubscriptions()
+        if (BuildConfig.FLAVOR == BAZAAR_VERSION && viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN)
+            initService()
     }
 
     private fun loadSubscriptions() {
@@ -358,14 +343,17 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initService() {
 
-        if (connection == null)
+        if (connection == null) {
             connection = LoginCheckServiceConnection()
 
-        val intent = Intent(
-            "com.farsitel.bazaar.service.LoginCheckService.BIND"
-        )
-        intent.setPackage("com.farsitel.bazaar")
-        bindService(intent, connection!!, BIND_AUTO_CREATE)
+            val intent = Intent(
+                "com.farsitel.bazaar.service.LoginCheckService.BIND"
+            )
+            intent.setPackage("com.farsitel.bazaar")
+            bindService(intent, connection!!, BIND_AUTO_CREATE)
+        } else {
+            checkBazaarLoginState()
+        }
     }
 
     private fun releaseService() {

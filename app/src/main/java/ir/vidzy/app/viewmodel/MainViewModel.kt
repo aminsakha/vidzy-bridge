@@ -76,7 +76,9 @@ class MainViewModel @Inject constructor(
         isMute.value = false
         vpnIsConnected.value = false
         homeVideos.value = arrayListOf()
-        getUsageSubscriptionStatus()
+
+        //TODO has not been tested , so it was commented.
+//        getUsageSubscriptionStatus()
     }
 
 
@@ -139,6 +141,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    //TODO has not been tested , so it was commented.
     private fun getUsageSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
@@ -212,7 +215,7 @@ class MainViewModel @Inject constructor(
      * Check For Update
      */
 
-    fun checkForUpdate() {
+    fun checkForUpdate(context: Context) {
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(
                 BuildConfig.VERSION_CODE,
@@ -230,7 +233,7 @@ class MainViewModel @Inject constructor(
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
                         } else {
-                            getPromotionBanner()
+                            getPromotionBanner(context)
                         }
                     }
                 }
@@ -247,9 +250,9 @@ class MainViewModel @Inject constructor(
      * Promotion
      */
 
-    private fun getPromotionBanner() {
+    private fun getPromotionBanner(context: Context) {
         viewModelScope.launch {
-            val result = baseRepositoryUseCase.checkForPromotion()
+            val result = baseRepositoryUseCase.checkForPromotion().also { isVpnConnected(context) }
             if (result is Result.Success) {
                 promotionReady.value = result.data.toPresentation()
             }
@@ -367,9 +370,12 @@ class MainViewModel @Inject constructor(
         context.startActivity(intent)
     }
 
-    fun isVpnConnected(context: Context) {
-        Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
-        vpnIsConnected.value = context.vpnIsConnected()
+    private fun isVpnConnected(context: Context) {
+        viewModelScope.launch {
+            delay(500)
+            Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
+            vpnIsConnected.value = context.vpnIsConnected()
+        }
     }
 
     private fun sendIsBoughtSubscription() {

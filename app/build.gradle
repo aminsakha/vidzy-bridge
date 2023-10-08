@@ -9,10 +9,10 @@ plugins {
 }
 
 //app versioning
-def versionMajor = 2
+def versionMajor = 3
 def versionMinor = 2
-def versionPatch = 2
-def versionDebug = 1
+def versionPatch = 0
+def versionDebug = 0
 
 
 android {
@@ -131,6 +131,7 @@ android {
 
     buildFeatures {
         dataBinding = true
+        viewBinding = true
     }
 
     viewBinding {

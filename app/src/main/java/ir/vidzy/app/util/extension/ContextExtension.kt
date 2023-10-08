@@ -228,39 +228,38 @@ fun Context.callToNumber(phone: String) {
  */
 
 fun Context.giveMarketRate() {
-    when (BuildConfig.FLAVOR) {
-        "myket" -> {
-            val url = "myket://comment?id=" + "ir.vidzy.app.debug"
-            val intent = Intent()
-            intent.action = Intent.ACTION_VIEW
-            intent.data = Uri.parse(url)
-            this.startActivity(intent)
+    try {
+        when (BuildConfig.FLAVOR) {
+            "myket" -> {
+                startActivity(Intent(Intent.ACTION_VIEW).apply {
+                    data = Uri.parse("myket://comment?id=${BuildConfig.APPLICATION_ID}")
+                })
+            }
 
-        }
+            "bazaar" -> {
+                startActivity(Intent(Intent.ACTION_EDIT).apply {
+                    data = Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}")
+                    setPackage("com.farsitel.bazaar")
+                })
+            }
 
-        "bazaar" -> {
-            val url = "bazaar://details?id=" + "ir.vidzy.app.debug"
-            val intent = Intent(Intent.ACTION_EDIT)
-            intent.data = Uri.parse(url)
-            intent.setPackage("com.farsitel.bazaar")
-            this.startActivity(intent)
-        }
+            "playstore" -> {
+                val manager = ReviewManagerFactory.create(this)
+                manager.requestReviewFlow().addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        val result = task.result
+                        val flow = manager.launchReviewFlow(this as Activity, result)
+                        flow.addOnCompleteListener {
 
-        "playstore" -> {
-            val manager = ReviewManagerFactory.create(this)
-            manager.requestReviewFlow().addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    val result = task.result
-                    val flow = manager.launchReviewFlow(this as Activity, result)
-                    flow.addOnCompleteListener {
-
+                        }
+                    } else {
+                        @ReviewErrorCode val reviewErrorCode =
+                            (task.exception as ReviewException).errorCode
                     }
-                } else {
-                    @ReviewErrorCode val reviewErrorCode =
-                        (task.exception as ReviewException).errorCode
                 }
             }
         }
+    }catch (e:Exception){
     }
 }
 

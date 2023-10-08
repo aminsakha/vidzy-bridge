@@ -53,6 +53,7 @@ import kotlinx.android.synthetic.main.activity_profile.rightArrow
 import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
 import kotlinx.android.synthetic.main.activity_profile.supportBtn
+import kotlinx.android.synthetic.main.activity_profile.supportImage
 import kotlinx.android.synthetic.main.activity_profile.transparentView
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
 import kotlinx.coroutines.delay
@@ -79,8 +80,6 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
-
-
     }
 
     private fun initViews() {
@@ -115,7 +114,7 @@ class ProfileActivity : BaseActivity() {
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
-                    viewModel.getUserName(this)
+                    viewModel.getNewUserName(this)
                 )
             )
         }
@@ -138,9 +137,11 @@ class ProfileActivity : BaseActivity() {
 
 
         supportBtn.setTvFocusableChange()
+        supportBtn.gone()
+        supportImage.gone()
         supportBtn.setVidzyClickListener {
             DialogManager.showSupportDialog(this) {
-                this.callToNumber("09211165726")
+                this.callToNumber(viewModel.getSupportNumber())
             }
         }
 

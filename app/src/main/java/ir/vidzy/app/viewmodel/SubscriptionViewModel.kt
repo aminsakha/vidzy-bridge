@@ -442,8 +442,8 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-    fun getCheckMarketPurchaseState() {
-        marketState.value = buySubscription.getCheckMarketPurchaseState().value
+    fun getCheckMarketPurchaseState():MutableLiveData<MarketPurchaseState?> {
+        return buySubscription.getCheckMarketPurchaseState()
     }
 
     /**

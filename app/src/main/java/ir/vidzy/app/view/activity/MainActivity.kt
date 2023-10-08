@@ -398,12 +398,12 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             if (allowToShowPromotionDialog) {
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                    if (viewModel.isUserLoggedIn()) {
-                        // go to subscription activity
-                        viewModel.showSubscriptionActivity(this)
-                    } else {
-                        // got to login activity
-                        showLoginActivity()
+                    if (!link.isNullOrEmpty()) {
+                        if (link.contains(DEEPLINK_DOMAIN)) {
+                            handleDeepLink(link, Uri.parse(link))
+                        } else {
+                            openUrlInBrowser(link)
+                        }
                     }
                     viewModel.sendBannerClickedEvent()
                 }, onDismiss = {
@@ -552,7 +552,7 @@ class MainActivity : BaseActivity() {
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
-        viewModel.checkForUpdate()
+        viewModel.checkForUpdate(this)
     }
 
     override fun onStart() {

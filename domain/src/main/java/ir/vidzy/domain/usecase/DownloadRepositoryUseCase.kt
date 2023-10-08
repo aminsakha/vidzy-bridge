@@ -46,10 +46,7 @@ class DownloadRepositoryUseCase(private val iDownloadRepository: IDownloadReposi
     fun performDownloadVideo(video: Video, offset: Int, range: Int) =
         iDownloadRepository.performDownloadVideo(video, offset, range)
 
-    suspend fun publishDownloadEvent(entityId: Long): Result<Unit> =
-        iDownloadRepository.publishDownloadEvent(entityId)
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
-        iDownloadRepository.downloadRequest(entityId, videoQuality)
+
 
 }

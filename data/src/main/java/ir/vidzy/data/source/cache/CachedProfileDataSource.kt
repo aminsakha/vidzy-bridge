@@ -62,4 +62,12 @@ class CachedProfileDataSource @Inject constructor(
         }
     }
 
+    fun getSupportNumber(): String {
+        return vidzyPreferences.supportNumber?.let {
+            it
+        } ?: kotlin.run {
+            ""
+        }
+    }
+
 }

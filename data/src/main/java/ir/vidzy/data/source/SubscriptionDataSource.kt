@@ -51,7 +51,7 @@ class SubscriptionDataSource @Inject constructor(
 
     fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
     fun getSubscriptionPlanPercentage(): Int {
-        return vidzyPreferences.usedSubscriptionPercentage
+        return 100 - vidzyPreferences.usedSubscriptionPercentage
     }
 
     fun setSubscriptionTimeLeft(milliSeconds: Long) {

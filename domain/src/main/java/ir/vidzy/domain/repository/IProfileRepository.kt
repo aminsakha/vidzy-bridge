@@ -21,5 +21,7 @@ interface IProfileRepository {
 
     fun getSavedMobileNumber():String?
 
+    fun getSupportNumber():String
+
 
 }

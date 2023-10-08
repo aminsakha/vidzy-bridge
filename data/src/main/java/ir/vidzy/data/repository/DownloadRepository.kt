@@ -30,13 +30,6 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
         return downloadDataSource.removeVideo(video)
     }
 
-    override suspend fun downloadRequest(
-        entityId: Long,
-        videoQuality: Int
-    ): Result<DownloadStream> {
-        return downloadDataSource.downloadRequest(entityId, videoQuality)
-    }
-
     override fun updateDownloadVideoAsDownloaded(video: Video): Boolean {
         return downloadDataSource.updateDownloadVideoAsDownloaded(video)
     }
@@ -59,10 +52,6 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
 
     override fun performDownloadVideo(video: Video,offset: Int, range: Int):Flow<Result<DownloadVideo>> {
         return downloadDataSource.performDownloadVideo(video,offset, range)
-    }
-
-    override suspend fun publishDownloadEvent(entityId: Long) : Result<Unit> {
-        return downloadDataSource.publishDownloadEvent(entityId)
     }
 
     override fun getNextDownloadingVideo(): Video? {

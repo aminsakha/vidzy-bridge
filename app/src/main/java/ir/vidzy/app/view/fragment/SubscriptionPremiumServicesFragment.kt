@@ -61,7 +61,7 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
                 changeSubscriptionStatus(it)
             }else{
                 subTitle.text =
-                    "می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
+                    "در غیر این صورت می تونی روزانه به صورت رایگان ${viewModel.getAllowedEpisodeNumber()} قسمت از مجموعه ها و ${viewModel.getAllowedWatchTimeFilm()} دقیقه فیلم سینمایی ببینی"
                 btnShowSubscription.show()
             }
         }

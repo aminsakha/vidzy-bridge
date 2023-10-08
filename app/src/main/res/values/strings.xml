@@ -160,8 +160,11 @@
     <string name="video_premium_no">خیر</string>
     <string name="video_downloaded_is_playing">این کارتون رو دانلود کردی، پس بدون مصرف اینترنت داری تماشا میکنی</string>
     <string name="single_ads"> تبلیغات</string>
-    <string name="single_action_link">ورود به لینک تبلیغ</string>
+    <string name="single_action_link">لینک تبلیغ</string>
     <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
+    <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="single_ads_text">بعد از تبلیغ</string>
+
 
 
     <!--Subscription-->

@@ -34,14 +34,14 @@ class VidzyApp : Application() {
         val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 8281610733, 5165093853, 414281840, 3765619044)
         config.setEventBufferingEnabled(true)
-        config.setPlayStoreKidsAppEnabled(true)
+        config.setPlayStoreKidsAppEnabled(BuildConfig.FLAVOR == "playstore")
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
 
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
     }
 
-    inner class AdTraceLifecycleCallbacks: ActivityLifecycleCallbacks {
+    inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {
         override fun onActivityCreated(p0: Activity, p1: Bundle?) {
             Logger.d("AdTraceLifecycleCallbacks : onActivityCreated")
         }
