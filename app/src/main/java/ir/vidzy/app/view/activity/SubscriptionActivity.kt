@@ -201,6 +201,7 @@ class SubscriptionActivity : BaseActivity() {
             when (state) {
                 SubscriptionViewModel.SubscriptionState.PREMIUM_SERVICES -> showPremiumServiceFragment()
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> {
+                    viewModel.resetVoucherParameters()
                     showSelectPlanFragment()
                     viewModel.getCheckMarketPurchaseState()
                     loadSubscriptions()

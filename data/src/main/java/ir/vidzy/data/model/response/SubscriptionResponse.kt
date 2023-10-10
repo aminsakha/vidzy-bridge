@@ -17,11 +17,12 @@ data class SubscriptionItem(
 ) {
     fun getPriceInToman(): Int = price / 10
 
-    fun getBeforeDiscountPrice(): Int {
+    fun getBeforeDiscountPrice(priceInToman: Int): Int {
         return try {
-            description.toInt() / 10
+            if (description.toInt() / 10 < priceInToman) priceInToman
+            else description.toInt() / 10
         } catch (e: Exception) {
-            0
+            priceInToman
         }
     }
 }

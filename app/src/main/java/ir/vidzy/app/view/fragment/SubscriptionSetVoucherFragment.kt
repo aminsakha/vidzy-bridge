@@ -37,6 +37,12 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
     private fun initView() {
 
+        when (viewModel.selectedBackgroundColor) {
+            0 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
+            1 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
+            2 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_yellow)
+        }
+
         setPrices()
 
         btnPayFactor.setVidzyClickListener {
@@ -54,21 +60,26 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
     private fun setPrices() {
         planImage.loadImage(viewModel.getSelectedPlan()?.imageHash)
         planNameTextView.text = viewModel.selectedPlanName()
-        planPriceTextView.text = viewModel.total.toCurrency()
+        planPriceTextView.text = viewModel.getSelectedPlan()?.beforeDiscountPrice?.toCurrency()
         if (viewModel.discountPrice != 0) {
+            voucherPriceHolder.show()
+            voucherTextView.show()
             voucherTextView.text =
                 "${viewModel.discountPrice.toCurrency()}"
-        }/* else {
-            voucherInformation.gone()
-        }*/
+        } else {
+            voucherPriceHolder.gone()
+            voucherTextView.gone()
+        }
+
+        lastPriceTextView.text = viewModel.price.toCurrency()
     }
 
     private fun initObservers() {
-        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
+/*        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
             if (hasChanged) {
                 setPrices()
             }
-        }
+        }*/
     }
 
 

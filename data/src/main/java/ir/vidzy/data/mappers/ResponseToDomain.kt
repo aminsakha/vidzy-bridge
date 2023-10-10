@@ -261,7 +261,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         productId = productId,
         periodType = periodType,
         periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice()
+        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice(getPriceInToman())
     )
 }
 

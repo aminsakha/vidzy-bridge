@@ -65,6 +65,7 @@
         <TextView
             android:id="@+id/voucherPriceHolder"
             style="@style/Text.White.Bold.Voucher"
+            android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/lastPriceHolder"
             app:layout_constraintRight_toLeftOf="@id/centerHolder"
             app:layout_constraintTop_toBottomOf="@+id/planNameTextView"
@@ -74,6 +75,7 @@
             android:id="@+id/voucherTextView"
             style="@style/Text.White.Bold.Voucher"
             android:text="8 هزار تومان "
+            android:visibility="gone"
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/voucherPriceHolder" />

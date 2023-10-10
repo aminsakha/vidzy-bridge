@@ -10,10 +10,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.C
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.Player.STATE_READY
+import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
@@ -24,10 +28,15 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
-import ir.vidzy.app.viewmodel.SettingViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
 import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
@@ -38,11 +47,6 @@ import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
 import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
 import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
 import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
-import ir.vidzy.app.viewmodel.UsageTimerViewModel
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.fragment_hls_player.*
-import kotlinx.android.synthetic.main.fragment_hls_player.view.*
-import kotlinx.android.synthetic.main.player_control_view.*
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -79,7 +83,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
         timerViewModel = ViewModelProvider(requireActivity()).get(UsageTimerViewModel::class.java)
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_hls_player, container, false)
         binding = FragmentHlsPlayerBinding.inflate(inflater, container, false)
         return binding.root
     }

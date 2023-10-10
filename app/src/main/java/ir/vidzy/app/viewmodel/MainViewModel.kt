@@ -370,7 +370,7 @@ class MainViewModel @Inject constructor(
         context.startActivity(intent)
     }
 
-    private fun isVpnConnected(context: Context) {
+     fun isVpnConnected(context: Context) {
         viewModelScope.launch {
             delay(500)
             Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")

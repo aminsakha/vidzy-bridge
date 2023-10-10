@@ -48,7 +48,7 @@ class SubscriptionsAdapter(
             binding.executePendingBindings()
 
             context?.let {
-                if (item.beforeDiscountPrice != 0) {
+                if (item.beforeDiscountPrice > item.price) {
                     binding.beforeDiscountPrice.setText(
                         String.format(
                             it.resources.getString(R.string.subscription_plan_price),

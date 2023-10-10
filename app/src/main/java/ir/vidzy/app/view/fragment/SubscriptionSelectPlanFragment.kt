@@ -1,6 +1,8 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,18 +12,19 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.fragment_login_dependent_users.*
+import kotlinx.android.synthetic.main.fragment_subscription_choose.btnDeleteVoucher
 import kotlinx.android.synthetic.main.fragment_subscription_choose.btnSetVoucher
 import kotlinx.android.synthetic.main.fragment_subscription_choose.edtVoucher
 import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsList
 import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsListLeftArrow
 import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsListRightArrow
-import kotlinx.android.synthetic.main.fragment_subscription_voucher.factorHolder
 
 class SubscriptionSelectPlanFragment : BaseFragment() {
 
@@ -47,6 +50,28 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
     }
 
     private fun initViews() {
+
+        btnDeleteVoucher.setVidzyClickListener {
+            edtVoucher.text.clear()
+            viewModel.setVoucherFlag(false)
+            viewModel.subscriptionPlans.value = viewModel.subscriptionPlans.value
+        }
+
+        edtVoucher.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                viewModel.setVoucherFlag(false)
+            }
+
+        })
+
         btnSetVoucher.setVidzyClickListener {
             if (BuildConfig.FLAVOR == SubscriptionActivity.MYKET_VERSION)
                 context?.let {
@@ -80,7 +105,7 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
                     currentState
                     activity?.let {
                         viewModel.sendClickOnSubscriptionPlan(plan.name)
-                        setSelectedPlan(plan)
+                        setSelectedPlan(plan.id)
                         showSetVoucherState(
                             getProductId(),
                             requireContext(),
@@ -89,11 +114,8 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
                     }
                 }
             }) {
-            when (it) {
-                0 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
-                1 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
-                2 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_yellow)
-            }
+            viewModel.selectedBackgroundColor = it
+
         }
         subscriptionsList.adapter = adapter
 
@@ -118,12 +140,33 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
         }
     }
 
-    private fun initObservers() {
-        viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
-            if (plans.isNotEmpty())
-                if (viewModel.needObservePlans)
-                    initSubscriptionList(plans.toMutableList())
+    private fun changeVoucherButtonsState(isSet: Boolean) {
+        if (isSet) {
+            btnSetVoucher.gone()
+            btnDeleteVoucher.show()
+        } else {
+            btnDeleteVoucher.gone()
+            btnSetVoucher.show()
         }
     }
 
+    private fun initObservers() {
+
+        viewModel.voucherIsSet.observe(viewLifecycleOwner) { pricesChanged ->
+            changeVoucherButtonsState(pricesChanged)
+        }
+
+        viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
+            if (plans.isNotEmpty())
+                if (viewModel.needObservePlans) {
+                    initSubscriptionList(plans.toMutableList())
+                    changeVoucherButtonsState(false)
+                }
+        }
+
+        viewModel.subscriptionPlansAfterVoucher.observe(viewLifecycleOwner) { plans ->
+            if (plans.isNotEmpty())
+                initSubscriptionList(plans.toMutableList())
+        }
+    }
 }

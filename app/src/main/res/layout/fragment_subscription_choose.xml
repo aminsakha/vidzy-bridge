@@ -33,6 +33,11 @@
                 android:id="@+id/btnSetVoucher"
                 style="@style/Button.Voucher.Purple" />
 
+            <TextView
+                android:id="@+id/btnDeleteVoucher"
+                style="@style/Button.Voucher.Red"
+                android:visibility="gone"/>
+
             <EditText
                 android:id="@+id/edtVoucher"
                 style="@style/EditText.Voucher"
