@@ -281,21 +281,21 @@
     <string name="dialog_setting_confirm">ادامه</string>
     <string name="dialog_setting_go">برو بریم</string>
     <string name="dialog_setting_ok">تایید</string>
-    <string name="activity_setting_header">. تنظیمات والدین</string>
-    <string name="activity_setting_report_header">گزارش مشاهدات </string>
+    <string name="activity_setting_header">. تنظیمات مادر و پدرها</string>
+    <string name="activity_setting_report_header">آگاهی از مشاهده ها</string>
     <string name="activity_setting_password_header">رمز عبور </string>
-    <string name="activity_setting_report_description">امکان اینکه ببینید فرزندتان چه چیزی تماشا می کند :</string>
-    <string name="activity_setting_usage_timer_description">شما با فعال کردن زمان، می توانید مشخص کنید فرزندتان چه مقدار از زمانش را به مشاهده بپردازد.</string>
+    <string name="activity_setting_report_description">آیا تمایل دارید از مشاهده های فرزندتان در ویدزی آگاه شوید؟ </string>
+    <string name="activity_setting_usage_timer_description">شما می توانید مشخص کنید فرزندتان چه مقدار از زمانش را به مشاهده در ویدزی بپردازد.</string>
     <string name="activity_setting_password_description">رمز عبور شما باید هشت کاراکتر باشد.</string>
     <string name="setting_dialog_enter_password">رمز عبور خود را وارد کنید ..</string>
     <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
-    <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده ام</string>
-    <string name="setting_dialog_create_password"><![CDATA[رمز عبور خودم را ایجاد کنم >]]></string>
+    <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده اید؟</string>
+    <string name="setting_dialog_create_password"><![CDATA[ایجاد رمز عبور >]]></string>
     <string name="setting_dialog_forgetPassword_send">رمز عبور برایت شما پیامک شد.</string>
     <string name="setting_dialog_forgetPassword_not_send">مشکلی در ارسال رمز عبور پیش آمده</string>
-    <string name="setting_dialog_enter_sms_password">رمز عبور پیامک شده را وارد کنید.</string>
+    <string name="setting_dialog_enter_sms_password">لطفا رمز عبور پیامک شده را وارد کنید.</string>
     <string name="setting_dialog_password_saved">ایجاد رمز عبور با موفقیت ثبت شد.</string>
-    <string name="setting_activity_save">ثبت نهایی</string>
+    <string name="setting_activity_save">تایید نهایی</string>
     <string name="setting_activity_current_password">رمز عبور فعلی</string>
     <string name="setting_activity_new_password">رمز عبور جدید</string>
     <string name="setting_activity_new_password_confirm">تکرار رمز عبور جدید</string>
@@ -306,6 +306,12 @@
     <string name="activity_setting_usage_timer_header">میزان استفاده روزانه</string>
     <string name="setting_usage_timer_whole_time">مقدار تماشای روزانه : %s ساعت</string>
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
+    <string name="activity_setting_timer_for_parent">برای مادر و پدرها</string>
+    <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
+    <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>
+    <string name="activity_setting_report_weekly_description">شنبه هر هفته، از طریق پیامک به شما گزارش داده می شود.</string>
+    <string name="activity_setting_report_monthly_description">ماهی یک بار، از طریق پیامک به شما گزارش داده می شود.</string>
+    <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
 
 
 </resources>
