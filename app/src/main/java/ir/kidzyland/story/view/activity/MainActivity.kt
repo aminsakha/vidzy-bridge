@@ -41,7 +41,6 @@ class MainActivity : BaseActivity() {
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
-        canPlay: Boolean,
         isFav: Boolean,
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
@@ -53,7 +52,6 @@ class MainActivity : BaseActivity() {
             this,
             storyModel,
             isLogin,
-            canPlay,
             isFav,
             isDownloaded,
             onFavClick,
@@ -360,7 +358,6 @@ class MainActivity : BaseActivity() {
                 showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
-                    viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
                     viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {

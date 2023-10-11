@@ -36,7 +36,6 @@ class StoryDetailsDialog : BaseDialog() {
     private var isDownloaded: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
-    private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
     private var playTitleOnce: Boolean = false
 
@@ -48,7 +47,6 @@ class StoryDetailsDialog : BaseDialog() {
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
         isLogin: Boolean,
-        canPlay: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
@@ -57,7 +55,6 @@ class StoryDetailsDialog : BaseDialog() {
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
         this.onOpenClick = onOpenClick
-        this.canPlay = canPlay
         return this
     }
 
@@ -120,7 +117,7 @@ class StoryDetailsDialog : BaseDialog() {
                     storyModel?.let { story ->
                         onOpenClick(story.entityId, story.persianName.toString())
 
-                        if (canPlay) {
+                        if (isLogin) {
                             SingleStoryActivity.playStory(requireContext(), story)
                         } else
                             showLoginActivity(

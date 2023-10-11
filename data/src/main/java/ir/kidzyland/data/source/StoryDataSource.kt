@@ -159,12 +159,6 @@ class StoryDataSource @Inject constructor(
             storyDurationTime
         )
 
-    fun canPlayStory(): Boolean {
-        return if (BuildConfig.FLAVOR == "playstore") {
-            true
-        } else storyPreferences.isUserLoggedIn()
-    }
-
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
         remoteStoryDataSource.getAllStoryDynamicTagTree()
 

@@ -43,8 +43,6 @@ interface IStoryRepository {
 
     suspend fun getSuggestedStories(): Result<List<SingleStory>>
 
-    fun canPlayStory(): Boolean
-
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
 
     fun getAllProducts(
