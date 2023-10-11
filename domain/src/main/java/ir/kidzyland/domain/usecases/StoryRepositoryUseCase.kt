@@ -50,8 +50,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSuggestedStories() = iStoryRepository.getSuggestedStories()
 
-    fun canPlayStory() = iStoryRepository.canPlayStory()
-
     suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
 
     fun getAllProducts(

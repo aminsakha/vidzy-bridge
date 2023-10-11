@@ -75,7 +75,6 @@ object DialogManager {
         context: Context?,
         storyModel: StoryModel,
         isLogin: Boolean,
-        canPlay: Boolean,
         isFav: Boolean,
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
@@ -94,7 +93,6 @@ object DialogManager {
                     onFavClick = onFavClick,
                     onShareClick = onShareClick,
                     onOpenClick = onOpenClick,
-                    canPlay = canPlay
                 ),
                 "StoryDetailsDialogFragment"
             )

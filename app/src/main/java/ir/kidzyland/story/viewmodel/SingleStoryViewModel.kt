@@ -747,7 +747,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun canPlayStory(): Boolean {
-        return storyRepositoryUseCase.canPlayStory() || isGuestAllowedToPlayStory()
+        return profileRepositoryUseCase.isLoggedIn() || isGuestAllowedToPlayStory()
     }
 
     fun downloadStory(isServiceRunning: Boolean) {

@@ -71,10 +71,6 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getSuggestedStories()
     }
 
-    override fun canPlayStory(): Boolean {
-        return storyDataSource.canPlayStory()
-    }
-
     override suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
         return storyDataSource.getAllStoryDynamicTagTree()
     }
