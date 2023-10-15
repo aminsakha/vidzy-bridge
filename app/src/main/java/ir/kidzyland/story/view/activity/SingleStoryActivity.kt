@@ -31,6 +31,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.downloader.PlayForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
@@ -107,9 +108,11 @@ class SingleStoryActivity : BaseActivity() {
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        initializePlayer()
+//        initializePlayer()
         handleIntentData()
         initObservers()
+
+        playStoryInBackground()
     }
 
     override fun onBackPressed() {
@@ -383,6 +386,42 @@ class SingleStoryActivity : BaseActivity() {
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
             downloadIntent
+        )
+    }
+
+    private fun playStoryInBackground() {
+
+        val playStoryInBackgroundIntent =
+            Intent(
+                this@SingleStoryActivity,
+                PlayForegroundService::class.java
+            )
+
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+            DownloadConstants.DOWNLOAD_COMMAND_START
+        )
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+            viewModel.storyModel
+        )
+
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+            viewModel.downloadSize
+        )
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+            viewModel.downloadLinkLiveData.value
+        )
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+            0L
+        )
+
+        ContextCompat.startForegroundService(
+            this@SingleStoryActivity,
+            playStoryInBackgroundIntent
         )
     }
 
@@ -788,7 +827,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
+//        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
         super.onDestroy()
     }
 
