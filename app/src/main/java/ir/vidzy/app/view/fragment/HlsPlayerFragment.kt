@@ -224,6 +224,9 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     // Create a player instance.
                     Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                     trackSelector = DefaultTrackSelector(requireContext())
+                    (trackSelector as DefaultTrackSelector).parameters = (trackSelector as DefaultTrackSelector).buildUponParameters()
+                        .setForceLowestBitrate(true).build()
+
                     videoPlayer = SimpleExoPlayer.Builder(requireContext())
                         .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
