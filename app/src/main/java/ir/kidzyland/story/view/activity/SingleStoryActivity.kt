@@ -260,7 +260,7 @@ class SingleStoryActivity : BaseActivity() {
                             story.entityId,
                             story.persianName.toString()
                         )
-                        viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
+                        viewModel.sendUserStoryInfo(exo_duration.text.toString())
                         viewModel.setStory(story)
                         viewModel.getStory()
                     })
@@ -788,7 +788,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
+        viewModel.releasePlayer(exo_duration.text.toString())
         super.onDestroy()
     }
 
