@@ -21,7 +21,8 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class SubscriptionsAdapter(
     items: MutableList<SubscriptionModel>,
     private var selectedId: Long? = null,
-    private val onItemSelected: (SubscriptionModel) -> Unit
+    private val onItemSelected: (SubscriptionModel) -> Unit,
+    private val onItemSelectedBackground: (Int) -> Unit,
 ) : BaseRecyclerAdapter<SubscriptionModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
 
     private lateinit var inflater: LayoutInflater
@@ -47,7 +48,7 @@ class SubscriptionsAdapter(
             binding.executePendingBindings()
 
             context?.let {
-                if (item.beforeDiscountPrice != 0) {
+                if (item.beforeDiscountPrice > item.price) {
                     binding.beforeDiscountPrice.setText(
                         String.format(
                             it.resources.getString(R.string.subscription_plan_price),
@@ -81,6 +82,7 @@ class SubscriptionsAdapter(
                 selectedId = item.id
                 notifyDataSetChanged()
                 onItemSelected(item)
+                onItemSelectedBackground(position % 3)
             }
         }
     }

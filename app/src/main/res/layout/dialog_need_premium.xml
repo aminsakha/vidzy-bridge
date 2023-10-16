@@ -37,7 +37,9 @@
         app:layout_constraintTop_toTopOf="@+id/topGuideline">
 
         <include
+            android:id="@+id/dialog_base"
             layout="@layout/dialog_base"
+            android:elevation="@dimen/margin_padding_tiny"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
@@ -49,9 +51,9 @@
             android:layout_height="wrap_content"
             android:gravity="bottom|center_horizontal"
             android:paddingLeft="@dimen/margin_padding_xNormal"
-            android:paddingTop="@dimen/margin_padding_large"
+            android:paddingTop="@dimen/margin_padding_xNormal"
             android:paddingRight="@dimen/margin_padding_xNormal"
-            android:textSize="@dimen/text_size_dialog_tittle"
+            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -62,7 +64,7 @@
             android:id="@+id/dialogDescription"
             style="@style/Text.White"
             android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_dialog"
@@ -70,31 +72,10 @@
             android:orientation="vertical"
             android:padding="@dimen/margin_padding_small"
             android:textSize="@dimen/text_size_dialog"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtTittle"
             tools:text="@string/dialog_need_premium_description_download" />
-
-<!--        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnAction"
-            style="@style/ImageButton.Big"
-            android:layout_marginRight="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_ok"
-            android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toRightOf="@id/btnCancel"
-            app:layout_constraintRight_toRightOf="parent" />
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnCancel"
-            style="@style/ImageButton.Big"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            app:ib_icon="@drawable/ic_denied"
-            android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/btnAction" />-->
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

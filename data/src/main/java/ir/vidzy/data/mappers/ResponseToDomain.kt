@@ -189,7 +189,16 @@ internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Str
     )
 
 internal fun StreamAdsItem.toDomain(): StreamAds {
-    return StreamAds(videoHash, link, isSkippable, actionLink,skipAfterInSeconds, duration, imageHash)
+    return StreamAds(
+        videoHash,
+        link,
+        isSkippable,
+        actionLink,
+        skipAfterInSeconds,
+        duration,
+        imageHash,
+        name
+    )
 }
 
 internal fun StreamStateItem.toDomain(): StreamState {
@@ -275,7 +284,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
         productId = productId,
         periodType = periodType,
         periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice()
+        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice(getPriceInToman())
     )
 }
 
@@ -293,7 +302,13 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
 }
 
 internal fun VoucherItem.toDomain(): Voucher {
-    return Voucher(active, hash, name, discountPercentage)
+    return Voucher(
+        active,
+        hash,
+        name,
+        discountPercentage,
+        ignoreSubscriptionPlans?.map { item -> item.planProductId }.toMutableList()
+    )
 }
 
 internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
@@ -353,3 +368,24 @@ internal fun FilmBannerItem.toDomain(): FilmBanner {
     return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
 }
 
+/**
+ * Setting
+ */
+
+internal fun SettingItem.toDomain(): UserSetting {
+    return UserSetting(
+        inAppPresenceLimitationHourPerDay,
+        enableSendSMS,
+        periodTypeSendingSMS,
+        password
+    )
+}
+
+internal fun UserSetting.toData(): SettingItem {
+    return SettingItem(
+        inAppPresenceLimitationHourPerDay,
+        enableSendSMS,
+        periodTypeSendingSMS,
+        password
+    )
+}

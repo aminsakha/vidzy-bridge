@@ -16,6 +16,9 @@ import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SearchViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_grid_video_list.*
 import kotlinx.android.synthetic.main.activity_search.*
 import kotlinx.android.synthetic.main.activity_search.btnBack
@@ -41,6 +44,9 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         // noData
         searchNoData.setData(R.drawable.ic_no_video, R.string.search_not_found_error)
 
@@ -53,13 +59,15 @@ class SearchActivity : BaseActivity() {
         searchList.layoutManager = layoutManager
         searchList.itemAnimator = DefaultItemAnimator()
         searchList.setHasFixedSize(true)
-        val itemWidth = (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             when {
                 video.isVideo() -> {
-                    viewModel.sendClickOnVideo(video.title , video.type)
+                    viewModel.sendClickOnVideo(video.title, video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
+
                 video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
                 video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
             }
@@ -107,6 +115,14 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             if (notLoggedIn)

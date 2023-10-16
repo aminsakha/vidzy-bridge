@@ -110,7 +110,6 @@ class SubscriptionActivity : BaseActivity() {
             if (!viewModel.needObservePlans) {
                 if (BuildConfig.FLAVOR == BAZAAR_VERSION)
                     initService()
-
                 if (BuildConfig.FLAVOR == MYKET_VERSION) {
                     viewModel.checkMarketPurchase(this@SubscriptionActivity)
                     listIsLoadedInMyket = true
@@ -118,7 +117,8 @@ class SubscriptionActivity : BaseActivity() {
             }
         }
 
-        viewModel.marketState.observe(this) { marketState ->
+        viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
+            ir.kidzy.logger.Logger.d("marketState is :  ${marketState?.name}")
             when (marketState) {
                 MarketPurchaseState.CONSUMED -> {
                     Toaster.message(
@@ -129,6 +129,7 @@ class SubscriptionActivity : BaseActivity() {
                     )
                     finish()
                 }
+
                 MarketPurchaseState.FAILED_CONSUMED -> {
                     if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN) {
                         Toaster.message(
@@ -149,6 +150,7 @@ class SubscriptionActivity : BaseActivity() {
                     }
 
                 }
+
                 MarketPurchaseState.VALIDATION_FAILED -> {
                     //show try again Dialog
                     DialogManager.showTryAgainDialog(
@@ -160,12 +162,14 @@ class SubscriptionActivity : BaseActivity() {
                             finish()
                         })
                 }
+
                 MarketPurchaseState.LOADING -> {
                     if (!viewModel.isLoading()) {
                         viewModel.startLoading()
                     }
                 }
-                else -> {
+
+                MarketPurchaseState.NOT_LOADING -> {
                     viewModel.loadSubscriptionsPlans(true)
                 }
 
@@ -197,9 +201,12 @@ class SubscriptionActivity : BaseActivity() {
             when (state) {
                 SubscriptionViewModel.SubscriptionState.PREMIUM_SERVICES -> showPremiumServiceFragment()
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> {
+                    viewModel.resetVoucherParameters()
                     showSelectPlanFragment()
                     viewModel.getCheckMarketPurchaseState()
+                    loadSubscriptions()
                 }
+
                 SubscriptionViewModel.SubscriptionState.SET_VOUCHER -> showSetVoucherFragment()
             }
 
@@ -265,7 +272,6 @@ class SubscriptionActivity : BaseActivity() {
         }
 
 
-
     }
 
     /**
@@ -298,6 +304,7 @@ class SubscriptionActivity : BaseActivity() {
             viewModel.isPremiumServicesState() -> {
                 finish()
             }
+
             else -> {
                 viewModel.backToTheLastState()
             }
@@ -307,7 +314,8 @@ class SubscriptionActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        loadSubscriptions()
+        if (BuildConfig.FLAVOR == BAZAAR_VERSION && viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN)
+            initService()
     }
 
     private fun loadSubscriptions() {
@@ -336,14 +344,17 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initService() {
 
-        if (connection == null)
+        if (connection == null) {
             connection = LoginCheckServiceConnection()
 
-        val intent = Intent(
-            "com.farsitel.bazaar.service.LoginCheckService.BIND"
-        )
-        intent.setPackage("com.farsitel.bazaar")
-        bindService(intent, connection!!, BIND_AUTO_CREATE)
+            val intent = Intent(
+                "com.farsitel.bazaar.service.LoginCheckService.BIND"
+            )
+            intent.setPackage("com.farsitel.bazaar")
+            bindService(intent, connection!!, BIND_AUTO_CREATE)
+        } else {
+            checkBazaarLoginState()
+        }
     }
 
     private fun releaseService() {

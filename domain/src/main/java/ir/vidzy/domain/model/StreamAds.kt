@@ -7,5 +7,6 @@ data class StreamAds(
     val actionLink: String?,
     val skipAfterInSeconds: Int,
     val duration: Int,
-    val imageHash: String?
+    val imageHash: String?,
+    val tittle:String?
 )

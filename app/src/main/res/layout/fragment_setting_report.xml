@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_button_white"
+    tools:context=".view.fragment.SettingReportFragment">
+
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.44"/>
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/headerBullet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_setting_bullet_report" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/Text.Bold"
+        android:text="@string/activity_setting_report_header"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintRight_toLeftOf="@id/headerBullet"
+        app:layout_constraintTop_toTopOf="@id/headerBullet"
+        app:layout_constraintBottom_toBottomOf="@id/headerBullet"/>
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/reportSwitch"
+        android:layout_width="55dp"
+        android:layout_height="35dp"
+        app:trackTint="@drawable/bg_switch_button_track_selector"
+        app:thumbTint="@drawable/bg_switch_button_thumb_selector"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:background="@drawable/bg_setting_switch_button"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="@id/headerBullet"
+        app:layout_constraintBottom_toBottomOf="@id/headerBullet"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/Text"
+        app:layout_constraintTop_toBottomOf="@id/headerBullet"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:text="@string/activity_setting_report_description"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_marginTop="@dimen/margin_padding_xLarge"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/weeklyReportHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:background="@drawable/bg_text_view_grey"
+        app:layout_constraintTop_toBottomOf="@id/guideline">
+
+        <TextView
+            android:id="@+id/weeklyTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Bold"
+            android:textColor="@color/collection_age_range_pink"
+            android:padding="@dimen/margin_padding_small"
+            android:text="@string/activity_setting_report_weekly_header"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text"
+            android:padding="@dimen/margin_padding_tiny"
+            android:text="@string/activity_setting_report_weekly_description"
+            app:layout_constraintRight_toLeftOf="@+id/weeklyTitle"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/weeklyRadioGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/margin_padding_xTiny"
+            android:button="@drawable/setting_custom_checkbox"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+        </androidx.appcompat.widget.AppCompatCheckBox>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/monthlyReportHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:background="@drawable/bg_text_view_grey"
+        app:layout_constraintTop_toBottomOf="@id/weeklyReportHolder"
+        tools:layout_editor_absoluteX="-399dp">
+
+        <TextView
+            android:id="@+id/monthlyTitle"
+            style="@style/Text.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:padding="@dimen/margin_padding_small"
+            android:text="@string/activity_setting_report_monthly_header"
+            android:textColor="@color/collection_age_range_pink"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/margin_padding_tiny"
+            android:text="@string/activity_setting_report_monthly_description"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/monthlyTitle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/monthlyRadioGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:button="@drawable/setting_custom_checkbox"
+            android:padding="@dimen/margin_padding_xTiny"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+        </androidx.appcompat.widget.AppCompatCheckBox>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

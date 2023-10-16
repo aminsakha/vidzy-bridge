@@ -10,10 +10,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.C
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.Player.STATE_READY
+import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
@@ -24,11 +28,24 @@ import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.app.viewmodel.UsageTimerViewModel
+import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
+import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
+import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
+import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
+import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
+import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
 import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
 import kotlinx.coroutines.launch
 import java.io.File
@@ -48,6 +65,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
 
     private lateinit var viewModel: SingleVideoViewModel
+    private lateinit var timerViewModel: UsageTimerViewModel
+
 
     private var currentPosition: Long? = null
 
@@ -62,9 +81,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         savedInstanceState: Bundle?
     ): View? {
         viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
+        timerViewModel = ViewModelProvider(requireActivity()).get(UsageTimerViewModel::class.java)
+        // Inflate the layout for this fragment
         binding = FragmentHlsPlayerBinding.inflate(inflater, container, false)
         return binding.root
     }
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -90,6 +112,18 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initObservers() {
 
+        timerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                videoPlayer?.pause()
+            }
+        }
+
+
+        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+            if (!binding.exoPlayerView.isControllerVisible)
+                binding.exoPlayerView.showController()
+        }
+
         viewModel.activeSkippAdsButton.observe(this) { isActive ->
             if (isActive) {
                 changeAdsState(true, showActionLinkButton = true, isSkippable = true)
@@ -101,13 +135,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             if (remainedSkippTime < 1) {
                 // todo active skippable icon and change its text
                 binding.apply {
-                    skippButton.isClickable = true
+                    changeAdsClickableState(true)
                     skipTextView.text = "رد کردن تبلیغ"
                 }
             } else {
                 binding.apply {
                     skipTextView.text = "$remainedSkippTime ثانیه "
-                    skippButton.isClickable = false
+                    changeAdsClickableState(false)
+
                 }
 
             }
@@ -162,7 +197,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             stream?.link?.let { link ->
 
                 changeAdsState(
-                    viewModel.hasAdVideo,
+                    viewModel.isAdVideo,
                     stream.advertisement?.actionLink != null,
                     stream.advertisement?.isSkippable,
                     adsHash = viewModel.getVideoImage(),
@@ -170,7 +205,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 )
 
                 videoPlayer?.release()
-                val playLink = if (viewModel.hasAdVideo) stream.advertisement?.link else link
+                val playLink = if (viewModel.isAdVideo) stream.advertisement?.link else link
 
                 // Create a data source factory.
                 val headersMap: MutableMap<String, String> = HashMap()
@@ -189,6 +224,9 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     // Create a player instance.
                     Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                     trackSelector = DefaultTrackSelector(requireContext())
+                    (trackSelector as DefaultTrackSelector).parameters = (trackSelector as DefaultTrackSelector).buildUponParameters()
+                        .setForceLowestBitrate(true).build()
+
                     videoPlayer = SimpleExoPlayer.Builder(requireContext())
                         .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
@@ -221,6 +259,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initViews() {
 
+        initializeControllerViewsForTv()
+
 
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
@@ -247,7 +287,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
             }
             viewModel.apply {
-                if (hasAdVideo)
+                if (isAdVideo)
                     changeAdsState(
                         visibility == View.VISIBLE,
                         videoStream.advertisement?.actionLink != null,
@@ -267,14 +307,15 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             initPopupQuality()
         }
 
+        changeAdsClickableState(false)
         binding.skippButton.setVidzyClickListener {
             viewModel.apply {
-                if (isVideoStreamInitialized && hasAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                if (isVideoStreamInitialized && isAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
                         //                        delay(1000)
-                        hasAdVideo = false
+                        isAdVideo = false
                     }
 
                     hlsStream.value = videoStream
@@ -289,6 +330,22 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
+    }
+
+    private fun initializeControllerViewsForTv() {
+        exoPlayerView.exo_rew.setTvFocusableChange()
+        exoPlayerView.exo_shuffle.setTvFocusableChange()
+        exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
+        exoPlayerView.exo_play.setTvFocusableChange()
+        exoPlayerView.exo_pause.setTvFocusableChange()
+        exoPlayerView.exo_ffwd.setTvFocusableChange()
+        exoPlayerView.exo_quality.setTvFocusableChange()
+
+    }
+
+    private fun changeAdsClickableState(isClickable: Boolean) {
+        binding.skippButton.isEnabled = isClickable
+        binding.skippButton.isFocusable = isClickable
     }
 
     override fun onDestroy() {
@@ -366,6 +423,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             shakeSkipButton()
             if (showActionLinkButton) {
                 binding.actionLinkButton.show()
+
+                binding.actionLinkTextView.text = viewModel.hlsStream.value?.let { stream ->
+                    stream.advertisement?.tittle?.let {
+                        it.ifEmpty { getString(R.string.single_action_link) }
+                    } ?: kotlin.run {
+                        getString(R.string.single_action_link)
+                    }
+                }
                 actionImageHash?.let {
                     if (it.isNotEmpty()) {
                         binding.imageViewAction.show()
@@ -437,7 +502,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
         viewModel.apply {
             halfDurationOfVideo?.let {
-                if (!hasAdVideo && newPosition.positionMs / 1000 > it) {
+                if (!isAdVideo && newPosition.positionMs / 1000 > it) {
                     viewModel.publishMiddleViewEvent()
                 }
 
@@ -457,11 +522,23 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     override fun onPlaybackStateChanged(playbackState: Int) {
         super.onPlaybackStateChanged(playbackState)
 
-        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
-        if (playbackState == Player.STATE_ENDED) {
-            videoPlayer?.pause()
-            viewModel.getNextVideo()
+        when (playbackState) {
+            Player.STATE_READY -> {
+                viewModel.apply {
+                    if (isAdVideo) {
+                        setSkippTimer()
+                    }
+
+                }
+            }
+
+            Player.STATE_ENDED -> {
+                videoPlayer?.pause()
+                viewModel.getNextVideo()
+            }
         }
+        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
+
 
     }
 

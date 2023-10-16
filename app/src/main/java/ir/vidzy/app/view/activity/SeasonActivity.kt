@@ -17,6 +17,9 @@ import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialsSeasonAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SeasonViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_season.*
 
 @AndroidEntryPoint
@@ -82,6 +85,9 @@ class SeasonActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         // noData
         seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
         if (!viewModel.title.value.isNullOrBlank()) {
@@ -98,7 +104,7 @@ class SeasonActivity : BaseActivity() {
         seasonList.itemAnimator = DefaultItemAnimator()
         seasonList.setHasFixedSize(true)
         seasonList.adapter = SerialsSeasonAdapter(arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title,video.type)
+            viewModel.sendClickOnVideo(video.title, video.type)
             SingleVideoActivity.showVideo(this, video)
         })
     }
@@ -112,12 +118,21 @@ class SeasonActivity : BaseActivity() {
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
         seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
-            viewModel.sendClickOnVideo(video.title,video.type)
+            viewModel.sendClickOnVideo(video.title, video.type)
             SingleVideoActivity.showVideo(this, video)
         }, isSubsActivated = viewModel.isSubscriptionActivated())
     }
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading)
                 seasonLoading.start()

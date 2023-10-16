@@ -10,6 +10,7 @@ import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
@@ -22,14 +23,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
-import ir.vidzy.app.util.downloader.EventBusDownloadModel
+import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.removeSystemUi
@@ -41,17 +41,10 @@ import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.android.synthetic.main.activity_single_video.btnBack
-import kotlinx.android.synthetic.main.activity_single_video.btnShare
-import kotlinx.android.synthetic.main.activity_single_video.playerParent
-import kotlinx.android.synthetic.main.activity_single_video.relativeNoData
-import kotlinx.android.synthetic.main.activity_single_video.relativeVideoList
-import kotlinx.android.synthetic.main.activity_single_video.relativeVideosLoading
-import kotlinx.android.synthetic.main.activity_single_video.root
-import kotlinx.android.synthetic.main.activity_single_video.videoImage
-import kotlinx.android.synthetic.main.activity_single_video.videoLoading
-import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -126,6 +119,18 @@ class SingleVideoActivity : BaseActivity() {
             EventBus.getDefault().register(this);
     }
 
+    //its overrided for tv dpad
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        viewModel.dpadIsSelected.value = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER) && isFullScreen
+
+        return super.onKeyDown(keyCode, event)
+
+    }
+
     private fun handleIntentData() {
 
         // get game data from intent
@@ -167,6 +172,8 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
@@ -413,6 +420,14 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
         // download
         downloadBtn.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
@@ -587,7 +602,7 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.hlsControllerIsVisible.observe(this) {
             if (it) {
                 btnFullScreenToggle.show()
-                if (!viewModel.hasAdVideo)
+                if (!viewModel.isAdVideo)
                     videoTitle.unFade()
                 btnFullScreenToggle.unFade()
             } else {
@@ -652,7 +667,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-            if (!viewModel.hasAdVideo)
+            if (!viewModel.isAdVideo)
                 videoTitle.text = newTitle
         }
 
@@ -741,6 +756,7 @@ class SingleVideoActivity : BaseActivity() {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
     override fun onStop() {

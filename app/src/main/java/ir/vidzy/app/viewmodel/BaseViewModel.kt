@@ -2,15 +2,14 @@ package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import ir.vidzy.app.R
-import ir.vidzy.app.VidzyApp
-import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 
-open class BaseViewModel : ViewModel() {
+open class BaseViewModel() :
+    ViewModel() {
 
     val loading = MutableLiveData<Boolean>()
     val notLoggedIn = MutableLiveData<Boolean>()
@@ -20,11 +19,13 @@ open class BaseViewModel : ViewModel() {
     private val internetDisconnected = MutableLiveData<Boolean>()
 
 
+
+
     fun setNoInternet() {
         internetDisconnected.value = true
     }
 
-    fun getInternetConnection(): MutableLiveData<Boolean>{
+    fun getInternetConnection(): MutableLiveData<Boolean> {
         return internetDisconnected
     }
 
@@ -44,4 +45,6 @@ open class BaseViewModel : ViewModel() {
         else
             errorEvent.value = error.toEvent()
     }
+
+
 }

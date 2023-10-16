@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 0
+def versionMinor = 2
 def versionPatch = 0
 def versionDebug = 0
 
@@ -134,6 +134,10 @@ android {
         viewBinding = true
     }
 
+    viewBinding {
+        enabled = true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -242,6 +246,7 @@ dependencies {
     //play store review
     implementation deps.play_store_review
     implementation deps.play_store_review_ktx
+
 
 
 }

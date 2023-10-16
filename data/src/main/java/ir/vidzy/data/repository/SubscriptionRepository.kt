@@ -33,8 +33,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getAllPlans(page, pageSize)
     }
 
-    override suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long): Result<Voucher> =
-        subscriptionDataSource.checkVoucher(voucherHash , subscriptionPlanId)
+    override suspend fun checkVoucher(voucherHash: String ): Result<Voucher> =
+        subscriptionDataSource.checkVoucher(voucherHash )
 
     override suspend fun activeFreeSubscriptionPlan(): Result<Boolean> =
         subscriptionDataSource.activeFreeSubscriptionPlan()
