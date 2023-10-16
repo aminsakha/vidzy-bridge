@@ -114,17 +114,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    if (viewModel.isActivatedFreePlan) {
-                        Toaster.message(
-                            this,
-                            R.string.free_subscription_plan_activated,
-                            Toast.LENGTH_LONG
-                        )
-                        finishLoginActivity(Activity.RESULT_OK)
-                    } else {
-                        Toaster.message(this, R.string.login_successful_page_description)
-                        finishLoginActivity(Activity.RESULT_CANCELED)
-                    }
+                    Toaster.message(this, R.string.login_successful_page_description)
+                    finishLoginActivity(Activity.RESULT_CANCELED)
                 }
             }
 

@@ -98,8 +98,7 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
-    // free subscription plan
-    var isActivatedFreePlan: Boolean = false
+
 
     init {
         getFirebaseToken()
@@ -114,7 +113,6 @@ class LoginViewModel @Inject constructor(
         avatars.value = arrayListOf()
         getAvatarsFromServer()
 
-        isActivatedFreePlan = false
     }
 
     private fun getFirebaseToken() {
@@ -423,8 +421,6 @@ class LoginViewModel @Inject constructor(
                 userAge
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    if (result.data)
-                        isActivatedFreePlan = true
                     sendUserInfoEvent()
                     showSuccessLogin()
                 }
@@ -454,9 +450,6 @@ class LoginViewModel @Inject constructor(
                 deviceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    if (result.data)
-                        isActivatedFreePlan = true
-
                     showSuccessLogin()
                 }
 
