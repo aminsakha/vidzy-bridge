@@ -108,6 +108,7 @@ class SingleVideoViewModel @Inject constructor(
 
     var skippTimer: Job? = null
     val remainedSkippTime: MutableLiveData<Int> = MutableLiveData()
+    val newVideoIsReady: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
@@ -439,12 +440,13 @@ class SingleVideoViewModel @Inject constructor(
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
         hlsVideoPlayer?.release()
         publishMiddleSent = false
+        newVideoIsReady.value = false
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(
                 entityId,
                 BuildConfig.FLAVOR
-            )) {
+            ).also { newVideoIsReady.value = true }) {
                 is Result.Success -> {
                     if (secondRegister) {
                         isAdVideo = false

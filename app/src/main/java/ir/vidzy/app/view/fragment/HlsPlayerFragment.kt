@@ -118,7 +118,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-
         viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
             if (!binding.exoPlayerView.isControllerVisible)
                 binding.exoPlayerView.showController()
@@ -145,6 +144,15 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                 }
 
+            }
+        }
+
+        viewModel.newVideoIsReady.observe(this) { newVideoIsReady ->
+            if (newVideoIsReady) {
+                context?.let {
+                    binding.actionLinkTextView.text = it.getString(R.string.single_ads_text)
+                }
+                changeAdsClickableState(false)
             }
         }
 
@@ -224,8 +232,9 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     // Create a player instance.
                     Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                     trackSelector = DefaultTrackSelector(requireContext())
-                    (trackSelector as DefaultTrackSelector).parameters = (trackSelector as DefaultTrackSelector).buildUponParameters()
-                        .setForceLowestBitrate(true).build()
+                    (trackSelector as DefaultTrackSelector).parameters =
+                        (trackSelector as DefaultTrackSelector).buildUponParameters()
+                            .setForceLowestBitrate(true).build()
 
                     videoPlayer = SimpleExoPlayer.Builder(requireContext())
                         .setTrackSelector(trackSelector as DefaultTrackSelector).build()

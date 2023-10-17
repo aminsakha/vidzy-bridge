@@ -291,7 +291,7 @@
     <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
     <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده اید؟</string>
     <string name="setting_dialog_create_password"><![CDATA[ایجاد رمز عبور >]]></string>
-    <string name="setting_dialog_forgetPassword_send">رمز عبور برایت شما پیامک شد.</string>
+    <string name="setting_dialog_forgetPassword_send">رمز عبور برای شما پیامک شد.</string>
     <string name="setting_dialog_forgetPassword_not_send">مشکلی در ارسال رمز عبور پیش آمده</string>
     <string name="setting_dialog_enter_sms_password">لطفا رمز عبور پیامک شده را وارد کنید.</string>
     <string name="setting_dialog_password_saved">ایجاد رمز عبور با موفقیت ثبت شد.</string>
