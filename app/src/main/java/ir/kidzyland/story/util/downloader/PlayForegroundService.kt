@@ -1,12 +1,10 @@
 package ir.kidzyland.story.util.downloader
 
-import android.app.Activity
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.text.TextUtils
-import androidx.lifecycle.viewModelScope
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
 import com.fanap.android.offlinestream.data.model.FileSetup
 import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
@@ -22,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.ImageGalleryModel
@@ -38,34 +35,23 @@ import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NO
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_RANGE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
-import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import ir.kidzyland.story.view.activity.SingleStoryActivity
-import ir.kidzyland.story.view.utils.extension.saveFile
-import ir.kidzyland.story.viewmodel.MainViewModel
-import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import ir.kidzyland.story.view.activity.BaseActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import toDomain
-import java.io.File
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
+
 @AndroidEntryPoint
-class PlayForegroundService : Service() , EventListenerImp {
+class PlayForegroundService : Service(), EventListenerImp {
 
     @Inject
     lateinit var notificationManager: NotificationManager
@@ -86,7 +72,6 @@ class PlayForegroundService : Service() , EventListenerImp {
         private const val SERVER_ADDRESS_SANDBOX = "http://sandbox-offline-stream.pod.ir"
         private const val REFRESH_TOKEN_MAX_COUNTER = 3
     }
-
 
 
     override fun onCreate() {
@@ -123,12 +108,13 @@ class PlayForegroundService : Service() , EventListenerImp {
             }
         }
     }
+
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
         if (startPlayingTime == 0L) startPlaying()
 
         GlobalScope.launch {
-            withContext(Dispatchers.Main){
+            withContext(Dispatchers.Main) {
                 storyPlayer?.let {
                     mediaSource?.let { it1 ->
                         it.addMediaSource(it1)
@@ -155,7 +141,7 @@ class PlayForegroundService : Service() , EventListenerImp {
 
 
         GlobalScope.launch {
-            withContext(Dispatchers.Main){
+            withContext(Dispatchers.Main) {
                 initialPlayer(applicationContext)
             }
         }
@@ -173,7 +159,7 @@ class PlayForegroundService : Service() , EventListenerImp {
 
             tempStoryModel?.apply {
 
-                registerStory(entityId,true)
+                registerStory(entityId, true)
 
                 var imagesGalleryModels: List<ImageGalleryModel>? = null
                 imagesGalleryTimes?.let {
@@ -229,30 +215,30 @@ class PlayForegroundService : Service() , EventListenerImp {
 
             if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
 
-                    downloadingStory = tempSingleStory
+                downloadingStory = tempSingleStory
 
-                    val notificationModel = NotificationModel(
-                        NotificationType.DOWNLOAD,
-                        DOWNLOAD_NOTIFICATION_ID.toLong(),
-                        1,
-                        getString(R.string.story_is_downloading),
-                        "",
-                        null,
-                        null,
-                        123
-                    )
+                val notificationModel = NotificationModel(
+                    NotificationType.DOWNLOAD,
+                    DOWNLOAD_NOTIFICATION_ID.toLong(),
+                    1,
+                    getString(R.string.story_is_downloading),
+                    "",
+                    null,
+                    null,
+                    123
+                )
 
-                    val notification = notificationManager.buildNotification(notificationModel)
-                    startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
+                val notification = notificationManager.buildNotification(notificationModel)
+                startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
 
-                }
+            }
         }
 
         return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? {
-        Logger.d("BACK_PLAY","onBind is called ")
+        Logger.d("BACK_PLAY", "onBind is called ")
         return null
     }
 
@@ -278,7 +264,7 @@ class PlayForegroundService : Service() , EventListenerImp {
                         if (resetPlayer) {
 
                             GlobalScope.launch {
-                                withContext(Dispatchers.Main){
+                                withContext(Dispatchers.Main) {
                                     addStoryToPlayer(
                                         streamItem.userToken, streamItem.link, streamItem.size
                                     )
@@ -286,11 +272,21 @@ class PlayForegroundService : Service() , EventListenerImp {
                             }
 
 
-                            Logger.d("BACK_PLAY", "addStoryToPlayer :userToken: ${streamItem.userToken},link:  ${streamItem.link},size:  $streamItem.size")
+                            Logger.d(
+                                "BACK_PLAY",
+                                "addStoryToPlayer :userToken: ${streamItem.userToken},link:  ${streamItem.link},size:  $streamItem.size"
+                            )
 
                         } else {
-                            Logger.d("BACK_PLAY", "registerStory : updateProgressiveLinkAndResume()")
-                            streamItem.link?.let { dataSourceManager?.updateProgressiveLinkAndContinue(it) }
+                            Logger.d(
+                                "BACK_PLAY",
+                                "registerStory : updateProgressiveLinkAndResume()"
+                            )
+                            streamItem.link?.let {
+                                dataSourceManager?.updateProgressiveLinkAndContinue(
+                                    it
+                                )
+                            }
                         }
 
 //                        addOneToGuestPlayedStory()
@@ -325,6 +321,7 @@ class PlayForegroundService : Service() , EventListenerImp {
             }
         }
     }
+
     private fun addStoryToPlayer(userToken: String, link: String?, size: Long) {
         storyPlayer?.apply {
 //            stop()
@@ -343,7 +340,8 @@ class PlayForegroundService : Service() , EventListenerImp {
                 if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
                 else SERVER_ADDRESS_PRODUCTION
             ).setListener(this@PlayForegroundService)
-//                .setActivity(activity)
+                .setActivity(BaseActivity())
+
                 .setToken(storyRepositoryUseCase.getToken()).createProgressiveDataSource()
         }
         dataSourceManager?.let {
