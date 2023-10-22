@@ -38,17 +38,40 @@ import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.disableKeepScreenOn
+import ir.kidzyland.story.view.utils.extension.fade
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.htmlToString
+import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVisible
+import ir.kidzyland.story.view.utils.extension.keepScreenOn
+import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import kotlinx.android.synthetic.main.activity_single_story.*
-import kotlinx.android.synthetic.main.player_control_view.*
-import kotlinx.android.synthetic.main.player_control_view.view.*
-import kotlinx.coroutines.*
+import kotlinx.android.synthetic.main.activity_single_story.btnDownload
+import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
+import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
+import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
+import kotlinx.android.synthetic.main.player_control_view.exo_duration
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
+import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import java.io.File
-import java.util.*
+import java.util.Timer
 import kotlin.math.roundToInt
 
 
@@ -230,7 +253,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
 
                 if (viewModel.isUserSlides)
-                   viewModel.updateUserSliderTimerWaitingCount()
+                    viewModel.updateUserSliderTimerWaitingCount()
                 else
                     viewModel.isUserSlides = true
 
@@ -586,7 +609,9 @@ class SingleStoryActivity : BaseActivity() {
                                 }
                             })
                     },
-                    onNegative = {})
+                    onNegative = {},
+                    true
+                )
             }
         }
 

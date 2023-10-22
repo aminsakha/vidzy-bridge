@@ -38,6 +38,7 @@ class StoryDetailsDialog : BaseDialog() {
     private var isLogin: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
     private var playTitleOnce: Boolean = false
+    private var closeDialogWhenClickOutside: Boolean = false
 
     fun setValues(
         storyModel: StoryModel,
@@ -47,6 +48,7 @@ class StoryDetailsDialog : BaseDialog() {
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
         isLogin: Boolean,
+        closeDialogWhenClickOutside: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
@@ -55,6 +57,8 @@ class StoryDetailsDialog : BaseDialog() {
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
         this.onOpenClick = onOpenClick
+        this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+
         return this
     }
 
@@ -158,9 +162,17 @@ class StoryDetailsDialog : BaseDialog() {
                 )
             }
 
-
             btnCloseDialog.setStoryClickListener {
                 dismiss()
+            }
+
+            dialogParent.setOnClickListener {
+                if (closeDialogWhenClickOutside)
+                    dismiss()
+            }
+
+            dialogContent.setOnClickListener {
+
             }
 
             try {
