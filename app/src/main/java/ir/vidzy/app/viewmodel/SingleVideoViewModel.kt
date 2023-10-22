@@ -438,6 +438,9 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
+        if (!isLoggedIn())
+            return
+
         hlsVideoPlayer?.release()
         publishMiddleSent = false
         newVideoIsReady.value = false
