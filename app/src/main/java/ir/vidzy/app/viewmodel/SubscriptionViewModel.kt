@@ -246,20 +246,34 @@ class SubscriptionViewModel @Inject constructor(
         discountPercent: Float
     ) {
         val subList = subscriptionPlans.value?.map { it.copy() }
-        subscriptionPlansAfterVoucher.value = subList?.map { item ->
-            var thereIs = false
-            ignoreSubscriptionPlans.forEach { ignoreItem ->
-                if (item.productId.toInt() == ignoreItem) {
-                    thereIs = true
+
+        subscriptionPlans.value?.let { subscriptionPlans ->
+            if (ignoreSubscriptionPlans.size < subscriptionPlans.size) {
+                subscriptionPlansAfterVoucher.value = subList?.map { item ->
+                    var thereIs = false
+                    ignoreSubscriptionPlans.forEach { ignoreItem ->
+                        if (item.productId.toInt() == ignoreItem) {
+                            thereIs = true
+                        }
+                    }
+                    if (thereIs) {
+                        val discount: Int = (item.price * (discountPercent / 100)).toInt()
+                        val price = (item.price - discount)
+                        item.beforeDiscountPrice = item.price
+                        item.price = price
+                    }
+                    item.copy()
                 }
+            } else {
+                if (ignoreSubscriptionPlans.isEmpty())
+                    subscriptionPlansAfterVoucher.value = subList?.map { item ->
+                        val discount: Int = (item.price * (discountPercent / 100)).toInt()
+                        val price = (item.price - discount)
+                        item.beforeDiscountPrice = item.price
+                        item.price = price
+                        item.copy()
+                    }
             }
-            if (!thereIs) {
-                val discount: Int = (item.price * (discountPercent / 100)).toInt()
-                val price = (item.price - discount)
-                item.beforeDiscountPrice = item.price
-                item.price = price
-            }
-            item.copy()
         }
 
         setVoucherFlag(true)
