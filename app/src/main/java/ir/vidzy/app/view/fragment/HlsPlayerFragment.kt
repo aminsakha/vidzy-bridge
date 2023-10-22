@@ -320,6 +320,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         binding.skippButton.setVidzyClickListener {
             viewModel.apply {
                 if (isVideoStreamInitialized && isAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                    viewModel.sendClickOnSkippIcon(videoStream.advertisement!!.videoHash)
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
