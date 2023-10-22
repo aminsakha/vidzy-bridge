@@ -90,6 +90,8 @@ class SingleVideoActivity : BaseActivity() {
         private const val TOAST_DELAY_TIME: Long = 1000
     }
 
+    private val ACTION_OPEN_FILM = "films"
+
     private var playerFragment: HlsPlayerFragment? = null
 
     private val viewModel: SingleVideoViewModel by viewModels()
@@ -173,20 +175,18 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
+        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
+            showLoginActivity(
+                activity = this@SingleVideoActivity,
+                finishLastActivity = true,
+                timeMillis = 300
+            )
+        }
+
         initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
-        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
-            lifecycleScope.launch {
-                showLoginActivity(
-                    activity = this@SingleVideoActivity,
-                    finishLastActivity = true,
-                    timeMillis = 1000
-                )
-            }
-
-        }
 
 
         registerBtn.setTvFocusableChange()
@@ -450,6 +450,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
                 if (it.isNotEmpty()) {
+                    if (link.contains(ACTION_OPEN_FILM, ignoreCase = true)) {
+                        finish()
+                    }
                     if (link.contains(DEEPLINK_DOMAIN)) {
                         handleDeepLink(it, Uri.parse(it), {})
                     } else {
