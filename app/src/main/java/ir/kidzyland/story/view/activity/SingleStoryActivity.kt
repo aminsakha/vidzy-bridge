@@ -86,18 +86,22 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY_ID = "story_extra_id"
         private const val EXTRA_GUEST_MODE = "story_extra_guest"
 
-        fun playStory(context: Context, story: StoryModel, guestMode: Boolean = false) {
-            val intent = Intent(context, SingleStoryActivity::class.java)
-            intent.putExtra(EXTRA_STORY, story)
-            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
-            context.startActivity(intent)
+        fun playStory(context: Context?, story: StoryModel, guestMode: Boolean = false) {
+            context?.let {
+                val intent = Intent(context, SingleStoryActivity::class.java)
+                intent.putExtra(EXTRA_STORY, story)
+                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
+                it.startActivity(intent)
+            }
         }
 
-        fun playStory(context: Context, entityId: Long, guestMode: Boolean = false) {
-            val intent = Intent(context, SingleStoryActivity::class.java)
-            intent.putExtra(EXTRA_STORY_ID, entityId)
-            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
-            context.startActivity(intent)
+        fun playStory(context: Context?, entityId: Long, guestMode: Boolean = false) {
+            context?.let {
+                val intent = Intent(context, SingleStoryActivity::class.java)
+                intent.putExtra(EXTRA_STORY_ID, entityId)
+                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
+                it.startActivity(intent)
+            }
         }
     }
 
