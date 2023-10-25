@@ -111,7 +111,8 @@ class ProfileActivity : BaseActivity() {
                 viewModel.logout()
             }, onNegative = {
                 // just dismiss dialog, do nothing
-            })
+            },
+            true)
     }
 
     private fun initObservers() {

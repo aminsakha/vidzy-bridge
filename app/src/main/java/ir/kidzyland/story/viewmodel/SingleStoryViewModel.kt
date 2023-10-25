@@ -32,6 +32,7 @@ import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toSeconds
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -456,7 +457,7 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun releasePlayer(duration: Long) {
+    fun releasePlayer(duration: String) {
         sendUserStoryInfo(duration)
         dataSourceManager?.release()
         storyPlayer?.release()
@@ -485,8 +486,10 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun sendUserStoryInfo(duration: Long) {
+    fun sendUserStoryInfo(durationText: String) {
+        var duration = 0L
         storyDurationTime = try {
+            duration = durationText.toSeconds()
             storyModel.durationTime?.toLong() ?: duration
 
         } catch (e: java.lang.Exception){

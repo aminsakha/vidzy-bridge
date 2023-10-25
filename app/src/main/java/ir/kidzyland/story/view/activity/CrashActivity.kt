@@ -50,7 +50,9 @@ class CrashActivity : BaseActivity() {
                 this.resetApp()
             }, onNegative = {
                 finish()
-            })
+            },
+            true
+        )
     }
 
 }

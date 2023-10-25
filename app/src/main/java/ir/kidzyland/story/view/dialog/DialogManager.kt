@@ -19,24 +19,24 @@ object DialogManager {
     }
 
     fun showConfirmationDialogNewDesign(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit, closeDialogWhenClickOutside: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialogNewDesign().setValues(message, onPositive, onNegative),
+                ConfirmationDialogNewDesign().setValues(message, onPositive, onNegative,closeDialogWhenClickOutside),
                 "ConfirmationDialogFragment"
             )
         }
     }
 
     fun showConfirmationDialog(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit, closeDialogWhenClickOutside: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(message, onPositive, onNegative),
+                ConfirmationDialog().setValues(message, onPositive, onNegative,closeDialogWhenClickOutside),
                 "ConfirmationDialogFragment"
             )
         }
@@ -48,12 +48,13 @@ object DialogManager {
         description: String?,
         features: MutableList<String>,
         onPositive: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
+                UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss,closeDialogWhenClickOutside),
                 "UpdateAppDialogFragment"
             )
         }
@@ -80,6 +81,8 @@ object DialogManager {
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
+        closeDialogWhenClickOutside: Boolean
+
     ): StoryDetailsDialog? {
         context?.let {
             val storyDetailsDialog = StoryDetailsDialog()
@@ -93,6 +96,7 @@ object DialogManager {
                     onFavClick = onFavClick,
                     onShareClick = onShareClick,
                     onOpenClick = onOpenClick,
+                    closeDialogWhenClickOutside = closeDialogWhenClickOutside
                 ),
                 "StoryDetailsDialogFragment"
             )

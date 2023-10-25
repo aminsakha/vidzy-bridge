@@ -71,7 +71,8 @@ class DownloadActivity : BaseActivity() {
                                 viewModel.deleteDownloadedStory(story)
                             }
                         },
-                        onNegative = {}
+                        onNegative = {},
+                        true
                     )
                 })
 

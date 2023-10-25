@@ -46,6 +46,7 @@ class MainActivity : BaseActivity() {
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
         storyDetailsDialog?.dismiss()
         storyDetailsDialog = DialogManager.showStoryDetailsDialog(
@@ -57,6 +58,7 @@ class MainActivity : BaseActivity() {
             onFavClick,
             onShareClick,
             onOpenClick,
+            closeDialogWhenClickOutside = closeDialogWhenClickOutside
         )
     }
 
@@ -371,7 +373,8 @@ class MainActivity : BaseActivity() {
                             viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
                         else
                             viewModel.sendGuestOpenLoginPageFromStoryEvent(entityId, title)
-                    }
+                    },
+                    closeDialogWhenClickOutside = true
                 )
             }
         }
@@ -400,7 +403,8 @@ class MainActivity : BaseActivity() {
                     onDismiss = {
                         if (updateModel.isForceUpdate)
                             finish()
-                    }
+                    },
+                    !updateModel.isForceUpdate
                 )
         }
 
