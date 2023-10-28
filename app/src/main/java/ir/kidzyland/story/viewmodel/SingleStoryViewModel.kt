@@ -33,9 +33,13 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.extension.toSeconds
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import toDomain
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -492,7 +496,7 @@ class SingleStoryViewModel @Inject constructor(
             duration = durationText.toSeconds()
             storyModel.durationTime?.toLong() ?: duration
 
-        } catch (e: java.lang.Exception){
+        } catch (e: java.lang.Exception) {
             duration
         }
 
@@ -514,32 +518,44 @@ class SingleStoryViewModel @Inject constructor(
 
     fun isStoryLoading(): Boolean = storyIsLoading.value == true
 
+    private fun storyHasInfo(): Boolean {
+
+        var infoList = arrayListOf(
+            storyModel.author,
+            storyModel.editor,
+            storyModel.translator,
+            storyModel.illustrator,
+            storyModel.soundDesigner,
+            storyModel.aboutStory
+        )
+
+        for (info in infoList)
+            if (!TextUtils.isEmpty(info))
+                return true
+
+        return false
+    }
+
     fun getStoryInfo(): String {
         var info = ""
 
-        storyModel.author?.let {
-            info += "نویسنده: ${storyModel.author}\n"
-        }
-        storyModel.editor?.let {
-            info += "ویراستار: ${storyModel.editor}\n"
-        }
-        storyModel.translator?.let {
-            info += "مترجم: ${storyModel.translator}\n"
-        }
-        storyModel.illustrator?.let {
-            info += "تصویرگر: ${storyModel.illustrator}\n"
-        }
-        storyModel.soundDesigner?.let {
-            info += "طراح صدا و تدوین\u200cگر: ${storyModel.soundDesigner}\n"
-        }
-        storyModel.narrators?.let {
-            info += "گویندگان: ${storyModel.narrators}\n"
-        }
-        storyModel.aboutStory?.let {
-            info += "\nدرباره قصه: \n${storyModel.aboutStory}"
-        }
+        info += checkAndAddInfo("نویسنده:", storyModel.author)
+        info += checkAndAddInfo("ویراستار:", storyModel.editor)
+        info += checkAndAddInfo("مترجم:", storyModel.translator)
+        info += checkAndAddInfo("تصویرگر:", storyModel.illustrator)
+        info += checkAndAddInfo("طراح صدا و تدوین:\u200Cگر:", storyModel.soundDesigner)
+        info += checkAndAddInfo("گویندگان", storyModel.narrators)
+        info += checkAndAddInfo("\nدرباره قصه:", storyModel.aboutStory)
+
         return info
     }
+
+    private fun checkAndAddInfo(title: String, component: String?): String {
+        return if (!TextUtils.isEmpty(component)) {
+            "$title $component\n"
+        } else ""
+    }
+
 
     fun getStory() {
         slideIsLoading.value = true
@@ -554,7 +570,7 @@ class SingleStoryViewModel @Inject constructor(
             }.also {
                 story.value = storyModel
                 showTextIcon.value = (!TextUtils.isEmpty(storyModel.text))
-                showInfoIcon.value = (!TextUtils.isEmpty(getStoryInfo()))
+                showInfoIcon.value = (storyHasInfo())
             }
 
             slideIsLoading.value = false
@@ -564,16 +580,17 @@ class SingleStoryViewModel @Inject constructor(
             viewModelScope.launch {
                 storyIsLoading.value = true
                 Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
-                when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                    slideIsLoading.value = false
-                }) {
+                when (val result =
+                    storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
+                        slideIsLoading.value = false
+                    }) {
                     is Result.Success -> {
                         getStoryError.value = false
                         needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
                         story.value = result.data.toPresentation()
                         showTextIcon.postValue(!TextUtils.isEmpty(result.data.text))
-                        showInfoIcon.postValue(!TextUtils.isEmpty(getStoryInfo()))
+                        showInfoIcon.postValue(storyHasInfo())
                     }
 
                     is Result.Error -> {
@@ -612,7 +629,6 @@ class SingleStoryViewModel @Inject constructor(
                                 streamItem.userToken, streamItem.link, streamItem.size
                             )
                         } else {
-                            Logger.d("Mehdi", "registerStory : updateProgressiveLinkAndResume()")
                             streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
                         }
 
@@ -864,6 +880,6 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun updateUserSliderTimerWaitingCount() {
-       userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
+        userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
     }
 }
