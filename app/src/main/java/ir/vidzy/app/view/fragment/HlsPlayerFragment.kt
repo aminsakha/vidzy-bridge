@@ -510,7 +510,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
             Player.STATE_ENDED -> {
                 videoPlayer?.pause()
-                viewModel.getNextVideo()
+                viewModel.getNextVideo(requireContext())
             }
         }
         Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")

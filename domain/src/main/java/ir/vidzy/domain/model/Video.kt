@@ -20,7 +20,8 @@ data class Video(
     var downloadedBytes: Long? = 0,
     val size: Long? = 0,
     var downloadLink: String? = null,
-    val phoneNumber: String? = null
+    val phoneNumber: String? = null,
+    val downloadId: Int = 0
 ) : Product(), java.io.Serializable
 
 enum class DownloadState(val value: Int) {

@@ -67,6 +67,8 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
+        viewModel.checkProgressiveDownloaderFiles(this)
+
         userAvatar.setTvFocusableChange()
 
         btnShowMore.setVidzyClickListener {

@@ -55,7 +55,7 @@ interface IVideoRepository {
      * Download
      */
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream>
+    suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean>
 
 
     /**

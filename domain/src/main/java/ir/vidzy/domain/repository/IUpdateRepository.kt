@@ -12,4 +12,8 @@ interface IUpdateRepository {
 
     suspend fun setAppParameters(versionName: String, versionCode: Int)
 
+    fun isDeletedProgressiveDownloaderFiles():Boolean
+
+    fun setDeletedProgressiveDownloaderFiles()
+
 }
