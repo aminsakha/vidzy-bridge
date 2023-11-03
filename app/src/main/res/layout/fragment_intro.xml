@@ -40,11 +40,11 @@
         android:id="@+id/description"
         style="@style/Text.Secondary"
         android:layout_width="0dp"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         android:gravity="right"
         android:paddingTop="@dimen/margin_padding_normal"
         android:paddingRight="@dimen/margin_padding_xxLarge"
         android:textColor="@color/white"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
         android:textSize="@dimen/text_size_xxNormal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -54,10 +54,8 @@
 
 
     <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnStartParent"
         style="@style/ShadowLayout.Bottom.Wrap"
         android:elevation="@dimen/cardview_default_elevation"
-        android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.9"
@@ -65,14 +63,28 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="1.01">
 
-        <TextView
-            android:id="@+id/btnStart"
-            style="@style/Button.Primary.square"
+
+        <FrameLayout
+            android:id="@+id/btnStartParent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:shadowColor="@color/black_transparent_25"
+            android:visibility="invisible"
             android:shadowDy="5"
-            android:paddingBottom="4dp"
-            android:shadowRadius="2"
-            android:text="@string/app_intro_done_button" />
+            android:shadowRadius="2">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <TextView
+                android:id="@+id/btnStart"
+                style="@style/ButtonText"
+                android:paddingBottom="4dp"
+                android:text="@string/app_intro_done_button" />
+        </FrameLayout>
+
     </com.gigamole.library.ShadowLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -62,13 +62,25 @@
             app:layout_constraintEnd_toEndOf="@+id/loginContentFrameParent"
             app:layout_constraintStart_toStartOf="@+id/loginContentFrameParent">
 
-            <TextView
+            <FrameLayout
                 android:id="@+id/btnLoginAction"
-                style="@style/Button.Primary.square"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:shadowColor="@color/black_transparent_25"
                 android:shadowDy="5"
-                android:shadowRadius="2"
-                android:text="@string/login_confirm_button" />
+                android:shadowRadius="2">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+                <TextView
+                    android:id="@+id/btnLoginTextView"
+                    style="@style/ButtonText"
+                    android:text="@string/login_confirm_button" />
+            </FrameLayout>
+
         </com.gigamole.library.ShadowLayout>
 
 
@@ -118,7 +130,9 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <include layout="@layout/activity_login_reason" android:visibility="visible" />
+    <include
+        layout="@layout/activity_login_reason"
+        android:visibility="visible" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"

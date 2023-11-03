@@ -36,7 +36,7 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
 import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
-import kotlinx.android.synthetic.main.activity_login_reason.info_btnLoginAction
+import kotlinx.android.synthetic.main.activity_login_reason.btnLoginReason
 import kotlinx.android.synthetic.main.activity_login_reason.loginInfoParent
 
 
@@ -121,7 +121,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 onBackPressed()
             }
 
-            info_btnLoginAction.setStoryClickListener {
+            btnLoginReason.setStoryClickListener {
                 viewModel.sendLoginReasonRegisterClickedEvent(
                     viewModel.getGuestPlayRemainCount(),
                     getGustStoryId(),
@@ -299,25 +299,25 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterMobileFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
+        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_im_new_user)
+        binding.btnLoginTextView.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
+        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        binding.btnLoginTextView.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 
