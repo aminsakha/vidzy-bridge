@@ -154,6 +154,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                 videoPlayer!!.playWhenReady = true
                 binding.exoPlayerView.player = videoPlayer
+                binding.exoPlayerView.keepScreenOn = true
                 videoPlayer!!.addListener(this)
 
             }
