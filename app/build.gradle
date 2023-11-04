@@ -243,6 +243,9 @@ dependencies {
     implementation deps.play_store_review
     implementation deps.play_store_review_ktx
 
+    //downloader
+    implementation deps.fetch
+
 
 }
 

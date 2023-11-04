@@ -13,6 +13,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.deleteFile
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SubscriptionActivity
@@ -20,6 +21,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Film
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
@@ -79,6 +81,34 @@ class MainViewModel @Inject constructor(
 
         //TODO has not been tested , so it was commented.
 //        getUsageSubscriptionStatus()
+    }
+
+    fun checkProgressiveDownloaderFiles(context: Context) {
+        viewModelScope.launch {
+            if (!updateRepositoryUseCases.isDeletedProgressiveDownloaderFiles()) {
+                //todo find and delete files
+                context.filesDir.listFiles()?.let { files ->
+                    for (file in files) {
+                        Logger.d(
+                            "downloadedFile",
+                            "file name is : ${file.name} and size is : ${file.length()}"
+                        )
+                        if (file.isFile && file.length() > 10 * 1024 * 1024) {
+                            try {
+                                context.deleteFile(file.name)
+                            } catch (exception: Exception) {
+                                Logger.d(
+                                    "downloadedFile",
+                                    "delete exception : ${exception.message}"
+                                )
+                            }
+                        }
+                    }
+                    updateRepositoryUseCases.setDeletedProgressiveDownloaderFiles()
+                }
+            }
+        }
+
     }
 
 

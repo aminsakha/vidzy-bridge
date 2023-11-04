@@ -155,7 +155,7 @@
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
     <string name="single_video_is_downloaded">ویدیوی مورد نظر دانلود شد.</string>
-    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n در صفحه دانلودها میتونی وضعیتشو پیگیری کنی. </string>
+    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n برای دیدن جزئیات به صفحه دانلودها برو. </string>
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
     <string name="video_downloaded_is_playing">این کارتون رو دانلود کردی، پس بدون مصرف اینترنت داری تماشا میکنی</string>
@@ -163,9 +163,8 @@
     <string name="single_action_link">لینک تبلیغ</string>
     <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
     <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="single_ads_text">بعد از تبلیغ</string>
-
-
 
 
     <!--Subscription-->
@@ -234,6 +233,8 @@
     <!--download activity-->
     <string name="dialog_download_try_again">تلاش مجدد</string>
     <string name="dialog_download_downloads">تماشای دانلودها</string>
+    <string name="activity_download_remove_impossible">این ویدیو در حال دانلوده، اول متوقفش کن!</string>
+
 
 
     <!--film videos-->
@@ -258,7 +259,8 @@
     <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی، اونم بدون اینترنت؟</string>
 
     <!--foreground service -->
-    <string name="foreground_is_downloading">در حال دانلود …</string>
+    <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
+    <string name="foreground_download_error">دانلود با اشکال مواجه شد.</string>
 
 
     <!--vpn dialog -->

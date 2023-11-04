@@ -1,14 +1,19 @@
 package ir.vidzy.app.viewmodel
 
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.ExoPlayer
+import com.tonyodev.fetch2.Fetch
+import com.tonyodev.fetch2.FetchConfiguration
+import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
@@ -37,7 +42,6 @@ class SingleVideoViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -84,11 +88,11 @@ class SingleVideoViewModel @Inject constructor(
     val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val isVideoExitInDB: MutableLiveData<Boolean> = MutableLiveData()
+    val isVideoExitInDownloadList: MutableLiveData<Boolean> = MutableLiveData()
     val isNotCompletedVideo: MutableLiveData<Boolean> = MutableLiveData()
     val isDownloadedVideo: MutableLiveData<Boolean> = MutableLiveData()
 
-    var videoDownloadLink: MutableLiveData<String?> = MutableLiveData()
+    var isPermitToDownload: MutableLiveData<Boolean> = MutableLiveData()
     var downloadVideoSize: Long = 0
 
     private enum class SingleActivityType { ONLINE, OFFLINE }
@@ -775,28 +779,29 @@ class SingleVideoViewModel @Inject constructor(
     fun getDownloadDetail() {
         viewModelScope.launch(Dispatchers.IO) {
 
-            isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
+//            isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
 
             videoIsLoading.postValue(true)
             when (val result =
-                videoRepositoryUseCase.downloadRequest(videoModel.entityId, 240).also {
-                    videoIsLoading.postValue(false)
-                }) {
+                videoRepositoryUseCase.downloadRequest(videoModel.entityId, BuildConfig.FLAVOR)
+                    .also {
+                        videoIsLoading.postValue(false)
+                    }) {
                 is Result.Success -> {
                     result.data.let {
-                        Log.d(
+/*                        Log.d(
                             "DownloadHelper",
                             "result is : ${it.progressiveLink} ,  ${it.size}  , ${it.videoHash}"
                         )
-                        downloadVideoSize = it.size
-                        videoDownloadLink.postValue(it.progressiveLink)
+                        downloadVideoSize = it.size*/
+                        isPermitToDownload.postValue(it)
 
                     }
                 }
 
                 is Result.Error -> {
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
-                    videoDownloadLink.postValue(null)
+                    isPermitToDownload.postValue(false)
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
@@ -816,27 +821,18 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun saveVideoModel(videoModel: Video) {
-        viewModelScope.launch(Dispatchers.IO) {
-            downloadRepositoryUseCase.saveVideo(videoModel)
-        }
-    }
 
-    fun isVideoExistInDownloadList() {
-        viewModelScope.launch(Dispatchers.IO) {
-            isVideoExitInDB.postValue(downloadRepositoryUseCase.isVideoExist(videoModel.entityId))
-        }
-    }
 
-    fun isExistNotCompletedVideo() {
-        viewModelScope.launch(Dispatchers.IO) {
 
-        }
-    }
-
-    fun isDownloaded(entityId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            isDownloadedVideo.postValue(downloadRepositoryUseCase.isDownloadedVideo(entityId))
+    fun isDownloaded(videoHash: String, fetch: Fetch?) {
+        var isDownloaded = false
+        fetch?.getDownloadsWithStatus(Status.COMPLETED) { downloads ->
+            for (download in downloads) {
+                if (download.extras.getString("videoHash", "") == videoHash) {
+                    isDownloaded = true
+                }
+            }
+            isDownloadedVideo.postValue(isDownloaded)
         }
     }
 
@@ -860,7 +856,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun getNextVideo() {
+    fun getNextVideo(context: Context) {
         when (activityType) {
             SingleActivityType.ONLINE -> {
                 if (isAdVideo) {
@@ -881,13 +877,22 @@ class SingleVideoViewModel @Inject constructor(
             }
 
             SingleActivityType.OFFLINE -> {
-                viewModelScope.launch(Dispatchers.IO) {
-                    downloadRepositoryUseCase.getNextPlayingVideo(videoModel.entityId)?.let {
-                        withContext(Dispatchers.Main) {
-                            setVideo(it.toPresentation())
+                val fetchConfiguration: FetchConfiguration =
+                    FetchConfiguration.Builder(context)
+                        .setDownloadConcurrentLimit(0)
+                        .enableLogging(BuildConfig.DEBUG)
+                        .build()
+
+                val fetch = Fetch.getInstance(fetchConfiguration)
+                fetch.getDownloadsWithStatus(Status.COMPLETED) { downloads ->
+                    for (download in downloads) {
+                        if (download.extras.getString("videoHash", "") != videoModel.videoHash) {
+                            setVideo(download.toDomain().toPresentation())
+                            break
                         }
                     }
                 }
+
             }
         }
     }

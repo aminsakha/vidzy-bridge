@@ -375,13 +375,13 @@ class VideoDataSource @Inject constructor(
      * Download
      */
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int): Result<DownloadStream> {
+    suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> {
         return when (val response =
-            videoApiService.downloadRequest(entityId, videoQuality)) {
+            videoApiService.downloadRequest(entityId, marketType)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     return vidzyPreferences.userToken?.let {
-                        Result.Success(item.toDomain(it))
+                        Result.Success(item)
                     } ?: kotlin.run {
                         Result.Error(Error.NotLoggedIn)
                     }

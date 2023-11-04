@@ -74,9 +74,9 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun downloadRequest(
         entityId: Long,
-        videoQuality: Int
-    ): Result<DownloadStream> {
-        return videoDataSource.downloadRequest(entityId,videoQuality)
+        marketType: String
+    ): Result<Boolean> {
+        return videoDataSource.downloadRequest(entityId,marketType)
     }
 
     override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {

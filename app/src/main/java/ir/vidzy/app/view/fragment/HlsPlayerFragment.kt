@@ -154,6 +154,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                 videoPlayer!!.playWhenReady = true
                 binding.exoPlayerView.player = videoPlayer
+                binding.exoPlayerView.keepScreenOn = true
                 videoPlayer!!.addListener(this)
 
             }
@@ -510,7 +511,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
             Player.STATE_ENDED -> {
                 videoPlayer?.pause()
-                viewModel.getNextVideo()
+                viewModel.getNextVideo(requireContext())
             }
         }
         Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")

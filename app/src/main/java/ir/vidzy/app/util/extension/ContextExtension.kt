@@ -259,7 +259,19 @@ fun Context.giveMarketRate() {
                 }
             }
         }
-    }catch (e:Exception){
+    } catch (e: Exception) {
+    }
+}
+
+/**
+ * foreground service
+ */
+
+fun Context.startDownloadService(intent: Intent) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        startForegroundService(intent)
+    }else{
+        startService(intent)
     }
 }
 

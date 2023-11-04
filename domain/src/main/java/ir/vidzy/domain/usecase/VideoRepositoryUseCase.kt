@@ -63,8 +63,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Download
      */
 
-    suspend fun downloadRequest(entityId: Long, videoQuality: Int) =
-        iVideoRepository.downloadRequest(entityId, videoQuality)
+    suspend fun downloadRequest(entityId: Long, marketType: String) =
+        iVideoRepository.downloadRequest(entityId, marketType)
 
     /**
      * Films
