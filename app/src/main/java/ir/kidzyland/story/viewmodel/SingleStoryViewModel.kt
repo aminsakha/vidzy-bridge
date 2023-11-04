@@ -539,20 +539,20 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryInfo(): String {
         var info = ""
 
-        info += checkAndAddInfo("نویسنده:", storyModel.author)
-        info += checkAndAddInfo("ویراستار:", storyModel.editor)
-        info += checkAndAddInfo("مترجم:", storyModel.translator)
-        info += checkAndAddInfo("تصویرگر:", storyModel.illustrator)
-        info += checkAndAddInfo("طراح صدا و تدوین:\u200Cگر:", storyModel.soundDesigner)
-        info += checkAndAddInfo("گویندگان", storyModel.narrators)
-        info += checkAndAddInfo("\nدرباره قصه:", storyModel.aboutStory)
+        info += checkAndAddInfo("نویسنده: ", storyModel.author)
+        info += checkAndAddInfo("ویراستار: ", storyModel.editor)
+        info += checkAndAddInfo("مترجم: ", storyModel.translator)
+        info += checkAndAddInfo("تصویرگر: ", storyModel.illustrator)
+        info += checkAndAddInfo("طراح صدا و تدوین\u200Cگر: ", storyModel.soundDesigner)
+        info += checkAndAddInfo("گویندگان: ", storyModel.narrators)
+        info += checkAndAddInfo("\nدرباره قصه:\n", storyModel.aboutStory)
 
         return info
     }
 
     private fun checkAndAddInfo(title: String, component: String?): String {
         return if (!TextUtils.isEmpty(component)) {
-            "$title $component\n"
+            "$title$component\n"
         } else ""
     }
 
