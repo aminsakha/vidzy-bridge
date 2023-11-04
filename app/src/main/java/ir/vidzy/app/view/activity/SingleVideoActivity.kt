@@ -488,8 +488,6 @@ class SingleVideoActivity : BaseActivity() {
             if (it)
                 Toaster.message(this, R.string.single_video_video_is_exist, Toast.LENGTH_LONG)
             else {
-                downloadLoading.show()
-                downloadBtn.fade()
                 DialogManager.showConfirmationDialog(
                     this,
                     getString(R.string.single_do_you_want_to_download),
@@ -540,7 +538,7 @@ class SingleVideoActivity : BaseActivity() {
                     )
                 )
 
-                startForegroundService(downloadIntent)
+                applicationContext.startDownloadService(downloadIntent)
             }
         }
 

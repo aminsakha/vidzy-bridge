@@ -27,6 +27,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -154,7 +155,10 @@ class DownloadForegroundService : Service(), FetchListener {
                                 it.getSerializableExtra(DOWNLOAD_VIDEO_MODEL_KEY) as Video
                         } else {
                             fetch?.pause(request.id)
-                            Toaster.message(applicationContext,getString(R.string.single_download_is_added_to_que))
+                            Toaster.message(
+                                applicationContext,
+                                getString(R.string.single_download_is_added_to_que)
+                            )
                         }
                     }
 
@@ -197,7 +201,16 @@ class DownloadForegroundService : Service(), FetchListener {
         return null
     }
 
-    private fun stopDownloadService() {
+    private fun stopDownloadService(withError: Boolean = false) {
+
+        downloadingVideo?.let {
+            EventBus.getDefault()
+                .post(EventBusVideoModel(it.videoHash!!, true))
+        }
+
+        if (withError)
+            Toaster.message(applicationContext, R.string.foreground_download_error)
+
         CoroutineScope(Dispatchers.IO).launch {
             downloadJob?.cancel()
             fetch?.let {
@@ -254,7 +267,10 @@ class DownloadForegroundService : Service(), FetchListener {
         error: Error,
         throwable: Throwable?
     ) {
-        Logger.d("newD", "onError ${throwable?.message} , errorResponse : ${error.httpResponse?.errorResponse} and code : ${error.httpResponse?.code}")
+        Logger.d(
+            "newD",
+            "onError ${throwable?.message} , errorResponse : ${error.httpResponse?.errorResponse} and code : ${error.httpResponse?.code}"
+        )
         error.httpResponse?.let {
             if (it.code == 403) {
                 downloadingVideo?.let {
@@ -280,22 +296,22 @@ class DownloadForegroundService : Service(), FetchListener {
                                     DOWNLOAD_VIDEO_MODEL_KEY,
                                     it
                                 )
-                                startForegroundService(downloadIntent)
+                                applicationContext.startDownloadService(downloadIntent)
                             }
 
                             is Result.Error -> {
                                 Logger.d("newD", "refreshToken is Error")
-                                stopDownloadService()
+                                stopDownloadService(true)
                             }
                         }
                     }
                 }
 
             } else {
-                stopDownloadService()
+                stopDownloadService(true)
             }
         } ?: kotlin.run {
-            stopDownloadService()
+            stopDownloadService(true)
         }
     }
 

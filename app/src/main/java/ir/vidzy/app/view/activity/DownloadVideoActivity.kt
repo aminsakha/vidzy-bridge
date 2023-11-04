@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -25,6 +26,7 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -195,7 +197,7 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
                             video
                         )
 
-                        startForegroundService(downloadIntent)
+                        applicationContext.startDownloadService(downloadIntent)
                     }
 
                     else -> {
@@ -217,14 +219,14 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
                             video
                         )
 
-                        startForegroundService(downloadIntent)
+                        applicationContext.startDownloadService(downloadIntent)
                     }
                 }
             }, onRemoveClick = { video, position ->
                 if (video.downloadState == DownloadState.IS_DOWNLOADING) {
                     Toaster.message(
                         this,
-                        "این ویدیو در حال دانلود است، ابتدا آن را متوقف کنید ! ",
+                        getString(R.string.activity_download_remove_impossible),
                         Toast.LENGTH_LONG
                     )
                     return@DownloadVideoAdapter

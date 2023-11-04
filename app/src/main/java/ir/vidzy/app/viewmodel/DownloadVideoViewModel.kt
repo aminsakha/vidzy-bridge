@@ -75,17 +75,8 @@ class DownloadVideoViewModel @Inject constructor(
     }
 
     fun updateActiveSubscriptionStatus() {
-        viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
-                is Result.Success -> {
-                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
-                }
-
-                is Result.Error -> {
-                    hasPremiumService.value = false
-                }
-            }
-        }
+        hasPremiumService.value =
+            subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
     }
 
 
