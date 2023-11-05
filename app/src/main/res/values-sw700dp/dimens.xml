@@ -18,6 +18,7 @@
 
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_zero">24dp</dimen>
     <dimen name="margin_padding_more_tiny">8dp</dimen>
     <dimen name="margin_padding_tiny">10dp</dimen>
     <dimen name="margin_padding_xTiny">14dp</dimen>
@@ -34,6 +35,7 @@
     <dimen name="margin_padding_xHuge">160dp</dimen>
     <dimen name="margin_padding_xxHuge">170dp</dimen>
     <dimen name="margin_padding_xxxHuge">180dp</dimen>
+    <dimen name="margin_padding_xLarge_app_intro">60dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">20dp</dimen>
