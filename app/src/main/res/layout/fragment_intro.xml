@@ -3,8 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_onboarding">
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        app:srcCompat="@drawable/bg_onboarding" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/image"
@@ -55,13 +60,14 @@
 
     <com.gigamole.library.ShadowLayout
         style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginBottom="@dimen/margin_padding_zero"
         android:elevation="@dimen/cardview_default_elevation"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.9"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="1.01">
+        app:layout_constraintVertical_bias="1.03">
 
 
         <FrameLayout
@@ -69,9 +75,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:shadowColor="@color/black_transparent_25"
-            android:visibility="invisible"
             android:shadowDy="5"
-            android:shadowRadius="2">
+            android:shadowRadius="2"
+            android:visibility="invisible">
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="match_parent"
