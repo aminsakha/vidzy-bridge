@@ -17,6 +17,7 @@
     <dimen name="text_size_huge">32dp</dimen>
 
     <!-- Margin & padding -->
+    <dimen name="margin_padding_zero">0dp</dimen>
     <dimen name="margin_padding_more_tiny">2dp</dimen>
     <dimen name="margin_padding_tiny">4dp</dimen>
     <dimen name="margin_padding_xTiny">6dp</dimen>
@@ -33,6 +34,8 @@
     <dimen name="margin_padding_xHuge">100dp</dimen>
     <dimen name="margin_padding_xxHuge">120dp</dimen>
     <dimen name="margin_padding_xxxHuge">140dp</dimen>
+    <dimen name="margin_padding_xLarge_app_intro">40dp</dimen>
+
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">10dp</dimen>

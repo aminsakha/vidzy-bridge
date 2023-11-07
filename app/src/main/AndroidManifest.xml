@@ -126,7 +126,6 @@
             android:screenOrientation="landscape" />
 
         <service android:name=".util.downloader.DownloadForegroundService" />
-        <service android:name=".util.downloader.PlayForegroundService" />
 
         <!-- firebase -->
         <service

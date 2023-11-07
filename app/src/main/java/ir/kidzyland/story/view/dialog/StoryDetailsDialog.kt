@@ -120,6 +120,13 @@ class StoryDetailsDialog : BaseDialog() {
 
                     storyModel?.let { story ->
                         onOpenClick?.invoke(story.entityId, story.persianName.toString())
+
+                        lifecycleScope.launch {
+                            MusicManager.getInstance().stopStoryTitleSound(false)
+                            delay(TIME_CLICK_DELAY)
+                            btnOpenStoryClicked = false
+                        }
+
                         if (isLogin) {
                             SingleStoryActivity.playStory(activity, story)
                         } else
@@ -128,13 +135,6 @@ class StoryDetailsDialog : BaseDialog() {
                                 finish = true,
                                 notLoginText = getString(R.string.error_not_login_open_story)
                             )
-                        lifecycleScope.launch {
-                            MusicManager.getInstance().stopStoryTitleSound(false)
-                        }
-                        lifecycleScope.launch {
-                            delay(TIME_CLICK_DELAY)
-                            btnOpenStoryClicked = false
-                        }
                     }
                 }
             }

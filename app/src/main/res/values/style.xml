@@ -256,11 +256,29 @@
         <item name="android:maxLines">1</item>
     </style>
 
+    <!--ButtonText-->
+    <style name="ButtonText">
+        <item name="android:layout_height">@dimen/primary_btn_height</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
+        <item name="android:ellipsize">marquee</item>
+        <item name="android:marqueeRepeatLimit">marquee_forever</item>
+        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:fontFamily">@font/yekan_bakh</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
     <style name="Button.Primary">
         <item name="android:background">@drawable/bg_button_primary</item>
     </style>
 
-    <style name="Button.Primary.square">
+    <style name="Button.Square">
         <item name="android:background">@drawable/bg_accept_confirm_dialog</item>
     </style>
 
