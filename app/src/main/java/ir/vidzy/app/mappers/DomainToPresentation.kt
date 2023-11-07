@@ -89,6 +89,10 @@ fun Download.toDomain(): Video {
             DownloadState.IS_DOWNLOADING
         }
 
+        Status.QUEUED->{
+            DownloadState.IS_DOWNLOADING
+        }
+
         Status.COMPLETED -> {
             DownloadState.DOWNLOAD_COMPLETED
         }
