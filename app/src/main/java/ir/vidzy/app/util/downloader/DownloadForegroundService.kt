@@ -138,7 +138,7 @@ class DownloadForegroundService : Service(), FetchListener {
                         "Bearer " + videoRepositoryUseCase.getToken()
                     )
 
-                    fetch?.getDownloadsWithStatus(Status.DOWNLOADING) { downloads ->
+                    fetch?.getDownloadsWithStatus(listOf(Status.DOWNLOADING,Status.QUEUED,Status.ADDED)) { downloads ->
                         fetch!!.enqueue(request, { updatedRequest ->
                             Logger.d("newD", "updatedRequest")
                         }) { error ->
@@ -236,22 +236,22 @@ class DownloadForegroundService : Service(), FetchListener {
 
     // download listener
     override fun onAdded(download: Download) {
-        Logger.d("newD", "onAdded")
+        Logger.d("newD", "onAdded , state : ${download.status}")
         EventBus.getDefault()
             .post(EventBusDownloadModel("name", 0, 0))
     }
 
     override fun onCancelled(download: Download) {
-        Logger.d("newD", "onCancelled")
+        Logger.d("newD", "onCancelled  , state : ${download.status}")
     }
 
     override fun onCompleted(download: Download) {
-        Logger.d("newD", "onCompleted")
+        Logger.d("newD", "onCompleted  , state : ${download.status}")
         stopDownloadService()
     }
 
     override fun onDeleted(download: Download) {
-        Logger.d("newD", "onDeleted")
+        Logger.d("newD", "onDeleted  , state : ${download.status}")
     }
 
     override fun onDownloadBlockUpdated(
@@ -259,7 +259,7 @@ class DownloadForegroundService : Service(), FetchListener {
         downloadBlock: DownloadBlock,
         totalBlocks: Int
     ) {
-        Logger.d("newD", "onDownloadBlockUpdated")
+        Logger.d("newD", "onDownloadBlockUpdated  , state : ${download.status}")
     }
 
     override fun onError(
@@ -316,7 +316,7 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onPaused(download: Download) {
-        Logger.d("newD", "onPaused")
+        Logger.d("newD", "onPaused  , state : ${download.status}")
 
         fetch?.getDownloadsWithStatus(Status.DOWNLOADING) { downloads ->
             if (downloads.isNotEmpty()) {
@@ -351,15 +351,15 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d("newD", "onQueued")
+        Logger.d("newD", "onQueued  , state : ${download.status}")
     }
 
     override fun onRemoved(download: Download) {
-        Logger.d("newD", "onRemoved")
+        Logger.d("newD", "onRemoved   , state : ${download.status}")
     }
 
     override fun onResumed(download: Download) {
-        Logger.d("newD", "onResumed")
+        Logger.d("newD", "onResumed   , state : ${download.status}")
         EventBus.getDefault()
             .post(EventBusDownloadModel("name", 0, 0))
         CoroutineScope(Dispatchers.Main).launch {
@@ -372,7 +372,7 @@ class DownloadForegroundService : Service(), FetchListener {
         downloadBlocks: List<DownloadBlock>,
         totalBlocks: Int
     ) {
-        Logger.d("newD", "onStarted")
+        Logger.d("newD", "onStarted  , state : ${download.status}")
     }
 
     override fun onWaitingNetwork(download: Download) {
