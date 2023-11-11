@@ -66,13 +66,17 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun downloadRequest(entityId: Long, marketType: String) =
         iVideoRepository.downloadRequest(entityId, marketType)
 
+    suspend fun publishDownloadEvent(entityId: Long) =
+        iVideoRepository.publishDownloadEvent(entityId)
+
     /**
      * Films
      */
 
     suspend fun getFilmsBanners() = iVideoRepository.getFilmsBanners()
 
-    suspend fun getAllFilms(filmName:String,page: Int, pageSize: Int) = iVideoRepository.getAllFilms(filmName,page, pageSize)
+    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int) =
+        iVideoRepository.getAllFilms(filmName, page, pageSize)
 
 
     fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()

@@ -102,11 +102,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_VOUCHER_BUTTON = "click_on_voucher_button"
         private const val FIREBASE_CHECK_VOUCHER_SUCCESSFUL = "check_voucher_successful"
         private const val FIREBASE_CHECK_VOUCHER_FAILED = "check_voucher_failed"
-        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL="buying_subscription_is_successful"
-        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL="buying_subscription_is_not_successful"
+        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL =
+            "buying_subscription_is_successful"
+        private const val FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL =
+            "buying_subscription_is_not_successful"
         private const val FIREBASE_CLICK_ON_RELATED_VIDEO = "click_on_related_video"
         private const val FIREBASE_CLICK_ON_YES_UPDATE_DIALOG = "click_on_yes_update_dialog"
         private const val FIREBASE_CLICK_ON_NO_UPDATE_DIALOG = "click_on_yes_update_dialog"
+        private const val FIREBASE_DOWNLOAD_SPEED = "download_speed"
+        private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
+        private const val FIREBASE_DOWNLOAD_COMPLETE = "download_complete"
 
         // AdTrace
         private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
@@ -135,32 +140,53 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
     }
 
-    fun clickOnYesUpdateDialog(){
+    fun sendDownloadSpeed(speed: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, speed)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_SPEED, bundle)
+    }
+
+    fun sendDownloadError(error: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, error)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_SPEED, bundle)
+    }
+
+    fun sendDownloadCompleted(name: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_SPEED, bundle)
+    }
+
+    fun clickOnYesUpdateDialog() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_YES_UPDATE_DIALOG)
     }
 
-    fun clickOnNoUpdateDialog(){
+    fun clickOnNoUpdateDialog() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_NO_UPDATE_DIALOG)
     }
 
-    fun clickOnRelatedVideo(){
+    fun clickOnRelatedVideo() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_RELATED_VIDEO)
     }
 
-    fun buyingSubscriptionIsSuccessful(name: String?, flavor: String){
+    fun buyingSubscriptionIsSuccessful(name: String?, flavor: String) {
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, flavor)
         }
-        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL,bundle)
+        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL, bundle)
     }
 
-    fun buyingSubscriptionIsNotSuccessful(name: String?, flavor: String){
+    fun buyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, flavor)
         }
-        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL,bundle)
+        sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_NOT_SUCCESSFUL, bundle)
     }
 
     fun checkVoucherFailed() {

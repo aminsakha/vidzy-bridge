@@ -402,22 +402,20 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun publishDownloadEvent(entityId: Long): Result<Unit> {
+    suspend fun publishDownloadEvent(entityId: Long) {
         return when (val result = videoApiService.publishDownloadEvent(entityId)) {
             is NetworkResponse.Success -> {
                 Logger.d(
-                    "vidzyDownload",
+                    "newD",
                     "publishDownloadEvent success"
                 )
-                Result.Success(Unit)
             }
 
             else -> {
                 Logger.d(
-                    "vidzyDownload",
+                    "newD",
                     "publishDownloadEvent failed"
                 )
-                Result.Error(Error.Unknown)
             }
         }
     }

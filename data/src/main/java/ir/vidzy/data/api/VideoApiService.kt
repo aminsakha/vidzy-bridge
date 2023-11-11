@@ -190,12 +190,11 @@ interface VideoApiService {
         @Query("marketType") marketType: String
     ): GenericResponse<Boolean>
 
-    @UseGuestToken
     @NeedAuthentication
     @POST("api/product/publishDownloadEvent")
     suspend fun publishDownloadEvent(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<Unit>
+    ): GenericResponse<String>
 
 
     /**

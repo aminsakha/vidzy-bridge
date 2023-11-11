@@ -57,6 +57,8 @@ interface IVideoRepository {
 
     suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean>
 
+    suspend fun publishDownloadEvent(entityId: Long)
+
 
     /**
      * Files path

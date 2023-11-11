@@ -29,6 +29,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -51,9 +52,15 @@ class DownloadForegroundService : Service(), FetchListener {
 
     var downloadJob: Job? = null
 
+    var onProgressCounter = 0
+    var averageSpeed = 0F
+
 
     @Inject
     lateinit var videoRepositoryUseCase: VideoRepositoryUseCase
+
+    @Inject
+    lateinit var eventManager: EventManager
 
     private var fetch: Fetch? = null
 
@@ -138,7 +145,13 @@ class DownloadForegroundService : Service(), FetchListener {
                         "Bearer " + videoRepositoryUseCase.getToken()
                     )
 
-                    fetch?.getDownloadsWithStatus(listOf(Status.DOWNLOADING,Status.QUEUED,Status.ADDED)) { downloads ->
+                    fetch?.getDownloadsWithStatus(
+                        listOf(
+                            Status.DOWNLOADING,
+                            Status.QUEUED,
+                            Status.ADDED
+                        )
+                    ) { downloads ->
                         fetch!!.enqueue(request, { updatedRequest ->
                             Logger.d("newD", "updatedRequest")
                         }) { error ->
@@ -246,7 +259,16 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onCompleted(download: Download) {
+
         Logger.d("newD", "onCompleted  , state : ${download.status}")
+        CoroutineScope(Dispatchers.IO).launch {
+            val entityId = download.extras.getString("entityId", "0").toLong()
+            videoRepositoryUseCase.publishDownloadEvent(entityId)
+        }
+        val name = download.tag
+        name?.let {
+            eventManager.sendDownloadCompleted(it)
+        }
         stopDownloadService()
     }
 
@@ -267,6 +289,7 @@ class DownloadForegroundService : Service(), FetchListener {
         error: Error,
         throwable: Throwable?
     ) {
+        error.throwable?.message?.let { eventManager.sendDownloadError(error = it) }
         Logger.d(
             "newD",
             "onError ${throwable?.message} , errorResponse : ${error.httpResponse?.errorResponse} and code : ${error.httpResponse?.code}"
@@ -332,10 +355,22 @@ class DownloadForegroundService : Service(), FetchListener {
         etaInMilliSeconds: Long,
         downloadedBytesPerSecond: Long
     ) {
+        onProgressCounter++
+        averageSpeed += downloadedBytesPerSecond
+        if (onProgressCounter > 10) {
+            Logger.d(
+                "newD",
+                "onProgress , averageSpeed is :  ${(averageSpeed / (1024 * onProgressCounter)).toInt()} "
+            )
+            eventManager.sendDownloadSpeed((averageSpeed / (1024 * onProgressCounter)).toInt().toString())
+            onProgressCounter = 0
+            averageSpeed = 0F
+        }
         Logger.d(
             "newD",
             "onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}"
         )
+
 
         downloadingVideo?.let {
             updateNotificationManager(
