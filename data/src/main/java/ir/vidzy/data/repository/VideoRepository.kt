@@ -79,6 +79,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.downloadRequest(entityId,marketType)
     }
 
+    override suspend fun publishDownloadEvent(entityId: Long) {
+        videoDataSource.publishDownloadEvent(entityId)
+    }
+
     override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
         return videoDataSource.getFilmsBanners()
     }
