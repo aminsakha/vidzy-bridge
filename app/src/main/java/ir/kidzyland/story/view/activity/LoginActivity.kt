@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.text.SpannableString
+import android.text.TextUtils
 import android.text.style.UnderlineSpan
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -28,6 +29,7 @@ import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
 import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.message
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -35,9 +37,10 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
 import kotlinx.android.synthetic.main.activity_login_reason.btnLoginReason
+import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
 import kotlinx.android.synthetic.main.activity_login_reason.loginInfoParent
+import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 
 
 @AndroidEntryPoint
@@ -237,6 +240,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
+        }
+
+        viewModel.reasonText.observe(this) { loginReasonText ->
+            if (!TextUtils.isEmpty(loginReasonText)) {
+                reasonText.text = loginReasonText.htmlToString()
+            }else{
+                reasonText.text = getString(R.string.login_reason_text)
+            }
         }
     }
 
