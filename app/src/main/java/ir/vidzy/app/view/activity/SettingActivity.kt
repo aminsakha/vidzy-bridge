@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
@@ -14,6 +15,7 @@ import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
@@ -22,12 +24,12 @@ import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.fragment.SettingBaseFragment
 import ir.vidzy.app.view.fragment.SettingReportFragment
 import ir.vidzy.app.view.fragment.SettingChangePasswordFragment
-import ir.vidzy.app.view.fragment.SettingCreatePasswordFragment
 import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
-import ir.vidzy.app.view.fragment.SettingPasswordCreatedFragment
 import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
 import kotlinx.android.synthetic.main.activity_films.filmsLoading
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SettingActivity : AppCompatActivity() {
@@ -108,21 +110,6 @@ class SettingActivity : AppCompatActivity() {
                     showFragment(SettingBaseFragment(), R.id.settingFragmentContainer, true)
                 }
 
-                SettingViewModel.SettingDialogState.CREATE_PASSWORD -> {
-                    showFragment(
-                        SettingCreatePasswordFragment(),
-                        R.id.settingFragmentContainer,
-                        true
-                    )
-                }
-
-                SettingViewModel.SettingDialogState.PASSWORD_CREATED -> {
-                    showFragment(
-                        SettingPasswordCreatedFragment(), R.id.settingFragmentContainer,
-                        true
-                    )
-                }
-
                 SettingViewModel.SettingDialogState.ENTER_PASSWORD -> {
                     showFragment(
                         SettingEnterPasswordFragment(),
@@ -144,7 +131,7 @@ class SettingActivity : AppCompatActivity() {
         }
 
         settingViewModel.settingSaved.observe(this) {
-            finish()
+//            finish()
         }
 
         settingViewModel.errorEvent.observe(this) {
@@ -191,21 +178,27 @@ class SettingActivity : AppCompatActivity() {
         changeSettingState(true)
         settingViewModel.getUserSettings()
 
-        binding.btnConfirm.setVidzyClickListener {
-            settingViewModel.apply {
-                checkAndSaveSettingChanges(this@SettingActivity)
-            }
-        }
+        /*        binding.btnConfirm.setVidzyClickListener {
+                    settingViewModel.apply {
+                        checkAndSaveSettingChanges(this@SettingActivity)
+                    }
+                }*/
 
         binding.btnSetPassword.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnSetPassword)) {
+                discardUserChanges()
                 selectDesiredItem(binding.btnSetPassword)
                 showFragment(SettingChangePasswordFragment(), R.id.settingFragmentHolder)
             }
         }
 
+        binding.btnClose.setVidzyClickListener {
+            finish()
+        }
+
         binding.btnShowReposts.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnShowReposts)) {
+                discardUserChanges()
                 selectDesiredItem(binding.btnShowReposts)
                 showFragment(SettingReportFragment(), R.id.settingFragmentHolder)
             }
@@ -214,6 +207,7 @@ class SettingActivity : AppCompatActivity() {
 
         binding.btnUsageTimer.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnUsageTimer)) {
+                discardUserChanges()
                 selectDesiredItem(binding.btnUsageTimer)
                 showFragment(SettingUsageTimerFragment(), R.id.settingFragmentHolder)
             }
@@ -221,6 +215,14 @@ class SettingActivity : AppCompatActivity() {
 
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
+        }
+    }
+
+    private fun discardUserChanges() {
+        settingViewModel.apply {
+            if (isUserSettingInitialized) {
+                setUserSettingValue(userSetting.copy())
+            }
         }
     }
 
@@ -258,29 +260,26 @@ class SettingActivity : AppCompatActivity() {
         if (!isLoading)
             when (state) {
                 SettingViewModel.SettingState.Success -> {
-                    binding.settingNoData.fade()
+                    binding.settingNoData.gone()
                     binding.iconsScrollView.show()
-                    binding.btnConfirm.show()
                     binding.settingFragmentHolder.show()
                 }
 
                 SettingViewModel.SettingState.Failure -> {
-                    binding.settingNoData.unFade()
+                    binding.settingNoData.show()
                     binding.iconsScrollView.gone()
-                    binding.btnConfirm.gone()
                     binding.settingFragmentHolder.gone()
                 }
             }
         else {
-            binding.settingNoData.fade()
+            binding.settingNoData.gone()
             binding.iconsScrollView.gone()
-            binding.btnConfirm.gone()
             binding.settingFragmentHolder.gone()
         }
     }
 
 
-    fun selectDesiredItem(view: AppCompatImageView) {
+    private fun selectDesiredItem(view: AppCompatImageView) {
         view.setImageResource(pinkIcons[view.id]!!)
         view.setBackgroundResource(R.drawable.setting_selected_item_white)
         currentSelectedItem = view

@@ -13,7 +13,7 @@ interface ISettingRepository {
 
     fun checkSettingPassword(password: String): Boolean
 
-    suspend fun saveSettingChanges(userSetting: UserSetting): Result<String>
+    suspend fun saveSettingChanges(userSetting: UserSetting): Result<UserSetting>
 
     fun getSettingPassword(): String
 

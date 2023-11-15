@@ -24,6 +24,7 @@
         android:layout_marginBottom="@dimen/margin_padding_xTiny"
         android:horizontalSpacing="6dp"
         android:numColumns="3"
+        android:scrollbarFadeDuration="0"
         android:verticalSpacing="6dp"
         app:layout_constraintBottom_toTopOf="@+id/btnConfirm"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -35,7 +36,7 @@
         style="@style/Button.Primary.NoData"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:fontFamily="@font/pelak_bold"
-        android:text="@string/dialog_setting_ok"
+        android:text="@string/dialog_setting_enter"
         android:textSize="@dimen/text_size_dialog"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="@id/keyboard"
@@ -86,9 +87,9 @@
         android:id="@+id/answerTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxLength="2"
         android:backgroundTint="@color/white"
         android:fontFamily="@font/pelak_bold"
+        android:maxLength="2"
         android:textColor="@color/primary_color"
         android:textSize="@dimen/text_size_xNormal"
         app:layout_constraintLeft_toLeftOf="@id/verticalGuideLine"
@@ -102,30 +103,6 @@
         app:layout_constraintLeft_toLeftOf="@+id/multiplyTextView"
         app:layout_constraintRight_toRightOf="@+id/multiplyTextView"
         app:layout_constraintTop_toBottomOf="@+id/answerTextView" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/passwordImageView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_create_password"
-        android:layout_marginRight="@dimen/margin_padding_xNormal"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/btnConfirm" />
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/setPasswordTextView"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@color/white"
-        android:fontFamily="@font/pelak"
-        android:text="@string/setting_dialog_create_password"
-        android:gravity="right"
-        android:textSize="@dimen/text_size_xNormal"
-        app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
-        app:layout_constraintRight_toLeftOf="@+id/passwordImageView"
-        app:layout_constraintTop_toTopOf="@+id/btnConfirm"
-        app:layout_constraintLeft_toRightOf="@id/verticalGuideLine"/>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

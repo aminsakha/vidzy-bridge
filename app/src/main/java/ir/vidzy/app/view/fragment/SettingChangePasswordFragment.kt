@@ -13,6 +13,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentSettingChangePasswordBinding
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.activity.SettingActivity.Companion.LEAST_SETTING_CHARACTER_LENGTH
 import ir.vidzy.app.viewmodel.SettingViewModel
@@ -114,6 +115,10 @@ class SettingChangePasswordFragment : BaseFragment() {
             }
 
         })
+
+        binding.btnConfirm.setVidzyClickListener {
+            viewModel.checkAndSaveSettingChanges(requireContext())
+        }
     }
 
     private fun initObservers() {

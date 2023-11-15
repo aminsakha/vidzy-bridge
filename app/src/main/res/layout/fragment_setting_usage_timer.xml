@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.44" />
+        app:layout_constraintGuide_percent="0.35" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -36,23 +36,11 @@
         app:layout_constraintRight_toLeftOf="@id/headerBullet"
         app:layout_constraintTop_toTopOf="@id/headerBullet" />
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/usageTimerSwitch"
-        android:layout_width="55dp"
-        android:layout_height="35dp"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:background="@drawable/bg_setting_switch_button"
-        app:layout_constraintBottom_toBottomOf="@id/headerBullet"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="@id/headerBullet"
-        app:thumbTint="@drawable/bg_switch_button_thumb_selector"
-        app:trackTint="@drawable/bg_switch_button_track_selector" />
-
     <TextView
         style="@style/Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginRight="@dimen/margin_padding_normal"
         android:text="@string/activity_setting_usage_timer_description"
         app:layout_constraintRight_toRightOf="parent"
@@ -72,7 +60,7 @@
             android:id="@+id/weeklyReportHolder"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:background="@drawable/bg_edit_texts"
+            android:background="@drawable/bg_view_grey"
             app:layout_constraintTop_toBottomOf="@id/guideline">
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -102,6 +90,8 @@
                 android:max="8"
                 android:min="0"
                 android:progress="4"
+                android:layout_marginLeft="@dimen/margin_padding_xTiny"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
                 android:progressDrawable="@drawable/setting_timer_seekbar"
                 android:thumb="@drawable/setting_timer_seekbar_thumb"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -147,6 +137,19 @@
         android:layout_marginLeft="@dimen/margin_padding_normal"
         app:layout_constraintTop_toTopOf="@+id/wholeUsageTimerTextView"
         app:layout_constraintLeft_toLeftOf="@id/shadowLayout"/>
+
+    <TextView
+        android:id="@+id/btnConfirm"
+        style="@style/Button.Primary.NoData"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:fontFamily="@font/pelak_bold"
+        android:text="@string/dialog_setting_ok"
+        android:textSize="@dimen/text_size_dialog"
+        android:visibility="visible"
+        android:layout_marginBottom="@dimen/margin_padding_xSmall"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -82,17 +82,7 @@
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
 
-        <TextView
-            android:id="@+id/btnConfirm"
-            style="@style/Button.Primary.NoData"
-            android:layout_marginLeft="@dimen/margin_padding_small"
-            android:fontFamily="@font/pelak_bold"
-            android:text="@string/setting_activity_save"
-            android:textSize="@dimen/text_size_dialog"
-            android:visibility="visible"
-            app:layout_constraintBottom_toBottomOf="@id/btnBack"
-            app:layout_constraintTop_toTopOf="@id/btnBack"
-            app:layout_constraintLeft_toRightOf="@id/btnBack" />
+
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/vidzyIcon"
@@ -124,7 +114,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginLeft="@dimen/margin_padding_xSmall"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:background="@drawable/bg_button_white"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -167,6 +157,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
         android:visibility="gone"
         android:background="@color/black_transparent_60"/>
 
@@ -176,6 +168,8 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="@drawable/bg_dialogs_purple"
+        android:clickable="true"
+        android:focusable="true"
         android:padding="@dimen/dialog_stroke_width"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"

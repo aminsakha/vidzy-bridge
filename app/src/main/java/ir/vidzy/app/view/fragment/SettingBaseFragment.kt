@@ -6,15 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.FragmentSettingBaseBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.KeyboardGridViewAdapter
 import ir.vidzy.app.viewmodel.SettingViewModel
 import kotlinx.android.synthetic.main.fragment_setting_base.answerTextView
-import kotlinx.android.synthetic.main.fragment_setting_base.btnConfirm
-import kotlinx.android.synthetic.main.fragment_setting_base.keyboard
-import kotlinx.android.synthetic.main.fragment_setting_base.multiplyTextView
-import kotlinx.android.synthetic.main.fragment_setting_base.setPasswordTextView
 
 
 @AndroidEntryPoint
@@ -26,6 +22,7 @@ class SettingBaseFragment : BaseFragment() {
     var correctAnswer = 0
 
     private lateinit var viewModel: SettingViewModel
+    private lateinit var binding: FragmentSettingBaseBinding
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,10 +33,10 @@ class SettingBaseFragment : BaseFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-
         viewModel = ViewModelProvider(requireActivity()).get(SettingViewModel::class.java)
+        binding = FragmentSettingBaseBinding.inflate(inflater, container, false)
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_setting_base, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -53,12 +50,8 @@ class SettingBaseFragment : BaseFragment() {
         initKeyboard()
         initMultiplicationTable()
 
-        btnConfirm.setVidzyClickListener {
-            viewModel.checkMultiplePassword(answerTextView.text, correctAnswer)
-        }
-
-        setPasswordTextView.setVidzyClickListener {
-            viewModel.setCurrentState(SettingViewModel.SettingDialogState.CREATE_PASSWORD)
+        binding.btnConfirm.setVidzyClickListener {
+            viewModel.checkMultiplePassword(binding.answerTextView.text, correctAnswer)
         }
     }
 
@@ -66,7 +59,7 @@ class SettingBaseFragment : BaseFragment() {
         val firstNumber = getRandomNumber()
         val secondNumber = getRandomNumber()
         correctAnswer = firstNumber * secondNumber
-        multiplyTextView.text = "$firstNumber * $secondNumber = ?"
+        binding.multiplyTextView.text = "$firstNumber * $secondNumber = ?"
 
     }
 
@@ -85,14 +78,14 @@ class SettingBaseFragment : BaseFragment() {
                 removeOneCharacter()
             }
         }
-        keyboard.adapter = adapter
+        binding.keyboard.adapter = adapter
     }
 
     private fun removeOneCharacter() {
-        var text = answerTextView.text.toString()
+        var text = binding.answerTextView.text.toString()
         if (text.isNotEmpty()) {
             text = text.substring(0, text.length - 1);
-            answerTextView.text = text
+            binding.answerTextView.text = text
         }
     }
 

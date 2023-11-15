@@ -23,13 +23,15 @@ class SettingViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     public enum class SettingDialogState {
-        BASE, ENTER_PASSWORD, CREATE_PASSWORD, PASSWORD_CREATED, FORGET_PASSWORD, FINISH
+        BASE, ENTER_PASSWORD, FORGET_PASSWORD, FINISH
     }
 
 
     var currentState: MutableLiveData<SettingDialogState> = MutableLiveData()
 
-    var userSetting: UserSetting? = null
+    lateinit var userSetting: UserSetting
+    val isUserSettingInitialized get() = this::userSetting.isInitialized
+
     val newUserSetting: MutableLiveData<UserSetting> = MutableLiveData()
 
     val passwordIsWrong: MutableLiveData<Boolean> = MutableLiveData()
@@ -49,6 +51,10 @@ class SettingViewModel @Inject constructor(
 
     init {
 //        getUserSetting()
+    }
+
+    fun setUserSettingValue(userSetting: UserSetting) {
+        newUserSetting.value = userSetting
     }
 
 
@@ -74,7 +80,6 @@ class SettingViewModel @Inject constructor(
         setCurrentState(SettingDialogState.BASE)
     }
 
-    //    fun isSetPassword() = false
     fun isSetPassword() = settingRepositoryUseCase.isSetPassword()
 
     private fun getSettingPassword() = settingRepositoryUseCase.getSettingPassword()
@@ -116,7 +121,7 @@ class SettingViewModel @Inject constructor(
                 setting = UserSetting(null, null, null, password)
             }
             newUserSetting.value = setting
-            saveSettingChanges(true)
+            saveSettingChanges(newUserSetting.value!!)
         } else {
             errorEvent.value = ErrorEvent("عدم تطابق رمز عبور و تکرار رمز عبور")
         }
@@ -175,38 +180,30 @@ class SettingViewModel @Inject constructor(
                 } else {
                     checkPasswordValidation(context, newPassword, confirmNewPassword, null)
                 }
+
+                val setting = newUserSetting.value
+                setting?.password = newPassword
+                newUserSetting.value = setting
+                saveSettingChanges(newUserSetting.value!!)
             }
         } catch (e: Exception) {
             errorEvent.value = ErrorEvent(text = e.message.toString())
         }
 
-        if (newPassword.isNotEmpty() && newPassword == confirmNewPassword) {
-            val setting = newUserSetting.value
-            setting?.password = newPassword
-            newUserSetting.value = setting
-        }
 
-        saveSettingChanges(false)
     }
 
-    private fun saveSettingChanges(isDialogState: Boolean) {
+    fun saveSettingChanges(userSetting: UserSetting) {
         startLoading()
 
         viewModelScope.launch {
-            when (val result =
-                newUserSetting.value?.let {
-                    settingRepositoryUseCase.saveSettingChanges(
-                        newUserSetting.value!!
-                    )
-                }) {
+            when (val result = settingRepositoryUseCase.saveSettingChanges(userSetting)) {
 
                 is Result.Success -> {
-                    if (isDialogState) {
-                        setCurrentState(SettingDialogState.PASSWORD_CREATED)
-                    }
                     errorEvent.value = ErrorEvent(textRes = R.string.setting_activity_changes_saved)
                     settingSaved.value = true
                     stopLoading()
+                    this@SettingViewModel.userSetting = result.data
                 }
 
                 else -> {
@@ -228,10 +225,11 @@ class SettingViewModel @Inject constructor(
     }
 
     fun settingHasChanges(): Boolean {
-        return if (newUserSetting.value != null && userSetting != null)
-            return newUserSetting.value!! != userSetting
-        else
-            false
+        /*        return if (newUserSetting.value != null && userSetting != null)
+                    return newUserSetting.value!! != userSetting
+                else
+                    false*/
+        return true
     }
 
     fun getUsedUsageTime() = settingRepositoryUseCase.getUsedUsageTime()

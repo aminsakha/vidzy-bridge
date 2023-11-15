@@ -62,6 +62,9 @@ class SettingReportFragment : BaseFragment() {
 
     private fun initViews() {
 
+        binding.monthlyTextView.isSelected = true
+        binding.weeklyTextView.isSelected = true
+
         binding.reportSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 binding.reportSwitch.setBackgroundResource(R.drawable.bg_switch_button_putple)
@@ -117,6 +120,12 @@ class SettingReportFragment : BaseFragment() {
 
             viewModel.newUserSetting.value = setting
 
+        }
+
+        binding.btnConfirm.setVidzyClickListener {
+            viewModel.apply {
+                saveSettingChanges(newUserSetting.value!!)
+            }
         }
 
     }

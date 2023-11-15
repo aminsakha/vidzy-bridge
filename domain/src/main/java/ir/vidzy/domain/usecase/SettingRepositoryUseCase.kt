@@ -20,7 +20,7 @@ class SettingRepositoryUseCase @Inject constructor(
     fun checkSettingPassword(password: String): Boolean =
         iSettingRepository.checkSettingPassword(password)
 
-    suspend fun saveSettingChanges(userSetting: UserSetting): Result<String> =
+    suspend fun saveSettingChanges(userSetting: UserSetting): Result<UserSetting> =
         iSettingRepository.saveSettingChanges(userSetting)
 
     fun getUsedUsageTime(): Long = iSettingRepository.getUsedUsageTime()

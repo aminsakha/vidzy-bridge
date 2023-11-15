@@ -75,8 +75,7 @@ class SettingDataSource @Inject constructor(
     fun checkSettingPassword(password: String): Boolean =
         password == vidzyPreferences.parentPassword
 
-    suspend fun saveSettingChanges(userSetting: UserSetting): Result<String> {
-        Log.d("javad", "saveSettingChanges: ")
+    suspend fun saveSettingChanges(userSetting: UserSetting): Result<UserSetting> {
         return when (val response = settingApiService.saveSettingChanges(
             userSetting.toData()
         )) {
@@ -89,8 +88,7 @@ class SettingDataSource @Inject constructor(
                     } ?: kotlin.run {
                         setUsageTimerStatus(false)
                     }
-
-                    Result.Success(it)
+                    Result.Success(response.body.singleResult.toDomain())
                 } ?: kotlin.run {
                     Result.Error(Error.NotFound)
                 }

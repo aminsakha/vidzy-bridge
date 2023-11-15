@@ -10,6 +10,7 @@ import androidx.appcompat.widget.AppCompatImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 
 class KeyboardGridViewAdapter(
@@ -50,7 +51,7 @@ class KeyboardGridViewAdapter(
         courseTV = convertView!!.findViewById(R.id.numberTextView)
         numberImageView = convertView!!.findViewById(R.id.numberImageView)
         keyboardHolder = convertView!!.findViewById(R.id.keyboardHolder)
-        keyboardHolder.setOnClickListener {
+        keyboardHolder.setVidzyClickListener {
             onClick(courseList[position])
         }
         courseTV.text = courseList[position]

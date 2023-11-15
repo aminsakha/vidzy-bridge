@@ -26,7 +26,7 @@ interface SettingApiService {
     @POST("api/user-setting")
     suspend fun saveSettingChanges(
         @Body settingItem: SettingItem
-    ): GenericResponse<String>
+    ): GenericResponse<SettingItem>
 
 
 }

@@ -271,67 +271,6 @@
 
     </com.gigamole.library.ShadowLayout>
 
-    <!--setting dialog-->
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Large" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Large" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Large" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Large" />
-
-
-    <!--setting dialog-->
-
-    <View
-        android:id="@+id/transparentView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clickable="true"
-        android:visibility="gone"
-        android:background="@color/black_transparent_60"/>
-
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/promotionContent"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/bg_dialogs_purple"
-        android:padding="@dimen/dialog_stroke_width"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline">
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnClose"
-            style="@style/ImageButton"
-            android:padding="@dimen/margin_padding_tiny"
-            app:ib_icon="@drawable/ic_close"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <FrameLayout
-            android:id="@+id/settingFragmentContainer"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!--timer locker-->
     <include

@@ -26,7 +26,7 @@ class SettingRepository @Inject constructor(
         return settingDataSource.checkSettingPassword(password)
     }
 
-    override suspend fun saveSettingChanges(userSetting: UserSetting): Result<String> {
+    override suspend fun saveSettingChanges(userSetting: UserSetting): Result<UserSetting> {
         return settingDataSource.saveSettingChanges(userSetting)
     }
 

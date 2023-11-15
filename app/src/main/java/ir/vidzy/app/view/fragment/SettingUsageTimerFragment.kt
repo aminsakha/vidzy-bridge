@@ -37,6 +37,7 @@ class SettingUsageTimerFragment : BaseFragment() {
         Log.d("fragmentState", "onAttach : UsageTimerFragment , context is : ${getContext()}")
         this.context = getContext()!!
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("fragmentState", "onCreate : UsageTimerFragment")
@@ -67,35 +68,21 @@ class SettingUsageTimerFragment : BaseFragment() {
 
     private fun initViews() {
 
+        prevProgress = viewModel.getWholeUsageTime().div(3600).toInt()
 
-        prevProgress = binding.timerProgressBar.progress
 
-        binding.usageTimerSwitch.setVidzyClickListener {
-            val setting = viewModel.newUserSetting.value
-            if (binding.usageTimerSwitch.isChecked) {
-                setting?.inAppPresenceLimitationHourPerDay = 8
-            } else {
-                setting?.inAppPresenceLimitationHourPerDay = 0
-            }
-            viewModel.newUserSetting.value = setting
+        binding.increaseTimeButton.setVidzyClickListener {
+            val progress = binding.timerProgressBar.progress
+            if (progress < 8)
+                binding.timerProgressBar.progress = progress + 1
         }
 
-        binding.usageTimerSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked) {
-                binding.usageTimerSwitch.setBackgroundResource(R.drawable.bg_switch_button_putple)
-                binding.wholeUsageTimerTextView.show()
-                binding.remainUsageTimerTextView.show()
-                binding.remainUsageTimerHolderTextView.show()
-                binding.wholeUsageTimerTextView.text =
-                    context.getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
-
-            } else {
-                binding.usageTimerSwitch.setBackgroundResource(R.drawable.bg_setting_switch_button)
-                binding.wholeUsageTimerTextView.gone()
-                binding.remainUsageTimerTextView.gone()
-                binding.remainUsageTimerHolderTextView.gone()
-            }
+        binding.decreaseTimeButton.setVidzyClickListener {
+            val progress = binding.timerProgressBar.progress
+            if (progress > 0)
+                binding.timerProgressBar.progress = progress - 1
         }
+
 
         binding.timerProgressBar.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -103,10 +90,24 @@ class SettingUsageTimerFragment : BaseFragment() {
                 if (dif > 0) {
                     binding.decreaseTimeButton.setBackgroundResource(R.drawable.ic_decrease_timer_dark)
                     binding.increaseTimeButton.setBackgroundResource(R.drawable.ic_increase_timer_green)
-                } else {
+                } else if ((dif < 0)) {
                     binding.decreaseTimeButton.setBackgroundResource(R.drawable.ic_decrease_timer_red)
                     binding.increaseTimeButton.setBackgroundResource(R.drawable.ic_increase_timer_dark)
                 }
+
+                seekBar?.let {
+                    prevProgress = it.progress
+                    binding.wholeUsageTimerTextView.text =
+                        context.getString(
+                            R.string.setting_usage_timer_whole_time,
+                            prevProgress.toString()
+                        )
+                    val setting = viewModel.newUserSetting.value
+                    setting?.inAppPresenceLimitationHourPerDay = it.progress
+                    viewModel.newUserSetting.value = setting
+                }
+
+
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {
@@ -114,35 +115,33 @@ class SettingUsageTimerFragment : BaseFragment() {
             }
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                seekBar?.let {
-                    prevProgress = it.progress
-                    binding.wholeUsageTimerTextView.text =
-                        context.getString(R.string.setting_usage_timer_whole_time, prevProgress.toString())
 
-                    if (binding.usageTimerSwitch.isChecked) {
-                        val setting = viewModel.newUserSetting.value
-                        setting?.inAppPresenceLimitationHourPerDay = it.progress
-                        viewModel.newUserSetting.value = setting
-                    }
-                }
             }
 
         })
+
+        binding.btnConfirm.setVidzyClickListener {
+            viewModel.apply {
+                newUserSetting.value?.let {
+                    saveSettingChanges(it)
+                }
+            }
+        }
     }
 
     private fun initObservers() {
 
         viewModel.newUserSetting.observe(requireActivity()) {
-            handleTimerSwitchButton(it.inAppPresenceLimitationHourPerDay)
+            handleTimerUIs(it.inAppPresenceLimitationHourPerDay)
         }
 
     }
 
-    private fun handleTimerSwitchButton(inAppPresenceLimitationHourPerDay: Int?) {
-        val switchIsOff =
+    private fun handleTimerUIs(inAppPresenceLimitationHourPerDay: Int?) {
+        val timerIsOff =
             inAppPresenceLimitationHourPerDay == null || inAppPresenceLimitationHourPerDay == 0
         var remainTime =
-            (viewModel.getWholeUsageTime().toFloat() - viewModel.getUsedUsageTime().toFloat()).div(
+            binding.timerProgressBar.progress - viewModel.getUsedUsageTime().toFloat().div(
                 3600
             )
         val df = DecimalFormat("#.#")
@@ -151,27 +150,17 @@ class SettingUsageTimerFragment : BaseFragment() {
         if (remainTime < 0)
             remainTime = 0F
 
-        context?.let {
+        if (::context.isInitialized) {
             binding.remainUsageTimerTextView.text =
                 context.getString(R.string.setting_usage_timer_remain_time, remainTime.toString())
 
         }
-        if (switchIsOff) {
-            binding.usageTimerSwitch.let {
-                if (it.isChecked) {
-                    it.toggle()
-                }
-            }
+        if (timerIsOff) {
             binding.wholeUsageTimerTextView.gone()
             binding.remainUsageTimerTextView.gone()
             binding.remainUsageTimerHolderTextView.gone()
             binding.timerProgressBar.progress = 0
         } else {
-            binding.usageTimerSwitch.let {
-                if (!it.isChecked) {
-                    it.toggle()
-                }
-            }
             binding.wholeUsageTimerTextView.show()
             binding.remainUsageTimerTextView.show()
             binding.remainUsageTimerHolderTextView.show()
