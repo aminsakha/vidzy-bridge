@@ -466,25 +466,6 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        // download
-        downloadBtn.setVidzyClickListener {
-            Log.d("downloadVideoFile", "setVidzyClickListener ")
-            viewModel.apply {
-                sendClickOnDownloadIcon(videoModel.title)
-            }
-            if (!viewModel.isLoggedIn()) {
-                showLoginActivity(true)
-                return@setVidzyClickListener
-            }
-            DialogManager.showConfirmationDialog(
-                this,
-                getString(R.string.single_do_you_want_to_download),
-                onPositive = {
-                    viewModel.isVideoExistInDownloadList()
-                },
-                onNegative = {})
-        }
-
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
                 if (it.isNotEmpty()) {

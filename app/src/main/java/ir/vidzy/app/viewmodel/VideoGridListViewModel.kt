@@ -78,10 +78,6 @@ class VideoGridListViewModel @Inject constructor(
                     characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
                 }
 
-                ActivityType.DOWNLOADED_VIDEOS -> {
-                    downloadRepositoryUseCase.getAllCachedVideo()
-                }
-
                 else -> {
                     videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
                 }
