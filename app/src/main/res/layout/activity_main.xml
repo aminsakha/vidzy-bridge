@@ -104,9 +104,9 @@
                         app:layout_constraintTop_toBottomOf="@+id/btnShowCollection" />
 
                     <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/userFavourites"
+                        android:id="@+id/btnShowDownloads"
+                        app:ib_icon="@drawable/ic_download"
                         style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_not_like"
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/btnShowFilms" />
@@ -117,13 +117,13 @@
                         app:ib_icon="@drawable/ic_search"
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/userFavourites" />
+                        app:layout_constraintTop_toBottomOf="@+id/btnShowDownloads" />
 
                     <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowDownloads"
+                        android:id="@+id/userFavourites"
+                        app:ib_icon="@drawable/ic_not_like"
                         style="@style/ImageButton.MainMenu"
                         android:visibility="visible"
-                        app:ib_icon="@drawable/ic_download"
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/btnShowSearchBox" />
@@ -135,7 +135,7 @@
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowDownloads" />
+                        app:layout_constraintTop_toBottomOf="@+id/userFavourites" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

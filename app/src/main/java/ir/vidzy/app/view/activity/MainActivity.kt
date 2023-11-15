@@ -74,6 +74,8 @@ class MainActivity : BaseActivity() {
 
         viewModel.isVpnConnected(this)
 
+        viewModel.checkProgressiveDownloaderFiles(this)
+
         userAvatar.setTvFocusableChange()
 
         btnShowMore.setVidzyClickListener {

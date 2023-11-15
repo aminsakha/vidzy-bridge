@@ -13,4 +13,9 @@ class UpdateRepositoryUseCases @Inject constructor(private val iUpdateRepository
     suspend fun setAppParameters(versionName: String, versionCode: Int) =
         iUpdateRepository.setAppParameters(versionName, versionCode)
 
+    fun isDeletedProgressiveDownloaderFiles():Boolean =
+        iUpdateRepository.isDeletedProgressiveDownloaderFiles()
+
+    fun setDeletedProgressiveDownloaderFiles() = iUpdateRepository.setDeletedProgressiveDownloaderFiles()
+
 }

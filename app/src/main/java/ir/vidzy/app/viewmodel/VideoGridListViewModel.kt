@@ -12,7 +12,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
-import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -23,7 +22,6 @@ class VideoGridListViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val characterRepositoryUseCase: CharacterRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 

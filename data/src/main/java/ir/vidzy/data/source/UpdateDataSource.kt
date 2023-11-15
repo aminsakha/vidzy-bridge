@@ -121,4 +121,10 @@ class UpdateDataSource @Inject constructor(
     }
 
 
+    fun isDeletedProgressiveDownloaderFiles() = vidzyPreferences.isDeletedProgressiveDownloaderFiles
+
+    fun setDeletedProgressiveDownloaderFiles() {
+        vidzyPreferences.isDeletedProgressiveDownloaderFiles = true
+    }
+
 }

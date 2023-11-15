@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 2
+def versionMinor = 3
 def versionPatch = 0
 def versionDebug = 0
 
@@ -246,6 +246,9 @@ dependencies {
     //play store review
     implementation deps.play_store_review
     implementation deps.play_store_review_ktx
+
+    //downloader
+    implementation deps.fetch
 
 
 

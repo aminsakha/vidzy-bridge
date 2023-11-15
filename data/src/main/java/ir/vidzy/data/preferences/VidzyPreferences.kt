@@ -70,6 +70,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         //support number
         private const val PREF_SUPPORT_NUMBER = "Pref_support_number"
+
+        // progressive downloader files
+        private const val PREF_PROGRESSIVE_DOWNLOADER = "Pref_progressive_downloader"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -352,6 +355,17 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(PREF_SUPPORT_NUMBER, value)
         }
+
+    /**
+     * progressive downloader
+     */
+
+    var isDeletedProgressiveDownloaderFiles: Boolean
+        get() = sharedPreferences.getBoolean(PREF_PROGRESSIVE_DOWNLOADER, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_PROGRESSIVE_DOWNLOADER, value)
+        }
+
 
 
     /**
