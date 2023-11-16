@@ -111,6 +111,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_NO_UPDATE_DIALOG = "click_on_no_update_dialog"
         private const val FIREBASE_DOWNLOAD_SPEED = "download_speed"
         private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
+        private const val FIREBASE_DOWNLOAD_START = "download_start"
         private const val FIREBASE_DOWNLOAD_COMPLETE = "download_complete"
         private const val FIREBASE_SUCCESS_OTP_EVENT = "success_confirm_otp"
         private const val FIREBASE_GET_CHILDREN = "success_get_children"
@@ -146,6 +147,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
     }
 
+    fun sendDownloadStart(title: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_START, bundle)
+    }
     fun sendSuccessOtp() {
         sendFirebaseEvent(FIREBASE_SUCCESS_OTP_EVENT)
     }

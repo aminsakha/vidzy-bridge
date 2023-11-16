@@ -694,6 +694,12 @@ class SingleVideoViewModel @Inject constructor(
      * send events
      */
 
+    fun sendStartDownloadVideo() {
+        if (::videoModel.isInitialized) {
+            eventManager.sendDownloadStart(videoModel.title)
+        }
+    }
+
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
@@ -913,6 +919,5 @@ class SingleVideoViewModel @Inject constructor(
         super.onCleared()
         skippTimer?.cancel()
     }
-
 
 }

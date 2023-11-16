@@ -536,6 +536,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
 
             if (isPermitToDownload) {
+
+                viewModel.sendStartDownloadVideo()
+
                 Logger.d("download link is :  $isPermitToDownload")
                 downloadLoading.gone()
                 downloadBtn.unFade()
