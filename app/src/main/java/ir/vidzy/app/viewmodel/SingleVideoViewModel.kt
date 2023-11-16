@@ -17,6 +17,7 @@ import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SingleVideoActivity
@@ -784,8 +785,6 @@ class SingleVideoViewModel @Inject constructor(
     fun getDownloadDetail() {
         viewModelScope.launch(Dispatchers.IO) {
 
-//            isNotCompletedVideo.postValue(downloadRepositoryUseCase.isExistNotCompletedVideo())
-
             videoIsLoading.postValue(true)
             when (val result =
                 videoRepositoryUseCase.downloadRequest(videoModel.entityId, BuildConfig.FLAVOR)
@@ -794,13 +793,7 @@ class SingleVideoViewModel @Inject constructor(
                     }) {
                 is Result.Success -> {
                     result.data.let {
-/*                        Log.d(
-                            "DownloadHelper",
-                            "result is : ${it.progressiveLink} ,  ${it.size}  , ${it.videoHash}"
-                        )
-                        downloadVideoSize = it.size*/
                         isPermitToDownload.postValue(it)
-
                     }
                 }
 
@@ -808,16 +801,12 @@ class SingleVideoViewModel @Inject constructor(
                     Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
                     isPermitToDownload.postValue(false)
                     when (result.error) {
-                        Error.NotFound -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-                        }
-
                         Error.AccessDenied -> {
                             needDownloadPremiumService.postValue(true)
                         }
 
                         else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                            errorEvent.postValue(result.error.toEvent())
                         }
                     }
 
@@ -825,8 +814,6 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
     }
-
-
 
 
     fun isDownloaded(videoHash: String, fetch: Fetch?) {

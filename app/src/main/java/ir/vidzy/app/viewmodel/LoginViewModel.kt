@@ -3,7 +3,6 @@ package ir.vidzy.app.viewmodel
 import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -22,7 +21,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -364,7 +362,7 @@ class LoginViewModel @Inject constructor(
             when (val result =
                 authRepositoryUseCase.getParentChildren(parentAccessToken).also { stopLoading() }) {
                 is Result.Success -> {
-                    sendMobileNumberEvent()
+                    sendGetChildrenEvent()
                     if (result.data.isNullOrEmpty()) {
                         username = context.getString(R.string.login_your_child_name)
                         userAvatar = "K7P4I3F2TOD6Y9LY"
@@ -522,6 +520,7 @@ class LoginViewModel @Inject constructor(
                     parentAccessToken = response.data.parentAccessToken
                     response.data
                     getParentChildren(context)
+                    sendSuccessOtpEvent()
                 }
 
                 is Result.Error -> {
@@ -690,4 +689,11 @@ class LoginViewModel @Inject constructor(
         eventManager.clickOnYesUpdateDialog()
     }
 
+    private fun sendSuccessOtpEvent() {
+        eventManager.sendSuccessOtp()
+    }
+
+    private fun sendGetChildrenEvent(){
+        eventManager.sendGetChildren()
+    }
 }
