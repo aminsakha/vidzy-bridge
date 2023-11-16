@@ -29,12 +29,13 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(age: Int, position: Int) {
-            binding.txtAge.text = age.toString()
+
+            binding.txtAge.text = if (age == 11) "+" else age.toString()
+
             if (position == selectedPosition) {
                 binding.txtAge.setBackgroundResource(R.drawable.bg_age_range_selected)
                 binding.txtAge.setTextColor(Color.WHITE)
-            }
-            else {
+            } else {
                 binding.txtAge.setBackgroundResource(R.drawable.bg_age_range)
             }
 
