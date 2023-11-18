@@ -24,7 +24,10 @@ class SettingRepositoryUseCase @Inject constructor(
         iSettingRepository.saveSettingChanges(userSetting)
 
     fun getUsedUsageTime(): Long = iSettingRepository.getUsedUsageTime()
+
     fun getWholeUsageTime(): Long = iSettingRepository.getWholeUsageTime()
+
     fun isPermittedToUseApp(): Boolean = iSettingRepository.isPermittedToUseApp()
+
     fun calculateUsedUsageTime(usageTime: Long) = iSettingRepository.calculateUsedUsageTime(usageTime)
 }

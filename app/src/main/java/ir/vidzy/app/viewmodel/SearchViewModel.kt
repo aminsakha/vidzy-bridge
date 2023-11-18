@@ -28,6 +28,15 @@ class SearchViewModel @Inject constructor(
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
+    enum class SearchButtonMode {
+        VOICE_READY,
+        SEARCH_READY,
+        CLEAR_READY
+    }
+
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+
+
     private var pageNum = 1
     private var hasMoreVideos = true
     private var searchKeyword: String = ""
@@ -36,6 +45,7 @@ class SearchViewModel @Inject constructor(
         stopLoading()
         noVideosFound.value = false
         videos.value = arrayListOf()
+        searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
     private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
@@ -57,7 +67,10 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             when (val response =
                 videoRepositoryUseCase.searchForVideo(page = pageNum, searchKeyword)
-                    .also { stopLoading() }) {
+                    .also {
+                        stopLoading()
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                    }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
@@ -68,6 +81,7 @@ class SearchViewModel @Inject constructor(
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
@@ -78,6 +92,7 @@ class SearchViewModel @Inject constructor(
                                 hasMoreVideos = false
 
                         }
+
                         else -> handleError(response.error)
                     }
                 }
