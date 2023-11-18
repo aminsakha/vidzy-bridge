@@ -5,13 +5,13 @@ import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.StyleSpan
+import java.text.DecimalFormat
 import java.text.NumberFormat
 
 
 fun Long.toCurrency(): String {
-    val numberFormat = NumberFormat.getCurrencyInstance()
-    numberFormat.maximumFractionDigits = 0
-    return numberFormat.format(this).replace("[^0123456789.,]".toRegex(), "")
+    val decFormat = DecimalFormat("###,###")
+    return decFormat.format(this)
 }
 
 fun Int.toCurrency(): String {

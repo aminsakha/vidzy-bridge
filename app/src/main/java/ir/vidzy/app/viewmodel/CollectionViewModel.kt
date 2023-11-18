@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.model.EmptyStateCause
@@ -13,16 +14,20 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.usecase.RateRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val eventManager: EventManager,
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase
-) : BaseViewModel() {
+    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
+    private val rateRepositoryUseCase: RateRepositoryUseCase,
+
+    ) : BaseViewModel() {
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -41,9 +46,13 @@ class CollectionViewModel @Inject constructor(
     private var hasMoreCharacters = true
     private val characterItemsSize = 50
 
+    val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
+
+
 
     init {
         resetData()
+        isUserAllowedToRate()
     }
 
 
@@ -182,5 +191,32 @@ class CollectionViewModel @Inject constructor(
             eventManager.charactersListEndList()
             canSendCharactersListEvent = false
         }
+    }
+
+    /**
+     * Rate
+     */
+
+    private fun isUserAllowedToRate() {
+        viewModelScope.launch {
+            when (val result = rateRepositoryUseCase.isUserAllowedToRate(BuildConfig.FLAVOR)) {
+                is Result.Success -> {
+                    showRateDialog.value = result.data
+                }
+
+                is Result.Error -> {
+                    showRateDialog.value = false
+                    Logger.d(result.error.toString())
+                }
+            }
+        }
+    }
+
+    fun setDontShowDate(){
+        rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
+    }
+
+    fun setRememberMeDate(){
+        rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
     }
 }

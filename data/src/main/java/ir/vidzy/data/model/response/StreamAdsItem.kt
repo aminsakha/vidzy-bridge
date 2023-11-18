@@ -9,6 +9,9 @@ data class StreamAdsItem(
     @SerializedName("skippable")
     val isSkippable: Boolean,
     @SerializedName("link")
-    val actionLink: String?
-
+    val actionLink: String?,
+    val skipAfterInSeconds: Int,
+    val duration: Int,
+    val imageHash: String?,
+    val name: String?
 )

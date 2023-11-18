@@ -9,19 +9,14 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_go_download.*
+import kotlinx.android.synthetic.main.dialog_vpn.btnClose
+import kotlinx.android.synthetic.main.dialog_vpn.dialogParent
 
-class GoDownloadDialog : BaseDialog() {
+class VpnDialog : BaseDialog() {
 
-    private lateinit var onDownloadsAction: () -> Unit
-    private lateinit var onTryAgainAction: () -> Unit
 
     fun setValues(
-        onDownloadsAction: () -> Unit,
-        onTryAgainAction: () -> Unit
-    ): GoDownloadDialog {
-        this.onDownloadsAction = onDownloadsAction
-        this.onTryAgainAction = onTryAgainAction
+    ): VpnDialog {
         return this
     }
 
@@ -30,7 +25,7 @@ class GoDownloadDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_go_download, container)
+        return inflater.inflate(R.layout.dialog_vpn, container)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -45,15 +40,10 @@ class GoDownloadDialog : BaseDialog() {
             }
         }, 200)
 
-        //click listeners
-        btnAction.setVidzyClickListener {
-            onDownloadsAction()
-            dismiss()
-        }
 
 
-        btnTryAgain.setVidzyClickListener {
-            onTryAgainAction()
+
+        btnClose.setVidzyClickListener {
             dismiss()
         }
 

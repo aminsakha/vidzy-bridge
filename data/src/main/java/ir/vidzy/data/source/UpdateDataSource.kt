@@ -41,6 +41,7 @@ class UpdateDataSource @Inject constructor(
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
                     vidzyPreferences.guestToken = it.guestToken
+                    vidzyPreferences.supportNumber = it.supportNumber
                     vidzyPreferences.allowedWatchTimeFilm =
                         (it.allowedWatchTimeFilm / 60).toString()
                     vidzyPreferences.allowedEpisodeNumber = it.allowedEpisodeNumber.toString()
@@ -109,5 +110,11 @@ class UpdateDataSource @Inject constructor(
         vidzyPreferences.appVersion = versionCode
     }
 
+
+    fun isDeletedProgressiveDownloaderFiles() = vidzyPreferences.isDeletedProgressiveDownloaderFiles
+
+    fun setDeletedProgressiveDownloaderFiles() {
+        vidzyPreferences.isDeletedProgressiveDownloaderFiles = true
+    }
 
 }

@@ -18,6 +18,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override fun getSubscriptionTimeEnds(): Long = subscriptionDataSource.getSubscriptionTimeLeft()
 
+    override fun getSubscriptionPlanPercentage(): Int = subscriptionDataSource.getSubscriptionPlanPercentage()
+
     override fun hasSubscription(): Boolean = subscriptionDataSource.hasSubscription()
 
     override suspend fun updateSubscriptionStatus(): Result<Long> =

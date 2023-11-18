@@ -4,30 +4,33 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.checkconnectivity.CheckConnectivityModule
+import com.tonyodev.fetch2.Fetch
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.DownloadRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
 @HiltViewModel
 class DownloadVideoViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : ViewModel() {
 
     val videos: MutableLiveData<List<Video>> = MutableLiveData()
-
-    var downloadingModel: MutableLiveData<Map<String, Int>> = MutableLiveData()
 
     val isInternetConnected: MutableLiveData<Boolean> = MutableLiveData()
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -36,18 +39,12 @@ class DownloadVideoViewModel @Inject constructor(
     lateinit var checkingInternetJob: Job
 
     init {
-        getDownloadVideos()
+//        getDownloadVideos()
     }
 
-    private fun getDownloadVideos() = downloadRepositoryUseCase.invoke().onEach {
-        videos.value = it
-    }.launchIn(viewModelScope)
 
-    fun removeVideo(video: Video) {
-        viewModelScope.launch {
-            val result = downloadRepositoryUseCase.removeVideo(video)
-        }
-    }
+
+
 
     fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
@@ -78,16 +75,8 @@ class DownloadVideoViewModel @Inject constructor(
     }
 
     fun updateActiveSubscriptionStatus() {
-        viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
-                is Result.Success -> {
-                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
-                }
-                is Result.Error -> {
-                    hasPremiumService.value = false
-                }
-            }
-        }
+        hasPremiumService.value =
+            subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
     }
 
 
@@ -109,6 +98,13 @@ class DownloadVideoViewModel @Inject constructor(
 
     fun sendClickOnPauseDownloadingVideo(name: String, mode: String) {
         eventManager.clickOnPauseDownloadedVideo(name, mode)
+    }
+
+    fun getAllDownloadsVideos(fetch: Fetch?) {
+        fetch?.getDownloads { downloads ->
+            Logger.d("newD", "rx list is updated ")
+            videos.value = downloads.map { item -> item.toDomain() }
+        }
     }
 
 }

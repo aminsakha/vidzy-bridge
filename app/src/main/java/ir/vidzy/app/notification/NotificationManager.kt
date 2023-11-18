@@ -130,13 +130,13 @@ object NotificationManager {
         }
     }
 
-    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String) {
+    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String , speed:String) {
         if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
             downloadNotification.setProgress(100, updatedValue, false)
                 .setOnlyAlertOnce(true)
             notificationManager.notify(DAILY_NOTIFICATION_ID, downloadNotification.build());
 
-            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
+            val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB  (${speed} KB/S)"
             downloadNotification.setContentTitle(" $show    $newTitle")
         }
     }

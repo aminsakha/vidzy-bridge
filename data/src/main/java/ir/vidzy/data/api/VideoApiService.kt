@@ -184,18 +184,17 @@ interface VideoApiService {
      */
 
     @NeedAuthentication
-    @GET("api/stream/download-request")
+    @GET("api/stream/download-request/V2")
     suspend fun downloadRequest(
         @Query("entityId") entityId: Long,
-        @Query("videoQuality") videoQuality: Int
-    ): GenericResponse<DownloadItem>
+        @Query("marketType") marketType: String
+    ): GenericResponse<Boolean>
 
-    @UseGuestToken
     @NeedAuthentication
     @POST("api/product/publishDownloadEvent")
     suspend fun publishDownloadEvent(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<Unit>
+    ): GenericResponse<String>
 
 
     /**

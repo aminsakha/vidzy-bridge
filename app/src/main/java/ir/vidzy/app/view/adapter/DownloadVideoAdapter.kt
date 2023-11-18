@@ -65,25 +65,32 @@ class DownloadVideoAdapter(
                     binding.imageViewTransparent.hide()
                     binding.startDownload.setImageResource(R.drawable.ic_play_purple)
                 }
+
                 DownloadState.IS_DOWNLOADING -> {
                     binding.startDownload.setImageResource(R.drawable.ic_pause)
                 }
+
                 DownloadState.IS_PAUSED -> {
                     binding.startDownload.setImageResource(R.drawable.ic_resume_download)
                 }
+
                 DownloadState.HAS_ERROR -> {
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                 }
             }
 
-/*            binding.videoImage.layoutParams.width = itemWidth
-            binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
+            /*            binding.videoImage.layoutParams.width = itemWidth
+                        binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
 
 
             val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)
             binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
 
-            binding.percentTextView.text = "${(percent * 100).roundToInt()} %"
+            val downloaded = video.downloadedBytes!! / (1024 * 1024)
+            val total = video.size!! / (1024 * 1024)
+
+            binding.percentTextView.text =
+                "${(percent * 100).roundToInt()} %  ( ${downloaded}/${total} )MB"
 
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
@@ -98,9 +105,13 @@ class DownloadVideoAdapter(
             }
         }
 
-        fun updateProgressBar(downloadedPercent: Int) {
+        fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {
             binding.downloadingProgressBar.setProgress(downloadedPercent, true)
-            binding.percentTextView.text = "$downloadedPercent  %"
+            binding.percentTextView.text = ""
+            val downloaded = ((downloadedPercent / 100f) * videoSize) / (1024 * 1024)
+            val total = videoSize / (1024 * 1024)
+            binding.percentTextView.text =
+                "$downloadedPercent %  ( ${downloaded.toInt()}/${total.toInt()} )MB"
         }
     }
 

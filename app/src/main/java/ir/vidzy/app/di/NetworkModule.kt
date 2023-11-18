@@ -99,23 +99,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideDownloadApiService(): DownloadApiService {
-        // because of circular dependency, have to create another retrofit instance for refreshing token
-        val okHttpClient = OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-            .build()
-
-        val retrofit = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
-            .client(okHttpClient)
-            .build()
-
-        return retrofit.create(DownloadApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
     fun provideSerialApiService(retrofit: Retrofit): SerialApiService {
         return retrofit.create(SerialApiService::class.java)
     }
@@ -166,6 +149,12 @@ object NetworkModule {
     @Singleton
     fun provideCharacterApiService(retrofit: Retrofit): CharacterApiService {
         return retrofit.create(CharacterApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRateApiService(retrofit: Retrofit): RateApiService {
+        return retrofit.create(RateApiService::class.java)
     }
 
 }

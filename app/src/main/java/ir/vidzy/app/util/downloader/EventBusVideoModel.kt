@@ -1,6 +1,6 @@
 package ir.vidzy.app.util.downloader
 
 data class EventBusVideoModel(
-    val entityId: Long,
+    val videoHash: String,
     val isFinished: Boolean
 )
