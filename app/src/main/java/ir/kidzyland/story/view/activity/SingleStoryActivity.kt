@@ -186,7 +186,7 @@ class SingleStoryActivity : BaseActivity() {
             blurView.clipToOutline = true
             blurView.setupWith(playerParent)
                 .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
-                .setBlurRadius(4f)
+                .setBlurRadius(20f)
                 .setBlurAutoUpdate(true)
 
             retryBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
@@ -219,12 +219,15 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-            // create responsive slider
-            //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
-            val width =
-                resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
+            val displayWidth = resources.displayMetrics.widthPixels
+            val paddingPix =  (displayWidth/3)
+            storiesSlider.setSlidePadding(paddingPix / 2)
+
+            val width = resources.displayMetrics.widthPixels - paddingPix
+            val height = (width / 18) * 9
+
             val params = storiesSlider.layoutParams
-            params.height = (width.roundToInt() / 1.78).roundToInt()
+            params.height = height
             storiesSlider.layoutParams = params
 
             storyTitle.text = viewModel.getStoryTitle()
@@ -923,8 +926,8 @@ class SingleStoryActivity : BaseActivity() {
 
     // resize slider view
     private fun resizeSlider(view: View, showState: Boolean) {
-        var scaleX = 1.1f
-        var scaleY = 1.1f
+        var scaleX = 1.2f
+        var scaleY = 1.2f
         if (showState) {
             scaleX = 1f
             scaleY = 1f

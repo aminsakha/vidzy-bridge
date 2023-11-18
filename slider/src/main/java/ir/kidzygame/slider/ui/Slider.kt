@@ -15,7 +15,7 @@ import ir.kidzygame.slider.ui.adapter.SliderAdapter
 import ir.kidzygame.slider.ui.widget.CarouselEffectTransformer
 import ir.kidzygame.slider.ui.widget.LooperWrapViewPager
 import ir.kidzygame.sliderlibrary.R
-import java.util.*
+import java.util.Random
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
@@ -65,6 +65,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         gravity = Gravity.CENTER
     }
 
+    private var pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
+    private var sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
+
+    fun setSlidePadding(
+        slidePaddingDP: Int
+    ) {
+        sidePadding = slidePaddingDP
+        pagerMargin = sidePadding / 3
+    }
+
     fun addSlides(slideList: List<Slide>) {
         if (slideList.isEmpty()) return
         viewPager = LooperWrapViewPager(context)
@@ -73,10 +83,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
         viewPager.id = viewPagerId
 
-        val pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
+
+
+
         val viewPagerParams =
             LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        viewPagerParams.addRule(ABOVE)
+        viewPagerParams.addRule(CENTER_VERTICAL)
 
         viewPager.layoutParams = viewPagerParams
         viewPager.addOnPageChangeListener(this@Slider)
@@ -84,7 +96,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.clipToPadding = false
         viewPager.pageMargin = pagerMargin
         viewPager.overScrollMode = 2
-        val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
 
@@ -116,6 +127,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 handler.removeCallbacks(this)
                 handler.removeCallbacksAndMessages(null)
             }
+
             ViewPager.SCROLL_STATE_IDLE -> setupTimer()
         }
     }

@@ -60,15 +60,15 @@
             android:scrollbars="vertical">
 
             <TextView
-                android:id="@+id/info_loginContentFrame"
-                style="@style/Text.White.Bold"
+                android:id="@+id/reasonText"
+                style="@style/Text.White"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
                 android:gravity="right"
                 android:lineSpacingExtra="4dp"
                 android:paddingBottom="32dp"
-                android:text="@string/login_info_text"
+                tools:text="@string/login_reason_text"
                 android:textSize="16dp" />
 
         </ScrollView>

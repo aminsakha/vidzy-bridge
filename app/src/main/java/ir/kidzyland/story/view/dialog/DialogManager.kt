@@ -19,24 +19,42 @@ object DialogManager {
     }
 
     fun showConfirmationDialogNewDesign(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit, closeDialogWhenClickOutside: Boolean
+        context: Context?,
+        message: String,
+        onPositive: () -> Unit,
+        onNegative: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialogNewDesign().setValues(message, onPositive, onNegative,closeDialogWhenClickOutside),
+                ConfirmationDialogNewDesign().setValues(
+                    message,
+                    onPositive,
+                    onNegative,
+                    closeDialogWhenClickOutside
+                ),
                 "ConfirmationDialogFragment"
             )
         }
     }
 
     fun showConfirmationDialog(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit, closeDialogWhenClickOutside: Boolean
+        context: Context?,
+        message: String,
+        onPositive: () -> Unit,
+        onNegative: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(message, onPositive, onNegative,closeDialogWhenClickOutside),
+                ConfirmationDialog().setValues(
+                    message,
+                    onPositive,
+                    onNegative,
+                    closeDialogWhenClickOutside
+                ),
                 "ConfirmationDialogFragment"
             )
         }
@@ -54,7 +72,37 @@ object DialogManager {
         context?.let {
             showDialogFragment(
                 context,
-                UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss,closeDialogWhenClickOutside),
+                UpdateAppDialog().setValues(
+                    title,
+                    description,
+                    features,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
+                "UpdateAppDialogFragment"
+            )
+        }
+    }
+
+    fun showEnterAgeDialog(
+        context: Context?,
+        title: String?,
+        hint: String?,
+        onPositive: (age: Int) -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                EnterAgeDialog().setValues(
+                    title,
+                    hint,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
                 "UpdateAppDialogFragment"
             )
         }

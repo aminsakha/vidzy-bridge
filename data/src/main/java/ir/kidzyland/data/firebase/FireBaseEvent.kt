@@ -557,8 +557,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON)
     }
 
-    fun searchStoryEvent(searchWord: String, searchType : SearchType) {
-        Logger.d(ANALYTICS_EVENTS, " :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType")
+    fun searchStoryEvent(searchWord: String, searchType: SearchType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType"
+        )
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType.searchType)

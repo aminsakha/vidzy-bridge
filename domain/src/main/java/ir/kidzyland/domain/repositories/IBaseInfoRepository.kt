@@ -8,4 +8,6 @@ interface IBaseInfoRepository {
 
     suspend fun getPrivacyPolicyContent(): Result<String>
 
+    suspend fun getLoginReasonContent(): Result<String>
+
 }
