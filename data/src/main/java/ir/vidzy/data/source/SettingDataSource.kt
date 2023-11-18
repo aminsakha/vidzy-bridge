@@ -130,10 +130,11 @@ class SettingDataSource @Inject constructor(
 
 
     fun getUsedUsageTime(): Long = vidzyPreferences.usedUsageTime
+
     fun getWholeUsageTime(): Long = vidzyPreferences.wholeUsageTime
 
     fun calculateUsedUsageTime(usageTime: Long) {
-        if (usageTimerIsActive()) {
+        if (usageTimerIsActive() && isPermittedToUseApp()) {
             val usedTime = vidzyPreferences.usedUsageTime
             vidzyPreferences.usedUsageTime = usedTime + usageTime
             vidzyPreferences.lastSaveUsageTimeDate = System.currentTimeMillis() / 1000
