@@ -387,16 +387,18 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             return
         }
 
-        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            requireContext(), getString(R.string.video_qualitySelector),
-            trackSelector as DefaultTrackSelector, videoRenderer
-        )
-        trackSelectionDialogBuilder.setTrackNameProvider {
-            // Override function getTrackName
-            it.height.toString()
+        context?.let {
+            val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
+                requireContext(), it.getString(R.string.video_qualitySelector),
+                trackSelector as DefaultTrackSelector, videoRenderer
+            )
+            trackSelectionDialogBuilder.setTrackNameProvider {
+                // Override function getTrackName
+                it.height.toString()
+            }
+            val trackDialog = trackSelectionDialogBuilder.build()
+            trackDialog.show()
         }
-        val trackDialog = trackSelectionDialogBuilder.build()
-        trackDialog.show()
     }
 
     private fun shakeSkipButton() {
@@ -439,9 +441,15 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                 binding.actionLinkTextView.text = viewModel.hlsStream.value?.let { stream ->
                     stream.advertisement?.tittle?.let {
-                        it.ifEmpty { getString(R.string.single_action_link) }
+                        it.ifEmpty {
+                            context?.let { context ->
+                                context.getString(R.string.single_action_link)
+                            }
+                        }
                     } ?: kotlin.run {
-                        getString(R.string.single_action_link)
+                        context?.let { context ->
+                            context.getString(R.string.single_action_link)
+                        }
                     }
                 }
                 actionImageHash?.let {
