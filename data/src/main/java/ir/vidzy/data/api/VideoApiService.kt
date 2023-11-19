@@ -93,7 +93,7 @@ interface VideoApiService {
      * Search for videos by a name
      */
     @NeedAuthentication
-    @GET("api/product/getAllProducts")
+    @GET("api/product/search")
     suspend fun searchForVideo(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
