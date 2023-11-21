@@ -60,7 +60,7 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-versions.pod_offline_stream = "1.0.3.6-SNAPSHOT"
+versions.pod_offline_stream = "1.0.3.7-SNAPSHOT"
 
 
 //Cache

@@ -340,8 +340,6 @@ class PlayForegroundService : Service(), EventListenerImp {
                 if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
                 else SERVER_ADDRESS_PRODUCTION
             ).setListener(this@PlayForegroundService)
-                .setActivity(BaseActivity())
-
                 .setToken(storyRepositoryUseCase.getToken()).createProgressiveDataSource()
         }
         dataSourceManager?.let {
