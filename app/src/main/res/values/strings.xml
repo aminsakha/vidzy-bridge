@@ -206,6 +206,11 @@
     <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
     <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
     <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
+    <string name="subscription_premium_service_download_and_watch">دانلود و تماشای آفلاین</string>
+    <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
+    <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
+    <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
+
 
 
     <string name="subscription_premium_services_title_">subscription premium services title</string>
