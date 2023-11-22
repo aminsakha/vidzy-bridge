@@ -59,7 +59,8 @@ class FilmsAdapter(
     override fun onViewRecycled(holder: FilmViewHolder) {
         super.onViewRecycled(holder)
 
-        GlideApp.with(context).clear(binding.videoPicture)
+        if (::binding.isInitialized)
+            GlideApp.with(context).clear(binding.videoPicture)
 
     }
 

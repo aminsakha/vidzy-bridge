@@ -10,7 +10,7 @@ import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class CollectionListAdapter (
+class CollectionListAdapter(
     val itemWidth: Int, objects: MutableList<SerialModel>,
     val onClick: (SerialModel) -> Unit,
     val context: Context
@@ -37,8 +37,8 @@ class CollectionListAdapter (
 
     override fun onViewRecycled(holder: SearchVideoViewHolder) {
         super.onViewRecycled(holder)
-
-        GlideApp.with(context).clear(binding.videoPicture)
+        if (::binding.isInitialized)
+            GlideApp.with(context).clear(binding.videoPicture)
     }
 
 
