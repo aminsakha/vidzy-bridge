@@ -10,6 +10,7 @@ import androidx.appcompat.widget.AppCompatImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 
@@ -51,11 +52,13 @@ class KeyboardGridViewAdapter(
         courseTV = convertView!!.findViewById(R.id.numberTextView)
         numberImageView = convertView!!.findViewById(R.id.numberImageView)
         keyboardHolder = convertView!!.findViewById(R.id.keyboardHolder)
+
+        keyboardHolder.setTvFocusableChange()
         keyboardHolder.setVidzyClickListener {
             onClick(courseList[position])
         }
         courseTV.text = courseList[position]
-        if (position==11){
+        if (position == 11) {
             numberImageView.show()
             courseTV.gone()
             numberImageView.setImageResource(R.drawable.ic_back_space)

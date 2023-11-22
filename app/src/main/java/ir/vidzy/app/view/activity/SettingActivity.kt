@@ -16,6 +16,7 @@ import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
@@ -122,6 +123,7 @@ class SettingActivity : AppCompatActivity() {
                     binding.promotionContent.gone()
                     binding.transparentView.gone()
                     removeSystemUi(window)
+                    settingViewModel.getUserSettings()
                 }
             }
         }
@@ -176,14 +178,10 @@ class SettingActivity : AppCompatActivity() {
 
         firstInitialization()
         changeSettingState(true)
-        settingViewModel.getUserSettings()
 
-        /*        binding.btnConfirm.setVidzyClickListener {
-                    settingViewModel.apply {
-                        checkAndSaveSettingChanges(this@SettingActivity)
-                    }
-                }*/
 
+
+        binding.btnSetPassword.setTvFocusableChange()
         binding.btnSetPassword.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnSetPassword)) {
                 discardUserChanges()
@@ -192,10 +190,12 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnClose.setTvFocusableChange()
         binding.btnClose.setVidzyClickListener {
             finish()
         }
 
+        binding.btnShowReposts.setTvFocusableChange()
         binding.btnShowReposts.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnShowReposts)) {
                 discardUserChanges()
@@ -205,6 +205,7 @@ class SettingActivity : AppCompatActivity() {
 
         }
 
+        binding.btnUsageTimer.setTvFocusableChange()
         binding.btnUsageTimer.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnUsageTimer)) {
                 discardUserChanges()
@@ -213,6 +214,7 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnBack.setTvFocusableChange()
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }

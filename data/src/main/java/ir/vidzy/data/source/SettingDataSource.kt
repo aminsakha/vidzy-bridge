@@ -1,6 +1,7 @@
 package ir.vidzy.data.source
 
 import android.util.Log
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.SettingApiService
 import ir.vidzy.data.mappers.toData
 import ir.vidzy.data.mappers.toDomain
@@ -137,16 +138,18 @@ class SettingDataSource @Inject constructor(
         if (usageTimerIsActive() && isPermittedToUseApp()) {
             val usedTime = vidzyPreferences.usedUsageTime
             vidzyPreferences.usedUsageTime = usedTime + usageTime
+            Logger.d("timerLog", "lastSaveUsageTimeDate is :  saved !! ")
             vidzyPreferences.lastSaveUsageTimeDate = System.currentTimeMillis() / 1000
         }
     }
 
-    fun getLastSaveUsageTimeDate() = vidzyPreferences.lastSaveUsageTimeDate
+    private fun getLastSaveUsageTimeDate() = vidzyPreferences.lastSaveUsageTimeDate
 
     fun isPermittedToUseApp(): Boolean {
         val lastSavedTime = getLastSaveUsageTimeDate()
         val currentTime = System.currentTimeMillis() / 1000
         val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.SECONDS)
+        Logger.d("timerLog", "days is :  $days")
         if (days > 0) {
             vidzyPreferences.usedUsageTime = 0
         }

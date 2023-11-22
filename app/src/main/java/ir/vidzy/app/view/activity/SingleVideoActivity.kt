@@ -502,9 +502,9 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
             viewModel.apply { setVideo(videoModel) }
-            downloadBtn.gone()
             downloadLoading.gone()
             if (isDownloaded) {
+                downloadBtn.gone()
                 setPlayingState()
                 Toaster.message(
                     this,
@@ -780,6 +780,8 @@ class SingleVideoActivity : BaseActivity() {
         super.onStop()
         viewModel.pauseVideo()
 
+        if (EventBus.getDefault().isRegistered(this))
+            EventBus.getDefault().unregister(this)
     }
 
     override fun onBackPressed() {
@@ -812,11 +814,11 @@ class SingleVideoActivity : BaseActivity() {
 
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(@NonNull transition: Transition?) {
+            override fun onTransitionStart(transition: Transition?) {
                 removeSystemUi(window)
             }
 
-            override fun onTransitionEnd(@NonNull transition: Transition?) {
+            override fun onTransitionEnd(transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
@@ -844,15 +846,15 @@ class SingleVideoActivity : BaseActivity() {
                 }
             }
 
-            override fun onTransitionCancel(@NonNull transition: Transition?) {
+            override fun onTransitionCancel(transition: Transition?) {
                 // it is not used
             }
 
-            override fun onTransitionPause(@NonNull transition: Transition?) {
+            override fun onTransitionPause(transition: Transition?) {
                 // it is not used
             }
 
-            override fun onTransitionResume(@NonNull transition: Transition?) {
+            override fun onTransitionResume(transition: Transition?) {
                 // it is not used
             }
         })

@@ -20,6 +20,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.domain.model.PromotionType
 import kotlinx.android.synthetic.main.dialog_promotion.*
 import kotlin.math.roundToInt
@@ -77,6 +78,8 @@ class PromotionDialog : BaseDialog() {
     }
 
     private fun initViews() {
+
+        promotionContent.setTvFocusableChange()
         promotionContent.setOnClickListener {
             if (::onOpenLink.isInitialized) {
                 onOpenLink(promotionModel?.link)
@@ -84,6 +87,7 @@ class PromotionDialog : BaseDialog() {
             dismiss()
         }
 
+        btnClose.setTvFocusableChange()
         btnClose.setOnClickListener { dismiss() }
 
         when (promotionModel?.type) {

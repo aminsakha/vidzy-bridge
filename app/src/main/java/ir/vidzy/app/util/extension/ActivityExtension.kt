@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.text.TextUtils
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -21,8 +20,10 @@ import ir.vidzy.app.view.activity.SettingActivity
 import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
-import kotlinx.coroutines.*
-import kotlin.system.exitProcess
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 /**
@@ -188,10 +189,12 @@ fun Activity.disableKeepScreenOn() {
 
 fun Activity.initializeUsageTimerLocker(renewalView: View, exitView: View) {
 
+    renewalView.setTvFocusableChange()
     renewalView.setVidzyClickListener {
         SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
     }
 
+    exitView.setTvFocusableChange()
     exitView.setVidzyClickListener {
         finishAffinity()
     }
