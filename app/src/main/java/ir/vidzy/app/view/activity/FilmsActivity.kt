@@ -64,6 +64,15 @@ class FilmsActivity : BaseActivity() {
         super.onResume()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            GlideApp.get(this).clearMemory()
+        } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+            GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
+        }
+    }
+
     private fun initViews() {
 
         initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
@@ -101,7 +110,7 @@ class FilmsActivity : BaseActivity() {
             itemAnimator = DefaultItemAnimator()
             adapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
                 SingleVideoActivity.showVideo(this@FilmsActivity, film)
-            })
+            }, this@FilmsActivity)
         }
 
         filmsList.addOnScrollListener(object :
@@ -123,7 +132,7 @@ class FilmsActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 usageTimerLockView.show()
-            }else{
+            } else {
                 usageTimerLockView.gone()
             }
         }
