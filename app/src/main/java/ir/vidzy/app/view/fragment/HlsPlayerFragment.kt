@@ -42,7 +42,6 @@ import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
 import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
 import kotlinx.android.synthetic.main.player_control_view.view.exo_play
 import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
-import kotlinx.android.synthetic.main.player_control_view.view.exo_quality
 import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
 import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
 import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
@@ -69,6 +68,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
 
     private var currentPosition: Long? = null
+
+    private var exoQuality: View? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -164,7 +165,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                     showActionLinkButton = false,
                     isSkippable = true
                 )
-                binding.exoPlayerView.exo_quality.gone()
+                exoQuality?.gone()
 
 
                 val file = File(it.filesDir.path)
@@ -310,14 +311,15 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
         viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
             if (isDownloaded)
-                binding.exoPlayerView.exo_quality.gone()
+                exoQuality?.gone()
             else
-                binding.exoPlayerView.exo_quality.show()
+                exoQuality?.show()
         }
 
-        binding.exoPlayerView.exo_quality.setOnClickListener {
+        exoQuality?.setOnClickListener {
             initPopupQuality()
         }
+        binding.exoPlayerView
 
         changeAdsClickableState(false)
         binding.skippButton.setVidzyClickListener {
@@ -346,13 +348,17 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     }
 
     private fun initializeControllerViewsForTv() {
+        exoQuality = activity?.findViewById(R.id.exo_quality)
         exoPlayerView.exo_rew.setTvFocusableChange()
         exoPlayerView.exo_shuffle.setTvFocusableChange()
         exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
         exoPlayerView.exo_play.setTvFocusableChange()
         exoPlayerView.exo_pause.setTvFocusableChange()
         exoPlayerView.exo_ffwd.setTvFocusableChange()
-        exoPlayerView.exo_quality.setTvFocusableChange()
+        if (exoQuality != null) {
+            exoQuality?.setTvFocusableChange()
+            exoQuality?.show()
+        }
 
     }
 
@@ -373,7 +379,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
         var videoRenderer: Int? = null
 
-        if (mappedTrackInfo == null) return else binding.exoPlayerView.exo_quality.visibility =
+        if (mappedTrackInfo == null) return else exoQuality?.visibility =
             View.VISIBLE
 
         for (i in 0 until mappedTrackInfo.rendererCount) {
@@ -383,7 +389,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         }
 
         if (videoRenderer == null) {
-            binding.exoPlayerView.exo_quality.visibility = View.GONE
+            exoQuality?.visibility = View.GONE
             return
         }
 
