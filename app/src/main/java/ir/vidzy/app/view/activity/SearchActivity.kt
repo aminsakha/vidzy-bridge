@@ -101,13 +101,16 @@ class SearchActivity : BaseActivity() {
                 SearchViewModel.SearchButtonMode.VOICE_READY -> {
                     askSpeechInput()
                 }
+
                 SearchViewModel.SearchButtonMode.SEARCH_READY -> {
                     searchForTheWord()
                 }
+
                 else -> {
                     edtSearchFor.text.clear()
                 }
-            }        }
+            }
+        }
 
         edtSearchFor.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus)
@@ -145,10 +148,9 @@ class SearchActivity : BaseActivity() {
         })
     }
 
-    private fun searchForTheWord() {
+    private fun searchForTheWord(searchType: String = "keyboard") {
         edtSearchFor.text.toString().let { word ->
-            viewModel.searchTheWord(word)
-            viewModel.sendClickOnSearchBoxSearchPage(word)
+            viewModel.searchTheWord(word, searchType)
         }
     }
 
@@ -236,7 +238,7 @@ class SearchActivity : BaseActivity() {
             res?.get(0).toString()
             res?.get(0)?.let {
                 edtSearchFor.setText(it)
-                viewModel.searchTheWord(it)
+                viewModel.searchTheWord(it,"voice")
             }
         }
     }

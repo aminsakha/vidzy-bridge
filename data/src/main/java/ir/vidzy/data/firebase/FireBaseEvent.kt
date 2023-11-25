@@ -91,6 +91,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_SEARCH_ICON_HOME_PAGE = "click_on_search_icon_home_page"
         private const val FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE =
             "click_on_search_box_single_page"
+        private const val FIREBASE_VOICE_SEARCH_KEYWORD =
+            "voice_search_keyword"
         private const val FIREBASE_CLICK_ON_YES_PREMIUM_TIME_DIALOG =
             "click_on_yes_premium_time_dialog"
         private const val FIREBASE_CLICK_ON_NO_PREMIUM_TIME_DIALOG =
@@ -242,6 +244,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun clickOnSearchBoxSearchPage(name: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE, bundle)
+    }
+
+    fun sendVoiceSearchKeyWord(name: String){
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_VOICE_SEARCH_KEYWORD, bundle)
     }
 
     fun clickOnSearchIconHomePage() {

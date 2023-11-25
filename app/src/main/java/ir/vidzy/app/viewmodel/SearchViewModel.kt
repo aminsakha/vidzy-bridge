@@ -1,9 +1,11 @@
 package ir.vidzy.app.viewmodel
 
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
@@ -100,7 +102,7 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun searchTheWord(keyword: String) {
+    fun searchTheWord(keyword: String, searchType: String) {
         if (TextUtils.isEmpty(keyword)) {
             searchKeyword = keyword
             clearAdapter.value = true
@@ -118,6 +120,18 @@ class SearchViewModel @Inject constructor(
             noVideosFound.value = false
         }
 
+        when (searchType) {
+            "keyboard" -> {
+                sendClickOnSearchBoxSearchPage(keyword)
+                Logger.d("searchButtonMode", "SEARCH_READY: ")
+            }
+
+            "voice" -> {
+                sendVoiceSearchKeyWord(keyword)
+                Logger.d("searchButtonMode", "VOICE_READY: ")
+            }
+        }
+
         searchForVideos()
     }
 
@@ -133,8 +147,12 @@ class SearchViewModel @Inject constructor(
         eventManager.enterSearchActivity()
     }
 
-    fun sendClickOnSearchBoxSearchPage(name: String) {
+    private fun sendClickOnSearchBoxSearchPage(name: String) {
         eventManager.clickOnSearchBoxSearchPage(name)
+    }
+
+    private fun sendVoiceSearchKeyWord(name: String) {
+        eventManager.sendVoiceSearchKeyWord(name)
     }
 
 
