@@ -250,6 +250,9 @@ dependencies {
     //downloader
     implementation deps.fetch
 
+//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+
+
 
 
 }

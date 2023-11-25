@@ -8,7 +8,7 @@ interface ICrashRepository {
         title: String,
         stacktrace: String,
         appVersion: String,
-        androidVersion: String?,
+        androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit>
