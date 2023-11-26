@@ -59,13 +59,8 @@ class SubscriptionViewModel @Inject constructor(
 
 
     private var lastState: SubscriptionState? = null
-    var voucher = ""
-    var discountPrice = 0
-    var discountPercent = 0F
 
-    var price = 0
-    var tax = 0
-    var total = 0
+
     val voucherIsSet: MutableLiveData<Boolean> = MutableLiveData()
 
 
@@ -107,7 +102,13 @@ class SubscriptionViewModel @Inject constructor(
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
             if (it.isFree()) {
-                payThePrice(false, productId, context, activityResultRegistry)
+                payThePrice(
+                    false,
+                    productId,
+                    context,
+                    activityResultRegistry,
+                    getSelectedPlan()?.voucher
+                )
             } else {
                 changeState(SubscriptionState.SET_VOUCHER)
             }
@@ -169,18 +170,8 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun setSelectedPlan(planId: Long?) {
-        discountPrice = 0
-        selectedPlan = findPrimaryPlan(planId)
-        calculatePrices(discountPercent)
-    }
-
-    private fun findPrimaryPlan(planId: Long?): SubscriptionModel? {
-        subscriptionPlans.value?.forEach {
-            if (it.id == planId)
-                return it
-        }
-        return null
+    fun setSelectedPlan(plan: SubscriptionModel?) {
+        selectedPlan = plan
     }
 
     fun checkVoucher(voucherHash: String) {
@@ -201,11 +192,10 @@ class SubscriptionViewModel @Inject constructor(
                 is Result.Success -> {
                     if (response.data.active) {
                         sendCheckVoucherSuccessful()
-                        voucher = voucherHash
-                        discountPercent = response.data.discountPercentage.toFloat()
                         calculatePricesAfterVoucher(
                             response.data.ignoreSubscriptionPlans,
-                            response.data.discountPercentage.toFloat()
+                            response.data.discountPercentage.toFloat(),
+                            voucherHash
                         )
                         messageEvent.value =
                             MessageEvent(textRes = R.string.subscription_voucher_applied)
@@ -231,24 +221,15 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    private fun calculatePrices(discountPercent: Float = 0F) {
-        selectedPlan?.let {
-            val discount: Int = (it.price * (discountPercent / 100)).toInt()
-            discountPrice = discount
-            price = (it.price - discount)
-            tax = (price * it.taxRate).toInt()
-            total = (price + tax)
-        }
-    }
-
     private fun calculatePricesAfterVoucher(
         ignoreSubscriptionPlans: MutableList<Int>,
-        discountPercent: Float
+        discountPercent: Float,
+        voucherHash: String
     ) {
         val subList = subscriptionPlans.value?.map { it.copy() }
 
         subscriptionPlans.value?.let { subscriptionPlans ->
-            if (ignoreSubscriptionPlans.size < subscriptionPlans.size) {
+            if (ignoreSubscriptionPlans.isNotEmpty() && ignoreSubscriptionPlans.size < subscriptionPlans.size) {
                 subscriptionPlansAfterVoucher.value = subList?.map { item ->
                     var thereIs = false
                     ignoreSubscriptionPlans.forEach { ignoreItem ->
@@ -257,20 +238,24 @@ class SubscriptionViewModel @Inject constructor(
                         }
                     }
                     if (thereIs) {
-                        val discount: Int = (item.price * (discountPercent / 100)).toInt()
-                        val price = (item.price - discount)
+                        val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
+                        val price = (item.price - discountPrice)
                         item.beforeDiscountPrice = item.price
                         item.price = price
+                        item.voucher = voucherHash
+                        item.discountPrice = discountPrice
                     }
                     item.copy()
                 }
             } else {
                 if (ignoreSubscriptionPlans.isEmpty())
                     subscriptionPlansAfterVoucher.value = subList?.map { item ->
-                        val discount: Int = (item.price * (discountPercent / 100)).toInt()
-                        val price = (item.price - discount)
+                        val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
+                        val price = (item.price - discountPrice)
                         item.beforeDiscountPrice = item.price
                         item.price = price
+                        item.voucher = voucherHash
+                        item.discountPrice = discountPrice
                         item.copy()
                     }
             }
@@ -320,7 +305,8 @@ class SubscriptionViewModel @Inject constructor(
         sendLikToParent: Boolean,
         productId: String?,
         context: Context?,
-        activityResultRegistry: ActivityResultRegistry?
+        activityResultRegistry: ActivityResultRegistry?,
+        voucher: String? = ""
     ) {
         if (isLoading())
             return
@@ -330,9 +316,14 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             sendClickOnBuySubscriptionButton()
+            val voucherCode = voucher?.let {
+                it
+            } ?: kotlin.run {
+                ""
+            }
             when (val response = buySubscription.activeSubscriptionPlan(
                 selectedPlan!!,
-                voucher,
+                voucherCode,
                 createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree(), sendLikToParent),
                 sendLikToParent,
                 productId,
@@ -365,11 +356,8 @@ class SubscriptionViewModel @Inject constructor(
 
                 is Result.Error -> {
                     stopLoading()
-                    if (BuildConfig.FLAVOR == SubscriptionActivity.PLAYSTORE_VERSION) {
-                        sendFailedPayments()
-                        handleError(response.error)
-                    }
-
+                    sendFailedPayments()
+                    handleError(response.error)
                 }
             }
         }
@@ -472,54 +460,6 @@ class SubscriptionViewModel @Inject constructor(
         return buySubscription.getCheckMarketPurchaseState()
     }
 
-    /**
-     * Events
-     */
-
-    private fun sendSelectSubscriptionToBuy() {
-        eventManager.selectSubscriptionToBuy()
-    }
-
-    private fun sendFailedPayments() {
-        eventManager.failedPayments()
-    }
-
-    private fun sendSuccessfulPayments() {
-        eventManager.successfulPayments()
-    }
-
-    private fun sendClickOnBuySubscriptionButton() {
-        eventManager.clickOnBuySubscriptionButton()
-    }
-
-    fun sendClickOnSeeSubscriptionsList() {
-        eventManager.clickOnSeeSubscriptionsList()
-    }
-
-    fun sendClickOnSubscriptionPlan(name: String) {
-        eventManager.clickOnSubscriptionPlan(name)
-    }
-
-    private fun sendClickOnVoucherButton() {
-        eventManager.clickOnVoucherButton()
-    }
-
-    private fun sendCheckVoucherSuccessful() {
-        eventManager.checkVoucherSuccessful()
-    }
-
-    private fun sendCheckVoucherFailed() {
-        eventManager.checkVoucherFailed()
-    }
-
-    private fun sendBuyingSubscriptionIsSuccessful(name: String?, flavor: String) {
-        eventManager.buyingSubscriptionIsSuccessful(name, flavor)
-    }
-
-    private fun sendBuyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {
-        eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
-    }
-
     fun getProductId(): String? {
         return selectedPlan?.id.toString()
     }
@@ -575,10 +515,55 @@ class SubscriptionViewModel @Inject constructor(
     }
 
     fun resetVoucherParameters() {
-        voucher = ""
-        discountPrice = 0
-        discountPercent = 0F
         selectedPlan = null
+    }
+
+    /**
+     * Events
+     */
+
+    private fun sendSelectSubscriptionToBuy() {
+        eventManager.selectSubscriptionToBuy()
+    }
+
+    private fun sendFailedPayments() {
+        eventManager.failedPayments()
+    }
+
+    private fun sendSuccessfulPayments() {
+        eventManager.successfulPayments()
+    }
+
+    private fun sendClickOnBuySubscriptionButton() {
+        eventManager.clickOnBuySubscriptionButton()
+    }
+
+    fun sendClickOnSeeSubscriptionsList() {
+        eventManager.clickOnSeeSubscriptionsList()
+    }
+
+    fun sendClickOnSubscriptionPlan(name: String) {
+        eventManager.clickOnSubscriptionPlan(name)
+    }
+
+    private fun sendClickOnVoucherButton() {
+        eventManager.clickOnVoucherButton()
+    }
+
+    private fun sendCheckVoucherSuccessful() {
+        eventManager.checkVoucherSuccessful()
+    }
+
+    private fun sendCheckVoucherFailed() {
+        eventManager.checkVoucherFailed()
+    }
+
+    private fun sendBuyingSubscriptionIsSuccessful(name: String?, flavor: String) {
+        eventManager.buyingSubscriptionIsSuccessful(name, flavor)
+    }
+
+    private fun sendBuyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {
+        eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
     }
 
 

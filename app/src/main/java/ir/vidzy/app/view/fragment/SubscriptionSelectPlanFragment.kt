@@ -105,7 +105,7 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
                     currentState
                     activity?.let {
                         viewModel.sendClickOnSubscriptionPlan(plan.name)
-                        setSelectedPlan(plan.id)
+                        setSelectedPlan(plan)
                         showSetVoucherState(
                             getProductId(),
                             requireContext(),

@@ -255,7 +255,8 @@ class SubscriptionActivity : BaseActivity() {
                         true,
                         "",
                         this,
-                        activityResultRegistry
+                        activityResultRegistry,
+                        viewModel.getSelectedPlan()?.voucher
                     ) // send payment link to the parent's phone
             }
         }

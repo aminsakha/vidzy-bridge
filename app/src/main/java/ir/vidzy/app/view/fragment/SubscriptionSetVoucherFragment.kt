@@ -4,15 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.activity.SubscriptionActivity
-import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.toCurrency
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.btnPayFactor
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.factorHolder
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.lastPriceTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planImage
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planNameTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planPriceTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.voucherPriceHolder
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.voucherTextView
 
 class SubscriptionSetVoucherFragment : BaseFragment() {
 
@@ -51,7 +58,8 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
                     false,
                     "",
                     this,
-                    activityResultRegistry
+                    activityResultRegistry,
+                    viewModel.getSelectedPlan()?.voucher
                 )
             }
         }
@@ -61,25 +69,27 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
         planImage.loadImage(viewModel.getSelectedPlan()?.imageHash)
         planNameTextView.text = viewModel.selectedPlanName()
         planPriceTextView.text = viewModel.getSelectedPlan()?.beforeDiscountPrice?.toCurrency()
-        if (viewModel.discountPrice != 0) {
-            voucherPriceHolder.show()
-            voucherTextView.show()
-            voucherTextView.text =
-                "${viewModel.discountPrice.toCurrency()}"
-        } else {
-            voucherPriceHolder.gone()
-            voucherTextView.gone()
+        viewModel.getSelectedPlan()?.let {
+            if (it.discountPrice != 0) {
+                voucherPriceHolder.show()
+                voucherTextView.show()
+                voucherTextView.text =
+                    it.discountPrice.toCurrency()
+            } else {
+                voucherPriceHolder.gone()
+                voucherTextView.gone()
+            }
+            lastPriceTextView.text = it.price.toCurrency()
         }
 
-        lastPriceTextView.text = viewModel.price.toCurrency()
     }
 
     private fun initObservers() {
-/*        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
-            if (hasChanged) {
-                setPrices()
-            }
-        }*/
+        /*        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
+                    if (hasChanged) {
+                        setPrices()
+                    }
+                }*/
     }
 
 

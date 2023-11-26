@@ -14,7 +14,9 @@ data class SubscriptionModel(
     val myketProductId: String,
     val productId: Long,
     val imageHash: String?,
-    var beforeDiscountPrice: Int
+    var beforeDiscountPrice: Int,
+    var discountPrice:Int=0,
+    var voucher:String? =null
 ) {
     fun isFree(): Boolean = price == 0
 }
