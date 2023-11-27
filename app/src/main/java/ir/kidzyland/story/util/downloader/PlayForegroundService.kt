@@ -221,7 +221,8 @@ class PlayForegroundService : Service(), EventListenerImp {
                     NotificationType.DOWNLOAD,
                     DOWNLOAD_NOTIFICATION_ID.toLong(),
                     1,
-                    getString(R.string.story_is_downloading),
+//                    getString(R.string.story_is_downloading),
+                    "پخش در پس زمینه",
                     "",
                     null,
                     null,
@@ -470,8 +471,13 @@ class PlayForegroundService : Service(), EventListenerImp {
 //    }
 
     override fun onDestroy() {
+       storyPlayer?.stop()
+       storyPlayer?.release()
+
         CoroutineScope(Dispatchers.IO).launch {
-//            storyRepositoryUseCase.cleanDownloadData()
+            delay(100)
+            stopSelf()
+
         }.also {
 //            MainViewModel.isDownloadTableChanged = true
 //            super.onDestroy()

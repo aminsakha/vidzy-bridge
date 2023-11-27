@@ -837,7 +837,13 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        viewModel.releasePlayer(exo_duration.text.toString())
+//        viewModel.releasePlayer(exo_duration.text.toString())
+
+        if ( applicationContext.isMyServiceRunning(
+            PlayForegroundService::class.java)
+        ){
+            stopService(Intent(this, PlayForegroundService::class.java))
+        }
         super.onDestroy()
     }
 
