@@ -25,6 +25,7 @@ class BaseInfoDataSource @Inject constructor(
                     }
                 }
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -45,10 +46,27 @@ class BaseInfoDataSource @Inject constructor(
                     }
                 }
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
 
+    suspend fun getLoginReasonContent(): Result<String> {
+        return when (val response = baseApiService.getLoginReasonContent()) {
+            is NetworkResponse.Success -> {
+                response.body.entity.let {
+                    if (it.fields.content.value.isNotEmpty()) {
+                        Result.Success(it.fields.content.value)
+                    } else {
+                        Result.Error(Error.Empty)
+                    }
+                }
+            }
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 }

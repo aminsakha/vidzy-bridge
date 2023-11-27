@@ -189,7 +189,7 @@ class StoryDetailsActivity : BaseActivity() {
                 if (!btnOpenStoryClicked) {
                     btnOpenStoryClicked = true
 
-                    if (viewModel.canPlayStory()) {
+                    if (viewModel.isUserLoggedIn()) {
                         viewModel.story.value?.let { story ->
                             when (viewModel.openFromPage) {
                                 StoryDetailsViewModel.OpenFromPage.LIST_PAGE -> {
@@ -222,7 +222,7 @@ class StoryDetailsActivity : BaseActivity() {
                     } else {
                         viewModel.sendGuestOpenLoginPageFromStoryEvent()
                         if (viewModel.storyId!=null){
-                            LoginActivity.openActivityWithStoryInfo(this@StoryDetailsActivity,viewModel.storyId!!)
+                            LoginActivity.openActivityWithStoryInfo(this@StoryDetailsActivity,viewModel.story.value!!)
                         }else{
                             showLoginActivity(
                                 true,
@@ -287,7 +287,7 @@ class StoryDetailsActivity : BaseActivity() {
         binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
         binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
 
-        if (!viewModel.canPlayStory()) {
+        if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()
         }
     }

@@ -11,8 +11,8 @@ plugins {
 //app versioning
 def versionMajor = 2
 def versionMinor = 6
-def versionPatch = 0
-def versionDebug = 2
+def versionPatch = 5
+def versionDebug = 4
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -149,7 +149,6 @@ dependencies {
     implementation project(path: ':shadowLayout')
     implementation project(path: ':keyboardvisibility')
     implementation project(path: ':logger')
-
 
     //kotlin
     implementation deps.kotlin

@@ -60,15 +60,15 @@
             android:scrollbars="vertical">
 
             <TextView
-                android:id="@+id/info_loginContentFrame"
-                style="@style/Text.White.Bold"
+                android:id="@+id/reasonText"
+                style="@style/Text.White"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
                 android:gravity="right"
                 android:lineSpacingExtra="4dp"
                 android:paddingBottom="32dp"
-                android:text="@string/login_info_text"
+                tools:text="@string/login_reason_text"
                 android:textSize="16dp" />
 
         </ScrollView>
@@ -86,13 +86,24 @@
         app:layout_constraintStart_toStartOf="@+id/info_loginContentFrameParent"
         app:layout_constraintTop_toBottomOf="@id/info_bottomGuideline">
 
-        <TextView
-            android:id="@+id/info_btnLoginAction"
-            style="@style/Button.Primary.square"
+        <FrameLayout
+            android:id="@+id/btnLoginReason"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:shadowColor="@color/black_transparent_25"
             android:shadowDy="5"
-            android:shadowRadius="2"
-            android:text="@string/login_im_new_user" />
+            android:shadowRadius="2">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <TextView
+                style="@style/ButtonText"
+                android:text="@string/login_im_new_user" />
+        </FrameLayout>
+
     </com.gigamole.library.ShadowLayout>
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -104,12 +115,12 @@
         android:paddingTop="@dimen/margin_padding_xTiny"
         android:paddingRight="@dimen/margin_padding_xLarge"
         android:paddingBottom="@dimen/margin_padding_xTiny"
-        tools:text="پخش قصه بدون ثبت نام (3)"
         android:textSize="@dimen/text_size_xNormal"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/info_bottomGuideline" />
+        app:layout_constraintTop_toTopOf="@+id/info_bottomGuideline"
+        tools:text="پخش قصه بدون ثبت نام (3)" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

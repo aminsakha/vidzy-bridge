@@ -23,13 +23,15 @@ class UpdateAppDialog : BaseDialog() {
     private lateinit var features: MutableList<String>
     private lateinit var onPositive: () -> Unit
     private lateinit var onDismiss: () -> Unit
+    private var closeDialogWhenClickOutside = false
 
     fun setValues(
         title: String?,
         description: String?,
         features: MutableList<String>,
         onPositive: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside : Boolean
     ): UpdateAppDialog {
 
         this.title = title
@@ -37,7 +39,7 @@ class UpdateAppDialog : BaseDialog() {
         this.features = features
         this.onPositive = onPositive
         this.onDismiss = onDismiss
-
+        this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
         return this
     }
 
@@ -84,6 +86,15 @@ class UpdateAppDialog : BaseDialog() {
 
         btnNegative.setStoryClickListener {
             dismiss()
+        }
+
+        dialogParent.setOnClickListener {
+            if (closeDialogWhenClickOutside)
+                dismiss()
+        }
+
+        bgDialogUpdate.setOnClickListener {
+
         }
     }
 

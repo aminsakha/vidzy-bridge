@@ -41,15 +41,14 @@
             android:id="@+id/blurView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:blurOverlayColor="@color/transparent">
+            app:blurOverlayColor="@color/black_transparent_40">
 
             <ir.kidzygame.slider.ui.Slider
                 android:id="@+id/storiesSlider"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginTop="@dimen/single_top_slider_margin"
-                android:layout_marginBottom="@dimen/single_bottom_slider_margin"
                 android:alpha="0"
+                android:layout_gravity="center"
                 android:clickable="true"
                 android:visibility="visible"
                 app:animateIndicators="false"

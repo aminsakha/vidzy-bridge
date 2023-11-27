@@ -154,8 +154,8 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.playStoryFromSearchPageEvent(entityId, persianName)
     }
 
-    fun canPlayStory(): Boolean {
-        return storyRepositoryUseCase.canPlayStory()
+    fun isUserLoggedIn(): Boolean {
+        return profileRepositoryUseCase.isLoggedIn()
     }
 
     fun sendGuestOpenLoginPageFromStoryEvent() {

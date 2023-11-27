@@ -41,24 +41,24 @@ class MainActivity : BaseActivity() {
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
-        canPlay: Boolean,
         isFav: Boolean,
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
         onOpenClick: (Long, String) -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
         storyDetailsDialog?.dismiss()
         storyDetailsDialog = DialogManager.showStoryDetailsDialog(
             this,
             storyModel,
             isLogin,
-            canPlay,
             isFav,
             isDownloaded,
             onFavClick,
             onShareClick,
             onOpenClick,
+            closeDialogWhenClickOutside = closeDialogWhenClickOutside
         )
     }
 
@@ -360,7 +360,6 @@ class MainActivity : BaseActivity() {
                 showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
-                    viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
                     viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
@@ -374,7 +373,8 @@ class MainActivity : BaseActivity() {
                             viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
                         else
                             viewModel.sendGuestOpenLoginPageFromStoryEvent(entityId, title)
-                    }
+                    },
+                    closeDialogWhenClickOutside = true
                 )
             }
         }
@@ -403,7 +403,8 @@ class MainActivity : BaseActivity() {
                     onDismiss = {
                         if (updateModel.isForceUpdate)
                             finish()
-                    }
+                    },
+                    !updateModel.isForceUpdate
                 )
         }
 

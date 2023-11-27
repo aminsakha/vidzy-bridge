@@ -287,10 +287,6 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
-    fun canPlayStory(): Boolean {
-        return storyRepositoryUseCase.canPlayStory()
-    }
-
     fun checkForUpdate() {
         viewModelScope.launch {
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
@@ -336,10 +332,6 @@ class MainViewModel @Inject constructor(
 
     private fun getGustPlayRemainCount(): Int {
         return profileRepositoryUseCase.getGuestPlayLimitCount() - profileRepositoryUseCase.getGuestPlayedStoryCount()
-    }
-
-    fun isGuestAllowedToPlayStory(): Boolean {
-        return getGustPlayRemainCount() > 0
     }
 
     private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {

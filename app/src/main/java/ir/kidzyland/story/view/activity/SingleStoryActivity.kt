@@ -48,8 +48,9 @@ import kotlinx.android.synthetic.main.player_control_view.view.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import java.io.File
-import java.util.*
+import java.util.Timer
 import kotlin.math.roundToInt
 
 
@@ -64,18 +65,22 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY_ID = "story_extra_id"
         private const val EXTRA_GUEST_MODE = "story_extra_guest"
 
-        fun playStory(context: Context, story: StoryModel, guestMode: Boolean = false) {
-            val intent = Intent(context, SingleStoryActivity::class.java)
-            intent.putExtra(EXTRA_STORY, story)
-            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
-            context.startActivity(intent)
+        fun playStory(context: Context?, story: StoryModel, guestMode: Boolean = false) {
+            context?.let {
+                val intent = Intent(context, SingleStoryActivity::class.java)
+                intent.putExtra(EXTRA_STORY, story)
+                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
+                it.startActivity(intent)
+            }
         }
 
-        fun playStory(context: Context, entityId: Long, guestMode: Boolean = false) {
-            val intent = Intent(context, SingleStoryActivity::class.java)
-            intent.putExtra(EXTRA_STORY_ID, entityId)
-            intent.putExtra(EXTRA_GUEST_MODE, guestMode)
-            context.startActivity(intent)
+        fun playStory(context: Context?, entityId: Long, guestMode: Boolean = false) {
+            context?.let {
+                val intent = Intent(context, SingleStoryActivity::class.java)
+                intent.putExtra(EXTRA_STORY_ID, entityId)
+                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
+                it.startActivity(intent)
+            }
         }
     }
 
@@ -162,7 +167,7 @@ class SingleStoryActivity : BaseActivity() {
             blurView.clipToOutline = true
             blurView.setupWith(playerParent)
                 .setBlurAlgorithm(RenderScriptBlur(this@SingleStoryActivity))
-                .setBlurRadius(4f)
+                .setBlurRadius(20f)
                 .setBlurAutoUpdate(true)
 
             retryBlurView.outlineProvider = ViewOutlineProvider.BACKGROUND
@@ -195,12 +200,15 @@ class SingleStoryActivity : BaseActivity() {
                 binding.storyImage.loadStoryImage(createImageUrlFromHash(picture))
             }
 
-            // create responsive slider
-            //********** if you change single_slider_margin in app module , you must change single_slider_margin in slider module ****
-            val width =
-                resources.displayMetrics.widthPixels - 2.2 * resources.getDimension(R.dimen.single_slider_margin)
+            val displayWidth = resources.displayMetrics.widthPixels
+            val paddingPix =  (displayWidth/3)
+            storiesSlider.setSlidePadding(paddingPix / 2)
+
+            val width = resources.displayMetrics.widthPixels - paddingPix
+            val height = (width / 18) * 9
+
             val params = storiesSlider.layoutParams
-            params.height = (width.roundToInt() / 1.78).roundToInt()
+            params.height = height
             storiesSlider.layoutParams = params
 
             storyTitle.text = viewModel.getStoryTitle()
@@ -233,7 +241,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
 
                 if (viewModel.isUserSlides)
-                   viewModel.updateUserSliderTimerWaitingCount()
+                    viewModel.updateUserSliderTimerWaitingCount()
                 else
                     viewModel.isUserSlides = true
 
@@ -263,7 +271,7 @@ class SingleStoryActivity : BaseActivity() {
                             story.entityId,
                             story.persianName.toString()
                         )
-                        viewModel.sendUserStoryInfo(exo_duration.text.toString().toSeconds())
+                        viewModel.sendUserStoryInfo(exo_duration.text.toString())
                         viewModel.setStory(story)
                         viewModel.getStory()
                     })
@@ -625,7 +633,9 @@ class SingleStoryActivity : BaseActivity() {
                                 }
                             })
                     },
-                    onNegative = {})
+                    onNegative = {},
+                    true
+                )
             }
         }
 
@@ -827,7 +837,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-//        viewModel.releasePlayer(exo_duration.text.toString().toSeconds())
+        viewModel.releasePlayer(exo_duration.text.toString())
         super.onDestroy()
     }
 
@@ -933,8 +943,8 @@ class SingleStoryActivity : BaseActivity() {
 
     // resize slider view
     private fun resizeSlider(view: View, showState: Boolean) {
-        var scaleX = 1.1f
-        var scaleY = 1.1f
+        var scaleX = 1.2f
+        var scaleY = 1.2f
         if (showState) {
             scaleX = 1f
             scaleY = 1f
