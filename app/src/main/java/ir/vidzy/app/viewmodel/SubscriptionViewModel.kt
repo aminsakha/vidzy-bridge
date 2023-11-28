@@ -4,7 +4,6 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
@@ -18,6 +17,7 @@ import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SubscriptionActivity
+import ir.vidzy.app.view.activity.SubscriptionActivity.Companion.isIranianMarket
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -356,8 +356,10 @@ class SubscriptionViewModel @Inject constructor(
 
                 is Result.Error -> {
                     stopLoading()
-                    sendFailedPayments()
-                    handleError(response.error)
+                    if (!isIranianMarket) {
+                        sendFailedPayments()
+                        handleError(response.error)
+                    }
                 }
             }
         }
