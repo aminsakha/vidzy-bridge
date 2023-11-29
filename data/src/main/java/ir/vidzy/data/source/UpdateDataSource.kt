@@ -49,7 +49,7 @@ class UpdateDataSource @Inject constructor(
 
                     // premium policy parameters
                     vidzyPreferences.allowedWatchTimeFilm =
-                        (it.premiumPolicySettings.allowedWatchTimeFilm / 60).toString()
+                        (it.premiumPolicySettings.allowedWatchTimeFilm).toString()
                     vidzyPreferences.allowedEpisodeNumber =
                         it.premiumPolicySettings.allowedEpisodeNumber.toString()
 
