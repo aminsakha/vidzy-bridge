@@ -1,7 +1,9 @@
 package ir.vidzy.data.source
 
+import android.util.Log
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.GeneralSettingResponse
 import ir.vidzy.data.model.response.UpdateInfoResponse
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -40,17 +42,26 @@ class UpdateDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 vidzyPreferences.updateCheckedOnce = true
                 response.body.result?.get(0)?.let {
-                    vidzyPreferences.guestToken = it.guestToken
+                    Log.d("response", "response is : ${it} and ${it.premiumPolicySettings}")
+
+                    // support calling number
+                    vidzyPreferences.supportNumber = it.supportNumber
+
+                    // premium policy parameters
                     vidzyPreferences.allowedWatchTimeFilm =
-                        (it.allowedWatchTimeFilm / 60).toString()
-                    vidzyPreferences.allowedEpisodeNumber = it.allowedEpisodeNumber.toString()
+                        (it.premiumPolicySettings.allowedWatchTimeFilm).toString()
+                    vidzyPreferences.allowedEpisodeNumber =
+                        it.premiumPolicySettings.allowedEpisodeNumber.toString()
+
+                    // send watch time interval
                     if (it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend > 0)
                         vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend =
-                            it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
+                            it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend.toLong()
+
                     //check forceLogoutId with preference forceLogoutId
                     var needForceLogout = false
-                    if (it.forceLogoutFlag && it.forceLogoutId != vidzyPreferences.forceLogoutId) {
-                        vidzyPreferences.forceLogoutId = it.forceLogoutId
+                    if (it.appSettings.forceLogoutFlag && it.appSettings.forceLogoutId.toLong() != vidzyPreferences.forceLogoutId) {
+                        vidzyPreferences.forceLogoutId = it.appSettings.forceLogoutId.toLong()
                         //log out
                         needForceLogout = true
                     }
@@ -70,7 +81,7 @@ class UpdateDataSource @Inject constructor(
     }
 
     private suspend fun handleUpdateResponse(
-        updateInfo: UpdateInfoResponse,
+        updateInfo: GeneralSettingResponse,
         currentVersionCode: Int,
         needForceLogout: Boolean
     ): Result<UpdateInfo> {
@@ -78,7 +89,7 @@ class UpdateDataSource @Inject constructor(
         if (vidzyPreferences.isUserLoggedIn()) {
             // first check for clear data
             val clearDataVersion = try {
-                updateInfo.clearDataOnUpdate?.toInt() ?: kotlin.run { 0 }
+                updateInfo.appSettings.clearDataOnUpdate?.toInt() ?: kotlin.run { 0 }
             } catch (e: Exception) {
                 0
             }
@@ -109,5 +120,11 @@ class UpdateDataSource @Inject constructor(
         vidzyPreferences.appVersion = versionCode
     }
 
+
+    fun isDeletedProgressiveDownloaderFiles() = vidzyPreferences.isDeletedProgressiveDownloaderFiles
+
+    fun setDeletedProgressiveDownloaderFiles() {
+        vidzyPreferences.isDeletedProgressiveDownloaderFiles = true
+    }
 
 }

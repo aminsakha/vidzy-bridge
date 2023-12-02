@@ -12,6 +12,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
 import com.google.android.exoplayer2.ui.PlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -19,6 +20,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.domain.model.PromotionType
 import kotlinx.android.synthetic.main.dialog_promotion.*
 import kotlin.math.roundToInt
@@ -29,6 +31,8 @@ class PromotionDialog : BaseDialog() {
     private var promotionModel: PromotionModel? = null
     private lateinit var onDismiss: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
+
+    private var exoPlayer: SimpleExoPlayer? = null
 
     private val params = FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -74,6 +78,8 @@ class PromotionDialog : BaseDialog() {
     }
 
     private fun initViews() {
+
+        promotionContent.setTvFocusableChange()
         promotionContent.setOnClickListener {
             if (::onOpenLink.isInitialized) {
                 onOpenLink(promotionModel?.link)
@@ -81,6 +87,7 @@ class PromotionDialog : BaseDialog() {
             dismiss()
         }
 
+        btnClose.setTvFocusableChange()
         btnClose.setOnClickListener { dismiss() }
 
         when (promotionModel?.type) {
@@ -123,6 +130,7 @@ class PromotionDialog : BaseDialog() {
     private fun addExoPlayerAndLoadVideo() {
         val playerView = PlayerView(promotionContent.context)
         playerView.layoutParams = params
+        playerView.resizeMode = RESIZE_MODE_FILL
         playerView.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setRoundRect(
@@ -138,11 +146,11 @@ class PromotionDialog : BaseDialog() {
         promotionContent.addView(playerView)
         val mediaItem: MediaItem =
             MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
-        val exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
+        exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
         playerView.player = exoPlayer
-        exoPlayer.setMediaItem(mediaItem)
-        exoPlayer.prepare()
-        exoPlayer.playWhenReady = true
+        exoPlayer!!.setMediaItem(mediaItem)
+        exoPlayer!!.prepare()
+        exoPlayer!!.playWhenReady = true
         playerView.hideController()
         playerView.controllerAutoShow = false
         playerView.useController = false
@@ -180,6 +188,8 @@ class PromotionDialog : BaseDialog() {
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         try {
+            exoPlayer?.pause()
+            exoPlayer?.release()
             onDismiss()
         } catch (e: Exception) {
             Logger.d(Log.getStackTraceString(e))

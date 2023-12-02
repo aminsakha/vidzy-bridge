@@ -15,7 +15,8 @@ data class UpdateInfoResponse(
     val guestToken: String,
     val forceLogoutId: Long,
     val forceLogoutFlag: Boolean,
-    val allowedEpisodeNumber : Long,
-    val allowedWatchTimeFilm : Long,
-    val howMuchMinutesShouldFilmWatchTimeToBeSentToBackend:Long
+    val allowedEpisodeNumber: Long,
+    val allowedWatchTimeFilm: Long,
+    val howMuchMinutesShouldFilmWatchTimeToBeSentToBackend: Long,
+    val supportNumber: String
 )

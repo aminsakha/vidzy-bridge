@@ -8,7 +8,8 @@
             type="ir.vidzy.app.model.SubscriptionModel" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/planParent"
         android:layout_width="@dimen/subscription_item_width"
         android:layout_height="match_parent"
@@ -27,14 +28,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".15" />
+            app:layout_constraintGuide_percent=".10" />
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/verticalGuideLine2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".7" />
+            app:layout_constraintGuide_percent=".55" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/planImage"
@@ -51,13 +52,16 @@
             android:id="@+id/planName"
             style="@style/Text.White.Bold"
             selectable="@{true}"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:alpha="0.8"
             android:ellipsize="marquee"
             android:gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{plan.name}"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/verticalGuideLine2" />
 
         <!--price-->
@@ -72,10 +76,18 @@
 
         <TextView
             android:id="@+id/planPrice"
-            android:layout_width="match_parent"
-            style="@style/Text.White.Bold"
+            android:layout_width="wrap_content"
+            android:background="@drawable/bg_edit_texts"
+            style="@style/Text.Bold"
+            android:gravity="center"
             selectable="@{true}"
+            android:paddingTop="@dimen/margin_padding_very_tiny"
+            android:paddingBottom="@dimen/margin_padding_very_tiny"
+            android:paddingLeft="@dimen/margin_padding_xTiny"
+            android:paddingRight="@dimen/margin_padding_xTiny"
             app:layout_constraintTop_toBottomOf="@+id/beforeDiscountPrice"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
             android:text="@{String.format(@string/subscription_plan_price, plan.price)}" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

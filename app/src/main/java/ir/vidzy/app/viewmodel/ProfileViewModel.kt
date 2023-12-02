@@ -98,6 +98,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
+    fun getNewUserName(context: Context): String? = newProfile.value?.getDisplayName(context)
 
     fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 0 }
     fun getNewUserAge(): Int = newProfile.value?.age ?: kotlin.run { 0 }
@@ -220,12 +221,19 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
+    fun getSubscriptionPlanPercentage() = subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
 
+
+    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
+
+    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
+
+    /**
+     * event
+     */
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }
-
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
 
 }

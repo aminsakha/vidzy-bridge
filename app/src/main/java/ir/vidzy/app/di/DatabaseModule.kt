@@ -9,9 +9,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.db.AppDatabase
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_1_2
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_2_3
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
-import ir.vidzy.data.db.dao.VideoDAO
 import javax.inject.Singleton
 
 
@@ -28,6 +28,7 @@ object DatabaseModule {
             "vidzy.db"
         )
             .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_2_3)
             .build()
     }
 
@@ -39,10 +40,5 @@ object DatabaseModule {
     @Provides
     fun provideFavDao(appDatabase: AppDatabase): FavDAO {
         return appDatabase.favDAO()
-    }
-
-    @Provides
-    fun provideVideoDao(appDatabase: AppDatabase): VideoDAO {
-        return appDatabase.videoDAO()
     }
 }

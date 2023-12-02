@@ -24,5 +24,13 @@ class UpdateRepository @Inject constructor(private val updateDataSource: UpdateD
         updateDataSource.setAppParameters(versionName, versionCode)
     }
 
+    override fun isDeletedProgressiveDownloaderFiles(): Boolean {
+        return updateDataSource.isDeletedProgressiveDownloaderFiles()
+    }
+
+    override fun setDeletedProgressiveDownloaderFiles() {
+        updateDataSource.setDeletedProgressiveDownloaderFiles()
+    }
+
 
 }

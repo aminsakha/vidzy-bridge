@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -12,7 +13,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -23,16 +26,24 @@ import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_profile.ageRangeList
 import kotlinx.android.synthetic.main.activity_profile.btnBack
 import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
 import kotlinx.android.synthetic.main.activity_profile.btnLogout
+import kotlinx.android.synthetic.main.activity_profile.btnSetting
 import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
 import kotlinx.android.synthetic.main.activity_profile.editAvatar
 import kotlinx.android.synthetic.main.activity_profile.edtUsername
 import kotlinx.android.synthetic.main.activity_profile.leftArrow
+import kotlinx.android.synthetic.main.activity_profile.progressBarrParent
 import kotlinx.android.synthetic.main.activity_profile.rightArrow
+import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
+import kotlinx.android.synthetic.main.activity_profile.supportBtn
+import kotlinx.android.synthetic.main.activity_profile.supportImage
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
 
 
@@ -55,11 +66,12 @@ class ProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_profile)
         initViews()
         initObservers()
-
-
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         initAgeRange()
 
         edtUsername.setTvFocusableChange()
@@ -88,7 +100,7 @@ class ProfileActivity : BaseActivity() {
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
-                    viewModel.getUserName(this)
+                    viewModel.getNewUserName(this)
                 )
             )
         }
@@ -107,10 +119,38 @@ class ProfileActivity : BaseActivity() {
 
         btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
+
+
+
+        supportBtn.setTvFocusableChange()
+        supportBtn.gone()
+        supportImage.gone()
+        supportBtn.setVidzyClickListener {
+            DialogManager.showSupportDialog(this) {
+                this.callToNumber(viewModel.getSupportNumber())
+            }
+        }
+
+        btnSetting.setTvFocusableChange()
+        btnSetting.setVidzyClickListener {
+            SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
+        }
+
+
     }
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
+            subscriptionProgress.show()
+            subscriptionProgress.isIndeterminate = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                subscriptionProgress.setProgress(
+                    100 - viewModel.getSubscriptionPlanPercentage(),
+                    true
+                )
+            } else {
+                subscriptionProgress.progress = 100 - viewModel.getSubscriptionPlanPercentage()
+            }
             subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
             )
@@ -204,20 +244,30 @@ class ProfileActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.newProfile.observe(this) {
-            if (viewModel.isThereChange()){
+            if (viewModel.isThereChange()) {
                 btnUpdateProfile.show()
-            }else{
+            } else {
                 btnUpdateProfile.gone()
             }
         }
 
         viewModel.subscriptionTimeEnds.observe(this) { timeEnd ->
-            if (viewModel.hasSubscription()){
+            if (viewModel.hasSubscription()) {
                 changeSubscriptionStatus(timeEnd)
-            }else{
+            } else {
                 subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
                 btnBuySubscription.show()
+                subscriptionProgress.gone()
+                progressBarrParent.gone()
             }
         }
 

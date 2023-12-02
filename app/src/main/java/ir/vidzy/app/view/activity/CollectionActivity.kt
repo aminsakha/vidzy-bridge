@@ -19,6 +19,8 @@ import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CollectionViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
 import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -50,7 +52,30 @@ class CollectionActivity : BaseActivity() {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        Logger.d("tst", "onResume collection")
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        Logger.d("tst", "onPause collection")
+
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            GlideApp.get(this).clearMemory()
+        } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+            GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
+        }
+    }
+
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         viewModel.enterCollectionActivity()
         val rowCount = 5
@@ -64,7 +89,7 @@ class CollectionActivity : BaseActivity() {
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
                 SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
-            })
+            }, this)
 
         val bannerWidth =
             (windowManager.defaultDisplay.width - 3 * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) - 2 * resources.getDimensionPixelSize(
@@ -91,6 +116,7 @@ class CollectionActivity : BaseActivity() {
         }
 
         // buttons
+        ageRangeHolder_2_5.setTvFocusableChange()
         ageRangeHolder_2_5.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
                 viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_2_5")
@@ -115,6 +141,7 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
+        ageRangeHolder_10_plus.setTvFocusableChange()
         ageRangeHolder_10_plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
                 viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_10_PLUS")
@@ -139,6 +166,7 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
+        ageRangeHolder_6_9.setTvFocusableChange()
         ageRangeHolder_6_9.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
                 viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_6_9")
@@ -165,6 +193,7 @@ class CollectionActivity : BaseActivity() {
 
 
         // banners
+        bannerAgeRangeHolder_2_5.setTvFocusableChange()
         bannerAgeRangeHolder_2_5.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_2_5")
@@ -194,6 +223,7 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
+        bannerAgeRangeHolder_6_9.setTvFocusableChange()
         bannerAgeRangeHolder_6_9.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_6_9")
@@ -223,6 +253,7 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
+        bannerAgeRangeHolder_10_plus.setTvFocusableChange()
         bannerAgeRangeHolder_10_plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_10_PLUS")
@@ -289,9 +320,31 @@ class CollectionActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
+        viewModel.showRateDialog.observe(this) { isAllowed ->
+            if (isAllowed) {
+                DialogManager.showRateDialog(this,
+                    onGoAction = {
+                        this.giveMarketRate()
+                        viewModel.setDontShowDate()
+                    }, onRememberMe = {
+                        viewModel.setRememberMeDate()
+                    }, onDontShowAction = {
+                        viewModel.setDontShowDate()
+                    })
+            }
+        }
+
         viewModel.getInternetConnection().observe(this) {
             if (it)
-                DialogManager.showDownloadPageDialog(
+                DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
                         DownloadVideoActivity.showDownloadActivity(

@@ -32,6 +32,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
 
+        private const val PREF_SUBSCRIPTION_PERCENTAGE = "Pref_subscription_percentage"
+
         private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
 
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
@@ -47,6 +49,17 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
         private const val PREF_WATCH_TIME_FILM_INTERVAL = "Pref_watch_time_film_interval"
 
+        // Rate
+        private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
+        private const val PREF_DONT_SHOW_DATE_RATE = "Pref_dont_show_date_rate"
+
+        // setting
+        private const val PREF_PARENT_PASSWORD = "Pref_parent_password"
+        private const val PREF_USAGE_TIMER_STATE = "Pref_usage_timer_state"
+        private const val PREF_USAGE_TIMER_USED = "Pref_usage_timer_used"
+        private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
+        private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
+
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -54,6 +67,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
+
+        //support number
+        private const val PREF_SUPPORT_NUMBER = "Pref_support_number"
+
+        // progressive downloader files
+        private const val PREF_PROGRESSIVE_DOWNLOADER = "Pref_progressive_downloader"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -183,6 +202,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             )
         }
 
+    var usedSubscriptionPercentage: Int
+        get() = sharedPreferences.getInt(PREF_SUBSCRIPTION_PERCENTAGE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(
+                PREF_SUBSCRIPTION_PERCENTAGE,
+                value
+            )
+        }
+
+
     private fun subscriptionStatusIsConfirm(): Boolean {
         return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
     }
@@ -300,6 +329,80 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_BACKGROUND_MUSIC_STATE, value)
         }
 
+    /**
+     * Rate parameters
+     */
+    var rememberMeDateRate: Long
+        get() = sharedPreferences.getLong(PREF_REMEMBER_ME_DATE_RATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_REMEMBER_ME_DATE_RATE,
+                value
+            )
+        }
+
+    var dontShowDateRate: Long
+        get() = sharedPreferences.getLong(PREF_DONT_SHOW_DATE_RATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(
+                PREF_DONT_SHOW_DATE_RATE,
+                value
+            )
+        }
+
+    var supportNumber: String?
+        get() = sharedPreferences.getString(PREF_SUPPORT_NUMBER, "0921")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_SUPPORT_NUMBER, value)
+        }
+
+    /**
+     * progressive downloader
+     */
+
+    var isDeletedProgressiveDownloaderFiles: Boolean
+        get() = sharedPreferences.getBoolean(PREF_PROGRESSIVE_DOWNLOADER, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_PROGRESSIVE_DOWNLOADER, value)
+        }
+
+
+
+    /**
+     * setting
+     */
+
+    var parentPassword: String?
+        get() = sharedPreferences.getString(PREF_PARENT_PASSWORD, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_PASSWORD, value)
+        }
+
+    var usageTimerIsActive: Boolean
+        get() = sharedPreferences.getBoolean(PREF_USAGE_TIMER_STATE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_USAGE_TIMER_STATE, value)
+        }
+
+    var usedUsageTime: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_USED, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_USED, value)
+        }
+
+    var wholeUsageTime: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_WHOLE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_WHOLE, value)
+        }
+
+    var lastSaveUsageTimeDate: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, value)
+        }
+
+
 
     /**
      * Clear preferences
@@ -312,11 +415,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_REFRESH_TOKEN)
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
+            remove(PREF_SUBSCRIPTION_PERCENTAGE)
             remove(PREF_LAST_SEEN_PROMOTION)
             remove(PREF_LOGGED_IN_MOBILE_NUMBER)
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
             remove(PREF_WATCH_TIME_FILM_INTERVAL)
+            remove(PREF_PARENT_PASSWORD)
+            remove(PREF_USAGE_TIMER_STATE)
+            remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
         }.apply()
     }
 

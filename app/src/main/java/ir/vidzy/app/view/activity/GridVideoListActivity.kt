@@ -15,6 +15,9 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_grid_video_list.*
 import kotlinx.android.synthetic.main.activity_grid_video_list.btnBack
 
@@ -107,6 +110,8 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initViews() {
 
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         //firebase event
         viewModel.sendEventToFirebase()
 
@@ -145,8 +150,16 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.getInternetConnection().observe(this) {
-            DialogManager.showDownloadPageDialog(
+            DialogManager.showOfflineDialog(
                 this,
                 onDownloadsAction = {
                     DownloadVideoActivity.showDownloadActivity(

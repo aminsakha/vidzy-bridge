@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
 import ir.vidzy.domain.model.DownloadState
@@ -65,42 +66,56 @@ class DownloadVideoAdapter(
                     binding.imageViewTransparent.hide()
                     binding.startDownload.setImageResource(R.drawable.ic_play_purple)
                 }
+
                 DownloadState.IS_DOWNLOADING -> {
                     binding.startDownload.setImageResource(R.drawable.ic_pause)
                 }
+
                 DownloadState.IS_PAUSED -> {
                     binding.startDownload.setImageResource(R.drawable.ic_resume_download)
                 }
+
                 DownloadState.HAS_ERROR -> {
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                 }
             }
 
-/*            binding.videoImage.layoutParams.width = itemWidth
-            binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
+            /*            binding.videoImage.layoutParams.width = itemWidth
+                        binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
 
 
             val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)
             binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
 
-            binding.percentTextView.text = "${(percent * 100).roundToInt()} %"
+            val downloaded = video.downloadedBytes!! / (1024 * 1024)
+            val total = video.size!! / (1024 * 1024)
 
+            binding.percentTextView.text =
+                "${(percent * 100).roundToInt()} %  ( ${downloaded}/${total} )MB"
+
+            binding.startDownload.setTvFocusableChange()
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
+            binding.deleteVideo.setTvFocusableChange()
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
 
+            binding.videoImageView.setTvFocusableChange()
             binding.videoImageView.setVidzyClickListener {
                 onStartClick(video, position)
             }
         }
 
-        fun updateProgressBar(downloadedPercent: Int) {
+        fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {
             binding.downloadingProgressBar.setProgress(downloadedPercent, true)
-            binding.percentTextView.text = "$downloadedPercent  %"
+            binding.percentTextView.text = ""
+            val downloaded = ((downloadedPercent / 100f) * videoSize) / (1024 * 1024)
+            val total = videoSize / (1024 * 1024)
+            binding.percentTextView.text =
+                "$downloadedPercent %  ( ${downloaded.toInt()}/${total.toInt()} )MB"
         }
     }
 

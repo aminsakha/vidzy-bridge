@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -12,8 +13,11 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
+import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.ui.StyledPlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.MusicManager
 
@@ -88,6 +92,8 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
 }
 
 fun View.setTvFocusableChange() {
+    @RequiresApi(Build.VERSION_CODES.O)
+    this.isFocusable = true
     this.setOnFocusChangeListener { view, hasFocus ->
         if (hasFocus) {
             scaleX = 1.08F
@@ -105,6 +111,7 @@ fun View.setTvFocusableChange() {
  **/
 
 fun View.setVidzyClickListener(onClick: () -> Unit) {
+    setTvFocusableChange()
     setOnClickListener {
         MusicManager.getInstance().playClickSound(context)
         val scaleDown = AnimatorSet()

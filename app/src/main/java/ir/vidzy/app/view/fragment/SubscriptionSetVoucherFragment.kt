@@ -4,15 +4,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.activity.SubscriptionActivity
-import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.toCurrency
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import kotlinx.android.synthetic.main.fragment_subscription_voucher.*
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.btnPayFactor
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.factorHolder
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.lastPriceTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planImage
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planNameTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.planPriceTextView
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.voucherPriceHolder
+import kotlinx.android.synthetic.main.fragment_subscription_voucher.voucherTextView
 
 class SubscriptionSetVoucherFragment : BaseFragment() {
 
@@ -37,20 +44,13 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
 
     private fun initView() {
 
-        setPrices()
-        btnSetVoucher.setVidzyClickListener {
-            if (BuildConfig.FLAVOR == SubscriptionActivity.MYKET_VERSION)
-                context?.let {
-                    Toaster.message(
-                        it,
-                        messageRes = R.string.subscription_do_not_use_myket_market,
-                        Toast.LENGTH_LONG,
-                        false
-                    )
-                }
-            else
-                viewModel.checkVoucher(edtVoucher.text.toString())
+        when (viewModel.selectedBackgroundColor) {
+            0 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
+            1 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
+            2 -> factorHolder.setBackgroundResource(R.drawable.bg_subscription_yellow)
         }
+
+        setPrices()
 
         btnPayFactor.setVidzyClickListener {
             activity?.apply {
@@ -58,30 +58,38 @@ class SubscriptionSetVoucherFragment : BaseFragment() {
                     false,
                     "",
                     this,
-                    activityResultRegistry
+                    activityResultRegistry,
+                    viewModel.getSelectedPlan()?.voucher
                 )
             }
         }
     }
 
     private fun setPrices() {
-        txtSubscriptionPrice.text = viewModel.price.toCurrency()
-        txtSubscriptionTotal.text = viewModel.total.toCurrency()
-        if (viewModel.discountPrice != 0) {
-            voucherInformation.show()
-            voucherInformation.text =
-                "${viewModel.discountPrice.toCurrency()} تومان از مبلغ قابل پرداخت شما کم شد."
-        } else {
-            voucherInformation.gone()
+        planImage.loadImage(viewModel.getSelectedPlan()?.imageHash)
+        planNameTextView.text = viewModel.selectedPlanName()
+        planPriceTextView.text = viewModel.getSelectedPlan()?.beforeDiscountPrice?.toCurrency()
+        viewModel.getSelectedPlan()?.let {
+            if (it.discountPrice != 0) {
+                voucherPriceHolder.show()
+                voucherTextView.show()
+                voucherTextView.text =
+                    it.discountPrice.toCurrency()
+            } else {
+                voucherPriceHolder.gone()
+                voucherTextView.gone()
+            }
+            lastPriceTextView.text = it.price.toCurrency()
         }
+
     }
 
     private fun initObservers() {
-        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
-            if (hasChanged) {
-                setPrices()
-            }
-        }
+        /*        viewModel.pricesChanged.observe(viewLifecycleOwner) { hasChanged ->
+                    if (hasChanged) {
+                        setPrices()
+                    }
+                }*/
     }
 
 

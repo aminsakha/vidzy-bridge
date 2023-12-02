@@ -1,7 +1,8 @@
 package ir.vidzy.app.mappers
 
+import com.tonyodev.fetch2.Download
+import com.tonyodev.fetch2.Status
 import ir.vidzy.app.model.*
-import ir.vidzy.data.model.response.CharacterItem
 import ir.vidzy.domain.model.*
 
 /**
@@ -78,6 +79,56 @@ fun Video.toPresentation(): VideoModel {
         isFaved = isFaved,
         ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
         offlineUrl = downloadLink
+    )
+}
+
+fun Download.toDomain(): Video {
+    val extras = this.extras
+    val state = when (this.status) {
+        Status.DOWNLOADING -> {
+            DownloadState.IS_DOWNLOADING
+        }
+
+        Status.QUEUED->{
+            DownloadState.IS_DOWNLOADING
+        }
+
+        Status.COMPLETED -> {
+            DownloadState.DOWNLOAD_COMPLETED
+        }
+
+        Status.PAUSED -> {
+            DownloadState.IS_PAUSED
+        }
+
+        Status.FAILED -> {
+            DownloadState.HAS_ERROR
+        }
+
+        else -> {
+            DownloadState.IS_PAUSED
+        }
+    }
+    return Video(
+        1,
+        extras.getString("entityId", "1").toLong(),
+        ProductType.Film,
+        tag!!,
+        null,
+        0,
+        true,
+        extras.getString("thumbnail", ""),
+        true,
+        extras.getString("videoHash", ""),
+        0,
+        0,
+        0,
+        0,
+        state,
+        downloadedBytes = downloaded,
+        size = total,
+        downloadLink = url,
+        downloadId =  extras.getString("downloadId", "0").toInt(),
     )
 }
 

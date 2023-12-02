@@ -18,6 +18,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override fun getSubscriptionTimeEnds(): Long = subscriptionDataSource.getSubscriptionTimeLeft()
 
+    override fun getSubscriptionPlanPercentage(): Int = subscriptionDataSource.getSubscriptionPlanPercentage()
+
     override fun hasSubscription(): Boolean = subscriptionDataSource.hasSubscription()
 
     override suspend fun updateSubscriptionStatus(): Result<Long> =
@@ -31,8 +33,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getAllPlans(page, pageSize)
     }
 
-    override suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long): Result<Voucher> =
-        subscriptionDataSource.checkVoucher(voucherHash , subscriptionPlanId)
+    override suspend fun checkVoucher(voucherHash: String ): Result<Voucher> =
+        subscriptionDataSource.checkVoucher(voucherHash )
 
     override suspend fun activeFreeSubscriptionPlan(): Result<Boolean> =
         subscriptionDataSource.activeFreeSubscriptionPlan()

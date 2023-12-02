@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 0
+def versionMinor = 3
 def versionPatch = 0
 def versionDebug = 0
 
@@ -131,6 +131,11 @@ android {
 
     buildFeatures {
         dataBinding = true
+        viewBinding = true
+    }
+
+    viewBinding {
+        enabled = true
     }
 
     compileOptions {
@@ -237,6 +242,19 @@ dependencies {
 
     // event bus
     implementation deps.event_bus
+
+    //play store review
+    implementation deps.play_store_review
+    implementation deps.play_store_review_ktx
+
+    //downloader
+    implementation deps.fetch
+
+//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+
+
+
+
 }
 
 

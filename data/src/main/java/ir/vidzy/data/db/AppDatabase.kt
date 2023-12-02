@@ -7,16 +7,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
-import ir.vidzy.data.db.dao.VideoDAO
 import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.entity.VideoEntity
 import ir.vidzy.data.model.entity.convertoers.Converter
 
 
 @Database(
-    entities = [UserEntity::class, FavEntity::class, VideoEntity::class],
-    version = 2,
+    entities = [UserEntity::class, FavEntity::class],
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converter::class)
@@ -27,8 +25,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun favDAO(): FavDAO
 
-    abstract fun videoDAO(): VideoDAO
-
     companion object {
 
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -38,6 +34,12 @@ abstract class AppDatabase : RoomDatabase() {
                             "'hasSubscription' INTEGER NOT NULL,'thumbnail' TEXT,'videoHash' TEXT,'downloadState' INTEGER NOT NULL,'downloadedBytes' INTEGER NOT NULL,'size' INTEGER NOT NULL,'downloadLink' TEXT,'phoneNumber' TEXT, PRIMARY KEY(id))"
                 )
                 database.execSQL("CREATE UNIQUE INDEX index_VideoEntity_entityId ON VideoEntity (entityId)")
+            }
+        }
+
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("DROP TABLE VideoEntity")
             }
         }
     }

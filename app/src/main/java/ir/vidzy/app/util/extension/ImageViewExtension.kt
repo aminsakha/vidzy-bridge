@@ -16,6 +16,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.util.glide.RoundedCornersTransformations.CornerType
 
 
 @GlideModule
@@ -108,7 +109,11 @@ fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
  * @param cornerInPixel corner radius pixel size
  *
  */
-fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
+fun ImageView.loadImageWithRoundedCorners(
+    hash: String?,
+    cornerInPixel: Int,
+    cornerType: CornerType = RoundedCornersTransformations.CornerType.ALL
+) {
     Glide
         .with(context)
         .load(createImageUrlFromHash(hash))
@@ -118,7 +123,7 @@ fun ImageView.loadImageWithRoundedCorners(hash: String?, cornerInPixel: Int) {
                 context,
                 cornerInPixel,
                 0,
-                RoundedCornersTransformations.CornerType.ALL
+                cornerType
             )
         )
         .placeholder(R.drawable.ic_video_placeholder)
