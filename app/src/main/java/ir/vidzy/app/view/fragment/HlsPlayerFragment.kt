@@ -113,24 +113,24 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
     private fun initObservers() {
 
-        timerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+        timerViewModel.usageTimerIsFinished.observe(viewLifecycleOwner) { isFinished ->
             if (isFinished) {
                 videoPlayer?.pause()
             }
         }
 
-        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+        viewModel.dpadIsSelected.observe(viewLifecycleOwner) { dpadIsSelected ->
             if (!binding.exoPlayerView.isControllerVisible)
                 binding.exoPlayerView.showController()
         }
 
-        viewModel.activeSkippAdsButton.observe(this) { isActive ->
+        viewModel.activeSkippAdsButton.observe(viewLifecycleOwner) { isActive ->
             if (isActive) {
                 changeAdsState(true, showActionLinkButton = true, isSkippable = true)
             }
         }
 
-        viewModel.remainedSkippTime.observe(requireActivity()) { remainedSkippTime ->
+        viewModel.remainedSkippTime.observe(viewLifecycleOwner) { remainedSkippTime ->
             Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
             if (remainedSkippTime < 1) {
                 // todo active skippable icon and change its text
@@ -148,7 +148,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-        viewModel.newVideoIsReady.observe(this) { newVideoIsReady ->
+        viewModel.newVideoIsReady.observe(viewLifecycleOwner) { newVideoIsReady ->
             if (newVideoIsReady) {
                 context?.let {
                     binding.actionLinkTextView.text = it.getString(R.string.single_ads_text)
@@ -157,7 +157,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-        viewModel.offlineVideo.observe(requireActivity()) { videoModel ->
+        viewModel.offlineVideo.observe(viewLifecycleOwner) { videoModel ->
             context?.let {
 
                 changeAdsState(
@@ -191,18 +191,18 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
         }
 
-        viewModel.needWatchingPremiumService.observe(requireActivity()) {
+        viewModel.needWatchingPremiumService.observe(viewLifecycleOwner) {
             if (it)
                 videoPlayer?.release()
         }
 
-        viewModel.needRegisterVideoPremiumService.observe(requireActivity()) {
+        viewModel.needRegisterVideoPremiumService.observe(viewLifecycleOwner) {
             if (it)
                 videoPlayer?.release()
         }
 
 
-        viewModel.hlsStream.observe(requireActivity()) { stream ->
+        viewModel.hlsStream.observe(viewLifecycleOwner) { stream ->
 
             stream?.link?.let { link ->
 

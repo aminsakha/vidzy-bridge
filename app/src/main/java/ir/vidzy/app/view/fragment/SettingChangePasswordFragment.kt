@@ -123,7 +123,7 @@ class SettingChangePasswordFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        viewModel.passwordIsWrong.observe(requireActivity()) {
+        viewModel.passwordIsWrong.observe(viewLifecycleOwner) {
             if (it)
                 showWrongPasswordView()
         }

@@ -154,7 +154,7 @@ class SettingReportFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        viewModel.newUserSetting.observe(requireActivity()) { newUserSetting ->
+        viewModel.newUserSetting.observe(viewLifecycleOwner) { newUserSetting ->
             newUserSetting?.let {
                 handleReportSwitchButton(it.enableSendSMS!!, it.periodTypeSendingSMS)
             }

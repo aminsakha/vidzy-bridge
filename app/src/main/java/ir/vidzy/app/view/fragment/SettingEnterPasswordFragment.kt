@@ -49,15 +49,15 @@ class SettingEnterPasswordFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        viewModel.passwordIsWrong.observe(requireActivity()) {
+        viewModel.passwordIsWrong.observe(viewLifecycleOwner) {
             showHideWrongPasswordView(it)
         }
 
-        viewModel.errorEvent.observe(requireActivity()) {
+        viewModel.errorEvent.observe(viewLifecycleOwner) {
             it.showToast(requireContext())
         }
 
-        viewModel.currentState.observe(requireActivity()) {
+        viewModel.currentState.observe(viewLifecycleOwner) {
             if (it == SettingViewModel.SettingDialogState.FORGET_PASSWORD) {
                 binding.passwordSubTittle.text =
                     getString(R.string.setting_dialog_enter_sms_password)
