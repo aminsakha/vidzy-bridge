@@ -24,6 +24,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -101,17 +102,7 @@ class SubscriptionViewModel @Inject constructor(
     ) {
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
-            if (it.isFree()) {
-                payThePrice(
-                    false,
-                    productId,
-                    context,
-                    activityResultRegistry,
-                    getSelectedPlan()?.voucher
-                )
-            } else {
-                changeState(SubscriptionState.SET_VOUCHER)
-            }
+            changeState(SubscriptionState.SET_VOUCHER)
         } ?: kotlin.run {
             errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
         }
@@ -149,15 +140,16 @@ class SubscriptionViewModel @Inject constructor(
 
 
     fun loadSubscriptionsPlans(needObserve: Boolean) {
-        /*if (isLoading())
-            return*/
         needObservePlans = needObserve
         viewModelScope.launch {
-            startLoading()
+            if (needObserve)
+                startLoading()
+
             when (val response =
                 subscriptionRepositoryUseCase.getAllSubscriptionPlans()
                     .also {
                         if (needObserve) {
+                            delay(1000)
                             stopLoading()
                         }
                     }) {

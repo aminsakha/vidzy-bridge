@@ -23,8 +23,7 @@ import kotlinx.android.synthetic.main.fragment_subscription_choose.btnDeleteVouc
 import kotlinx.android.synthetic.main.fragment_subscription_choose.btnSetVoucher
 import kotlinx.android.synthetic.main.fragment_subscription_choose.edtVoucher
 import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsList
-import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsListLeftArrow
-import kotlinx.android.synthetic.main.fragment_subscription_choose.subscriptionsListRightArrow
+import kotlinx.android.synthetic.main.fragment_subscription_choose.voucherParent
 
 class SubscriptionSelectPlanFragment : BaseFragment() {
 
@@ -118,26 +117,6 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
 
         }
         subscriptionsList.adapter = adapter
-
-        subscriptionsListRightArrow.setOnClickListener {
-            val linearLayoutManager = (subscriptionsList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < adapter.itemCount.minus(
-                    1
-                )
-            ) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
-                )
-            }
-        }
-        subscriptionsListLeftArrow.setOnClickListener {
-            val linearLayoutManager = (subscriptionsList.layoutManager as LinearLayoutManager)
-            if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
-                linearLayoutManager.scrollToPosition(
-                    linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
-                )
-            }
-        }
     }
 
     private fun changeVoucherButtonsState(isSet: Boolean) {
@@ -159,6 +138,7 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
         viewModel.subscriptionPlans.observe(viewLifecycleOwner) { plans ->
             if (plans.isNotEmpty())
                 if (viewModel.needObservePlans) {
+                    voucherParent.show()
                     initSubscriptionList(plans.toMutableList())
                     changeVoucherButtonsState(false)
                 }

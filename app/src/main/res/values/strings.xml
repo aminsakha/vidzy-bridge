@@ -184,7 +184,7 @@
     <string name="subscription_time_less_than_day">کمتر از یک روز از زمان اشتراکت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
     <string name="subscription_time_left">  %s مانده تا پایان اشتراک </string>
-    <string name="subscription_voucher_title">کد تخفیف : </string>
+    <string name="subscription_voucher_title"><font size="13">کد تخفیف را وارد کنید. </font></string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_button_delete">حذف کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>

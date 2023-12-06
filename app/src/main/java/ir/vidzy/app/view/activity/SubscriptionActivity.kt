@@ -94,10 +94,6 @@ class SubscriptionActivity : BaseActivity() {
 
     private fun initView() {
 
-        btnSubscriptionClose.setVidzyClickListener {
-            finish()
-        }
-
         btnBack.setVidzyClickListener {
             onBackPressed()
         }

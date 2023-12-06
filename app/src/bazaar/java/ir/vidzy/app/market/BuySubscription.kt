@@ -137,7 +137,6 @@ class BuySubscription @Inject constructor(
 
     override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
         initializeBazaarPayment(context)
-        checkMarketPurchase.setValue(MarketPurchaseState.LOADING)
         paymentConnection = payment?.connect {
             connectionSucceed {
                 Logger.d("bazaar connection successful")

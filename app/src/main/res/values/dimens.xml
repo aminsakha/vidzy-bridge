@@ -249,14 +249,14 @@
 
 
     <!--Subscription-->
-    <dimen name="subscription_item_width">180dp</dimen>
+    <dimen name="subscription_item_width">230dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
     <dimen name="subscription_select_plan_top_margin">80dp</dimen>
-    <dimen name="subscription_select_plan_bottom_margin">40dp</dimen>
-    <dimen name="subscription_list_left_margin">35dp</dimen>
-    <dimen name="subscription_list_right_margin">35dp</dimen>
+    <dimen name="subscription_select_plan_bottom_margin">20dp</dimen>
+    <dimen name="subscription_list_left_margin">45dp</dimen>
+    <dimen name="subscription_list_right_margin">45dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
