@@ -1,6 +1,7 @@
 package ir.vidzy.app.util.downloader
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
@@ -28,6 +29,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.extension.startDownloadService
+import ir.vidzy.app.view.activity.DownloadVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
@@ -94,6 +96,11 @@ class DownloadForegroundService : Service(), FetchListener {
 
         notificationBuilder.setOnlyAlertOnce(true)
         notificationBuilder.setOngoing(true)
+        val intent = Intent(this, DownloadVideoActivity::class.java)
+        val pendingIntent =
+            PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        notificationBuilder.setContentIntent(pendingIntent)
 
         downloadNotification = notificationBuilder.setOngoing(true)
             .setSmallIcon(R.mipmap.ic_launcher)
@@ -362,7 +369,9 @@ class DownloadForegroundService : Service(), FetchListener {
                 "newD",
                 "onProgress , averageSpeed is :  ${(averageSpeed / (1024 * onProgressCounter)).toInt()} "
             )
-            eventManager.sendDownloadSpeed((averageSpeed / (1024 * onProgressCounter)).toInt().toString())
+            eventManager.sendDownloadSpeed(
+                (averageSpeed / (1024 * onProgressCounter)).toInt().toString()
+            )
             onProgressCounter = 0
             averageSpeed = 0F
         }
