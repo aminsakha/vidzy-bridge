@@ -30,4 +30,6 @@ class SettingRepositoryUseCase @Inject constructor(
     fun isPermittedToUseApp(): Boolean = iSettingRepository.isPermittedToUseApp()
 
     fun calculateUsedUsageTime(usageTime: Long) = iSettingRepository.calculateUsedUsageTime(usageTime)
+
+    suspend fun checkFirstTimeGettingPatentSetting() = iSettingRepository.checkFirstTimeGettingPatentSetting()
 }

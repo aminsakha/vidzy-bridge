@@ -22,4 +22,6 @@ interface ISettingRepository {
     fun isPermittedToUseApp(): Boolean
     fun calculateUsedUsageTime(usageTime: Long)
 
+    suspend fun checkFirstTimeGettingPatentSetting()
+
 }

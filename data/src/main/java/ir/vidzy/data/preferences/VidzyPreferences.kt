@@ -59,6 +59,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_USED = "Pref_usage_timer_used"
         private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
+        private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
 
 
         // subscription
@@ -384,6 +385,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_USAGE_TIMER_STATE, value)
         }
 
+    var firstTimeIsGotParentSetting: Boolean
+        get() = sharedPreferences.getBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, value)
+        }
+
+
+
     var usedUsageTime: Long
         get() = sharedPreferences.getLong(PREF_USAGE_TIMER_USED, 0)
         set(value) = sharedPreferences.edit {
@@ -424,6 +433,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_PARENT_PASSWORD)
             remove(PREF_USAGE_TIMER_STATE)
             remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
+            remove(PREF_FIRST_TIME_GET_PARENT_SETTING)
         }.apply()
     }
 

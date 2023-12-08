@@ -555,6 +555,7 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.checkForUpdate(this)
+        viewModel.checkFirstTimeGettingPatentSetting()
     }
 
     override fun onStart() {

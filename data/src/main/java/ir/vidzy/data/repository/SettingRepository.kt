@@ -50,5 +50,9 @@ class SettingRepository @Inject constructor(
         return settingDataSource.calculateUsedUsageTime(usageTime)
     }
 
+    override suspend fun checkFirstTimeGettingPatentSetting() {
+        settingDataSource.checkFirstTimeGettingPatentSetting()
+    }
+
 
 }

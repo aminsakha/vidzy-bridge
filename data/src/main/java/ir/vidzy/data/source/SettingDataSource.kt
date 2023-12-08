@@ -21,8 +21,10 @@ class SettingDataSource @Inject constructor(
     suspend fun getUserSetting(): Result<UserSetting> {
         return when (val response = settingApiService.getUserSetting()) {
             is NetworkResponse.Success -> {
+                Log.d("getUserSetting", " getUserSetting Success ")
                 response.body.singleResult?.let {
                     setSettingPassword(it.password)
+                    vidzyPreferences.firstTimeIsGotParentSetting = true
                     it.inAppPresenceLimitationHourPerDay?.let { limitedWatchTimeInMinutes ->
                         setWholeUsageTime(limitedWatchTimeInMinutes.toLong())
                         setUsageTimerStatus(limitedWatchTimeInMinutes > 0)
@@ -47,6 +49,14 @@ class SettingDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
+        }
+    }
+
+    suspend fun checkFirstTimeGettingPatentSetting() {
+        Logger.d("getUserSetting", "con 1 : ${vidzyPreferences.isUserLoggedIn()}")
+        Logger.d("getUserSetting", "con 2 : ${!vidzyPreferences.firstTimeIsGotParentSetting}")
+        if (vidzyPreferences.isUserLoggedIn() && !vidzyPreferences.firstTimeIsGotParentSetting) {
+            getUserSetting()
         }
     }
 
@@ -144,6 +154,7 @@ class SettingDataSource @Inject constructor(
     }
 
     private fun getLastSaveUsageTimeDate() = vidzyPreferences.lastSaveUsageTimeDate
+
 
     fun isPermittedToUseApp(): Boolean {
         val lastSavedTime = getLastSaveUsageTimeDate()
