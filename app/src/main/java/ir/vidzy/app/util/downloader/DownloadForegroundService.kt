@@ -4,7 +4,11 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.IBinder
+import android.text.TextUtils
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MAX
@@ -23,11 +27,14 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
+import ir.vidzy.app.notification.FirebaseMessagingService
+import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
+import ir.vidzy.app.util.extension.createImageUrlFromHash
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.activity.DownloadVideoActivity
 import ir.vidzy.app.view.widget.Toaster
@@ -41,6 +48,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
+import java.net.HttpURLConnection
+import java.net.URL
 import javax.inject.Inject
 
 
@@ -72,7 +81,6 @@ class DownloadForegroundService : Service(), FetchListener {
 
         val fetchConfiguration: FetchConfiguration =
             FetchConfiguration.Builder(applicationContext)
-                .setDownloadConcurrentLimit(0)
                 .enableLogging(BuildConfig.DEBUG)
                 .build()
 
@@ -97,8 +105,13 @@ class DownloadForegroundService : Service(), FetchListener {
         notificationBuilder.setOnlyAlertOnce(true)
         notificationBuilder.setOngoing(true)
         val intent = Intent(this, DownloadVideoActivity::class.java)
+        val pendingIntentFlag =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                PendingIntent.FLAG_IMMUTABLE
+            else
+                PendingIntent.FLAG_UPDATE_CURRENT
         val pendingIntent =
-            PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+            PendingIntent.getActivity(this, 0, intent, pendingIntentFlag)
 
         notificationBuilder.setContentIntent(pendingIntent)
 
@@ -276,6 +289,23 @@ class DownloadForegroundService : Service(), FetchListener {
         name?.let {
             eventManager.sendDownloadCompleted(it)
         }
+
+        val type: NotificationType = NotificationType.ALERT
+        val notificationId = (10000..99999).random().toLong()
+        val title: String = getString(R.string.foreground_download_completed_notification)
+        val body: String = download.tag?.let { it } ?: kotlin.run { "" }
+        val link = null
+        val imageHash = download.extras.getString("thumbnail", "")
+        // get image bitmap
+        val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
+
+        var messageId: Long = -1L
+
+
+        val notificationModel = NotificationModel(
+            type, notificationId, 0, title, body, link, image, messageId
+        )
+        NotificationManager.showDownloadStatusNotification(applicationContext, notificationModel)
         stopDownloadService()
     }
 
@@ -296,6 +326,21 @@ class DownloadForegroundService : Service(), FetchListener {
         error: Error,
         throwable: Throwable?
     ) {
+        val type: NotificationType = NotificationType.ALERT
+        val notificationId = (10000..99999).random().toLong()
+        val title: String = getString(R.string.foreground_download_error_notification)
+        val body: String = download.tag?.let { it } ?: kotlin.run { "" }
+        val link = null
+        val imageHash = null
+        // get image bitmap
+        val image = null
+
+        var messageId: Long = -1L
+
+
+        val notificationModel = NotificationModel(
+            type, notificationId, 0, title, body, link, image, messageId
+        )
         error.throwable?.message?.let { eventManager.sendDownloadError(error = it) }
         Logger.d(
             "newD",
@@ -338,9 +383,17 @@ class DownloadForegroundService : Service(), FetchListener {
                 }
 
             } else {
+                NotificationManager.showDownloadStatusNotification(
+                    applicationContext,
+                    notificationModel
+                )
                 stopDownloadService(true)
             }
         } ?: kotlin.run {
+            NotificationManager.showDownloadStatusNotification(
+                applicationContext,
+                notificationModel
+            )
             stopDownloadService(true)
         }
     }
@@ -421,6 +474,18 @@ class DownloadForegroundService : Service(), FetchListener {
 
     override fun onWaitingNetwork(download: Download) {
         Logger.d("newD", "onWaitingNetwork")
+    }
+
+    private fun getBitmapFromUrl(imageUrl: String): Bitmap? {
+        return try {
+            val connection = URL(imageUrl).openConnection() as HttpURLConnection
+            connection.doInput = true
+            connection.connect()
+            val input = connection.inputStream
+            BitmapFactory.decodeStream(input)
+        } catch (e: Exception) {
+            null
+        }
     }
 
 

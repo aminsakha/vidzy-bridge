@@ -268,6 +268,9 @@
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شد.</string>
+    <string name="foreground_download_error_notification">دانلود با مشکل مواجه شده است.</string>
+    <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
+
 
 
     <!--vpn dialog -->
