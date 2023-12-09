@@ -126,7 +126,14 @@
             android:screenOrientation="landscape" />
 
         <service android:name=".util.downloader.DownloadForegroundService" />
-        <service android:name=".util.downloader.PlayForegroundService" />
+
+        <service
+            android:name=".util.services.MediaPlaybackService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
 
         <!-- firebase -->
         <service

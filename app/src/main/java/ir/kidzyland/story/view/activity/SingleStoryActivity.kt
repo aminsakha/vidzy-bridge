@@ -1,8 +1,12 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
@@ -31,27 +35,50 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
-import ir.kidzyland.story.util.downloader.PlayForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.util.services.MediaPlaybackService_
+import ir.kidzyland.story.util.services.MediaPlaybackService
+import ir.kidzyland.story.util.services.MusicService
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.disableKeepScreenOn
+import ir.kidzyland.story.view.utils.extension.fade
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.htmlToString
+import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVisible
+import ir.kidzyland.story.view.utils.extension.keepScreenOn
+import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import kotlinx.android.synthetic.main.activity_single_story.*
-import kotlinx.android.synthetic.main.player_control_view.*
-import kotlinx.android.synthetic.main.player_control_view.view.*
-import kotlinx.coroutines.*
+import kotlinx.android.synthetic.main.activity_single_story.btnDownload
+import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
+import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
+import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
+import kotlinx.android.synthetic.main.player_control_view.exo_duration
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
+import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Timer
-import kotlin.math.roundToInt
 
 
 @AndroidEntryPoint
@@ -100,6 +127,9 @@ class SingleStoryActivity : BaseActivity() {
     var pageTimer = Timer()
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
+
+    private lateinit var mediaBrowser: MediaBrowserCompat
+    private lateinit var mediaController: MediaControllerCompat
 
     // Create the timer flow
     val timer = (0..Int.MAX_VALUE)
@@ -201,7 +231,7 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             val displayWidth = resources.displayMetrics.widthPixels
-            val paddingPix =  (displayWidth/3)
+            val paddingPix = (displayWidth / 3)
             storiesSlider.setSlidePadding(paddingPix / 2)
 
             val width = resources.displayMetrics.widthPixels - paddingPix
@@ -425,6 +455,34 @@ class SingleStoryActivity : BaseActivity() {
         playStoryInBackgroundIntent.putExtra(
             DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
             0L
+        )
+
+        ContextCompat.startForegroundService(
+            this@SingleStoryActivity,
+            playStoryInBackgroundIntent
+        )
+    }
+
+    private fun playStoryInBackgroundWithLink(link: String, size: Long) {
+
+        val playStoryInBackgroundIntent =
+            Intent(
+                this@SingleStoryActivity,
+                MediaPlaybackService::class.java
+            )
+
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+            DownloadConstants.DOWNLOAD_COMMAND_START
+        )
+
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+            size
+        )
+        playStoryInBackgroundIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+           link
         )
 
         ContextCompat.startForegroundService(
@@ -777,6 +835,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) btnDownload.hide()
             else if (!guestMode) btnDownload.show()
+        }
+
+        viewModel.downloadSizeLiveData.observe(this) {
+            playStoryInBackgroundWithLink(viewModel.downloadLinkLiveData.value!!,it)
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->

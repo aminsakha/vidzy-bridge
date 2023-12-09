@@ -61,6 +61,7 @@ class SingleStoryViewModel @Inject constructor(
 
     lateinit var storyModel: StoryModel
     var downloadLinkLiveData: MutableLiveData<String> = MutableLiveData()
+    var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
@@ -623,6 +624,7 @@ class SingleStoryViewModel @Inject constructor(
                             return@launch
                         }
                         downloadLinkLiveData.value = streamItem.link
+                        downloadSizeLiveData.value = streamItem.size
                         downloadSize = streamItem.size
                         if (resetPlayer) {
                             addStoryToPlayer(
