@@ -13,7 +13,6 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
-import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.Player.STATE_READY
@@ -24,7 +23,6 @@ import com.google.android.exoplayer2.trackselection.MappingTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelector
 import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHlsPlayerBinding
@@ -35,6 +33,7 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.view.widget.ExoHttpDataSource
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
@@ -66,8 +65,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private lateinit var viewModel: SingleVideoViewModel
     private lateinit var timerViewModel: UsageTimerViewModel
 
-
-    private var currentPosition: Long? = null
 
     private var exoQuality: View? = null
 
@@ -221,7 +218,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 val headersMap: MutableMap<String, String> = HashMap()
                 headersMap["Authorization"] = "Bearer ${stream.userToken}"
                 val dataSourceFactory: DataSource.Factory =
-                    DefaultHttpDataSource.Factory().setDefaultRequestProperties(headersMap)
+                    ExoHttpDataSource.Factory(viewModel.tokenRefresher)
+                        .setDefaultRequestProperties(headersMap)
 
                 // Create a HLS media source pointing to a playlist uri.
                 val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
@@ -257,11 +255,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                     videoPlayer!!.prepare()
                     binding.exoPlayerView.player = videoPlayer
-
-                    currentPosition?.let {
-                        videoPlayer?.seekTo(it)
-                    }
-                    currentPosition = null
 
                 }
             }
@@ -502,14 +495,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             "onPlayerError",
             "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
         )
-
-        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS) {
-            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
-            currentPosition = videoPlayer?.currentPosition
-            viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, true)
-            }
-        }
     }
 
     override fun onPlayerErrorChanged(error: PlaybackException?) {
