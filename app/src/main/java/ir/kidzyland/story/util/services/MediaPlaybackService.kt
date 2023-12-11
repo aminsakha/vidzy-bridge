@@ -344,31 +344,36 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
-        if (startPlayingTime == 0L) startPlaying()
 
         GlobalScope.launch {
             withContext(Dispatchers.Main) {
-                storyPlayer?.let {
-                    mediaSource?.let { it1 ->
-                        it.addMediaSource(it1)
+                storyPlayer?.let { storyPlayer ->
+                    mediaSource?.let { mediaSource ->
+                        storyPlayer.addMediaSource(mediaSource)
                     }
-
                     mediaSessionConnector?.setPlayer(storyPlayer)
-                    it.prepare()
-                    it.playWhenReady = true
+                    storyPlayer.prepare()
+                    storyPlayer.playWhenReady = true
+
+
+                    metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Your Title")
+                    metadataBuilder.putString(
+                        MediaMetadataCompat.METADATA_KEY_ARTIST,
+                        "Your Artist"
+                    )
+                    metadataBuilder.putLong(
+                        MediaMetadataCompat.METADATA_KEY_DURATION,
+                        storyPlayer.duration
+                    )
+
+                    mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
         }
     }
 
-    var timeStart = 0L
-    private var startPlayingTime: Long = 0
+    private val metadataBuilder = MediaMetadataCompat.Builder()
 
-
-    private fun startPlaying() {
-        timeStart = System.currentTimeMillis()
-        startPlayingTime = System.currentTimeMillis() / 1000
-    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
@@ -381,25 +386,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
 
             addStoryToPlayer(link, size)
-
-//            if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
-//
-//                val notificationModel = NotificationModel(
-//                    NotificationType.DOWNLOAD,
-//                    DOWNLOAD_NOTIFICATION_ID.toLong(),
-//                    1,
-////                    getString(R.string.story_is_downloading),
-//                    "پخش در پس زمینه",
-//                    "",
-//                    null,
-//                    null,
-//                    123
-//                )
-//
-//                val notification = notificationManager.buildNotification(notificationModel)
-//                startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
-//
-//            }
         }
 
         return START_NOT_STICKY

@@ -4,8 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
@@ -42,7 +40,6 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.services.MediaPlaybackService
-import ir.kidzyland.story.util.services.MediaPlaybackService_
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
@@ -71,7 +68,6 @@ import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
 import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
 import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
-import kotlinx.android.synthetic.main.player_control_layout.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.exo_duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -206,7 +202,7 @@ class SingleStoryActivity : BaseActivity() {
                 // Since this is a play/pause button, you'll need to test the current state
                 // and choose the action accordingly
                 val pbState = mediaController.playbackState.state
-                if (pbState == PlaybackStateCompat.STATE_PLAYING) {
+                if (state?.state == PlaybackStateCompat.STATE_PLAYING) {
                     mediaController.transportControls.pause()
                 } else {
                     mediaController.transportControls.play()
@@ -1102,7 +1098,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private var lastPlayerPosition = 0
-
+    private var durationIsSet = false
     private fun startTimer() {
         viewModel.userSlideChangeTimer = 0
         timerJob?.cancel()
@@ -1110,19 +1106,25 @@ class SingleStoryActivity : BaseActivity() {
             timer.collect {
 
                 if (mediaBrowser.isConnected) {
-                    binding.exoPosition.text = mediaController.playbackState.position.millisToTimeString()
-                    binding.exoProgress.exo_progress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
-                    binding.exoProgress.exo_progress.setPosition(mediaController.playbackState.position)
+                    binding.exoPosition.text =
+                        mediaController.playbackState.position.millisToTimeString()
 
+                    if (!durationIsSet) {
+
+                        mediaController.metadata?.let {
+                            it.getLong(
+                                MediaMetadataCompat.METADATA_KEY_DURATION
+                                ).let {duration ->
+                                binding.exoDuration.text = duration.millisToTimeString()
+                                durationIsSet = true
+                            }
+                        }
+
+                    } else {
+                        binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
+                        binding.exoProgress.setPosition(mediaController.playbackState.position)
+                    }
                 }
-//                            Log.d(
-//                                "BeeB",
-//                                "Duration  ================ ${
-//                                    mediaController.metadata.getLong(
-//                                        MediaMetadataCompat.METADATA_KEY_DURATION
-//                                    )
-//                                } "
-//                            )
 
 
 //                // check if seekbar changed mannualy
