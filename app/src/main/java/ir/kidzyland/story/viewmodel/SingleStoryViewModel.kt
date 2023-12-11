@@ -626,13 +626,6 @@ class SingleStoryViewModel @Inject constructor(
                         downloadLinkLiveData.value = streamItem.link
                         downloadSizeLiveData.value = streamItem.size
                         downloadSize = streamItem.size
-                        if (resetPlayer) {
-                            addStoryToPlayer(
-                                streamItem.userToken, streamItem.link, streamItem.size
-                            )
-                        } else {
-                            streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
-                        }
 
                         addOneToGuestPlayedStory()
                     }

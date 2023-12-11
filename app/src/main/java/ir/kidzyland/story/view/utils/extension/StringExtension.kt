@@ -41,3 +41,9 @@ fun String.toSeconds() : Long {
     val second = h1[1].toInt()
     return (second + 60 * minute).toLong()
 }
+fun Long.millisToTimeString(): String {
+    val totalSeconds = this / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return String.format("%02d:%02d", minutes, seconds)
+}

@@ -1,6 +1,7 @@
 package ir.kidzyland.story.util.services
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -94,8 +95,16 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
 
+        // Build a PendingIntent that can be used to launch the UI.
+        val sessionActivityPendingIntent =
+            packageManager?.getLaunchIntentForPackage(packageName)?.let { sessionIntent ->
+                PendingIntent.getActivity(this, 0, sessionIntent, currentMediaItemIndex)
+            }
+
         // Create a MediaSessionCompat
         mediaSession = MediaSessionCompat(this, "YourMediaSessionTag")
+
+        mediaSession.setSessionActivity(sessionActivityPendingIntent)
 
         // Set the callback for media session actions
         mediaSession.setCallback(MediaSessionCallback())
@@ -122,7 +131,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         notificationManager.showNotificationForPlayer(storyPlayer!!)
 
-        mediaSessionConnector?.setPlaybackPreparer( object : MediaSessionConnector.PlaybackPreparer {
+        mediaSessionConnector?.setPlaybackPreparer(object : MediaSessionConnector.PlaybackPreparer {
             override fun onCommand(
                 player: Player,
                 command: String,
@@ -130,6 +139,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 cb: ResultReceiver?
             ): Boolean {
                 TODO("Not yet implemented")
+                Logger.d("BACK_PLAY", "onCommand is called ")
             }
 
             override fun getSupportedPrepareActions(): Long {
@@ -140,14 +150,22 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             override fun onPrepare(playWhenReady: Boolean) {
                 // Implement the logic to prepare the player
 
-                storyPlayer?.prepare()
+//                storyPlayer?.prepare()
             }
 
-            override fun onPrepareFromMediaId(mediaId: String, playWhenReady: Boolean, extras: Bundle?) {
+            override fun onPrepareFromMediaId(
+                mediaId: String,
+                playWhenReady: Boolean,
+                extras: Bundle?
+            ) {
                 // Implement the logic to prepare the player from a media ID
             }
 
-            override fun onPrepareFromSearch(query: String, playWhenReady: Boolean, extras: Bundle?) {
+            override fun onPrepareFromSearch(
+                query: String,
+                playWhenReady: Boolean,
+                extras: Bundle?
+            ) {
                 // This method is not used in this example
             }
 
@@ -178,7 +196,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         clientPackageName: String,
         clientUid: Int,
         rootHints: Bundle?
-    ): BrowserRoot? {
+    ): BrowserRoot {
         Logger.d("BACK_PLAY", "onGetRoot is called ")
 
         return BrowserRoot(getString(R.string.app_name), null)
@@ -204,7 +222,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         result.sendResult(null)
     }
-
 
 
     private inner class PlayerNotificationListener :
@@ -257,6 +274,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         }
                     }
                 }
+
                 else -> {
                     notificationManager.hideNotification()
                 }
@@ -266,7 +284,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
-                || events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
+                || events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+            ) {
                 currentMediaItemIndex = if (currentPlaylistItems.isNotEmpty()) {
                     Util.constrainValue(
                         player.currentMediaItemIndex,
@@ -281,7 +300,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             var message = "R.string.generic_error;"
             Log.e("TAG", "Player error: " + error.errorCodeName + " (" + error.errorCode + ")");
             if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
-                || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND) {
+                || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+            ) {
                 message = "story not found"
             }
             Toast.makeText(
@@ -291,6 +311,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             ).show()
         }
     }
+
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
         when (error?.errorCode?.toInt()) {
@@ -359,7 +380,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
             val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
 
-            addStoryToPlayer(link,size)
+            addStoryToPlayer(link, size)
 
 //            if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
 //
@@ -385,11 +406,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
     override fun onBind(intent: Intent?): IBinder? {
+        super.onBind(intent)
         Logger.d("BACK_PLAY", "onBind is called ")
-        return null
+        return super.onBind(intent)
     }
 
-    private fun addStoryToPlayer( link: String?, size: Long) {
+    private fun addStoryToPlayer(link: String?, size: Long) {
         storyPlayer?.apply {
 //            stop()
 //            storyIsLoading.value = true
@@ -401,7 +423,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
-    fun initialPlayer(activity: Context) {
+    private fun initialPlayer(context: Context) {
         if (dataSourceManager == null) {
             dataSourceManager = ProgressiveSourceHelper.Factory(
                 if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
@@ -416,63 +438,19 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         if (storyPlayer == null) {
             val builder = DefaultLoadControl.Builder()
             builder.setBackBuffer(1000, true)
-            storyPlayer = ExoPlayer.Builder(activity).setLoadControl(builder.build()).build()
+            storyPlayer = ExoPlayer.Builder(context).setLoadControl(builder.build()).build()
             storyPlayer?.addListener(PlayerEventListener())
         }
     }
 
-
-//    private fun handleError() {
-//        Logger.d("DOWNLOAD", "onError ,  دانلود قصه با خطا مواجه شد ")
-//        downloadingStory?.let {
-//            sendDownloadStoryErrorEvent(it)
-//        }
-//
-//        CoroutineScope(Dispatchers.IO).launch {
-//            delay(100)
-//            stopSelf()
-//        }
-//    }
-
-//    private fun onDownloadCompleted(story: SingleStory) {
-//        Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
-//        sendDownloadStoryDoneEvent(story)
-//
-//        CoroutineScope(Dispatchers.IO).launch {
-//            delay(100)
-//            stopSelf()
-//        }
-//    }
-
-
-//    private fun showProgress(story: SingleStory, downloadedPercent: Int) {
-//        Logger.d(
-//            "DOWNLOAD",
-//            "onProgress , story model is :   ${story.persianName} and downloadPercent is :   $downloadedPercent"
-//        )
-//
-//        notificationManager.updateDownloadNotificationProgressBar(
-//            downloadedPercent,
-//            story.size!!,
-//            downloadedPercent * story.size!! / 100,
-//            story.persianName!!
-//        )
-//    }
-
     override fun onDestroy() {
-        mediaSession?.release()
+        mediaSession.release()
         storyPlayer?.stop()
         storyPlayer?.release()
 
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
-
-        }.also {
-//            MainViewModel.isDownloadTableChanged = true
-//            super.onDestroy()
-//            Logger.d("DOWNLOAD", "onDestroy is called ")
         }
     }
-
 }

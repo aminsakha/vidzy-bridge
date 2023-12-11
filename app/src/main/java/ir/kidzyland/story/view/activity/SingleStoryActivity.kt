@@ -4,8 +4,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
@@ -37,9 +41,8 @@ import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.util.services.MediaPlaybackService_
 import ir.kidzyland.story.util.services.MediaPlaybackService
-import ir.kidzyland.story.util.services.MusicService
+import ir.kidzyland.story.util.services.MediaPlaybackService_
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
@@ -56,6 +59,7 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.keepScreenOn
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.millisToTimeString
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.start
@@ -67,9 +71,8 @@ import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
 import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
 import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
+import kotlinx.android.synthetic.main.player_control_layout.view.exo_progress
 import kotlinx.android.synthetic.main.player_control_view.exo_duration
-import kotlinx.android.synthetic.main.player_control_view.view.exo_play
-import kotlinx.android.synthetic.main.player_control_view.view.exo_stop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -128,8 +131,186 @@ class SingleStoryActivity : BaseActivity() {
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
+
+    val transportControls: MediaControllerCompat.TransportControls
+        get() = mediaController.transportControls
+
+    private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
+
     private lateinit var mediaController: MediaControllerCompat
+
+//    fun subscribe(parentId: String, callback: MediaBrowserCompat.SubscriptionCallback) {
+//        mediaBrowser.subscribe(parentId, callback)
+//    }
+//
+//    fun unsubscribe(parentId: String, callback: MediaBrowserCompat.SubscriptionCallback) {
+//        mediaBrowser.unsubscribe(parentId, callback)
+//    }
+//
+//    fun sendCommand(command: String, parameters: Bundle?) =
+//        sendCommand(command, parameters) { _, _ -> }
+//
+//    fun sendCommand(
+//        command: String,
+//        parameters: Bundle?,
+//        resultCallback: ((Int, Bundle?) -> Unit)
+//    ) = if (mediaBrowser.isConnected) {
+//        mediaController.sendCommand(command, parameters, object : ResultReceiver(Handler()) {
+//            override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
+//                resultCallback(resultCode, resultData)
+//            }
+//        })
+//        true
+//    } else {
+//        false
+//    }
+
+    private inner class MediaBrowserConnectionCallback(private val context: Context) :
+        MediaBrowserCompat.ConnectionCallback() {
+        /**
+         * Invoked after [MediaBrowserCompat.connect] when the request has successfully
+         * completed.
+         */
+        override fun onConnected() {
+            // Get a MediaController for the MediaSession.
+            mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
+                registerCallback(MediaControllerCallback())
+            }
+
+            Log.d("PLAY_BACK", "onConnected method called")
+
+        }
+
+        /**
+         * Invoked when the client is disconnected from the media browser.
+         */
+        override fun onConnectionSuspended() {
+            Log.d("PLAY_BACK", "onConnectionSuspended method called")
+        }
+
+        /**
+         * Invoked when the connection to the media browser failed.
+         */
+        override fun onConnectionFailed() {
+            Log.d("PLAY_BACK", "onConnectionFailed method called")
+        }
+    }
+
+    private inner class MediaControllerCallback : MediaControllerCompat.Callback() {
+
+        override fun onPlaybackStateChanged(state: PlaybackStateCompat?) {
+            Log.d("PLAY_BACK", "onPlaybackStateChanged method called ----------------> $state")
+
+            binding.exoPlay.setOnClickListener {
+                // Since this is a play/pause button, you'll need to test the current state
+                // and choose the action accordingly
+                val pbState = mediaController.playbackState.state
+                if (pbState == PlaybackStateCompat.STATE_PLAYING) {
+                    mediaController.transportControls.pause()
+                } else {
+                    mediaController.transportControls.play()
+                }
+            }
+
+            when (state?.state) {
+                PlaybackStateCompat.STATE_PLAYING -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    startTimer()
+                }
+
+                PlaybackStateCompat.STATE_PAUSED -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+
+                }
+
+                PlaybackStateCompat.STATE_STOPPED -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                }
+
+                PlaybackStateCompat.STATE_BUFFERING -> {
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                }
+//
+//                PlaybackStateCompat.STATE_CONNECTING -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_ERROR -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_FAST_FORWARDING -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_NONE -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_REWINDING -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_SKIPPING_TO_NEXT -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_SKIPPING_TO_PREVIOUS -> {
+//                    TODO()
+//                }
+//
+//                PlaybackStateCompat.STATE_SKIPPING_TO_QUEUE_ITEM -> {
+//                    TODO()
+//                }
+            }
+
+        }
+
+        override fun onMetadataChanged(metadata: MediaMetadataCompat?) {
+            // When ExoPlayer stops we will receive a callback with "empty" metadata. This is a
+            // metadata object which has been instantiated with default values. The default value
+            // for media ID is null so we assume that if this value is null we are not playing
+            // anything.
+//            nowPlaying.postValue(
+//                if (metadata?.id == null) {
+//                    NOTHING_PLAYING
+//                } else {
+//                    metadata
+//                }
+//            )
+            Log.d("PLAY_BACK", "onMetadataChanged method called")
+
+        }
+
+        override fun onQueueChanged(queue: MutableList<MediaSessionCompat.QueueItem>?) {
+            Log.d("PLAY_BACK", "onQueueChanged method called")
+        }
+
+        override fun onSessionEvent(event: String?, extras: Bundle?) {
+            super.onSessionEvent(event, extras)
+            when (event) {
+//                NETWORK_FAILURE -> networkFailure.postValue(true)
+            }
+            Log.d("PLAY_BACK", "onSessionEvent method called $event ----  ${extras.toString()}")
+
+        }
+
+        /**
+         * Normally if a [MediaBrowserServiceCompat] drops its connection the callback comes via
+         * [MediaControllerCompat.Callback] (here). But since other connection status events
+         * are sent to [MediaBrowserCompat.ConnectionCallback], we catch the disconnect here and
+         * send it on to the other callback.
+         */
+        override fun onSessionDestroyed() {
+            mediaBrowserConnectionCallback.onConnectionSuspended()
+            Log.d("PLAY_BACK", "onSessionDestroyed method called")
+
+        }
+    }
 
     // Create the timer flow
     val timer = (0..Int.MAX_VALUE)
@@ -143,11 +324,8 @@ class SingleStoryActivity : BaseActivity() {
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-//        initializePlayer()
         handleIntentData()
         initObservers()
-
-        playStoryInBackground()
     }
 
     override fun onBackPressed() {
@@ -267,7 +445,7 @@ class SingleStoryActivity : BaseActivity() {
 
             storiesSlider.setOnPageChanged {
                 CoroutineScope(Dispatchers.Main).launch {
-                    binding.storyView.setShowMultiWindowTimeBar(false)
+//                    binding.storyView.setShowMultiWindowTimeBar(false)
                 }
 
                 if (viewModel.isUserSlides)
@@ -427,41 +605,41 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-    private fun playStoryInBackground() {
-
-        val playStoryInBackgroundIntent =
-            Intent(
-                this@SingleStoryActivity,
-                PlayForegroundService::class.java
-            )
-
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_COMMAND_KEY,
-            DownloadConstants.DOWNLOAD_COMMAND_START
-        )
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
-            viewModel.storyModel
-        )
-
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-            viewModel.downloadSize
-        )
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
-            viewModel.downloadLinkLiveData.value
-        )
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
-            0L
-        )
-
-        ContextCompat.startForegroundService(
-            this@SingleStoryActivity,
-            playStoryInBackgroundIntent
-        )
-    }
+//    private fun playStoryInBackground() {
+//
+//        val playStoryInBackgroundIntent =
+//            Intent(
+//                this@SingleStoryActivity,
+//                MediaPlaybackService_::class.java
+//            )
+//
+//        playStoryInBackgroundIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+//            DownloadConstants.DOWNLOAD_COMMAND_START
+//        )
+//        playStoryInBackgroundIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+//            viewModel.storyModel
+//        )
+//
+//        playStoryInBackgroundIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+//            viewModel.downloadSize
+//        )
+//        playStoryInBackgroundIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+//            viewModel.downloadLinkLiveData.value
+//        )
+//        playStoryInBackgroundIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+//            0L
+//        )
+//
+//        ContextCompat.startForegroundService(
+//            this@SingleStoryActivity,
+//            playStoryInBackgroundIntent
+//        )
+//    }
 
     private fun playStoryInBackgroundWithLink(link: String, size: Long) {
 
@@ -482,7 +660,7 @@ class SingleStoryActivity : BaseActivity() {
         )
         playStoryInBackgroundIntent.putExtra(
             DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
-           link
+            link
         )
 
         ContextCompat.startForegroundService(
@@ -619,7 +797,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun setNotPlayVideo() {
-        binding.storyView.setBackgroundResource(R.color.black_transparent_40)
+//        binding.storyView.setBackgroundResource(R.color.black_transparent_40)
     }
 
     /*    private fun showBuySubscriptionDialog() {
@@ -635,28 +813,28 @@ class SingleStoryActivity : BaseActivity() {
     /**
      * Player
      */
-    private fun initializePlayer() {
-        viewModel.initialPlayer(this)
-        binding.storyView.apply {
-            player = viewModel.getPlayer()
-            exo_stop.setOnClickListener {
-                viewModel.stopPlayer()
-            }
-
-            exo_play.setOnClickListener {
-                viewModel.playStory()
-            }
-
-        }
-    }
+//    private fun initializePlayer() {
+//        viewModel.initialPlayer(this)
+//        binding.storyView.apply {
+//            player = viewModel.getPlayer()
+//            exo_stop.setOnClickListener {
+//                viewModel.stopPlayer()
+//            }
+//
+//            exo_play.setOnClickListener {
+//                viewModel.playStory()
+//            }
+//
+//        }
+//    }
 
     private fun hideSystemUi() {
-        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+//        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+//                or View.SYSTEM_UI_FLAG_FULLSCREEN
+//                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+//                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+//                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+//                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
     }
 
     /**
@@ -717,10 +895,10 @@ class SingleStoryActivity : BaseActivity() {
                 player?.setMediaItem(mediaItem)
                 player?.prepare()
 
-                binding.storyView.clipToOutline = true
+//                binding.storyView.clipToOutline = true
 
                 player?.playWhenReady = true
-                binding.storyView.player = player
+//                binding.storyView.player = player
             }
         }
 
@@ -838,7 +1016,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.downloadSizeLiveData.observe(this) {
-            playStoryInBackgroundWithLink(viewModel.downloadLinkLiveData.value!!,it)
+            playStoryInBackgroundWithLink(viewModel.downloadLinkLiveData.value!!, it)
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -878,6 +1056,18 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+
+        mediaBrowser = MediaBrowserCompat(
+            this,
+            ComponentName(this, MediaPlaybackService::class.java),
+            mediaBrowserConnectionCallback, null
+        ).apply {
+            connect()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
@@ -901,12 +1091,14 @@ class SingleStoryActivity : BaseActivity() {
     override fun onDestroy() {
 //        viewModel.releasePlayer(exo_duration.text.toString())
 
-        if ( applicationContext.isMyServiceRunning(
-            PlayForegroundService::class.java)
-        ){
-            stopService(Intent(this, PlayForegroundService::class.java))
-        }
+//        if (applicationContext.isMyServiceRunning(
+//                MusicService::class.java
+//            )
+//        ) {
+//            stopService(Intent(this, MusicService::class.java))
+//        }
         super.onDestroy()
+        mediaBrowser.disconnect()
     }
 
     private var lastPlayerPosition = 0
@@ -917,46 +1109,62 @@ class SingleStoryActivity : BaseActivity() {
         timerJob = CoroutineScope(Dispatchers.Main).launch {
             timer.collect {
 
-                // check if seekbar changed mannualy
-                if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
-                    viewModel.calculateNextSlideTime()
-                    Log.d(
-                        "BeeB",
-                        "Seekbar changed ========================================================================="
-                    )
-                    viewModel.userSlideChangeTimer = 0
-                }
-                lastPlayerPosition = viewModel.getPlayerCurrentPosition()
+                if (mediaBrowser.isConnected) {
+                    binding.exoPosition.text = mediaController.playbackState.position.millisToTimeString()
+                    binding.exoProgress.exo_progress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
+                    binding.exoProgress.exo_progress.setPosition(mediaController.playbackState.position)
 
-                Log.d(
-                    "BeeB",
-                    "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
-                )
-
-                if (viewModel.userSlideChangeTimer > 0) {
-                    if (viewModel.userSlideChangeTimer == 1) {
-                        viewModel.sendUserChangedStorySliderEvent()
-                        viewModel.calculateNextSlideTime()
-                    }
-                    viewModel.userSlideChangeTimer--
-                    Log.d(
-                        "BeeB",
-                        "user------------------------------CountDownTimer: ${viewModel.userSlideChangeTimer}"
-                    )
-                    return@collect
                 }
+//                            Log.d(
+//                                "BeeB",
+//                                "Duration  ================ ${
+//                                    mediaController.metadata.getLong(
+//                                        MediaMetadataCompat.METADATA_KEY_DURATION
+//                                    )
+//                                } "
+//                            )
 
-                if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
-                    viewModel.isUserSlides = false
-                    storiesSlider.slide(viewModel.currentCalculatedPageNumber)
-                    return@collect
-                }
 
-                if (viewModel.getPlayerCurrentPosition() >= (viewModel.nextSlideTime)) {
-                    viewModel.isUserSlides = false
-                    viewModel.currentCalculatedPageNumber = viewModel.nextCalculatedPageNumber
-                    storiesSlider.slide(viewModel.nextCalculatedPageNumber)
-                }
+//                // check if seekbar changed mannualy
+//                if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
+//                    viewModel.calculateNextSlideTime()
+//                    Log.d(
+//                        "BeeB",
+//                        "Seekbar changed ========================================================================="
+//                    )
+//                    viewModel.userSlideChangeTimer = 0
+//                }
+//                lastPlayerPosition = viewModel.getPlayerCurrentPosition()
+//
+//                Log.d(
+//                    "BeeB",
+//                    "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
+//                )
+//
+//                if (viewModel.userSlideChangeTimer > 0) {
+//                    if (viewModel.userSlideChangeTimer == 1) {
+//                        viewModel.sendUserChangedStorySliderEvent()
+//                        viewModel.calculateNextSlideTime()
+//                    }
+//                    viewModel.userSlideChangeTimer--
+//                    Log.d(
+//                        "BeeB",
+//                        "user------------------------------CountDownTimer: ${viewModel.userSlideChangeTimer}"
+//                    )
+//                    return@collect
+//                }
+//
+//                if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+//                    viewModel.isUserSlides = false
+//                    storiesSlider.slide(viewModel.currentCalculatedPageNumber)
+//                    return@collect
+//                }
+//
+//                if (viewModel.getPlayerCurrentPosition() >= (viewModel.nextSlideTime)) {
+//                    viewModel.isUserSlides = false
+//                    viewModel.currentCalculatedPageNumber = viewModel.nextCalculatedPageNumber
+//                    storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+//                }
             }
         }
     }
@@ -966,7 +1174,7 @@ class SingleStoryActivity : BaseActivity() {
         if (show) {
             isShowingState = true
             binding.btnBack.show()
-            binding.storyView.show()
+            binding.controlLayout.show()
             binding.storyTitle.show()
             binding.backGroundBottom.show()
             binding.backGroundTop.show()
@@ -982,7 +1190,7 @@ class SingleStoryActivity : BaseActivity() {
         } else {
             isShowingState = false
             binding.btnBack.gone()
-            binding.storyView.gone()
+            binding.controlLayout.gone()
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
@@ -1025,7 +1233,7 @@ class SingleStoryActivity : BaseActivity() {
         lifecycleScope.launch() {
             delay(INTERVAL_UPDATING_SEEKBAR)
 
-            binding.storyView.setShowMultiWindowTimeBar(false)
+//            binding.storyView.setShowMultiWindowTimeBar(false)
             updateSeekBarPlayer()
         }
     }
