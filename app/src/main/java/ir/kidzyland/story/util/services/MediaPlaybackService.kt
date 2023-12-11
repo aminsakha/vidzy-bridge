@@ -345,7 +345,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
 
-        GlobalScope.launch {
+        serviceScope.launch {
             withContext(Dispatchers.Main) {
                 storyPlayer?.let { storyPlayer ->
                     mediaSource?.let { mediaSource ->
