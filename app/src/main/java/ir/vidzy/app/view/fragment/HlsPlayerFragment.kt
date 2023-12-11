@@ -13,6 +13,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.Player.STATE_READY
@@ -65,6 +66,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     private lateinit var viewModel: SingleVideoViewModel
     private lateinit var timerViewModel: UsageTimerViewModel
 
+    private var currentPosition: Long? = null
 
     private var exoQuality: View? = null
 
@@ -255,6 +257,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
 
                     videoPlayer!!.prepare()
                     binding.exoPlayerView.player = videoPlayer
+
+
+                    currentPosition?.let {
+                        videoPlayer?.seekTo(it)
+                    }
+                    currentPosition = null
 
                 }
             }
@@ -495,6 +503,14 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             "onPlayerError",
             "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
         )
+
+        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS) {
+            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
+            currentPosition = videoPlayer?.currentPosition
+            viewModel.apply {
+                viewModel.registerVideo(videoModel.entityId, true)
+            }
+        }
     }
 
     override fun onPlayerErrorChanged(error: PlaybackException?) {

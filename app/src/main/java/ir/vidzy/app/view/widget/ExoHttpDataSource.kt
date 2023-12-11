@@ -376,6 +376,11 @@ class ExoHttpDataSource private constructor(
                 }
             }
 
+            Logger.d(
+                "onPlayerError",
+                " ExoPlayerDatasource   $responseCode and respose message : $responseMessage"
+            )
+
 
             if (responseCode == 401) {
                 runBlocking {
@@ -384,7 +389,7 @@ class ExoHttpDataSource private constructor(
                         val token =
                             CoroutineScope(Dispatchers.IO).async { tokenRefresher.refreshToken() }
                                 .await()
-                        Logger.d("Authorization", "is $token")
+                        Logger.d("onPlayerError", "is $token")
                         defaultRequestProperties?.set("Authorization", "Bearer $token")
 
                     }
