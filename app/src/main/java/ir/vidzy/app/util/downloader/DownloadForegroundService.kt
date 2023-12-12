@@ -81,7 +81,6 @@ class DownloadForegroundService : Service(), FetchListener {
 
         val fetchConfiguration: FetchConfiguration =
             FetchConfiguration.Builder(applicationContext)
-                .setDownloadConcurrentLimit(5)
                 .enableLogging(BuildConfig.DEBUG)
                 .build()
 
