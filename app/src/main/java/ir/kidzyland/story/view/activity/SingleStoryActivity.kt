@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
@@ -127,10 +128,6 @@ class SingleStoryActivity : BaseActivity() {
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
-
-    val transportControls: MediaControllerCompat.TransportControls
-        get() = mediaController.transportControls
-
     private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
 
@@ -170,12 +167,11 @@ class SingleStoryActivity : BaseActivity() {
          */
         override fun onConnected() {
             // Get a MediaController for the MediaSession.
+            Log.d("PLAY_BACK", "onConnected method called")
             mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
                 registerCallback(MediaControllerCallback())
             }
-
-            Log.d("PLAY_BACK", "onConnected method called")
-
+            startTimer()
         }
 
         /**
@@ -201,7 +197,6 @@ class SingleStoryActivity : BaseActivity() {
             binding.exoPlay.setOnClickListener {
                 // Since this is a play/pause button, you'll need to test the current state
                 // and choose the action accordingly
-                val pbState = mediaController.playbackState.state
                 if (state?.state == PlaybackStateCompat.STATE_PLAYING) {
                     mediaController.transportControls.pause()
                 } else {
@@ -213,7 +208,6 @@ class SingleStoryActivity : BaseActivity() {
                 PlaybackStateCompat.STATE_PLAYING -> {
                     // Update your UI to reflect the new state
                     binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
-                    startTimer()
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
@@ -449,7 +443,9 @@ class SingleStoryActivity : BaseActivity() {
                 else
                     viewModel.isUserSlides = true
 
-                viewModel.calculateNextSlideTime()
+                viewModel.calculateNextSlideTime(lastPlayerPosition)
+                Log.d("SLIDER", "setOnPageChanged ------> calculate ----------->  $lastPlayerPosition")
+
             }
 
             if (!guestMode) {
@@ -497,7 +493,23 @@ class SingleStoryActivity : BaseActivity() {
 
         }
 
-        updateSeekBarPlayer()
+        binding.exoProgress.addListener(object : TimeBar.OnScrubListener {
+            override fun onScrubMove(timeBar: TimeBar, position: Long) {
+                // User is changing the seek position
+            }
+
+            override fun onScrubStart(timeBar: TimeBar, position: Long) {
+                // User has started seeking
+                updatePlayerPosition(position)
+            }
+
+            override fun onScrubStop(timeBar: TimeBar, position: Long, canceled: Boolean) {
+                // User has finished seeking
+                updatePlayerPosition(position)
+                viewModel.calculateNextSlideTime(position.toInt()/1000)
+                Log.d("SLIDER", "onScrubStop ------> calculate ----------->  $lastPlayerPosition")
+            }
+        })
     }
 
     var selecTedType: TextType? = null
@@ -601,42 +613,6 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-//    private fun playStoryInBackground() {
-//
-//        val playStoryInBackgroundIntent =
-//            Intent(
-//                this@SingleStoryActivity,
-//                MediaPlaybackService_::class.java
-//            )
-//
-//        playStoryInBackgroundIntent.putExtra(
-//            DownloadConstants.DOWNLOAD_COMMAND_KEY,
-//            DownloadConstants.DOWNLOAD_COMMAND_START
-//        )
-//        playStoryInBackgroundIntent.putExtra(
-//            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
-//            viewModel.storyModel
-//        )
-//
-//        playStoryInBackgroundIntent.putExtra(
-//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-//            viewModel.downloadSize
-//        )
-//        playStoryInBackgroundIntent.putExtra(
-//            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
-//            viewModel.downloadLinkLiveData.value
-//        )
-//        playStoryInBackgroundIntent.putExtra(
-//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
-//            0L
-//        )
-//
-//        ContextCompat.startForegroundService(
-//            this@SingleStoryActivity,
-//            playStoryInBackgroundIntent
-//        )
-//    }
-
     private fun playStoryInBackgroundWithLink(link: String, size: Long) {
 
         val playStoryInBackgroundIntent =
@@ -715,7 +691,6 @@ class SingleStoryActivity : BaseActivity() {
 
                 if (storiesSlider.slideCount > 1) {
                     viewModel.hasSliderMoreThanOneSlide = true
-                    startTimer()
 
                 } else {
                     viewModel.hasSliderMoreThanOneSlide = false
@@ -736,7 +711,6 @@ class SingleStoryActivity : BaseActivity() {
 
                         viewModel.sliderItemsStartTimes!![0] = 0
                     }
-                    viewModel.calculateNextSlideTime()
                     return@let
                 }
 
@@ -998,13 +972,13 @@ class SingleStoryActivity : BaseActivity() {
             setStory(it)
         }
 
-        viewModel.storyDuration.observe(this) {
-            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
-                viewModel.sliderItemsStartTimes =
-                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
-                viewModel.calculateNextSlideTime()
-            }
-        }
+//        viewModel.storyDuration.observe(this) {
+//            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+//                viewModel.sliderItemsStartTimes =
+//                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
+//                viewModel.calculateNextSlideTime(0)
+//            }
+//        }
 
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) btnDownload.hide()
@@ -1074,7 +1048,7 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
-        if (viewModel.hasSliderMoreThanOneSlide)
+        if (mediaBrowser.isConnected)
             startTimer()
     }
 
@@ -1097,77 +1071,84 @@ class SingleStoryActivity : BaseActivity() {
         mediaBrowser.disconnect()
     }
 
+    private fun initializeSliderItemsStartTimes(duration: Long) {
+        if (duration > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+            viewModel.sliderItemsStartTimes =
+                evaluateSlidesStartTimes((duration / 1000).toInt(), storiesSlider.slideCount)
+            viewModel.calculateNextSlideTime(0)
+            Log.d("SLIDER", "initializeSliderItemsStartTimes ------> calculate ----------->  0")
+
+        }
+    }
+
+
     private var lastPlayerPosition = 0
     private var durationIsSet = false
+
     private fun startTimer() {
-        viewModel.userSlideChangeTimer = 0
         timerJob?.cancel()
         timerJob = CoroutineScope(Dispatchers.Main).launch {
             timer.collect {
 
                 if (mediaBrowser.isConnected) {
-                    binding.exoPosition.text =
-                        mediaController.playbackState.position.millisToTimeString()
 
                     if (!durationIsSet) {
 
                         mediaController.metadata?.let {
                             it.getLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION
-                                ).let {duration ->
-                                binding.exoDuration.text = duration.millisToTimeString()
-                                durationIsSet = true
+                            ).let { duration ->
+                                if (duration > 0) {
+                                    binding.exoDuration.text = duration.millisToTimeString()
+                                    binding.exoProgress.setDuration(duration)
+                                    durationIsSet = true
+                                    initializeSliderItemsStartTimes(duration)
+                                }
                             }
                         }
 
                     } else {
+                        binding.exoPosition.text =
+                            mediaController.playbackState.position.millisToTimeString()
                         binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
                         binding.exoProgress.setPosition(mediaController.playbackState.position)
+
+
+                        lastPlayerPosition = mediaController.playbackState.position.toInt()/1000
+
+                        if (viewModel.userSlideChangeTimer > 0) {
+                            if (viewModel.userSlideChangeTimer == 1) {
+                                viewModel.sendUserChangedStorySliderEvent()
+                                viewModel.calculateNextSlideTime(lastPlayerPosition)
+                                Log.d("SLIDER", "timer ------> calculate ----------->  $lastPlayerPosition")
+                            }
+                            viewModel.userSlideChangeTimer--
+                            return@collect
+                        }
+
+                        if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+                            viewModel.isUserSlides = false
+                            storiesSlider.slide(viewModel.currentCalculatedPageNumber)
+                            return@collect
+                        }
+
+                        if (lastPlayerPosition >= (viewModel.nextSlideTime)) {
+                            viewModel.isUserSlides = false
+                            viewModel.currentCalculatedPageNumber =
+                                viewModel.nextCalculatedPageNumber
+                            storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+                        }
                     }
                 }
-
-
-//                // check if seekbar changed mannualy
-//                if (Math.abs(viewModel.getPlayerCurrentPosition() - lastPlayerPosition) > 2) {
-//                    viewModel.calculateNextSlideTime()
-//                    Log.d(
-//                        "BeeB",
-//                        "Seekbar changed ========================================================================="
-//                    )
-//                    viewModel.userSlideChangeTimer = 0
-//                }
-//                lastPlayerPosition = viewModel.getPlayerCurrentPosition()
-//
-//                Log.d(
-//                    "BeeB",
-//                    "bling: $it  --- story current position time: ${viewModel.getPlayerCurrentPosition()}"
-//                )
-//
-//                if (viewModel.userSlideChangeTimer > 0) {
-//                    if (viewModel.userSlideChangeTimer == 1) {
-//                        viewModel.sendUserChangedStorySliderEvent()
-//                        viewModel.calculateNextSlideTime()
-//                    }
-//                    viewModel.userSlideChangeTimer--
-//                    Log.d(
-//                        "BeeB",
-//                        "user------------------------------CountDownTimer: ${viewModel.userSlideChangeTimer}"
-//                    )
-//                    return@collect
-//                }
-//
-//                if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
-//                    viewModel.isUserSlides = false
-//                    storiesSlider.slide(viewModel.currentCalculatedPageNumber)
-//                    return@collect
-//                }
-//
-//                if (viewModel.getPlayerCurrentPosition() >= (viewModel.nextSlideTime)) {
-//                    viewModel.isUserSlides = false
-//                    viewModel.currentCalculatedPageNumber = viewModel.nextCalculatedPageNumber
-//                    storiesSlider.slide(viewModel.nextCalculatedPageNumber)
-//                }
             }
+        }
+    }
+
+
+    private fun updatePlayerPosition(position: Long) {
+        if (durationIsSet) {
+            mediaController.transportControls.seekTo(position)
+            viewModel.userSlideChangeTimer = 0
         }
     }
 
@@ -1231,14 +1212,14 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     //preventing player seekbar from lagging after INTERVAL_UPDATING_SEEKBAR seconds
-    private fun updateSeekBarPlayer() {
-        lifecycleScope.launch() {
-            delay(INTERVAL_UPDATING_SEEKBAR)
-
-//            binding.storyView.setShowMultiWindowTimeBar(false)
-            updateSeekBarPlayer()
-        }
-    }
+//    private fun updateSeekBarPlayer() {
+//        lifecycleScope.launch() {
+//            delay(INTERVAL_UPDATING_SEEKBAR)
+//
+////            binding.storyView.setShowMultiWindowTimeBar(false)
+//            updateSeekBarPlayer()
+//        }
+//    }
 
     // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
     private fun createDelayForHidingSlider() {

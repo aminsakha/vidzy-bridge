@@ -830,13 +830,13 @@ class SingleStoryViewModel @Inject constructor(
         )
     }
 
-    fun calculateNextSlideTime() {
-        Log.d("BeeB", "--------------------calculate slide time--------------------")
+    fun calculateNextSlideTime(playerCurrentTime: Int) {
+        Log.d("SLIDER", "--------------------calculate slide time--------------------")
 
         sliderItemsStartTimes?.let {
             if (sliderItemsStartTimes!!.size > 1) {
                 sliderItemsStartTimes!!.asReversed().forEachIndexed { index, time ->
-                    if (getPlayerCurrentPosition() >= time) {
+                    if (playerCurrentTime >= time) {
 
                         //last page
                         if (index == 0) {
@@ -845,10 +845,10 @@ class SingleStoryViewModel @Inject constructor(
                             currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
 
                             Log.d(
-                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDER", "current Calculated Page: $currentCalculatedPageNumber"
                             )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            Log.d("SLIDER", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("SLIDER", "next Slide Time: $nextSlideTime")
                             return
 
                         } else {
@@ -858,10 +858,10 @@ class SingleStoryViewModel @Inject constructor(
                             currentCalculatedPageNumber = nextCalculatedPageNumber - 1
 
                             Log.d(
-                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDER", "current Calculated Page: $currentCalculatedPageNumber"
                             )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
+                            Log.d("SLIDER", "next Calculated Page: $nextCalculatedPageNumber")
+                            Log.d("SLIDER", "next Slide Time: $nextSlideTime")
                             return
                         }
                     }
