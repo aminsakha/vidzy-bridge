@@ -87,6 +87,7 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 if (response.code == NEW_LOGIN_FLOW_CODE) {
                     Result.Error(Error.UpgradeNeed)
@@ -94,12 +95,15 @@ class AuthDataSource @Inject constructor(
                     Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -128,15 +132,19 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -151,15 +159,19 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -187,12 +199,15 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -234,12 +249,15 @@ class AuthDataSource @Inject constructor(
                 vidzyPref.keyId = response.body.singleResult?.keyId
                 Result.Success(Unit)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -281,12 +299,15 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -313,12 +334,15 @@ class AuthDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -353,15 +377,19 @@ class AuthDataSource @Inject constructor(
                     getProfile(it.toDomain().toEntity())
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -372,17 +400,26 @@ class AuthDataSource @Inject constructor(
     suspend fun createChild(
         mobile: String,
         deviceId: String?,
-        parentAccessToken :String,
+        parentAccessToken: String,
         parentIdToken: String,
         nickname: String,
         avatar: String,
         age: Int,
-        gender : Int
+        gender: Int
     ): Result<Boolean> {
         return when (val response =
             authApiService.createChild(
                 parentAccessToken,
-                CreateChildBody(mobile,parentIdToken,vidzyPref.keyId!!,deviceId,nickname, avatar, age, gender)
+                CreateChildBody(
+                    mobile,
+                    parentIdToken,
+                    vidzyPref.keyId!!,
+                    deviceId,
+                    nickname,
+                    avatar,
+                    age,
+                    gender
+                )
             )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult.let {
@@ -391,6 +428,7 @@ class AuthDataSource @Inject constructor(
                     saveProfileDataAndActivateFreeSubscription(userEntity)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 if (response.code == NEW_LOGIN_CREATE_CHILD_ERROR) {
                     Result.Error(Error.CreateChild)
@@ -398,12 +436,15 @@ class AuthDataSource @Inject constructor(
                     Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -436,6 +477,7 @@ class AuthDataSource @Inject constructor(
                 saveUserInDatabase(userEntity)
                 return getSubscriptionStatus()
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -455,6 +497,7 @@ class AuthDataSource @Inject constructor(
                 }
                 return saveProfileDataAndActivateFreeSubscription(userEntity)
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -462,7 +505,7 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    private suspend fun saveProfileDataAndActivateFreeSubscription(userEntity: UserEntity) : Result<Boolean>{
+    private suspend fun saveProfileDataAndActivateFreeSubscription(userEntity: UserEntity): Result<Boolean> {
         saveUserInDatabase(userEntity)
         return getSubscriptionStatus()
     }
@@ -474,11 +517,7 @@ class AuthDataSource @Inject constructor(
     private suspend fun getSubscriptionStatus(): Result<Boolean> {
         subscriptionRepository.updateSubscriptionStatus()
         Logger.d(" Subscription state :  ${subscriptionRepository.hasSubscription()}")
-        return if (!subscriptionRepository.hasSubscription()) {
-            subscriptionRepository.activeFreeSubscriptionPlan()
-        } else {
-            Result.Success(false)
-        }
+        return Result.Success(false)
     }
 
     /**
@@ -501,15 +540,19 @@ class AuthDataSource @Inject constructor(
                 afterLogOutWorks()
                 return Result.Success(Unit)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

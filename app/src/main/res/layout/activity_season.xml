@@ -56,4 +56,14 @@
         style="@style/NoData"
         android:layout_centerInParent="true" />
 
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:layout_height="match_parent"
+        android:visibility="gone"/>
+
 </RelativeLayout>

@@ -56,7 +56,7 @@
             android:focusable="true"
             app:srcCompat="@drawable/exo_ic_settings"
             style="@style/ExoMediaButton"
-            android:visibility="visible"/>
+            android:visibility="gone"/>
 
 
     </LinearLayout>

@@ -10,12 +10,12 @@ import android.text.TextWatcher
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.firebase.messaging.reporting.MessagingClientEvent.SDKPlatform
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -26,10 +26,14 @@ import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_profile.ageRangeList
 import kotlinx.android.synthetic.main.activity_profile.btnBack
 import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
 import kotlinx.android.synthetic.main.activity_profile.btnLogout
+import kotlinx.android.synthetic.main.activity_profile.btnSetting
 import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
 import kotlinx.android.synthetic.main.activity_profile.editAvatar
 import kotlinx.android.synthetic.main.activity_profile.edtUsername
@@ -41,7 +45,6 @@ import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
 import kotlinx.android.synthetic.main.activity_profile.supportBtn
 import kotlinx.android.synthetic.main.activity_profile.supportImage
 import kotlinx.android.synthetic.main.activity_profile.userAvatar
-import kotlinx.android.synthetic.main.row_download_video.view.downloadingProgressBar
 
 
 @AndroidEntryPoint
@@ -66,6 +69,9 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         initAgeRange()
 
         edtUsername.setTvFocusableChange()
@@ -114,6 +120,8 @@ class ProfileActivity : BaseActivity() {
         btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener { onBackPressed() }
 
+
+
         supportBtn.setTvFocusableChange()
         supportBtn.gone()
         supportImage.gone()
@@ -122,6 +130,13 @@ class ProfileActivity : BaseActivity() {
                 this.callToNumber(viewModel.getSupportNumber())
             }
         }
+
+        btnSetting.setTvFocusableChange()
+        btnSetting.setVidzyClickListener {
+            SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
+        }
+
+
     }
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
@@ -129,9 +144,12 @@ class ProfileActivity : BaseActivity() {
             subscriptionProgress.show()
             subscriptionProgress.isIndeterminate = false;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                subscriptionProgress.setProgress(viewModel.getSubscriptionPlanPercentage(), true)
+                subscriptionProgress.setProgress(
+                    100 - viewModel.getSubscriptionPlanPercentage(),
+                    true
+                )
             } else {
-                subscriptionProgress.progress = viewModel.getSubscriptionPlanPercentage()
+                subscriptionProgress.progress = 100 - viewModel.getSubscriptionPlanPercentage()
             }
             subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
@@ -225,6 +243,14 @@ class ProfileActivity : BaseActivity() {
 
 
     private fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
 
         viewModel.newProfile.observe(this) {
             if (viewModel.isThereChange()) {

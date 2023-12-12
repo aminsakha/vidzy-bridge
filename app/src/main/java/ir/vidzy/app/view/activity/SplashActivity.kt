@@ -50,16 +50,9 @@ class SplashActivity : BaseActivity() {
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
-            splashVideo.addAnimatorListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    super.onAnimationEnd(animation)
-                    lifecycleScope.launch {
-                        delay(3000)
-                        MusicManager.getInstance().stopSplashSound()
-                        startMainActivity()
-                    }
-                }
-            })
+            delay(4000)
+            MusicManager.getInstance().stopSplashSound()
+            startMainActivity()
         }
     }
 

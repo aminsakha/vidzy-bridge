@@ -12,6 +12,6 @@ interface CrashApiService {
      * Send crash report data to the server
      */
     @NeedAuthentication
-    @POST("api/content/crashReport/save/v2")
+    @POST("api/content/crashReport/save/v3")
     suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 }

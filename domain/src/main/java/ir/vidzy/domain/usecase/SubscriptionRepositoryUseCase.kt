@@ -13,7 +13,8 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     fun getSubscriptionTimeEnds(): Long = iSubscriptionRepository.getSubscriptionTimeEnds()
 
-    fun getSubscriptionPlanPercentage(): Int = iSubscriptionRepository.getSubscriptionPlanPercentage()
+    fun getSubscriptionPlanPercentage(): Int =
+        iSubscriptionRepository.getSubscriptionPlanPercentage()
 
     fun hasSubscription(): Boolean = iSubscriptionRepository.hasSubscription()
 
@@ -23,8 +24,8 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) =
         iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)
 
-    suspend fun checkVoucher(voucherHash: String , subscriptionPlanId : Long) =
-        iSubscriptionRepository.checkVoucher(voucherHash ,subscriptionPlanId )
+    suspend fun checkVoucher(voucherHash: String) =
+        iSubscriptionRepository.checkVoucher(voucherHash)
 
     suspend fun activeSubscriptionPlan(
         selectedPlan: Subscription,
@@ -84,6 +85,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
         iSubscriptionRepository.checkUserUsageSubscriptionStatus()
 
-    fun isUserLogIn(): Boolean =iSubscriptionRepository.isUserLogIn()
+    fun isUserLogIn(): Boolean = iSubscriptionRepository.isUserLogIn()
 
 }

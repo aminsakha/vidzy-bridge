@@ -167,6 +167,8 @@
     <string name="single_ads_text">بعد از تبلیغ</string>
 
 
+
+
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک</string>
     <string name="subscription_plan_button_title">خرید اشتراک</string>
@@ -182,8 +184,9 @@
     <string name="subscription_time_less_than_day">کمتر از یک روز از زمان اشتراکت مونده</string>
     <string name="subscription_time_days_left" formatted="false">%s روز </string>
     <string name="subscription_time_left">  %s مانده تا پایان اشتراک </string>
-    <string name="subscription_voucher_title">کد تخفیف : </string>
+    <string name="subscription_voucher_title"><font size="13">کد تخفیف را وارد کنید. </font></string>
     <string name="subscription_voucher_button">ثبت کد</string>
+    <string name="subscription_voucher_button_delete">حذف کد</string>
     <string name="subscription_voucher_price_title">قیمت : </string>
     <string name="subscription_voucher_tax_title">مالیات : </string>
     <string name="subscription_voucher_total_title">مبلغ قابل پرداخت : </string>
@@ -203,6 +206,10 @@
     <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
     <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
     <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
+    <string name="subscription_premium_service_download_and_watch">دانلود و تماشای آفلاین</string>
+    <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
+    <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
+    <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
 
 
 
@@ -261,6 +268,9 @@
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شد.</string>
+    <string name="foreground_download_error_notification">دانلود با مشکل مواجه شده است.</string>
+    <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
+
 
 
     <!--vpn dialog -->
@@ -278,6 +288,43 @@
     <string name="dialog_remember_me_btn">الان نه </string>
     <string name="dialog_action_go_btn">برو بریم</string>
     <string name="dialog_rate_dont_show">فعلا به من نشون نده</string>
+
+
+    <!--setting dialog-->
+    <string name="dialog_setting_confirm">ادامه</string>
+    <string name="dialog_setting_go">برو بریم</string>
+    <string name="dialog_setting_ok">تایید</string>
+    <string name="dialog_setting_enter">ورود</string>
+    <string name="activity_setting_header">. تنظیمات مادر و پدرها</string>
+    <string name="activity_setting_report_header">گزارش کارتون های دیده شده</string>
+    <string name="activity_setting_password_header">رمز عبور </string>
+    <string name="activity_setting_report_description">آیا تمایل دارید از کارتون های دیده شده فرزندتان در ویدزی آگاه شوید؟ </string>
+    <string name="activity_setting_usage_timer_description">شما می توانید مشخص کنید فرزندتان چه مقدار از زمانش را به مشاهده در ویدزی بپردازد.</string>
+    <string name="activity_setting_password_description">رمز عبور شما باید حداقل شش کاراکتر باشد.</string>
+    <string name="setting_dialog_enter_password">رمز عبور خود را وارد کنید ..</string>
+    <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
+    <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده اید؟</string>
+    <string name="setting_dialog_forgetPassword_send">رمز عبور برای شما پیامک شد.</string>
+    <string name="setting_dialog_forgetPassword_not_send">مشکلی در ارسال رمز عبور پیش آمده</string>
+    <string name="setting_dialog_enter_sms_password">لطفا رمز عبور پیامک شده را وارد کنید.</string>
+    <string name="setting_dialog_password_saved">ایجاد رمز عبور با موفقیت ثبت شد.</string>
+    <string name="setting_activity_save">تایید نهایی</string>
+    <string name="setting_activity_current_password">رمز عبور فعلی</string>
+    <string name="setting_activity_new_password">رمز عبور جدید</string>
+    <string name="setting_activity_new_password_confirm">تکرار رمز عبور جدید</string>
+    <string name="setting_activity_changes_saved">تغییرات با موفقیت ذخیره شد.</string>
+    <string name="setting_activity_setting_failure">دریافت اطلاعات با شکست مواجه شد.</string>
+    <string name="setting_activity_changes_not_saved">ذخیره تغییرات با شکست مواجه شد.</string>
+    <string name="setting_activity_wrong_previous_password">رمز عبور قبلی اشتباه وارد شده است.</string>
+    <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
+    <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
+    <string name="setting_usage_timer_remain_time"> %s ساعت</string>
+    <string name="activity_setting_timer_for_parent">برای مادر و پدرها</string>
+    <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
+    <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>
+    <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
+    <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
+    <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
 
 
 </resources>

@@ -152,11 +152,11 @@ class FilmsViewModel @Inject constructor(
         }
     }
 
-    fun setDontShowDate(){
+    fun setDontShowDate() {
         rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
     }
 
-    fun setRememberMeDate(){
+    fun setRememberMeDate() {
         rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
     }
 

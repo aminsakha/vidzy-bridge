@@ -41,7 +41,8 @@ class MainViewModel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val preferences: VidzyPreferences,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val settingRepositoryUseCase: SettingRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -168,6 +169,12 @@ class MainViewModel @Inject constructor(
                 }
             }
             videosLoading.value = false
+        }
+    }
+
+    fun checkFirstTimeGettingPatentSetting() {
+        viewModelScope.launch {
+            settingRepositoryUseCase.checkFirstTimeGettingPatentSetting()
         }
     }
 
@@ -400,7 +407,7 @@ class MainViewModel @Inject constructor(
         context.startActivity(intent)
     }
 
-    private fun isVpnConnected(context: Context) {
+     fun isVpnConnected(context: Context) {
         viewModelScope.launch {
             delay(500)
             Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")

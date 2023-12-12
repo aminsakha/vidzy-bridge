@@ -52,9 +52,11 @@ class VideoGridListViewModel @Inject constructor(
             GridVideoListActivity.FAVOURITE_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.FAVOURITE
             }
+
             GridVideoListActivity.FREE_VIDEOS_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.FREE_VIDEOS
             }
+
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.CHARACTER_DATA
             }
@@ -71,9 +73,11 @@ class VideoGridListViewModel @Inject constructor(
                 ActivityType.FAVOURITE -> {
                     favouriteRepositoryUseCase.getFavourites(pageNum = videosPageNum)
                 }
+
                 ActivityType.CHARACTER_DATA -> {
                     characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
                 }
+
                 else -> {
                     videoRepositoryUseCase.getFreeVideos(page = videosPageNum)
                 }
@@ -89,6 +93,7 @@ class VideoGridListViewModel @Inject constructor(
                         videosPageNum += 1
                     }
                 }
+
                 is Result.Error -> handleNoVideos(error = response.error)
             }
         }
@@ -103,9 +108,11 @@ class VideoGridListViewModel @Inject constructor(
                     is Error.Internet -> {
                         setNoInternet()
                     }
+
                     is Error.NotFound -> videoEmptyState.postValue(
                         EmptyStateCause.Data
                     )
+
                     else -> videoEmptyState.postValue(
                         EmptyStateCause.Server
                     )
@@ -127,9 +134,11 @@ class VideoGridListViewModel @Inject constructor(
             ActivityType.FAVOURITE -> {
                 eventManager.enterFavouriteActivity()
             }
+
             ActivityType.FREE_VIDEOS -> {
                 eventManager.enterFreeVideosActivity()
             }
+
             ActivityType.CHARACTER_DATA -> {
                 eventManager.enterCharacterDataActivity(characterName)
             }

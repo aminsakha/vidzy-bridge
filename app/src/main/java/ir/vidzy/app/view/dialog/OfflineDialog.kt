@@ -49,13 +49,15 @@ class OfflineDialog : BaseDialog() {
 
         //click listeners
         btnAction.setVidzyClickListener {
-            onDownloadsAction()
+            if (::onDownloadsAction.isInitialized)
+                onDownloadsAction()
             dismiss()
         }
 
 
         btnTryAgain.setVidzyClickListener {
-            onTryAgainAction()
+            if (::onTryAgainAction.isInitialized)
+                onTryAgainAction()
             dismiss()
         }
 

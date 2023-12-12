@@ -134,6 +134,10 @@ android {
         viewBinding = true
     }
 
+    viewBinding {
+        enabled = true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -245,6 +249,10 @@ dependencies {
 
     //downloader
     implementation deps.fetch
+
+//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+
+
 
 
 }

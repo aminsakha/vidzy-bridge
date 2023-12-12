@@ -76,6 +76,10 @@
     <dimen name="dialog_stroke_width">7dp</dimen>
     <dimen name="dialog_content_bottom_padding">110dp</dimen>
 
+    <!--edit text-->
+    <dimen name="edit_text_corner_radius">20dp</dimen>
+
+
     <!--Image button-->
     <dimen name="image_button_small_size">50dp</dimen>
     <dimen name="image_button_size">65dp</dimen>
@@ -245,14 +249,14 @@
 
 
     <!--Subscription-->
-    <dimen name="subscription_item_width">180dp</dimen>
+    <dimen name="subscription_item_width">230dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
     <dimen name="subscription_select_plan_top_margin">80dp</dimen>
-    <dimen name="subscription_select_plan_bottom_margin">60dp</dimen>
-    <dimen name="subscription_list_left_margin">35dp</dimen>
-    <dimen name="subscription_list_right_margin">35dp</dimen>
+    <dimen name="subscription_select_plan_bottom_margin">20dp</dimen>
+    <dimen name="subscription_list_left_margin">45dp</dimen>
+    <dimen name="subscription_list_right_margin">45dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
@@ -263,5 +267,8 @@
     <dimen name="dependent_users_avatar_width">60dp</dimen>
     <dimen name="collection_character_width">68dp</dimen>
     <dimen name="collection_character_height">68dp</dimen>
+
+    <!--setting-->
+    <dimen name="setting_stroke_width">2dp</dimen>
 
 </resources>
