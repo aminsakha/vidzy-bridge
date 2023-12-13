@@ -73,7 +73,7 @@ class SearchActivity : BaseActivity() {
         searchList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
             when {
                 video.isVideo() -> {
-                    viewModel.sendClickOnVideo(video.title, video.type)
+                    viewModel.clickOnVideoSearchPage(video.title, video.type)
                     SingleVideoActivity.showVideo(this, video)
                 }
 

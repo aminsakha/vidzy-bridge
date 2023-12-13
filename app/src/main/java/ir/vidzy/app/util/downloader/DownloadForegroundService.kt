@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -105,18 +107,31 @@ class DownloadForegroundService : Service(), FetchListener {
         notificationBuilder.setOnlyAlertOnce(true)
         notificationBuilder.setOngoing(true)
         val intent = Intent(this, DownloadVideoActivity::class.java)
+        intent.flags = FLAG_ACTIVITY_NEW_TASK
+        intent.flags = FLAG_ACTIVITY_CLEAR_TASK
         val pendingIntentFlag =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                 PendingIntent.FLAG_IMMUTABLE
             else
                 PendingIntent.FLAG_UPDATE_CURRENT
         val pendingIntent =
-            PendingIntent.getActivity(this, 0, intent, pendingIntentFlag)
+            PendingIntent.getActivity(
+                this,
+                System.currentTimeMillis().toInt(),
+                intent,
+                pendingIntentFlag
+            )
 
         notificationBuilder.setContentIntent(pendingIntent)
 
         downloadNotification = notificationBuilder.setOngoing(true)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.mipmap.ic_notification_small)
+            .setLargeIcon(
+                BitmapFactory.decodeResource(
+                    applicationContext.resources,
+                    R.mipmap.ic_launcher
+                )
+            )
             .setContentTitle(getString(R.string.foreground_is_downloading))
             .setPriority(PRIORITY_MAX)
             .setCategory(Notification.CATEGORY_SERVICE)

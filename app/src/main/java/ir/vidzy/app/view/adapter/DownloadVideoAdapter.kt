@@ -107,6 +107,12 @@ class DownloadVideoAdapter(
             binding.videoImageView.setVidzyClickListener {
                 onStartClick(video, position)
             }
+
+            binding.downloadItemHolder.setTvFocusableChange()
+            binding.downloadItemHolder.setVidzyClickListener {
+                onStartClick(video, position)
+            }
+
         }
 
         fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {

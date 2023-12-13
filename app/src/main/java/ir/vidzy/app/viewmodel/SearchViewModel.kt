@@ -139,8 +139,8 @@ class SearchViewModel @Inject constructor(
      * firebase events
      */
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
+    fun clickOnVideoSearchPage(title: String, type: ProductType) {
+        eventManager.clickOnVideoSearchPage(title, type)
     }
 
     fun enterSearchActivity() {

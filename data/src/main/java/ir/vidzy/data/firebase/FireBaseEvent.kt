@@ -35,6 +35,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_FAVE = "click_on_fave_button"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_VIDEO = "click_on_video"
+        private const val FIREBASE_CLICK_ON_VIDEO_SEARCH_PAGE = "click_on_video_search_page"
         private const val FIREBASE_SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
         private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
@@ -504,6 +505,21 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             putString(FirebaseAnalytics.Param.ITEM_ID, videoType)
         }
         sendFirebaseEvent(FIREBASE_CLICK_ON_VIDEO, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(ADTRACE_CLICK_ON_VIDEO, hashMap)
+    }
+
+
+    fun clickOnVideoSearchPage(title: String, type: ProductType) {
+        val videoType = if (type == ProductType.Film) "film" else "episode"
+
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            putString(FirebaseAnalytics.Param.ITEM_ID, videoType)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_VIDEO_SEARCH_PAGE, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title

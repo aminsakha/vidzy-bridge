@@ -108,6 +108,15 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
         viewModel.updateActiveSubscriptionStatus()
     }
 
+    override fun onBackPressed() {
+        super.onBackPressed()
+
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        finish()
+    }
+
     override fun onPause() {
         super.onPause()
         fetch?.removeListener(this)
