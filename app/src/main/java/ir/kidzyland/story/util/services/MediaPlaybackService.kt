@@ -41,7 +41,6 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,8 +65,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
 
     private lateinit var notificationManager: UampNotificationManager
-//    private lateinit var mediaSource: MusicSource
-//    private lateinit var packageValidator: PackageValidator
 
     private lateinit var mediaSession: MediaSessionCompat
     private var mediaSessionConnector: MediaSessionConnector? = null
@@ -355,12 +352,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     storyPlayer.prepare()
                     storyPlayer.playWhenReady = true
 
-
-                    metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Your Title")
-                    metadataBuilder.putString(
-                        MediaMetadataCompat.METADATA_KEY_ARTIST,
-                        "Your Artist"
-                    )
                     metadataBuilder.putLong(
                         MediaMetadataCompat.METADATA_KEY_DURATION,
                         storyPlayer.duration
@@ -378,6 +369,19 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
         Logger.d("BACK_PLAY", "onStartCommand is called ")
+
+        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Your Title")
+        metadataBuilder.putString(
+            MediaMetadataCompat.METADATA_KEY_ARTIST,
+            "Your Artist"
+        )
+        // it used for reset duration for suggested story clicked in Single Activity to reset slider automation
+        metadataBuilder.putLong(
+            MediaMetadataCompat.METADATA_KEY_DURATION,
+            0
+        )
+
+        mediaSession.setMetadata(metadataBuilder.build())
 
         intent?.let {
 
@@ -399,13 +403,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private fun addStoryToPlayer(link: String?, size: Long) {
         storyPlayer?.apply {
-//            stop()
-//            storyIsLoading.value = true
-            dataSourceManager?.let {
-                it.prepareStreaming(
-                    FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
-                )
-            }
+            dataSourceManager?.prepareStreaming(
+                FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+            )
         }
     }
 

@@ -171,6 +171,8 @@ class SingleStoryActivity : BaseActivity() {
             mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
                 registerCallback(MediaControllerCallback())
             }
+            resetPlayer()
+
             startTimer()
         }
 
@@ -349,6 +351,16 @@ class SingleStoryActivity : BaseActivity() {
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.getOneStory(getLong(EXTRA_STORY_ID))
             }
+        }
+    }
+
+    private fun resetPlayer() {
+        if (mediaBrowser.isConnected) {
+            mediaController.transportControls.stop()
+            mediaController.transportControls.seekTo(0)
+            binding.exoDuration.text = "00:00"
+            binding.exoPosition.text = "00:00"
+            durationIsSet = false
         }
     }
 
