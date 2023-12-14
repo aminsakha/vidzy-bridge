@@ -210,6 +210,7 @@ class SingleStoryActivity : BaseActivity() {
                 PlaybackStateCompat.STATE_PLAYING -> {
                     // Update your UI to reflect the new state
                     binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    viewModel.storyIsLoading.value = false
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
@@ -220,11 +221,11 @@ class SingleStoryActivity : BaseActivity() {
 
                 PlaybackStateCompat.STATE_STOPPED -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
                 }
 
                 PlaybackStateCompat.STATE_BUFFERING -> {
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play_music)
                 }
 //
 //                PlaybackStateCompat.STATE_CONNECTING -> {
@@ -315,6 +316,14 @@ class SingleStoryActivity : BaseActivity() {
         canPlayStory()
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        mediaBrowser = MediaBrowserCompat(
+            this,
+            ComponentName(this, MediaPlaybackService::class.java),
+            mediaBrowserConnectionCallback, null
+        ).apply {
+            connect()
+        }
 
         handleIntentData()
         initObservers()
@@ -455,8 +464,11 @@ class SingleStoryActivity : BaseActivity() {
                 else
                     viewModel.isUserSlides = true
 
-                viewModel.calculateNextSlideTime(lastPlayerPosition)
-                Log.d("SLIDER", "setOnPageChanged ------> calculate ----------->  $lastPlayerPosition")
+                viewModel.calculateNextSlideTime(currentPlayerPosition)
+                Log.d(
+                    "SLIDER",
+                    "setOnPageChanged ------> calculate ----------->  $lastPlayerPosition"
+                )
 
             }
 
@@ -476,6 +488,7 @@ class SingleStoryActivity : BaseActivity() {
                     )) / rowCount
                 suggestedStoriesList.adapter =
                     SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                        resetPlayer()
                         hideSuggestedStories()
                         toggleShowingPlayMode(true)
                         removeSystemUi(window)
@@ -518,8 +531,8 @@ class SingleStoryActivity : BaseActivity() {
             override fun onScrubStop(timeBar: TimeBar, position: Long, canceled: Boolean) {
                 // User has finished seeking
                 updatePlayerPosition(position)
-                viewModel.calculateNextSlideTime(position.toInt()/1000)
-                Log.d("SLIDER", "onScrubStop ------> calculate ----------->  $lastPlayerPosition")
+//                viewModel.calculateNextSlideTime(position.toInt() / 1000)
+//                Log.d("SLIDER", "onScrubStop ------> calculate ----------->  $lastPlayerPosition")
             }
         })
     }
@@ -625,7 +638,7 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-    private fun playStoryInBackgroundWithLink(link: String, size: Long) {
+    private fun playStoryInBackground(link: String, size: Long) {
 
         val playStoryInBackgroundIntent =
             Intent(
@@ -876,11 +889,7 @@ class SingleStoryActivity : BaseActivity() {
                     MediaItem.fromUri("${file.path}/${it.audioFile}")
                 player?.setMediaItem(mediaItem)
                 player?.prepare()
-
-//                binding.storyView.clipToOutline = true
-
                 player?.playWhenReady = true
-//                binding.storyView.player = player
             }
         }
 
@@ -921,8 +930,12 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.storyIsLoading.observe(this) { isLoading ->
             Logger.d("Story is Loading")
-            //binding.videoLoading.changeState(it)
-
+            if (isLoading)
+                binding.loading.start()
+            else {
+                binding.loading.stop()
+                removeSystemUi(window)
+            }
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
@@ -984,13 +997,13 @@ class SingleStoryActivity : BaseActivity() {
             setStory(it)
         }
 
-//        viewModel.storyDuration.observe(this) {
-//            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
-//                viewModel.sliderItemsStartTimes =
-//                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
-//                viewModel.calculateNextSlideTime(0)
-//            }
-//        }
+        viewModel.storyDuration.observe(this) {
+            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+                viewModel.sliderItemsStartTimes =
+                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
+                viewModel.calculateNextSlideTime(0)
+            }
+        }
 
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) btnDownload.hide()
@@ -998,7 +1011,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.downloadSizeLiveData.observe(this) {
-            playStoryInBackgroundWithLink(viewModel.downloadLinkLiveData.value!!, it)
+            playStoryInBackground(viewModel.downloadLinkLiveData.value!!, it)
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -1040,14 +1053,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-
-        mediaBrowser = MediaBrowserCompat(
-            this,
-            ComponentName(this, MediaPlaybackService::class.java),
-            mediaBrowserConnectionCallback, null
-        ).apply {
-            connect()
-        }
     }
 
     override fun onResume() {
@@ -1071,14 +1076,6 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-//        viewModel.releasePlayer(exo_duration.text.toString())
-
-//        if (applicationContext.isMyServiceRunning(
-//                MusicService::class.java
-//            )
-//        ) {
-//            stopService(Intent(this, MusicService::class.java))
-//        }
         super.onDestroy()
         mediaBrowser.disconnect()
     }
@@ -1088,13 +1085,14 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.sliderItemsStartTimes =
                 evaluateSlidesStartTimes((duration / 1000).toInt(), storiesSlider.slideCount)
             viewModel.calculateNextSlideTime(0)
-            Log.d("SLIDER", "initializeSliderItemsStartTimes ------> calculate ----------->  0")
+            Log.d("SLIDERR", "initializeSliderItemsStartTimes ------>duration: $duration ")
 
         }
     }
 
 
     private var lastPlayerPosition = 0
+    private var currentPlayerPosition = 0
     private var durationIsSet = false
 
     private fun startTimer() {
@@ -1104,15 +1102,22 @@ class SingleStoryActivity : BaseActivity() {
 
                 if (mediaBrowser.isConnected) {
 
+                    currentPlayerPosition = (mediaController.playbackState.position / 1000).toInt()
+                    Log.d("SLIDERR", "currentPlayerPosition: $currentPlayerPosition ")
+
                     if (!durationIsSet) {
+                        Log.d("SLIDERR", "duration: $durationIsSet ")
 
                         mediaController.metadata?.let {
                             it.getLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION
                             ).let { duration ->
+                                Log.d("SLIDERR", "duration: $duration ")
+
                                 if (duration > 0) {
                                     binding.exoDuration.text = duration.millisToTimeString()
                                     binding.exoProgress.setDuration(duration)
+                                    viewModel.storyDuration.value = duration
                                     durationIsSet = true
                                     initializeSliderItemsStartTimes(duration)
                                 }
@@ -1125,32 +1130,45 @@ class SingleStoryActivity : BaseActivity() {
                         binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
                         binding.exoProgress.setPosition(mediaController.playbackState.position)
 
-
-                        lastPlayerPosition = mediaController.playbackState.position.toInt()/1000
-
-                        if (viewModel.userSlideChangeTimer > 0) {
-                            if (viewModel.userSlideChangeTimer == 1) {
-                                viewModel.sendUserChangedStorySliderEvent()
-                                viewModel.calculateNextSlideTime(lastPlayerPosition)
-                                Log.d("SLIDER", "timer ------> calculate ----------->  $lastPlayerPosition")
+                        if (!viewModel.getStorySlides()
+                                .isNullOrEmpty() && viewModel.getStorySlides()?.size!! > 1
+                        ) {
+                            // check if seekbar changed mannualy
+                            if (Math.abs(currentPlayerPosition - lastPlayerPosition) > 2) {
+                                viewModel.calculateNextSlideTime(currentPlayerPosition)
+                                viewModel.userSlideChangeTimer = 0
                             }
-                            viewModel.userSlideChangeTimer--
-                            return@collect
-                        }
 
-                        if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
-                            viewModel.isUserSlides = false
-                            storiesSlider.slide(viewModel.currentCalculatedPageNumber)
-                            return@collect
-                        }
+                            lastPlayerPosition = currentPlayerPosition
 
-                        if (lastPlayerPosition >= (viewModel.nextSlideTime)) {
-                            viewModel.isUserSlides = false
-                            viewModel.currentCalculatedPageNumber =
-                                viewModel.nextCalculatedPageNumber
-                            storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+                            if (viewModel.userSlideChangeTimer > 0) {
+                                if (viewModel.userSlideChangeTimer == 1) {
+                                    viewModel.sendUserChangedStorySliderEvent()
+                                    viewModel.calculateNextSlideTime(currentPlayerPosition)
+                                }
+                                viewModel.userSlideChangeTimer--
+                                return@collect
+                            }
+
+                            if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+
+                                viewModel.isUserSlides = false
+                                storiesSlider.slide(viewModel.currentCalculatedPageNumber)
+                                return@collect
+                            }
+
+                            if (lastPlayerPosition >= (viewModel.nextSlideTime)) {
+                                viewModel.isUserSlides = false
+                                viewModel.currentCalculatedPageNumber =
+                                    viewModel.nextCalculatedPageNumber
+                                storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+                            }
                         }
                     }
+
+                } else {
+                    lastPlayerPosition = 0
+                    currentPlayerPosition = 0
                 }
             }
         }

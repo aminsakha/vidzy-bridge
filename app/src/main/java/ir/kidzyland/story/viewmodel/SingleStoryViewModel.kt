@@ -831,7 +831,6 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun calculateNextSlideTime(playerCurrentTime: Int) {
-        Log.d("SLIDER", "--------------------calculate slide time--------------------")
 
         sliderItemsStartTimes?.let {
             if (sliderItemsStartTimes!!.size > 1) {
@@ -845,10 +844,9 @@ class SingleStoryViewModel @Inject constructor(
                             currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
 
                             Log.d(
-                                "SLIDER", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDERR",
+                                "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  current : $playerCurrentTime next : $nextSlideTime"
                             )
-                            Log.d("SLIDER", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("SLIDER", "next Slide Time: $nextSlideTime")
                             return
 
                         } else {
@@ -856,12 +854,10 @@ class SingleStoryViewModel @Inject constructor(
                                 sliderItemsStartTimes!![sliderItemsStartTimes!!.size - index]
                             nextCalculatedPageNumber = sliderItemsStartTimes!!.size - index
                             currentCalculatedPageNumber = nextCalculatedPageNumber - 1
-
                             Log.d(
-                                "SLIDER", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDERR",
+                                "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  next Time: $nextSlideTime"
                             )
-                            Log.d("SLIDER", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("SLIDER", "next Slide Time: $nextSlideTime")
                             return
                         }
                     }
