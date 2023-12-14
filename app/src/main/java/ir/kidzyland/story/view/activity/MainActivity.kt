@@ -20,6 +20,7 @@ import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.dialog.StoryDetailsDialog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -170,6 +171,13 @@ class MainActivity : BaseActivity() {
 
 
     override fun onDestroy() {
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            stopService(Intent(this, MediaPlaybackService::class.java))
+        }
+
         super.onDestroy()
         viewModel.stopMainInto()
     }
