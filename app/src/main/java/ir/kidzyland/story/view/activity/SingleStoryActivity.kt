@@ -40,6 +40,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
@@ -647,16 +648,11 @@ class SingleStoryActivity : BaseActivity() {
             )
 
         playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_COMMAND_KEY,
-            DownloadConstants.DOWNLOAD_COMMAND_START
-        )
-
-        playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+            MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
             size
         )
         playStoryInBackgroundIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+            MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link,
             link
         )
 

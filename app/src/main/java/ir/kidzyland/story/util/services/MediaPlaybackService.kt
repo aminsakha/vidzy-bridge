@@ -36,9 +36,9 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -385,9 +385,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         intent?.let {
 
-            val command = it.getStringExtra(DOWNLOAD_COMMAND_KEY)
-            val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
-            val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
+            val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
+            val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
 
             addStoryToPlayer(link, size)
         }
