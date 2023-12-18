@@ -57,7 +57,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.apply {
-                    requestOtpForParent(mobileNumber)
+                    requestForOtpCode(mobileNumber)
                 }
 
                 viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
