@@ -25,7 +25,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
@@ -41,6 +40,8 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
@@ -639,13 +640,21 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-    private fun playStoryInBackground(link: String, size: Long) {
-
+    private fun playStoryInBackground(
+        storyType: String,
+        link: String,
+        size: Long
+    ) {
         val playStoryInBackgroundIntent =
             Intent(
                 this@SingleStoryActivity,
                 MediaPlaybackService::class.java
             )
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
+            storyType
+        )
 
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
@@ -877,15 +886,21 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.downloadStoryModel.observe(this) {
             it?.let {
-                val file = File(baseContext.filesDir.path)
+                playStoryInBackground(
+                    PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                    it.audioFile!!,
+                    0
+                )
 
-                val player = viewModel.getPlayer()
-
-                val mediaItem: MediaItem =
-                    MediaItem.fromUri("${file.path}/${it.audioFile}")
-                player?.setMediaItem(mediaItem)
-                player?.prepare()
-                player?.playWhenReady = true
+//                val file = File(baseContext.filesDir.path)
+//
+//                val player = viewModel.getPlayer()
+//
+//                val mediaItem: MediaItem =
+//                    MediaItem.fromUri("${file.path}/${it.audioFile}")
+//                player?.setMediaItem(mediaItem)
+//                player?.prepare()
+//                player?.playWhenReady = true
             }
         }
 
@@ -1007,7 +1022,11 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.downloadSizeLiveData.observe(this) {
-            playStoryInBackground(viewModel.downloadLinkLiveData.value!!, it)
+                playStoryInBackground(
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                    viewModel.downloadLinkLiveData.value!!,
+                    it
+                )
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->

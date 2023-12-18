@@ -23,6 +23,7 @@ import com.fanap.android.offlinestream.progressivedatasource.ProgressiveSourceHe
 import com.fanap.android.offlinestream.util.Constants
 import com.google.android.exoplayer2.DefaultLoadControl
 import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
@@ -37,6 +38,8 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +48,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import javax.inject.Inject
 
 
@@ -247,12 +251,50 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
 
+    //it uses for mediaItem (downloaded story)
     private inner class PlayerEventListener : Player.Listener {
 
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+
+            val stateBuilder = PlaybackStateCompat.Builder().setActions(playbackState.toLong())
+
+            var state = PlaybackStateCompat.STATE_NONE
+            when (playbackState) {
+                Player.STATE_IDLE -> state = PlaybackStateCompat.STATE_PAUSED
+                Player.STATE_BUFFERING -> state = PlaybackStateCompat.STATE_BUFFERING
+                Player.STATE_READY -> state = if (playWhenReady) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED
+                Player.STATE_ENDED -> state = PlaybackStateCompat.STATE_STOPPED
+            }
+            stateBuilder.setState(state, storyPlayer?.currentPosition ?: 0, 1.0f)
+            mediaSession.setPlaybackState(stateBuilder.build())
+
+
             when (playbackState) {
                 Player.STATE_BUFFERING,
                 Player.STATE_READY -> {
+
+                    serviceScope.launch {
+                        withContext(Dispatchers.Main) {
+                            storyPlayer?.let { storyPlayer ->
+//                                mediaSource?.let { mediaSource ->
+//                                    storyPlayer.addMediaSource(mediaSource)
+//                                }
+//                                mediaSessionConnector?.setPlayer(storyPlayer)
+//                                storyPlayer.prepare()
+//                                storyPlayer.playWhenReady = true
+
+                                metadataBuilder.putLong(
+                                    MediaMetadataCompat.METADATA_KEY_DURATION,
+                                    storyPlayer.duration
+                                )
+
+                                mediaSession.setMetadata(metadataBuilder.build())
+                            }
+                        }
+                    }
+
+
+
                     notificationManager.showNotificationForPlayer(storyPlayer!!)
                     if (playbackState == Player.STATE_READY) {
 
@@ -384,11 +426,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         mediaSession.setMetadata(metadataBuilder.build())
 
         intent?.let {
-
+            val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
             val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
 
-            addStoryToPlayer(link, size)
+            addStoryToPlayer(storyType, link, size)
         }
 
         return START_NOT_STICKY
@@ -400,11 +442,30 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         return super.onBind(intent)
     }
 
-    private fun addStoryToPlayer(link: String?, size: Long) {
-        storyPlayer?.apply {
-            dataSourceManager?.prepareStreaming(
-                FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
-            )
+    private fun addStoryToPlayer(storyType: String?, link: String?, size: Long) {
+        if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
+            storyPlayer?.apply {
+                dataSourceManager?.prepareStreaming(
+                    FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+                )
+            }
+
+        } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
+            link?.let {
+
+
+                storyPlayer?.addListener(PlayerEventListener())
+
+                val file = File(baseContext.filesDir.path)
+                val mediaItem: MediaItem =
+                    MediaItem.fromUri("${file.path}/${it}")
+
+                storyPlayer?.apply {
+                    setMediaItem(mediaItem)
+                    prepare()
+                    playWhenReady = true
+                }
+            }
         }
     }
 
@@ -424,7 +485,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val builder = DefaultLoadControl.Builder()
             builder.setBackBuffer(1000, true)
             storyPlayer = ExoPlayer.Builder(context).setLoadControl(builder.build()).build()
-            storyPlayer?.addListener(PlayerEventListener())
+//            storyPlayer?.addListener(PlayerEventListener())
         }
     }
 
