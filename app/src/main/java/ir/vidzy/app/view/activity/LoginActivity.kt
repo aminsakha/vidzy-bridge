@@ -18,6 +18,9 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_login.*
 
 
@@ -47,12 +50,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initView() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         btnLoginAction.setTvFocusableChange()
         btnLoginAction.setVidzyClickListener {
             when {
                 viewModel.isEnterPhoneNumState() -> viewModel.apply {
                     requestOtpForParent(mobileNumber)
                 }
+
                 viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
                 viewModel.isDependentUsersState() -> {
                     if (viewModel.canCreateNewUser()) {
@@ -60,6 +67,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     } else
                         this.message(message = R.string.max_dependent_user_count)
                 }
+
                 else -> {
                     viewModel.confirmOtp(this)
                 }
@@ -88,6 +96,15 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initObserver() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+/*            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }*/
+        }
+
         viewModel.currentState.observe(this) { loginState ->
             when (loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
@@ -97,17 +114,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                 LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    if (viewModel.isActivatedFreePlan) {
-                        Toaster.message(
-                            this,
-                            R.string.free_subscription_plan_activated,
-                            Toast.LENGTH_LONG
-                        )
-                        finishLoginActivity(Activity.RESULT_OK)
-                    } else {
-                        Toaster.message(this, R.string.login_successful_page_description)
-                        finishLoginActivity(Activity.RESULT_CANCELED)
-                    }
+                    Toaster.message(this, R.string.login_successful_page_description)
+                    finishLoginActivity(Activity.RESULT_CANCELED)
                 }
             }
 
@@ -293,6 +301,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             viewModel.isEnterPhoneNumState() -> {
                 showMainActivity()
             }
+
             else -> {
                 viewModel.calculatePreviousState()
             }

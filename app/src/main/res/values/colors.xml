@@ -23,12 +23,15 @@
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
     <color name="dialog_bg_color_light">#b08A1AFB</color>
+    <color name="dialog_bg_color_light_setting">#8A1AFB</color>
     <color name="dialog_stroke_color">#FFFFFF</color>
+
 
     <!--    buttons-->
     <color name="button_primary_color">#FFC738</color>
     <color name="button_green_color">#6EC622</color>
     <color name="button_primary_text_color">#2E005E</color>
+    <color name="switch_button_grey">#C3C3C3</color>
 
     <!--player-->
     <color name="player_played_seek_bar">#FF2D3A</color>

@@ -1,9 +1,11 @@
 package ir.vidzy.app.viewmodel
 
 import android.text.TextUtils
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
@@ -28,6 +30,15 @@ class SearchViewModel @Inject constructor(
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
 
+    enum class SearchButtonMode {
+        VOICE_READY,
+        SEARCH_READY,
+        CLEAR_READY
+    }
+
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+
+
     private var pageNum = 1
     private var hasMoreVideos = true
     private var searchKeyword: String = ""
@@ -36,6 +47,7 @@ class SearchViewModel @Inject constructor(
         stopLoading()
         noVideosFound.value = false
         videos.value = arrayListOf()
+        searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
     private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
@@ -57,7 +69,10 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             when (val response =
                 videoRepositoryUseCase.searchForVideo(page = pageNum, searchKeyword)
-                    .also { stopLoading() }) {
+                    .also {
+                        stopLoading()
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                    }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
@@ -68,6 +83,7 @@ class SearchViewModel @Inject constructor(
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
@@ -78,6 +94,7 @@ class SearchViewModel @Inject constructor(
                                 hasMoreVideos = false
 
                         }
+
                         else -> handleError(response.error)
                     }
                 }
@@ -85,7 +102,7 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun searchTheWord(keyword: String) {
+    fun searchTheWord(keyword: String, searchType: String) {
         if (TextUtils.isEmpty(keyword)) {
             searchKeyword = keyword
             clearAdapter.value = true
@@ -103,6 +120,18 @@ class SearchViewModel @Inject constructor(
             noVideosFound.value = false
         }
 
+        when (searchType) {
+            "keyboard" -> {
+                sendClickOnSearchBoxSearchPage(keyword)
+                Logger.d("searchButtonMode", "SEARCH_READY: ")
+            }
+
+            "voice" -> {
+                sendVoiceSearchKeyWord(keyword)
+                Logger.d("searchButtonMode", "VOICE_READY: ")
+            }
+        }
+
         searchForVideos()
     }
 
@@ -110,16 +139,20 @@ class SearchViewModel @Inject constructor(
      * firebase events
      */
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
+    fun clickOnVideoSearchPage(title: String, type: ProductType) {
+        eventManager.clickOnVideoSearchPage(title, type)
     }
 
     fun enterSearchActivity() {
         eventManager.enterSearchActivity()
     }
 
-    fun sendClickOnSearchBoxSearchPage(name: String) {
+    private fun sendClickOnSearchBoxSearchPage(name: String) {
         eventManager.clickOnSearchBoxSearchPage(name)
+    }
+
+    private fun sendVoiceSearchKeyWord(name: String) {
+        eventManager.sendVoiceSearchKeyWord(name)
     }
 
 

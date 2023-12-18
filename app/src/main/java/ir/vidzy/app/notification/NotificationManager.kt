@@ -15,6 +15,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
+import ir.vidzy.app.view.activity.DownloadVideoActivity
 import ir.vidzy.app.view.activity.SplashActivity
 
 object NotificationManager {
@@ -24,6 +25,7 @@ object NotificationManager {
     private const val CHANNEL_DESCRIPTION = "Vidzy Notification channel"
 
     private const val DAILY_NOTIFICATION_ID = 1
+    private const val DOWNLOAD_STATUS_NOTIFICATION_ID = 20
 
     private lateinit var notificationManager: NotificationManager
     private lateinit var notification: NotificationCompat.Builder
@@ -105,6 +107,34 @@ object NotificationManager {
         notificationManager.notify(DAILY_NOTIFICATION_ID, notification.build())
     }
 
+    fun showDownloadStatusNotification(
+        context: Context,
+        notificationModel: NotificationModel,
+    ) {
+        createNotificationChannel(context)
+
+        val intent = Intent(context, DownloadVideoActivity::class.java)
+        val pendingIntentFlag =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                PendingIntent.FLAG_IMMUTABLE
+            else
+                PendingIntent.FLAG_UPDATE_CURRENT
+        val pendingIntent =
+            PendingIntent.getActivity(context, 0, intent, pendingIntentFlag)
+
+        notification = buildNotification(
+            context = context,
+            title = notificationModel.title,
+            message = notificationModel.message,
+            largeIcon = notificationModel.image,
+            pendingIntent = pendingIntent
+        )
+
+
+
+        notificationManager.notify(DOWNLOAD_STATUS_NOTIFICATION_ID, notification.build())
+    }
+
     fun cancelNotification() {
         notificationManager.cancel(DAILY_NOTIFICATION_ID)
     }
@@ -130,7 +160,13 @@ object NotificationManager {
         }
     }
 
-    fun updateDownloadNotificationProgressBar(updatedValue: Int, all: Long, downloaded: Long,newTitle:String , speed:String) {
+    fun updateDownloadNotificationProgressBar(
+        updatedValue: Int,
+        all: Long,
+        downloaded: Long,
+        newTitle: String,
+        speed: String
+    ) {
         if (::notificationManager.isInitialized && ::downloadNotification.isInitialized) {
             downloadNotification.setProgress(100, updatedValue, false)
                 .setOnlyAlertOnce(true)

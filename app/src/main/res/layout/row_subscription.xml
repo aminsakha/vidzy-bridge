@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:app="http://schemas.android.com/apk/res-auto">
+<layout xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
 
@@ -8,7 +9,8 @@
             type="ir.vidzy.app.model.SubscriptionModel" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/planParent"
         android:layout_width="@dimen/subscription_item_width"
         android:layout_height="match_parent"
@@ -22,60 +24,66 @@
         android:paddingRight="@dimen/margin_padding_normal"
         android:paddingBottom="@dimen/margin_padding_small">
 
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/verticalGuideLine"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".15" />
-
-        <androidx.constraintlayout.widget.Guideline
-            android:id="@+id/verticalGuideLine2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            app:layout_constraintGuide_percent=".7" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/planImage"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            imageUrl="@{plan.imageHash}"
-            app:layout_constraintBottom_toTopOf="@id/verticalGuideLine2"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/verticalGuideLine" />
-
         <!--name-->
         <TextView
             android:id="@+id/planName"
             style="@style/Text.White.Bold"
             selectable="@{true}"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:alpha="0.8"
             android:ellipsize="marquee"
             android:gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginBottom="@dimen/margin_padding_xTiny"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{plan.name}"
-            app:layout_constraintTop_toBottomOf="@id/verticalGuideLine2" />
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/planImage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintDimensionRatio="W,1:1"
+            imageUrl="@{plan.imageHash}"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
+            app:layout_constraintBottom_toTopOf="@id/planPrice"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/planName" />
+
+
 
         <!--price-->
-
         <TextView
             android:id="@+id/beforeDiscountPrice"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             style="@style/Text.White"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             selectable="@{true}"
-            app:layout_constraintTop_toBottomOf="@+id/planName"
+            app:layout_constraintTop_toTopOf="@id/planPrice"
+            app:layout_constraintLeft_toRightOf="@id/planPrice"
+            app:layout_constraintRight_toRightOf="parent"
             android:text="@{String.format(@string/subscription_plan_price, plan.beforeDiscountPrice)}" />
 
         <TextView
             android:id="@+id/planPrice"
-            android:layout_width="match_parent"
-            style="@style/Text.White.Bold"
+            android:layout_width="wrap_content"
+            android:background="@drawable/bg_edit_texts_white"
+            style="@style/Text.Bold"
+            tools:text="toolsText"
             selectable="@{true}"
-            app:layout_constraintTop_toBottomOf="@+id/beforeDiscountPrice"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:paddingTop="@dimen/margin_padding_very_tiny"
+            android:paddingBottom="@dimen/margin_padding_very_tiny"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:paddingRight="@dimen/margin_padding_small"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/beforeDiscountPrice"
             android:text="@{String.format(@string/subscription_plan_price, plan.price)}" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

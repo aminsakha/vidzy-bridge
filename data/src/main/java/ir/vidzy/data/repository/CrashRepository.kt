@@ -12,7 +12,7 @@ class CrashRepository @Inject constructor(private val crashDataSource: CrashData
         title: String,
         stacktrace: String,
         appVersion: String,
-        androidVersion: String?,
+        androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {

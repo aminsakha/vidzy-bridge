@@ -53,6 +53,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
         private const val PREF_DONT_SHOW_DATE_RATE = "Pref_dont_show_date_rate"
 
+        // setting
+        private const val PREF_PARENT_PASSWORD = "Pref_parent_password"
+        private const val PREF_USAGE_TIMER_STATE = "Pref_usage_timer_state"
+        private const val PREF_USAGE_TIMER_USED = "Pref_usage_timer_used"
+        private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
+        private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
+        private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
+
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -362,6 +370,50 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
 
     /**
+     * setting
+     */
+
+    var parentPassword: String?
+        get() = sharedPreferences.getString(PREF_PARENT_PASSWORD, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_PASSWORD, value)
+        }
+
+    var usageTimerIsActive: Boolean
+        get() = sharedPreferences.getBoolean(PREF_USAGE_TIMER_STATE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_USAGE_TIMER_STATE, value)
+        }
+
+    var firstTimeIsGotParentSetting: Boolean
+        get() = sharedPreferences.getBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, value)
+        }
+
+
+
+    var usedUsageTime: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_USED, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_USED, value)
+        }
+
+    var wholeUsageTime: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_WHOLE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_WHOLE, value)
+        }
+
+    var lastSaveUsageTimeDate: Long
+        get() = sharedPreferences.getLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, 0)
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, value)
+        }
+
+
+
+    /**
      * Clear preferences
      */
 
@@ -378,6 +430,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
             remove(PREF_WATCH_TIME_FILM_INTERVAL)
+            remove(PREF_PARENT_PASSWORD)
+            remove(PREF_USAGE_TIMER_STATE)
+            remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
+            remove(PREF_FIRST_TIME_GET_PARENT_SETTING)
         }.apply()
     }
 

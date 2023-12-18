@@ -1,5 +1,7 @@
 package ir.vidzy.data.model.response
 
+import com.google.gson.annotations.SerializedName
+
 data class SubscriptionItem(
     val id: Long,
     val productId: Long,
@@ -15,11 +17,12 @@ data class SubscriptionItem(
 ) {
     fun getPriceInToman(): Int = price / 10
 
-    fun getBeforeDiscountPrice(): Int {
+    fun getBeforeDiscountPrice(priceInToman: Int): Int {
         return try {
-            description.toInt() / 10
+            if (description.toInt() / 10 < priceInToman) priceInToman
+            else description.toInt() / 10
         } catch (e: Exception) {
-            0
+            priceInToman
         }
     }
 }
@@ -49,7 +52,14 @@ data class VoucherItem(
     val active: Boolean,
     val hash: String,
     val name: String,
-    val discountPercentage: Int
+    val discountPercentage: Int,
+    @SerializedName("allowedProducts")
+    val ignoreSubscriptionPlans: MutableList<IgnoreSubscriptionPlanItem>
+)
+
+data class IgnoreSubscriptionPlanItem(
+    val planProductId: Int,
+    val planProductTitle: String
 )
 
 data class VoucherUsageItem(

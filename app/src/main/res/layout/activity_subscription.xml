@@ -25,13 +25,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnSubscriptionClose"
-        style="@style/ImageButton"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        app:ib_icon="@drawable/ic_close_white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+
+
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:layout_height="match_parent"
+        android:visibility="gone"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

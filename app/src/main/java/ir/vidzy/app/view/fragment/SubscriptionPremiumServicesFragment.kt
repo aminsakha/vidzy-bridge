@@ -56,7 +56,7 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
 
     fun initObservers() {
 
-        viewModel.subscriptionTimeEnds.observe(requireActivity()) {
+        viewModel.subscriptionTimeEnds.observe(viewLifecycleOwner) {
             if (viewModel.hasSubscription()){
                 changeSubscriptionStatus(it)
             }else{

@@ -3,7 +3,6 @@ package ir.vidzy.app.viewmodel
 import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -97,8 +96,7 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
-    // free subscription plan
-    var isActivatedFreePlan: Boolean = false
+
 
     init {
         getFirebaseToken()
@@ -113,7 +111,6 @@ class LoginViewModel @Inject constructor(
         avatars.value = arrayListOf()
         getAvatarsFromServer()
 
-        isActivatedFreePlan = false
     }
 
     private fun getFirebaseToken() {
@@ -365,7 +362,7 @@ class LoginViewModel @Inject constructor(
             when (val result =
                 authRepositoryUseCase.getParentChildren(parentAccessToken).also { stopLoading() }) {
                 is Result.Success -> {
-                    sendMobileNumberEvent()
+                    sendGetChildrenEvent()
                     if (result.data.isNullOrEmpty()) {
                         username = context.getString(R.string.login_your_child_name)
                         userAvatar = "K7P4I3F2TOD6Y9LY"
@@ -422,8 +419,6 @@ class LoginViewModel @Inject constructor(
                 userAge
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    if (result.data)
-                        isActivatedFreePlan = true
                     sendUserInfoEvent()
                     showSuccessLogin()
                 }
@@ -453,9 +448,6 @@ class LoginViewModel @Inject constructor(
                 deviceId
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    if (result.data)
-                        isActivatedFreePlan = true
-
                     showSuccessLogin()
                 }
 
@@ -528,6 +520,7 @@ class LoginViewModel @Inject constructor(
                     parentAccessToken = response.data.parentAccessToken
                     response.data
                     getParentChildren(context)
+                    sendSuccessOtpEvent()
                 }
 
                 is Result.Error -> {
@@ -696,4 +689,11 @@ class LoginViewModel @Inject constructor(
         eventManager.clickOnYesUpdateDialog()
     }
 
+    private fun sendSuccessOtpEvent() {
+        eventManager.sendSuccessOtp()
+    }
+
+    private fun sendGetChildrenEvent(){
+        eventManager.sendGetChildren()
+    }
 }

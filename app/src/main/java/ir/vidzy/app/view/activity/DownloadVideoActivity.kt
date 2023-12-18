@@ -23,6 +23,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -34,6 +35,10 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
 import ir.vidzy.domain.model.DownloadState
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
+import kotlinx.android.synthetic.main.activity_download_video.*
 import kotlinx.android.synthetic.main.activity_download_video.btnBack
 import kotlinx.android.synthetic.main.activity_download_video.downloadsList
 import kotlinx.android.synthetic.main.activity_download_video.videoFullScreenNoData
@@ -103,6 +108,15 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
         viewModel.updateActiveSubscriptionStatus()
     }
 
+    override fun onBackPressed() {
+        super.onBackPressed()
+
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        finish()
+    }
+
     override fun onPause() {
         super.onPause()
         fetch?.removeListener(this)
@@ -115,6 +129,8 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
     }
 
     fun initViews() {
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         val fetchConfiguration: FetchConfiguration =
             FetchConfiguration.Builder(applicationContext)
@@ -260,6 +276,15 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
     }
 
     fun initObservers() {
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            }else{
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.videos.observe(this) { videos ->
             if (videos.isNotEmpty()) {
                 downloadsList.adapter?.let {

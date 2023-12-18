@@ -13,7 +13,6 @@
     </style>
 
 
-
     <!--Guidelines-->
     <style name="GuideLine">
         <item name="android:layout_height">wrap_content</item>
@@ -61,15 +60,18 @@
     </style>
 
     <style name="GuideLine.Bottom.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_bottom_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Right.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_right_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Left.Dialog.Large">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent
+        </item>
     </style>
 
 
@@ -78,7 +80,8 @@
     </style>
 
     <style name="GuideLine.Bottom.Dialog.Fit">
-        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_bottom_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">@dimen/dialog_fit_bottom_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Right.Dialog.Fit">
@@ -90,27 +93,39 @@
     </style>
 
     <style name="GuideLine.Top.Dialog.Reservation">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_top_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_top_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Bottom.Dialog.Reservation">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_bottom_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_bottom_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Right.Dialog.Reservation">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_right_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_right_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Left.Dialog.Reservation">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_left_guideline_percent</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_left_guideline_percent
+        </item>
     </style>
 
     <style name="GuideLine.Left.Dialog.Reservation.Icon">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_left_guideline_percent_close_icon</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_left_guideline_percent_close_icon
+        </item>
     </style>
 
     <style name="GuideLine.Top.Dialog.Reservation.Icon">
-        <item name="layout_constraintGuide_percent">@dimen/reservation_dialog_fit_top_guideline_percent_close_icon</item>
+        <item name="layout_constraintGuide_percent">
+            @dimen/reservation_dialog_fit_top_guideline_percent_close_icon
+        </item>
     </style>
 
     <!--Texts-->
@@ -138,6 +153,15 @@
     <style name="Text.White">
         <item name="android:textColor">@color/white</item>
         <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Text.Purple">
+        <item name="android:textColor">@color/download_item_bg</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Text.Purple.Bold">
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Text.White.Bold">
@@ -277,7 +301,7 @@
         <item name="android:layout_height">@dimen/primary_btn_height</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
@@ -417,8 +441,7 @@
     </style>
 
     <!--try again dialog-->
-    <style name="ImageButton.Dialog">
-    </style>
+    <style name="ImageButton.Dialog"></style>
 
 
     <!--Search-->
@@ -459,19 +482,32 @@
         <item name="android:text">@string/subscription_voucher_button</item>
     </style>
 
+    <style name="Button.Voucher.Red">
+        <item name="android:minWidth">10dp</item>
+        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
+        <item name="android:paddingRight">@dimen/margin_padding_normal</item>
+        <item name="android:background">@drawable/bg_voucher_button_purple</item>
+        <item name="android:text">@string/subscription_voucher_button_delete</item>
+    </style>
+
     <style name="EditText.Voucher">
         <item name="android:background">@color/transparent</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:layout_height">@dimen/subscription_voucher_height</item>
-        <item name="android:layout_width">@dimen/subscription_voucher_width</item>
-        <item name="android:gravity">right</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:gravity">right|center_vertical</item>
         <item name="android:hint">@string/subscription_voucher_title</item>
     </style>
 
     <style name="Text.White.Bold.Voucher">
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
-    <declare-styleable name="CoustomTextView_strokeColor"/>
+    <style name="Text.Purple.Bold.Voucher">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <declare-styleable name="CoustomTextView_strokeColor" />
 
 </resources>

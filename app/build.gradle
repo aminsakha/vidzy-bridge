@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 3
+def versionMinor = 5
 def versionPatch = 0
 def versionDebug = 0
 
@@ -134,6 +134,10 @@ android {
         viewBinding = true
     }
 
+    viewBinding {
+        enabled = true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -245,6 +249,10 @@ dependencies {
 
     //downloader
     implementation deps.fetch
+
+//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
+
+
 
 
 }

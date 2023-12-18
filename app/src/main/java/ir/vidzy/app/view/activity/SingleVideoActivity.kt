@@ -1,20 +1,26 @@
 package ir.vidzy.app.view.activity
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -43,6 +49,9 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.android.synthetic.main.activity_single_video.*
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
@@ -88,6 +97,8 @@ class SingleVideoActivity : BaseActivity() {
 
         private const val TOAST_DELAY_TIME: Long = 1000
     }
+
+    private val ACTION_OPEN_FILM = "films"
 
     private var playerFragment: HlsPlayerFragment? = null
 
@@ -174,18 +185,18 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
+        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
+            showLoginActivity(
+                activity = this@SingleVideoActivity,
+                finishLastActivity = true,
+                timeMillis = 300
+            )
+        }
+
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
-        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
-            lifecycleScope.launch {
-                showLoginActivity(
-                    activity = this@SingleVideoActivity,
-                    finishLastActivity = true,
-                    timeMillis = 1000
-                )
-            }
-
-        }
 
 
         registerBtn.setTvFocusableChange()
@@ -244,6 +255,19 @@ class SingleVideoActivity : BaseActivity() {
                 return@setVidzyClickListener
             }
 
+            //check android 13 notification
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
+                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    return@setVidzyClickListener
+                }
+            }
             var isExist = false
             fetch?.getDownloads() { downloads ->
                 for (download in downloads) {
@@ -453,9 +477,20 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                usageTimerLockView.show()
+            } else {
+                usageTimerLockView.gone()
+            }
+        }
+
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
                 if (it.isNotEmpty()) {
+                    if (link.contains(ACTION_OPEN_FILM, ignoreCase = true)) {
+                        finish()
+                    }
                     if (link.contains(DEEPLINK_DOMAIN)) {
                         handleDeepLink(it, Uri.parse(it), {})
                     } else {
@@ -467,9 +502,9 @@ class SingleVideoActivity : BaseActivity() {
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
             viewModel.apply { setVideo(videoModel) }
-            downloadBtn.gone()
             downloadLoading.gone()
             if (isDownloaded) {
+                downloadBtn.gone()
                 setPlayingState()
                 Toaster.message(
                     this,
@@ -501,6 +536,9 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
 
             if (isPermitToDownload) {
+
+                viewModel.sendStartDownloadVideo()
+
                 Logger.d("download link is :  $isPermitToDownload")
                 downloadLoading.gone()
                 downloadBtn.unFade()
@@ -735,12 +773,15 @@ class SingleVideoActivity : BaseActivity() {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
     override fun onStop() {
         super.onStop()
         viewModel.pauseVideo()
 
+        if (EventBus.getDefault().isRegistered(this))
+            EventBus.getDefault().unregister(this)
     }
 
     override fun onBackPressed() {
@@ -773,11 +814,11 @@ class SingleVideoActivity : BaseActivity() {
 
         val transition: Transition = ChangeBounds()
         transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(@NonNull transition: Transition?) {
+            override fun onTransitionStart(transition: Transition?) {
                 removeSystemUi(window)
             }
 
-            override fun onTransitionEnd(@NonNull transition: Transition?) {
+            override fun onTransitionEnd(transition: Transition?) {
                 if (isFullScreen) {
                     isFullScreenForFirstTime = true
                     playerParent.setBackgroundResource(R.color.black)
@@ -805,15 +846,15 @@ class SingleVideoActivity : BaseActivity() {
                 }
             }
 
-            override fun onTransitionCancel(@NonNull transition: Transition?) {
+            override fun onTransitionCancel(transition: Transition?) {
                 // it is not used
             }
 
-            override fun onTransitionPause(@NonNull transition: Transition?) {
+            override fun onTransitionPause(transition: Transition?) {
                 // it is not used
             }
 
-            override fun onTransitionResume(@NonNull transition: Transition?) {
+            override fun onTransitionResume(transition: Transition?) {
                 // it is not used
             }
         })
@@ -846,6 +887,35 @@ class SingleVideoActivity : BaseActivity() {
         } ?: kotlin.run {
             downloadBtn.unFade()
             downloadLoading.gone()
+        }
+    }
+
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            var isExist = false
+            fetch?.getDownloads() { downloads ->
+                for (download in downloads) {
+                    if (download.extras.getString(
+                            "videoHash",
+                            ""
+                        ) == viewModel.videoModel.videoHash
+                    ) {
+                        isExist = true
+                        break
+                    }
+                }
+                viewModel.isVideoExitInDownloadList.value = isExist
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                startActivity(settingsIntent)
+            }
         }
     }
 }

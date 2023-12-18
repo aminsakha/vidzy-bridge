@@ -49,6 +49,9 @@ class SubscriptionActivity : BaseActivity() {
         const val BAZAAR_VERSION = "bazaar"
         const val MYKET_VERSION = "myket"
 
+        const val isIranianMarket =
+            BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
+
         private const val MARKET_IS_NOT_INSTALLED_CODE = "3"
 
 
@@ -90,10 +93,6 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initView() {
-
-        btnSubscriptionClose.setVidzyClickListener {
-            finish()
-        }
 
         btnBack.setVidzyClickListener {
             onBackPressed()
@@ -201,6 +200,7 @@ class SubscriptionActivity : BaseActivity() {
             when (state) {
                 SubscriptionViewModel.SubscriptionState.PREMIUM_SERVICES -> showPremiumServiceFragment()
                 SubscriptionViewModel.SubscriptionState.SELECT_PLAN -> {
+                    viewModel.resetVoucherParameters()
                     showSelectPlanFragment()
                     viewModel.getCheckMarketPurchaseState()
                     loadSubscriptions()
@@ -254,7 +254,8 @@ class SubscriptionActivity : BaseActivity() {
                         true,
                         "",
                         this,
-                        activityResultRegistry
+                        activityResultRegistry,
+                        viewModel.getSelectedPlan()?.voucher
                     ) // send payment link to the parent's phone
             }
         }

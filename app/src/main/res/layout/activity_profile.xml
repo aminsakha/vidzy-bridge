@@ -36,6 +36,15 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <ir.vidzy.app.view.widget.ImageButton
+                    android:id="@+id/btnSetting"
+                    style="@style/ImageButton"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    android:layout_marginTop="@dimen/margin_padding_xSmall"
+                    app:ib_icon="@drawable/ic_setting"
+                    app:layout_constraintLeft_toRightOf="@id/btnBack"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnLogout"
                     style="@style/ImageButton"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
@@ -258,5 +267,14 @@
             app:lottie_rawRes="@raw/ic_support" />
 
     </com.gigamole.library.ShadowLayout>
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:layout_height="match_parent"
+        android:visibility="gone"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

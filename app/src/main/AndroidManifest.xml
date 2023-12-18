@@ -3,10 +3,27 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="ir.vidzy.app">
 
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
 
 
@@ -23,19 +40,25 @@
         android:theme="@style/Vidzy"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
-        tools:targetApi="n">
+        tools:targetApi="n"
+        android:banner="@mipmap/ic_vidzy_banner">
         <activity
             android:name=".view.activity.FilmsActivity"
-            android:screenOrientation="landscape"
-            android:exported="false">
+            android:exported="false"
+            android:screenOrientation="landscape">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
+            android:name=".view.activity.SettingActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"></activity>
+
+        <activity
             android:name=".view.activity.DownloadVideoActivity"
-            android:screenOrientation="landscape"
-            android:exported="false" /> <!-- support very long phone -->
+            android:exported="false"
+            android:screenOrientation="landscape" /> <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
             android:value="2.1" />
@@ -47,8 +70,9 @@
             android:theme="@style/Vidzy.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+
             </intent-filter>
         </activity>
         <activity
@@ -145,7 +169,7 @@
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
 
-        <service android:name=".util.downloader.DownloadForegroundService"/>
+        <service android:name=".util.downloader.DownloadForegroundService" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

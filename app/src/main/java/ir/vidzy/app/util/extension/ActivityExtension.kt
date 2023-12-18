@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.text.TextUtils
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -17,9 +16,14 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.SettingActivity
+import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 /**
@@ -93,9 +97,11 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isPodBoxVersion -> {
                 openUrlInBrowser(podBoxLink)
             }
+
             isDirectVersion -> {
                 openUrlInBrowser(directLink)
             }
+
             else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
@@ -103,6 +109,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isBazaarVersion -> {
                 "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
             }
+
             else -> {
                 "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
             }
@@ -178,4 +185,18 @@ fun Activity.keepScreenOn() {
 
 fun Activity.disableKeepScreenOn() {
     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+fun Activity.initializeUsageTimerLocker(renewalView: View, exitView: View) {
+
+    renewalView.setTvFocusableChange()
+    renewalView.setVidzyClickListener {
+        SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
+    }
+
+    exitView.setTvFocusableChange()
+    exitView.setVidzyClickListener {
+        finishAffinity()
+    }
+
 }

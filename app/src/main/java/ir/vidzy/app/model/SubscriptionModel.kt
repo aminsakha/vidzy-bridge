@@ -7,14 +7,16 @@ data class SubscriptionModel(
     val periodType: PeriodType,
     val periodCount: Int,
     val name: String,
-    val price: Int,
+    var price: Int,
     val taxRate: Float,
     val seconds: Long,
     val cafeBazarProductId: String,
     val myketProductId: String,
     val productId: Long,
     val imageHash: String?,
-    val beforeDiscountPrice: Int
+    var beforeDiscountPrice: Int,
+    var discountPrice:Int=0,
+    var voucher:String? =null
 ) {
     fun isFree(): Boolean = price == 0
 }

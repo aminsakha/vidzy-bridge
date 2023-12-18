@@ -1,10 +1,12 @@
 package ir.vidzy.app.view.adapter
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowFilmItemBinding
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -12,18 +14,21 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class FilmsAdapter(
     val itemWidth: Int,
     objects: MutableList<VideoModel>,
-    val onClick: (VideoModel) -> Unit
+    val onClick: (VideoModel) -> Unit,
+    val context: Context
 ) :
     BaseRecyclerAdapter<VideoModel, FilmsAdapter.FilmViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
+    lateinit var binding: RowFilmItemBinding
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FilmViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
-
-        return FilmViewHolder(RowFilmItemBinding.inflate(inflater, parent, false))
+        binding = RowFilmItemBinding.inflate(inflater, parent, false)
+        return FilmViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: FilmViewHolder, position: Int) {
@@ -41,7 +46,7 @@ class FilmsAdapter(
 
             film.duration?.let {
                 binding.durationTextView.text = "$it دقیقه "
-            }?: kotlin.run {
+            } ?: kotlin.run {
                 binding.durationTextView.gone()
             }
 
@@ -49,6 +54,14 @@ class FilmsAdapter(
             binding.root.setTvFocusableChange()
             binding.root.setVidzyClickListener { onClick(film) }
         }
+    }
+
+    override fun onViewRecycled(holder: FilmViewHolder) {
+        super.onViewRecycled(holder)
+
+        if (::binding.isInitialized)
+            GlideApp.with(context).clear(binding.videoPicture)
+
     }
 
 }

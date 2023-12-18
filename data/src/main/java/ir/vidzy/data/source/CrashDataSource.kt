@@ -19,7 +19,7 @@ class CrashDataSource @Inject constructor(
         title: String,
         stacktrace: String,
         appVersion: String,
-        androidVersion: String?,
+        androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {
@@ -28,9 +28,9 @@ class CrashDataSource @Inject constructor(
                 title = title,
                 body = stacktrace,
                 appVersion = appVersion,
-                _androidVersion = androidVersion,
-                _deviceModel = deviceModel,
-                _deviceBrand = deviceBrand
+                androidVersion = androidVersion,
+                deviceModel = deviceModel,
+                deviceBrand = deviceBrand
             )
         )) {
             is NetworkResponse.Success -> {
