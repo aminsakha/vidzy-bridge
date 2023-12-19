@@ -135,32 +135,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private lateinit var mediaController: MediaControllerCompat
 
-//    fun subscribe(parentId: String, callback: MediaBrowserCompat.SubscriptionCallback) {
-//        mediaBrowser.subscribe(parentId, callback)
-//    }
-//
-//    fun unsubscribe(parentId: String, callback: MediaBrowserCompat.SubscriptionCallback) {
-//        mediaBrowser.unsubscribe(parentId, callback)
-//    }
-//
-//    fun sendCommand(command: String, parameters: Bundle?) =
-//        sendCommand(command, parameters) { _, _ -> }
-//
-//    fun sendCommand(
-//        command: String,
-//        parameters: Bundle?,
-//        resultCallback: ((Int, Bundle?) -> Unit)
-//    ) = if (mediaBrowser.isConnected) {
-//        mediaController.sendCommand(command, parameters, object : ResultReceiver(Handler()) {
-//            override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
-//                resultCallback(resultCode, resultData)
-//            }
-//        })
-//        true
-//    } else {
-//        false
-//    }
-
     private inner class MediaBrowserConnectionCallback(private val context: Context) :
         MediaBrowserCompat.ConnectionCallback() {
         /**
@@ -174,7 +148,9 @@ class SingleStoryActivity : BaseActivity() {
                 registerCallback(MediaControllerCallback())
             }
             resetPlayer()
-
+            viewModel.downloadStoryModel.value?.let {
+                mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
+            }
             startTimer()
         }
 
@@ -645,6 +621,13 @@ class SingleStoryActivity : BaseActivity() {
         link: String,
         size: Long
     ) {
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            stopService(Intent(this, MediaPlaybackService::class.java))
+        }
+
         val playStoryInBackgroundIntent =
             Intent(
                 this@SingleStoryActivity,
@@ -664,6 +647,15 @@ class SingleStoryActivity : BaseActivity() {
             MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link,
             link
         )
+
+//        playStoryInBackgroundIntent.putExtra(
+//            MediaPlaybackConstants.PLAYBACK_STORY_NAME,
+//            persianName
+//        )
+//        playStoryInBackgroundIntent.putExtra(
+//            MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR,
+//            narrators
+//        )
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
@@ -1118,16 +1110,16 @@ class SingleStoryActivity : BaseActivity() {
                 if (mediaBrowser.isConnected) {
 
                     currentPlayerPosition = (mediaController.playbackState.position / 1000).toInt()
-                    Log.d("SLIDERR", "currentPlayerPosition: $currentPlayerPosition ")
+                    Log.d("PLAYS_TATE", "currentPlayerPosition: $currentPlayerPosition ")
 
                     if (!durationIsSet) {
-                        Log.d("SLIDERR", "duration: $durationIsSet ")
+                        Log.d("PLAYS_TATE", "duration: $durationIsSet ")
 
                         mediaController.metadata?.let {
                             it.getLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION
                             ).let { duration ->
-                                Log.d("SLIDERR", "duration: $duration ")
+                                Log.d("PLAYS_TATE", "duration: $duration ")
 
                                 if (duration > 0) {
                                     binding.exoDuration.text = duration.millisToTimeString()
