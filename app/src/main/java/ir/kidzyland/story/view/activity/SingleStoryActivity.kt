@@ -509,8 +509,6 @@ class SingleStoryActivity : BaseActivity() {
             override fun onScrubStop(timeBar: TimeBar, position: Long, canceled: Boolean) {
                 // User has finished seeking
                 updatePlayerPosition(position)
-//                viewModel.calculateNextSlideTime(position.toInt() / 1000)
-//                Log.d("SLIDER", "onScrubStop ------> calculate ----------->  $lastPlayerPosition")
             }
         })
     }
