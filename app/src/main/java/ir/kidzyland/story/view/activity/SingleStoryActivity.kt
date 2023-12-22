@@ -640,14 +640,14 @@ class SingleStoryActivity : BaseActivity() {
             link
         )
 
-//        playStoryInBackgroundIntent.putExtra(
-//            MediaPlaybackConstants.PLAYBACK_STORY_NAME,
-//            persianName
-//        )
-//        playStoryInBackgroundIntent.putExtra(
-//            MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR,
-//            narrators
-//        )
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_NAME,
+            viewModel.story.value?.persianName
+        )
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR,
+            viewModel.story.value?.narrators
+        )
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,

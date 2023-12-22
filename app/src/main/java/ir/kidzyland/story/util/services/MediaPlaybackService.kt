@@ -42,6 +42,8 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,8 +80,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
-//    private var storyName = ""
-//    private var narrator = ""
+    private var storyName = ""
+    private var narrator = ""
 
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -126,7 +128,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         mediaSession.isActive = true
 
 
-        notificationManager.showNotificationForPlayer(storyPlayer!!)
+//        notificationManager.showNotificationForPlayer(storyPlayer!!)
 
         mediaSessionConnector?.setPlaybackPreparer(object : MediaSessionConnector.PlaybackPreparer {
             override fun onCommand(
@@ -162,6 +164,19 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                             mediaSessionConnector?.setPlayer(storyPlayer)
                             storyPlayer.prepare()
                             storyPlayer.playWhenReady = true
+
+                            if (storyName.isNotEmpty()) {
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_TITLE,
+                                    storyName
+                                )
+                            }
+                            if (narrator.isNotEmpty()) {
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_ARTIST,
+                                    narrator
+                                )
+                            }
 
                             metadataBuilder.putLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION,
@@ -284,6 +299,19 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         withContext(Dispatchers.Main) {
                             storyPlayer?.let { storyPlayer ->
 
+                                if (storyName.isNotEmpty()) {
+                                    metadataBuilder.putString(
+                                        MediaMetadataCompat.METADATA_KEY_TITLE,
+                                        storyName
+                                    )
+                                }
+                                if (narrator.isNotEmpty()) {
+                                    metadataBuilder.putString(
+                                        MediaMetadataCompat.METADATA_KEY_ARTIST,
+                                        narrator
+                                    )
+                                }
+
                                 metadataBuilder.putLong(
                                     MediaMetadataCompat.METADATA_KEY_DURATION,
                                     storyPlayer.duration
@@ -387,6 +415,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         storyPlayer.duration
                     )
 
+                    if (storyName.isNotEmpty()) {
+                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
+                    }
+                    if (narrator.isNotEmpty()) {
+                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
+                    }
+
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
@@ -400,18 +435,31 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         Logger.d("BACK_PLAY", "onStartCommand is called ")
 
-        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Your Title")
-        metadataBuilder.putString(
-            MediaMetadataCompat.METADATA_KEY_ARTIST,
-            "Your Artist"
-        )
+
+        intent?.let {
+            if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
+                storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
+                narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
+            }
+        }
+
+
+        if (storyName.isNotEmpty()) {
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
+        }
+        if (narrator.isNotEmpty()) {
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
+        }
+
         // it used for reset duration for suggested story clicked in Single Activity to reset slider automation
         metadataBuilder.putLong(
-            MediaMetadataCompat.METADATA_KEY_DURATION,
-            0
+            MediaMetadataCompat.METADATA_KEY_DURATION, 0
         )
 
         mediaSession.setMetadata(metadataBuilder.build())
+
+        notificationManager.showNotificationForPlayer(storyPlayer!!)
+
 
         intent?.let {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
