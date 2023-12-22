@@ -619,12 +619,6 @@ class SingleStoryActivity : BaseActivity() {
         link: String,
         size: Long
     ) {
-        if (applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
-        ) {
-            stopService(Intent(this, MediaPlaybackService::class.java))
-        }
 
         val playStoryInBackgroundIntent =
             Intent(

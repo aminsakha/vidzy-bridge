@@ -186,6 +186,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 // This method is not used in this example
             }
         })
+
+
+        storyPlayer?.addListener(PlayerEventListener())
+
     }
 
     // Other methods for ExoPlayer setup, playback control, etc.
@@ -209,6 +213,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         override fun onSeekTo(pos: Long) {
             // Seek your media player to the specified position
             storyPlayer?.seekTo(pos)
+            Log.d("PLAYS_TATE", "onSeekTo()")
+        }
+
+        override fun onStop() {
+            super.onStop()
+
+            // Seek your media player to the specified position
+            storyPlayer?.stop(true)
             Log.d("PLAYS_TATE", "onSeekTo()")
         }
     }
@@ -436,14 +448,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
 
 
-
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             link?.let {
 
                 serviceScope.launch {
                     withContext(Dispatchers.Main) {
 
-                        storyPlayer?.addListener(PlayerEventListener())
+//                        storyPlayer?.addListener(PlayerEventListener())
 
                         val file = File(baseContext.filesDir.path)
                         val mediaItem: MediaItem =
@@ -480,7 +491,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onDestroy() {
         mediaSession.release()
-        storyPlayer?.stop()
+        storyPlayer?.stop(true)
         storyPlayer?.release()
 
         CoroutineScope(Dispatchers.IO).launch {
