@@ -221,6 +221,8 @@ dependencies {
 
     //Exoplayer
     implementation deps.exo_player
+    implementation deps.exo_player_extension
+
 
     //POD Offline Stream
     implementation deps.pod_offline_stream_core

@@ -61,6 +61,7 @@ class SingleStoryViewModel @Inject constructor(
 
     lateinit var storyModel: StoryModel
     var downloadLinkLiveData: MutableLiveData<String> = MutableLiveData()
+    var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
@@ -623,14 +624,8 @@ class SingleStoryViewModel @Inject constructor(
                             return@launch
                         }
                         downloadLinkLiveData.value = streamItem.link
+                        downloadSizeLiveData.value = streamItem.size
                         downloadSize = streamItem.size
-                        if (resetPlayer) {
-                            addStoryToPlayer(
-                                streamItem.userToken, streamItem.link, streamItem.size
-                            )
-                        } else {
-                            streamItem.link?.let { updateProgressiveLinkAndResume(link = it) }
-                        }
 
                         addOneToGuestPlayedStory()
                     }
@@ -835,13 +830,12 @@ class SingleStoryViewModel @Inject constructor(
         )
     }
 
-    fun calculateNextSlideTime() {
-        Log.d("BeeB", "--------------------calculate slide time--------------------")
+    fun calculateNextSlideTime(playerCurrentTime: Int) {
 
         sliderItemsStartTimes?.let {
             if (sliderItemsStartTimes!!.size > 1) {
                 sliderItemsStartTimes!!.asReversed().forEachIndexed { index, time ->
-                    if (getPlayerCurrentPosition() >= time) {
+                    if (playerCurrentTime >= time) {
 
                         //last page
                         if (index == 0) {
@@ -850,10 +844,9 @@ class SingleStoryViewModel @Inject constructor(
                             currentCalculatedPageNumber = sliderItemsStartTimes!!.size - 1
 
                             Log.d(
-                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDERR",
+                                "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  current : $playerCurrentTime next : $nextSlideTime"
                             )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
                             return
 
                         } else {
@@ -861,12 +854,10 @@ class SingleStoryViewModel @Inject constructor(
                                 sliderItemsStartTimes!![sliderItemsStartTimes!!.size - index]
                             nextCalculatedPageNumber = sliderItemsStartTimes!!.size - index
                             currentCalculatedPageNumber = nextCalculatedPageNumber - 1
-
                             Log.d(
-                                "BeeB", "current Calculated Page: $currentCalculatedPageNumber"
+                                "SLIDERR",
+                                "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  next Time: $nextSlideTime"
                             )
-                            Log.d("BeeB", "next Calculated Page: $nextCalculatedPageNumber")
-                            Log.d("BeeB", "next Slide Time: $nextSlideTime")
                             return
                         }
                     }
