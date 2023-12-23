@@ -11,8 +11,8 @@ plugins {
 //app versioning
 def versionMajor = 2
 def versionMinor = 6
-def versionPatch = 5
-def versionDebug = 4
+def versionPatch = 6
+def versionDebug = 5
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -221,6 +221,8 @@ dependencies {
 
     //Exoplayer
     implementation deps.exo_player
+    implementation deps.exo_player_extension
+
 
     //POD Offline Stream
     implementation deps.pod_offline_stream_core

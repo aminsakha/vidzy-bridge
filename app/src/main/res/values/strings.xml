@@ -55,6 +55,10 @@
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
 
+    <!-- Notificaiton Channel -->
+    <string name="notification_channel">Now Playing</string>
+    <string name="notification_channel_description">Shows what music is currently playing in UAMP</string>
+
     <!--Onboarding-->
     <string name="slide_one_title">سلام دوست من، خوش اومدی!</string>
     <string name="slide_one_description">توضیحات اسلاید شماره یک</string>

@@ -1,0 +1,550 @@
+package ir.kidzyland.story.util.services
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.IBinder
+import android.os.ResultReceiver
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import android.util.Log
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.media.MediaBrowserServiceCompat
+import com.fanap.android.offlinestream.data.model.ErrorOutPut
+import com.fanap.android.offlinestream.data.model.FileSetup
+import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
+import com.fanap.android.offlinestream.progressivedatasource.ProgressiveSourceHelper
+import com.fanap.android.offlinestream.util.Constants
+import com.google.android.exoplayer2.DefaultLoadControl
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
+import com.google.android.exoplayer2.source.MediaSource
+import com.google.android.exoplayer2.ui.PlayerNotificationManager
+import com.google.android.exoplayer2.util.Util
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.kidzyland.connectivitymanager.CheckConnectivityModule
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.story.R
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import javax.inject.Inject
+
+
+@AndroidEntryPoint
+class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
+
+    @Inject
+    lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
+
+    @Inject
+    lateinit var eventManager: EventManager
+
+    private var dataSourceManager: ProgressiveSourceHelper? = null
+    private var storyPlayer: ExoPlayer? = null
+
+
+    private lateinit var notificationManager: UampNotificationManager
+
+    private lateinit var mediaSession: MediaSessionCompat
+    private var mediaSessionConnector: MediaSessionConnector? = null
+    private var currentPlaylistItems: List<MediaMetadataCompat> = emptyList()
+    private var currentMediaItemIndex: Int = 0
+
+    private var isForegroundService = false
+
+
+    private val serviceJob = SupervisorJob()
+    private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
+
+    private var storyName = ""
+    private var narrator = ""
+
+    companion object {
+        private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
+        private const val SERVER_ADDRESS_SANDBOX = "http://sandbox-offline-stream.pod.ir"
+        private const val REFRESH_TOKEN_MAX_COUNTER = 3
+    }
+
+
+    override fun onCreate() {
+        super.onCreate()
+        Logger.d("BACK_PLAY", "onCreate is called ")
+
+        // Initialize your ExoPlayer and other components here
+        initialPlayer(applicationContext)
+
+        // Build a PendingIntent that can be used to launch the UI.
+        val sessionActivityPendingIntent =
+            packageManager?.getLaunchIntentForPackage(packageName)?.let { sessionIntent ->
+                PendingIntent.getActivity(this, 0, sessionIntent, currentMediaItemIndex)
+            }
+
+        // Create a MediaSessionCompat
+        mediaSession = MediaSessionCompat(this, "YourMediaSessionTag")
+
+        mediaSession.setSessionActivity(sessionActivityPendingIntent)
+
+        // Set flags for media session
+        mediaSession.setFlags(
+            MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
+                    MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+        )
+
+        // Set the session's token so that client activities can communicate with it
+        sessionToken = mediaSession.sessionToken
+
+
+        notificationManager = UampNotificationManager(
+            this,
+            mediaSession.sessionToken,
+            PlayerNotificationListener()
+        )
+
+        mediaSessionConnector = MediaSessionConnector(mediaSession)
+        mediaSession.isActive = true
+
+
+//        notificationManager.showNotificationForPlayer(storyPlayer!!)
+
+        mediaSessionConnector?.setPlaybackPreparer(object : MediaSessionConnector.PlaybackPreparer {
+            override fun onCommand(
+                player: Player,
+                command: String,
+                extras: Bundle?,
+                cb: ResultReceiver?
+            ): Boolean {
+                TODO("Not yet implemented")
+                Logger.d("BACK_PLAY", "onCommand is called ")
+            }
+
+            override fun getSupportedPrepareActions(): Long {
+                return PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or
+                        PlaybackStateCompat.ACTION_PREPARE_FROM_MEDIA_ID
+            }
+
+            override fun onPrepare(playWhenReady: Boolean) {
+                // Implement the logic to prepare the player
+            }
+
+            override fun onPrepareFromMediaId(
+                mediaId: String,
+                playWhenReady: Boolean,
+                extras: Bundle?
+            ) {
+                // Implement the logic to prepare the player from a media ID
+
+                serviceScope.launch {
+                    withContext(Dispatchers.Main) {
+                        storyPlayer?.let { storyPlayer ->
+
+                            mediaSessionConnector?.setPlayer(storyPlayer)
+                            storyPlayer.prepare()
+                            storyPlayer.playWhenReady = true
+
+                            if (storyName.isNotEmpty()) {
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_TITLE,
+                                    storyName
+                                )
+                            }
+                            if (narrator.isNotEmpty()) {
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_ARTIST,
+                                    narrator
+                                )
+                            }
+
+                            metadataBuilder.putLong(
+                                MediaMetadataCompat.METADATA_KEY_DURATION,
+                                storyPlayer.duration
+                            )
+
+                            mediaSession.setMetadata(metadataBuilder.build())
+                        }
+                    }
+                }
+            }
+
+            override fun onPrepareFromSearch(
+                query: String,
+                playWhenReady: Boolean,
+                extras: Bundle?
+            ) {
+                // This method is not used in this example
+            }
+
+            override fun onPrepareFromUri(uri: Uri, playWhenReady: Boolean, extras: Bundle?) {
+                // This method is not used in this example
+            }
+        })
+
+
+        storyPlayer?.addListener(PlayerEventListener())
+
+    }
+
+    // Other methods for ExoPlayer setup, playback control, etc.
+
+    // Inner class for handling media session actions
+    private inner class MediaSessionCallback : MediaSessionCompat.Callback() {
+        // Override methods to handle play, pause, stop, skip, etc.
+
+        override fun onPlay() {
+            // Handle play action here
+            storyPlayer?.playWhenReady = true
+            Log.d("PLAYS_TATE", "onPlay()")
+        }
+
+        override fun onPause() {
+            // Handle pause action here
+            storyPlayer?.playWhenReady = false
+            Log.d("PLAYS_TATE", "onPause()")
+        }
+
+        override fun onSeekTo(pos: Long) {
+            // Seek your media player to the specified position
+            storyPlayer?.seekTo(pos)
+            Log.d("PLAYS_TATE", "onSeekTo()")
+        }
+
+        override fun onStop() {
+            super.onStop()
+
+            // Seek your media player to the specified position
+            storyPlayer?.stop(true)
+            Log.d("PLAYS_TATE", "onSeekTo()")
+        }
+    }
+
+    override fun onGetRoot(
+        clientPackageName: String,
+        clientUid: Int,
+        rootHints: Bundle?
+    ): BrowserRoot {
+        Logger.d("BACK_PLAY", "onGetRoot is called ")
+
+        return BrowserRoot(getString(R.string.app_name), null)
+    }
+
+    override fun onLoadChildren(
+        parentId: String,
+        result: Result<MutableList<MediaBrowserCompat.MediaItem>>
+    ) {
+        Logger.d("BACK_PLAY", "onLoadChildren is called ")
+        result.sendResult(null)
+    }
+
+
+    private inner class PlayerNotificationListener :
+        PlayerNotificationManager.NotificationListener {
+        override fun onNotificationPosted(
+            notificationId: Int,
+            notification: Notification,
+            ongoing: Boolean
+        ) {
+            if (ongoing && !isForegroundService) {
+                ContextCompat.startForegroundService(
+                    applicationContext,
+                    Intent(applicationContext, this@MediaPlaybackService.javaClass)
+                )
+
+                startForeground(notificationId, notification)
+                isForegroundService = true
+            }
+        }
+
+        override fun onNotificationCancelled(notificationId: Int, dismissedByUser: Boolean) {
+            stopForeground(true)
+            isForegroundService = false
+            stopSelf()
+        }
+    }
+
+
+    //it uses for mediaItem (downloaded story)
+    private inner class PlayerEventListener : Player.Listener {
+
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+
+            when (playbackState) {
+                Player.STATE_BUFFERING,
+                Player.STATE_READY -> {
+                    Log.d("PLAYS_TATE", "STATE_READY STATE_BUFFERING")
+
+                    serviceScope.launch {
+                        withContext(Dispatchers.Main) {
+                            storyPlayer?.let { storyPlayer ->
+
+                                if (storyName.isNotEmpty()) {
+                                    metadataBuilder.putString(
+                                        MediaMetadataCompat.METADATA_KEY_TITLE,
+                                        storyName
+                                    )
+                                }
+                                if (narrator.isNotEmpty()) {
+                                    metadataBuilder.putString(
+                                        MediaMetadataCompat.METADATA_KEY_ARTIST,
+                                        narrator
+                                    )
+                                }
+
+                                metadataBuilder.putLong(
+                                    MediaMetadataCompat.METADATA_KEY_DURATION,
+                                    storyPlayer.duration
+                                )
+                                Log.d("PLAYS_TATE", "duration  -->>  ${storyPlayer.duration}")
+                                Log.d(
+                                    "PLAYS_TATE",
+                                    "currentPosition  -->>  ${storyPlayer.currentPosition}"
+                                )
+
+                                mediaSession.setMetadata(metadataBuilder.build())
+                            }
+                        }
+                    }
+
+                    notificationManager.showNotificationForPlayer(storyPlayer!!)
+                }
+
+                else -> {
+                    notificationManager.hideNotification()
+                }
+            }
+        }
+
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
+                || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
+                || events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+            ) {
+                currentMediaItemIndex = if (currentPlaylistItems.isNotEmpty()) {
+                    Util.constrainValue(
+                        player.currentMediaItemIndex,
+                        /* min= */ 0,
+                        /* max= */ currentPlaylistItems.size - 1
+                    )
+                } else 0
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            var message = "R.string.generic_error;"
+            Log.e("TAG", "Player error: " + error.errorCodeName + " (" + error.errorCode + ")");
+            if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+            ) {
+                message = "story not found"
+            }
+            Toast.makeText(
+                applicationContext,
+                message,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    override fun onError(error: ErrorOutPut?) {
+        super.onError(error)
+        when (error?.errorCode?.toInt()) {
+            Constants.ERROR_CODE_UNAUTHORIZED -> {
+                Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
+//                refreshTokenAndSetMediaSource()
+            }
+
+            Constants.ERROR_CODE_NOT_FOUND -> {
+                Logger.d("BACK_PLAY", "onError SDK : updateProgressiveLinkAndResume()")
+//                resetPlayer = false
+//                registerStory(storyModel.entityId, resetPlayer)
+            }
+
+            Constants.ERROR_CODE_TIMEOUT -> {
+                dataSourceManager?.cancelTimeOutAndContinue()
+                Logger.d("SingleStoryViewModel", "get timeout")
+                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+                    Logger.d("SingleStoryViewModel", "no internet")
+//                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+                }
+            }
+
+            else -> {
+//                sendPlayStoryErrorEvent()
+//                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+            }
+        }
+    }
+
+    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
+        super.onMediaSourcePrepared(mediaSource)
+
+        serviceScope.launch {
+            withContext(Dispatchers.Main) {
+                storyPlayer?.let { storyPlayer ->
+                    mediaSource?.let { mediaSource ->
+                        storyPlayer.addMediaSource(mediaSource)
+                    }
+                    mediaSessionConnector?.setPlayer(storyPlayer)
+                    storyPlayer.prepare()
+                    storyPlayer.playWhenReady = true
+
+                    metadataBuilder.putLong(
+                        MediaMetadataCompat.METADATA_KEY_DURATION,
+                        storyPlayer.duration
+                    )
+
+                    if (storyName.isNotEmpty()) {
+                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
+                    }
+                    if (narrator.isNotEmpty()) {
+                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
+                    }
+
+                    mediaSession.setMetadata(metadataBuilder.build())
+                }
+            }
+        }
+    }
+
+    private val metadataBuilder = MediaMetadataCompat.Builder()
+
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+
+        Logger.d("BACK_PLAY", "onStartCommand is called ")
+
+
+        intent?.let {
+            if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
+                storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
+                narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
+            }
+        }
+
+
+        if (storyName.isNotEmpty()) {
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
+        }
+        if (narrator.isNotEmpty()) {
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
+        }
+
+        // it used for reset duration for suggested story clicked in Single Activity to reset slider automation
+        metadataBuilder.putLong(
+            MediaMetadataCompat.METADATA_KEY_DURATION, 0
+        )
+
+        mediaSession.setMetadata(metadataBuilder.build())
+
+        notificationManager.showNotificationForPlayer(storyPlayer!!)
+
+
+        intent?.let {
+            val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
+            val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
+            val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
+
+            addStoryToPlayer(storyType, link, size)
+        }
+
+        return START_NOT_STICKY
+    }
+
+    override fun onBind(intent: Intent?): IBinder? {
+        super.onBind(intent)
+        Logger.d("BACK_PLAY", "onBind is called ")
+        return super.onBind(intent)
+    }
+
+    private fun addStoryToPlayer(storyType: String?, link: String?, size: Long) {
+        if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
+
+            serviceScope.launch {
+                withContext(Dispatchers.Main) {
+
+                    storyPlayer?.apply {
+                        dataSourceManager?.prepareStreaming(
+                            FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
+                        )
+
+                    }
+                    mediaSession.setCallback(MediaSessionCallback())
+
+                }
+            }
+
+
+        } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
+            link?.let {
+
+                serviceScope.launch {
+                    withContext(Dispatchers.Main) {
+
+//                        storyPlayer?.addListener(PlayerEventListener())
+
+                        val file = File(baseContext.filesDir.path)
+                        val mediaItem: MediaItem =
+                            MediaItem.fromUri("${file.path}/${it}")
+
+                        storyPlayer?.apply {
+                            setMediaItem(mediaItem)
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    private fun initialPlayer(context: Context) {
+        if (dataSourceManager == null) {
+            dataSourceManager = ProgressiveSourceHelper.Factory(
+                if (BuildConfig.DEBUG) SERVER_ADDRESS_SANDBOX
+                else SERVER_ADDRESS_PRODUCTION
+            ).setListener(this@MediaPlaybackService)
+                .setToken(storyRepositoryUseCase.getToken()).createProgressiveDataSource()
+        }
+        dataSourceManager?.let {
+            if (BuildConfig.DEBUG) it.activeLog()
+        }
+
+        if (storyPlayer == null) {
+            val builder = DefaultLoadControl.Builder()
+            builder.setBackBuffer(1000, true)
+            storyPlayer = ExoPlayer.Builder(context).setLoadControl(builder.build()).build()
+        }
+    }
+
+    override fun onDestroy() {
+        mediaSession.release()
+        storyPlayer?.stop(true)
+        storyPlayer?.release()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            delay(100)
+            stopSelf()
+        }
+    }
+}
