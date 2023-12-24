@@ -121,6 +121,8 @@ class SingleVideoViewModel @Inject constructor(
 
     val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
 
+    val isMyketType = BuildConfig.FLAVOR == "myket"
+
 
     init {
         videoIsDownloading.value = false
@@ -164,14 +166,6 @@ class SingleVideoViewModel @Inject constructor(
         if (activityType == SingleActivityType.ONLINE) {
             this.videoModel = videoModel
 
-            /*            runBlocking {
-                            if (isVideoExist(videoModel.entityId).await()) {
-
-                            } else {
-                                initialPlayer(videoWebView!!)
-                            }
-                        }*/
-
             videoTitleChanged.value = videoModel.title
             getFavFromDb()
 
@@ -180,7 +174,6 @@ class SingleVideoViewModel @Inject constructor(
             hasMoreRelatedVideo = true
             relativeVideos.value?.clear()
 
-            videoIsLoading.value = true
 
             registerAndGetRelativeVideos()
 
@@ -386,7 +379,10 @@ class SingleVideoViewModel @Inject constructor(
             if (isDownloadedVideo.value!!) {
                 offlineVideo.value = videoModel
             } else {
-                registerVideo(videoModel.entityId)
+                if (!isMyketType){
+                    videoIsLoading.value = true
+                    registerVideo(videoModel.entityId)
+                }
             }
             getRelativeVideos()
         }

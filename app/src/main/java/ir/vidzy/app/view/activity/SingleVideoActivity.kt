@@ -193,10 +193,17 @@ class SingleVideoActivity : BaseActivity() {
             )
         }
 
+        playVideoButton.setTvFocusableChange()
+        playVideoButton.setVidzyClickListener {
+            viewModel.apply {
+                btnInnerDownload.gone()
+                registerVideo(videoModel.entityId)
+            }
+        }
+
         initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
-
 
 
         registerBtn.setTvFocusableChange()
@@ -208,6 +215,46 @@ class SingleVideoActivity : BaseActivity() {
         btnFullScreenToggle.setTvFocusableChange()
         btnFullScreenToggle.setVidzyClickListener {
             animateVideoToFullscreenAndBack()
+        }
+
+        btnInnerDownload.setTvFocusableChange()
+        btnInnerDownload.setVidzyClickListener {
+            Log.d("downloadVideoFile", "setVidzyClickListener ")
+            viewModel.apply {
+                sendClickOnDownloadIcon(videoModel.title)
+            }
+            if (!viewModel.isLoggedIn()) {
+                showLoginActivity(true)
+                return@setVidzyClickListener
+            }
+
+            //check android 13 notification
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
+                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    return@setVidzyClickListener
+                }
+            }
+            var isExist = false
+            fetch?.getDownloads() { downloads ->
+                for (download in downloads) {
+                    if (download.extras.getString(
+                            "videoHash",
+                            ""
+                        ) == viewModel.videoModel.videoHash
+                    ) {
+                        isExist = true
+                        break
+                    }
+                }
+                viewModel.isVideoExitInDownloadList.value = isExist
+            }
         }
 
         btnBack.setTvFocusableChange()
@@ -320,12 +367,24 @@ class SingleVideoActivity : BaseActivity() {
                     videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                     videoImage.show()
                 }
+
+                if (viewModel.isMyketType) {
+                    downloadBtn.gone()
+                    transparentHolder.show()
+                    playVideoButton.show()
+                    btnInnerDownload.show()
+                } else {
+                    downloadBtn.show()
+                    transparentHolder.gone()
+                    playVideoButton.gone()
+                    btnInnerDownload.gone()
+                }
+
                 if (video.videoHash == null)
                     Log.d("javad", "videoHash is null   :  ")
 
                 val fetchConfiguration: FetchConfiguration =
                     FetchConfiguration.Builder(applicationContext)
-                        .setDownloadConcurrentLimit(0)
                         .enableLogging(BuildConfig.DEBUG)
                         .build()
 
@@ -622,9 +681,14 @@ class SingleVideoActivity : BaseActivity() {
                 if (!viewModel.isAdVideo)
                     videoTitle.unFade()
                 btnFullScreenToggle.unFade()
+                if (viewModel.isMyketType) {
+                    btnInnerDownload.show()
+                    btnInnerDownload.unFade()
+                }
             } else {
                 videoTitle.fade()
                 btnFullScreenToggle.fade()
+                btnInnerDownload.fade()
             }
         }
 
@@ -653,6 +717,8 @@ class SingleVideoActivity : BaseActivity() {
             if (it) {
                 btnVideoAction.hide()
                 registerView.gone()
+                transparentHolder.gone()
+                playVideoButton.gone()
             }
         }
 
@@ -843,6 +909,22 @@ class SingleVideoActivity : BaseActivity() {
 
                     if (currentActivityType == OFFLINE_PLAYER_TYPE)
                         setOfflineViews()
+
+
+
+                    if (viewModel.isMyketType) {
+                        downloadBtn.gone()
+                        btnInnerDownload.show()
+                        transparentHolder.show()
+                        playVideoButton.show()
+                    } else {
+                        downloadBtn.show()
+                        btnInnerDownload.gone()
+                        transparentHolder.gone()
+                        playVideoButton.gone()
+                    }
+                    transparentHolder.gone()
+                    playVideoButton.gone()
                 }
             }
 
