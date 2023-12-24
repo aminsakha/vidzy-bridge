@@ -270,5 +270,6 @@
 
     <!--setting-->
     <dimen name="setting_stroke_width">2dp</dimen>
+    <dimen name="setting_batch_size">10dp</dimen>
 
 </resources>
