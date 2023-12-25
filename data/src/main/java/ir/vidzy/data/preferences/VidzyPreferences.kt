@@ -60,6 +60,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
         private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
+        private const val PREF_CLICK_ON_SETTING_ICON = "Pref_click_on_setting_icon"
 
 
         // subscription
@@ -391,6 +392,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, value)
         }
 
+    var settingIconIsClicked: Boolean
+        get() = sharedPreferences.getBoolean(PREF_CLICK_ON_SETTING_ICON, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_CLICK_ON_SETTING_ICON, value)
+        }
 
 
     var usedUsageTime: Long

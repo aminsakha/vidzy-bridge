@@ -29,6 +29,7 @@ class RemoteProfileDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -55,6 +56,7 @@ class RemoteProfileDataSource @Inject constructor(
                 else
                     return Result.Error(Error.NotLoggedIn)
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -75,6 +77,7 @@ class RemoteProfileDataSource @Inject constructor(
                     return Result.Error(Error.Unknown)
                 }
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -99,6 +102,7 @@ class RemoteProfileDataSource @Inject constructor(
                     Result.Error(Error.Unknown)
                 }
             }
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -108,6 +112,12 @@ class RemoteProfileDataSource @Inject constructor(
     }
 
     fun getSavedMobileNumber(): String? = vidzyPreferences.loggedInMobileNumber
+
+    fun settingIconIsClicked(): Boolean = vidzyPreferences.settingIconIsClicked
+
+    fun setSettingIconIsClicked() {
+        vidzyPreferences.settingIconIsClicked = true
+    }
 
 
 }

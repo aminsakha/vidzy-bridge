@@ -40,6 +40,7 @@ import kotlinx.android.synthetic.main.activity_profile.edtUsername
 import kotlinx.android.synthetic.main.activity_profile.leftArrow
 import kotlinx.android.synthetic.main.activity_profile.progressBarrParent
 import kotlinx.android.synthetic.main.activity_profile.rightArrow
+import kotlinx.android.synthetic.main.activity_profile.settingIconBadge
 import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
 import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
 import kotlinx.android.synthetic.main.activity_profile.supportBtn
@@ -73,6 +74,14 @@ class ProfileActivity : BaseActivity() {
         initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
         initAgeRange()
+
+        //setting icon badge
+        if (viewModel.settingIconIsClicked())
+            settingIconBadge.gone()
+        else
+            settingIconBadge.show()
+
+
 
         edtUsername.setTvFocusableChange()
         edtUsername.setOnFocusChangeListener { v, hasFocus ->
@@ -133,6 +142,7 @@ class ProfileActivity : BaseActivity() {
 
         btnSetting.setTvFocusableChange()
         btnSetting.setVidzyClickListener {
+            viewModel.setSettingIconIsClicked()
             SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
         }
 
