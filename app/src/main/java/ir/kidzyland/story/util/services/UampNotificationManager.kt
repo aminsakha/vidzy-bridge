@@ -75,8 +75,8 @@ internal class UampNotificationManager(
         var currentIconUri: Uri? = null
         var currentBitmap: Bitmap? = null
 
-        override fun createCurrentContentIntent(player: Player): PendingIntent? =
-            controller.sessionActivity
+        override fun createCurrentContentIntent(player: Player): PendingIntent? = null
+//            controller.sessionActivity
 
         override fun getCurrentContentText(player: Player) =
             controller.metadata.description.subtitle.toString()
