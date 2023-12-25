@@ -21,6 +21,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_PLAY_VIDEO = "play_video"
+        private const val FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON = "click_on_play_video_button"
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
@@ -434,6 +435,17 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(ADTRACE_PLAY_VIDEO, hashMap)
     }
+
+    fun clickOnPlayButtonEvent(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON, hashMap)
+    }
+
+
 
     fun videoErrorEvent() {
         sendFirebaseEvent(FIREBASE_VIDEO_ERROR)

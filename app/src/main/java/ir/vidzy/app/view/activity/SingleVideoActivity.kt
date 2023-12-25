@@ -197,6 +197,7 @@ class SingleVideoActivity : BaseActivity() {
         playVideoButton.setVidzyClickListener {
             viewModel.apply {
                 btnInnerDownload.gone()
+                viewModel.sendClickOnPlayButtonEvent()
                 registerVideo(videoModel.entityId)
             }
         }

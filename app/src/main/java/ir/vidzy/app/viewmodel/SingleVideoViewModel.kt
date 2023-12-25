@@ -788,6 +788,10 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnRelatedVideo()
     }
 
+    fun sendClickOnPlayButtonEvent() {
+        eventManager.clickOnPlayButtonEvent(videoModel.title)
+    }
+
 
     fun releaseExo() {
         hlsVideoPlayer?.release()
