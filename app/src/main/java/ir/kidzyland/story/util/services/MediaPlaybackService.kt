@@ -305,29 +305,23 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                         storyName
                                     )
                                 }
-                                if (narrator.isNotEmpty()) {
-                                    metadataBuilder.putString(
-                                        MediaMetadataCompat.METADATA_KEY_ARTIST,
-                                        narrator
-                                    )
-                                }
+
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_ARTIST,
+                                    if (narrator.isNotEmpty()) narrator else "قصه\u200cهای پرنده"
+                                )
 
                                 metadataBuilder.putLong(
                                     MediaMetadataCompat.METADATA_KEY_DURATION,
                                     storyPlayer.duration
-                                )
-                                Log.d("PLAYS_TATE", "duration  -->>  ${storyPlayer.duration}")
-                                Log.d(
-                                    "PLAYS_TATE",
-                                    "currentPosition  -->>  ${storyPlayer.currentPosition}"
                                 )
 
                                 mediaSession.setMetadata(metadataBuilder.build())
                             }
                         }
                     }
-
-                    notificationManager.showNotificationForPlayer(storyPlayer!!)
+                    if (playbackState == Player.STATE_READY)
+                        notificationManager.showNotificationForPlayer(storyPlayer!!)
                 }
 
                 else -> {
@@ -415,13 +409,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         storyPlayer.duration
                     )
 
-                    if (storyName.isNotEmpty()) {
-                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
-                    }
-                    if (narrator.isNotEmpty()) {
-                        metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
-                    }
-
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
@@ -442,24 +429,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
             }
         }
-
-
-        if (storyName.isNotEmpty()) {
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, storyName)
-        }
-        if (narrator.isNotEmpty()) {
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, narrator)
-        }
-
-        // it used for reset duration for suggested story clicked in Single Activity to reset slider automation
-        metadataBuilder.putLong(
-            MediaMetadataCompat.METADATA_KEY_DURATION, 0
-        )
-
-        mediaSession.setMetadata(metadataBuilder.build())
-
-        notificationManager.showNotificationForPlayer(storyPlayer!!)
-
 
         intent?.let {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
