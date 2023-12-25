@@ -40,7 +40,7 @@ interface SubscriptionApiService {
     ): GenericResponse<SubscriptionRequestItem>
 
     @NeedAuthentication
-    @GET("api/usersubscription/validateBazarPaymentAndActivatePodSubscription")
+    @GET("api/usersubscription/validateBazarPaymentAndActivatePodSubscription/V2")
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("bazarProductId") bazarProductId: String,
