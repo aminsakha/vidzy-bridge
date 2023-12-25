@@ -160,6 +160,7 @@ class SingleVideoViewModel @Inject constructor(
     fun setVideo(videoModel: VideoModel) {
         lastRegisterJob?.cancel()
         stopLoading()
+        videoIsLoading.value = false
 
         hlsStream.value = null
 
@@ -379,7 +380,7 @@ class SingleVideoViewModel @Inject constructor(
             if (isDownloadedVideo.value!!) {
                 offlineVideo.value = videoModel
             } else {
-                if (!isMyketType){
+                if (!isMyketType) {
                     videoIsLoading.value = true
                     registerVideo(videoModel.entityId)
                 }
@@ -442,8 +443,13 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-        if (!isLoggedIn())
-            return
+
+        /*        lastRegisterJob?.let {
+                    if (it.isActive) {
+                        stopLoading()
+                        it.cancel()
+                    }
+                }*/
 
         hlsVideoPlayer?.release()
         publishMiddleSent = false
