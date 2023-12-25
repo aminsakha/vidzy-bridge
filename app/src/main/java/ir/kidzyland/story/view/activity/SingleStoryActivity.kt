@@ -649,6 +649,10 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.story.value?.narrators
         )
 
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL,
+            BuildConfig.IMAGE_BASE_URL + viewModel.getStoryImage())
+
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
             playStoryInBackgroundIntent
@@ -1006,11 +1010,11 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.downloadSizeLiveData.observe(this) {
-                playStoryInBackground(
-                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                    viewModel.downloadLinkLiveData.value!!,
-                    it
-                )
+            playStoryInBackground(
+                PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                viewModel.downloadLinkLiveData.value!!,
+                it
+            )
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->

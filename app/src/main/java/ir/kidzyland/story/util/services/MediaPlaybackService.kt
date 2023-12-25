@@ -40,6 +40,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
@@ -82,6 +83,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private var storyName = ""
     private var narrator = ""
+    private var bigIcon = ""
+    private var iconUri: Uri? = null
 
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -177,6 +180,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                     narrator
                                 )
                             }
+
 
                             metadataBuilder.putLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION,
@@ -316,6 +320,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                     storyPlayer.duration
                                 )
 
+                                metadataBuilder.putString(
+                                    MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI,
+                                    iconUri.toString()
+                                )
+
                                 mediaSession.setMetadata(metadataBuilder.build())
                             }
                         }
@@ -427,6 +436,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
+                bigIcon = it.getStringExtra(PLAYBACK_STORY_COVER_IMAGE_URL).toString()
+                iconUri = bigIcon.let { url -> Uri.parse(url)}
             }
         }
 
