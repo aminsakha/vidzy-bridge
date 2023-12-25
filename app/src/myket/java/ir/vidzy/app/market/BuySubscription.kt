@@ -100,7 +100,7 @@ class BuySubscription @Inject constructor(
             ) { result, inv ->
                 if (result.isSuccess) {
                     val purchase =
-                        inv.allPurchases.find { item -> item.token == purchaseBazaarToken }
+                        inv.allPurchases?.find { item -> item.token == purchaseBazaarToken }
                     purchase?.let {
                         mHelper?.consumeAsync(it) { purchase, iabResult ->
                             if (iabResult.isSuccess)
