@@ -130,9 +130,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         mediaSessionConnector = MediaSessionConnector(mediaSession)
         mediaSession.isActive = true
 
-
-//        notificationManager.showNotificationForPlayer(storyPlayer!!)
-
         mediaSessionConnector?.setPlaybackPreparer(object : MediaSessionConnector.PlaybackPreparer {
             override fun onCommand(
                 player: Player,
@@ -312,7 +309,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                                 metadataBuilder.putString(
                                     MediaMetadataCompat.METADATA_KEY_ARTIST,
-                                    if (narrator.isNotEmpty()) narrator else "قصه\u200cهای پرنده"
+                                    "قصه\u200cهای صوتی پرنده"
                                 )
 
                                 metadataBuilder.putLong(
