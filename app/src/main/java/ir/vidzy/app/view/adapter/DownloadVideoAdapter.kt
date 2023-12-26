@@ -1,6 +1,6 @@
 package ir.vidzy.app.view.adapter
 
-import android.util.Log
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -116,7 +116,11 @@ class DownloadVideoAdapter(
         }
 
         fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {
-            binding.downloadingProgressBar.setProgress(downloadedPercent, true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                binding.downloadingProgressBar.setProgress(downloadedPercent, true)
+            } else
+                binding.downloadingProgressBar.progress = downloadedPercent
+
             binding.percentTextView.text = ""
             val downloaded = ((downloadedPercent / 100f) * videoSize) / (1024 * 1024)
             val total = videoSize / (1024 * 1024)
