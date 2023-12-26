@@ -222,7 +222,7 @@ class SingleVideoActivity : BaseActivity() {
         btnInnerDownload.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
             viewModel.apply {
-                sendClickOnDownloadIcon(videoModel.title)
+                sendClickOnInternalDownloadIcon(videoModel.title)
             }
             if (!viewModel.isLoggedIn()) {
                 showLoginActivity(true)

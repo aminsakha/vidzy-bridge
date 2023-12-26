@@ -760,6 +760,10 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnDownloadIconSinglePage(name)
     }
 
+    fun sendClickOnInternalDownloadIcon(name: String) {
+        eventManager.clickOnInternalDownloadIconSinglePage(name)
+    }
+
     fun sendClickOnSkippIcon(videoHash: String) {
         eventManager.clickOnSkippAdsSinglePage(videoHash)
     }
