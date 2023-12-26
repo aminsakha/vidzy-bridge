@@ -147,7 +147,6 @@ class SingleStoryActivity : BaseActivity() {
             mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
                 registerCallback(MediaControllerCallback())
             }
-            resetPlayer()
             viewModel.downloadStoryModel.value?.let {
                 mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
             }
@@ -311,8 +310,8 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun resetPlayer() {
         if (mediaBrowser.isConnected) {
-            mediaController.transportControls.stop()
             mediaController.transportControls.seekTo(0)
+            mediaController.transportControls.stop()
             binding.exoDuration.text = "00:00"
             binding.exoPosition.text = "00:00"
             durationIsSet = false
@@ -587,6 +586,7 @@ class SingleStoryActivity : BaseActivity() {
         link: String,
         size: Long
     ) {
+            resetPlayer()
 
         val playStoryInBackgroundIntent =
             Intent(
@@ -847,16 +847,6 @@ class SingleStoryActivity : BaseActivity() {
                     it.audioFile!!,
                     0
                 )
-
-//                val file = File(baseContext.filesDir.path)
-//
-//                val player = viewModel.getPlayer()
-//
-//                val mediaItem: MediaItem =
-//                    MediaItem.fromUri("${file.path}/${it.audioFile}")
-//                player?.setMediaItem(mediaItem)
-//                player?.prepare()
-//                player?.playWhenReady = true
             }
         }
 
