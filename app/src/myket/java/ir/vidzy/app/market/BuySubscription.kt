@@ -25,7 +25,6 @@ class BuySubscription @Inject constructor(
 ) : IBuySubscription {
 
 
-
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
@@ -82,10 +81,11 @@ class BuySubscription @Inject constructor(
     }
 
     private fun initializeMyket(context: Context?) {
-        if (mHelper == null)
+        if (mHelper == null) {
             mHelper = IabHelper(context, BuildConfig.IAB_PUBLIC_KEY)
-        if (BuildConfig.DEBUG)
-            mHelper!!.enableDebugLogging(true);
+            if (BuildConfig.DEBUG)
+                mHelper!!.enableDebugLogging(true);
+        }
     }
 
     fun getMarketPurchaseToken(): MutableLiveData<String?> {
@@ -125,27 +125,42 @@ class BuySubscription @Inject constructor(
     override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
         checkMarketPurchase.value = MarketPurchaseState.LOADING
         initializeMyket(context)
-
-        mHelper!!.startSetup { iabResult ->
-            if (iabResult.isSuccess) {
-                iabHelperIsStarted = true
-                mHelper?.queryInventoryAsync { result, inv ->
-                    if (!inv.allPurchases.isNullOrEmpty()) {
-                        val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
-                        subscription?.let {
-                            selectedPlan = subscription
-                            purchaseToken.value = inv.allPurchases[0].token
-                        } ?: kotlin.run {
+        if (!iabHelperIsStarted) {
+            mHelper!!.startSetup { iabResult ->
+                if (iabResult.isSuccess) {
+                    iabHelperIsStarted = true
+                    mHelper?.queryInventoryAsync { result, inv ->
+                        if (!inv.allPurchases.isNullOrEmpty()) {
+                            val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
+                            subscription?.let {
+                                selectedPlan = subscription
+                                purchaseToken.value = inv.allPurchases[0].token
+                            } ?: kotlin.run {
+                                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                            }
+                        } else {
                             checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                         }
-                    } else {
+                    }
+                } else {
+                    errorMassage.postValue(iabResult.response.toString())
+                    //                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                    iabHelperIsStarted = false
+                }
+            }
+        } else {
+            mHelper?.queryInventoryAsync { result, inv ->
+                if (!inv.allPurchases.isNullOrEmpty()) {
+                    val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
+                    subscription?.let {
+                        selectedPlan = subscription
+                        purchaseToken.value = inv.allPurchases[0].token
+                    } ?: kotlin.run {
                         checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                     }
+                } else {
+                    checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                 }
-            } else {
-                errorMassage.postValue(iabResult.response.toString())
-//                checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
-                iabHelperIsStarted = false
             }
         }
     }
