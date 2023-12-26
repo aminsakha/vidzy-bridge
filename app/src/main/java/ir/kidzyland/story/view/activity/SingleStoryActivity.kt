@@ -203,40 +203,8 @@ class SingleStoryActivity : BaseActivity() {
                 }
 
                 PlaybackStateCompat.STATE_BUFFERING -> {
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_music)
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
                 }
-//
-//                PlaybackStateCompat.STATE_CONNECTING -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_ERROR -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_FAST_FORWARDING -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_NONE -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_REWINDING -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_SKIPPING_TO_NEXT -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_SKIPPING_TO_PREVIOUS -> {
-//                    TODO()
-//                }
-//
-//                PlaybackStateCompat.STATE_SKIPPING_TO_QUEUE_ITEM -> {
-//                    TODO()
-//                }
             }
 
         }
@@ -1241,6 +1209,9 @@ class SingleStoryActivity : BaseActivity() {
             scaleX = 1f
             scaleY = 1f
         }
+        // Set the pivot point to the center of the view
+        view.pivotX = view.width / 2f
+        view.pivotY = view.height / 2f
         view.animate().scaleX(scaleX).scaleY(scaleY)
     }
 
