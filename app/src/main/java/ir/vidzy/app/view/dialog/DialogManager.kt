@@ -108,7 +108,8 @@ object DialogManager {
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
-        dialog.show(fm, tag)
+        if (!fm.isDestroyed)
+            dialog.show(fm, tag)
 
     }
 
