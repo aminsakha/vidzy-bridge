@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ResultReceiver
@@ -101,9 +102,16 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         initialPlayer(applicationContext)
 
         // Build a PendingIntent that can be used to launch the UI.
+        //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_IMMUTABLE or currentMediaItemIndex
+        } else {
+            currentMediaItemIndex
+        }
+
         val sessionActivityPendingIntent =
             packageManager?.getLaunchIntentForPackage(packageName)?.let { sessionIntent ->
-                PendingIntent.getActivity(this, 0, sessionIntent, currentMediaItemIndex)
+                PendingIntent.getActivity(this, 0, sessionIntent, flags)
             }
 
         // Create a MediaSessionCompat
