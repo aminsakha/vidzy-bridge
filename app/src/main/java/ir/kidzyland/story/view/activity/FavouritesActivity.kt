@@ -13,10 +13,12 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
@@ -171,6 +173,14 @@ class FavouritesActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            MusicManager.getInstance().muteMusic()
+        }
+
         viewModel.isMute.value = MusicManager.getInstance().isMute
         binding.favouritesList.adapter?.let {
             (it as GridFavListAdapter).clear()
