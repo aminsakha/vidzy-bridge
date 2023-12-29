@@ -35,6 +35,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -86,6 +87,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var narrator = ""
     private var bigIcon = ""
     private var iconUri: Uri? = null
+
+    private var refreshTokenCounter = 0
+
 
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -375,12 +379,49 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
+
+    private fun updateTokenAndResume(userToken: String) {
+//        storyIsLoading.value = true
+        dataSourceManager?.let {
+            Logger.d("BACK_PLAY", "updateTokenAndResume() New Token = $userToken")
+            it.updateTokenAndContinue(userToken)
+        }
+    }
+
+    private fun refreshTokenAndSetMediaSource() {
+        serviceScope.launch {
+//            storyIsLoading.value = true
+//            slideIsLoading.value = true
+            when (val result = storyRepositoryUseCase.refreshToken().also {
+//                slideIsLoading.value = false
+            }) {
+                is ir.kidzyland.domain.base.Result.Success -> {
+                    refreshTokenCounter = 0
+                    storyRepositoryUseCase.getToken()?.let {
+                        Logger.d("BACK_PLAY", "refreshToken() NewToken = $it")
+                        updateTokenAndResume(it)
+                    }
+                }
+
+                is ir.kidzyland.domain.base.Result.Error -> {
+                    Logger.d("BACK_PLAY", "refreshToken() Error = ${result.error}")
+                    refreshTokenCounter++
+                    if (refreshTokenCounter <= REFRESH_TOKEN_MAX_COUNTER) {
+                        refreshTokenAndSetMediaSource()
+                    } else {
+//                        handleError(result.error)
+                    }
+                }
+            }
+        }
+    }
+
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
                 Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
-//                refreshTokenAndSetMediaSource()
+                refreshTokenAndSetMediaSource()
             }
 
             Constants.ERROR_CODE_NOT_FOUND -> {
@@ -442,7 +483,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
                 bigIcon = it.getStringExtra(PLAYBACK_STORY_COVER_IMAGE_URL).toString()
-                iconUri = bigIcon.let { url -> Uri.parse(url)}
+                iconUri = bigIcon.let { url -> Uri.parse(url) }
             }
         }
 
