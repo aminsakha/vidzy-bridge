@@ -308,14 +308,32 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    private fun resetPlayer() {
+    private fun resetPlayer(isSuggestedStory: Boolean) {
+
         if (mediaBrowser.isConnected) {
-            mediaController.transportControls.seekTo(0)
-            mediaController.transportControls.stop()
-            binding.exoDuration.text = "00:00"
-            binding.exoPosition.text = "00:00"
-            durationIsSet = false
+
+            if (isSuggestedStory) {
+                reset()
+            } else {
+                mediaController.metadata?.let { metadata ->
+                    metadata.description?.let { description ->
+                        description.title?.let { title ->
+                            if (title != viewModel.story.value!!.persianName) {
+                                reset()
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private fun reset() {
+        mediaController.transportControls.seekTo(0)
+        mediaController.transportControls.stop()
+        binding.exoDuration.text = "00:00"
+        binding.exoPosition.text = "00:00"
+        durationIsSet = false
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -433,7 +451,7 @@ class SingleStoryActivity : BaseActivity() {
                     )) / rowCount
                 suggestedStoriesList.adapter =
                     SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                        resetPlayer()
+                        resetPlayer(true)
                         hideSuggestedStories()
                         toggleShowingPlayMode(true)
                         removeSystemUi(window)
@@ -586,7 +604,7 @@ class SingleStoryActivity : BaseActivity() {
         link: String,
         size: Long
     ) {
-            resetPlayer()
+        resetPlayer(false)
 
         val playStoryInBackgroundIntent =
             Intent(
