@@ -80,7 +80,6 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.Timer
 
 
 @AndroidEntryPoint
@@ -120,135 +119,17 @@ class SingleStoryActivity : BaseActivity() {
     private var storyHasInfo = false
     private var guestMode = false
 
-    var viewTimer = Timer()
     var sliderJob: Job? = null
     var timerJob: Job? = null
 
-    var isPermitToChangePage = true
     var isShowingState = true
-    var pageTimer = Timer()
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
     private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
-
     private lateinit var mediaController: MediaControllerCompat
 
-    private inner class MediaBrowserConnectionCallback(private val context: Context) :
-        MediaBrowserCompat.ConnectionCallback() {
-        /**
-         * Invoked after [MediaBrowserCompat.connect] when the request has successfully
-         * completed.
-         */
-        override fun onConnected() {
-            // Get a MediaController for the MediaSession.
-            Log.d("PLAY_BACK", "onConnected method called")
-            mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
-                registerCallback(MediaControllerCallback())
-            }
-            viewModel.downloadStoryModel.value?.let {
-                mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
-            }
-            startTimer()
-        }
-
-        /**
-         * Invoked when the client is disconnected from the media browser.
-         */
-        override fun onConnectionSuspended() {
-            Log.d("PLAY_BACK", "onConnectionSuspended method called")
-        }
-
-        /**
-         * Invoked when the connection to the media browser failed.
-         */
-        override fun onConnectionFailed() {
-            Log.d("PLAY_BACK", "onConnectionFailed method called")
-        }
-    }
-
-    private inner class MediaControllerCallback : MediaControllerCompat.Callback() {
-
-        override fun onPlaybackStateChanged(state: PlaybackStateCompat?) {
-            Log.d("PLAY_BACK", "onPlaybackStateChanged method called ----------------> $state")
-
-            binding.exoPlay.setOnClickListener {
-                // Since this is a play/pause button, you'll need to test the current state
-                // and choose the action accordingly
-                if (state?.state == PlaybackStateCompat.STATE_PLAYING) {
-                    mediaController.transportControls.pause()
-                } else {
-                    mediaController.transportControls.play()
-                }
-            }
-
-            when (state?.state) {
-                PlaybackStateCompat.STATE_PLAYING -> {
-                    // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
-                    viewModel.storyIsLoading.value = false
-                }
-
-                PlaybackStateCompat.STATE_PAUSED -> {
-                    // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
-
-                }
-
-                PlaybackStateCompat.STATE_STOPPED -> {
-                    // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
-                }
-
-                PlaybackStateCompat.STATE_BUFFERING -> {
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
-                }
-            }
-
-        }
-
-        override fun onMetadataChanged(metadata: MediaMetadataCompat?) {
-            // When ExoPlayer stops we will receive a callback with "empty" metadata. This is a
-            // metadata object which has been instantiated with default values. The default value
-            // for media ID is null so we assume that if this value is null we are not playing
-            // anything.
-//            nowPlaying.postValue(
-//                if (metadata?.id == null) {
-//                    NOTHING_PLAYING
-//                } else {
-//                    metadata
-//                }
-//            )
-            Log.d("PLAY_BACK", "onMetadataChanged method called")
-
-        }
-
-        override fun onQueueChanged(queue: MutableList<MediaSessionCompat.QueueItem>?) {
-            Log.d("PLAY_BACK", "onQueueChanged method called")
-        }
-
-        override fun onSessionEvent(event: String?, extras: Bundle?) {
-            super.onSessionEvent(event, extras)
-            when (event) {
-//                NETWORK_FAILURE -> networkFailure.postValue(true)
-            }
-            Log.d("PLAY_BACK", "onSessionEvent method called $event ----  ${extras.toString()}")
-
-        }
-
-        /**
-         * Normally if a [MediaBrowserServiceCompat] drops its connection the callback comes via
-         * [MediaControllerCompat.Callback] (here). But since other connection status events
-         * are sent to [MediaBrowserCompat.ConnectionCallback], we catch the disconnect here and
-         * send it on to the other callback.
-         */
-        override fun onSessionDestroyed() {
-            mediaBrowserConnectionCallback.onConnectionSuspended()
-            Log.d("PLAY_BACK", "onSessionDestroyed method called")
-
-        }
-    }
 
     // Create the timer flow
     val timer = (0..Int.MAX_VALUE)
@@ -286,7 +167,6 @@ class SingleStoryActivity : BaseActivity() {
                 showMainActivity()
             }
     }
-
 
     private fun canPlayStory() {
         if (!viewModel.canPlayStory()) {
@@ -418,9 +298,6 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-                CoroutineScope(Dispatchers.Main).launch {
-//                    binding.storyView.setShowMultiWindowTimeBar(false)
-                }
 
                 if (viewModel.isUserSlides)
                     viewModel.updateUserSliderTimerWaitingCount()
@@ -428,11 +305,6 @@ class SingleStoryActivity : BaseActivity() {
                     viewModel.isUserSlides = true
 
                 viewModel.calculateNextSlideTime(currentPlayerPosition)
-                Log.d(
-                    "SLIDER",
-                    "setOnPageChanged ------> calculate ----------->  $lastPlayerPosition"
-                )
-
             }
 
             if (!guestMode) {
@@ -478,7 +350,6 @@ class SingleStoryActivity : BaseActivity() {
                     createDelayForHidingSlider()
                 }
             }
-
         }
 
         binding.exoProgress.addListener(object : TimeBar.OnScrubListener {
@@ -556,7 +427,6 @@ class SingleStoryActivity : BaseActivity() {
                     }
                 }
             }
-
             selecTedType = textType
         }
     }
@@ -637,7 +507,8 @@ class SingleStoryActivity : BaseActivity() {
 
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL,
-            BuildConfig.IMAGE_BASE_URL + viewModel.getStoryImage())
+            BuildConfig.IMAGE_BASE_URL + viewModel.getStoryImage()
+        )
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
@@ -759,49 +630,6 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyText.gravity = Gravity.RIGHT
     }
 
-
-    /*    private fun setLockedState() {
-            binding.videoLoading.stop()
-            binding.btnPlayVideo.setIcon(R.drawable.ic_lock_button)
-            binding.btnPlayVideo.setVidzyClickListener { showBuySubscriptionDialog() }
-        }*/
-
-    private fun setNotLockedState() {
-
-    }
-
-    private fun setNotPlayVideo() {
-//        binding.storyView.setBackgroundResource(R.color.black_transparent_40)
-    }
-
-    /*    private fun showBuySubscriptionDialog() {
-            if (viewModel.isUserLoggedIn()) {
-                viewModel.sendOpenSubscriptionFromSinglePage()
-                SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_SINGLE_REDIRECT_URL)
-                MessageEvent(textRes = R.string.video_play_access_denied_error).showToast(this)
-            } else
-                showLoginActivity(true)
-        }*/
-
-
-    /**
-     * Player
-     */
-//    private fun initializePlayer() {
-//        viewModel.initialPlayer(this)
-//        binding.storyView.apply {
-//            player = viewModel.getPlayer()
-//            exo_stop.setOnClickListener {
-//                viewModel.stopPlayer()
-//            }
-//
-//            exo_play.setOnClickListener {
-//                viewModel.playStory()
-//            }
-//
-//        }
-//    }
-
     private fun hideSystemUi() {
 //        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
 //                or View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -886,7 +714,6 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-
         viewModel.getStoryError.observe(this) { registerError ->
             if (registerError) {
                 retryBlurView.setOnClickListener {
@@ -897,7 +724,6 @@ class SingleStoryActivity : BaseActivity() {
                 retryBlurView.gone()
             }
         }
-
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
@@ -944,20 +770,9 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-        viewModel.needSubscription.observe(this) { locked ->
-            if (locked) {
-                //binding.videoLoading.stop()
-                setNotPlayVideo()
-                //setLockedState()
-            } else {
-                setNotLockedState()
-            }
-        }
-
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                //binding.storyView.show()
                 if (!guestMode)
                     hideSuggestedStories()
                 keepScreenOn()
@@ -1247,6 +1062,121 @@ class SingleStoryActivity : BaseActivity() {
             sliderJob?.cancel()
             isPermitToRunTimer = true
             createDelayForHidingSlider()
+        }
+    }
+
+    private inner class MediaBrowserConnectionCallback(private val context: Context) :
+        MediaBrowserCompat.ConnectionCallback() {
+        /**
+         * Invoked after [MediaBrowserCompat.connect] when the request has successfully
+         * completed.
+         */
+        override fun onConnected() {
+            // Get a MediaController for the MediaSession.
+            Log.d("PLAY_BACK", "onConnected method called")
+            mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
+                registerCallback(MediaControllerCallback())
+            }
+            viewModel.downloadStoryModel.value?.let {
+                mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
+            }
+            startTimer()
+        }
+
+        /**
+         * Invoked when the client is disconnected from the media browser.
+         */
+        override fun onConnectionSuspended() {
+            Log.d("PLAY_BACK", "onConnectionSuspended method called")
+        }
+
+        /**
+         * Invoked when the connection to the media browser failed.
+         */
+        override fun onConnectionFailed() {
+            Log.d("PLAY_BACK", "onConnectionFailed method called")
+        }
+    }
+
+    private inner class MediaControllerCallback : MediaControllerCompat.Callback() {
+
+        override fun onPlaybackStateChanged(state: PlaybackStateCompat?) {
+            Log.d("PLAY_BACK", "onPlaybackStateChanged method called ----------------> $state")
+
+            binding.exoPlay.setOnClickListener {
+                // Since this is a play/pause button, you'll need to test the current state
+                // and choose the action accordingly
+                if (state?.state == PlaybackStateCompat.STATE_PLAYING) {
+                    mediaController.transportControls.pause()
+                } else {
+                    mediaController.transportControls.play()
+                }
+            }
+
+            when (state?.state) {
+                PlaybackStateCompat.STATE_PLAYING -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    viewModel.storyIsLoading.value = false
+                }
+
+                PlaybackStateCompat.STATE_PAUSED -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+
+                }
+
+                PlaybackStateCompat.STATE_STOPPED -> {
+                    // Update your UI to reflect the new state
+                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                }
+
+                PlaybackStateCompat.STATE_BUFFERING -> {
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                }
+            }
+
+        }
+
+        override fun onMetadataChanged(metadata: MediaMetadataCompat?) {
+            // When ExoPlayer stops we will receive a callback with "empty" metadata. This is a
+            // metadata object which has been instantiated with default values. The default value
+            // for media ID is null so we assume that if this value is null we are not playing
+            // anything.
+//            nowPlaying.postValue(
+//                if (metadata?.id == null) {
+//                    NOTHING_PLAYING
+//                } else {
+//                    metadata
+//                }
+//            )
+            Log.d("PLAY_BACK", "onMetadataChanged method called")
+
+        }
+
+        override fun onQueueChanged(queue: MutableList<MediaSessionCompat.QueueItem>?) {
+            Log.d("PLAY_BACK", "onQueueChanged method called")
+        }
+
+        override fun onSessionEvent(event: String?, extras: Bundle?) {
+            super.onSessionEvent(event, extras)
+            when (event) {
+//                NETWORK_FAILURE -> networkFailure.postValue(true)
+            }
+            Log.d("PLAY_BACK", "onSessionEvent method called $event ----  ${extras.toString()}")
+
+        }
+
+        /**
+         * Normally if a [MediaBrowserServiceCompat] drops its connection the callback comes via
+         * [MediaControllerCompat.Callback] (here). But since other connection status events
+         * are sent to [MediaBrowserCompat.ConnectionCallback], we catch the disconnect here and
+         * send it on to the other callback.
+         */
+        override fun onSessionDestroyed() {
+            mediaBrowserConnectionCallback.onConnectionSuspended()
+            Log.d("PLAY_BACK", "onSessionDestroyed method called")
+
         }
     }
 
