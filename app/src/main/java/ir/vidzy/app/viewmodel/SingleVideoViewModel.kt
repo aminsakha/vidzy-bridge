@@ -121,6 +121,8 @@ class SingleVideoViewModel @Inject constructor(
 
     val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
 
+    val isMyketType = BuildConfig.FLAVOR == "myket"
+
 
     init {
         videoIsDownloading.value = false
@@ -158,19 +160,12 @@ class SingleVideoViewModel @Inject constructor(
     fun setVideo(videoModel: VideoModel) {
         lastRegisterJob?.cancel()
         stopLoading()
+        videoIsLoading.value = false
 
         hlsStream.value = null
 
         if (activityType == SingleActivityType.ONLINE) {
             this.videoModel = videoModel
-
-            /*            runBlocking {
-                            if (isVideoExist(videoModel.entityId).await()) {
-
-                            } else {
-                                initialPlayer(videoWebView!!)
-                            }
-                        }*/
 
             videoTitleChanged.value = videoModel.title
             getFavFromDb()
@@ -180,7 +175,6 @@ class SingleVideoViewModel @Inject constructor(
             hasMoreRelatedVideo = true
             relativeVideos.value?.clear()
 
-            videoIsLoading.value = true
 
             registerAndGetRelativeVideos()
 
@@ -386,7 +380,10 @@ class SingleVideoViewModel @Inject constructor(
             if (isDownloadedVideo.value!!) {
                 offlineVideo.value = videoModel
             } else {
-                registerVideo(videoModel.entityId)
+                if (!isMyketType) {
+                    videoIsLoading.value = true
+                    registerVideo(videoModel.entityId)
+                }
             }
             getRelativeVideos()
         }
@@ -446,8 +443,13 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-        if (!isLoggedIn())
-            return
+
+        /*        lastRegisterJob?.let {
+                    if (it.isActive) {
+                        stopLoading()
+                        it.cancel()
+                    }
+                }*/
 
         hlsVideoPlayer?.release()
         publishMiddleSent = false
@@ -758,6 +760,10 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnDownloadIconSinglePage(name)
     }
 
+    fun sendClickOnInternalDownloadIcon(name: String) {
+        eventManager.clickOnInternalDownloadIconSinglePage(name)
+    }
+
     fun sendClickOnSkippIcon(videoHash: String) {
         eventManager.clickOnSkippAdsSinglePage(videoHash)
     }
@@ -784,6 +790,10 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnRelatedVideo() {
         eventManager.clickOnRelatedVideo()
+    }
+
+    fun sendClickOnPlayButtonEvent() {
+        eventManager.clickOnPlayButtonEvent(videoModel.title)
     }
 
 

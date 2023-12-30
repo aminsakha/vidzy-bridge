@@ -21,6 +21,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_PLAY_VIDEO = "play_video"
+        private const val FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON = "click_on_play_video_button"
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
@@ -71,6 +72,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "click_on_download_icon_home_page"
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE =
             "click_on_download_icon_single_page"
+        private const val FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE =
+            "click_on_internal_download_icon_single_page"
         private const val FIREBASE_CLICK_ON_SEE_SUBSCRIPTIONS_LIST =
             "click_on_see_subscriptions_list"
         private const val FIREBASE_CLICK_ON_SUBSCRIPTION_PLAN = "click_on_subscription_plan"
@@ -320,6 +323,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE, bundle)
     }
 
+    fun clickOnInternalDownloadIconSinglePage(name: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE, bundle)
+    }
+
+
     fun clickOnSubscriptionPlan(planName: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, planName) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_SUBSCRIPTION_PLAN, bundle)
@@ -434,6 +443,17 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(ADTRACE_PLAY_VIDEO, hashMap)
     }
+
+    fun clickOnPlayButtonEvent(title: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        sendAdTraceEvent(FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON, hashMap)
+    }
+
+
 
     fun videoErrorEvent() {
         sendFirebaseEvent(FIREBASE_VIDEO_ERROR)

@@ -76,7 +76,7 @@ open class LoginEnterMobileFragment : BaseFragment() {
                 v.clearFocus()
                 parent.requestFocus()
                 viewModel.apply {
-                    requestOtpForParent(mobileNumber)
+                    requestForOtpCode(mobileNumber)
                 }
             }
             false

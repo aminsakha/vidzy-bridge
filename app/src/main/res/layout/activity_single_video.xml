@@ -129,6 +129,22 @@
         app:layout_constraintStart_toEndOf="@+id/btnBack"
         app:layout_constraintTop_toTopOf="@+id/btnBack">
 
+        <View
+            android:id="@+id/transparentHolder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:elevation="1dp"
+            android:background="@color/black_transparent_40" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/playVideoButton"
+            style="@style/ImageButton.Big"
+            app:ib_icon="@drawable/ic_play_video_white"
+            android:visibility="gone"
+            android:elevation="1dp"
+            android:layout_centerInParent="true" />
+
         <FrameLayout
             android:id="@+id/playerViewHolder"
             android:layout_width="match_parent"
@@ -149,13 +165,24 @@
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnFullScreenToggle"
-            style="@style/ImageButton.Small"
+            style="@style/ImageButton"
             android:visibility="gone"
             android:focusable="true"
             android:layout_alignParentLeft="true"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             app:ib_icon="@drawable/ic_fullscreen_toggle" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnInnerDownload"
+            style="@style/ImageButton"
+            android:visibility="gone"
+            android:focusable="true"
+            android:elevation="1dp"
+            android:layout_alignParentRight="true"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_download" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/registerView"

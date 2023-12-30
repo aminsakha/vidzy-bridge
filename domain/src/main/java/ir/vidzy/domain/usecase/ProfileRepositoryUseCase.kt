@@ -19,4 +19,16 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun getSupportNumber() = profileRepository.getSupportNumber()
 
+
+    /**
+     * setting
+     */
+    fun settingIconIsClicked(): Boolean {
+        return profileRepository.settingIconIsClicked()
+    }
+
+    fun setSettingIconIsClicked() {
+        profileRepository.setSettingIconIsClicked()
+    }
+
 }

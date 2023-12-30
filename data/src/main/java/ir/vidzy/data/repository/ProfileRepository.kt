@@ -54,6 +54,7 @@ class ProfileRepository @Inject constructor(
                 }
                 cacheResult
             }
+
             else -> {
                 remoteProfileDataSource.getAvatars()
             }
@@ -66,6 +67,17 @@ class ProfileRepository @Inject constructor(
 
     override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
     override fun getSupportNumber(): String = cachedProfileDataSource.getSupportNumber()
+
+    /**
+     * setting
+     */
+    override fun settingIconIsClicked(): Boolean {
+        return remoteProfileDataSource.settingIconIsClicked()
+    }
+
+    override fun setSettingIconIsClicked() {
+        remoteProfileDataSource.setSettingIconIsClicked()
+    }
 
 
 }

@@ -18,7 +18,7 @@ class NeedPremiumDialog : BaseDialog() {
 
     private var message: String? = null
     private var tittle: String? = null
-    private lateinit var onCancel: () -> Unit
+    private lateinit var onCancelDialog: () -> Unit
     private lateinit var onAction: () -> Unit
 
     fun setValues(
@@ -28,7 +28,7 @@ class NeedPremiumDialog : BaseDialog() {
         onAction: () -> Unit,
     ): NeedPremiumDialog {
         this.message = message
-        this.onCancel = onCancel
+        this.onCancelDialog = onCancel
         this.onAction = onAction
         this.tittle = tittle
         return this
@@ -59,12 +59,14 @@ class NeedPremiumDialog : BaseDialog() {
 
         //click listeners
         btnPositive.setVidzyClickListener {
-            onAction()
+            if (::onAction.isInitialized)
+                onAction()
             dismiss()
         }
 
         btnNegative.setVidzyClickListener {
-            onCancel()
+            if (::onCancelDialog.isInitialized)
+                onCancelDialog()
             dismiss()
         }
 

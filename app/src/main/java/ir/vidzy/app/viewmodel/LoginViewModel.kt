@@ -462,15 +462,15 @@ class LoginViewModel @Inject constructor(
      * Request for OTP base on the login flow, new child login or the old one!
      */
 
-    fun requestForOtpCode() {
+    fun requestForOtpCode(parentPhoneNumber: String) {
         if (!canSendCodeAgain())
             return
 
         startListeningForOtp.value = true
-        requestOtpForParent(mobileNumber)
+        requestOtpForParent(parentPhoneNumber)
     }
 
-    fun requestOtpForParent(parentPhoneNumber: String) {
+    private fun requestOtpForParent(parentPhoneNumber: String) {
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)) {
