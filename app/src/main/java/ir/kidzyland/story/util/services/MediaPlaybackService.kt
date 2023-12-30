@@ -69,16 +69,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var dataSourceManager: ProgressiveSourceHelper? = null
     private var storyPlayer: ExoPlayer? = null
 
-
     private lateinit var notificationManager: UampNotificationManager
-
     private lateinit var mediaSession: MediaSessionCompat
     private var mediaSessionConnector: MediaSessionConnector? = null
     private var currentPlaylistItems: List<MediaMetadataCompat> = emptyList()
     private var currentMediaItemIndex: Int = 0
-
-    private var isForegroundService = false
-
 
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
@@ -86,11 +81,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var storyName = ""
     private var narrator = ""
     private var bigIcon = ""
-    private var lastLink =""
+    private var lastLink = ""
     private var iconUri: Uri? = null
-
+    private var isForegroundService = false
     private var refreshTokenCounter = 0
-
+    private val metadataBuilder = MediaMetadataCompat.Builder()
 
     companion object {
         private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
@@ -133,7 +128,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         // Set the session's token so that client activities can communicate with it
         sessionToken = mediaSession.sessionToken
 
-
         notificationManager = UampNotificationManager(
             this,
             mediaSession.sessionToken,
@@ -169,7 +163,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 extras: Bundle?
             ) {
                 // Implement the logic to prepare the player from a media ID
-
                 serviceScope.launch {
                     withContext(Dispatchers.Main) {
                         storyPlayer?.let { storyPlayer ->
@@ -184,13 +177,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                     storyName
                                 )
                             }
+
                             if (narrator.isNotEmpty()) {
                                 metadataBuilder.putString(
                                     MediaMetadataCompat.METADATA_KEY_ARTIST,
                                     narrator
                                 )
                             }
-
 
                             metadataBuilder.putLong(
                                 MediaMetadataCompat.METADATA_KEY_DURATION,
@@ -216,9 +209,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
         })
 
-
         storyPlayer?.addListener(PlayerEventListener())
-
     }
 
     // Other methods for ExoPlayer setup, playback control, etc.
@@ -247,7 +238,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         override fun onStop() {
             super.onStop()
-
             // Seek your media player to the specified position
             storyPlayer?.stop(true)
             Log.d("PLAYS_TATE", "onSeekTo()")
@@ -271,7 +261,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         Logger.d("BACK_PLAY", "onLoadChildren is called ")
         result.sendResult(null)
     }
-
 
     private inner class PlayerNotificationListener :
         PlayerNotificationManager.NotificationListener {
@@ -297,7 +286,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             stopSelf()
         }
     }
-
 
     //it uses for mediaItem (downloaded story)
     private inner class PlayerEventListener : Player.Listener {
@@ -379,7 +367,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             ).show()
         }
     }
-
 
     private fun updateTokenAndResume(userToken: String) {
 //        storyIsLoading.value = true
@@ -464,20 +451,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         MediaMetadataCompat.METADATA_KEY_DURATION,
                         storyPlayer.duration
                     )
-
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
         }
     }
 
-    private val metadataBuilder = MediaMetadataCompat.Builder()
-
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-
-        Logger.d("BACK_PLAY", "onStartCommand is called ")
-
 
         intent?.let {
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
@@ -492,7 +472,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
             val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
-            if (lastLink!=link){
+            if (lastLink != link) {
                 addStoryToPlayer(storyType, link, size)
             }
         }
@@ -511,27 +491,19 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
             serviceScope.launch {
                 withContext(Dispatchers.Main) {
-
                     storyPlayer?.apply {
                         dataSourceManager?.prepareStreaming(
                             FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
                         )
-
                     }
                     mediaSession.setCallback(MediaSessionCallback())
-
                 }
             }
-
-
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             link?.let {
 
                 serviceScope.launch {
                     withContext(Dispatchers.Main) {
-
-//                        storyPlayer?.addListener(PlayerEventListener())
-
                         val file = File(baseContext.filesDir.path)
                         val mediaItem: MediaItem =
                             MediaItem.fromUri("${file.path}/${it}")
@@ -539,7 +511,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         storyPlayer?.apply {
                             setMediaItem(mediaItem)
                         }
-
                     }
                 }
             }
