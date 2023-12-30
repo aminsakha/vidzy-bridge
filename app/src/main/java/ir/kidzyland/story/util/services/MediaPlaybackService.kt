@@ -86,6 +86,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var storyName = ""
     private var narrator = ""
     private var bigIcon = ""
+    private var lastLink =""
     private var iconUri: Uri? = null
 
     private var refreshTokenCounter = 0
@@ -491,8 +492,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
             val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
-
-            addStoryToPlayer(storyType, link, size)
+            if (lastLink!=link){
+                addStoryToPlayer(storyType, link, size)
+            }
         }
 
         return START_NOT_STICKY
