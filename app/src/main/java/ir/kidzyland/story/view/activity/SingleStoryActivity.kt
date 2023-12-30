@@ -821,7 +821,7 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun showSuggestedStories() {
         viewModel.suggestedIsShow = true
-        viewModel.pausePlayer()
+//        viewModel.pausePlayer()
         try {
             if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
                 binding.suggestedStoriesList.show()
@@ -865,7 +865,7 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
-        viewModel.pausePlayer()
+//        viewModel.pausePlayer()
         timerJob?.cancel()
     }
 
@@ -928,7 +928,7 @@ class SingleStoryActivity : BaseActivity() {
                                 .isNullOrEmpty() && viewModel.getStorySlides()?.size!! > 1
                         ) {
                             // check if seekbar changed mannualy
-                            if (Math.abs(currentPlayerPosition - lastPlayerPosition) > 2) {
+                            if (Math.abs(currentPlayerPosition - lastPlayerPosition) > 3) {
                                 viewModel.calculateNextSlideTime(currentPlayerPosition)
                                 viewModel.userSlideChangeTimer = 0
                             }
