@@ -25,12 +25,21 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Fit" />
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        app:srcCompat="@drawable/bg_vpn_is_connected"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline"/>
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_vpn_is_connected"
         android:padding="@dimen/dialog_stroke_width"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
