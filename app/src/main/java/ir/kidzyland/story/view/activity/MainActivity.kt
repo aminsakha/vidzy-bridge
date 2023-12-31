@@ -157,6 +157,15 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
+
+
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            viewModel.updateMusicSettingWithPlayer()
+        }
+
         viewModel.getProfile()
         viewModel.checkForUpdate()
         loadData()

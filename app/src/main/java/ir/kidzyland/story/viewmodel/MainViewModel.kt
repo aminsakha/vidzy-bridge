@@ -251,6 +251,16 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun updateMusicSettingWithPlayer() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else if (!isMusicMute()) {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
+        }
+    }
+
     /**
      * send events
      */

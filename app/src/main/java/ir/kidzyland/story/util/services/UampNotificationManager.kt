@@ -1,19 +1,3 @@
-/*
- * Copyright 2020 Google Inc. All rights reserved.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package ir.kidzyland.story.util.services
 
 import android.app.NotificationManager
@@ -34,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
 
 const val NOW_PLAYING_CHANNEL_ID = "com.example.android.uamp.media.NOW_PLAYING"
 const val NOW_PLAYING_NOTIFICATION_ID = 0xb339 // Arbitrary number used to identify our notification
@@ -58,8 +43,12 @@ internal class UampNotificationManager(
     init {
         val mediaController = MediaControllerCompat(context, sessionToken)
 
-        val builder = PlayerNotificationManager.Builder(context, NOW_PLAYING_NOTIFICATION_ID, NOW_PLAYING_CHANNEL_ID)
-        with (builder) {
+        val builder = PlayerNotificationManager.Builder(
+            context,
+            NOW_PLAYING_NOTIFICATION_ID,
+            NOW_PLAYING_CHANNEL_ID
+        )
+        with(builder) {
             setMediaDescriptionAdapter(DescriptionAdapter(mediaController))
             setNotificationListener(notificationListener)
             setChannelNameResourceId(R.string.login_privacy)
@@ -76,7 +65,7 @@ internal class UampNotificationManager(
         notificationManager.setPlayer(null)
     }
 
-    fun showNotificationForPlayer(player: Player){
+    fun showNotificationForPlayer(player: Player) {
         notificationManager.setPlayer(player)
     }
 
@@ -86,8 +75,8 @@ internal class UampNotificationManager(
         var currentIconUri: Uri? = null
         var currentBitmap: Bitmap? = null
 
-        override fun createCurrentContentIntent(player: Player): PendingIntent? =
-            controller.sessionActivity
+        override fun createCurrentContentIntent(player: Player): PendingIntent? = null
+//            controller.sessionActivity
 
         override fun getCurrentContentText(player: Player) =
             controller.metadata.description.subtitle.toString()
