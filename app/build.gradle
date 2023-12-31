@@ -226,6 +226,7 @@ dependencies {
 
     //POD Offline Stream
     implementation deps.pod_offline_stream_core
+    //implementation deps('libs/offlinestreamsdk-core-1.0.3.6.aar')
     implementation deps.retrofit.rxjava
 
 
