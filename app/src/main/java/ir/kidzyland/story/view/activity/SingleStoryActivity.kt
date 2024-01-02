@@ -200,7 +200,7 @@ class SingleStoryActivity : BaseActivity() {
                         description.title?.let { title ->
                             if (title != viewModel.story.value!!.persianName) {
                                 reset()
-                            }else{
+                            } else {
                                 durationIsSet = false
                                 viewModel.storyDuration.value = 0
                             }
@@ -475,6 +475,7 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun playStoryInBackground(
         storyType: String,
+        entityId: Long,
         link: String,
         size: Long
     ) {
@@ -488,12 +489,14 @@ class SingleStoryActivity : BaseActivity() {
                 this@SingleStoryActivity,
                 MediaPlaybackService::class.java
             )
-
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
             storyType
         )
-
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID,
+            entityId
+        )
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
             size
@@ -697,6 +700,7 @@ class SingleStoryActivity : BaseActivity() {
             it?.let {
                 playStoryInBackground(
                     PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                    it.entityId,
                     it.audioFile!!,
                     0
                 )
@@ -810,6 +814,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.downloadSizeLiveData.observe(this) {
             playStoryInBackground(
                 PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                viewModel.storyModel.entityId,
                 viewModel.downloadLinkLiveData.value!!,
                 it
             )
@@ -828,7 +833,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun showSuggestedStories() {
         viewModel.suggestedIsShow = true
-//        viewModel.pausePlayer()
         try {
             if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
                 binding.suggestedStoriesList.show()
@@ -872,7 +876,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
-//        viewModel.pausePlayer()
         timerJob?.cancel()
     }
 

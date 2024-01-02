@@ -43,6 +43,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
@@ -79,6 +80,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
     private var storyName = ""
+    private var entityId = 0L
     private var narrator = ""
     private var bigIcon = ""
     private var lastLink = ""
@@ -332,6 +334,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
 
                 else -> {
+                    if (playbackState == Player.STATE_ENDED) {
+                        eventManager.storyEndedEvent(entityId, storyName)
+                        isForegroundService = true
+                    }
                     notificationManager.hideNotification()
                 }
             }
@@ -462,6 +468,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         intent?.let {
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
+                entityId = it.getLongExtra(PLAYBACK_STORY_ENTITY_ID,0)
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
                 bigIcon = it.getStringExtra(PLAYBACK_STORY_COVER_IMAGE_URL).toString()
                 iconUri = bigIcon.let { url -> Uri.parse(url) }
