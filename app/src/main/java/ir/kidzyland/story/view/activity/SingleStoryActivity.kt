@@ -480,6 +480,9 @@ class SingleStoryActivity : BaseActivity() {
     ) {
         resetPlayer(false)
 
+        viewModel.sendPlayStoryEvent()
+        viewModel.sendPlayStoryPerSSOIDEvent()
+
         val playStoryInBackgroundIntent =
             Intent(
                 this@SingleStoryActivity,

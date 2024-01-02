@@ -407,7 +407,7 @@ class SingleStoryViewModel @Inject constructor(
     /**
      * Send Events
      */
-    private fun sendPlayStoryEvent() {
+    fun sendPlayStoryEvent() {
         story.value?.entityId?.let {
             eventManager.playStoryEvent(
                 it, story.value?.persianName.toString()
@@ -467,7 +467,7 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
 
-    private fun sendPlayStoryPerSSOIDEvent() {
+    fun sendPlayStoryPerSSOIDEvent() {
         if (isLoggedIn()) story.value?.entityId?.let {
             eventManager.playStoryPerSSOIDEvent(
                 ssoId, story.value?.persianName.toString()

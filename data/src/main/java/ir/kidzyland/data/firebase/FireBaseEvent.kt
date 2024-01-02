@@ -626,7 +626,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryPerSSOIDEvent(ssoId: String, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryPerSSOIDEvent(), title :$title")
+        Logger.d(ANALYTICS_EVENTS, " :playStoryPerSSOIDEvent(), title :$title,  ssoId: $ssoId")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
