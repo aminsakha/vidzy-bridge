@@ -200,6 +200,9 @@ class SingleStoryActivity : BaseActivity() {
                         description.title?.let { title ->
                             if (title != viewModel.story.value!!.persianName) {
                                 reset()
+                            }else{
+                                durationIsSet = false
+                                viewModel.storyDuration.value = 0
                             }
                         }
                     }
@@ -214,6 +217,7 @@ class SingleStoryActivity : BaseActivity() {
         binding.exoDuration.text = "00:00"
         binding.exoPosition.text = "00:00"
         durationIsSet = false
+        viewModel.storyDuration.value = 0
     }
 
     override fun onNewIntent(intent: Intent?) {
