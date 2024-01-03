@@ -420,8 +420,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("BACK_PLAY", "onError SDK : updateProgressiveLinkAndResume()")
-//                resetPlayer = false
-//                registerStory(storyModel.entityId, resetPlayer)
+                // we handle this in Single story viewModel and register story again
             }
 
             Constants.ERROR_CODE_TIMEOUT -> {
@@ -430,12 +429,25 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
                     Logger.d("SingleStoryViewModel", "no internet")
 //                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+
+                    //we use METADATA_KEY_YEAR for mediaSource error
+                    metadataBuilder.putLong(
+                        MediaMetadataCompat.METADATA_KEY_YEAR,
+                        Constants.ERROR_CODE_TIMEOUT.toLong()
+                    )
+                    mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
 
             else -> {
                 eventManager.playStoryErrorEvent(entityId, storyName)
-//                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+
+                //we use METADATA_KEY_YEAR for mediaSource error
+                metadataBuilder.putLong(
+                    MediaMetadataCompat.METADATA_KEY_YEAR,
+                    Constants.ERROR_NOTING_FETCH.toLong()
+                )
+                mediaSession.setMetadata(metadataBuilder.build())
             }
         }
     }
