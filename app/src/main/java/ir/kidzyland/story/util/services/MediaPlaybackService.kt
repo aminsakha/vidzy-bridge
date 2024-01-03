@@ -434,7 +434,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
 
             else -> {
-//                sendPlayStoryErrorEvent()
+                eventManager.playStoryErrorEvent(entityId, storyName)
 //                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
             }
         }
