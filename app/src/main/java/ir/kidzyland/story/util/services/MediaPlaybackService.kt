@@ -43,6 +43,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
@@ -79,6 +80,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
     private var storyName = ""
+    private var entityId = 0L
     private var narrator = ""
     private var bigIcon = ""
     private var lastLink = ""
@@ -332,6 +334,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
 
                 else -> {
+                    if (playbackState == Player.STATE_ENDED) {
+                        eventManager.storyEndedEvent(entityId, storyName)
+                        isForegroundService = true
+                    }
                     notificationManager.hideNotification()
                 }
             }
@@ -414,8 +420,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("BACK_PLAY", "onError SDK : updateProgressiveLinkAndResume()")
-//                resetPlayer = false
-//                registerStory(storyModel.entityId, resetPlayer)
+                // we handle this in Single story viewModel and register story again
             }
 
             Constants.ERROR_CODE_TIMEOUT -> {
@@ -424,12 +429,25 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
                     Logger.d("SingleStoryViewModel", "no internet")
 //                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+
+                    //we use METADATA_KEY_YEAR for mediaSource error
+                    metadataBuilder.putLong(
+                        MediaMetadataCompat.METADATA_KEY_YEAR,
+                        Constants.ERROR_CODE_TIMEOUT.toLong()
+                    )
+                    mediaSession.setMetadata(metadataBuilder.build())
                 }
             }
 
             else -> {
-//                sendPlayStoryErrorEvent()
-//                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                eventManager.playStoryErrorEvent(entityId, storyName)
+
+                //we use METADATA_KEY_YEAR for mediaSource error
+                metadataBuilder.putLong(
+                    MediaMetadataCompat.METADATA_KEY_YEAR,
+                    Constants.ERROR_NOTING_FETCH.toLong()
+                )
+                mediaSession.setMetadata(metadataBuilder.build())
             }
         }
     }
@@ -462,6 +480,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         intent?.let {
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
+                entityId = it.getLongExtra(PLAYBACK_STORY_ENTITY_ID,0)
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
                 bigIcon = it.getStringExtra(PLAYBACK_STORY_COVER_IMAGE_URL).toString()
                 iconUri = bigIcon.let { url -> Uri.parse(url) }

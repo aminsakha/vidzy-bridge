@@ -17,6 +17,7 @@ object MediaPlaybackConstants {
     const val PLAYBACK_STORY_MODEL_SIZE = "playbackSize"
     const val PLAYBACK_STORY_MODEL_Link = "playbackLink"
     const val PLAYBACK_STORY_NAME = "playbackStoryName"
+    const val PLAYBACK_STORY_ENTITY_ID = "entityId"
     const val PLAYBACK_STORY_NARRATOR = "playbackStoryNarrator"
     const val PLAYBACK_STORY_COVER_IMAGE_URL = "playbackStoryCoverImageURL"
 

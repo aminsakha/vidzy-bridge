@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.MediaMetadataCompat.METADATA_KEY_YEAR
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -25,6 +26,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_NOTING_FETCH
+import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_TIMEOUT
+import com.fanap.android.offlinestream.util.Constants.ERROR_NOTING_FETCH
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
@@ -38,6 +42,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
@@ -80,6 +85,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.Timer
 
 
 @AndroidEntryPoint
@@ -119,17 +125,20 @@ class SingleStoryActivity : BaseActivity() {
     private var storyHasInfo = false
     private var guestMode = false
 
+    var viewTimer = Timer()
     var sliderJob: Job? = null
     var timerJob: Job? = null
 
+    var isPermitToChangePage = true
     var isShowingState = true
+    var pageTimer = Timer()
     private val INTERVAL_HIDING_SLIDER: Long = 10000
     private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
     private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
-    private lateinit var mediaController: MediaControllerCompat
 
+    private lateinit var mediaController: MediaControllerCompat
 
     // Create the timer flow
     val timer = (0..Int.MAX_VALUE)
@@ -200,6 +209,9 @@ class SingleStoryActivity : BaseActivity() {
                         description.title?.let { title ->
                             if (title != viewModel.story.value!!.persianName) {
                                 reset()
+                            } else {
+                                durationIsSet = false
+                                viewModel.storyDuration.value = 0
                             }
                         }
                     }
@@ -214,6 +226,7 @@ class SingleStoryActivity : BaseActivity() {
         binding.exoDuration.text = "00:00"
         binding.exoPosition.text = "00:00"
         durationIsSet = false
+        viewModel.storyDuration.value = 0
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -471,22 +484,28 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun playStoryInBackground(
         storyType: String,
+        entityId: Long,
         link: String,
         size: Long
     ) {
         resetPlayer(false)
+
+        viewModel.sendPlayStoryEvent()
+        viewModel.sendPlayStoryPerSSOIDEvent()
 
         val playStoryInBackgroundIntent =
             Intent(
                 this@SingleStoryActivity,
                 MediaPlaybackService::class.java
             )
-
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
             storyType
         )
-
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID,
+            entityId
+        )
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
             size
@@ -690,6 +709,7 @@ class SingleStoryActivity : BaseActivity() {
             it?.let {
                 playStoryInBackground(
                     PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                    it.entityId,
                     it.audioFile!!,
                     0
                 )
@@ -803,6 +823,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.downloadSizeLiveData.observe(this) {
             playStoryInBackground(
                 PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                viewModel.storyModel.entityId,
                 viewModel.downloadLinkLiveData.value!!,
                 it
             )
@@ -821,7 +842,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun showSuggestedStories() {
         viewModel.suggestedIsShow = true
-//        viewModel.pausePlayer()
         try {
             if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
                 binding.suggestedStoriesList.show()
@@ -865,7 +885,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
-//        viewModel.pausePlayer()
         timerJob?.cancel()
     }
 
@@ -1143,15 +1162,16 @@ class SingleStoryActivity : BaseActivity() {
             // metadata object which has been instantiated with default values. The default value
             // for media ID is null so we assume that if this value is null we are not playing
             // anything.
-//            nowPlaying.postValue(
-//                if (metadata?.id == null) {
-//                    NOTHING_PLAYING
-//                } else {
-//                    metadata
-//                }
-//            )
-            Log.d("PLAY_BACK", "onMetadataChanged method called")
 
+            //we use METADATA_KEY_YEAR for mediaSource error
+            metadata?.bundle?.let {
+                if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_NOTING_FETCH) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                }
+            }
         }
 
         override fun onQueueChanged(queue: MutableList<MediaSessionCompat.QueueItem>?) {
