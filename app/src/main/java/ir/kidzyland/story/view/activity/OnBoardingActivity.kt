@@ -34,7 +34,7 @@ class OnBoardingActivity : AppIntro() {
             AppIntroFragment().setInitialValues(
                 R.mipmap.onboarding_two_min,
                 R.string.slide_two_title,
-                R.string.slide_two_description,
+//                R.string.slide_two_description,
                 actionButtonText = R.string.app_intro_next_button,
                 showActionButton = true
             ) {
@@ -45,7 +45,8 @@ class OnBoardingActivity : AppIntro() {
         addSlide(
             AppIntroFragment().setInitialValues(
                 R.mipmap.onboarding_three_min,
-                description = R.string.slide_three_description,
+                R.string.slide_three_title,
+//                description = R.string.slide_three_description,
                 showActionButton = true
             ) {
                 showNextActivity()

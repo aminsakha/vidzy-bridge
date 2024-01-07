@@ -60,12 +60,17 @@
     <string name="notification_channel_description">Shows what music is currently playing in UAMP</string>
 
     <!--Onboarding-->
-    <string name="slide_one_title">سلام دوست من، خوش اومدی!</string>
+    <string name="slide_one_title">هیچ‌وقت به تهش نمی‌رسی!
+پرنده کلی قصه داره که همگی رایگان هستند و مدام به تعدادشون اضافه می‌شه!</string>
     <string name="slide_one_description">توضیحات اسلاید شماره یک</string>
-    <string name="slide_two_title">پرنده براتون چیا داره؟</string>
-    <string name="slide_two_description">. یه عالمه قصه رایگان\n. با دسته‌بندی های مختلف\n. تهیه شده توسط یک تیم حرفه‌ای\n. حتی به زبان‌ها و گویش‌های مختلف\n. زیر نظر روانشناس کودک\n</string>
-    <string name="slide_three_title">عنوان اسلاید شماره سه</string>
-    <string name="slide_three_description">. توی یک محیط شاد و رویایی\n. که به راحتی می‌تونی ازش استفاده کنی\n. اینجا تند تند قصه اضافه میشه\n. هیچوقت تموم نمیشه و همیشه سرگرمی\nپس بپر بریم.</string>
+    <string name="slide_two_title">همه چیز امن و امانه\n
+محتوای قصه‌ها توسط روان‌شناسان کودک به‌صورت دقیق بررسی می‌شه.</string>
+    <string name="slide_two_description">همه چیز امن و امانه\n
+محتوای قصه‌ها توسط روان‌شناسان کودک به‌صورت دقیق بررسی می‌شه.</string>
+    <string name="slide_three_title">فقط کافیه لب‌ تر کنی!\n
+اینجا به‌راحتی می‌تونی با جست‌جو صوتی، قصه‌های مورد علاقه‌‌ات رو به زبان‌های فارسی، انگلیسی و یا گویش‌های لری، ترکی و کردی در دسته‌بندی‌های مختلف پیدا کنی.</string>
+    <string name="slide_three_description">فقط کافیه لب‌ تر کنی!\n
+اینجا به‌راحتی می‌تونی با جست‌جو صوتی، قصه‌های مورد علاقه‌‌ات رو به زبان‌های فارسی، انگلیسی و یا گویش‌های لری، ترکی و کردی در دسته‌بندی‌های مختلف پیدا کنی.</string>
 
     <!--App intro library-->
     <string name="app_intro_skip_button">بی خیال</string>
