@@ -28,7 +28,6 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_NOTING_FETCH
 import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_TIMEOUT
-import com.fanap.android.offlinestream.util.Constants.ERROR_NOTING_FETCH
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
@@ -672,23 +671,28 @@ class SingleStoryActivity : BaseActivity() {
 
                         viewModel.startDownloadEvent()
 
-                        val titleDownloadManager =
-                            TitleDownloadManager(this@SingleStoryActivity)
-                        val audioUrl: String =
-                            BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
-                        titleDownloadManager.downloadTitle(audioUrl,
-                            viewModel.getStoryAudioTitle(),
-                            object : TitleDownloadManager.DownloadListener {
-                                override fun onDownloadComplete(file: File) {
-                                    Log.d("DOWNLOAD", "Title download completed")
-                                    downloadAndSaveStory()
-                                }
+                        if (viewModel.getStoryAudioTitle().isEmpty()) {
+                            downloadAndSaveStory()
 
-                                override fun onDownloadFailed(errorMessage: String?) {
-                                    Log.d("DOWNLOAD", "File download failed")
+                        } else {
+                            val titleDownloadManager =
+                                TitleDownloadManager(this@SingleStoryActivity)
+                            val audioUrl: String =
+                                BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
+                            titleDownloadManager.downloadTitle(audioUrl,
+                                viewModel.getStoryAudioTitle(),
+                                object : TitleDownloadManager.DownloadListener {
+                                    override fun onDownloadComplete(file: File) {
+                                        Log.d("DOWNLOAD", "Title download completed")
+                                        downloadAndSaveStory()
+                                    }
 
-                                }
-                            })
+                                    override fun onDownloadFailed(errorMessage: String?) {
+                                        Log.d("DOWNLOAD", "File download failed")
+
+                                    }
+                                })
+                        }
                     },
                     onNegative = {},
                     true
