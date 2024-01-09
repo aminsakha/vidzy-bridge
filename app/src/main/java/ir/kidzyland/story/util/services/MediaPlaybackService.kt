@@ -35,7 +35,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -90,8 +89,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private val metadataBuilder = MediaMetadataCompat.Builder()
 
     companion object {
-        private const val SERVER_ADDRESS_PRODUCTION = "http://offline-stream.pod.ir:80/"
-        private const val SERVER_ADDRESS_SANDBOX = "http://sandbox-offline-stream.pod.ir"
+        private const val SERVER_ADDRESS_PRODUCTION = "https://offline-stream.pod.ir:80/"
+        private const val SERVER_ADDRESS_SANDBOX = "https://sandbox-offline-stream.pod.ir"
         private const val REFRESH_TOKEN_MAX_COUNTER = 3
     }
 
@@ -480,7 +479,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         intent?.let {
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
-                entityId = it.getLongExtra(PLAYBACK_STORY_ENTITY_ID,0)
+                entityId = it.getLongExtra(PLAYBACK_STORY_ENTITY_ID, 0)
                 narrator = it.getStringExtra(PLAYBACK_STORY_NARRATOR).toString()
                 bigIcon = it.getStringExtra(PLAYBACK_STORY_COVER_IMAGE_URL).toString()
                 iconUri = bigIcon.let { url -> Uri.parse(url) }
