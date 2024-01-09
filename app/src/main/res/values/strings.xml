@@ -291,7 +291,7 @@
     <string name="dialog_setting_go">برو بریم</string>
     <string name="dialog_setting_ok">تایید</string>
     <string name="dialog_setting_enter">ورود</string>
-    <string name="activity_setting_header">. تنظیمات مادر و پدرها</string>
+    <string name="activity_setting_header">. تنظیمات </string>
     <string name="activity_setting_report_header">گزارش کارتون های دیده شده</string>
     <string name="activity_setting_password_header">رمز عبور </string>
     <string name="activity_setting_report_description">آیا تمایل دارید از کارتون های دیده شده فرزندتان در ویدزی آگاه شوید؟ </string>
@@ -315,7 +315,7 @@
     <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
     <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
-    <string name="activity_setting_timer_for_parent">برای مادر و پدرها</string>
+    <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
     <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
     <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>
     <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
