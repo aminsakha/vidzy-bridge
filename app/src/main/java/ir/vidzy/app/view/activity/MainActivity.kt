@@ -72,8 +72,6 @@ class MainActivity : BaseActivity() {
 
         initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
 
-        viewModel.isVpnConnected(this)
-
         viewModel.checkProgressiveDownloaderFiles(this)
 
         userAvatar.setTvFocusableChange()

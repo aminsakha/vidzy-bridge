@@ -751,7 +751,6 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-            if (!viewModel.isAdVideo)
                 videoTitle.text = newTitle
         }
 

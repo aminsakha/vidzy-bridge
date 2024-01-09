@@ -606,13 +606,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
-//        if (!BuildConfig.DEBUG) {
-//            val adTraceEvent = AdTraceEvent(key)
-//            hashMap?.forEach { map ->
-//                adTraceEvent.addEventParameter(map.key, map.value)
-//            }
-//            AdTrace.trackEvent(adTraceEvent)
-//        }
+        if (!BuildConfig.DEBUG) {
+            val adTraceEvent = AdTraceEvent(key)
+            hashMap?.forEach { map ->
+                adTraceEvent.addEventParameter(map.key, map.value)
+            }
+            AdTrace.trackEvent(adTraceEvent)
+        }
     }
 
     private fun sendFirebaseEvent(key: String, bundle: Bundle? = null) {
