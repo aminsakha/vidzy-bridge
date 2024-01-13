@@ -36,6 +36,7 @@ class MainViewModel @Inject constructor(
         const val MIN_RAM_REQUIRED = 3200
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
+        var selectedStoryModel: StoryModel? = null
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()

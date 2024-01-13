@@ -3,6 +3,7 @@ package ir.kidzyland.story.util.services
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.support.v4.media.session.MediaControllerCompat
@@ -13,6 +14,8 @@ import com.bumptech.glide.request.RequestOptions
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
 import ir.kidzyland.story.R
+import ir.kidzyland.story.view.activity.MainActivity
+import ir.kidzyland.story.view.activity.MainActivity.Companion.SHOW_PLAYER
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,7 +54,7 @@ internal class UampNotificationManager(
         with(builder) {
             setMediaDescriptionAdapter(DescriptionAdapter(mediaController))
             setNotificationListener(notificationListener)
-            setChannelNameResourceId(R.string.login_privacy)
+            setChannelNameResourceId(R.string.notification_channel)
             setChannelDescriptionResourceId(R.string.notification_channel_description)
         }
         notificationManager = builder.build()
@@ -75,8 +78,15 @@ internal class UampNotificationManager(
         var currentIconUri: Uri? = null
         var currentBitmap: Bitmap? = null
 
-        override fun createCurrentContentIntent(player: Player): PendingIntent? = null
-//            controller.sessionActivity
+        override fun createCurrentContentIntent(player: Player): PendingIntent? {
+            val intent = Intent(
+                context,
+                MainActivity::class.java
+            )
+            intent.putExtra(SHOW_PLAYER, "showPlayer")
+            return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+//          =  controller.sessionActivity
 
         override fun getCurrentContentText(player: Player) =
             controller.metadata.description.subtitle.toString()
@@ -115,7 +125,7 @@ internal class UampNotificationManager(
                         .load(uri)
                         .submit(NOTIFICATION_LARGE_ICON_SIZE, NOTIFICATION_LARGE_ICON_SIZE)
                         .get()
-                }catch (e :Exception){
+                } catch (e: Exception) {
                     null
                 }
             }

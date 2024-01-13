@@ -70,6 +70,7 @@ import ir.kidzyland.story.view.utils.extension.start
 import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
@@ -711,6 +712,7 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.downloadStoryModel.observe(this) {
             it?.let {
+                MainViewModel.selectedStoryModel = it
                 playStoryInBackground(
                     PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
                     it.entityId,
@@ -807,6 +809,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.story.observe(this) {
+            MainViewModel.selectedStoryModel = it
             initViews()
             setStory(it)
         }
