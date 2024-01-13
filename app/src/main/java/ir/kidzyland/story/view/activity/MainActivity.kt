@@ -67,6 +67,7 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
+        const val SHOW_PLAYER = "showPlayer"
     }
 
 
@@ -100,6 +101,12 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleIntentData(intent: Intent?) {
+
+        intent?.getStringExtra(SHOW_PLAYER)?.let {
+            if (it == "showPlayer") {
+                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+            }
+        }
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this)

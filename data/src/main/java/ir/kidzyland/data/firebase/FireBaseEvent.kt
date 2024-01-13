@@ -211,8 +211,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_ABOUT_US)
     }
 
-    fun clickOnAboutUsOnPrivacy() {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnAboutUsOnPrivacy()")
+    fun clickOnPrivacyPolicy() {
+        Logger.d(ANALYTICS_EVENTS, " :clickOnPrivacyPolicy()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PRIVACY)
         sendAdTraceEvent(AD_TRACE_CLICK_ON_PRIVACY)
     }

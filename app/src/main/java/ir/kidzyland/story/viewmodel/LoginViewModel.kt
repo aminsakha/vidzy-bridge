@@ -213,7 +213,7 @@ class LoginViewModel @Inject constructor(
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        eventManager.clickOnAboutUsOnPrivacy()
+        eventManager.clickOnPrivacyPolicy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 

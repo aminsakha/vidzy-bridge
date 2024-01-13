@@ -28,7 +28,6 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_NOTING_FETCH
 import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_TIMEOUT
-import com.fanap.android.offlinestream.util.Constants.ERROR_NOTING_FETCH
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
@@ -71,6 +70,7 @@ import ir.kidzyland.story.view.utils.extension.start
 import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
@@ -672,23 +672,28 @@ class SingleStoryActivity : BaseActivity() {
 
                         viewModel.startDownloadEvent()
 
-                        val titleDownloadManager =
-                            TitleDownloadManager(this@SingleStoryActivity)
-                        val audioUrl: String =
-                            BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
-                        titleDownloadManager.downloadTitle(audioUrl,
-                            viewModel.getStoryAudioTitle(),
-                            object : TitleDownloadManager.DownloadListener {
-                                override fun onDownloadComplete(file: File) {
-                                    Log.d("DOWNLOAD", "Title download completed")
-                                    downloadAndSaveStory()
-                                }
+                        if (viewModel.getStoryAudioTitle().isEmpty()) {
+                            downloadAndSaveStory()
 
-                                override fun onDownloadFailed(errorMessage: String?) {
-                                    Log.d("DOWNLOAD", "File download failed")
+                        } else {
+                            val titleDownloadManager =
+                                TitleDownloadManager(this@SingleStoryActivity)
+                            val audioUrl: String =
+                                BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
+                            titleDownloadManager.downloadTitle(audioUrl,
+                                viewModel.getStoryAudioTitle(),
+                                object : TitleDownloadManager.DownloadListener {
+                                    override fun onDownloadComplete(file: File) {
+                                        Log.d("DOWNLOAD", "Title download completed")
+                                        downloadAndSaveStory()
+                                    }
 
-                                }
-                            })
+                                    override fun onDownloadFailed(errorMessage: String?) {
+                                        Log.d("DOWNLOAD", "File download failed")
+
+                                    }
+                                })
+                        }
                     },
                     onNegative = {},
                     true
@@ -707,6 +712,7 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.downloadStoryModel.observe(this) {
             it?.let {
+                MainViewModel.selectedStoryModel = it
                 playStoryInBackground(
                     PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
                     it.entityId,
@@ -803,6 +809,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.story.observe(this) {
+            MainViewModel.selectedStoryModel = it
             initViews()
             setStory(it)
         }
