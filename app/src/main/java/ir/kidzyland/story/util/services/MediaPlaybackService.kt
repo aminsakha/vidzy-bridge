@@ -506,7 +506,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private fun addStoryToPlayer(storyType: String?, link: String?, size: Long) {
         if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
-
+            lastLink = ""
             serviceScope.launch {
                 withContext(Dispatchers.Main) {
                     storyPlayer?.apply {
@@ -519,7 +519,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             link?.let {
-
+                lastLink = link
                 serviceScope.launch {
                     withContext(Dispatchers.Main) {
                         val file = File(baseContext.filesDir.path)
