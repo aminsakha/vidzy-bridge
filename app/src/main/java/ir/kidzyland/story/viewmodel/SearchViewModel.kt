@@ -43,10 +43,6 @@ class SearchViewModel @Inject constructor(
         searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
-    fun sendOpenStoryFromSearchPageEvent(entityId: Long, title: String) {
-        eventManager.openStoryFromSearchPageEvent(entityId, title)
-    }
-
     fun sendOpenSearchPage() {
         eventManager.openSearchPage()
     }
@@ -166,10 +162,6 @@ class SearchViewModel @Inject constructor(
         searchType: EventManager.SearchType
     ) {
         eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
-    }
-
-    fun sendOpenSuggestedStoryFromSearchPage(entityId: Long, title: String) {
-        eventManager.openSuggestedStoryFromSearchPage(entityId, title)
     }
 
     enum class SearchButtonMode {

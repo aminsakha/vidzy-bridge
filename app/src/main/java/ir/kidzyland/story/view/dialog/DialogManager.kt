@@ -143,7 +143,7 @@ object DialogManager {
                     isDownloaded = isDownloaded,
                     onFavClick = onFavClick,
                     onShareClick = onShareClick,
-                    onOpenClick = onOpenClick,
+                    onPlayClick = onOpenClick,
                     closeDialogWhenClickOutside = closeDialogWhenClickOutside
                 ),
                 "StoryDetailsDialogFragment"

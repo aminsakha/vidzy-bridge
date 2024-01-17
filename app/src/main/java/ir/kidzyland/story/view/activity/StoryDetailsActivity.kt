@@ -6,12 +6,22 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -29,37 +39,32 @@ class StoryDetailsActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
-        private const val EXTRA_OPEN_FROM_LIST = "extra_open_from_list"
-        private const val EXTRA_OPEN_FROM_FAVE = "extra_open_from_fave"
-        private const val EXTRA_OPEN_FROM_SEARCH = "extra_open_from_search"
-        private const val EXTRA_OPEN_FROM_DOWNLOAD = "extra_open_from_download"
+        private const val EXTRA_STORY_STATION = "extra_story_station"
 
         fun showStory(
             context: Context,
             story: StoryModel,
-            openFromList: Boolean = false,
-            openFromFave: Boolean = false,
-            openFromSearch: Boolean = false,
-            openFromDownload: Boolean = false
+            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
-            intent.putExtra(EXTRA_OPEN_FROM_LIST, openFromList)
-            intent.putExtra(EXTRA_OPEN_FROM_FAVE, openFromFave)
-            intent.putExtra(EXTRA_OPEN_FROM_SEARCH, openFromSearch)
-            intent.putExtra(EXTRA_OPEN_FROM_DOWNLOAD, openFromDownload)
+            intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             context.startActivity(intent)
         }
 
-        fun showStory(context: Context, entityId: Long) {
+        fun showStory(
+            context: Context, entityId: Long,
+            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+        ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
+            intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             context.startActivity(intent)
         }
 
     }
 
-    private var btnOpenStoryClicked = false
+    private var btnPlayStoryClicked = false
     private val TIME_CLICK_DELAY: Long = 500
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +87,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
-        btnOpenStoryClicked = false
+        btnPlayStoryClicked = false
         lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound(false)
         }
@@ -121,7 +126,12 @@ class StoryDetailsActivity : BaseActivity() {
                     initView()
                 }
 
-                if (viewModel.isGuestClicked){
+                viewModel.sendOpenStoryByStationEvent(
+                    story.persianName ?: "",
+                    viewModel.storyStation
+                )
+
+                if (viewModel.isGuestClicked) {
                     viewModel.sendGuestClickOnStoryEvent()
                 }
             }
@@ -166,7 +176,6 @@ class StoryDetailsActivity : BaseActivity() {
                 binding.loading.stop()
             }
         }
-
     }
 
     private fun changeFavBtnUi(isFav: Boolean) {
@@ -184,36 +193,18 @@ class StoryDetailsActivity : BaseActivity() {
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
-            btnOpenStory.setStoryClickListener {
+            btnPlayStory.setStoryClickListener {
 
-                if (!btnOpenStoryClicked) {
-                    btnOpenStoryClicked = true
+                if (!btnPlayStoryClicked) {
+                    btnPlayStoryClicked = true
 
                     if (viewModel.isUserLoggedIn()) {
                         viewModel.story.value?.let { story ->
-                            when (viewModel.openFromPage) {
-                                StoryDetailsViewModel.OpenFromPage.LIST_PAGE -> {
-                                    viewModel.sendOpenStoryFromListPageEvent(
-                                        story.entityId,
-                                        story.persianName.toString()
-                                    )
-                                }
 
-                                StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE -> {
-                                    viewModel.sendPlayStoryFromSearchPageEvent(
-                                        story.entityId,
-                                        story.persianName.toString()
-                                    )
-                                }
-
-                                StoryDetailsViewModel.OpenFromPage.FAVE_PAGE -> {
-
-                                }
-
-                                StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE -> {
-
-                                }
-                            }
+                            viewModel.sendPlayStoryByStationEvent(
+                                story.persianName.toString(),
+                                viewModel.storyStation
+                            )
                             SingleStoryActivity.playStory(
                                 context = this@StoryDetailsActivity,
                                 story
@@ -221,9 +212,12 @@ class StoryDetailsActivity : BaseActivity() {
                         }
                     } else {
                         viewModel.sendGuestOpenLoginPageFromStoryEvent()
-                        if (viewModel.storyId!=null){
-                            LoginActivity.openActivityWithStoryInfo(this@StoryDetailsActivity,viewModel.story.value!!)
-                        }else{
+                        if (viewModel.storyId != null) {
+                            LoginActivity.openActivityWithStoryInfo(
+                                this@StoryDetailsActivity,
+                                viewModel.story.value!!
+                            )
+                        } else {
                             showLoginActivity(
                                 true,
                                 notLoginText = getString(R.string.error_not_login_open_story)
@@ -235,7 +229,7 @@ class StoryDetailsActivity : BaseActivity() {
 
                     lifecycleScope.launch {
                         delay(TIME_CLICK_DELAY)
-                        btnOpenStoryClicked = false
+                        btnPlayStoryClicked = false
                     }
                 }
             }
@@ -284,8 +278,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
-        binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
+        binding.bgPlayStory.setImageResource(R.drawable.bg_open_story_button)
+        binding.btnPlayStory.setIcon(R.drawable.ic_play_story)
 
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()
@@ -296,24 +290,17 @@ class StoryDetailsActivity : BaseActivity() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
                 viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
-                if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_LIST, false) == true)
-                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.LIST_PAGE
-                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_FAVE, false) == true)
-                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.FAVE_PAGE
-                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_SEARCH, false) == true)
-                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.SEARCH_PAGE
-                else if (intent.extras?.getBoolean(EXTRA_OPEN_FROM_DOWNLOAD, false) == true)
-                    viewModel.openFromPage = StoryDetailsViewModel.OpenFromPage.DOWNLOAD_PAGE
-                else {
-                    //nothing
-                }
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
                 viewModel.getOneStory(viewModel.storyId!!)
             }
+
+            if (containsKey(EXTRA_STORY_STATION)) {
+                viewModel.storyStation =
+                    intent.extras?.getSerializable(EXTRA_STORY_STATION) as EventManager.StoryStationType
+            }
         }
     }
-
 
     private fun shareUrl(): String {
         val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")

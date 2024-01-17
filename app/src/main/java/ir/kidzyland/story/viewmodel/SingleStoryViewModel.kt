@@ -195,7 +195,6 @@ class SingleStoryViewModel @Inject constructor(
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-            playDownloadStoryEvent()
         } else registerStory(storyModel.entityId, resetPlayer)
     }
 
@@ -434,21 +433,13 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
-        eventManager.clickOnSuggestedStoryInPlayer(entityId, title)
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
     }
 
     fun startDownloadEvent() {
         storyModel.persianName?.let {
             eventManager.startDownloadStoryEvent(
-                storyModel.entityId, it
-            )
-        }
-    }
-
-    private fun playDownloadStoryEvent() {
-        storyModel.persianName?.let {
-            eventManager.playDownloadStoryEvent(
                 storyModel.entityId, it
             )
         }
@@ -467,24 +458,12 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
 
-    fun sendPlayStoryPerSSOIDEvent() {
-        if (isLoggedIn()) story.value?.entityId?.let {
-            eventManager.playStoryPerSSOIDEvent(
-                ssoId, story.value?.persianName.toString()
-            )
-        }
-    }
-
     fun sendUserChangedStorySliderEvent() {
         story.value?.entityId?.let {
             eventManager.userChangedStorySliderEvent(
                 ssoId, story.value?.persianName.toString()
             )
         }
-    }
-
-    private fun sendStoryEndedEvent(entityId: Long, title: String) {
-        eventManager.storyEndedEvent(entityId, title)
     }
 
     fun canPlayStory(): Boolean {
