@@ -270,8 +270,12 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnShare(persianName, entityId)
     }
 
-    fun sendOpenStoryFromHomePageEvent(entityId: Long, persianName: String) {
-        eventManager.openStoryFromHomePageEvent(entityId, persianName)
+    fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.openStoryByStationEvent(title, stationType)
+    }
+
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
     }
 
     private fun sendOpenHomePageErrorEvent() {

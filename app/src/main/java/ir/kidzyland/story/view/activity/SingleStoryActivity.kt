@@ -33,6 +33,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
@@ -340,9 +341,9 @@ class SingleStoryActivity : BaseActivity() {
                         hideSuggestedStories()
                         toggleShowingPlayMode(true)
                         removeSystemUi(window)
-                        viewModel.clickOnSuggestedStoryEvent(
-                            story.entityId,
-                            story.persianName.toString()
+                        viewModel.sendPlayStoryByStationEvent(
+                            story.persianName.toString(),
+                            EventManager.StoryStationType.FROM_PLAYER_ACTIVITY_SUGGESTED_LIST
                         )
                         viewModel.sendUserStoryInfo(exo_duration.text.toString())
                         viewModel.setStory(story)
@@ -491,7 +492,6 @@ class SingleStoryActivity : BaseActivity() {
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
-        viewModel.sendPlayStoryPerSSOIDEvent()
 
         val playStoryInBackgroundIntent =
             Intent(

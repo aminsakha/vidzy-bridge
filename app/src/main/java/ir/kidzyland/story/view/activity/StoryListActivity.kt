@@ -14,6 +14,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -249,7 +250,8 @@ class StoryListActivity : BaseActivity() {
                     //viewModel.sendClickOnStory(story.title)
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
-                        story.entityId
+                        story.entityId,
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                     )
                 })
 
@@ -408,7 +410,11 @@ class StoryListActivity : BaseActivity() {
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                        )
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -476,7 +482,11 @@ class StoryListActivity : BaseActivity() {
         } else if (!banner?.productIds.isNullOrEmpty()) {
             showLoading()
             banner?.productIds?.first()?.toLong()?.let {
-                StoryDetailsActivity.showStory(this, it)
+                StoryDetailsActivity.showStory(
+                    this,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                )
             }.also {
                 hideLoading()
             }

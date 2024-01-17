@@ -17,11 +17,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ANALYTICS_EVENTS = "Events"
 
         // Firebase
-        //private const val FIREBASE_OPEN_APP_LOGIN_MODE = "click_on_login_button"
+
+        //play story
         private const val FIREBASE_PLAY_STORY = "play_story"
-        private const val FIREBASE_OPEN_STORY_FROM_HOME_PAGE = "open_story_from_home_page"
-        private const val FIREBASE_OPEN_STORY_FROM_LIST_PAGE = "open_story_from_list_page"
+        private const val FIREBASE_OPEN_STORY_WITH_STATION = "open_story_with_station"
+        private const val FIREBASE_PLAY_STORY_WITH_STATION = "play_story_with_station"
+
         private const val FIREBASE_PLAY_STORY_ERROR = "play_story_error"
+
         private const val FIREBASE_PLAY_STORY_SCREEN_TIME = "play_story_screen_time"
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
@@ -42,25 +45,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
-        private const val FIREBASE_CLICK_ON_SUGGESTED_STORY = "click_on_suggested_story"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
-        private const val FIREBASE_PLAY_STORY_PER_SSO_ID = "play_story_per_sso_id"
 
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "SEARCH_STORY_RESULT"
-        private const val FIREBASE_PLAY_STORY_FROM_SEARCH = "play_story_from_search"
-        private const val FIREBASE_OPEN_STORY_FROM_SEARCH_PAGE = "open_story_from_search_page"
-        private const val FIREBASE_OPEN_SUGGESTED_STORY_FROM_SEARCH_PAGE =
-            "OPEN_SUGGESTED_STORY_FROM_SEARCH_PAGE"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
         private const val FIREBASE_ADD_FAVORITE_STORY = "add_favorite_story"
         private const val FIREBASE_REMOVE_FAVORITE_STORY = "remove_favorite_story"
-        private const val FIREBASE_OPEN_STORY_FROM_FAVORITE_PAGE = "open_story_from_favorite_page"
+
         private const val FIREBASE_OPEN_FAVE_PAGE = "open_fave_page"
         private const val FIREBASE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE =
             "open_login_from_click_on_fave_page"
@@ -71,7 +68,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SELECT_CATEGORY = "click_category"
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
         private const val FIREBASE_START_DOWNLOAD = "start_download"
-        private const val FIREBASE_PLAY_DOWNLOADED_STORY = "play_downloaded_story"
         private const val FIREBASE_DELETE_DOWNLOAD = "delete_download"
         private const val FIREBASE_DOWNLOAD_DONE = "download_done"
         private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
@@ -80,9 +76,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
         // Ad trace
+
         private const val AD_TRACE_PLAY_STORY = "vr5xad"
-        private const val AD_TRACE_OPEN_STORY_FROM_HOME_PAGE = "y573mm"
-        private const val AD_TRACE_OPEN_STORY_FROM_LIST_PAGE = "sha9t0"
+        private const val AD_TRACE_OPEN_STORY_WITH_STATION = ""
+        private const val AD_TRACE_PLAY_STORY_WITH_STATION = ""
+
+
         private const val AD_TRACE_PLAY_STORY_ERROR = "t1cagw"
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
         private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
@@ -103,22 +102,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
-        private const val AD_TRACE_CLICK_ON_SUGGESTED_STORY = "w3ja5a"
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
-        private const val AD_TRACE_OPEN_STORY_FROM_SEARCH_PAGE = "4vi7j2"
-        private const val AD_TRACE_PLAY_STORY_FROM_SEARCH = "pw8kxo"
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
         private const val AD_TRACE_SEARCH_STORY_ERROR = "z1i0uw"
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
-        private const val AD_TRACE_OPEN_SUGGESTED_STORY_FROM_SEARCH_PAGE = "wo860t"
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
-        private const val AD_TRACE_PLAY_STORY_PER_SSO_ID = "3rny8a"
         private const val AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON = "sizoc3"
         private const val AD_TRACE_ADD_FAVORITE_STORY = "nc1vos"
         private const val AD_TRACE_REMOVE_FAVORITE_STORY = "8gyukw"
-        private const val AD_TRACE_OPEN_STORY_FROM_FAVORITE_PAGE = "d9891p"
         private const val AD_TRACE_OPEN_FAVE_PAGE = "nr8ufd"
         private const val AD_TRACE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE = "qjd3ag"
         private const val AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY = "krb787"
@@ -128,7 +121,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
         private const val AD_TRACE_START_DOWNLOAD = "suhr99"
-        private const val AD_TRACE_PLAY_DOWNLOADED_STORY = "00fdb2"
         private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
         private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
@@ -231,33 +223,38 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_STORY, hashMap)
     }
 
-    fun openStoryFromHomePageEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryFromHomePageEvent(), title :$title")
+    fun openStoryByStationEvent(title: String, stationType: StoryStationType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :openStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
+        )
         val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
         }
-        sendFirebaseEvent(FIREBASE_OPEN_STORY_FROM_HOME_PAGE, bundle)
+        sendFirebaseEvent(FIREBASE_OPEN_STORY_WITH_STATION, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_OPEN_STORY_FROM_HOME_PAGE, hashMap)
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = stationType.storyStationType
+        sendAdTraceEvent(AD_TRACE_OPEN_STORY_WITH_STATION, hashMap)
     }
 
-    fun openStoryFromListPageEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryFromListPageEvent(), title :$title")
+    fun playStoryByStationEvent(title: String, stationType: StoryStationType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :playStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
+        )
         val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
         }
-        sendFirebaseEvent(FIREBASE_OPEN_STORY_FROM_LIST_PAGE, bundle)
-
+        sendFirebaseEvent(FIREBASE_PLAY_STORY_WITH_STATION, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_OPEN_STORY_FROM_LIST_PAGE, hashMap)
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = stationType.storyStationType
+        sendAdTraceEvent(AD_TRACE_PLAY_STORY_WITH_STATION, hashMap)
     }
 
     fun playStoryErrorEvent(entityId: Long, title: String) {
@@ -359,34 +356,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_SHARE, hashMap)
     }
 
-    fun clickOnSuggestedStoryInPlayer(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnSuggestedStoryInPlayer(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SUGGESTED_STORY, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_CLICK_ON_SUGGESTED_STORY, hashMap)
-    }
-
-    fun openSuggestedStoryFromSearchPage(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openSuggestedStoryFromSearchPage(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_OPEN_SUGGESTED_STORY_FROM_SEARCH_PAGE, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_OPEN_SUGGESTED_STORY_FROM_SEARCH_PAGE, hashMap)
-    }
-
     fun sendMobileNumber() {
         Logger.d(ANALYTICS_EVENTS, " :sendMobileNumber()")
         sendFirebaseEvent(FIREBASE_SEND_MOBILE_NUMBER)
@@ -418,21 +387,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :getToken()")
         sendFirebaseEvent(FIREBASE_GET_TOKEN)
         sendAdTraceEvent(AD_TRACE_GET_TOKEN)
-    }
-
-    fun openStoryFromSearchPageEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryFromSearchPageEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_OPEN_STORY_FROM_SEARCH_PAGE, bundle)
-
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_OPEN_STORY_FROM_SEARCH_PAGE, hashMap)
     }
 
     fun openSearchPage() {
@@ -536,21 +490,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_REMOVE_FAVORITE_STORY, hashMap)
     }
 
-    fun openStoryFromFavoritePage(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryFromFavoritePage(), title :$title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-        }
-        sendFirebaseEvent(FIREBASE_OPEN_STORY_FROM_FAVORITE_PAGE, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-
-        sendAdTraceEvent(AD_TRACE_OPEN_STORY_FROM_FAVORITE_PAGE, hashMap)
-    }
-
     fun clickOnMuteUnMuteButtonEvent() {
         Logger.d(ANALYTICS_EVENTS, " :clickOnMuteUnMuteButtonEvent()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON)
@@ -574,7 +513,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY, hashMap)
     }
 
-    fun searchStoryErrorEvent(searchWord: String, error: String, searchType : SearchType) {
+    fun searchStoryErrorEvent(searchWord: String, error: String, searchType: SearchType) {
         Logger.d(
             ANALYTICS_EVENTS,
             " :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType"
@@ -591,7 +530,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY_ERROR, hashMap)
     }
 
-    fun searchStoryResultEvent(searchWord: String, foundStoriesCount: Int, searchType : SearchType) {
+    fun searchStoryResultEvent(searchWord: String, foundStoriesCount: Int, searchType: SearchType) {
         Logger.d(
             ANALYTICS_EVENTS,
             " :searchStoryResultEvent(), searchWord :$searchWord,  foundStoriesCount: $foundStoriesCount, searchType: $searchType"
@@ -608,36 +547,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = foundStoriesCount.toString()
         hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY_RESULT, hashMap)
-    }
-
-    fun playStoryFromSearchPageEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openStoryFromSearchPageEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_PLAY_STORY_FROM_SEARCH, bundle)
-
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_PLAY_STORY_FROM_SEARCH, hashMap)
-    }
-
-    fun playStoryPerSSOIDEvent(ssoId: String, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryPerSSOIDEvent(), title :$title,  ssoId: $ssoId")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_PLAY_STORY_PER_SSO_ID, bundle)
-
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.CAMPAIGN] = ssoId
-        sendAdTraceEvent(AD_TRACE_PLAY_STORY_PER_SSO_ID, hashMap)
     }
 
     fun userChangedStorySliderEvent(ssoId: String, title: String) {
@@ -700,20 +609,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_START_DOWNLOAD, hashMap)
-    }
-
-    fun playDownloadStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playDownloadStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_PLAY_DOWNLOADED_STORY, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_PLAY_DOWNLOADED_STORY, hashMap)
     }
 
     fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
@@ -801,5 +696,17 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     enum class SearchType(val searchType: String) {
         SEARCH_TYPE_VOICE("search type voice"),
         SEARCH_TYPE_TEXT("search type text"),
+    }
+
+    enum class StoryStationType(val storyStationType: String) {
+        FROM_HOME_ACTIVITY_DETAIL("from home activity detail"),
+        FROM_HOME_ACTIVITY_DEEPLINK("from home activity deeplink"),
+        FROM_FAV_ACTIVITY("from favorite activity"),
+        FROM_DOWNLOAD_ACTIVITY("from download activity"),
+        FROM_LIST_ACTIVITY("from list activity"),
+        FROM_SEARCH_ACTIVITY("from search activity"),
+        FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),
+        FROM_PLAYER_ACTIVITY_SUGGESTED_LIST("from player activity suggested list"),
+        NOT_SET("station not set"),
     }
 }

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -60,7 +61,7 @@ class DownloadActivity : BaseActivity() {
                     StoryDetailsActivity.showStory(
                         this@DownloadActivity,
                         story,
-                        openFromDownload = true
+                        storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY
                     )
                 }, onDeleteClicked = { story ->
                     DialogManager.showConfirmationDialogNewDesign(

@@ -23,7 +23,12 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hideKeyboard
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
 
@@ -72,19 +77,13 @@ class SearchActivity : BaseActivity() {
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(this@SearchActivity, story.entityId)
-                if (viewModel.showSuggestedTitle.value == true) {
-                    viewModel.sendOpenSuggestedStoryFromSearchPage(
-                        story.entityId,
-                        story.persianName ?: ""
-                    )
-
-                } else {
-                    viewModel.sendOpenStoryFromSearchPageEvent(
-                        story.entityId,
-                        story.persianName ?: ""
-                    )
-                }
+                StoryDetailsActivity.showStory(
+                    this@SearchActivity, story.entityId,
+                    viewModel.showSuggestedTitle.value.let {
+                        if (viewModel.showSuggestedTitle.value!!) EventManager.StoryStationType.FROM_SEARCH_ACTIVITY_SUGGESTED_LIST
+                        else EventManager.StoryStationType.FROM_SEARCH_ACTIVITY
+                    }
+                )
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
