@@ -707,6 +707,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_SEARCH_ACTIVITY("from search activity"),
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),
         FROM_PLAYER_ACTIVITY_SUGGESTED_LIST("from player activity suggested list"),
+        FROM_LOGIN_ACTIVITY_AS_GUEST("from login activity as guest"),
         NOT_SET("station not set"),
     }
 }

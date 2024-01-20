@@ -14,6 +14,7 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
@@ -148,7 +149,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
 
-
+                    viewModel.sendPlayStoryByStationEvent(
+                        getGustStoryTitle(),
+                        EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
+                    )
 
                     viewModel.sendPlayStoryAsGuestEvent(
                         viewModel.getGuestPlayRemainCount(),
