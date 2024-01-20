@@ -23,6 +23,7 @@
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
     <string name="error_not_login_open_story">برای شنیدن قصه ها، اول باید وارد بشی</string>
     <string name="error_not_login_fav_list_story">برای شنیدن قصه های مورد علاقه ات، اول باید وارد بشی</string>
+    <string name="error_not_login_more_story_as_guest">برای شنیدن قصه های بیشتر، اول باید وارد بشی</string>
     <string name="error_not_login_downloaded_list_story">برای شنیدن قصه های دانلود شده، اول باید وارد بشی</string>
     <string name="error_not_login_profile">برای دسترسی به حساب کاربری، اول باید وارد بشی</string>
 

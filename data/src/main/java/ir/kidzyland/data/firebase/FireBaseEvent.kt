@@ -62,7 +62,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "open_login_from_click_on_fave_page"
         private const val FIREBASE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY =
             "guest_open_login_page_from_story"
-        private const val FIREBASE_GUEST_CLICK_ON_STORY = "guest_click_on_story"
+        private const val FIREBASE_OPEN_STORY_AS_GUEST = "open_story_as_guest"
         private const val FIREBASE_ARRIVE_END_LIST_OF_STORIES = "arrive_list_of_stories"
         private const val FIREBASE_SELECT_CATEGORY = "click_category"
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
@@ -114,7 +114,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_FAVE_PAGE = "nr8ufd"
         private const val AD_TRACE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE = "qjd3ag"
         private const val AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY = "krb787"
-        private const val AD_TRACE_GUEST_CLICK_ON_STORY = "lt3rll"
+        private const val AD_TRACE_OPEN_STORY_AS_GUEST = "lt3rll"
         private const val AD_TRACE_ARRIVE_END_LIST_OF_STORIES = "k7upm1"
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
 
@@ -428,19 +428,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY, hashMap)
     }
 
-    fun guestClickOnStoryEvent(entityId: Long, title: String) {
+    fun openStoryAsGuestEvent(entityId: Long, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :guestClickOnStory(), title :$title")
 
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
-        sendFirebaseEvent(FIREBASE_GUEST_CLICK_ON_STORY, bundle)
+        sendFirebaseEvent(FIREBASE_OPEN_STORY_AS_GUEST, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_GUEST_CLICK_ON_STORY, hashMap)
+        sendAdTraceEvent(AD_TRACE_OPEN_STORY_AS_GUEST, hashMap)
     }
 
     fun openFavePage() {

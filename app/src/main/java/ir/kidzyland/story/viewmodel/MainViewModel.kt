@@ -333,8 +333,8 @@ class MainViewModel @Inject constructor(
         eventManager.guestOpenLoginPageFromStoryEvent(entityId, title)
     }
 
-    fun sendGuestClickOnStoryEvent(entityId: Long, title: String) {
-        eventManager.guestClickOnStoryEvent(entityId, title)
+    fun sendOpenStoryAsGuestEvent(entityId: Long, title: String) {
+        eventManager.openStoryAsGuestEvent(entityId, title)
     }
 
     private fun setMusicMute(mute: Boolean) {

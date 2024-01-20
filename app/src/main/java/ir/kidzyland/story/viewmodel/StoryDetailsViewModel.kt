@@ -154,8 +154,8 @@ class StoryDetailsViewModel @Inject constructor(
         isGuestClicked = true
     }
 
-    fun sendGuestClickOnStoryEvent() {
-        eventManager.guestClickOnStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+    fun sendOpenStoryAsGuestEvent() {
+        eventManager.openStoryAsGuestEvent(storyId ?: 0, story.value?.persianName ?: "")
         isGuestClicked = false
     }
 

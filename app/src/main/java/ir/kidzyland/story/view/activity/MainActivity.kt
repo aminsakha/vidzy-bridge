@@ -382,7 +382,7 @@ class MainActivity : BaseActivity() {
 
                 if (!viewModel.isLoggedIn()) {
                     viewModel.selectedStory!!.persianName?.let {
-                        viewModel.sendGuestClickOnStoryEvent(
+                        viewModel.sendOpenStoryAsGuestEvent(
                             viewModel.selectedStory!!.entityId,
                             it
                         )

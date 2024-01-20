@@ -132,7 +132,7 @@ class StoryDetailsActivity : BaseActivity() {
                 )
 
                 if (viewModel.isGuestClicked) {
-                    viewModel.sendGuestClickOnStoryEvent()
+                    viewModel.sendOpenStoryAsGuestEvent()
                 }
             }
         }
