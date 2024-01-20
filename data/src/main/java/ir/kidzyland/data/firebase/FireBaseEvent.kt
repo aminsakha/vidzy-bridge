@@ -50,7 +50,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
-        private const val FIREBASE_SEARCH_STORY_RESULT = "SEARCH_STORY_RESULT"
+        private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
