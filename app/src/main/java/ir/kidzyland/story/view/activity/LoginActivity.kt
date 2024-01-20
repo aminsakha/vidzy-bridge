@@ -135,19 +135,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-            if (viewModel.isGuestAllowedToPlayStory()) {
 
-                val text = getString(
-                    R.string.login_guest_play_remain_count,
-                    viewModel.getGuestPlayRemainCount().toString()
-                )
-                val content = SpannableString(text)
-                content.setSpan(UnderlineSpan(), 0, content.length, 0)
-                gustPlayStoryRemainCount.text = content
+            val text = getString(
+                R.string.login_guest_play_remain_count,
+                viewModel.getGuestPlayRemainCount().toString()
+            )
+            val content = SpannableString(text)
+            content.setSpan(UnderlineSpan(), 0, content.length, 0)
+            gustPlayStoryRemainCount.text = content
 
-                gustPlayStoryRemainCount.setStoryClickListener {
+            gustPlayStoryRemainCount.setStoryClickListener {
 
-                    viewModel.sendGoToPlayStoryAsGuestEvent(
+                if (viewModel.isGuestAllowedToPlayStory()) {
+
+
+
+                    viewModel.sendPlayStoryAsGuestEvent(
                         viewModel.getGuestPlayRemainCount(),
                         getGustStoryId(),
                         getGustStoryTitle()
@@ -168,10 +171,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         )
                     }
                     finish()
+                } else {
+                    this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
                 }
-
-            } else {
-                gustPlayStoryRemainCount.hide()
             }
         }
     }
@@ -245,7 +247,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.reasonText.observe(this) { loginReasonText ->
             if (!TextUtils.isEmpty(loginReasonText)) {
                 reasonText.text = loginReasonText.htmlToString()
-            }else{
+            } else {
                 reasonText.text = getString(R.string.login_reason_text)
             }
         }
