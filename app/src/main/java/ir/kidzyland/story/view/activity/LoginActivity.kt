@@ -149,17 +149,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
 
-                    viewModel.sendPlayStoryByStationEvent(
-                        getGustStoryTitle(),
-                        EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
-                    )
-
-                    viewModel.sendPlayStoryAsGuestEvent(
-                        viewModel.getGuestPlayRemainCount(),
-                        getGustStoryId(),
-                        getGustStoryTitle()
-                    )
-
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
                             this@LoginActivity,

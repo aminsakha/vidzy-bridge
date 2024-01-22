@@ -63,7 +63,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY =
             "guest_open_login_page_from_story"
         private const val FIREBASE_OPEN_STORY_AS_GUEST = "open_story_as_guest"
-        private const val FIREBASE_ARRIVE_END_LIST_OF_STORIES = "arrive_list_of_stories"
+        private const val FIREBASE_GUEST_WANT_MORE_FREE_STORY = "guest_want_more_free_story"
         private const val FIREBASE_SELECT_CATEGORY = "click_category"
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
         private const val FIREBASE_START_DOWNLOAD = "start_download"
@@ -115,7 +115,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE = "qjd3ag"
         private const val AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY = "krb787"
         private const val AD_TRACE_OPEN_STORY_AS_GUEST = "lt3rll"
-        private const val AD_TRACE_ARRIVE_END_LIST_OF_STORIES = "k7upm1"
+        private const val AD_TRACE_GUEST_WANT_MORE_FREE_STORY = ""
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
 
         private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
@@ -412,6 +412,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY, hashMap)
+    }
+
+    fun guestWantToPlayMoreFreeStoryEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :guestWantToPlayMoreFreeStoryEvent()")
+        sendFirebaseEvent(FIREBASE_GUEST_WANT_MORE_FREE_STORY)
+        sendAdTraceEvent(AD_TRACE_GUEST_WANT_MORE_FREE_STORY)
     }
 
     fun openStoryAsGuestEvent(entityId: Long, title: String) {

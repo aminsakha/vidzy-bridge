@@ -795,4 +795,7 @@ class LoginViewModel @Inject constructor(
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }
 
+    fun sendGuestWantToPlayMoreFreeStoryEvent() {
+        eventManager.guestWantToPlayMoreFreeStoryEvent()
+    }
 }
