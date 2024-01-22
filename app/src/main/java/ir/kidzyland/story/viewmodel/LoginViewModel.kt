@@ -767,8 +767,8 @@ class LoginViewModel @Inject constructor(
         eventManager.sendMobileNumber()
     }
 
-    fun selectUserFromList() {
-        eventManager.selectUserFromList()
+    fun selectChildToLogin() {
+        eventManager.selectChildToLoginEvent()
     }
 
     private fun sendOtpCodeEvent() {
