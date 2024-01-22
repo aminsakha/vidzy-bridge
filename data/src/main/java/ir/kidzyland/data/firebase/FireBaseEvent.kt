@@ -65,6 +65,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_STORY_AS_GUEST = "open_story_as_guest"
         private const val FIREBASE_GUEST_WANT_MORE_FREE_STORY = "guest_want_more_free_story"
         private const val FIREBASE_SELECT_CATEGORY = "click_category"
+        private const val FIREBASE_ARRIVE_END_OF_STORIES_LIST = "arrive_end_of_stories_list"
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
         private const val FIREBASE_START_DOWNLOAD = "start_download"
         private const val FIREBASE_DELETE_DOWNLOAD = "delete_download"
@@ -117,6 +118,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_STORY_AS_GUEST = "lt3rll"
         private const val AD_TRACE_GUEST_WANT_MORE_FREE_STORY = ""
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
+        private const val AD_TRACE_ARRIVE_END_OF_STORIES_LIST = "k7upm1"
 
         private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
         private const val AD_TRACE_START_DOWNLOAD = "suhr99"
