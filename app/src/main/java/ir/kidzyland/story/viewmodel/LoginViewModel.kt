@@ -584,6 +584,10 @@ class LoginViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
+
+                    if (result.error.toString().contains("برای ثبت بیش از 2 فرزند")){
+                        sendMoreThanTwoChildrenLimitEvent()
+                    }
                 }
             }
             stopLoading()
@@ -737,10 +741,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun getGuestPlayLimitCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayLimitCount()
-    }
-
     fun getGuestPlayRemainCount(): Int {
         return profileRepositoryUseCase.getGuestPlayRemainCount()
     }
@@ -797,5 +797,9 @@ class LoginViewModel @Inject constructor(
 
     fun sendGuestWantToPlayMoreFreeStoryEvent() {
         eventManager.guestWantToPlayMoreFreeStoryEvent()
+    }
+
+    private fun sendMoreThanTwoChildrenLimitEvent() {
+        eventManager.moreThanTwoChildrenLimit()
     }
 }
