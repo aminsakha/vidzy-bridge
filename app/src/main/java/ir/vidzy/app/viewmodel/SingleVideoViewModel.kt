@@ -872,7 +872,9 @@ class SingleVideoViewModel @Inject constructor(
             SingleActivityType.ONLINE -> {
                 if (isAdVideo) {
                     if (isVideoStreamInitialized) {
-                        sendEndAdsEvent(hlsStream.value!!.videoHash)
+                        hlsStream?.value?.advertisement?.videoHash?.let {
+                            sendEndAdsEvent(it)
+                        }
                         viewModelScope.launch {
 //                            delay(1500)
                             isAdVideo = false
