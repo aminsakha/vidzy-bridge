@@ -166,6 +166,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             viewModel.storyModel!!,
                             true
                         )
+                        sendPlayEvent()
 
                     } else if (viewModel.storyId != null) {
                         SingleStoryActivity.playStory(
@@ -173,13 +174,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             viewModel.storyId!!,
                             true
                         )
+                        sendPlayEvent()
                     }
                     finish()
                 } else {
+                    viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
                     this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
                 }
             }
         }
+    }
+
+    private fun sendPlayEvent() {
+        viewModel.sendPlayStoryByStationEvent(
+            getGustStoryTitle(),
+            EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
+        )
     }
 
     private fun handleIntentData() {

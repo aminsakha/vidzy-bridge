@@ -33,7 +33,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME = "open_home_page_screen_time"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
         private const val FIREBASE_LOGIN_REASON_DISMISSED = "login_reason_dismissed"
-        private const val FIREBASE_PLAY_STORY_AS_GUEST = "play_story_as_guest"
         private const val FIREBASE_LOGIN_REASON_REGISTER_CLICKED = "login_reason_register_clicked"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
@@ -90,7 +89,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
         private const val AD_TRACE_LOGIN_DEPENDENT_USER = "ffop7u"
         private const val AD_TRACE_LOGIN_REASON_DISMISSED = "v6y2g2"
-        private const val AD_TRACE_PLAY_STORY_AS_GUEST = "94ec3y"
         private const val AD_TRACE_LOGIN_REASON_REGISTER_CLICKED = "1lnpog"
         private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
         private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
@@ -150,25 +148,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED, hashMap)
-    }
-
-    fun playStoryAsGuest(remainingFreeStory: Int, entityId: Long, title: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :playStoryAsGuest(), remainingFreeStory :$remainingFreeStory , title :$title"
-        )
-        val bundle = Bundle().apply {
-            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_PLAY_STORY_AS_GUEST, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_PLAY_STORY_AS_GUEST, hashMap)
     }
 
     fun loginReasonRegisterClicked(remainingFreeStory: Int, entityId: Long, title: String) {
@@ -362,11 +341,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
-    fun selectUserFromList() {
-        Logger.d(ANALYTICS_EVENTS, " :selectUserFromList()")
-        sendFirebaseEvent(FIREBASE_SELECT_USER_FROM_LIST)
-        sendAdTraceEvent(AD_TRACE_SELECT_USER_FROM_LIST)
-
+    fun selectChildToLoginEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :selectChildToLoginEvent()")
+        sendFirebaseEvent(FIREBASE_SELECT_CHILD_TO_LOGIN)
+        sendAdTraceEvent(AD_TRACE_SELECT_CHILD_TO_LOGIN)
     }
 
     fun sendUserInfo() {
@@ -388,6 +366,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_GET_TOKEN)
     }
 
+    fun logOut() {
+        Logger.d(ANALYTICS_EVENTS, " :logOut()")
+        sendFirebaseEvent(FIREBASE_LOG_OUT)
+        sendAdTraceEvent(AD_TRACE_LOG_OUT)
+    }
+
     fun openSearchPage() {
         Logger.d(ANALYTICS_EVENTS, " :openSearchPage()")
         sendFirebaseEvent(FIREBASE_OPEN_SEARCH_PAGE)
@@ -400,11 +384,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, category)
         }
-        sendFirebaseEvent(FIREBASE_ARRIVE_END_LIST_OF_STORIES, bundle)
+        sendFirebaseEvent(FIREBASE_ARRIVE_END_OF_STORIES_LIST, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = category
-        sendAdTraceEvent(AD_TRACE_ARRIVE_END_LIST_OF_STORIES, hashMap)
+        sendAdTraceEvent(AD_TRACE_ARRIVE_END_OF_STORIES_LIST, hashMap)
     }
 
     fun openLoginFromClickOnFavePagePage() {

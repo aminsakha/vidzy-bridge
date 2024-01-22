@@ -787,10 +787,6 @@ class LoginViewModel @Inject constructor(
         eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
 
-    fun sendPlayStoryAsGuestEvent(remainingFreeStory: Int, entityId: Long = 0, title: String = "") {
-        eventManager.playStoryAsGuest(remainingFreeStory, entityId, title)
-    }
-
     fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
         eventManager.playStoryByStationEvent(title, stationType)
     }
