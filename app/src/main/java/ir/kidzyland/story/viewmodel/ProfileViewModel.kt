@@ -6,6 +6,7 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
@@ -24,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     companion object {
@@ -145,10 +147,14 @@ class ProfileViewModel @Inject constructor(
                     profile.value = currentProfile
                     closeProfileActivity.value = true
                 }
+
                 is Result.Error -> {
                     when (result.error) {
-                        is Error.Internet ->profileNoDataViewStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.ServerError ->profileNoDataViewStateCause.postValue(EmptyStateCause.Server)
+                        is Error.Internet -> profileNoDataViewStateCause.postValue(EmptyStateCause.Internet)
+                        is Error.ServerError -> profileNoDataViewStateCause.postValue(
+                            EmptyStateCause.Server
+                        )
+
                         else -> handleError(result.error)
                     }
                 }
@@ -166,6 +172,7 @@ class ProfileViewModel @Inject constructor(
                     val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarCats
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.Internet -> profileEmptyStateCause.postValue(EmptyStateCause.Internet)
@@ -191,7 +198,9 @@ class ProfileViewModel @Inject constructor(
                 is Result.Success -> {
                     favouriteRepositoryUseCases.deleteAllFav()
                     userLoggedOut.value = true
+                    sendLogOutEvent()
                 }
+
                 is Result.Error -> handleError(result.error)
             }
             loading.value = false
@@ -204,4 +213,7 @@ class ProfileViewModel @Inject constructor(
             wheelSize = 12
     }
 
+    private fun sendLogOutEvent() {
+        eventManager.logOut()
+    }
 }

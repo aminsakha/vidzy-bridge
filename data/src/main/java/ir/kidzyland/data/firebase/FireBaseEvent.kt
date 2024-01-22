@@ -43,6 +43,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
+        private const val FIREBASE_LOG_OUT = "log_out"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
@@ -99,6 +100,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
+        private const val AD_TRACE_LOG_OUT = ""
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
