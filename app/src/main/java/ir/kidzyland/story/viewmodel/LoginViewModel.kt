@@ -288,6 +288,7 @@ class LoginViewModel @Inject constructor(
     private fun isUserAgeValid(): Boolean {
         if (userAge == 0) {
             errorEvent.value = R.string.login_user_age_error.toErrorEvent()
+            sendEnterAgeErrorEvent()
             return false
         }
         return true
@@ -807,6 +808,10 @@ class LoginViewModel @Inject constructor(
 
     private fun sendEnterNameErrorEvent() {
         eventManager.enterNameError()
+    }
+
+    private fun sendEnterAgeErrorEvent() {
+        eventManager.enterAgeError()
     }
 
     private fun sendMoreThanTwoChildrenLimitEvent() {
