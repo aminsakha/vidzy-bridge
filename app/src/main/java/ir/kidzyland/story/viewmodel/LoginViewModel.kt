@@ -516,6 +516,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            sendEnterNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -540,6 +541,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            sendEnterNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -801,6 +803,10 @@ class LoginViewModel @Inject constructor(
 
     fun sendGuestWantToPlayMoreFreeStoryEvent() {
         eventManager.guestWantToPlayMoreFreeStoryEvent()
+    }
+
+    private fun sendEnterNameErrorEvent() {
+        eventManager.enterNameError()
     }
 
     private fun sendMoreThanTwoChildrenLimitEvent() {
