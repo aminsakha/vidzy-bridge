@@ -584,6 +584,7 @@ class LoginViewModel @Inject constructor(
                 )) {
                 is Result.Success -> {
                     showSuccessLogin()
+                    sendRegisteredChildAgeEvent(userAge.toString())
                 }
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
@@ -800,6 +801,10 @@ class LoginViewModel @Inject constructor(
 
     fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
+    }
+
+    private fun sendRegisteredChildAgeEvent(age: String) {
+        eventManager.registeredChildAge(age)
     }
 
     fun sendGuestWantToPlayMoreFreeStoryEvent() {

@@ -47,6 +47,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOG_OUT = "log_out"
         private const val FIREBASE_ENTER_NAME_ERROR = "enter_name_error"
         private const val FIREBASE_ENTER_AGE_ERROR = "enter_age_error"
+        private const val FIREBASE_REGISTERED_CHILD_AGE = "registered_child_age"
         private const val FIREBASE_MORE_THAN_TWO_CHILDREN_LIMIT = "more_than_two_children_limit"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
@@ -108,6 +109,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
         private const val AD_TRACE_ENTER_NAME_ERROR = ""
         private const val AD_TRACE_REGISTERED_CHILD_AGE = ""
+        private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT = ""
         private const val AD_TRACE_LOG_OUT = ""
         private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT  = ""
 
@@ -374,6 +376,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :selectChildToLoginEvent()")
         sendFirebaseEvent(FIREBASE_SELECT_CHILD_TO_LOGIN)
         sendAdTraceEvent(AD_TRACE_SELECT_CHILD_TO_LOGIN)
+    }
+
+    fun registeredChildAge(age: String) {
+        Logger.d(ANALYTICS_EVENTS, " :registeredChildAge(), age : $age")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, age)
+        }
+        sendFirebaseEvent(FIREBASE_REGISTERED_CHILD_AGE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = age
+        sendAdTraceEvent(AD_TRACE_REGISTERED_CHILD_AGE, hashMap)
     }
 
     fun sendUserInfo() {
