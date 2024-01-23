@@ -310,6 +310,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun showLoginInfo() {
         binding.apply {
             loginInfoParent.show()
+            viewModel.sendLoginReasonOpenEvent()
         }
     }
 

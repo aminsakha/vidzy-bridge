@@ -791,6 +791,10 @@ class LoginViewModel @Inject constructor(
         eventManager.playStoryByStationEvent(title, stationType)
     }
 
+    fun sendLoginReasonOpenEvent() {
+        eventManager.loginReasonOpen()
+    }
+
     fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }
