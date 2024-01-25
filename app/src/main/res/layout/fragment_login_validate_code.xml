@@ -3,7 +3,7 @@
 
     <data>
 
-        <import type="android.view.View"/>
+        <import type="android.view.View" />
 
         <variable
             name="viewModel"
@@ -14,12 +14,10 @@
         android:id="@+id/otpParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fitsSystemWindows="true"
-        android:gravity="center"
-        android:animateLayoutChanges="true"
-        android:orientation="vertical"
         android:layout_marginTop="@dimen/margin_padding_xNormal"
-        >
+        android:animateLayoutChanges="true"
+        android:gravity="center"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/txtViewEnterCode"
@@ -42,14 +40,15 @@
             style="@style/Text.White"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
-            android:textSize="@dimen/text_size_normal" />
+            android:textSize="@dimen/text_size_normal"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/btnSendCodeAgain"
             style="@style/Button"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            android:textSize="@dimen/text_size_xNormal"
-            android:text="@string/login_validate_send_code_again"/>
+            android:text="@string/login_validate_send_code_again"
+            android:textSize="@dimen/text_size_xNormal" />
 
     </LinearLayout>
 </layout>
