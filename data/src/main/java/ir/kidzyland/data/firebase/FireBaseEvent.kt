@@ -49,6 +49,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_EMPTY_AGE_ERROR = "empty_age_error"
         private const val FIREBASE_REGISTERED_CHILD_AGE = "registered_child_age"
         private const val FIREBASE_MORE_THAN_TWO_CHILDREN_LIMIT = "more_than_two_children_limit"
+        private const val FIREBASE_EMPTY_OTP_CODE_ERROR = "empty_otp_code_error"
+        private const val FIREBASE_ENTER_COMPLETE_OTP_CODE_ERROR = "enter_complete_otp_code_error"
+        private const val FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR =
+            "wrong_or_expired_otp_code_error"
+        private const val FIREBASE_EMPTY_MOBILE_NUMBER_ERROR = "empty_mobile_number_error"
+        private const val FIREBASE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR =
+            "enter_complete_mobile_number_error"
+        private const val FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR =
+            "enter_mobile_number_with_09_error"
+        private const val FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR = "letter_in_mobile_number_error"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
@@ -112,7 +122,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_REGISTERED_CHILD_AGE = ""
         private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT = ""
         private const val AD_TRACE_LOG_OUT = ""
-        private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT  = ""
+        private const val AD_TRACE_EMPTY_OTP_CODE_ERROR = ""
+        private const val AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR = ""
+        private const val AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR = ""
+        private const val AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR = ""
+        private const val AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR = ""
+        private const val AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR = ""
+        private const val AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR = ""
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
@@ -188,6 +204,48 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED, hashMap)
+    }
+
+    fun emptyMobileNumberError() {
+        Logger.d(ANALYTICS_EVENTS, " :enterMobileNumberError()")
+        sendFirebaseEvent(FIREBASE_EMPTY_MOBILE_NUMBER_ERROR)
+        sendAdTraceEvent(AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR)
+    }
+
+    fun enterCompleteMobileNumberError() {
+        Logger.d(ANALYTICS_EVENTS, " :enterCompleteMobileNumberError()")
+        sendFirebaseEvent(FIREBASE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR)
+        sendAdTraceEvent(AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR)
+    }
+
+    fun enterMobileNumberWith09Error() {
+        Logger.d(ANALYTICS_EVENTS, " :enterMobileNumberWith09Error()")
+        sendFirebaseEvent(FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR)
+        sendAdTraceEvent(AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR)
+    }
+
+    fun letterInMobileNumberError() {
+        Logger.d(ANALYTICS_EVENTS, " :letterInMobileNumberError()")
+        sendFirebaseEvent(FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR)
+        sendAdTraceEvent(AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR)
+    }
+
+    fun emptyOTPCodeError() {
+        Logger.d(ANALYTICS_EVENTS, " :enterOTPCodeError()")
+        sendFirebaseEvent(FIREBASE_EMPTY_OTP_CODE_ERROR)
+        sendAdTraceEvent(AD_TRACE_EMPTY_OTP_CODE_ERROR)
+    }
+
+    fun enterCompleteOTPCodeError() {
+        Logger.d(ANALYTICS_EVENTS, " :enterCompleteOTPCodeError()")
+        sendFirebaseEvent(FIREBASE_ENTER_COMPLETE_OTP_CODE_ERROR)
+        sendAdTraceEvent(AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR)
+    }
+
+    fun wrongOrExpiredOTPCodeError() {
+        Logger.d(ANALYTICS_EVENTS, " :wrongOrExpiredOTPCodeError()")
+        sendFirebaseEvent(FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
+        sendAdTraceEvent(AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
     }
 
     fun signupAsDependentUser() {

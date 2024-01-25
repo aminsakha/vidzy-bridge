@@ -247,16 +247,24 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
+                sendEmptyMobileNumberErrorEvent()
             }
+
             !mobileNumber.startsWith("09") -> {
                 errorEvent.value = R.string.login_mobile_error_without_zero.toErrorEvent()
+                sendEnterMobileNumberWith09ErrorEvent()
             }
+
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {
                 errorEvent.value = R.string.login_mobile_error_short.toErrorEvent()
+                sendEnterCompleteMobileNumberErrorEvent()
             }
+
             !mobileNumber.onlyContainNumber() -> {
                 errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
+                sendLetterInMobileNumberErrorEvent()
             }
+
             else -> {
                 mobileError.value = false
                 return true
@@ -272,9 +280,11 @@ class LoginViewModel @Inject constructor(
             TextUtils.isEmpty(nickname.value) -> {
                 errorEvent.value = R.string.login_username_error_empty.toErrorEvent()
             }
+
             nickname.value!!.length < USERNAME_MIN_LENGTH -> {
                 errorEvent.value = R.string.login_username_error_short.toErrorEvent()
             }
+
             else -> {
                 usernameError.value = false
                 return true
@@ -336,6 +346,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.TestUser) {
                         // show successful login
@@ -374,6 +385,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.TestUser -> {
@@ -381,10 +393,12 @@ class LoginViewModel @Inject constructor(
                             stopLoading()
                             showSuccessLogin()
                         }
+
                         is Error.UpgradeRequiredClient -> {
                             childLoginProcess = true
                             requestForOtpForParent()
                         }
+
                         else -> {
                             errorEvent.value = result.error.toEvent()
                         }
@@ -413,6 +427,7 @@ class LoginViewModel @Inject constructor(
                     }
                     resetAndStartTimer()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -428,6 +443,7 @@ class LoginViewModel @Inject constructor(
                 true -> {
                     ""
                 }
+
                 else -> {
                     username
                 }
@@ -447,6 +463,7 @@ class LoginViewModel @Inject constructor(
                     }
                     resetAndStartTimer()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -473,9 +490,11 @@ class LoginViewModel @Inject constructor(
                     idToken = result.data.idToken
                     getMyChildren()
                 }
+
                 is Result.Error -> {
                     stopLoading()
                     errorEvent.value = result.error.toEvent()
+                    sendWrongOrExpiredOTPCodeErrorEvent()
                 }
             }
         }
@@ -504,6 +523,7 @@ class LoginViewModel @Inject constructor(
                     getTokenEvent()
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -586,10 +606,11 @@ class LoginViewModel @Inject constructor(
                     showSuccessLogin()
                     sendRegisteredChildAgeEvent(userAge.toString())
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
 
-                    if (result.error.toString().contains("برای ثبت بیش از 2 فرزند")){
+                    if (result.error.toString().contains("برای ثبت بیش از 2 فرزند")) {
                         sendMoreThanTwoChildrenLimitEvent()
                     }
                 }
@@ -613,6 +634,7 @@ class LoginViewModel @Inject constructor(
                     getTokenEvent()
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -655,10 +677,14 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(otpCode) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
+                sendEmptyOTPCodeErrorEvent()
             }
+
             otpCode.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
+                sendEnterCompleteOTPCodeErrorEvent()
             }
+
             else -> {
                 return true
             }
@@ -738,6 +764,7 @@ class LoginViewModel @Inject constructor(
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList
                 }
+
                 else -> {
                     avatars.value = arrayListOf()
                 }
@@ -787,7 +814,11 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
-    fun sendLoginReasonDismissedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+    fun sendLoginReasonDismissedEvent(
+        remainingFreeStory: Int,
+        entityId: Long = 0,
+        title: String = ""
+    ) {
         eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
 
@@ -799,7 +830,11 @@ class LoginViewModel @Inject constructor(
         eventManager.loginReasonOpen()
     }
 
-    fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+    fun sendLoginReasonRegisterClickedEvent(
+        remainingFreeStory: Int,
+        entityId: Long = 0,
+        title: String = ""
+    ) {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }
 
@@ -821,5 +856,33 @@ class LoginViewModel @Inject constructor(
 
     private fun sendMoreThanTwoChildrenLimitEvent() {
         eventManager.moreThanTwoChildrenLimit()
+    }
+
+    private fun sendEmptyMobileNumberErrorEvent() {
+        eventManager.emptyMobileNumberError()
+    }
+
+    private fun sendEnterCompleteMobileNumberErrorEvent() {
+        eventManager.enterCompleteMobileNumberError()
+    }
+
+    private fun sendEnterMobileNumberWith09ErrorEvent() {
+        eventManager.enterMobileNumberWith09Error()
+    }
+
+    private fun sendLetterInMobileNumberErrorEvent() {
+        eventManager.letterInMobileNumberError()
+    }
+
+    private fun sendEmptyOTPCodeErrorEvent() {
+        eventManager.emptyOTPCodeError()
+    }
+
+    private fun sendEnterCompleteOTPCodeErrorEvent() {
+        eventManager.enterCompleteOTPCodeError()
+    }
+
+    private fun sendWrongOrExpiredOTPCodeErrorEvent() {
+        eventManager.wrongOrExpiredOTPCodeError()
     }
 }
