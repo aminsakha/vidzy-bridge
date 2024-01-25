@@ -288,7 +288,7 @@ class LoginViewModel @Inject constructor(
     private fun isUserAgeValid(): Boolean {
         if (userAge == 0) {
             errorEvent.value = R.string.login_user_age_error.toErrorEvent()
-            sendEnterAgeErrorEvent()
+            sendEmptyAgeErrorEvent()
             return false
         }
         return true
@@ -517,7 +517,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            sendEnterNameErrorEvent()
+            sendEmptyNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -542,7 +542,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            sendEnterNameErrorEvent()
+            sendEmptyNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -811,12 +811,12 @@ class LoginViewModel @Inject constructor(
         eventManager.guestWantToPlayMoreFreeStoryEvent()
     }
 
-    private fun sendEnterNameErrorEvent() {
-        eventManager.enterNameError()
+    private fun sendEmptyNameErrorEvent() {
+        eventManager.emptyNameError()
     }
 
-    private fun sendEnterAgeErrorEvent() {
-        eventManager.enterAgeError()
+    private fun sendEmptyAgeErrorEvent() {
+        eventManager.emptyAgeError()
     }
 
     private fun sendMoreThanTwoChildrenLimitEvent() {

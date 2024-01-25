@@ -45,8 +45,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
         private const val FIREBASE_LOG_OUT = "log_out"
-        private const val FIREBASE_ENTER_NAME_ERROR = "enter_name_error"
-        private const val FIREBASE_ENTER_AGE_ERROR = "enter_age_error"
+        private const val FIREBASE_EMPTY_NAME_ERROR = "empty_name_error"
+        private const val FIREBASE_EMPTY_AGE_ERROR = "empty_age_error"
         private const val FIREBASE_REGISTERED_CHILD_AGE = "registered_child_age"
         private const val FIREBASE_MORE_THAN_TWO_CHILDREN_LIMIT = "more_than_two_children_limit"
 
@@ -107,7 +107,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
-        private const val AD_TRACE_ENTER_NAME_ERROR = ""
+        private const val AD_TRACE_EMPTY_NAME_ERROR = ""
+        private const val AD_TRACE_EMPTY_AGE_ERROR = ""
         private const val AD_TRACE_REGISTERED_CHILD_AGE = ""
         private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT = ""
         private const val AD_TRACE_LOG_OUT = ""
@@ -354,10 +355,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_SHARE, hashMap)
     }
 
-    fun enterNameError() {
+    fun emptyNameError() {
         Logger.d(ANALYTICS_EVENTS, " :enterNameError()")
-        sendFirebaseEvent(FIREBASE_ENTER_NAME_ERROR)
-        sendAdTraceEvent(AD_TRACE_ENTER_NAME_ERROR)
+        sendFirebaseEvent(FIREBASE_EMPTY_NAME_ERROR)
+        sendAdTraceEvent(AD_TRACE_EMPTY_NAME_ERROR)
     }
 
     fun sendMobileNumber() {
@@ -366,10 +367,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_SEND_MOBILE_NUMBER)
     }
 
-    fun enterAgeError() {
+    fun emptyAgeError() {
         Logger.d(ANALYTICS_EVENTS, " :enterAgeError()")
-        sendFirebaseEvent(FIREBASE_ENTER_AGE_ERROR)
-        sendAdTraceEvent(AD_TRACE_ENTER_AGE_ERROR)
+        sendFirebaseEvent(FIREBASE_EMPTY_AGE_ERROR)
+        sendAdTraceEvent(AD_TRACE_EMPTY_AGE_ERROR)
     }
 
     fun selectChildToLoginEvent() {
