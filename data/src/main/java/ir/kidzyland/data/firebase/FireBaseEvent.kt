@@ -59,6 +59,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR =
             "enter_mobile_number_with_09_error"
         private const val FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR = "letter_in_mobile_number_error"
+        private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = "back_pressed_on_mobil_entry_page"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
@@ -129,6 +130,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR = ""
         private const val AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR = ""
         private const val AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR = ""
+        private const val AD_TRACE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = ""
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
@@ -228,6 +230,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :letterInMobileNumberError()")
         sendFirebaseEvent(FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR)
         sendAdTraceEvent(AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR)
+    }
+
+    fun backPressedOnMobileEntryPage() {
+        Logger.d(ANALYTICS_EVENTS, " :backPressedOnMobileEntryPage()")
+        sendFirebaseEvent(FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE)
+        sendAdTraceEvent(AD_TRACE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE)
     }
 
     fun emptyOTPCodeError() {

@@ -230,6 +230,8 @@ class LoginViewModel @Inject constructor(
     }
 
     fun backToTheLastState() {
+        if (currentState.value == LoginState.ENTER_PHONE_NUM)
+            sendBackPressedOnMobileEntryPageEvent()
         isUserExists = false
         secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
@@ -872,6 +874,10 @@ class LoginViewModel @Inject constructor(
 
     private fun sendLetterInMobileNumberErrorEvent() {
         eventManager.letterInMobileNumberError()
+    }
+
+    private fun sendBackPressedOnMobileEntryPageEvent() {
+        eventManager.backPressedOnMobileEntryPage()
     }
 
     private fun sendEmptyOTPCodeErrorEvent() {
