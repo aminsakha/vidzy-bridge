@@ -891,4 +891,8 @@ class LoginViewModel @Inject constructor(
     private fun sendWrongOrExpiredOTPCodeErrorEvent() {
         eventManager.wrongOrExpiredOTPCodeError()
     }
+
+    fun sendOTPCodeAgainEvent() {
+        eventManager.sendOTPCodeAgain()
+    }
 }

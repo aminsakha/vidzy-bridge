@@ -53,6 +53,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_COMPLETE_OTP_CODE_ERROR = "enter_complete_otp_code_error"
         private const val FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR =
             "wrong_or_expired_otp_code_error"
+        private const val FIREBASE_SEND_OTP_CODE_AGAIN = "send_otp_code_again"
         private const val FIREBASE_EMPTY_MOBILE_NUMBER_ERROR = "empty_mobile_number_error"
         private const val FIREBASE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR =
             "enter_complete_mobile_number_error"
@@ -126,6 +127,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_EMPTY_OTP_CODE_ERROR = ""
         private const val AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR = ""
         private const val AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR = ""
+        private const val AD_TRACE_SEND_OTP_CODE_AGAIN = ""
         private const val AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR = ""
         private const val AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR = ""
         private const val AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR = ""
@@ -254,6 +256,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :wrongOrExpiredOTPCodeError()")
         sendFirebaseEvent(FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
+    }
+
+    fun sendOTPCodeAgain() {
+        Logger.d(ANALYTICS_EVENTS, " :sendOTPCodeAgain()")
+        sendFirebaseEvent(FIREBASE_SEND_OTP_CODE_AGAIN)
+        sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE_AGAIN)
     }
 
     fun signupAsDependentUser() {

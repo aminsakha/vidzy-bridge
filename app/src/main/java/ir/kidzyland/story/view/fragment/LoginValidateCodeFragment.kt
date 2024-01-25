@@ -50,6 +50,7 @@ class LoginValidateCodeFragment : BaseFragment() {
         }
 
         binding.btnSendCodeAgain.setOnClickListener {
+            viewModel.sendOTPCodeAgainEvent()
             viewModel.requestOtpForChildOrParent()
         }
 
