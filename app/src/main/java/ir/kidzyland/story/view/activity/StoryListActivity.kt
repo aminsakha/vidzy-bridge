@@ -132,6 +132,7 @@ class StoryListActivity : BaseActivity() {
         }
 
         btnSearch.setStoryClickListener {
+            viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
 

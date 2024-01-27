@@ -66,6 +66,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
         private const val FIREBASE_SEARCH_STORY = "search_story"
+        private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
 
@@ -138,6 +139,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
         private const val AD_TRACE_SEARCH_STORY_ERROR = "z1i0uw"
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
+        private const val AD_TRACE_SEARCH_FROM_CATEGORY = ""
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
         private const val AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON = "sizoc3"
@@ -262,6 +264,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :sendOTPCodeAgain()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE_AGAIN)
         sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE_AGAIN)
+    }
+
+    fun searchFromCategory() {
+        Logger.d(ANALYTICS_EVENTS, " :searchFromCategory()")
+        sendFirebaseEvent(FIREBASE_SEARCH_FROM_CATEGORY)
+        sendAdTraceEvent(AD_TRACE_SEARCH_FROM_CATEGORY)
     }
 
     fun signupAsDependentUser() {

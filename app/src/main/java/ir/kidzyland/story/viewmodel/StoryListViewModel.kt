@@ -1,6 +1,5 @@
 package ir.kidzyland.story.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -52,7 +51,6 @@ class StoryListViewModel @Inject constructor(
     private var getAllCollectionCounter = 0
 
 
-
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
     fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
@@ -81,6 +79,7 @@ class StoryListViewModel @Inject constructor(
                         selectNewCategories(_categories[0].name.toString(), _categories[0])
                     }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.NotFound -> storyListEmptyStateCause.postValue(EmptyStateCause.Data)
@@ -115,6 +114,7 @@ class StoryListViewModel @Inject constructor(
                 categoryModel.code,
                 selectedCategory
             )
+
             else -> {
                 if (collectionId != null) {
                     getAllCollectionAudioStories(collectionId)
@@ -192,6 +192,7 @@ class StoryListViewModel @Inject constructor(
                                 hasMoreStories = false
                             }
                         }
+
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
                         else -> {
                             sendOpenListPageErrorEvent()
@@ -247,6 +248,7 @@ class StoryListViewModel @Inject constructor(
                                 hasMoreStories = false
                             }
                         }
+
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
                         else -> {
                             sendOpenListPageErrorEvent()
@@ -268,6 +270,7 @@ class StoryListViewModel @Inject constructor(
                     if (result.data.isNotEmpty())
                         sliders.value = result.data.map { it.toPresentation() }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.NotFound -> storyListEmptyStateCause.postValue(EmptyStateCause.Data)
@@ -327,6 +330,7 @@ class StoryListViewModel @Inject constructor(
                             }
 
                         }
+
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
                         else -> {
                             sendOpenListPageErrorEvent()
@@ -367,6 +371,7 @@ class StoryListViewModel @Inject constructor(
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
@@ -378,11 +383,13 @@ class StoryListViewModel @Inject constructor(
                                 hasMoreStories = false
 
                         }
+
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
                         is Error.Unknown -> {
                             sendOpenListPageErrorEvent()
                             storyListEmptyStateCause.postValue(EmptyStateCause.Server)
                         }
+
                         else -> {
                             sendOpenListPageErrorEvent()
                             handleError(response.error)
@@ -407,6 +414,7 @@ class StoryListViewModel @Inject constructor(
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -442,6 +450,10 @@ class StoryListViewModel @Inject constructor(
 
     private fun sendSelectCategoryEvent(category: String) {
         eventManager.selectCategoryEvent(category)
+    }
+
+    fun sendSearchFromCategoryEvent() {
+        eventManager.searchFromCategory()
     }
 
     private fun sendArriveEndOfStoriesListEvent(category: String) {

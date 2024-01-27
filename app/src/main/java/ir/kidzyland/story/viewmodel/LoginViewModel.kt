@@ -528,6 +528,7 @@ class LoginViewModel @Inject constructor(
 
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
+                    sendWrongOrExpiredOTPCodeErrorEvent()
                 }
             }
             stopLoading()
