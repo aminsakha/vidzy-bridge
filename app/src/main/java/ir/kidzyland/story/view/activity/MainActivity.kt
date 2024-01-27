@@ -110,6 +110,7 @@ class MainActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
+                viewModel.sendOpenPlayerByNotificationEvent()
                 SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
             }
         }

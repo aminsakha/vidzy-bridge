@@ -22,6 +22,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_PLAY_STORY = "play_story"
         private const val FIREBASE_OPEN_STORY_BY_STATION = "open_story_by_station"
         private const val FIREBASE_PLAY_STORY_BY_STATION = "play_story_by_station"
+        private const val FIREBASE_OPEN_PLAYER_BY_NOTIFICATION = "open_player_by_notification"
 
         private const val FIREBASE_PLAY_STORY_ERROR = "play_story_error"
 
@@ -72,7 +73,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
-        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "SEARCH_STORY_RESULT_BY_ZERO_VALUE"
+        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "search_story_result_by_zero_value"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
@@ -102,6 +103,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_PLAY_STORY = "vr5xad"
         private const val AD_TRACE_OPEN_STORY_BY_STATION = "d53u6c"
         private const val AD_TRACE_PLAY_STORY_BY_STATION = "uzx6fy"
+        private const val AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION = ""
 
 
         private const val AD_TRACE_PLAY_STORY_ERROR = "t1cagw"
@@ -358,6 +360,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_BY_STATION, hashMap)
     }
 
+    fun openPlayerByNotification() {
+        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification()")
+        sendFirebaseEvent(FIREBASE_OPEN_PLAYER_BY_NOTIFICATION)
+        sendAdTraceEvent(AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION)
+    }
+
     fun playStoryErrorEvent(entityId: Long, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :playStoryErrorEvent(), title :$title")
         val bundle = Bundle().apply {
@@ -410,8 +418,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :openListPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
-
-
     }
 
     fun openListPageErrorEvent() {

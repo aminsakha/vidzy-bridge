@@ -337,6 +337,10 @@ class MainViewModel @Inject constructor(
         eventManager.openStoryAsGuestEvent(entityId, title)
     }
 
+    fun sendOpenPlayerByNotificationEvent() {
+        eventManager.openPlayerByNotification()
+    }
+
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
         profileRepositoryUseCase.setMusicMute(mute)
