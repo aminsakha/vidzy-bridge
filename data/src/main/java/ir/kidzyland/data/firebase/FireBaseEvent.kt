@@ -251,7 +251,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun emptyOTPCodeError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterOTPCodeError()")
+        Logger.d(ANALYTICS_EVENTS, " :emptyOTPCodeError()")
         sendFirebaseEvent(FIREBASE_EMPTY_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_EMPTY_OTP_CODE_ERROR)
     }
@@ -458,7 +458,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun emptyNameError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterNameError()")
+        Logger.d(ANALYTICS_EVENTS, " :emptyNameError()")
         sendFirebaseEvent(FIREBASE_EMPTY_NAME_ERROR)
         sendAdTraceEvent(AD_TRACE_EMPTY_NAME_ERROR)
     }
@@ -470,7 +470,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun emptyAgeError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterAgeError()")
+        Logger.d(ANALYTICS_EVENTS, " :emptyAgeError()")
         sendFirebaseEvent(FIREBASE_EMPTY_AGE_ERROR)
         sendAdTraceEvent(AD_TRACE_EMPTY_AGE_ERROR)
     }
@@ -694,6 +694,23 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = foundStoriesCount.toString()
         hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
         sendAdTraceEvent(AD_TRACE_SEARCH_STORY_RESULT, hashMap)
+    }
+
+    fun searchStoryResultByZeroValueEvent(searchWord: String, searchType: SearchType) {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            " :searchStoryResultByZeroValueEvent(), searchWord :$searchWord, searchType: $searchType"
+        )
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType.searchType)
+        }
+        sendFirebaseEvent(FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = searchWord
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = searchType.searchType
+        sendAdTraceEvent(AD_TRACE_SEARCH_STORY_RESULT_BY_ZERO_VALUE, hashMap)
     }
 
     fun userChangedStorySliderEvent(ssoId: String, title: String) {
