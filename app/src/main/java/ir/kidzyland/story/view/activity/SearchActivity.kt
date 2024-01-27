@@ -110,6 +110,7 @@ class SearchActivity : BaseActivity() {
                 when (viewModel.searchButtonMode.value) {
                     SearchViewModel.SearchButtonMode.VOICE_READY -> {
                         askSpeechInput()
+                        viewModel.sendClickOnVoiceSearchEvent()
                     }
                     SearchViewModel.SearchButtonMode.SEARCH_READY -> {
                         searchForTheWord()

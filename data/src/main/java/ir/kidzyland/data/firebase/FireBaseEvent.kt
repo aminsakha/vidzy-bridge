@@ -67,6 +67,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
+        private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "CLICK_ON_VOICE_SEARCH"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
@@ -141,6 +142,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = ""
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
+        private const val AD_TRACE_CLICK_ON_VOICE_SEARCH = ""
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
         private const val AD_TRACE_SEARCH_STORY_ERROR = "z1i0uw"
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
@@ -526,6 +528,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :openSearchPage()")
         sendFirebaseEvent(FIREBASE_OPEN_SEARCH_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_SEARCH_PAGE)
+    }
+
+    fun clickOnVoiceSearch() {
+        Logger.d(ANALYTICS_EVENTS, " :clickOnVoiceSearch()")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_VOICE_SEARCH)
+        sendAdTraceEvent(AD_TRACE_CLICK_ON_VOICE_SEARCH)
     }
 
 

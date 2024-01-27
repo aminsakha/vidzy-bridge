@@ -46,6 +46,9 @@ class SearchViewModel @Inject constructor(
     fun sendOpenSearchPage() {
         eventManager.openSearchPage()
     }
+    fun sendClickOnVoiceSearchEvent() {
+        eventManager.clickOnVoiceSearch()
+    }
 
     fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty() //2
 
