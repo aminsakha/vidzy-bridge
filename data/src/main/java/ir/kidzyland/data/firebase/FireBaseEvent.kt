@@ -35,6 +35,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_REASON_DISMISSED = "login_reason_dismissed"
         private const val FIREBASE_LOGIN_REASON_REGISTER_CLICKED = "login_reason_register_clicked"
         private const val FIREBASE_LOGIN_REASON_OPEN = "login_reason_open"
+        private const val FIREBASE_LOGIN_ERROR = "login_error"
+        private const val FIREBASE_SIGN_UP_ERROR = "sign_up_error"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
@@ -111,6 +113,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_LOGIN_REASON_DISMISSED = "v6y2g2"
         private const val AD_TRACE_LOGIN_REASON_REGISTER_CLICKED = "1lnpog"
         private const val AD_TRACE_LOGIN_REASON_OPEN = ""
+        private const val AD_TRACE_LOGIN_ERROR = ""
+        private const val AD_TRACE_SIGN_UP_ERROR = ""
         private const val AD_TRACE_SIGNUP_DEPENDENT_USER = "7lhqol"
         private const val AD_TRACE_CLICK_ON_SHARE = "ic82oj"
         private const val AD_TRACE_CLICK_ON_ABOUT_US = "rwl0gj"
@@ -258,6 +262,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :wrongOrExpiredOTPCodeError()")
         sendFirebaseEvent(FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
+    }
+
+    fun userLoginError() {
+        Logger.d(ANALYTICS_EVENTS, " :userLoginError()")
+        sendFirebaseEvent(FIREBASE_LOGIN_ERROR)
+        sendAdTraceEvent(AD_TRACE_LOGIN_ERROR)
+    }
+
+    fun userSignUpError() {
+        Logger.d(ANALYTICS_EVENTS, " :userSignUpError()")
+        sendFirebaseEvent(FIREBASE_SIGN_UP_ERROR)
+        sendAdTraceEvent(AD_TRACE_SIGN_UP_ERROR)
     }
 
     fun sendOTPCodeAgain() {
