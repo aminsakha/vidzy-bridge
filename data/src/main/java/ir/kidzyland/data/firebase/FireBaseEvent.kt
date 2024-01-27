@@ -71,6 +71,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
+        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "SEARCH_STORY_RESULT_BY_ZERO_VALUE"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
@@ -143,6 +144,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEARCH_STORY = "o60kr2"
         private const val AD_TRACE_SEARCH_STORY_ERROR = "z1i0uw"
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
+        private const val AD_TRACE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = ""
         private const val AD_TRACE_SEARCH_FROM_CATEGORY = ""
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"

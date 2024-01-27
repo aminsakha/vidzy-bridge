@@ -92,11 +92,18 @@ class SearchViewModel @Inject constructor(
                 storyRepositoryUseCase.searchForStory(page = pageNum, searchKeyword)
                     .also {
                         stopLoading()
-                       searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
                     }) {
                 is Result.Success -> {
                     if (pageNum == 1) {
-                        sendSearchStoryResultEvent(searchKeyword, response.data.size, searchType)
+                        if (response.data.isEmpty())
+                            sendSearchStoryResultEvent(searchKeyword, searchType)
+                        else
+                            sendSearchStoryResultEvent(
+                                searchKeyword,
+                                response.data.size,
+                                searchType
+                            )
                     }
                     if (response.data.isNullOrEmpty()) {
                         // show noData
@@ -112,6 +119,7 @@ class SearchViewModel @Inject constructor(
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
                     getSuggestedStories()
                     hasMoreStories = false
@@ -137,6 +145,7 @@ class SearchViewModel @Inject constructor(
                         storiesUpdated.value = suggestedStories
                     }
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -162,6 +171,13 @@ class SearchViewModel @Inject constructor(
         searchType: EventManager.SearchType
     ) {
         eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
+    }
+
+    private fun sendSearchStoryResultEvent(
+        searchWord: String,
+        searchType: EventManager.SearchType
+    ) {
+        eventManager.searchStoryResultByZeroValueEvent(searchWord, searchType)
     }
 
     enum class SearchButtonMode {
