@@ -18,6 +18,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.*
 import kotlinx.coroutines.launch
@@ -39,6 +40,8 @@ class LoginViewModel @Inject constructor(
         private const val OTP_CODE_LENGTH = 6
 
         private const val SEND_OTP_CODE_LIMIT = 120 //2 minutes
+
+        var userRegisterStartTime: Long = 0
     }
 
 
@@ -183,6 +186,7 @@ class LoginViewModel @Inject constructor(
     fun showEnterPhoneNum() {
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
+        userRegisterStartTime = System.currentTimeMillis()
     }
 
     fun isDependentUsersState(): Boolean = currentState.value == LoginState.DEPENDENT_USERS_LOGIN
@@ -558,6 +562,7 @@ class LoginViewModel @Inject constructor(
             return
 
         sendUserInfoEvent()
+        sendFromEnterToFirstPlayDurationEvent()
         createChild()
     }
 
@@ -891,6 +896,12 @@ class LoginViewModel @Inject constructor(
 
     private fun sendWrongOrExpiredOTPCodeErrorEvent() {
         eventManager.wrongOrExpiredOTPCodeError()
+    }
+
+    private fun sendFromEnterToFirstPlayDurationEvent() {
+        eventManager.userRegisterDurationEvent(
+            calculateTimeDifference(userRegisterStartTime, System.currentTimeMillis())
+        )
     }
 
     fun sendOTPCodeAgainEvent() {
