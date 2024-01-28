@@ -37,6 +37,8 @@ class MainViewModel @Inject constructor(
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
         var selectedStoryModel: StoryModel? = null
+
+        var appStartTime: Long = 0
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -66,6 +68,8 @@ class MainViewModel @Inject constructor(
         isMute.value = isMusicMute()
         stories.value = mutableListOf()
         showPopUp.value = false
+
+        appStartTime = System.currentTimeMillis()
     }
 
     fun getProfile() {

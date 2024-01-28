@@ -100,6 +100,8 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY_ID = "story_extra_id"
         private const val EXTRA_GUEST_MODE = "story_extra_guest"
 
+        var isFirstPlay = true
+
         fun playStory(context: Context?, story: StoryModel, guestMode: Boolean = false) {
             context?.let {
                 val intent = Intent(context, SingleStoryActivity::class.java)
@@ -492,6 +494,10 @@ class SingleStoryActivity : BaseActivity() {
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
+        if (isFirstPlay){
+            viewModel.sendFromEnterToFirstPlayDurationEvent()
+            isFirstPlay = false
+        }
 
         val playStoryInBackgroundIntent =
             Intent(

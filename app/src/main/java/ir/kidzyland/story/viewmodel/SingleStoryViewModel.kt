@@ -20,9 +20,11 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.extension.toSeconds
+import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -412,6 +414,12 @@ class SingleStoryViewModel @Inject constructor(
                 it, story.value?.persianName.toString()
             )
         }
+    }
+
+    fun sendFromEnterToFirstPlayDurationEvent() {
+        eventManager.fromEnterToFirstPlayDurationEvent(
+            calculateTimeDifference(appStartTime, System.currentTimeMillis())
+        )
     }
 
     private fun sendPlayStoryErrorEvent() {

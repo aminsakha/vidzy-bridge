@@ -97,6 +97,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
         private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
+        private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION = "from_enter_to_first_play_duration"
+
+
 
         // Ad trace
 
@@ -170,6 +173,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
         private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
         private const val AD_TRACE_STORY_SLIDER_CHANGED_BY_USER = "nqlk0c"
+
+
+        private const val AD_TRACE_FROM_ENTER_TO_FIRST_PLAY_DURATION = ""
     }
 
     fun loginReasonOpen() {
@@ -856,6 +862,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         if (!BuildConfig.DEBUG) {
             firebaseAnalytics.logEvent(key, bundle)
         }
+    }
+
+    fun fromEnterToFirstPlayDurationEvent(duration: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :fromEnterToFirstPlayDurationEvent(), duration :$duration")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
+        }
+        sendFirebaseEvent(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
+        sendAdTraceEvent(AD_TRACE_FROM_ENTER_TO_FIRST_PLAY_DURATION, hashMap)
     }
 
     enum class DetailsPlace(val place: String) {
