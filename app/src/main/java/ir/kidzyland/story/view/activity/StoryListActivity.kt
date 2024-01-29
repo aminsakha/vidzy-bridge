@@ -577,7 +577,7 @@ class StoryListActivity : BaseActivity() {
                 (it as CollectionAdapter).selectSubTag(selectedPosition)
                 collections[selectedPosition].entityId.let { entityId ->
                     viewModel.selectNewCategories(
-                        categoryName ?: "دنباله\u200Cدارامون",
+                        if(categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
                         collectionId = collections[selectedPosition].entityId
                     )
                 }
