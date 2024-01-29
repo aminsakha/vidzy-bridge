@@ -73,6 +73,7 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
 import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
@@ -92,6 +93,7 @@ import java.util.Timer
 
 @AndroidEntryPoint
 class SingleStoryActivity : BaseActivity() {
+    override fun activityName(): String = "SingleStoryActivity"
 
     private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
@@ -678,6 +680,7 @@ class SingleStoryActivity : BaseActivity() {
                     onPositive = {
 
                         viewModel.startDownloadEvent()
+                        downloadStartTime = System.currentTimeMillis()
 
                         if (viewModel.getStoryAudioTitle().isEmpty()) {
                             downloadAndSaveStory()

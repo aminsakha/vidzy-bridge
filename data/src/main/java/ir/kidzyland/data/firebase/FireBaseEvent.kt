@@ -25,7 +25,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_PLAYER_BY_NOTIFICATION = "open_player_by_notification"
 
         private const val FIREBASE_PLAY_STORY_ERROR = "play_story_error"
-
         private const val FIREBASE_PLAY_STORY_SCREEN_TIME = "play_story_screen_time"
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
@@ -101,6 +100,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_USER_REGISTER_DURATION = "user_register_duration"
         private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
         private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
+        private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
 
 
 
@@ -182,6 +182,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_USER_REGISTER_DURATION = ""
         private const val AD_TRACE_STORY_REGISTER_DURATION = ""
         private const val AD_TRACE_STORY_PREPARATION_DURATION = ""
+        private const val AD_TRACE_DOWNLOAD_STORY_DURATION = ""
     }
 
     fun loginReasonOpen() {
@@ -456,18 +457,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
-    fun openHomePageScreenTimeEvent(screenTimeInMillis: Long) {
+    fun openHomePageScreenTimeEvent(time : String) {
         Logger.d(
             ANALYTICS_EVENTS,
-            " :openHomePageScreenTimeEvent(), screenTime = $screenTimeInMillis"
+            " :openHomePageScreenTimeEvent(), screenTime = $time"
         )
         val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.EXTEND_SESSION, screenTimeInMillis)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, time)
         }
         sendFirebaseEvent(FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME, bundle)
 
         val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.EXTEND_SESSION] = screenTimeInMillis.toString()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = time
         sendAdTraceEvent(AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME, hashMap)
     }
 
@@ -915,6 +916,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
         sendAdTraceEvent(AD_TRACE_STORY_REGISTER_DURATION, hashMap)
     }
+
     fun storyPreparationDurationEvent(duration: Int) {
         Logger.d(ANALYTICS_EVENTS, " :storyPreparationDurationEvent(), duration :$duration")
         val bundle = Bundle().apply {
@@ -925,6 +927,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
         sendAdTraceEvent(AD_TRACE_STORY_PREPARATION_DURATION, hashMap)
+    }
+
+    fun storyDownloadDurationEvent(duration: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :storyDownloadDurationEvent(), duration :$duration")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
+        }
+        sendFirebaseEvent(FIREBASE_DOWNLOAD_STORY_DURATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
+        sendAdTraceEvent(AD_TRACE_DOWNLOAD_STORY_DURATION, hashMap)
     }
 
     enum class DetailsPlace(val place: String) {

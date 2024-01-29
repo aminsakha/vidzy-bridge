@@ -52,6 +52,7 @@ class SingleStoryViewModel @Inject constructor(
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
     companion object{
+        var downloadStartTime: Long = 0
         var storyRegisterStartTime: Long = 0
         var newStoryPreparation = false
     }

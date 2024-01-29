@@ -17,6 +17,7 @@ import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
@@ -28,6 +29,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -36,7 +38,6 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import toDomain
 import java.io.File
 import javax.inject.Inject
 
@@ -250,6 +251,7 @@ class DownloadForegroundService : Service() {
     private fun onDownloadCompleted(story: SingleStory) {
         Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
         sendDownloadStoryDoneEvent(story)
+        sendStoryDownloadDurationEvent()
 
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
@@ -292,6 +294,15 @@ class DownloadForegroundService : Service() {
         story.persianName?.let {
             eventManager.downloadStoryErrorEvent(story.entityId, it)
         }
+    }
+
+    private fun sendStoryDownloadDurationEvent() {
+        eventManager.storyDownloadDurationEvent(
+            calculateTimeDifference(
+                SingleStoryViewModel.downloadStartTime,
+                System.currentTimeMillis()
+            )
+        )
     }
 
     private fun sendDownloadStoryDoneEvent(story: SingleStory) {
