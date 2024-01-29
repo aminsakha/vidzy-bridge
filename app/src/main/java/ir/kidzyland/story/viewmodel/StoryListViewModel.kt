@@ -81,6 +81,7 @@ class StoryListViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    sendOpenListPageErrorEvent()
                     when (result.error) {
                         is Error.NotFound -> storyListEmptyStateCause.postValue(EmptyStateCause.Data)
                         is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
