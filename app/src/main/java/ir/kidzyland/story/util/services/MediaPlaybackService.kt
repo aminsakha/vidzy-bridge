@@ -414,6 +414,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
+        eventManager.playStoryErrorEvent(entityId, storyName)
+
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
                 Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
@@ -442,8 +444,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
 
             else -> {
-                eventManager.playStoryErrorEvent(entityId, storyName)
-
                 //we use METADATA_KEY_YEAR for mediaSource error
                 metadataBuilder.putLong(
                     MediaMetadataCompat.METADATA_KEY_YEAR,
