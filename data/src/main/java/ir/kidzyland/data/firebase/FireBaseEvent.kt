@@ -20,6 +20,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         //play story
         private const val FIREBASE_PLAY_STORY = "play_story"
+        private const val FIREBASE_PLAYER_WENT_BACKGROUND = "player_went_background"
         private const val FIREBASE_OPEN_STORY_BY_STATION = "open_story_by_station"
         private const val FIREBASE_PLAY_STORY_BY_STATION = "play_story_by_station"
         private const val FIREBASE_OPEN_PLAYER_BY_NOTIFICATION = "open_player_by_notification"
@@ -105,8 +106,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
         // Ad trace
-
         private const val AD_TRACE_PLAY_STORY = "vr5xad"
+        private const val AD_TRACE_PLAYER_WENT_BACKGROUND = ""
         private const val AD_TRACE_OPEN_STORY_BY_STATION = "d53u6c"
         private const val AD_TRACE_PLAY_STORY_BY_STATION = "uzx6fy"
         private const val AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION = ""
@@ -624,6 +625,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :openFavePage()")
         sendFirebaseEvent(FIREBASE_OPEN_FAVE_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_FAVE_PAGE)
+    }
+
+    fun sendPlayerWentBackgroundEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground()")
+        sendFirebaseEvent(FIREBASE_PLAYER_WENT_BACKGROUND)
+        sendAdTraceEvent(AD_TRACE_PLAYER_WENT_BACKGROUND)
     }
 
     fun addFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {

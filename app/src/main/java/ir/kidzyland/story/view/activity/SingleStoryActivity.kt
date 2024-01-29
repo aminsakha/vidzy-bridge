@@ -497,7 +497,7 @@ class SingleStoryActivity : BaseActivity() {
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
-        if (isFirstPlay){
+        if (isFirstPlay) {
             viewModel.sendFromEnterToFirstPlayDurationEvent()
             isFirstPlay = false
         }
@@ -905,11 +905,31 @@ class SingleStoryActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         timerJob?.cancel()
+        playerWentBackground()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         mediaBrowser.disconnect()
+    }
+
+    private fun playerWentBackground() {
+
+        val playerWentBackgroundIntent =
+            Intent(
+                this@SingleStoryActivity,
+                MediaPlaybackService::class.java
+            )
+
+        playerWentBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYER_WENT_BACKGROUND,
+            true
+        )
+
+        ContextCompat.startForegroundService(
+            this@SingleStoryActivity,
+            playerWentBackgroundIntent
+        )
     }
 
     private fun initializeSliderItemsStartTimes(duration: Long) {
@@ -952,7 +972,7 @@ class SingleStoryActivity : BaseActivity() {
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
                                     initializeSliderItemsStartTimes(duration)
-                                    if (newStoryPreparation){
+                                    if (newStoryPreparation) {
                                         viewModel.sendStoryPreparationDurationEvent()
                                         newStoryPreparation = false
                                     }
