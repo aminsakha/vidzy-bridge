@@ -103,4 +103,8 @@ class FavouritesViewModel @Inject constructor(
 
     private fun isMusicMute(): Boolean =
         profileRepositoryUseCase.isMusicMute()
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

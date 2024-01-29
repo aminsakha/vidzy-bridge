@@ -13,6 +13,7 @@ import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,6 +22,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.gone
@@ -31,9 +33,12 @@ import ir.kidzyland.story.view.utils.extension.start
 import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
+    override fun activityName(): String = "SearchActivity"
 
     private val RQ_SPEECH_REC = 102
 
@@ -257,6 +262,11 @@ class SearchActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun showNoDataView() {

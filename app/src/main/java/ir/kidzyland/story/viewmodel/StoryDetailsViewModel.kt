@@ -178,4 +178,8 @@ class StoryDetailsViewModel @Inject constructor(
     fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
         eventManager.playStoryByStationEvent(title, stationType)
     }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

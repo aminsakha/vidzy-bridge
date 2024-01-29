@@ -40,6 +40,8 @@ import kotlinx.android.synthetic.main.widget_small_story.view.*
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    override fun activityName(): String = "MainActivity"
+
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
@@ -187,6 +189,8 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.checkForUpdate()
         loadData()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {

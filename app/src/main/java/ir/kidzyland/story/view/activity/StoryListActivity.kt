@@ -57,6 +57,7 @@ import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+    override fun activityName(): String = "StoryListActivity"
 
     companion object {
 
@@ -94,6 +95,7 @@ class StoryListActivity : BaseActivity() {
         ) {
             MusicManager.getInstance().muteMusic()
         }
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {

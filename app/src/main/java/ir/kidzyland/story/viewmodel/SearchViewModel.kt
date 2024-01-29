@@ -183,6 +183,10 @@ class SearchViewModel @Inject constructor(
         eventManager.searchStoryResultByZeroValueEvent(searchWord, searchType)
     }
 
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
+
     enum class SearchButtonMode {
         VOICE_READY,
         SEARCH_READY,

@@ -28,6 +28,8 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class DownloadActivity : BaseActivity() {
 
+    override fun activityName(): String = "DownloadActivity"
+
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
 
@@ -187,6 +189,7 @@ class DownloadActivity : BaseActivity() {
             (it as GridDownloadListAdapter).clear()
         }
         viewModel.resetData()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

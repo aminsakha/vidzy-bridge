@@ -47,6 +47,8 @@ import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
+    override fun activityName(): String = "LoginActivity"
+
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
@@ -278,6 +280,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onOTPReceived(otp: String?) {

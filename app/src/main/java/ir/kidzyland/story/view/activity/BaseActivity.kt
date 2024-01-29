@@ -17,7 +17,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
+abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
+
+    abstract fun activityName(): String
 
     private var loadingDialog: DialogFragment? = null
 

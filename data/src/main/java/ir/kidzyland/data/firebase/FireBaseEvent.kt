@@ -190,6 +190,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_OPEN)
     }
 
+    fun sendScreenViewEvent(screenName: String) {
+        Logger.d(ANALYTICS_EVENTS, " :sendScreenViewEvent() , screenName = $screenName")
+        if (!BuildConfig.DEBUG) {
+            val bundle = Bundle()
+            bundle.putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
+            bundle.putString(FirebaseAnalytics.Param.SCREEN_CLASS, screenName)
+            firebaseAnalytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle)
+        }
+    }
+
     fun loginAsDependentUser() {
         Logger.d(ANALYTICS_EVENTS, " :loginAsDependentUser()")
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)

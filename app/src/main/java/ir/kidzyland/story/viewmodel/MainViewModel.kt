@@ -364,4 +364,7 @@ class MainViewModel @Inject constructor(
     private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
         eventManager.removeFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)
     }
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

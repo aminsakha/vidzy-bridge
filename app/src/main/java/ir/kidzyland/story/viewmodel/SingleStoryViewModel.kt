@@ -606,4 +606,8 @@ class SingleStoryViewModel @Inject constructor(
     fun updateUserSliderTimerWaitingCount() {
         userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
     }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

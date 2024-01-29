@@ -459,4 +459,8 @@ class StoryListViewModel @Inject constructor(
     private fun sendArriveEndOfStoriesListEvent(category: String) {
         eventManager.arriveEndOfStoriesListEvent(category)
     }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

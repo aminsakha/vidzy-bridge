@@ -3,6 +3,7 @@ package ir.kidzyland.story.viewmodel
 import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.CrashRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import kotlinx.coroutines.CoroutineScope
@@ -11,7 +12,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: CrashRepositoryUseCase) :
+class CrashViewModel @Inject constructor(
+    private val crashRepositoryUseCase: CrashRepositoryUseCase,
+    private val eventManager: EventManager
+) :
     BaseViewModel() {
 
     fun setCrashData(title: String, stacktrace: String) {
@@ -46,5 +50,7 @@ class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: Cra
         }
     }
 
-
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

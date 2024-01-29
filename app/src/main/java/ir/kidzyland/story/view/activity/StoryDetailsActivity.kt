@@ -32,6 +32,7 @@ import java.net.URLEncoder
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
+    override fun activityName(): String = "StoryDetailsActivity"
 
     private lateinit var binding: ActivityStoryDetailsBinding
     private val viewModel: StoryDetailsViewModel by viewModels()
@@ -83,6 +84,8 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onPause() {

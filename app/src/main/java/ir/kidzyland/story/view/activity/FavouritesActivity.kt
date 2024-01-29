@@ -28,6 +28,8 @@ import ir.kidzyland.story.viewmodel.FavouritesViewModel
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
 
+    override fun activityName(): String = "FavouritesActivity"
+
     companion object {
         fun showFaves(context: Context) {
             context.startActivity(Intent(context, FavouritesActivity::class.java))
@@ -187,6 +189,7 @@ class FavouritesActivity : BaseActivity() {
             (it as GridFavListAdapter).clear()
         }
         viewModel.resetData()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

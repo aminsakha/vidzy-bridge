@@ -216,4 +216,8 @@ class ProfileViewModel @Inject constructor(
     private fun sendLogOutEvent() {
         eventManager.logOut()
     }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

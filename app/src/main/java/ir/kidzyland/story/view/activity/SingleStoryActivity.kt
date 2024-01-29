@@ -895,6 +895,8 @@ class SingleStoryActivity : BaseActivity() {
         }
         if (mediaBrowser.isConnected)
             startTimer()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onPause() {
