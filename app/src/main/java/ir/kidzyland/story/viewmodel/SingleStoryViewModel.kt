@@ -393,6 +393,8 @@ class SingleStoryViewModel @Inject constructor(
 
                 is Result.Error -> {
                     storyIsLoading.value = false
+                    registerStoryErrorEvent()
+
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
@@ -407,7 +409,6 @@ class SingleStoryViewModel @Inject constructor(
                         }
 
                         else -> {
-                            registerStoryErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             registerError.value = true
                         }
