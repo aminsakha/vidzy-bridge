@@ -73,6 +73,7 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
 import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
 import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
@@ -946,6 +947,10 @@ class SingleStoryActivity : BaseActivity() {
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
                                     initializeSliderItemsStartTimes(duration)
+                                    if (newStoryPreparation){
+                                        viewModel.sendStoryPreparationDurationEvent()
+                                        newStoryPreparation = false
+                                    }
                                 }
                             }
                         }

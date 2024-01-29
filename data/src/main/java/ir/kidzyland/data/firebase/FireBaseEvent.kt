@@ -99,6 +99,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION = "from_enter_to_first_play_duration"
         private const val FIREBASE_USER_REGISTER_DURATION = "user_register_duration"
+        private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
+        private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
 
 
 
@@ -178,6 +180,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         private const val AD_TRACE_FROM_ENTER_TO_FIRST_PLAY_DURATION = ""
         private const val AD_TRACE_USER_REGISTER_DURATION = ""
+        private const val AD_TRACE_STORY_REGISTER_DURATION = ""
+        private const val AD_TRACE_STORY_PREPARATION_DURATION = ""
     }
 
     fun loginReasonOpen() {
@@ -888,6 +892,29 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
         sendAdTraceEvent(AD_TRACE_USER_REGISTER_DURATION, hashMap)
+    }
+
+    fun storyRegisterDurationEvent(duration: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :storyRegisterDurationEvent(), duration :$duration")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
+        }
+        sendFirebaseEvent(FIREBASE_STORY_REGISTER_DURATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
+        sendAdTraceEvent(AD_TRACE_STORY_REGISTER_DURATION, hashMap)
+    }
+    fun storyPreparationDurationEvent(duration: Int) {
+        Logger.d(ANALYTICS_EVENTS, " :storyPreparationDurationEvent(), duration :$duration")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
+        }
+        sendFirebaseEvent(FIREBASE_STORY_PREPARATION_DURATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
+        sendAdTraceEvent(AD_TRACE_STORY_PREPARATION_DURATION, hashMap)
     }
 
     enum class DetailsPlace(val place: String) {

@@ -50,6 +50,11 @@ class SingleStoryViewModel @Inject constructor(
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+
+    companion object{
+        var storyRegisterStartTime: Long = 0
+        var newStoryPreparation = false
+    }
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
 
@@ -361,11 +366,17 @@ class SingleStoryViewModel @Inject constructor(
         viewModelScope.launch {
             storyIsLoading.value = true
             registerError.value = false
+
+            storyRegisterStartTime = System.currentTimeMillis()
+            newStoryPreparation = true
+
             delay(2000)
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     getSuggestedStories()
+                    sendStoryRegisterDurationEvent()
+
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
@@ -578,6 +589,18 @@ class SingleStoryViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun sendStoryRegisterDurationEvent() {
+        eventManager.storyRegisterDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
+    }
+
+    fun sendStoryPreparationDurationEvent() {
+        eventManager.storyPreparationDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
     }
 
     fun updateUserSliderTimerWaitingCount() {
