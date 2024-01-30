@@ -443,11 +443,20 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
             }
 
+            Constants.ERROR_CODE_NOTING_FETCH -> {
+                //we use METADATA_KEY_YEAR for mediaSource error
+                metadataBuilder.putLong(
+                    MediaMetadataCompat.METADATA_KEY_YEAR,
+                    Constants.ERROR_CODE_NOTING_FETCH.toLong()
+                )
+                mediaSession.setMetadata(metadataBuilder.build())
+            }
+
             else -> {
                 //we use METADATA_KEY_YEAR for mediaSource error
                 metadataBuilder.putLong(
                     MediaMetadataCompat.METADATA_KEY_YEAR,
-                    Constants.ERROR_NOTING_FETCH.toLong()
+                    0
                 )
                 mediaSession.setMetadata(metadataBuilder.build())
             }
