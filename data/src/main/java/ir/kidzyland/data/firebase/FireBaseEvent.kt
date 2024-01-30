@@ -102,6 +102,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
         private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
         private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
+        private const val FIREBASE_SHOW_STORY_TEXT = "firebase_show_story_text"
+        private const val FIREBASE_SHOW_STORY_INFO = "firebase_show_story_info"
 
 
 
@@ -184,6 +186,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_STORY_REGISTER_DURATION = ""
         private const val AD_TRACE_STORY_PREPARATION_DURATION = ""
         private const val AD_TRACE_DOWNLOAD_STORY_DURATION = ""
+        private const val AD_TRACE_SHOW_STORY_TEXT = ""
+        private const val AD_TRACE_SHOW_STORY_INFO = ""
     }
 
     fun loginReasonOpen() {
@@ -247,7 +251,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun emptyMobileNumberError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterMobileNumberError()")
+        Logger.d(ANALYTICS_EVENTS, " :emptyMobileNumberError()")
         sendFirebaseEvent(FIREBASE_EMPTY_MOBILE_NUMBER_ERROR)
         sendAdTraceEvent(AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR)
     }
@@ -795,6 +799,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :openDownloadPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_DOWNLOAD_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_DOWNLOAD_PAGE)
+    }
+
+    fun showStoryText() {
+        Logger.d(ANALYTICS_EVENTS, " :showStoryText()")
+        sendFirebaseEvent(FIREBASE_SHOW_STORY_TEXT)
+        sendAdTraceEvent(AD_TRACE_SHOW_STORY_TEXT)
+    }
+
+    fun showStoryInfo() {
+        Logger.d(ANALYTICS_EVENTS, " :showStoryInfo()")
+        sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO)
+        sendAdTraceEvent(AD_TRACE_SHOW_STORY_INFO)
     }
 
     fun startDownloadStoryEvent(entityId: Long, title: String) {

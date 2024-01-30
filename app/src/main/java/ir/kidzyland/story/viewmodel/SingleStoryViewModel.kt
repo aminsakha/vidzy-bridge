@@ -51,11 +51,12 @@ class SingleStoryViewModel @Inject constructor(
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
-    companion object{
+    companion object {
         var downloadStartTime: Long = 0
         var storyRegisterStartTime: Long = 0
         var newStoryPreparation = false
     }
+
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
 
@@ -607,6 +608,14 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateUserSliderTimerWaitingCount() {
         userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
+    }
+
+    fun sendShowStoryTextEvent() {
+        eventManager.showStoryText()
+    }
+
+    fun sendShowStoryInfoEvent() {
+        eventManager.showStoryInfo()
     }
 
     fun sendScreenViewEvent(activityName: String) {

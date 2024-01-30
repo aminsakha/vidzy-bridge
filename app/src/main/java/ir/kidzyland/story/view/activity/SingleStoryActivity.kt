@@ -296,10 +296,12 @@ class SingleStoryActivity : BaseActivity() {
 
             btnStoryText.setStoryClickListener {
                 showTextLayer(STORY_TEXT)
+                viewModel.sendShowStoryTextEvent()
             }
 
             btnStoryInfo.setStoryClickListener {
                 showTextLayer(STORY_INFO)
+                viewModel.sendShowStoryInfoEvent()
             }
 
             storyText.movementMethod = ScrollingMovementMethod()
