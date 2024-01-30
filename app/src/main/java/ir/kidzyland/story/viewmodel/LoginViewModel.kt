@@ -911,8 +911,4 @@ class LoginViewModel @Inject constructor(
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
     }
-
-    private fun sendUserBlockingMessageEvent() {
-        eventManager.userBlockingMessage()
-    }
 }
