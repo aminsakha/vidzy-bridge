@@ -108,6 +108,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
         // Ad trace
+
         private const val AD_TRACE_PLAY_STORY = "vr5xad"
         private const val AD_TRACE_PLAYER_WENT_BACKGROUND = "ulh5jl"
         private const val AD_TRACE_OPEN_STORY_BY_STATION = "d53u6c"

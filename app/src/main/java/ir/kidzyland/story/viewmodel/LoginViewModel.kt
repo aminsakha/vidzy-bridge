@@ -562,7 +562,6 @@ class LoginViewModel @Inject constructor(
             return
 
         sendUserInfoEvent()
-        sendUserRegisterDurationEvent()
         createChild()
     }
 
