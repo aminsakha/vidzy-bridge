@@ -398,10 +398,23 @@ class AuthDataSource @Inject constructor(
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
+            is NetworkResponse.ApiError ->{
+                eventManager.userLoginError()
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError ->{
+                eventManager.userLoginError()
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                eventManager.userLoginError()
+                Result.Error(Error.Internet)
+            }
+            else ->{
+                eventManager.userLoginError()
+                Result.Error(Error.Unknown)
+            }
         }
     }
 
@@ -430,10 +443,23 @@ class AuthDataSource @Inject constructor(
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
             }
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
+            is NetworkResponse.ApiError ->{
+                eventManager.userSignUpError()
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+
+            }
+            is NetworkResponse.AuthenticationError ->{
+                eventManager.userSignUpError()
+                Result.Error(Error.TokenExpired)
+            }
+            is NetworkResponse.NetworkError -> {
+                eventManager.userSignUpError()
+                Result.Error(Error.Internet)
+            }
+            else ->{
+                eventManager.userSignUpError()
+                Result.Error(Error.Unknown)
+            }
         }
     }
 

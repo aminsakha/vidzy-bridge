@@ -96,10 +96,6 @@ class FavouritesViewModel @Inject constructor(
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
-    fun openStoryFromFavoritePage(entityId: Long, title: String) {
-        eventManager.openStoryFromFavoritePage(entityId, title)
-    }
-
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
         profileRepositoryUseCase.setMusicMute(mute)
@@ -107,4 +103,8 @@ class FavouritesViewModel @Inject constructor(
 
     private fun isMusicMute(): Boolean =
         profileRepositoryUseCase.isMusicMute()
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

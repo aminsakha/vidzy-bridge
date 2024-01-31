@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.os.IBinder
 import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
@@ -47,6 +48,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MO
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -77,6 +79,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
+    private var countDownTimer: CountDownTimer? = null
 
     private var storyName = ""
     private var entityId = 0L
@@ -411,6 +414,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
+        eventManager.playStoryErrorEvent(entityId, storyName)
+
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
                 Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
@@ -438,13 +443,20 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
             }
 
-            else -> {
-                eventManager.playStoryErrorEvent(entityId, storyName)
-
+            Constants.ERROR_CODE_NOTING_FETCH -> {
                 //we use METADATA_KEY_YEAR for mediaSource error
                 metadataBuilder.putLong(
                     MediaMetadataCompat.METADATA_KEY_YEAR,
-                    Constants.ERROR_NOTING_FETCH.toLong()
+                    Constants.ERROR_CODE_NOTING_FETCH.toLong()
+                )
+                mediaSession.setMetadata(metadataBuilder.build())
+            }
+
+            else -> {
+                //we use METADATA_KEY_YEAR for mediaSource error
+                metadataBuilder.putLong(
+                    MediaMetadataCompat.METADATA_KEY_YEAR,
+                    0
                 )
                 mediaSession.setMetadata(metadataBuilder.build())
             }
@@ -477,6 +489,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
         intent?.let {
+            if (it.getBooleanExtra(PLAYER_WENT_BACKGROUND, false)) {
+                startWentBackgroundTimer()
+            }
+
             if (it.getStringExtra(PLAYBACK_STORY_NAME).toString() != "null") {
                 storyName = it.getStringExtra(PLAYBACK_STORY_NAME).toString()
                 entityId = it.getLongExtra(PLAYBACK_STORY_ENTITY_ID, 0)
@@ -496,6 +512,27 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
 
         return START_NOT_STICKY
+    }
+
+    private fun startWentBackgroundTimer() {
+        countDownTimer?.cancel()
+        Log.i("TIMER", "Starting timer...")
+        countDownTimer = object : CountDownTimer(10000, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+                Log.i("TIMER", "Countdown seconds remaining: " + millisUntilFinished / 1000)
+            }
+
+            override fun onFinish() {
+                Log.i("TIMER", "Timer finished")
+                if (storyPlayer?.isPlaying == true)
+                    eventManager.sendPlayerWentBackgroundEvent()
+                else
+                    Log.i("TIMER", "Player is not Playing")
+
+                countDownTimer?.cancel()
+            }
+        }
+        countDownTimer?.start()
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -558,6 +595,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         mediaSession.release()
         storyPlayer?.stop(true)
         storyPlayer?.release()
+        countDownTimer?.cancel()
 
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)

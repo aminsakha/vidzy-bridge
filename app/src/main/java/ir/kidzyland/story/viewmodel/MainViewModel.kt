@@ -16,6 +16,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.getCurrentTime
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -37,6 +38,8 @@ class MainViewModel @Inject constructor(
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
         var selectedStoryModel: StoryModel? = null
+
+        var appStartTime: Long = 0
     }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -50,8 +53,6 @@ class MainViewModel @Inject constructor(
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
     var selectedStory: StoryModel? = null
-    private var timeStart = 0L
-    private var timeEnd = 0L
 
     var runAnimateForFirstTime = true
     var touchScreenForFirstTime = false
@@ -62,10 +63,13 @@ class MainViewModel @Inject constructor(
     fun isStoriesLoaded() = !stories.value.isNullOrEmpty()
 
     init {
-        timeStart = System.currentTimeMillis()
+        sendOpenHomePageScreenTimeEvent(getCurrentTime())
+
         isMute.value = isMusicMute()
         stories.value = mutableListOf()
         showPopUp.value = false
+
+        appStartTime = System.currentTimeMillis()
     }
 
     fun getProfile() {
@@ -100,8 +104,6 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getHomePageStories()) {
                 is Result.Success -> {
-                    timeEnd = System.currentTimeMillis()
-                    sendOpenHomePageScreenTimeEvent(timeEnd - timeStart)
                     if (!result.data.isNullOrEmpty()) {
                         stories.value = result.data.map { it.toPresentation() }.sortedByDescending {
                             it.tags?.contains(NEW_TAG)
@@ -270,15 +272,19 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnShare(persianName, entityId)
     }
 
-    fun sendOpenStoryFromHomePageEvent(entityId: Long, persianName: String) {
-        eventManager.openStoryFromHomePageEvent(entityId, persianName)
+    fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.openStoryByStationEvent(title, stationType)
+    }
+
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
     }
 
     private fun sendOpenHomePageErrorEvent() {
         eventManager.openHomePageErrorEvent()
     }
 
-    private fun sendOpenHomePageScreenTimeEvent(screenTime: Long) {
+    private fun sendOpenHomePageScreenTimeEvent(screenTime: String) {
         eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
@@ -329,8 +335,12 @@ class MainViewModel @Inject constructor(
         eventManager.guestOpenLoginPageFromStoryEvent(entityId, title)
     }
 
-    fun sendGuestClickOnStoryEvent(entityId: Long, title: String) {
-        eventManager.guestClickOnStoryEvent(entityId, title)
+    fun sendOpenStoryAsGuestEvent(entityId: Long, title: String) {
+        eventManager.openStoryAsGuestEvent(entityId, title)
+    }
+
+    fun sendOpenPlayerByNotificationEvent() {
+        eventManager.openPlayerByNotification()
     }
 
     private fun setMusicMute(mute: Boolean) {
@@ -351,5 +361,8 @@ class MainViewModel @Inject constructor(
 
     private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
         eventManager.removeFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)
+    }
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
     }
 }

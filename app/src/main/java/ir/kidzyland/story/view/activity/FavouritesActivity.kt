@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -26,6 +27,8 @@ import ir.kidzyland.story.viewmodel.FavouritesViewModel
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
+
+    override fun activityName(): String = "FavouritesActivity"
 
     companion object {
         fun showFaves(context: Context) {
@@ -63,11 +66,11 @@ class FavouritesActivity : BaseActivity() {
                 )) / rowCount
             favouritesList.adapter =
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    viewModel.openStoryFromFavoritePage(story.entityId, story.persianName ?: "")
 
                     StoryDetailsActivity.showStory(
                         this@FavouritesActivity,
-                        story.entityId
+                        story.entityId,
+                        EventManager.StoryStationType.FROM_FAV_ACTIVITY
                     )
                 })
 
@@ -186,6 +189,7 @@ class FavouritesActivity : BaseActivity() {
             (it as GridFavListAdapter).clear()
         }
         viewModel.resetData()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

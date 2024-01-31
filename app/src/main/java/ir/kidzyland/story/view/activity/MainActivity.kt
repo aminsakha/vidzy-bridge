@@ -15,6 +15,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -39,6 +40,8 @@ import kotlinx.android.synthetic.main.widget_small_story.view.*
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    override fun activityName(): String = "MainActivity"
+
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
@@ -46,9 +49,14 @@ class MainActivity : BaseActivity() {
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
+        onPlayClick: (Long, String) -> Unit,
         closeDialogWhenClickOutside: Boolean
     ) {
+
+        viewModel.sendOpenStoryByStationEvent(
+            storyModel.persianName ?: "",
+            EventManager.StoryStationType.FROM_HOME_ACTIVITY_DETAIL
+        )
         storyDetailsDialog?.dismiss()
         storyDetailsDialog = DialogManager.showStoryDetailsDialog(
             this,
@@ -58,7 +66,7 @@ class MainActivity : BaseActivity() {
             isDownloaded,
             onFavClick,
             onShareClick,
-            onOpenClick,
+            onPlayClick,
             closeDialogWhenClickOutside = closeDialogWhenClickOutside
         )
     }
@@ -104,6 +112,7 @@ class MainActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
+                viewModel.sendOpenPlayerByNotificationEvent()
                 SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
             }
         }
@@ -128,7 +137,11 @@ class MainActivity : BaseActivity() {
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                        )
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -176,6 +189,8 @@ class MainActivity : BaseActivity() {
         viewModel.getProfile()
         viewModel.checkForUpdate()
         loadData()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {
@@ -372,7 +387,7 @@ class MainActivity : BaseActivity() {
 
                 if (!viewModel.isLoggedIn()) {
                     viewModel.selectedStory!!.persianName?.let {
-                        viewModel.sendGuestClickOnStoryEvent(
+                        viewModel.sendOpenStoryAsGuestEvent(
                             viewModel.selectedStory!!.entityId,
                             it
                         )
@@ -392,10 +407,14 @@ class MainActivity : BaseActivity() {
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)
 
-                    }, onOpenClick = { entityId, title ->
-                        if (viewModel.isLoggedIn())
-                            viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
-                        else
+                    }, onPlayClick = { entityId, title ->
+
+                        viewModel.sendPlayStoryByStationEvent(
+                            title,
+                            EventManager.StoryStationType.FROM_HOME_ACTIVITY_DETAIL
+                        )
+
+                        if (!viewModel.isLoggedIn())
                             viewModel.sendGuestOpenLoginPageFromStoryEvent(entityId, title)
                     },
                     closeDialogWhenClickOutside = true

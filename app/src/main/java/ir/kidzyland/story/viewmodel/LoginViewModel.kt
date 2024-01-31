@@ -18,6 +18,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.*
 import kotlinx.coroutines.launch
@@ -39,6 +40,8 @@ class LoginViewModel @Inject constructor(
         private const val OTP_CODE_LENGTH = 6
 
         private const val SEND_OTP_CODE_LIMIT = 120 //2 minutes
+
+        var userRegisterStartTime: Long = 0
     }
 
 
@@ -183,6 +186,7 @@ class LoginViewModel @Inject constructor(
     fun showEnterPhoneNum() {
         secondsToSendCodeAgain = 0
         changeLoginState(LoginState.ENTER_PHONE_NUM)
+        userRegisterStartTime = System.currentTimeMillis()
     }
 
     fun isDependentUsersState(): Boolean = currentState.value == LoginState.DEPENDENT_USERS_LOGIN
@@ -230,6 +234,8 @@ class LoginViewModel @Inject constructor(
     }
 
     fun backToTheLastState() {
+        if (currentState.value == LoginState.ENTER_PHONE_NUM)
+            sendBackPressedOnMobileEntryPageEvent()
         isUserExists = false
         secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
@@ -247,16 +253,24 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
+                sendEmptyMobileNumberErrorEvent()
             }
+
             !mobileNumber.startsWith("09") -> {
                 errorEvent.value = R.string.login_mobile_error_without_zero.toErrorEvent()
+                sendEnterMobileNumberWith09ErrorEvent()
             }
+
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {
                 errorEvent.value = R.string.login_mobile_error_short.toErrorEvent()
+                sendEnterCompleteMobileNumberErrorEvent()
             }
+
             !mobileNumber.onlyContainNumber() -> {
                 errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
+                sendLetterInMobileNumberErrorEvent()
             }
+
             else -> {
                 mobileError.value = false
                 return true
@@ -272,9 +286,11 @@ class LoginViewModel @Inject constructor(
             TextUtils.isEmpty(nickname.value) -> {
                 errorEvent.value = R.string.login_username_error_empty.toErrorEvent()
             }
+
             nickname.value!!.length < USERNAME_MIN_LENGTH -> {
                 errorEvent.value = R.string.login_username_error_short.toErrorEvent()
             }
+
             else -> {
                 usernameError.value = false
                 return true
@@ -288,6 +304,7 @@ class LoginViewModel @Inject constructor(
     private fun isUserAgeValid(): Boolean {
         if (userAge == 0) {
             errorEvent.value = R.string.login_user_age_error.toErrorEvent()
+            sendEmptyAgeErrorEvent()
             return false
         }
         return true
@@ -335,6 +352,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.TestUser) {
                         // show successful login
@@ -373,6 +391,7 @@ class LoginViewModel @Inject constructor(
                         showDependentUsersLogin()
                     }
                 }
+
                 is Result.Error -> {
                     when (result.error) {
                         is Error.TestUser -> {
@@ -380,10 +399,12 @@ class LoginViewModel @Inject constructor(
                             stopLoading()
                             showSuccessLogin()
                         }
+
                         is Error.UpgradeRequiredClient -> {
                             childLoginProcess = true
                             requestForOtpForParent()
                         }
+
                         else -> {
                             errorEvent.value = result.error.toEvent()
                         }
@@ -412,6 +433,7 @@ class LoginViewModel @Inject constructor(
                     }
                     resetAndStartTimer()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -427,6 +449,7 @@ class LoginViewModel @Inject constructor(
                 true -> {
                     ""
                 }
+
                 else -> {
                     username
                 }
@@ -446,6 +469,7 @@ class LoginViewModel @Inject constructor(
                     }
                     resetAndStartTimer()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -472,9 +496,11 @@ class LoginViewModel @Inject constructor(
                     idToken = result.data.idToken
                     getMyChildren()
                 }
+
                 is Result.Error -> {
                     stopLoading()
                     errorEvent.value = result.error.toEvent()
+                    sendWrongOrExpiredOTPCodeErrorEvent()
                 }
             }
         }
@@ -503,8 +529,10 @@ class LoginViewModel @Inject constructor(
                     getTokenEvent()
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
+                    sendWrongOrExpiredOTPCodeErrorEvent()
                 }
             }
             stopLoading()
@@ -516,6 +544,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            sendEmptyNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -540,6 +569,7 @@ class LoginViewModel @Inject constructor(
         val newName = nickname.value.toString()
         if (!isNameOk(newName)) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
+            sendEmptyNameErrorEvent()
             return
         } else if (newName.onlyContainNumber()) {
             errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
@@ -581,9 +611,15 @@ class LoginViewModel @Inject constructor(
                 )) {
                 is Result.Success -> {
                     showSuccessLogin()
+                    sendRegisteredChildAgeEvent(userAge.toString())
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
+
+                    if (result.error.toString().contains("برای ثبت بیش از 2 فرزند")) {
+                        sendMoreThanTwoChildrenLimitEvent()
+                    }
                 }
             }
             stopLoading()
@@ -605,6 +641,7 @@ class LoginViewModel @Inject constructor(
                     getTokenEvent()
                     showSuccessLogin()
                 }
+
                 is Result.Error -> {
                     errorEvent.value = result.error.toEvent()
                 }
@@ -647,10 +684,14 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(otpCode) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
+                sendEmptyOTPCodeErrorEvent()
             }
+
             otpCode.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
+                sendEnterCompleteOTPCodeErrorEvent()
             }
+
             else -> {
                 return true
             }
@@ -730,15 +771,12 @@ class LoginViewModel @Inject constructor(
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList
                 }
+
                 else -> {
                     avatars.value = arrayListOf()
                 }
             }
         }
-    }
-
-    fun getGuestPlayLimitCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayLimitCount()
     }
 
     fun getGuestPlayRemainCount(): Int {
@@ -767,8 +805,8 @@ class LoginViewModel @Inject constructor(
         eventManager.sendMobileNumber()
     }
 
-    fun selectUserFromList() {
-        eventManager.selectUserFromList()
+    fun selectChildToLogin() {
+        eventManager.selectChildToLoginEvent()
     }
 
     private fun sendOtpCodeEvent() {
@@ -783,16 +821,93 @@ class LoginViewModel @Inject constructor(
         eventManager.sendUserInfo()
     }
 
-    fun sendLoginReasonDismissedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+    fun sendLoginReasonDismissedEvent(
+        remainingFreeStory: Int,
+        entityId: Long = 0,
+        title: String = ""
+    ) {
         eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
 
-    fun sendGoToPlayStoryAsGuestEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
-        eventManager.openStoryAsGuestClicked(remainingFreeStory, entityId, title)
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
     }
 
-    fun sendLoginReasonRegisterClickedEvent(remainingFreeStory: Int,entityId: Long = 0, title: String = "") {
+    fun sendLoginReasonOpenEvent() {
+        eventManager.loginReasonOpen()
+    }
+
+    fun sendLoginReasonRegisterClickedEvent(
+        remainingFreeStory: Int,
+        entityId: Long = 0,
+        title: String = ""
+    ) {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }
 
+    private fun sendRegisteredChildAgeEvent(age: String) {
+        eventManager.registeredChildAge(age)
+    }
+
+    fun sendGuestWantToPlayMoreFreeStoryEvent() {
+        eventManager.guestWantToPlayMoreFreeStoryEvent()
+    }
+
+    private fun sendEmptyNameErrorEvent() {
+        eventManager.emptyNameError()
+    }
+
+    private fun sendEmptyAgeErrorEvent() {
+        eventManager.emptyAgeError()
+    }
+
+    private fun sendMoreThanTwoChildrenLimitEvent() {
+        eventManager.moreThanTwoChildrenLimit()
+    }
+
+    private fun sendEmptyMobileNumberErrorEvent() {
+        eventManager.emptyMobileNumberError()
+    }
+
+    private fun sendEnterCompleteMobileNumberErrorEvent() {
+        eventManager.enterCompleteMobileNumberError()
+    }
+
+    private fun sendEnterMobileNumberWith09ErrorEvent() {
+        eventManager.enterMobileNumberWith09Error()
+    }
+
+    private fun sendLetterInMobileNumberErrorEvent() {
+        eventManager.letterInMobileNumberError()
+    }
+
+    private fun sendBackPressedOnMobileEntryPageEvent() {
+        eventManager.backPressedOnMobileEntryPage()
+    }
+
+    private fun sendEmptyOTPCodeErrorEvent() {
+        eventManager.emptyOTPCodeError()
+    }
+
+    private fun sendEnterCompleteOTPCodeErrorEvent() {
+        eventManager.enterCompleteOTPCodeError()
+    }
+
+    private fun sendWrongOrExpiredOTPCodeErrorEvent() {
+        eventManager.wrongOrExpiredOTPCodeError()
+    }
+
+    private fun sendUserRegisterDurationEvent() {
+        eventManager.userRegisterDurationEvent(
+            calculateTimeDifference(userRegisterStartTime, System.currentTimeMillis())
+        )
+    }
+
+    fun sendOTPCodeAgainEvent() {
+        eventManager.sendOTPCodeAgain()
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

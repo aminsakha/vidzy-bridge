@@ -14,6 +14,7 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
@@ -45,6 +46,8 @@ import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
+
+    override fun activityName(): String = "LoginActivity"
 
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
@@ -135,23 +138,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-            if (viewModel.isGuestAllowedToPlayStory()) {
 
-                val text = getString(
-                    R.string.login_guest_play_remain_count,
-                    viewModel.getGuestPlayRemainCount().toString()
-                )
-                val content = SpannableString(text)
-                content.setSpan(UnderlineSpan(), 0, content.length, 0)
-                gustPlayStoryRemainCount.text = content
+            val text = getString(
+                R.string.login_guest_play_remain_count,
+                viewModel.getGuestPlayRemainCount().toString()
+            )
+            val content = SpannableString(text)
+            content.setSpan(UnderlineSpan(), 0, content.length, 0)
+            gustPlayStoryRemainCount.text = content
 
-                gustPlayStoryRemainCount.setStoryClickListener {
+            gustPlayStoryRemainCount.setStoryClickListener {
 
-                    viewModel.sendGoToPlayStoryAsGuestEvent(
-                        viewModel.getGuestPlayRemainCount(),
-                        getGustStoryId(),
-                        getGustStoryTitle()
-                    )
+                if (viewModel.isGuestAllowedToPlayStory()) {
 
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
@@ -159,6 +157,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             viewModel.storyModel!!,
                             true
                         )
+                        sendPlayEvent()
 
                     } else if (viewModel.storyId != null) {
                         SingleStoryActivity.playStory(
@@ -166,14 +165,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             viewModel.storyId!!,
                             true
                         )
+                        sendPlayEvent()
                     }
                     finish()
+                } else {
+                    viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
+                    this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
                 }
-
-            } else {
-                gustPlayStoryRemainCount.hide()
             }
         }
+    }
+
+    private fun sendPlayEvent() {
+        viewModel.sendPlayStoryByStationEvent(
+            getGustStoryTitle(),
+            EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
+        )
     }
 
     private fun handleIntentData() {
@@ -245,7 +252,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.reasonText.observe(this) { loginReasonText ->
             if (!TextUtils.isEmpty(loginReasonText)) {
                 reasonText.text = loginReasonText.htmlToString()
-            }else{
+            } else {
                 reasonText.text = getString(R.string.login_reason_text)
             }
         }
@@ -273,6 +280,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onOTPReceived(otp: String?) {
@@ -305,6 +318,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun showLoginInfo() {
         binding.apply {
             loginInfoParent.show()
+            viewModel.sendLoginReasonOpenEvent()
         }
     }
 

@@ -43,12 +43,11 @@ class SearchViewModel @Inject constructor(
         searchButtonMode.value = SearchButtonMode.VOICE_READY
     }
 
-    fun sendOpenStoryFromSearchPageEvent(entityId: Long, title: String) {
-        eventManager.openStoryFromSearchPageEvent(entityId, title)
-    }
-
     fun sendOpenSearchPage() {
         eventManager.openSearchPage()
+    }
+    fun sendClickOnVoiceSearchEvent() {
+        eventManager.clickOnVoiceSearch()
     }
 
     fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty() //2
@@ -96,11 +95,18 @@ class SearchViewModel @Inject constructor(
                 storyRepositoryUseCase.searchForStory(page = pageNum, searchKeyword)
                     .also {
                         stopLoading()
-                       searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
                     }) {
                 is Result.Success -> {
                     if (pageNum == 1) {
-                        sendSearchStoryResultEvent(searchKeyword, response.data.size, searchType)
+                        if (response.data.isEmpty())
+                            sendSearchStoryResultEvent(searchKeyword, searchType)
+                        else
+                            sendSearchStoryResultEvent(
+                                searchKeyword,
+                                response.data.size,
+                                searchType
+                            )
                     }
                     if (response.data.isNullOrEmpty()) {
                         // show noData
@@ -116,6 +122,7 @@ class SearchViewModel @Inject constructor(
                         pageNum += 1
                     }
                 }
+
                 is Result.Error -> {
                     getSuggestedStories()
                     hasMoreStories = false
@@ -141,6 +148,7 @@ class SearchViewModel @Inject constructor(
                         storiesUpdated.value = suggestedStories
                     }
                 }
+
                 is Result.Error -> {
                     handleError(result.error)
                 }
@@ -168,8 +176,15 @@ class SearchViewModel @Inject constructor(
         eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
     }
 
-    fun sendOpenSuggestedStoryFromSearchPage(entityId: Long, title: String) {
-        eventManager.openSuggestedStoryFromSearchPage(entityId, title)
+    private fun sendSearchStoryResultEvent(
+        searchWord: String,
+        searchType: EventManager.SearchType
+    ) {
+        eventManager.searchStoryResultByZeroValueEvent(searchWord, searchType)
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
     }
 
     enum class SearchButtonMode {

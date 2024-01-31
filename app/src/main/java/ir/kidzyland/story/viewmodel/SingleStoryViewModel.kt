@@ -20,9 +20,11 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.extension.toSeconds
+import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -48,6 +50,13 @@ class SingleStoryViewModel @Inject constructor(
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+
+    companion object {
+        var downloadStartTime: Long = 0
+        var storyRegisterStartTime: Long = 0
+        var newStoryPreparation = false
+    }
+
     fun storyModelIsInitialized() = ::storyModel.isInitialized
 
 
@@ -195,7 +204,6 @@ class SingleStoryViewModel @Inject constructor(
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-            playDownloadStoryEvent()
         } else registerStory(storyModel.entityId, resetPlayer)
     }
 
@@ -360,11 +368,17 @@ class SingleStoryViewModel @Inject constructor(
         viewModelScope.launch {
             storyIsLoading.value = true
             registerError.value = false
+
+            storyRegisterStartTime = System.currentTimeMillis()
+            newStoryPreparation = true
+
             delay(2000)
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     getSuggestedStories()
+                    sendStoryRegisterDurationEvent()
+
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
@@ -380,6 +394,8 @@ class SingleStoryViewModel @Inject constructor(
 
                 is Result.Error -> {
                     storyIsLoading.value = false
+                    registerStoryErrorEvent()
+
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
@@ -394,7 +410,6 @@ class SingleStoryViewModel @Inject constructor(
                         }
 
                         else -> {
-                            registerStoryErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             registerError.value = true
                         }
@@ -413,6 +428,12 @@ class SingleStoryViewModel @Inject constructor(
                 it, story.value?.persianName.toString()
             )
         }
+    }
+
+    fun sendFromEnterToFirstPlayDurationEvent() {
+        eventManager.fromEnterToFirstPlayDurationEvent(
+            calculateTimeDifference(appStartTime, System.currentTimeMillis())
+        )
     }
 
     private fun sendPlayStoryErrorEvent() {
@@ -434,21 +455,13 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun clickOnSuggestedStoryEvent(entityId: Long, title: String) {
-        eventManager.clickOnSuggestedStoryInPlayer(entityId, title)
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
     }
 
     fun startDownloadEvent() {
         storyModel.persianName?.let {
             eventManager.startDownloadStoryEvent(
-                storyModel.entityId, it
-            )
-        }
-    }
-
-    private fun playDownloadStoryEvent() {
-        storyModel.persianName?.let {
-            eventManager.playDownloadStoryEvent(
                 storyModel.entityId, it
             )
         }
@@ -467,24 +480,12 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
 
-    fun sendPlayStoryPerSSOIDEvent() {
-        if (isLoggedIn()) story.value?.entityId?.let {
-            eventManager.playStoryPerSSOIDEvent(
-                ssoId, story.value?.persianName.toString()
-            )
-        }
-    }
-
     fun sendUserChangedStorySliderEvent() {
         story.value?.entityId?.let {
             eventManager.userChangedStorySliderEvent(
                 ssoId, story.value?.persianName.toString()
             )
         }
-    }
-
-    private fun sendStoryEndedEvent(entityId: Long, title: String) {
-        eventManager.storyEndedEvent(entityId, title)
     }
 
     fun canPlayStory(): Boolean {
@@ -593,7 +594,31 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
+    private fun sendStoryRegisterDurationEvent() {
+        eventManager.storyRegisterDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
+    }
+
+    fun sendStoryPreparationDurationEvent() {
+        eventManager.storyPreparationDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
+    }
+
     fun updateUserSliderTimerWaitingCount() {
         userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
+    }
+
+    fun sendShowStoryTextEvent() {
+        eventManager.showStoryText()
+    }
+
+    fun sendShowStoryInfoEvent() {
+        eventManager.showStoryInfo()
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
     }
 }

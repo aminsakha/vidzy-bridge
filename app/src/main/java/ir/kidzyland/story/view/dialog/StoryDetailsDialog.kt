@@ -31,7 +31,7 @@ class StoryDetailsDialog : BaseDialog() {
 
     private var onFavClick: ((Long) -> Unit)? = null
     private var onShareClick: ((Long, String) -> Unit)? = null
-    private var onOpenClick: ((Long, String) -> Unit)? = null
+    private var onPlayClick: ((Long, String) -> Unit)? = null
     private var isFav: Boolean = false
     private var isDownloaded: Boolean = false
     private var storyModel: StoryModel? = null
@@ -46,7 +46,7 @@ class StoryDetailsDialog : BaseDialog() {
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
+        onPlayClick: (Long, String) -> Unit,
         isLogin: Boolean,
         closeDialogWhenClickOutside: Boolean
     ): StoryDetailsDialog {
@@ -56,7 +56,7 @@ class StoryDetailsDialog : BaseDialog() {
         this.isDownloaded = isDownloaded
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
-        this.onOpenClick = onOpenClick
+        this.onPlayClick = onPlayClick
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
 
         return this
@@ -119,7 +119,7 @@ class StoryDetailsDialog : BaseDialog() {
                     btnOpenStoryClicked = true
 
                     storyModel?.let { story ->
-                        onOpenClick?.invoke(story.entityId, story.persianName.toString())
+                        onPlayClick?.invoke(story.entityId, story.persianName.toString())
 
                         lifecycleScope.launch {
                             MusicManager.getInstance().stopStoryTitleSound(false)
@@ -238,5 +238,4 @@ class StoryDetailsDialog : BaseDialog() {
             }
         }
     }
-
 }

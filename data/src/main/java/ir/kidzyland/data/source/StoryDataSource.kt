@@ -43,18 +43,6 @@ class StoryDataSource @Inject constructor(
         return storyPreferences.getGustPlayRemainCount()
     }
 
-    fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
-
-    fun setGuestPlayedStoryCount(count: Int) {
-        storyPreferences.gustPlayedStoryCount = count
-    }
-
-    fun getGuestPlayLimitCount(): Int = storyPreferences.gustPlayLimitCount
-
-    fun setGuestPlayLimitCount(count: Int) {
-        storyPreferences.gustPlayLimitCount = count
-    }
-
     /**
      * Get Stories list page by page
      * @param page page number

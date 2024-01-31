@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
 class SplashActivity : BaseActivity() {
+    override fun activityName(): String = "SplashActivity"
 
     private lateinit var binding: ActivitySplashBinding
     private val viewModel: SplashViewModel by viewModels()
@@ -40,6 +41,7 @@ class SplashActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         initViews()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onStop() {

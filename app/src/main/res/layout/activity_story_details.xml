@@ -92,7 +92,7 @@
 
     <!-- open story button-->
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bgOpenStory"
+        android:id="@+id/bgPlayStory"
         android:layout_width="@dimen/story_details_dialog_open_story"
         android:layout_height="@dimen/story_details_dialog_open_story"
         app:layout_constraintEnd_toEndOf="parent"
@@ -102,15 +102,15 @@
         app:srcCompat="@drawable/bg_open_story_button_white" />
 
     <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnOpenStory"
+        android:id="@+id/btnPlayStory"
         style="@style/ImageButton.Big"
         android:padding="0dp"
         android:layout_marginTop="4dp"
         app:ib_icon="@drawable/ic_play_story"
-        app:layout_constraintBottom_toBottomOf="@+id/bgOpenStory"
-        app:layout_constraintEnd_toEndOf="@+id/bgOpenStory"
-        app:layout_constraintStart_toStartOf="@+id/bgOpenStory"
-        app:layout_constraintTop_toTopOf="@+id/bgOpenStory" />
+        app:layout_constraintBottom_toBottomOf="@+id/bgPlayStory"
+        app:layout_constraintEnd_toEndOf="@+id/bgPlayStory"
+        app:layout_constraintStart_toStartOf="@+id/bgPlayStory"
+        app:layout_constraintTop_toTopOf="@+id/bgPlayStory" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"

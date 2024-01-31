@@ -14,6 +14,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -56,6 +57,7 @@ import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+    override fun activityName(): String = "StoryListActivity"
 
     companion object {
 
@@ -93,6 +95,7 @@ class StoryListActivity : BaseActivity() {
         ) {
             MusicManager.getInstance().muteMusic()
         }
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {
@@ -131,6 +134,7 @@ class StoryListActivity : BaseActivity() {
         }
 
         btnSearch.setStoryClickListener {
+            viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
 
@@ -249,7 +253,8 @@ class StoryListActivity : BaseActivity() {
                     //viewModel.sendClickOnStory(story.title)
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
-                        story.entityId
+                        story.entityId,
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                     )
                 })
 
@@ -408,7 +413,11 @@ class StoryListActivity : BaseActivity() {
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                        )
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -476,7 +485,11 @@ class StoryListActivity : BaseActivity() {
         } else if (!banner?.productIds.isNullOrEmpty()) {
             showLoading()
             banner?.productIds?.first()?.toLong()?.let {
-                StoryDetailsActivity.showStory(this, it)
+                StoryDetailsActivity.showStory(
+                    this,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                )
             }.also {
                 hideLoading()
             }
@@ -564,7 +577,7 @@ class StoryListActivity : BaseActivity() {
                 (it as CollectionAdapter).selectSubTag(selectedPosition)
                 collections[selectedPosition].entityId.let { entityId ->
                     viewModel.selectNewCategories(
-                        categoryName ?: "دنباله\u200Cدارامون",
+                        if(categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
                         collectionId = collections[selectedPosition].entityId
                     )
                 }

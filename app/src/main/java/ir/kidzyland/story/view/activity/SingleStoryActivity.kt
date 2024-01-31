@@ -33,6 +33,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
@@ -72,6 +73,8 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
 import kotlinx.android.synthetic.main.activity_single_story.btnDownload
 import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
 import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
@@ -90,6 +93,7 @@ import java.util.Timer
 
 @AndroidEntryPoint
 class SingleStoryActivity : BaseActivity() {
+    override fun activityName(): String = "SingleStoryActivity"
 
     private var isPermitToRunTimer: Boolean = true
     private lateinit var binding: ActivitySingleStoryBinding
@@ -98,6 +102,8 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
         private const val EXTRA_GUEST_MODE = "story_extra_guest"
+
+        var isFirstPlay = true
 
         fun playStory(context: Context?, story: StoryModel, guestMode: Boolean = false) {
             context?.let {
@@ -290,10 +296,12 @@ class SingleStoryActivity : BaseActivity() {
 
             btnStoryText.setStoryClickListener {
                 showTextLayer(STORY_TEXT)
+                viewModel.sendShowStoryTextEvent()
             }
 
             btnStoryInfo.setStoryClickListener {
                 showTextLayer(STORY_INFO)
+                viewModel.sendShowStoryInfoEvent()
             }
 
             storyText.movementMethod = ScrollingMovementMethod()
@@ -340,9 +348,9 @@ class SingleStoryActivity : BaseActivity() {
                         hideSuggestedStories()
                         toggleShowingPlayMode(true)
                         removeSystemUi(window)
-                        viewModel.clickOnSuggestedStoryEvent(
-                            story.entityId,
-                            story.persianName.toString()
+                        viewModel.sendPlayStoryByStationEvent(
+                            story.persianName.toString(),
+                            EventManager.StoryStationType.FROM_PLAYER_ACTIVITY_SUGGESTED_LIST
                         )
                         viewModel.sendUserStoryInfo(exo_duration.text.toString())
                         viewModel.setStory(story)
@@ -491,7 +499,10 @@ class SingleStoryActivity : BaseActivity() {
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
-        viewModel.sendPlayStoryPerSSOIDEvent()
+        if (isFirstPlay) {
+            viewModel.sendFromEnterToFirstPlayDurationEvent()
+            isFirstPlay = false
+        }
 
         val playStoryInBackgroundIntent =
             Intent(
@@ -671,6 +682,7 @@ class SingleStoryActivity : BaseActivity() {
                     onPositive = {
 
                         viewModel.startDownloadEvent()
+                        downloadStartTime = System.currentTimeMillis()
 
                         if (viewModel.getStoryAudioTitle().isEmpty()) {
                             downloadAndSaveStory()
@@ -888,16 +900,38 @@ class SingleStoryActivity : BaseActivity() {
         }
         if (mediaBrowser.isConnected)
             startTimer()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onPause() {
         super.onPause()
         timerJob?.cancel()
+        playerWentBackground()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         mediaBrowser.disconnect()
+    }
+
+    private fun playerWentBackground() {
+
+        val playerWentBackgroundIntent =
+            Intent(
+                this@SingleStoryActivity,
+                MediaPlaybackService::class.java
+            )
+
+        playerWentBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYER_WENT_BACKGROUND,
+            true
+        )
+
+        ContextCompat.startForegroundService(
+            this@SingleStoryActivity,
+            playerWentBackgroundIntent
+        )
     }
 
     private fun initializeSliderItemsStartTimes(duration: Long) {
@@ -940,6 +974,10 @@ class SingleStoryActivity : BaseActivity() {
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
                                     initializeSliderItemsStartTimes(duration)
+                                    if (newStoryPreparation) {
+                                        viewModel.sendStoryPreparationDurationEvent()
+                                        newStoryPreparation = false
+                                    }
                                 }
                             }
                         }
