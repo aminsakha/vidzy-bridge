@@ -110,7 +110,13 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         //firebase event
         viewModel.sendEventToFirebase()

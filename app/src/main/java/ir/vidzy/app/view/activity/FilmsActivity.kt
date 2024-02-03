@@ -75,7 +75,13 @@ class FilmsActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
 
         val bannerLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)

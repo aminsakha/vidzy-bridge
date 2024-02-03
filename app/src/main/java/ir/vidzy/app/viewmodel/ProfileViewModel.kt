@@ -236,6 +236,10 @@ class ProfileViewModel @Inject constructor(
         eventManager.openSubscriptionFromProfilePage()
     }
 
+    fun sendClickOnSetting() {
+        eventManager.clickOnSettingIconProfilePage()
+    }
+
     /**
      * setting
      */

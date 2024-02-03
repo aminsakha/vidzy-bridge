@@ -117,6 +117,7 @@ class SettingChangePasswordFragment : BaseFragment() {
         })
 
         binding.btnConfirm.setVidzyClickListener {
+            viewModel.clickOnSavePasswordButton()
             viewModel.checkAndSaveSettingChanges(requireContext())
         }
     }

@@ -187,15 +187,22 @@ fun Activity.disableKeepScreenOn() {
     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }
 
-fun Activity.initializeUsageTimerLocker(renewalView: View, exitView: View) {
+fun Activity.initializeUsageTimerLocker(
+    renewalView: View,
+    exitView: View,
+    onRenewalClick: () -> Unit,
+    onExitClick: () -> Unit
+) {
 
     renewalView.setTvFocusableChange()
     renewalView.setVidzyClickListener {
+        onRenewalClick()
         SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
     }
 
     exitView.setTvFocusableChange()
     exitView.setVidzyClickListener {
+        onExitClick()
         finishAffinity()
     }
 
