@@ -207,10 +207,10 @@ class SingleStoryViewModel @Inject constructor(
         } else registerStory(storyModel.entityId, resetPlayer)
     }
 
-    private fun getSuggestedStories() {
+    private fun getSuggestedStories(storyId: Int) {
         suggestedStories.clear()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSuggestedStories()) {
+            when (val result = storyRepositoryUseCase.getSuggestedStories(storyId, profileRepositoryUseCase.isLoggedIn())) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
@@ -376,7 +376,7 @@ class SingleStoryViewModel @Inject constructor(
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
-                    getSuggestedStories()
+                    getSuggestedStories(storyModel.entityId.toInt())
                     sendStoryRegisterDurationEvent()
 
                     result.data.let { streamItem ->

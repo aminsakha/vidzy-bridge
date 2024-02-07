@@ -1,8 +1,13 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
+import ir.kidzyland.domain.models.DownloadLicense
+import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -41,7 +46,8 @@ interface IStoryRepository {
 
     suspend fun registerStory(entityId: Long): Result<StreamItem>
 
-    suspend fun getSuggestedStories(): Result<List<SingleStory>>
+    suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
+    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
 
