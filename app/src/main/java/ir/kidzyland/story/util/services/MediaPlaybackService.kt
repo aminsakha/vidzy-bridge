@@ -76,6 +76,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var mediaSessionConnector: MediaSessionConnector? = null
     private var currentPlaylistItems: List<MediaMetadataCompat> = emptyList()
     private var currentMediaItemIndex: Int = 0
+    private var startPlayingTime: Long = 0
 
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
@@ -337,6 +338,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                 else -> {
                     if (playbackState == Player.STATE_ENDED) {
+                        createUserStoryInfo()
+
                         eventManager.storyEndedEvent(entityId, storyName)
                         isForegroundService = true
                     }
@@ -374,6 +377,23 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 Toast.LENGTH_LONG
             ).show()
         }
+    }
+
+    private fun createUserStoryInfo() {
+        CoroutineScope(Dispatchers.IO).launch {
+            storyRepositoryUseCase.createUserStoryInfo(
+                entityId,
+                storyName,
+                startPlayingTime,
+                System.currentTimeMillis(),
+                storyPlayer?.duration ?: 0
+            )
+        }
+    }
+
+    private fun sendPlayStoryScreenTimeEvent() {
+        val timeEnd = System.currentTimeMillis()
+        eventManager.playStoryScreenTimeEvent(entityId, storyName, timeEnd - startPlayingTime)
     }
 
     private fun updateTokenAndResume(userToken: String) {
@@ -542,6 +562,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
     private fun addStoryToPlayer(storyType: String?, link: String?, size: Long) {
+        if (storyPlayer?.isPlaying == true) {
+            sendPlayStoryScreenTimeEvent()
+        }
+        startPlayingTime = System.currentTimeMillis()
+
         if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
             lastLink = ""
             serviceScope.launch {

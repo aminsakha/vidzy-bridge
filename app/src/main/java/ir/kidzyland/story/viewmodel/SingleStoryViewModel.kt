@@ -233,46 +233,6 @@ class SingleStoryViewModel @Inject constructor(
         startPlayingTime = System.currentTimeMillis() / 1000
     }
 
-    private fun createUserStoryInfo() {
-        val endPlayingTime = System.currentTimeMillis() / 1000
-        CoroutineScope(Dispatchers.IO).launch {
-            storyRepositoryUseCase.createUserStoryInfo(
-                storyModel.entityId,
-                storyModel.persianName.toString(),
-                startPlayingTime,
-                endPlayingTime,
-                storyDurationTime
-            )
-            startPlayingTime = 0
-        }
-    }
-
-    fun sendUserStoryInfo(durationText: String) {
-        var duration = 0L
-        storyDurationTime = try {
-            duration = durationText.toSeconds()
-            storyModel.durationTime?.toLong() ?: duration
-
-        } catch (e: java.lang.Exception) {
-            duration
-        }
-
-        if (startPlayingTime > 0) {
-            createUserStoryInfo()
-        }
-        if (timeStart > 0) {
-            sendScreenTimeEvent()
-            timeStart = 0
-        }
-    }
-
-    private fun sendScreenTimeEvent() {
-        timeEnd = System.currentTimeMillis()
-        sendPlayStoryScreenTimeEvent(
-            storyModel.entityId, storyModel.persianName.toString(), timeEnd - timeStart
-        )
-    }
-
     private fun storyHasInfo(): Boolean {
 
         var infoList = arrayListOf(
@@ -473,11 +433,6 @@ class SingleStoryViewModel @Inject constructor(
                 storyModel.entityId, it, freeDownloadLimitCount
             )
         }
-    }
-
-
-    private fun sendPlayStoryScreenTimeEvent(entityId: Long, title: String, screenTime: Long) {
-        eventManager.playStoryScreenTimeEvent(entityId, title, screenTime)
     }
 
     fun sendUserChangedStorySliderEvent() {
