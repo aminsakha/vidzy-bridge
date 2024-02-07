@@ -128,9 +128,14 @@ class StoryDataSource @Inject constructor(
     suspend fun registerStory(entityId: Long): Result<StreamItem> =
         remoteStoryDataSource.registerStory(entityId)
 
-    suspend fun getSuggestedStories(): Result<List<SingleStory>> =
+    suspend fun getSuggestedStories(
+        storyId: Int,
+        isLoggedIn: Boolean
+    ): Result<List<SingleStory>> =
+        remoteStoryDataSource.getSuggestedStories(storyId, isLoggedIn)
 
-        remoteStoryDataSource.getSuggestedStories()
+    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> =
+        remoteStoryDataSource.getSuggestedStoriesForSearch(code)
 
     suspend fun createUserGameInfo(
         entityId: Long,
