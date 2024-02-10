@@ -33,7 +33,8 @@ class NotificationManager @Inject constructor(
         const val DAILY_NOTIFICATION_ID = 1
     }
 
-
+    // Build a PendingIntent that can be used to launch the UI.
+    //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
     private val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         PendingIntent.FLAG_IMMUTABLE
     else

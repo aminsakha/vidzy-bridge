@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.MediaSessionCompat
 import com.bumptech.glide.Glide
@@ -78,13 +79,20 @@ internal class UampNotificationManager(
         var currentIconUri: Uri? = null
         var currentBitmap: Bitmap? = null
 
+        // Build a PendingIntent that can be used to launch the UI.
+        //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
+        private val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            PendingIntent.FLAG_IMMUTABLE
+        else
+            PendingIntent.FLAG_UPDATE_CURRENT
+
         override fun createCurrentContentIntent(player: Player): PendingIntent? {
             val intent = Intent(
                 context,
                 MainActivity::class.java
             )
             intent.putExtra(SHOW_PLAYER, "showPlayer")
-            return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+            return PendingIntent.getActivity(context, 0, intent, pendingIntentFlag)
         }
 //          =  controller.sessionActivity
 

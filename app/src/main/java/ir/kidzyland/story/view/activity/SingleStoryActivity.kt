@@ -352,7 +352,6 @@ class SingleStoryActivity : BaseActivity() {
                             story.persianName.toString(),
                             EventManager.StoryStationType.FROM_PLAYER_ACTIVITY_SUGGESTED_LIST
                         )
-                        viewModel.sendUserStoryInfo(exo_duration.text.toString())
                         viewModel.setStory(story)
                         viewModel.getStory()
                     })
