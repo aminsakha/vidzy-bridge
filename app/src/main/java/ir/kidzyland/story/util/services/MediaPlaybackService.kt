@@ -84,6 +84,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private var storyName = ""
     private var entityId = 0L
+    private var duration = 0L
     private var narrator = ""
     private var bigIcon = ""
     private var lastLink = ""
@@ -195,6 +196,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                 storyPlayer.duration
                             )
 
+                            duration = storyPlayer.duration
                             mediaSession.setMetadata(metadataBuilder.build())
                         }
                     }
@@ -386,7 +388,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 storyName,
                 startPlayingTime,
                 System.currentTimeMillis(),
-                storyPlayer?.duration ?: 0
+                duration
             )
         }
     }
