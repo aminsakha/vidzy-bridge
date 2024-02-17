@@ -18,6 +18,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -139,6 +140,7 @@ class PromotionDialog : BaseDialog() {
     }
 
     private fun addExoPlayerAndLoadVideo() {
+        MusicManager.getInstance().muteMusic()
         val playerView = PlayerView(promotionContent.context)
         playerView.layoutParams = params
         playerView.resizeMode = RESIZE_MODE_FILL

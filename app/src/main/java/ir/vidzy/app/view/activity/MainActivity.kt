@@ -414,6 +414,7 @@ class MainActivity : BaseActivity() {
                     viewModel.sendBannerClickedEvent()
                 }, onDismiss = {
                     // do nothing
+                    viewModel.resumeBackgroundMusicState()
                 })
             }
 
@@ -553,6 +554,8 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        Logger.d("javad", "onResume")
 
         allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)

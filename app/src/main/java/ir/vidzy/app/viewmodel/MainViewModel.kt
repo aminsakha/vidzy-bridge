@@ -390,6 +390,14 @@ class MainViewModel @Inject constructor(
 
     }
 
+    fun resumeBackgroundMusicState(){
+        isMute.value = baseRepositoryUseCase.readMusicState()
+        if (isMute.value!!)
+            muteBackgroundMusic()
+        else
+            unMuteBackgroundMusic()
+    }
+
     private fun muteBackgroundMusic() {
         MusicManager.getInstance().muteMusic()
     }
