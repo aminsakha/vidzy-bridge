@@ -58,6 +58,17 @@ class PromotionDialog : BaseDialog() {
         return inflater.inflate(R.layout.dialog_promotion, container)
     }
 
+    override fun onResume() {
+        super.onResume()
+        exoPlayer?.play()
+
+    }
+
+    override fun onPause() {
+        super.onPause()
+        exoPlayer?.pause()
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
