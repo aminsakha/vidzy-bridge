@@ -49,7 +49,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
-        private const val FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY = "enter_free_videos_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER =
             "enter_collection_activity_banner"
@@ -472,11 +471,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun collectionScreenEndList() {
         sendFirebaseEvent(FIREBASE_COLLECTION_SCREEN_END_LIST)
-    }
-
-    fun enterFreeVideosActivity() {
-        sendFirebaseEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
-        sendAdTraceEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
     }
 
     fun enterCollectionActivity() {

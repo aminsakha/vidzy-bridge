@@ -188,7 +188,7 @@ class SingleVideoActivity : BaseActivity() {
         if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
             showLoginActivity(
                 activity = this@SingleVideoActivity,
-                finishLastActivity = true,
+                finishLastActivity = false,
                 timeMillis = 300
             )
         }
@@ -453,55 +453,6 @@ class SingleVideoActivity : BaseActivity() {
         }
         if (isFullScreen)
             animateVideoToFullscreenAndBack()
-    }
-
-    private fun checkPlayingVideoState() {
-        if (viewModel.isLoggedIn()) {
-            showNeedToSubscriptionDialog()
-        } else {
-            showNeedToLogInDialog()
-        }
-    }
-
-    private fun showNeedToSubscriptionDialog() {
-
-        DialogManager.showNeedSubscriptionDialog(this,
-            onActionLabel = getString(R.string.enter_to_subscription),
-            onFreeVideoLabel = getString(R.string.go_to_free_videos),
-            message = getString(R.string.video_need_to_subscription),
-            tittle = getString(R.string.finished_subscription),
-            onAction = {
-                showBuySubscription()
-            }, onFreeVideo = {
-                showFreeVideosActivity()
-            }, onClose = {})
-    }
-
-    private fun showNeedToLogInDialog() {
-        DialogManager.showNeedSubscriptionDialog(this,
-            onActionLabel = getString(R.string.login_in_new_user_dialog),
-            onFreeVideoLabel = getString(R.string.go_to_free_videos),
-            message = getString(R.string.video_need_to_login),
-            tittle = getString(R.string.gift_subscription),
-            onAction = {
-                showLoginActivityForResult(SINGLE_VIDEO_ACTIVITY_RESULT_CODE)
-            }, onFreeVideo = {
-                showFreeVideosActivity()
-            }, onClose = {})
-    }
-
-    private fun showFreeVideosActivity() {
-        GridVideoListActivity.showFreeVideosActivity(this)
-    }
-
-    private fun showBuySubscription() {
-        viewModel.sendOpenSubscriptionFromSinglePage()
-        SubscriptionActivity.showSubscription(
-            this,
-            BuildConfig.PAYMENT_SINGLE_REDIRECT_URL,
-            entityId = viewModel.videoModel.entityId.toString()
-        )
-        Toaster.message(this, R.string.video_play_access_denied_error)
     }
 
 

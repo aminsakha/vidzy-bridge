@@ -113,29 +113,6 @@ object DialogManager {
 
     }
 
-    fun showNeedSubscriptionDialog(
-        context: Context,
-        onActionLabel: String,
-        onFreeVideoLabel: String,
-        message: String,
-        tittle: String,
-        onAction: () -> Unit,
-        onFreeVideo: () -> Unit,
-        onClose: () -> Unit
-    ) {
-        showDialogFragment(
-            context,
-            NeedSubscriptionDialog().setValues(
-                message,
-                onActionLabel,
-                onFreeVideoLabel,
-                tittle,
-                onFreeVideo,
-                onAction,
-                onClose
-            ), ""
-        )
-    }
 
     fun showEndOrReservationDialog(
         context: Context,

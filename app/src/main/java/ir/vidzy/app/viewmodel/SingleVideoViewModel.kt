@@ -444,12 +444,12 @@ class SingleVideoViewModel @Inject constructor(
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
 
-        /*        lastRegisterJob?.let {
-                    if (it.isActive) {
-                        stopLoading()
-                        it.cancel()
-                    }
-                }*/
+        if (!isLoggedIn()){
+            stopLoading()
+            videoIsLoading.value = false
+            needRegisterAgain.postValue(true)
+            return
+        }
 
         hlsVideoPlayer?.release()
         publishMiddleSent = false
@@ -496,7 +496,6 @@ class SingleVideoViewModel @Inject constructor(
 
                         Error.AccessDenied -> {
                             pauseVideo()
-//                            needSubscription.postValue(true)
                             val needDialog: Boolean =
                                 subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
                             if (needDialog)
