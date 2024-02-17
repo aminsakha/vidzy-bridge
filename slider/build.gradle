@@ -25,6 +25,10 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
+
+    namespace 'ir.kidzyland.story'
+    android.buildFeatures.buildConfig true
 }
 
 dependencies {

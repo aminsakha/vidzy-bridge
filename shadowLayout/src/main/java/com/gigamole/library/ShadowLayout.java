@@ -30,6 +30,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.FloatRange;
 
+import ir.kidzyland.story.R;
 /**
  * Created by GIGAMOLE on 13.04.2016.
  */

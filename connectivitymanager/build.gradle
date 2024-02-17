@@ -26,6 +26,9 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+
+    namespace 'ir.kidzyland.story'
+    android.buildFeatures.buildConfig true
 }
 
 dependencies {

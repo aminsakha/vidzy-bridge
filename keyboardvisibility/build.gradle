@@ -21,6 +21,10 @@ android {
     buildFeatures {
         buildConfig = false
     }
+
+
+    namespace 'ir.kidzyland.story'
+    android.buildFeatures.buildConfig true
 }
 
 dependencies {

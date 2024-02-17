@@ -14,7 +14,7 @@ import ir.kidzygame.slider.model.Slide
 import ir.kidzygame.slider.ui.adapter.SliderAdapter
 import ir.kidzygame.slider.ui.widget.CarouselEffectTransformer
 import ir.kidzygame.slider.ui.widget.LooperWrapViewPager
-import ir.kidzygame.sliderlibrary.R
+import ir.kidzyland.story.R
 import java.util.Random
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
