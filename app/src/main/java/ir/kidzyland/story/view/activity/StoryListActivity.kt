@@ -46,13 +46,6 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
-import kotlinx.android.synthetic.main.activity_story_list.btnBack
-import kotlinx.android.synthetic.main.activity_story_list.btnSearch
-import kotlinx.android.synthetic.main.activity_story_list.categoriesList
-import kotlinx.android.synthetic.main.activity_story_list.listPageBlurView
-import kotlinx.android.synthetic.main.activity_story_list.rootParent
-import kotlinx.android.synthetic.main.activity_story_list.slider
-import kotlinx.android.synthetic.main.activity_story_list.subTagsList
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
@@ -114,11 +107,11 @@ class StoryListActivity : BaseActivity() {
 
         val width =
             resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
-        val params = slider.layoutParams
+        val params = binding.slider.layoutParams
         params.height = (width.roundToInt() / 2.70).roundToInt()
-        slider.layoutParams = params
+        binding.slider.layoutParams = params
 
-        slider.setOnPageChanged {
+        binding.slider.setOnPageChanged {
 
         }
 
@@ -129,11 +122,11 @@ class StoryListActivity : BaseActivity() {
             //nothing
         }
 
-        btnBack.setStoryClickListener {
+        binding.btnBack.setStoryClickListener {
             showMainActivity()
         }
 
-        btnSearch.setStoryClickListener {
+        binding.btnSearch.setStoryClickListener {
             viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
@@ -269,7 +262,7 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun setupBlurView() {
-        listPageBlurView.setupWith(rootParent)
+        binding.listPageBlurView.setupWith(binding.rootParent)
             .setBlurAlgorithm(RenderScriptBlur(this))
             .setBlurRadius(0.5f)
             .setBlurAutoUpdate(true)
@@ -454,7 +447,7 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun handleSliderAction(index: Int) {
-        var banner = viewModel.getSelectedSlider(slider.getCurrentPosition())
+        var banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
 
 //        banner?.link =
 
@@ -505,12 +498,12 @@ class StoryListActivity : BaseActivity() {
 
                     //unselect banner category
                     viewModel.categories.value!![0].selected = false
-                    categoriesList.adapter?.notifyItemChanged(0)
+                    binding.categoriesList.adapter?.notifyItemChanged(0)
 
                     //select category
                     category.selected = true
-                    categoriesList.scrollToPosition(index)
-                    categoriesList.adapter?.notifyItemChanged(index)
+                    binding.categoriesList.scrollToPosition(index)
+                    binding.categoriesList.adapter?.notifyItemChanged(index)
 
                     //if selected category is collection
                     if (tagTreeCode == BuildConfig.LIST_SERIES_CAT_ID) {
@@ -532,7 +525,7 @@ class StoryListActivity : BaseActivity() {
                             }
 
                         initSubCategoryList(category.children)
-                        subTagsList.adapter?.let {
+                        binding.subTagsList.adapter?.let {
                             (it as SubCategoryAdapter).selectSubTag(selectedPosition)
                             category.children[selectedPosition].name?.let { childName ->
                                 viewModel.selectNewCategories(
@@ -544,7 +537,7 @@ class StoryListActivity : BaseActivity() {
                             category.children[selectedPosition].name!!,
                             category
                         )
-                        subTagsList.scrollToPosition(selectedPosition)
+                        binding.subTagsList.scrollToPosition(selectedPosition)
                     }
                 }
             }
@@ -573,15 +566,15 @@ class StoryListActivity : BaseActivity() {
             }
 
             initCollectionList(collections)
-            subTagsList.adapter.let {
+            binding.subTagsList.adapter.let {
                 (it as CollectionAdapter).selectSubTag(selectedPosition)
                 collections[selectedPosition].entityId.let { entityId ->
                     viewModel.selectNewCategories(
-                        if(categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
+                        if (categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
                         collectionId = collections[selectedPosition].entityId
                     )
                 }
-                subTagsList.scrollToPosition(selectedPosition)
+                binding.subTagsList.scrollToPosition(selectedPosition)
             }
 
         } else {

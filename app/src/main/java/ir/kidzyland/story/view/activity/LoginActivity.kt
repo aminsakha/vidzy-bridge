@@ -17,6 +17,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
+import ir.kidzyland.story.databinding.ActivityLoginReasonBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
 import ir.kidzyland.story.model.StoryModel
@@ -38,10 +39,6 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_login_reason.btnLoginReason
-import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
-import kotlinx.android.synthetic.main.activity_login_reason.loginInfoParent
-import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 
 
 @AndroidEntryPoint
@@ -52,6 +49,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
+    private lateinit var reasonBinding: ActivityLoginReasonBinding
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -127,14 +125,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 onBackPressed()
             }
 
-            btnLoginReason.setStoryClickListener {
+            reasonBinding.btnLoginReason.setStoryClickListener {
                 viewModel.sendLoginReasonRegisterClickedEvent(
                     viewModel.getGuestPlayRemainCount(),
                     getGustStoryId(),
                     getGustStoryTitle()
                 )
 
-                loginInfoParent.gone()
+                reasonBinding.loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
             }
 
@@ -145,9 +143,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             )
             val content = SpannableString(text)
             content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            gustPlayStoryRemainCount.text = content
+            reasonBinding.gustPlayStoryRemainCount.text = content
 
-            gustPlayStoryRemainCount.setStoryClickListener {
+            reasonBinding.gustPlayStoryRemainCount.setStoryClickListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
 
@@ -251,9 +249,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
         viewModel.reasonText.observe(this) { loginReasonText ->
             if (!TextUtils.isEmpty(loginReasonText)) {
-                reasonText.text = loginReasonText.htmlToString()
+                reasonBinding.reasonText.text = loginReasonText.htmlToString()
             } else {
-                reasonText.text = getString(R.string.login_reason_text)
+                reasonBinding.reasonText.text = getString(R.string.login_reason_text)
             }
         }
     }
@@ -317,7 +315,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showLoginInfo() {
         binding.apply {
-            loginInfoParent.show()
+            reasonBinding.loginInfoParent.show()
             viewModel.sendLoginReasonOpenEvent()
         }
     }
