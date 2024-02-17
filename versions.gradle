@@ -9,7 +9,7 @@ def versions = [:]
 versions.android_gradle_plugin = '8.2.0'
 versions.annotations = "1.2.0"
 //kotlin
-versions.kotlin = "1.6.10"
+versions.kotlin = "1.9.22"
 versions.core_ktx = "1.7.0"
 versions.activity_ktx = "1.4.0"
 versions.fragment_ktx = "1.4.0"
