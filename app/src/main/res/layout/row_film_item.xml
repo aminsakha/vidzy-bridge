@@ -68,15 +68,6 @@
                 app:layout_constraintBottom_toBottomOf="@id/videoPicture"
                 app:layout_constraintLeft_toLeftOf="@id/videoPicture" />
 
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:background="@drawable/bg_text_row_video"
-                app:layout_constraintLeft_toLeftOf="@id/videoPicture"
-                app:layout_constraintRight_toRightOf="@id/videoPicture"
-                app:layout_constraintBottom_toBottomOf="@id/videoPicture"/>
-
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
