@@ -40,8 +40,8 @@ versions.yoyo = "2.4"
 //onBoarding
 versions.onboarding = "6.1.0"
 //DI
-versions.hilt = "2.38.1"
-versions.hilt_androidx = "1.0.0"
+versions.hilt = "2.46.1"
+versions.hilt_androidx = "1.1.0"
 //Architecture Component
 versions.lifecycle = "2.4.0"
 versions.combine_livedata = "2.0.0"
@@ -51,7 +51,7 @@ versions.logging_interceptor = "4.9.3"
 //Network connectivity
 versions.network_connection = "1.0.4"
 //Database
-versions.room = "2.4.1"
+versions.room = "2.6.1"
 //Async
 versions.coroutines = "1.6.0"
 //Image Loading
