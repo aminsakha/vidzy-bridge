@@ -17,7 +17,7 @@ android {
     }
 
 
-    namespace 'ir.kidzyland.story'
+    namespace 'com.gigamole.library'
     android.buildFeatures.buildConfig true
 }
 

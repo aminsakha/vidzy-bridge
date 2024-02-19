@@ -75,11 +75,6 @@ import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
-import kotlinx.android.synthetic.main.activity_single_story.btnDownload
-import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
-import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
-import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
-import kotlinx.android.synthetic.main.player_control_view.exo_duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

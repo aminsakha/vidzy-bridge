@@ -34,7 +34,6 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
 @AndroidEntryPoint

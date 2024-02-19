@@ -7,7 +7,7 @@ import android.view.View;
 import androidx.core.view.ViewCompat;
 import androidx.viewpager.widget.ViewPager;
 
-import ir.kidzyland.story.R;
+import ir.kidzygame.sliderlibrary.R;
 
 public class CarouselEffectTransformer implements ViewPager.PageTransformer {
 

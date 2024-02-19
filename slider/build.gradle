@@ -27,7 +27,7 @@ android {
     }
 
 
-    namespace 'ir.kidzyland.story'
+    namespace 'ir.kidzygame.sliderlibrary'
     android.buildFeatures.buildConfig true
 }
 

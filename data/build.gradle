@@ -71,7 +71,7 @@ android {
         jvmTarget = '17'
     }
 
-    namespace 'ir.kidzyland.story'
+    namespace 'ir.kidzyland.data'
     android.buildFeatures.buildConfig true
 }
 

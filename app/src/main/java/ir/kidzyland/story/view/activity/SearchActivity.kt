@@ -58,6 +58,12 @@ class SearchActivity : BaseActivity() {
 
         initViews()
         initObservers()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                showMainActivity()
+            }
+        })
     }
 
     private fun initViews() {
@@ -284,9 +290,5 @@ class SearchActivity : BaseActivity() {
 
     private fun hideSuggestedView() {
         binding.suggestedStoriesTitle.gone()
-    }
-
-    override fun onBackPressed() {
-        showMainActivity()
     }
 }

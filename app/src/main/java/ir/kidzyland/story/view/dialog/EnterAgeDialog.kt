@@ -11,12 +11,6 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.Toaster
-import kotlinx.android.synthetic.main.dialog_enter_age.edtEnterAge
-import kotlinx.android.synthetic.main.dialog_update_app.bgDialogUpdate
-import kotlinx.android.synthetic.main.dialog_update_app.btnNegative
-import kotlinx.android.synthetic.main.dialog_update_app.btnPositive
-import kotlinx.android.synthetic.main.dialog_update_app.dialogParent
-import kotlinx.android.synthetic.main.dialog_update_app.updateDescription
 
 class EnterAgeDialog : BaseDialog() {
 

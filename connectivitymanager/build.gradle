@@ -27,7 +27,7 @@ android {
         jvmTarget = '17'
     }
 
-    namespace 'ir.kidzyland.story'
+    namespace 'ir.kidzyland.connectivitymanager'
     android.buildFeatures.buildConfig true
 }
 

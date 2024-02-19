@@ -6,7 +6,7 @@ import android.view.animation.Animation;
 import android.view.animation.ScaleAnimation;
 import android.widget.LinearLayout;
 
-import ir.kidzyland.story.R;
+import ir.kidzygame.sliderlibrary.R;
 
 /**
  * @author S.Shahini

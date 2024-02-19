@@ -2,7 +2,7 @@ package ir.kidzygame.slider.ui.widget;
 
 import android.content.Context;
 
-import ir.kidzyland.story.R;
+import ir.kidzygame.sliderlibrary.R;
 
 
 public class CircleIndicator extends IndicatorShape {

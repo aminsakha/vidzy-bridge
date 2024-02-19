@@ -14,7 +14,6 @@ import ir.kidzyland.story.view.adapter.UpdateFeaturesAdapter
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
-import kotlinx.android.synthetic.main.dialog_update_app.*
 
 class UpdateAppDialog : BaseDialog() {
 

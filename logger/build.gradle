@@ -27,7 +27,7 @@ android {
         jvmTarget = '17'
     }
 
-    namespace 'ir.kidzyland.story'
+    namespace 'ir.kidzy.logger'
     android.buildFeatures.buildConfig true
 }
 

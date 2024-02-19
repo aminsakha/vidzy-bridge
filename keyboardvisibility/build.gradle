@@ -23,7 +23,7 @@ android {
     }
 
 
-    namespace 'ir.kidzyland.story'
+    namespace 'net.yslibrary.android.keyboardvisibilityevent'
     android.buildFeatures.buildConfig true
 }
 

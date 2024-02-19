@@ -20,7 +20,8 @@ import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
 import ir.kidzygame.slider.ui.Slider
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
-import ir.kidzyland.story.R
+import ir.kidzygame.sliderlibrary.R
+
 import java.util.*
 
 
