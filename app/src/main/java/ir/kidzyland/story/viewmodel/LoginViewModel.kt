@@ -199,7 +199,7 @@ class LoginViewModel @Inject constructor(
         changeLoginState(LoginState.ENTER_USER_DATA)
     }
 
-    fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
+    private fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
     private fun showValidateOtp() {
@@ -719,6 +719,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getAboutUsContent()) {
                 is Result.Success -> aboutUsText.value = result.data
+                else -> {}
             }
         }
     }
@@ -731,6 +732,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getPrivacyPolicyContent()) {
                 is Result.Success -> privacyText.value = result.data
+                else -> {}
             }
         }
     }

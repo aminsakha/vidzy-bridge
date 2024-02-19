@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -71,6 +72,12 @@ class StoryListActivity : BaseActivity() {
 
         initViews()
         initObservers()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                showMainActivity()
+            }
+        })
     }
 
     override fun onResume() {
@@ -624,9 +631,5 @@ class StoryListActivity : BaseActivity() {
     private fun hideNoData() {
         binding.storyListNoData.gone()
         viewModel.noDataIsNotVisible = false
-    }
-
-    override fun onBackPressed() {
-        showMainActivity()
     }
 }

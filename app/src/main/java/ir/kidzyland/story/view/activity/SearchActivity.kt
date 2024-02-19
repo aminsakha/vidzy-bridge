@@ -12,8 +12,8 @@ import android.view.KeyEvent
 import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +22,6 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
-import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.gone
@@ -33,8 +32,6 @@ import ir.kidzyland.story.view.utils.extension.start
 import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
@@ -123,9 +120,11 @@ class SearchActivity : BaseActivity() {
                         askSpeechInput()
                         viewModel.sendClickOnVoiceSearchEvent()
                     }
+
                     SearchViewModel.SearchButtonMode.SEARCH_READY -> {
                         searchForTheWord()
                     }
+
                     else -> {
                         edtSearchFor.text.clear()
                     }
@@ -258,10 +257,12 @@ class SearchActivity : BaseActivity() {
                     binding.btnSearch.setImageResource(R.drawable.ic_mic_search_white)
 
                 }
+
                 SearchViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.btnSearch.setImageResource(R.drawable.ic_magnifire)
 
                 }
+
                 SearchViewModel.SearchButtonMode.CLEAR_READY -> {
                     binding.btnSearch.setImageResource(R.drawable.ic_close_narrow)
 

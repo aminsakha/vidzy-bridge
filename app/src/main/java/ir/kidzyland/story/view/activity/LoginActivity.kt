@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.TextUtils
 import android.text.style.UnderlineSpan
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -84,6 +85,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
         Logger.e("App hash is : ${appSign.appSignatures[0]}")
+
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
     }
 
 
@@ -360,13 +368,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         showFragment(fragment, R.id.loginContentFrame, false)
     }
 
-
-    override fun onBackPressed() {
-        if (!viewModel.isBackPressedDisabled()) {
-            handleBackPressed()
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
 
@@ -375,20 +376,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun handleBackPressed() {
-        when {
-            viewModel.isLoginInfoState() -> {
-                // one of these events will be sent
+        if (!viewModel.isBackPressedDisabled()) {
+            when {
+                viewModel.isLoginInfoState() -> {
+                    // one of these events will be sent
 
-                viewModel.sendLoginReasonDismissedEvent(
-                    viewModel.getGuestPlayRemainCount(),
-                    getGustStoryId(),
-                    getGustStoryTitle()
-                )
-                showMainActivity()
-            }
+                    viewModel.sendLoginReasonDismissedEvent(
+                        viewModel.getGuestPlayRemainCount(),
+                        getGustStoryId(),
+                        getGustStoryTitle()
+                    )
+                    showMainActivity()
+                }
 
-            else -> {
-                viewModel.backToTheLastState()
+                else -> {
+                    viewModel.backToTheLastState()
+                }
             }
         }
     }
