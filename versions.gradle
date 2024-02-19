@@ -38,7 +38,7 @@ versions.wheel_view = "0.4.2"
 //Animation
 versions.yoyo = "2.4"
 //onBoarding
-versions.onboarding = "6.1.0"
+versions.onboarding = "6.3.1"
 //DI
 versions.hilt = "2.46.1"
 versions.hilt_androidx = "1.1.0"
