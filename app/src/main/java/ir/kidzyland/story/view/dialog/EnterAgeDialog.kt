@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.DialogEnterAgeBinding
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.Toaster
 
@@ -19,6 +20,7 @@ class EnterAgeDialog : BaseDialog() {
     private lateinit var onPositive: (age: Int) -> Unit
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
+    private lateinit var binding: DialogEnterAgeBinding
 
     fun setValues(
         title: String?,
@@ -47,29 +49,29 @@ class EnterAgeDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         if (!TextUtils.isEmpty(title))
-            updateDescription.text = title
+            binding.updateDescription.text = title
 
         if (hint!!.isNotEmpty()) {
-            edtEnterAge.hint = hint
-            edtEnterAge.setText("")
-            edtEnterAge.requestFocus()
+            binding.edtEnterAge.hint = hint
+            binding.edtEnterAge.setText("")
+            binding.edtEnterAge.requestFocus()
         }
 
-        dialogParent.postDelayed({
+        binding.dialogParent.postDelayed({
             try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
             } catch (e: Exception) {
             }
         }, 500)
 
         //click listeners
-        btnPositive.setStoryClickListener {
+        binding.btnPositive.setStoryClickListener {
             val age: Int
-            if (edtEnterAge.text.toString().isEmpty()) {
+            if (binding.edtEnterAge.text.toString().isEmpty()) {
                 this.context?.let { Toaster.message(it, R.string.login_enter_age_hint) }
             } else {
                 try {
-                    age = edtEnterAge.text.toString().toInt()
+                    age = binding.edtEnterAge.text.toString().toInt()
                     onPositive(age)
                 } catch (e: Exception) {
 
@@ -78,16 +80,16 @@ class EnterAgeDialog : BaseDialog() {
             dismiss()
         }
 
-        btnNegative.setStoryClickListener {
+        binding.btnNegative.setStoryClickListener {
             dismiss()
         }
 
-        dialogParent.setOnClickListener {
+        binding.dialogParent.setOnClickListener {
             if (closeDialogWhenClickOutside)
                 dismiss()
         }
 
-        bgDialogUpdate.setOnClickListener {
+        binding.bgDialogUpdate.setOnClickListener {
 
         }
     }

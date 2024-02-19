@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.DialogUpdateAppBinding
 import ir.kidzyland.story.view.adapter.UpdateFeaturesAdapter
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -23,6 +24,8 @@ class UpdateAppDialog : BaseDialog() {
     private lateinit var onPositive: () -> Unit
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
+    private lateinit var binding: DialogUpdateAppBinding
+
 
     fun setValues(
         title: String?,
@@ -54,45 +57,45 @@ class UpdateAppDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         if (!TextUtils.isEmpty(title))
-            updateTitle.text = title
+            binding.updateTitle.text = title
 
         if (!TextUtils.isEmpty(description))
-            updateDescription.text = description
+            binding.updateDescription.text = description
 
         if (features.isEmpty()) {
-            updateFeatureList.gone()
+            binding.updateFeatureList.gone()
         } else
-            updateFeatureList.show()
+            binding.updateFeatureList.show()
 
         val adapter = UpdateFeaturesAdapter(features)
-        updateFeatureList.layoutManager =
-            LinearLayoutManager(updateFeatureList.context, LinearLayoutManager.VERTICAL, false)
-        updateFeatureList.setHasFixedSize(true)
-        updateFeatureList.adapter = adapter
+        binding.updateFeatureList.layoutManager =
+            LinearLayoutManager(binding.updateFeatureList.context, LinearLayoutManager.VERTICAL, false)
+        binding.updateFeatureList.setHasFixedSize(true)
+        binding.updateFeatureList.adapter = adapter
 
-        dialogParent.postDelayed({
+        binding.dialogParent.postDelayed({
             try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
             } catch (e: Exception) {
             }
         }, 500)
 
         //click listeners
-        btnPositive.setStoryClickListener {
+        binding.btnPositive.setStoryClickListener {
             onPositive()
             dismiss()
         }
 
-        btnNegative.setStoryClickListener {
+        binding.btnNegative.setStoryClickListener {
             dismiss()
         }
 
-        dialogParent.setOnClickListener {
+        binding.dialogParent.setOnClickListener {
             if (closeDialogWhenClickOutside)
                 dismiss()
         }
 
-        bgDialogUpdate.setOnClickListener {
+        binding.bgDialogUpdate.setOnClickListener {
 
         }
     }
