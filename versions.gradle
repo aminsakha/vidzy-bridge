@@ -43,7 +43,7 @@ versions.onboarding = "6.3.1"
 versions.hilt = "2.46.1"
 versions.hilt_androidx = "1.1.0"
 //Architecture Component
-versions.lifecycle = "2.4.0"
+versions.lifecycle = "2.6.2"
 versions.combine_livedata = "2.0.0"
 //HTTP Requests
 versions.retrofit = "2.9.0"
