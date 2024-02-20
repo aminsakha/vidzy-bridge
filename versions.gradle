@@ -47,7 +47,7 @@ versions.lifecycle = "2.6.2"
 versions.combine_livedata = "2.0.0"
 //HTTP Requests
 versions.retrofit = "2.9.0"
-versions.logging_interceptor = "4.9.3"
+versions.logging_interceptor = "4.12.0"
 //Network connectivity
 versions.network_connection = "1.0.4"
 //Database
