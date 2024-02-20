@@ -55,7 +55,7 @@ versions.room = "2.6.1"
 //Async
 versions.coroutines = "1.6.4"
 //Image Loading
-versions.glide = "4.12.0"
+versions.glide = "4.14.2"
 // POD chat
 versions.eventbus = "3.3.1"
 
@@ -187,7 +187,6 @@ deps.exo_player_extension = "com.google.android.exoplayer:extension-mediasession
 
 // POD offline stream
 deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
-//deps.pod_offline_stream_core = "io.github.ahd2254:offline-stream-progressive-core:$versions.pod_offline_stream"
 
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"
