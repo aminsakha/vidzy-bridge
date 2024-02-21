@@ -23,9 +23,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.view.utils.extension.toSeconds
 import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -45,7 +43,7 @@ class SingleStoryViewModel @Inject constructor(
 ) : BaseViewModel(), EventListenerImp {
 
     lateinit var storyModel: StoryModel
-    var downloadLinkLiveData: MutableLiveData<String> = MutableLiveData()
+    var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()

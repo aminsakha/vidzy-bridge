@@ -172,7 +172,7 @@ class SingleStoryActivity : BaseActivity() {
         })
     }
 
-     private fun handleBackPressed() {
+    private fun handleBackPressed() {
         if (binding.storyTextParent.isVisible())
             animateStoryTextParent()
         else
@@ -840,13 +840,16 @@ class SingleStoryActivity : BaseActivity() {
             else if (!guestMode) binding.btnDownload.show()
         }
 
-        viewModel.downloadSizeLiveData.observe(this) {
-            playStoryInBackground(
-                PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                viewModel.storyModel.entityId,
-                viewModel.downloadLinkLiveData.value!!,
-                it
-            )
+        viewModel.downloadSizeLiveData.observe(this) { downloadSize ->
+
+            viewModel.downloadLinkLiveData.value?.let { downloadLink ->
+                playStoryInBackground(
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                    viewModel.storyModel.entityId,
+                    downloadLink,
+                    downloadSize
+                )
+            }
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -938,7 +941,10 @@ class SingleStoryActivity : BaseActivity() {
     private fun initializeSliderItemsStartTimes(duration: Long) {
         if (duration > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
             viewModel.sliderItemsStartTimes =
-                evaluateSlidesStartTimes((duration / 1000).toInt(), binding.storiesSlider.slideCount)
+                evaluateSlidesStartTimes(
+                    (duration / 1000).toInt(),
+                    binding.storiesSlider.slideCount
+                )
             viewModel.calculateNextSlideTime(0)
             Log.d("SLIDERR", "initializeSliderItemsStartTimes ------>duration: $duration ")
 
