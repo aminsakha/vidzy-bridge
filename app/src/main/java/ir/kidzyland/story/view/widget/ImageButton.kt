@@ -2,17 +2,21 @@ package ir.kidzyland.story.view.widget
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
+import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.kidzyland.story.R
-import kotlinx.android.synthetic.main.widget_image_button.view.*
+import ir.kidzyland.story.databinding.WidgetImageButtonBinding
 
-class ImageButton : FrameLayout{
+
+class ImageButton : FrameLayout {
 
     private var buttonSize = ButtonSize.NORMAL
     private var icon = 0
+    private var sizeSet = false
+    private var binding : WidgetImageButtonBinding =
+        WidgetImageButtonBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context) : super(context) {
         initialView()
@@ -34,7 +38,6 @@ class ImageButton : FrameLayout{
 
     init {
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        View.inflate(context, R.layout.widget_image_button, this)
     }
 
     private fun handleAttribute(attrs: AttributeSet) {
@@ -42,16 +45,15 @@ class ImageButton : FrameLayout{
 
         //icon
         icon = typedArray.getResourceId(R.styleable.ImageButton_ib_icon, 0)
-        buttonSize = ButtonSize.values()[typedArray.getInt(R.styleable.ImageButton_ib_size, 1)]
-
+        buttonSize =
+            ButtonSize.entries.toTypedArray()[typedArray.getInt(R.styleable.ImageButton_ib_size, 1)]
         typedArray.recycle()
     }
 
     private fun initialView() {
         //icon
-        buttonImage.setImageResource(icon)
-        setButtonSize(buttonSize)
-
+        binding.buttonImage.setImageResource(icon)
+        sizeSet = false // Reset the flag indicating that size has been set
     }
 
     /**
@@ -59,20 +61,25 @@ class ImageButton : FrameLayout{
      * @param size get SMALL, NORMALL or BIG
      * @return instance of ImageButton
      */
-    fun setButtonSize(size: ButtonSize): ImageButton {
-        val size = when (size) {
+    private fun setButtonSize(size: ButtonSize): ImageButton {
+        val tempSize = when (size) {
             ButtonSize.BIG -> {
                 resources.getDimensionPixelSize(R.dimen.image_button_big_size)
             }
+
             ButtonSize.SMALL -> {
                 resources.getDimensionPixelSize(R.dimen.image_button_small_size)
             }
+
             else -> {
                 resources.getDimensionPixelSize(R.dimen.image_button_size)
             }
         }
-        iconParent.layoutParams.height = size
-        iconParent.layoutParams.width = size
+        binding.iconParent.layoutParams.height = tempSize
+        binding.iconParent.layoutParams.width = tempSize
+
+
+        sizeSet = true // Flag indicating that size has been set
         requestLayout()
         return this
     }
@@ -83,8 +90,35 @@ class ImageButton : FrameLayout{
      * @return instance of ImageButton
      */
     fun setIcon(@DrawableRes resourceId: Int): ImageButton {
-        buttonImage.setImageResource(resourceId)
+        binding.buttonImage.setImageResource(resourceId)
         return this
+    }
+
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+        // Now you can safely set the button size
+        setButtonSize(buttonSize)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (!sizeSet && binding.iconParent.layoutParams != null) {
+            val size = when (buttonSize) {
+                ButtonSize.BIG -> {
+                    resources.getDimensionPixelSize(R.dimen.image_button_big_size)
+                }
+
+                ButtonSize.SMALL -> {
+                    resources.getDimensionPixelSize(R.dimen.image_button_small_size)
+                }
+
+                else -> {
+                    resources.getDimensionPixelSize(R.dimen.image_button_size)
+                }
+            }
+            binding.iconParent.layoutParams.height = size
+            binding.iconParent.layoutParams.width = size
+        }
     }
 
 }

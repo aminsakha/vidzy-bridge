@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -75,11 +76,6 @@ import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
-import kotlinx.android.synthetic.main.activity_single_story.btnDownload
-import kotlinx.android.synthetic.main.activity_single_story.retryBlurView
-import kotlinx.android.synthetic.main.activity_single_story.storiesSlider
-import kotlinx.android.synthetic.main.activity_single_story.suggestedStoriesList
-import kotlinx.android.synthetic.main.player_control_view.exo_duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -168,9 +164,15 @@ class SingleStoryActivity : BaseActivity() {
 
         handleIntentData()
         initObservers()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
     }
 
-    override fun onBackPressed() {
+    private fun handleBackPressed() {
         if (binding.storyTextParent.isVisible())
             animateStoryTextParent()
         else
@@ -549,7 +551,7 @@ class SingleStoryActivity : BaseActivity() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
             binding.storiesSlider.fade()
-            suggestedStoriesList.gone()
+            binding.suggestedStoriesList.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
@@ -593,7 +595,7 @@ class SingleStoryActivity : BaseActivity() {
                     binding.storiesSlider.unFade()
                 }
 
-                if (storiesSlider.slideCount > 1) {
+                if (binding.storiesSlider.slideCount > 1) {
                     viewModel.hasSliderMoreThanOneSlide = true
 
                 } else {
@@ -739,26 +741,26 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.registerError.observe(this) { registerError ->
             if (registerError) {
-                retryBlurView.setOnClickListener {
+                binding.retryBlurView.setOnClickListener {
                     viewModel.registerStory(
                         entityId = viewModel.storyModel.entityId,
                         viewModel.resetPlayer
                     )
                 }
-                retryBlurView.show()
+                binding.retryBlurView.show()
             } else {
-                retryBlurView.gone()
+                binding.retryBlurView.gone()
             }
         }
 
         viewModel.getStoryError.observe(this) { registerError ->
             if (registerError) {
-                retryBlurView.setOnClickListener {
+                binding.retryBlurView.setOnClickListener {
                     viewModel.getStory()
                 }
-                retryBlurView.show()
+                binding.retryBlurView.show()
             } else {
-                retryBlurView.gone()
+                binding.retryBlurView.gone()
             }
         }
 
@@ -826,25 +828,28 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyDuration.observe(this) {
-            if (it > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+            if (it > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
                 viewModel.sliderItemsStartTimes =
-                    evaluateSlidesStartTimes((it / 1000).toInt(), storiesSlider.slideCount)
+                    evaluateSlidesStartTimes((it / 1000).toInt(), binding.storiesSlider.slideCount)
                 viewModel.calculateNextSlideTime(0)
             }
         }
 
         viewModel.downloadLinkLiveData.observe(this) {
-            if (it.isNullOrEmpty()) btnDownload.hide()
-            else if (!guestMode) btnDownload.show()
+            if (it.isNullOrEmpty()) binding.btnDownload.hide()
+            else if (!guestMode) binding.btnDownload.show()
         }
 
-        viewModel.downloadSizeLiveData.observe(this) {
-            playStoryInBackground(
-                PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                viewModel.storyModel.entityId,
-                viewModel.downloadLinkLiveData.value!!,
-                it
-            )
+        viewModel.downloadSizeLiveData.observe(this) { downloadSize ->
+
+            viewModel.downloadLinkLiveData.value?.let { downloadLink ->
+                playStoryInBackground(
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                    viewModel.storyModel.entityId,
+                    downloadLink,
+                    downloadSize
+                )
+            }
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -934,9 +939,12 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun initializeSliderItemsStartTimes(duration: Long) {
-        if (duration > 0 && storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
+        if (duration > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
             viewModel.sliderItemsStartTimes =
-                evaluateSlidesStartTimes((duration / 1000).toInt(), storiesSlider.slideCount)
+                evaluateSlidesStartTimes(
+                    (duration / 1000).toInt(),
+                    binding.storiesSlider.slideCount
+                )
             viewModel.calculateNextSlideTime(0)
             Log.d("SLIDERR", "initializeSliderItemsStartTimes ------>duration: $duration ")
 
@@ -1007,10 +1015,10 @@ class SingleStoryActivity : BaseActivity() {
                                 return@collect
                             }
 
-                            if (storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
+                            if (binding.storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
 
                                 viewModel.isUserSlides = false
-                                storiesSlider.slide(viewModel.currentCalculatedPageNumber)
+                                binding.storiesSlider.slide(viewModel.currentCalculatedPageNumber)
                                 return@collect
                             }
 
@@ -1018,7 +1026,7 @@ class SingleStoryActivity : BaseActivity() {
                                 viewModel.isUserSlides = false
                                 viewModel.currentCalculatedPageNumber =
                                     viewModel.nextCalculatedPageNumber
-                                storiesSlider.slide(viewModel.nextCalculatedPageNumber)
+                                binding.storiesSlider.slide(viewModel.nextCalculatedPageNumber)
                             }
                         }
                     }
