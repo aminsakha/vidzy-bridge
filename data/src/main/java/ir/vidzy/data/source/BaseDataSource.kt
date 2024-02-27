@@ -22,9 +22,11 @@ class BaseDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -40,9 +42,11 @@ class BaseDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -55,15 +59,16 @@ class BaseDataSource @Inject constructor(
                 response.body.result.let {
                     if (!it.isNullOrEmpty())
                         it[0].toDomain()?.let { promotion ->
-                            if (promotion.id != vidzyPreferences.lastSeenPromotion && !vidzyPreferences.hasSubscription())
-                                return Result.Success(promotion)
+                            return Result.Success(promotion)
                         }
                 }
                 return Result.Error(Error.CheckedOnce)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
