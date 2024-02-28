@@ -33,7 +33,7 @@ android {
             useSupportLibrary = true
         }
 
-        renderscriptTargetApi 33
+        renderscriptTargetApi 34
         renderscriptSupportModeEnabled true
 
         multiDexEnabled true
