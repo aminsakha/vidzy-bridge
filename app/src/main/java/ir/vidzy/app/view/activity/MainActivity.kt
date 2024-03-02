@@ -17,6 +17,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -456,10 +457,14 @@ class MainActivity : BaseActivity() {
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
+        if (isMute){
             playMute.setIcon(R.drawable.ic_mute_bg_song)
-        else
+            MusicManager.backgroundMusicIsMute = true
+        }
+        else{
             playMute.setIcon(R.drawable.ic_play_bg_song)
+            MusicManager.backgroundMusicIsMute = false
+        }
     }
 
     private fun handleIntentData(intent: Intent?) {
