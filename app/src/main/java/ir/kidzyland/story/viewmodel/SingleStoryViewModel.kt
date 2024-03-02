@@ -322,7 +322,6 @@ class SingleStoryViewModel @Inject constructor(
             storyRegisterStartTime = System.currentTimeMillis()
             newStoryPreparation = true
 
-            delay(2000)
             Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
