@@ -733,8 +733,7 @@ class SingleStoryActivity : BaseActivity() {
             if (registerError) {
                 binding.retryBlurView.setOnClickListener {
                     viewModel.registerStory(
-                        entityId = viewModel.storyModel.entityId,
-                        viewModel.resetPlayer
+                        entityId = viewModel.storyModel.entityId
                     )
                 }
                 binding.retryBlurView.show()
