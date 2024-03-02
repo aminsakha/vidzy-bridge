@@ -48,6 +48,7 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
@@ -346,16 +347,7 @@ class SingleStoryActivity : BaseActivity() {
                     )) / rowCount
                 suggestedStoriesList.adapter =
                     SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                        resetPlayer(true)
-                        hideSuggestedStories()
-                        toggleShowingPlayMode(true)
-                        removeSystemUi(window)
-                        viewModel.sendPlayStoryByStationEvent(
-                            story.persianName.toString(),
-                            EventManager.StoryStationType.FROM_PLAYER_ACTIVITY_SUGGESTED_LIST
-                        )
-                        viewModel.setStory(story)
-                        viewModel.getStory()
+                        playSuggestedStory(story)
                     })
             }
 
@@ -391,7 +383,20 @@ class SingleStoryActivity : BaseActivity() {
         })
     }
 
-    var selecTedType: TextType? = null
+    private fun playSuggestedStory(story: StoryModel) {
+        resetPlayer(true)
+        hideSuggestedStories()
+        toggleShowingPlayMode(true)
+        removeSystemUi(window)
+        viewModel.sendPlayStoryByStationEvent(
+            story.persianName.toString(),
+            EventManager.StoryStationType.FROM_PLAYER_ACTIVITY_SUGGESTED_LIST
+        )
+        viewModel.setStory(story)
+        viewModel.getStory()
+    }
+
+    private var selecTedType: TextType? = null
     private fun showTextLayer(textType: TextType) {
 
         checkAlignment(textType)
@@ -1206,7 +1211,6 @@ class SingleStoryActivity : BaseActivity() {
                     binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
                 }
             }
-
         }
 
         override fun onMetadataChanged(metadata: MediaMetadataCompat?) {
@@ -1222,6 +1226,11 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_NOTING_FETCH) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
+                    viewModel.nextStory?.let {
+                        playSuggestedStory(viewModel.nextStory!!)
+                    }
                 }
             }
         }

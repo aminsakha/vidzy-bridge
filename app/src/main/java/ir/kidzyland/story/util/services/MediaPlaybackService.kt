@@ -49,6 +49,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MO
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -344,6 +345,20 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                         eventManager.storyEndedEvent(entityId, storyName)
                         isForegroundService = true
+
+
+                        //we use METADATA_KEY_YEAR for mediaSource error and end event
+                        metadataBuilder.putLong(
+                            MediaMetadataCompat.METADATA_KEY_YEAR,
+                            STORY_ENDED
+                        )
+                        mediaSession.setMetadata(metadataBuilder.build())
+
+                        metadataBuilder.putLong(
+                            MediaMetadataCompat.METADATA_KEY_YEAR,
+                            0
+                        )
+                        mediaSession.setMetadata(metadataBuilder.build())
                     }
                     notificationManager.hideNotification()
                 }

@@ -48,6 +48,7 @@ class SingleStoryViewModel @Inject constructor(
     var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    var nextStory: StoryModel? = null
 
     companion object {
         var downloadStartTime: Long = 0
@@ -212,6 +213,8 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
+
+                        nextStory = result.data.first().toPresentation()
                     }
                 }
 
