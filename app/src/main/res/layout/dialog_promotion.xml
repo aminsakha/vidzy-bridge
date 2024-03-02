@@ -37,8 +37,10 @@
         android:background="@drawable/bg_dialogs">
 
         <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/dataLoading"
             style="@style/LottieLoadingView"
             android:layout_gravity="center"
+            android:elevation="2dp"
             android:visibility="visible"/>
 
         <!--Child added programmatically base on promotion type-->

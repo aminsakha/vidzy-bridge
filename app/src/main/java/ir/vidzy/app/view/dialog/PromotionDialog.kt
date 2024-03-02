@@ -4,13 +4,20 @@ import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.Player.Listener
+import com.google.android.exoplayer2.Player.STATE_ENDED
+import com.google.android.exoplayer2.Player.STATE_READY
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
 import com.google.android.exoplayer2.ui.PlayerView
@@ -19,11 +26,17 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.PromotionType
-import kotlinx.android.synthetic.main.dialog_promotion.*
+import kotlinx.android.synthetic.main.dialog_promotion.btnClose
+import kotlinx.android.synthetic.main.dialog_promotion.dataLoading
+import kotlinx.android.synthetic.main.dialog_promotion.dialogParent
+import kotlinx.android.synthetic.main.dialog_promotion.promotionContent
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 
@@ -142,6 +155,7 @@ class PromotionDialog : BaseDialog() {
     private fun addExoPlayerAndLoadVideo() {
         MusicManager.getInstance().muteMusic()
         val playerView = PlayerView(promotionContent.context)
+        dataLoading.show()
         playerView.layoutParams = params
         playerView.resizeMode = RESIZE_MODE_FILL
         playerView.outlineProvider = object : ViewOutlineProvider() {
@@ -160,6 +174,15 @@ class PromotionDialog : BaseDialog() {
         val mediaItem: MediaItem =
             MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
         exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
+        exoPlayer?.addListener(object : Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                super.onPlaybackStateChanged(playbackState)
+                if (playbackState == STATE_READY) {
+                    Logger.d("promotion" , "state is : STATE_READY")
+                    dataLoading.gone()
+                }
+            }
+        })
         playerView.player = exoPlayer
         exoPlayer!!.setMediaItem(mediaItem)
         exoPlayer!!.prepare()
