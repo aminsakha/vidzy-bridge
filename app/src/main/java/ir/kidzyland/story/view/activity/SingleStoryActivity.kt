@@ -85,7 +85,6 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.Timer
 
 
 @AndroidEntryPoint
@@ -128,19 +127,14 @@ class SingleStoryActivity : BaseActivity() {
     private var storyHasInfo = false
     private var guestMode = false
 
-    var viewTimer = Timer()
-    var sliderJob: Job? = null
-    var timerJob: Job? = null
+    private var sliderJob: Job? = null
+    private var timerJob: Job? = null
 
-    var isPermitToChangePage = true
-    var isShowingState = true
-    var pageTimer = Timer()
+    private var isShowingState = true
     private val INTERVAL_HIDING_SLIDER: Long = 10000
-    private val INTERVAL_UPDATING_SEEKBAR: Long = 5000
 
     private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
-
     private lateinit var mediaController: MediaControllerCompat
 
     // Create the timer flow
@@ -666,15 +660,6 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyText.gravity = Gravity.RIGHT
     }
 
-    private fun hideSystemUi() {
-//        binding.storyView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
-//                or View.SYSTEM_UI_FLAG_FULLSCREEN
-//                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-//                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-//                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-//                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-    }
-
     /**
      * Observers
      */
@@ -903,7 +888,6 @@ class SingleStoryActivity : BaseActivity() {
             delay(100)
             MusicManager.getInstance().pauseMusic()
         }
-        hideSystemUi()
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
@@ -1113,16 +1097,6 @@ class SingleStoryActivity : BaseActivity() {
         view.pivotY = view.height / 2f
         view.animate().scaleX(scaleX).scaleY(scaleY)
     }
-
-    //preventing player seekbar from lagging after INTERVAL_UPDATING_SEEKBAR seconds
-//    private fun updateSeekBarPlayer() {
-//        lifecycleScope.launch() {
-//            delay(INTERVAL_UPDATING_SEEKBAR)
-//
-////            binding.storyView.setShowMultiWindowTimeBar(false)
-//            updateSeekBarPlayer()
-//        }
-//    }
 
     // create delay for hiding slider after INTERVAL_HIDING_SLIDER seconds
     private fun createDelayForHidingSlider() {

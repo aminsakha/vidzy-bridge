@@ -26,7 +26,6 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -66,13 +65,11 @@ class SingleStoryViewModel @Inject constructor(
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
-    var resetPlayer = true
-
-    private var startPlayingTime: Long = 0
-    private var storyDurationTime: Long = 0
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
+
+    //TODO needSubscription dosent in use anywhere
     val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
@@ -138,7 +135,6 @@ class SingleStoryViewModel @Inject constructor(
 
     override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
         super.onMediaSourcePrepared(mediaSource)
-        if (startPlayingTime == 0L) startPlaying()
     }
 
     override fun onError(error: ErrorOutPut?) {
@@ -149,8 +145,7 @@ class SingleStoryViewModel @Inject constructor(
             }
 
             Constants.ERROR_CODE_NOT_FOUND -> {
-                resetPlayer = false
-                registerStory(storyModel.entityId, resetPlayer)
+                registerStory(storyModel.entityId)
             }
 
             Constants.ERROR_CODE_TIMEOUT -> {
@@ -198,18 +193,20 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
-        resetPlayer = true
         showSuggestedView.value = false
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-        } else registerStory(storyModel.entityId, resetPlayer)
+        } else registerStory(storyModel.entityId)
     }
 
     private fun getSuggestedStories(storyId: Int) {
         suggestedStories.clear()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSuggestedStories(storyId, profileRepositoryUseCase.isLoggedIn())) {
+            when (val result = storyRepositoryUseCase.getSuggestedStories(
+                storyId,
+                profileRepositoryUseCase.isLoggedIn()
+            )) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
@@ -225,14 +222,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Save plying time
-     */
-
-    private fun startPlaying() {
-        timeStart = System.currentTimeMillis()
-        startPlayingTime = System.currentTimeMillis() / 1000
-    }
 
     private fun storyHasInfo(): Boolean {
 
@@ -324,7 +313,7 @@ class SingleStoryViewModel @Inject constructor(
      * Register story and get progressiveLink and size
      */
 
-    fun registerStory(entityId: Long, resetPlayer: Boolean) {
+    fun registerStory(entityId: Long) {
         sendPlayStoryErrorEventsOnce = true
         viewModelScope.launch {
             storyIsLoading.value = true
