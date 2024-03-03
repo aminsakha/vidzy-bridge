@@ -29,6 +29,8 @@ import ir.kidzyland.story.viewmodel.ProfileViewModel
 @AndroidEntryPoint
 class ProfileActivity : BaseActivity() {
 
+    override fun activityName(): String = "ProfileActivity"
+
     private lateinit var binding: ActivityProfileBinding
 
     companion object {
@@ -111,7 +113,8 @@ class ProfileActivity : BaseActivity() {
                 viewModel.logout()
             }, onNegative = {
                 // just dismiss dialog, do nothing
-            })
+            },
+            true)
     }
 
     private fun initObservers() {
@@ -203,6 +206,7 @@ class ProfileActivity : BaseActivity() {
         viewModel.getProfile()
         if (!viewModel.avatarsIsLoaded())
             viewModel.getAvatars()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     /**

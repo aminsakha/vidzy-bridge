@@ -1,13 +1,15 @@
 package ir.kidzyland.story.model
 
-data class UpdateInfoModel (
+data class UpdateInfoModel(
     val isUpdateReady: Boolean,
     val isForceUpdate: Boolean,
     val title: String,
     val description: String,
     val link: String,
     val newFeatures: MutableList<String>,
-    val podBoxLink : String,
-    val adminMobileNumber : String?,
-    val freeDownloadLimitCount : Int?
+    val podBoxLink: String,
+    val adminMobileNumber: String?,
+    val freeDownloadLimitCount: Int?,
+    val storyLimitCountForGuestUser: Int?,
+    val userChangedSliderTimerCount: Int?
 )

@@ -15,12 +15,13 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import com.zhuinden.livedatacombinetuplekt.combineTuple
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityMainBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.StoryPosition
-import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.dialog.StoryDetailsDialog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -39,27 +40,34 @@ import kotlinx.android.synthetic.main.widget_small_story.view.*
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
+    override fun activityName(): String = "MainActivity"
+
     private fun showStoryDetailsDialog(
         storyModel: StoryModel,
         isLogin: Boolean,
-        canPlay: Boolean,
         isFav: Boolean,
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
+        onPlayClick: (Long, String) -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ) {
+
+        viewModel.sendOpenStoryByStationEvent(
+            storyModel.persianName ?: "",
+            EventManager.StoryStationType.FROM_HOME_ACTIVITY_DETAIL
+        )
         storyDetailsDialog?.dismiss()
         storyDetailsDialog = DialogManager.showStoryDetailsDialog(
             this,
             storyModel,
             isLogin,
-            canPlay,
             isFav,
             isDownloaded,
             onFavClick,
             onShareClick,
-            onOpenClick,
+            onPlayClick,
+            closeDialogWhenClickOutside = closeDialogWhenClickOutside
         )
     }
 
@@ -67,6 +75,7 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         var storyDetailsDialog: StoryDetailsDialog? = null
+        const val SHOW_PLAYER = "showPlayer"
     }
 
 
@@ -100,6 +109,13 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleIntentData(intent: Intent?) {
+
+        intent?.getStringExtra(SHOW_PLAYER)?.let {
+            if (it == "showPlayer") {
+                viewModel.sendOpenPlayerByNotificationEvent()
+                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+            }
+        }
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this)
@@ -121,7 +137,11 @@ class MainActivity : BaseActivity() {
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                        )
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -156,10 +176,21 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value = MusicManager.getInstance().isMute
+        viewModel.isMute.value = viewModel.isMusicMute()
+
+
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            viewModel.updateMusicSettingWithPlayer()
+        }
+
         viewModel.getProfile()
         viewModel.checkForUpdate()
         loadData()
+
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {
@@ -171,6 +202,13 @@ class MainActivity : BaseActivity() {
 
 
     override fun onDestroy() {
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            stopService(Intent(this, MediaPlaybackService::class.java))
+        }
+
         super.onDestroy()
         viewModel.stopMainInto()
     }
@@ -349,7 +387,7 @@ class MainActivity : BaseActivity() {
 
                 if (!viewModel.isLoggedIn()) {
                     viewModel.selectedStory!!.persianName?.let {
-                        viewModel.sendGuestClickOnStoryEvent(
+                        viewModel.sendOpenStoryAsGuestEvent(
                             viewModel.selectedStory!!.entityId,
                             it
                         )
@@ -361,7 +399,6 @@ class MainActivity : BaseActivity() {
                 showStoryDetailsDialog(
                     viewModel.selectedStory!!,
                     viewModel.isLoggedIn(),
-                    viewModel.canPlayStory(),
                     viewModel.isFav.value!!,
                     viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
@@ -370,12 +407,17 @@ class MainActivity : BaseActivity() {
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)
 
-                    }, onOpenClick = { entityId, title ->
-                        if (viewModel.isLoggedIn())
-                            viewModel.sendOpenStoryFromHomePageEvent(entityId, title)
-                        else
+                    }, onPlayClick = { entityId, title ->
+
+                        viewModel.sendPlayStoryByStationEvent(
+                            title,
+                            EventManager.StoryStationType.FROM_HOME_ACTIVITY_DETAIL
+                        )
+
+                        if (!viewModel.isLoggedIn())
                             viewModel.sendGuestOpenLoginPageFromStoryEvent(entityId, title)
-                    }
+                    },
+                    closeDialogWhenClickOutside = true
                 )
             }
         }
@@ -383,6 +425,11 @@ class MainActivity : BaseActivity() {
         viewModel.updateReady.observe(this) { updateModel ->
 
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
+            updateModel.storyLimitCountForGuestUser?.let {
+                viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
+            }
+
+            viewModel.updateUserChangedSliderTimerCount(updateModel.userChangedSliderTimerCount)
 
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(
@@ -399,7 +446,8 @@ class MainActivity : BaseActivity() {
                     onDismiss = {
                         if (updateModel.isForceUpdate)
                             finish()
-                    }
+                    },
+                    !updateModel.isForceUpdate
                 )
         }
 

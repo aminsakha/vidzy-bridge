@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.RelativeLayout
@@ -16,20 +15,21 @@ import ir.kidzygame.slider.ui.adapter.SliderAdapter
 import ir.kidzygame.slider.ui.widget.CarouselEffectTransformer
 import ir.kidzygame.slider.ui.widget.LooperWrapViewPager
 import ir.kidzygame.sliderlibrary.R
-import java.util.*
+import java.util.Random
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
-    private lateinit var onViewPagerClicked : () -> Unit
+    private lateinit var onViewPagerClicked: () -> Unit
     private var itemClickListener: AdapterView.OnItemClickListener? = null
     private lateinit var onPageChanged: () -> Unit
 
     //Custom attributes
     private var mustLoopSlides = true
-    private var slideShowInterval = 10000L
+    private var slideShowInterval = 1000L
 
-    private var slideCount = 0
+    var slideCount = 0
     private var currentPageNumber = 0
+    private var autoSlide = false
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -42,6 +42,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         defStyleAttr
     ) {
         parseCustomAttributes(attrs)
+    }
+
+    fun setAutoSlide(autoSlide: Boolean) {
+        this.autoSlide = autoSlide
     }
 
     private fun parseCustomAttributes(attributeSet: AttributeSet?) {
@@ -61,6 +65,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         gravity = Gravity.CENTER
     }
 
+    private var pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
+    private var sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
+
+    fun setSlidePadding(
+        slidePaddingDP: Int
+    ) {
+        sidePadding = slidePaddingDP
+        pagerMargin = sidePadding / 3
+    }
+
     fun addSlides(slideList: List<Slide>) {
         if (slideList.isEmpty()) return
         viewPager = LooperWrapViewPager(context)
@@ -69,10 +83,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
         viewPager.id = viewPagerId
 
-        val pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
+
+
+
         val viewPagerParams =
             LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        viewPagerParams.addRule(ABOVE)
+        viewPagerParams.addRule(CENTER_VERTICAL)
 
         viewPager.layoutParams = viewPagerParams
         viewPager.addOnPageChangeListener(this@Slider)
@@ -80,9 +96,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.clipToPadding = false
         viewPager.pageMargin = pagerMargin
         viewPager.overScrollMode = 2
-        val sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
+
+        //TODO DOUBLE CODE
         viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
@@ -98,10 +115,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         if (slideCount > 1) setupTimer()
     }
 
-    fun deleteAllItems (){
-
-    }
-
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
     override fun onPageSelected(position: Int) {
         currentPageNumber = position
@@ -114,6 +127,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 handler.removeCallbacks(this)
                 handler.removeCallbacksAndMessages(null)
             }
+
             ViewPager.SCROLL_STATE_IDLE -> setupTimer()
         }
     }
@@ -131,7 +145,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     override fun run() {
-        slideToNextPage()
+        if (autoSlide)
+            slideToNextPage()
     }
 
     // setters
@@ -166,6 +181,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             else
                 currentPageNumber = 1
             viewPager.setCurrentItem(currentPageNumber, true)
+            handler.removeCallbacksAndMessages(null)
+        } catch (e: Exception) {
+        }
+    }
+
+    fun slide(pageNumber: Int) {
+        Log.d("BeeB", "--------------------------------------------------> slide to  $pageNumber")
+
+        try {
+            viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {
         }

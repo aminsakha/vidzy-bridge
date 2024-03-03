@@ -23,6 +23,7 @@
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
     <string name="error_not_login_open_story">برای شنیدن قصه ها، اول باید وارد بشی</string>
     <string name="error_not_login_fav_list_story">برای شنیدن قصه های مورد علاقه ات، اول باید وارد بشی</string>
+    <string name="error_not_login_more_story_as_guest">برای شنیدن قصه های بیشتر، اول باید وارد بشی</string>
     <string name="error_not_login_downloaded_list_story">برای شنیدن قصه های دانلود شده، اول باید وارد بشی</string>
     <string name="error_not_login_profile">برای دسترسی به حساب کاربری، اول باید وارد بشی</string>
 
@@ -55,19 +56,33 @@
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
 
+    <!-- Notificaiton Channel -->
+    <string name="notification_channel">Now Playing</string>
+    <string name="notification_channel_description">Shows what music is currently playing in UAMP</string>
+
     <!--Onboarding-->
-    <string name="slide_one_title">سلام دوست من، خوش اومدی!</string>
+    <string name="slide_one_title">سلام دوست من؛ \nبه اپلیکیشن پرنده خوش اومدی!</string>
     <string name="slide_one_description">توضیحات اسلاید شماره یک</string>
-    <string name="slide_two_title">پرنده براتون چیا داره؟</string>
-    <string name="slide_two_description">. یه عالمه قصه رایگان\n. با دسته‌بندی های مختلف\n. تهیه شده توسط یک تیم حرفه‌ای\n. حتی به زبان‌ها و گویش‌های مختلف\n. زیر نظر روانشناس کودک\n</string>
-    <string name="slide_three_title">عنوان اسلاید شماره سه</string>
-    <string name="slide_three_description">. توی یک محیط شاد و رویایی\n. که به راحتی می‌تونی ازش استفاده کنی\n. اینجا تند تند قصه اضافه میشه\n. هیچوقت تموم نمیشه و همیشه سرگرمی\nپس بپر بریم.</string>
+    <string name="slide_two_title">•  با اپلیکیشن پرنده کلی قصه و کتاب صوتی رایگان گوش می‌دی؛\n
+•  تازه، پرنده قصه به زبان‌ها و گویش‌های مختلف هم داره.\n
+•  خیالت راحت! همه این‌ها با نظارت روان‌شناس کودک تولید شده‌ان!</string>
+    <string name="slide_two_description">همه چیز امن و امانه\n
+محتوای قصه‌ها توسط روان‌شناسان کودک به‌صورت دقیق بررسی می‌شه.</string>
+    <string name="slide_three_title">داریم می‌رسیم!\n
+•  وقتی دکمۀ «بزن بریم!» رو بزنی، وارد یه محیط جذاب و رویایی می‌شی؛\n
+•  که به‌راحتی می‌تونی توش بگردی؛\n
+•  هر روز قصه‌های جدید گوش کنی؛\n
+•  و همیشه سرگرم بمونی!\n\n
+بریم؟
+</string>
+    <string name="slide_three_description">فقط کافیه لب‌ تر کنی!\n
+اینجا به‌راحتی می‌تونی با جست‌جو صوتی، قصه‌های مورد علاقه‌‌ات رو به زبان‌های فارسی، انگلیسی و یا گویش‌های لری، ترکی و کردی در دسته‌بندی‌های مختلف پیدا کنی.</string>
 
     <!--App intro library-->
     <string name="app_intro_skip_button">بی خیال</string>
-    <string name="app_intro_next_button">بعدی</string>
+    <string name="app_intro_next_button">بریم بعدی</string>
     <string name="app_intro_back_button">قبلی</string>
-    <string name="app_intro_done_button">شروع</string>
+    <string name="app_intro_done_button">بزن بریم!</string>
 
     <!--update age-->
     <string name="dialog_update_age_description">آخر نگفتی چند سالته؟! سن وسالت رو وارد کن!</string>
@@ -91,6 +106,7 @@
     <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_enter_name_hint">اسم---------------</string>
+    <string name="login_enter_age_hint">سن خود را وارد کنید</string>
     <string name="login_mobile_number_hint">۰۹-----------</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">ورود به پرنده</string>
@@ -103,6 +119,7 @@
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_parent_my_dad">بابام</string>
+    <string name="login_guest_play_remain_count" formatted="false">پخش قصه بدون ثبت نام (%s)</string>
     <string name="login_choose_parent_my_mom">مامانم</string>
     <string name="login_lets_go_next_step">ادامه</string>
     <string name="login_choose_dependent_user">حساب‌های کاربری قبلی</string>
@@ -117,7 +134,7 @@
     <string name="login_username_error_short">نام کاربری باید بیش از دو کاراکتر داشته باشد</string>
     <string name="login_user_age_error">لطفا سن را وارد کنید</string>
     <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
-    <string name="login_info_text">می‌دونی چرا ازت میخوایم ثبت نام کنی؟\n . چون با ثبت نام میتونی همه\u200cی قصه‌ها رو ببینی و بشنوی\n . میتونی اون قصه‌هایی رو که دوست داری دانلود کنی و بدون اینترنت هم گوششون بدی.\n  . میتونی قصه‌های مورد علاقه ات  رو مشخص کنی و برای دوستات هم بفرستی.\n  . و تازه با ثبت نام در اینجا میتونی به چند تا اپلیکیشن کارتون و بازی دیگه هم، از محصولات کیدزی، دسترسی داشته باشی. </string>
+    <string name="login_reason_text">می‌دونی چرا ازت میخوایم ثبت نام کنی؟\n . چون با ثبت نام میتونی همه\u200cی قصه‌ها رو ببینی و بشنوی\n . میتونی اون قصه‌هایی رو که دوست داری دانلود کنی و بدون اینترنت هم گوششون بدی.\n  . میتونی قصه‌های مورد علاقه ات  رو مشخص کنی و برای دوستات هم بفرستی.\n  . و تازه با ثبت نام در اینجا میتونی به چند تا اپلیکیشن کارتون و بازی دیگه هم، از محصولات کیدزی، دسترسی داشته باشی. </string>
 
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>
@@ -127,6 +144,7 @@
     <string name="login_otp_code_error_empty">لطفا کد دریافتی را وارد کنید</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی را کامل وارد کنید</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+    <string name="login_guest_limit_message" formatted="false">برای شندیدن بیش از %s قصه باید وارد بشی</string>
 
 
     <!--Single story-->
@@ -156,7 +174,8 @@
     <!-- Search-->
     <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
-    <string name="search_text_hint">-----------------------------------------------------------------------------------------------</string>
+    <string name="voice_search_hint">اسم قصه رو بگو</string>
+    <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
 
     <!--download-->
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>

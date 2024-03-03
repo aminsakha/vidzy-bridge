@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.dialog
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -30,16 +29,16 @@ import java.net.URLEncoder
 
 class StoryDetailsDialog : BaseDialog() {
 
-    private lateinit var onFavClick: (Long) -> Unit
-    private lateinit var onShareClick: (Long, String) -> Unit
-    private lateinit var onOpenClick: (Long, String) -> Unit
+    private var onFavClick: ((Long) -> Unit)? = null
+    private var onShareClick: ((Long, String) -> Unit)? = null
+    private var onPlayClick: ((Long, String) -> Unit)? = null
     private var isFav: Boolean = false
     private var isDownloaded: Boolean = false
     private var storyModel: StoryModel? = null
     private var isLogin: Boolean = false
-    private var canPlay: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
     private var playTitleOnce: Boolean = false
+    private var closeDialogWhenClickOutside: Boolean = false
 
     fun setValues(
         storyModel: StoryModel,
@@ -47,9 +46,9 @@ class StoryDetailsDialog : BaseDialog() {
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,
         onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
+        onPlayClick: (Long, String) -> Unit,
         isLogin: Boolean,
-        canPlay: Boolean
+        closeDialogWhenClickOutside: Boolean
     ): StoryDetailsDialog {
         this.storyModel = storyModel
         this.isLogin = isLogin
@@ -57,8 +56,9 @@ class StoryDetailsDialog : BaseDialog() {
         this.isDownloaded = isDownloaded
         this.onFavClick = onFavClick
         this.onShareClick = onShareClick
-        this.onOpenClick = onOpenClick
-        this.canPlay = canPlay
+        this.onPlayClick = onPlayClick
+        this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+
         return this
     }
 
@@ -111,7 +111,7 @@ class StoryDetailsDialog : BaseDialog() {
             storyTitle.text = storyModel?.persianName
             storyImage.loadImageWithRoundedCornersLarge(
                 createImageUrlFromHash(storyModel?.previewImage),
-                requireContext().resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+                resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
             btnOpenStory.setStoryClickListener {
@@ -119,23 +119,22 @@ class StoryDetailsDialog : BaseDialog() {
                     btnOpenStoryClicked = true
 
                     storyModel?.let { story ->
-                        onOpenClick(story.entityId, story.persianName.toString())
+                        onPlayClick?.invoke(story.entityId, story.persianName.toString())
 
-                        if (canPlay) {
-                            SingleStoryActivity.playStory(requireContext(), story)
+                        lifecycleScope.launch {
+                            MusicManager.getInstance().stopStoryTitleSound(false)
+                            delay(TIME_CLICK_DELAY)
+                            btnOpenStoryClicked = false
+                        }
+
+                        if (isLogin) {
+                            SingleStoryActivity.playStory(activity, story)
                         } else
                             showLoginActivity(
                                 true,
                                 finish = true,
                                 notLoginText = getString(R.string.error_not_login_open_story)
                             )
-                        lifecycleScope.launch {
-                            MusicManager.getInstance().stopStoryTitleSound(false)
-                        }
-                        lifecycleScope.launch {
-                            delay(TIME_CLICK_DELAY)
-                            btnOpenStoryClicked = false
-                        }
                     }
                 }
             }
@@ -143,7 +142,7 @@ class StoryDetailsDialog : BaseDialog() {
             btnFavStory.setStoryClickListener {
                 if (isLogin) {
                     storyModel?.id?.let {
-                        onFavClick(it)
+                        onFavClick?.invoke(it)
                         toggleFav()
                     }
                 } else {
@@ -153,7 +152,7 @@ class StoryDetailsDialog : BaseDialog() {
 
             btnShareStory.setStoryClickListener {
                 storyModel?.let {
-                    onShareClick(it.entityId, it.persianName.toString())
+                    onShareClick?.invoke(it.entityId, it.persianName.toString())
                 }
                 activity?.sharePost(
                     getString(R.string.story_share_description, storyModel?.persianName)
@@ -162,9 +161,17 @@ class StoryDetailsDialog : BaseDialog() {
                 )
             }
 
-
             btnCloseDialog.setStoryClickListener {
                 dismiss()
+            }
+
+            dialogParent.setOnClickListener {
+                if (closeDialogWhenClickOutside)
+                    dismiss()
+            }
+
+            dialogContent.setOnClickListener {
+
             }
 
             try {
@@ -187,13 +194,8 @@ class StoryDetailsDialog : BaseDialog() {
     }
 
     private fun initOpenStoryButton() {
-        if (canPlay) {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
-            binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
-        } else {
-            binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button_white)
-            binding.btnOpenStory.setIcon(R.drawable.ic_log_in)
-        }
+        binding.bgOpenStory.setImageResource(R.drawable.bg_open_story_button)
+        binding.btnOpenStory.setIcon(R.drawable.ic_play_story)
     }
 
     override fun onPause() {
@@ -221,17 +223,19 @@ class StoryDetailsDialog : BaseDialog() {
     private fun showLoginActivity(
         showToast: Boolean = true,
         finish: Boolean = false,
-        notLoginText: String = this.getString(R.string.error_not_login)
+        notLoginText: String = getString(R.string.error_not_login)
     ) {
+
         lifecycleScope.launch {
-            if (showToast) {
-                Toaster.message(requireContext(), notLoginText)
-                delay(1500)
+            activity?.let {
+                if (showToast) {
+                    Toaster.message(it, notLoginText)
+                    delay(1500)
+                }
+                LoginActivity.openActivityWithStoryInfo(it, storyModel!!)
+                if (finish)
+                    dismiss()
             }
-            startActivity(Intent(requireContext(), LoginActivity::class.java))
-            if (finish)
-                dismiss()
         }
     }
-
 }

@@ -8,6 +8,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.ImageGalleryModel
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -16,6 +17,7 @@ import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
@@ -27,6 +29,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -73,11 +76,22 @@ class DownloadForegroundService : Service() {
             var tempSingleStory: SingleStory? = null
 
             tempStoryModel?.apply {
+
+                var imagesGalleryModels: List<ImageGalleryModel>? = null
+                imagesGalleryTimes?.let {
+                    imagesGalleryModels = mutableListOf()
+                    imagesGalleryTimes.forEachIndexed { index, time ->
+                        (imagesGalleryModels as MutableList<ImageGalleryModel>).add(
+                            ImageGalleryModel(imagesGallery!![index], imagesGalleryTimes[index])
+                        )
+                    }
+                }
+
                 tempSingleStory = SingleStory(
                     id,
                     entityId,
                     postId,
-                    imagesGallery,
+                    imagesGalleryModels = imagesGalleryModels,
                     storyCollectionId,
                     tags,
                     timelineId,
@@ -237,6 +251,7 @@ class DownloadForegroundService : Service() {
     private fun onDownloadCompleted(story: SingleStory) {
         Logger.d("DOWNLOAD", "onDownloadCompleted , story model is :   ${story.persianName}")
         sendDownloadStoryDoneEvent(story)
+        sendStoryDownloadDurationEvent()
 
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
@@ -279,6 +294,15 @@ class DownloadForegroundService : Service() {
         story.persianName?.let {
             eventManager.downloadStoryErrorEvent(story.entityId, it)
         }
+    }
+
+    private fun sendStoryDownloadDurationEvent() {
+        eventManager.storyDownloadDurationEvent(
+            calculateTimeDifference(
+                SingleStoryViewModel.downloadStartTime,
+                System.currentTimeMillis()
+            )
+        )
     }
 
     private fun sendDownloadStoryDoneEvent(story: SingleStory) {

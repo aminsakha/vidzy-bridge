@@ -25,14 +25,10 @@ class StoryDetailsViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val eventManager: EventManager
-) :
-    BaseViewModel() {
 
-    enum class OpenFromPage {
-        FAVE_PAGE, LIST_PAGE, SEARCH_PAGE, DOWNLOAD_PAGE
-    }
+) : BaseViewModel() {
 
-    var openFromPage: OpenFromPage = OpenFromPage.LIST_PAGE
+    var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
@@ -91,6 +87,7 @@ class StoryDetailsViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav_star
                             )
                         favouriteRepositoryUseCases.insertFav(story.id)
+                        sendAddToFavoriteEvent(story.entityId, story.persianName)
                     } else {
                         isFav.value = false
                         story.isFaved = false
@@ -100,6 +97,7 @@ class StoryDetailsViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav
                             )
                         favouriteRepositoryUseCases.deleteFav(story.id)
+                        sendRemoveFavoriteEvent(story.entityId, story.persianName)
                     }
                 }
 
@@ -144,27 +142,44 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
     }
 
-    fun sendOpenStoryFromListPageEvent(entityId: Long, persianName: String) {
-        eventManager.openStoryFromListPageEvent(entityId, persianName)
-    }
-
-    fun sendPlayStoryFromSearchPageEvent(entityId: Long, persianName: String) {
-        eventManager.playStoryFromSearchPageEvent(entityId, persianName)
-    }
-
-    fun canPlayStory(): Boolean {
-        return storyRepositoryUseCase.canPlayStory()
+    fun isUserLoggedIn(): Boolean {
+        return profileRepositoryUseCase.isLoggedIn()
     }
 
     fun sendGuestOpenLoginPageFromStoryEvent() {
         eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
     }
 
-    fun prepareGuestClickEvent(){
+    fun prepareGuestClickEvent() {
         isGuestClicked = true
     }
-    fun sendGuestClickOnStoryEvent() {
-        eventManager.guestClickOnStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
+
+    fun sendOpenStoryAsGuestEvent() {
+        eventManager.openStoryAsGuestEvent(storyId ?: 0, story.value?.persianName ?: "")
         isGuestClicked = false
+    }
+
+    private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.addFavoriteStory(entityId, title, EventManager.DetailsPlace.DETAILS_ACTIVITY)
+    }
+
+    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.removeFavoriteStory(
+            entityId,
+            title,
+            EventManager.DetailsPlace.DETAILS_ACTIVITY
+        )
+    }
+
+    fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.openStoryByStationEvent(title, stationType)
+    }
+
+    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
+        eventManager.playStoryByStationEvent(title, stationType)
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
     }
 }

@@ -12,6 +12,7 @@ import ir.kidzyland.story.viewmodel.CrashViewModel
 
 @AndroidEntryPoint
 class CrashActivity : BaseActivity() {
+    override fun activityName(): String = "CrashActivity"
 
     companion object {
 
@@ -50,7 +51,13 @@ class CrashActivity : BaseActivity() {
                 this.resetApp()
             }, onNegative = {
                 finish()
-            })
+            },
+            true
+        )
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
+    }
 }

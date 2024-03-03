@@ -24,7 +24,7 @@ internal fun StoryEntity.toDomain(): SingleStory {
         id = id,
         entityId = entityId,
         postId = null,
-        imagesGallery = null,
+        imagesGalleryModels = null,
         storyCollectionId = null,
         episode = null,
         tags = null,
@@ -59,11 +59,19 @@ internal fun StoryEntity.toDomain(): SingleStory {
 
 internal fun DownloadStoryEntity.toDomain(): SingleStory {
 
+    var imagesGalleryModels: List<ImageGalleryModel>? = null
+    imagesGalleryTimes?.let {
+        imagesGalleryModels = mutableListOf()
+        imagesGalleryTimes.forEachIndexed { index, time ->
+            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(ImageGalleryModel(imagesGallery!![index], imagesGalleryTimes[index]))
+        }
+    }
+
     return SingleStory(
         id = id,
         entityId = entityId,
         postId = postId,
-        imagesGallery = null,
+        imagesGalleryModels = imagesGalleryModels,
         storyCollectionId = storyCollectionId,
         episode = episode,
         tags = null,

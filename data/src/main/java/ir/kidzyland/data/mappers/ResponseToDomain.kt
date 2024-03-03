@@ -147,6 +147,16 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
             freeDownloadLimitCount.value.toInt()
         } catch (e: Exception) {
             null
+        },
+        storyLimitCountForGuestUser = try {
+            storyLimitCountForGuestUser.value.toInt()
+        } catch (e: Exception) {
+            null
+        },
+        userChangedSliderTimerCount = try {
+            userChangedSliderTimerCount.value.toInt()
+        } catch (e: Exception) {
+            null
         }
     )
 }
@@ -156,7 +166,7 @@ internal fun StoryItem.toDomain(): SingleStory {
         id = id,
         entityId = entityId,
         postId = userPostInfo?.postId,
-        imagesGallery = imagesGallery,
+        imagesGalleryModels = imagesGalleryModels,
         tags = tags,
         timelineId = timelineId,
         hasSubscription = true,

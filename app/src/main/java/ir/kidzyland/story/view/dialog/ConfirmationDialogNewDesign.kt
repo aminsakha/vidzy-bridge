@@ -15,15 +15,18 @@ class ConfirmationDialogNewDesign : BaseDialog() {
     private lateinit var message: String
     private lateinit var onPositive: () -> Unit
     private lateinit var onNegative: () -> Unit
+    private var closeDialogWhenClickOutside: Boolean = false
 
     fun setValues(
         message: String,
         onPositive: () -> Unit,
-        onNegative: () -> Unit
+        onNegative: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
     ): ConfirmationDialogNewDesign {
         this.message = message
         this.onPositive = onPositive
         this.onNegative = onNegative
+        this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
         return this
     }
 
@@ -57,6 +60,16 @@ class ConfirmationDialogNewDesign : BaseDialog() {
         binding.btnNegative.setStoryClickListener{
             onNegative()
             dismiss()
+        }
+
+
+        binding.dialogParent.setOnClickListener {
+            if (closeDialogWhenClickOutside)
+                dismiss()
+        }
+
+        binding.bgDialogUpdate.setOnClickListener{
+
         }
     }
 

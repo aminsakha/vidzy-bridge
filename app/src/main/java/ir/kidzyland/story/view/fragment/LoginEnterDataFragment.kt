@@ -18,6 +18,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginEnterDataBinding
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -76,7 +77,6 @@ class LoginEnterDataFragment : BaseFragment() {
                 }
             }
         }
-
     }
 
     private fun initView() {
@@ -99,7 +99,7 @@ class LoginEnterDataFragment : BaseFragment() {
     private fun initObservers() {
         viewModel.avatars.observe(viewLifecycleOwner) { avatars ->
 
-            if (avatars.size > 0){
+            if (avatars.size > 0) {
                 binding.avatarList.adapter?.let {
                     viewModel.userAvatar = avatars[0]
                     if (it.itemCount == 0) {
@@ -145,20 +145,39 @@ class LoginEnterDataFragment : BaseFragment() {
         binding.ageList.setHasFixedSize(true)
         val adapter =
             AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { selectedAge ->
-                viewModel.userAge = selectedAge
-                binding.txtViewAgeLogin.text = selectedAge.toString()
-                binding.txtViewAgeLogin.setTextColor(Color.WHITE)
-                binding.txtViewAgeLogin.show()
-                binding.edtUsernameLogin.show()
-                YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
-                YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
-                YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
-                binding.ageList.gone()
+                if (selectedAge == 11) {
+                    DialogManager.showEnterAgeDialog(
+                        activity,
+                        "سن",
+                        getString(R.string.login_enter_age_hint),
+                        onPositive = { age ->
+                            setSelectedAge(age)
+                        },
+                        onDismiss = {
+
+                        },
+                        true
+                    )
+                } else {
+                    setSelectedAge(selectedAge)
+                }
             }
         binding.ageList.adapter = adapter
         viewModel.userAge.let {
             val position = adapter.setCurrentAge(it)
             binding.ageList.scrollToPosition(position)
         }
+    }
+
+    private fun setSelectedAge(selectedAge: Int) {
+        viewModel.userAge = selectedAge
+        binding.txtViewAgeLogin.text = selectedAge.toString()
+        binding.txtViewAgeLogin.setTextColor(Color.WHITE)
+        binding.txtViewAgeLogin.show()
+        binding.edtUsernameLogin.show()
+        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
+        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
+        YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
+        binding.ageList.gone()
     }
 }

@@ -14,12 +14,15 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagModel
+import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.CategoryAdapter
 import ir.kidzyland.story.view.adapter.CollectionAdapter
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
@@ -30,15 +33,31 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
-import kotlinx.android.synthetic.main.activity_story_list.*
+import kotlinx.android.synthetic.main.activity_story_list.btnBack
+import kotlinx.android.synthetic.main.activity_story_list.btnSearch
+import kotlinx.android.synthetic.main.activity_story_list.categoriesList
+import kotlinx.android.synthetic.main.activity_story_list.listPageBlurView
+import kotlinx.android.synthetic.main.activity_story_list.rootParent
+import kotlinx.android.synthetic.main.activity_story_list.slider
+import kotlinx.android.synthetic.main.activity_story_list.subTagsList
 import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+    override fun activityName(): String = "StoryListActivity"
 
     companion object {
 
@@ -69,6 +88,14 @@ class StoryListActivity : BaseActivity() {
             viewModel.getAllCollections()
         //viewModel.isMute.value = MusicManager.getInstance().isMute
         // viewModel.getProfile()
+
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            MusicManager.getInstance().muteMusic()
+        }
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun loadData() {
@@ -107,6 +134,7 @@ class StoryListActivity : BaseActivity() {
         }
 
         btnSearch.setStoryClickListener {
+            viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
 
@@ -225,7 +253,8 @@ class StoryListActivity : BaseActivity() {
                     //viewModel.sendClickOnStory(story.title)
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
-                        story.entityId
+                        story.entityId,
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                     )
                 })
 
@@ -291,6 +320,7 @@ class StoryListActivity : BaseActivity() {
             binding.slider.addSlides(sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
+            binding.slider.setAutoSlide(true)
             YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                 .playOn(binding.slider)
             binding.slider.unFade()
@@ -305,6 +335,7 @@ class StoryListActivity : BaseActivity() {
                         this,
                         getString(R.string.error_no_story_found_for_this_category)
                     )
+
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError()
                 }
@@ -342,13 +373,13 @@ class StoryListActivity : BaseActivity() {
             messageEvent.showToast(this)
         }
 
-/*        viewModel.noVideosFound.observe(this) {
-            if (it) {
-                binding.storyListNoData.unFade()
-            } else {
-                binding.storyListNoData.fade()
-            }
-        }*/
+        /*        viewModel.noVideosFound.observe(this) {
+                    if (it) {
+                        binding.storyListNoData.unFade()
+                    } else {
+                        binding.storyListNoData.fade()
+                    }
+                }*/
 
         /*viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
@@ -360,12 +391,12 @@ class StoryListActivity : BaseActivity() {
         binding.loading.stop()
     }
 
-/*private fun changeStateOfBgSongImage(isMute: Boolean) {
-    if (isMute)
-        binding.playMute.setIcon(R.drawable.ic_mute_music)
-    else
-        binding.playMute.setIcon(R.drawable.ic_play_music)
-}*/
+    /*private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setIcon(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setIcon(R.drawable.ic_play_music)
+    }*/
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
@@ -378,15 +409,21 @@ class StoryListActivity : BaseActivity() {
                     }
                 }
             }
+
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
-                        StoryDetailsActivity.showStory(this, it.toLong())
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                        )
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 }
             }
+
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 if (viewModel.isLoggedIn())
                     ProfileActivity.showProfile(this)
@@ -396,6 +433,7 @@ class StoryListActivity : BaseActivity() {
                         notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
+
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
@@ -447,7 +485,11 @@ class StoryListActivity : BaseActivity() {
         } else if (!banner?.productIds.isNullOrEmpty()) {
             showLoading()
             banner?.productIds?.first()?.toLong()?.let {
-                StoryDetailsActivity.showStory(this, it)
+                StoryDetailsActivity.showStory(
+                    this,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                )
             }.also {
                 hideLoading()
             }
@@ -535,7 +577,7 @@ class StoryListActivity : BaseActivity() {
                 (it as CollectionAdapter).selectSubTag(selectedPosition)
                 collections[selectedPosition].entityId.let { entityId ->
                     viewModel.selectNewCategories(
-                        categoryName ?: "دنباله\u200Cدارامون",
+                        if(categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
                         collectionId = collections[selectedPosition].entityId
                     )
                 }

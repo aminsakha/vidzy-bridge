@@ -2,6 +2,7 @@ package ir.kidzyland.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.kidzyland.data.db.dao.DownloadStoryDAO
@@ -12,13 +13,16 @@ import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.util.ImageGalleryConvertor
 
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
+
+@TypeConverters(ImageGalleryConvertor::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userDAO(): UserDAO
@@ -63,6 +67,13 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN translator TEXT")
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN illustrator TEXT")
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN soundDesigner TEXT")
+            }
+        }
+
+        val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN imagesGallery TEXT")
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN imagesGalleryTimes TEXT")
             }
         }
     }

@@ -49,7 +49,7 @@ class CollectionAdapter(
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
                         binding.root.context,
-                        R.color.color_sub_text_not_selected
+                        R.color.color_collection_text_not_selected
                     )
                 )
                 binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags)

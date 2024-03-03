@@ -9,14 +9,17 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
@@ -24,6 +27,8 @@ import ir.kidzyland.story.viewmodel.FavouritesViewModel
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
+
+    override fun activityName(): String = "FavouritesActivity"
 
     companion object {
         fun showFaves(context: Context) {
@@ -61,9 +66,11 @@ class FavouritesActivity : BaseActivity() {
                 )) / rowCount
             favouritesList.adapter =
                 GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+
                     StoryDetailsActivity.showStory(
                         this@FavouritesActivity,
-                        story.entityId
+                        story.entityId,
+                        EventManager.StoryStationType.FROM_FAV_ACTIVITY
                     )
                 })
 
@@ -169,11 +176,20 @@ class FavouritesActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            MusicManager.getInstance().muteMusic()
+        }
+
         viewModel.isMute.value = MusicManager.getInstance().isMute
         binding.favouritesList.adapter?.let {
             (it as GridFavListAdapter).clear()
         }
         viewModel.resetData()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {

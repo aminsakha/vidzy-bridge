@@ -1,26 +1,46 @@
 package ir.kidzyland.story.view.activity
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hideKeyboard
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.start
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SearchActivity : BaseActivity() {
+    override fun activityName(): String = "SearchActivity"
+
+    private val RQ_SPEECH_REC = 102
 
     companion object {
         fun showSearch(context: Context) {
@@ -62,7 +82,13 @@ class SearchActivity : BaseActivity() {
             searchList.itemAnimator = DefaultItemAnimator()
             searchList.setHasFixedSize(true)
             searchList.adapter = SearchStoryAdapter(arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(this@SearchActivity, story.entityId)
+                StoryDetailsActivity.showStory(
+                    this@SearchActivity, story.entityId,
+                    viewModel.showSuggestedTitle.value.let {
+                        if (viewModel.showSuggestedTitle.value!!) EventManager.StoryStationType.FROM_SEARCH_ACTIVITY_SUGGESTED_LIST
+                        else EventManager.StoryStationType.FROM_SEARCH_ACTIVITY
+                    }
+                )
             })
             searchList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
@@ -85,8 +111,39 @@ class SearchActivity : BaseActivity() {
             // Search actions
             btnSearch.setStoryClickListener {
                 hideKeyboard(edtSearchFor)
-                searchForTheWord()
+
+                when (viewModel.searchButtonMode.value) {
+                    SearchViewModel.SearchButtonMode.VOICE_READY -> {
+                        askSpeechInput()
+                        viewModel.sendClickOnVoiceSearchEvent()
+                    }
+                    SearchViewModel.SearchButtonMode.SEARCH_READY -> {
+                        searchForTheWord()
+                    }
+                    else -> {
+                        edtSearchFor.text.clear()
+                    }
+                }
             }
+
+            edtSearchFor.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                }
+
+                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+
+                    if (p0.isNullOrEmpty()) {
+                        viewModel.searchButtonMode.value =
+                            SearchViewModel.SearchButtonMode.VOICE_READY
+                    } else {
+                        viewModel.searchButtonMode.value =
+                            SearchViewModel.SearchButtonMode.SEARCH_READY
+                    }
+                }
+
+                override fun afterTextChanged(p0: Editable?) {
+                }
+            })
 
             edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
                 override fun onEditorAction(
@@ -105,10 +162,41 @@ class SearchActivity : BaseActivity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
+            val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            res?.get(0).toString()
+            res?.get(0)?.let {
+                binding.edtSearchFor.setText(it)
+                viewModel.searchTheWord(it, EventManager.SearchType.SEARCH_TYPE_VOICE)
+            }
+        }
+    }
+
+    private fun askSpeechInput() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toaster.message(this, "تشخیص صدا فعال نیست")
+        } else {
+            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            i.putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            i.putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE, "fa"
+            )
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_search_hint))
+
+            startActivityForResult(i, RQ_SPEECH_REC)
+        }
+    }
+
     private fun searchForTheWord() {
         viewModel.suggestedStories.clear()
         binding.edtSearchFor.text.toString().let { word ->
-            viewModel.searchTheWord(word)
+            viewModel.searchTheWord(word, EventManager.SearchType.SEARCH_TYPE_TEXT)
         }
     }
 
@@ -144,6 +232,7 @@ class SearchActivity : BaseActivity() {
         viewModel.storiesUpdated.observe(this) { stories ->
             binding.blurView.setBlurEnabled(true)
             binding.searchList.adapter?.let { (it as SearchStoryAdapter).addAll(stories) }
+//            viewModel.searchButtonMode.value = SearchViewModel.SearchButtonMode.CLEAR_READY
         }
 
         viewModel.clearAdapter.observe(this) { clear ->
@@ -155,6 +244,29 @@ class SearchActivity : BaseActivity() {
             binding.blurView.setBlurEnabled(false)
             errorEvent.showToast(this)
         }
+
+        viewModel.searchButtonMode.observe(this) {
+
+            when (it) {
+                SearchViewModel.SearchButtonMode.VOICE_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_mic_search_white)
+
+                }
+                SearchViewModel.SearchButtonMode.SEARCH_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_magnifire)
+
+                }
+                SearchViewModel.SearchButtonMode.CLEAR_READY -> {
+                    binding.btnSearch.setImageResource(R.drawable.ic_close_narrow)
+
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     private fun showNoDataView() {

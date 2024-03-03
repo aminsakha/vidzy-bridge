@@ -1,8 +1,7 @@
 package ir.kidzyland.data.models.entity
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room.*
+import ir.kidzyland.data.util.ImageGalleryConvertor
 
 @Entity(tableName = "DownloadStoryEntity")
 class DownloadStoryEntity(
@@ -12,6 +11,15 @@ class DownloadStoryEntity(
     val entityId: Long,
     @ColumnInfo(name = "postId")
     val postId: Long?,
+
+    @TypeConverters(ImageGalleryConvertor::class)
+    @ColumnInfo(name = "imagesGallery")
+    val imagesGallery: List<String>?,
+
+    @TypeConverters(ImageGalleryConvertor::class)
+    @ColumnInfo(name = "imagesGalleryTimes")
+    val imagesGalleryTimes: List<String>?,
+
     @ColumnInfo(name = "has_subscription")
     var hasSubscription: Boolean?,
     @ColumnInfo(name = "audio_file")

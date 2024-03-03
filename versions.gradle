@@ -19,7 +19,7 @@ versions.playservice_auth = "17.0.0"
 versions.playservice_ads = "17.0.0"
 versions.firebase = "28.0.1"
 //AdTrace
-versions.adtrace = "2.1.0"
+versions.adtrace = "2.4.1"
 versions.install_referrer = "2.2"
 //UI
 versions.appcompat = "1.4.1"
@@ -60,7 +60,7 @@ versions.glide = "4.12.0"
 versions.eventbus = "3.3.1"
 
 // POD offline stream
-versions.pod_offline_stream = "1.0.3.6-SNAPSHOT"
+versions.pod_offline_stream = "1.0.3.7-SNAPSHOT"
 
 
 //Cache
@@ -81,8 +81,8 @@ versions.blur_view = "version-2.0.0"
 
 def build_versions = [:]
 build_versions.min_sdk = 21
-build_versions.compile_sdk = 31
-build_versions.target_sdk = 31
+build_versions.compile_sdk = 33
+build_versions.target_sdk = 33
 ext.build_versions = build_versions
 
 
@@ -183,6 +183,7 @@ glide.compiler = "com.github.bumptech.glide:compiler:$versions.glide"
 deps.glide = glide
 
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
+deps.exo_player_extension = "com.google.android.exoplayer:extension-mediasession:$versions.exo_player"
 
 // POD offline stream
 deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"

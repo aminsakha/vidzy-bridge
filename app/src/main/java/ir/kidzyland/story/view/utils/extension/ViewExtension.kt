@@ -89,20 +89,28 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
 
 fun View.setStoryClickListener(onClick: () -> Unit) {
     setOnClickListener {
-        MusicManager.getInstance().playClickSound(context)
-        val scaleDown = AnimatorSet()
-        scaleDown.playTogether(
-            ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),
-            ObjectAnimator.ofFloat(this, "scaleY", 1f, 0.7f, 1f)
-        )
-        scaleDown.duration = 200
-        scaleDown.interpolator = AccelerateDecelerateInterpolator()
-        scaleDown.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator?) {
-                onClick()
-            }
-        })
-        scaleDown.start()
+        try {
+            MusicManager.getInstance().playClickSound(context)
+            val scaleDown = AnimatorSet()
+            scaleDown.playTogether(
+                ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),
+                ObjectAnimator.ofFloat(this, "scaleY", 1f, 0.7f, 1f)
+            )
+            scaleDown.duration = 200
+            scaleDown.interpolator = AccelerateDecelerateInterpolator()
+            scaleDown.addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    try {
+                        onClick()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            })
+            scaleDown.start()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }
 

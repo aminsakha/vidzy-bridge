@@ -30,7 +30,7 @@ class StoryDataSource @Inject constructor(
     private val allDownloadedIds = arrayListOf<Long>()
 
     fun getToken(): String? {
-        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore")
+        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore" || getGuestPlayRemainCount() > 0)
             BuildConfig.GUEST_TOKEN
         else
             storyPreferences.userToken
@@ -39,6 +39,9 @@ class StoryDataSource @Inject constructor(
     suspend fun refreshToken(): Result<String> =
         remoteStoryDataSource.refreshToken(storyPreferences)
 
+    private fun getGuestPlayRemainCount(): Int {
+        return storyPreferences.getGustPlayRemainCount()
+    }
 
     /**
      * Get Stories list page by page
@@ -143,12 +146,6 @@ class StoryDataSource @Inject constructor(
             endTimeSeconds,
             storyDurationTime
         )
-
-    fun canPlayStory(): Boolean {
-        return if (BuildConfig.FLAVOR == "playstore") {
-            true
-        } else storyPreferences.isUserLoggedIn()
-    }
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
         remoteStoryDataSource.getAllStoryDynamicTagTree()
@@ -336,6 +333,17 @@ class StoryDataSource @Inject constructor(
 
     fun getFreeDownloadLimitCount(): Int {
         return storyPreferences.freeDownloadLimitCount
+    }
+
+
+    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        if (timerCount != null) {
+            storyPreferences.userChangedSliderWaitingTimerCount = timerCount
+        }
+    }
+
+    fun getUserChangedSliderTimerCount(): Int {
+        return storyPreferences.userChangedSliderWaitingTimerCount
     }
 
     suspend fun downloadStoryFile(

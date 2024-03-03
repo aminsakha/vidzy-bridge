@@ -20,11 +20,22 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for update
         private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
 
+        //check for music is mute
+        private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
+
+        //guest play story count
+        private const val GUST_PLAYED_STORY_COUNT = "gust_Played_Story_Count"
+        private const val GUST_PLAY_STORY_LIMIT_COUNT = "gust_Play_Story_limit_Count"
+
         //check for on boarding Page
         private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
 
         //free download limit count
         private const val PREF_FREE_DOWNLOAD_LIMIT_COUNT = "Pref_free_download_limit_count"
+
+        //user changed slider waiting timer count
+        private const val PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT =
+            "Pref_user_changed_slider_waiting_timer_count"
 
         //promote updating metaData
         private const val PREF_UPDATE_AGE_COUNTER = "Pref_update_age_counter"
@@ -143,6 +154,15 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
+     * user changed slider waiting timer count in SingleStoryActivity
+     */
+    var userChangedSliderWaitingTimerCount: Int
+        get() = sharedPreferences.getInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, 10)
+        set(value) = sharedPreferences.edit {
+            it.putInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, value)
+        }
+
+    /**
      * Firebase
      */
 
@@ -163,7 +183,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
     /**
-     * onboarding
+     * onBoarding
      */
     var updateCheckedOnce: Boolean
         get() = sharedPreferences.getBoolean(PREF_CHECKED_UPDATE_ONCE, false)
@@ -171,6 +191,33 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putBoolean(PREF_CHECKED_UPDATE_ONCE, value)
         }
 
+    /**
+     * backgroundMusic
+     */
+    var isBackgroundMusicMute: Boolean
+        get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, false)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value)
+        }
+
+    /**
+     * guest play limit
+     */
+    var gustPlayedStoryCount: Int
+        get() = sharedPreferences.getInt(GUST_PLAYED_STORY_COUNT, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(GUST_PLAYED_STORY_COUNT, value)
+        }
+
+    var gustPlayLimitCount: Int
+        get() = sharedPreferences.getInt(GUST_PLAY_STORY_LIMIT_COUNT, 0)
+        set(value) = sharedPreferences.edit {
+            it.putInt(GUST_PLAY_STORY_LIMIT_COUNT, value)
+        }
+
+    fun getGustPlayRemainCount(): Int {
+        return if ((gustPlayLimitCount - gustPlayedStoryCount) > 0) gustPlayLimitCount - gustPlayedStoryCount else 0
+    }
 
     fun clearAll() {
         sharedPreferences.edit().apply {

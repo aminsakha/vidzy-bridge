@@ -1,7 +1,12 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.TextUtils
+import android.text.style.UnderlineSpan
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -9,23 +14,65 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
-import ir.kidzyland.story.view.fragment.*
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.view.fragment.BaseFragment
+import ir.kidzyland.story.view.fragment.LoginAboutFragment
+import ir.kidzyland.story.view.fragment.LoginDependentUsersFragment
+import ir.kidzyland.story.view.fragment.LoginEnterDataFragment
+import ir.kidzyland.story.view.fragment.LoginEnterMobileFragment
+import ir.kidzyland.story.view.fragment.LoginPrivacyFragment
+import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
+import ir.kidzyland.story.view.utils.extension.fade
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.htmlToString
+import ir.kidzyland.story.view.utils.extension.message
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.showFragment
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_login_reason.*
+import kotlinx.android.synthetic.main.activity_login_reason.btnLoginReason
+import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
+import kotlinx.android.synthetic.main.activity_login_reason.loginInfoParent
+import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
+    override fun activityName(): String = "LoginActivity"
+
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
+
+    companion object {
+        private const val EXTRA_STORY = "story_extra"
+        private const val EXTRA_STORY_ID = "story_extra_id"
+
+        fun openActivityWithStoryInfo(context: Context?, story: StoryModel) {
+            context?.let {
+                val intent = Intent(context, LoginActivity::class.java)
+                intent.putExtra(EXTRA_STORY, story)
+                it.startActivity(intent)
+            }
+        }
+
+        fun openActivityWithStoryInfo(context: Context?, entityId: Long) {
+            context?.let {
+                val intent = Intent(context, LoginActivity::class.java)
+                intent.putExtra(EXTRA_STORY_ID, entityId)
+                it.startActivity(intent)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +81,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         //viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
+        handleIntentData()
 
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
@@ -48,9 +96,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     viewModel.isEnterPhoneNumState() -> {
                         viewModel.getDependentUsers()
                     }
+
                     viewModel.isEnterUserDataState() -> {
                         viewModel.sendOtpOrCreateChild()
                     }
+
                     viewModel.isDependentUsersState() -> {
                         if (viewModel.canCreateNewUser()) {
                             viewModel.isNewUser = true
@@ -58,6 +108,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         } else
                             this@LoginActivity.message(message = R.string.max_dependent_user_count)
                     }
+
                     else -> {
                         viewModel.confirmOtpOrVerifyParent()
                     }
@@ -76,9 +127,69 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 onBackPressed()
             }
 
-            info_btnLoginAction.setStoryClickListener {
+            btnLoginReason.setStoryClickListener {
+                viewModel.sendLoginReasonRegisterClickedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
+
                 loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
+            }
+
+
+            val text = getString(
+                R.string.login_guest_play_remain_count,
+                viewModel.getGuestPlayRemainCount().toString()
+            )
+            val content = SpannableString(text)
+            content.setSpan(UnderlineSpan(), 0, content.length, 0)
+            gustPlayStoryRemainCount.text = content
+
+            gustPlayStoryRemainCount.setStoryClickListener {
+
+                if (viewModel.isGuestAllowedToPlayStory()) {
+
+                    if (viewModel.storyModel != null) {
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyModel!!,
+                            true
+                        )
+                        sendPlayEvent()
+
+                    } else if (viewModel.storyId != null) {
+                        SingleStoryActivity.playStory(
+                            this@LoginActivity,
+                            viewModel.storyId!!,
+                            true
+                        )
+                        sendPlayEvent()
+                    }
+                    finish()
+                } else {
+                    viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
+                    this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
+                }
+            }
+        }
+    }
+
+    private fun sendPlayEvent() {
+        viewModel.sendPlayStoryByStationEvent(
+            getGustStoryTitle(),
+            EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
+        )
+    }
+
+    private fun handleIntentData() {
+        // get story data from intent
+        intent?.extras?.apply {
+            if (containsKey(EXTRA_STORY)) {
+                viewModel.storyModel = getParcelable(EXTRA_STORY)!!
+            } else if (containsKey(EXTRA_STORY_ID)) {
+                viewModel.storyId = getLong(EXTRA_STORY_ID)
             }
         }
     }
@@ -114,12 +225,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
-/*        viewModel.backPressedDisabled.observe(this) { disabled ->
-            if (disabled)
-                binding.btnLoginClose.hide()
-            else
-                binding.btnLoginClose.show()
-        }*/
+        /*        viewModel.backPressedDisabled.observe(this) { disabled ->
+                    if (disabled)
+                        binding.btnLoginClose.hide()
+                    else
+                        binding.btnLoginClose.show()
+                }*/
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
@@ -136,6 +247,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
             if (startListeneing)
                 listenForOtpCode()
+        }
+
+        viewModel.reasonText.observe(this) { loginReasonText ->
+            if (!TextUtils.isEmpty(loginReasonText)) {
+                reasonText.text = loginReasonText.htmlToString()
+            } else {
+                reasonText.text = getString(R.string.login_reason_text)
+            }
         }
     }
 
@@ -161,6 +280,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onOTPReceived(otp: String?) {
@@ -193,30 +318,31 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun showLoginInfo() {
         binding.apply {
             loginInfoParent.show()
+            viewModel.sendLoginReasonOpenEvent()
         }
     }
 
     private fun showEnterMobileFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
+        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_im_new_user)
+        binding.btnLoginTextView.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_lets_go_next_step)
+        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
         binding.title.fade()
-        binding.btnLoginAction.text = getString(R.string.login_confirm_button)
+        binding.btnLoginTextView.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 
@@ -253,13 +379,31 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun handleBackPressed() {
         when {
             viewModel.isLoginInfoState() -> {
-                viewModel.sendLoginReasonDismissed()
+                // one of these events will be sent
+
+                viewModel.sendLoginReasonDismissedEvent(
+                    viewModel.getGuestPlayRemainCount(),
+                    getGustStoryId(),
+                    getGustStoryTitle()
+                )
                 showMainActivity()
             }
+
             else -> {
                 viewModel.backToTheLastState()
             }
         }
+    }
+
+    private fun getGustStoryId(): Long {
+        return if (viewModel.storyId != null) viewModel.storyId!!
+        else if (viewModel.storyModel != null) viewModel.storyModel!!.entityId
+        else 0
+    }
+
+    private fun getGustStoryTitle(): String {
+        return if (viewModel.storyModel != null) viewModel.storyModel!!.persianName ?: ""
+        else ""
     }
 
 }

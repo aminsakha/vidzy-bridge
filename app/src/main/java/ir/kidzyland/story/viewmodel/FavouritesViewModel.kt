@@ -7,6 +7,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCases,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -32,7 +34,7 @@ class FavouritesViewModel @Inject constructor(
 
 
     init {
-        isMute.value = MusicManager.getInstance().isMute
+        isMute.value = isMusicMute()
         resetData()
     }
 
@@ -82,10 +84,10 @@ class FavouritesViewModel @Inject constructor(
         clickOnMuteUnMuteButtonEvent()
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
+            setMusicMute(true)
         } else {
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
+            setMusicMute(false)
         }
     }
 
@@ -94,4 +96,15 @@ class FavouritesViewModel @Inject constructor(
         eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
+    private fun setMusicMute(mute: Boolean) {
+        isMute.value = mute
+        profileRepositoryUseCase.setMusicMute(mute)
+    }
+
+    private fun isMusicMute(): Boolean =
+        profileRepositoryUseCase.isMusicMute()
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
 }

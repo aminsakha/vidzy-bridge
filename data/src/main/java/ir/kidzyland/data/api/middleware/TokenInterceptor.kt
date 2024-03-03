@@ -1,6 +1,5 @@
 package ir.kidzyland.data.api.middleware
 
-import android.text.TextUtils
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
@@ -25,7 +24,6 @@ annotation class UseGuestToken
 class HeaderInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
 
 
-
     override fun intercept(chain: Interceptor.Chain): Response {
 
         val original = chain.request()
@@ -47,10 +45,9 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             ?.getAnnotation(NeedAuthentication::class.java)
 
 
-        val useGuestTokenAnnotation = if (BuildConfig.FLAVOR == "playstore") {
+        val useGuestTokenAnnotation =
             original.tag(Invocation::class.java)?.method()
                 ?.getAnnotation(UseGuestToken::class.java)
-        } else null
 
 
         val userToken = storyPreferences.userToken

@@ -6,7 +6,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -22,6 +21,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
 class SplashActivity : BaseActivity() {
+    override fun activityName(): String = "SplashActivity"
 
     private lateinit var binding: ActivitySplashBinding
     private val viewModel: SplashViewModel by viewModels()
@@ -41,6 +41,7 @@ class SplashActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         initViews()
+        viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onStop() {
@@ -58,19 +59,13 @@ class SplashActivity : BaseActivity() {
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
-                splashVideo.addAnimatorListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator?) {
-                        super.onAnimationEnd(animation)
-                        lifecycleScope.launch {
-//                            delay(1000)
-
-                            if (viewModel.isOnBoardingPageHasShown())
-                                startMainActivity()
-                            else
-                                startOnBoardingActivity()
-                        }
-                    }
-                })
+                // we removed animation end callback cause some devices had problem to run call back method
+                // and used an adapted delay for waiting animation playing
+                delay(2300)
+                if (viewModel.isOnBoardingPageHasShown())
+                    startMainActivity()
+                else
+                    startOnBoardingActivity()
             }
         }
     }
