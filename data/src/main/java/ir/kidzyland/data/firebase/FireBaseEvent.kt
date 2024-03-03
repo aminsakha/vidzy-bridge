@@ -68,7 +68,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
-        private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "CLICK_ON_VOICE_SEARCH"
+        private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "click_on_voice_search"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
@@ -102,8 +102,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
         private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
         private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
-        private const val FIREBASE_SHOW_STORY_TEXT = "firebase_show_story_text"
-        private const val FIREBASE_SHOW_STORY_INFO = "firebase_show_story_info"
+        private const val FIREBASE_SHOW_STORY_TEXT = "show_story_text"
+        private const val FIREBASE_SHOW_STORY_INFO = "show_story_info"
 
 
 
@@ -300,7 +300,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun userLoginError() {
-        Logger.d(ANALYTICS_EVENTS, " :userLoginError()")
+        Logger.d(ANALYTICS_EVENTS, " :loginError()")
         sendFirebaseEvent(FIREBASE_LOGIN_ERROR)
         sendAdTraceEvent(AD_TRACE_LOGIN_ERROR)
     }
@@ -804,13 +804,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun showStoryText() {
         Logger.d(ANALYTICS_EVENTS, " :showStoryText()")
+        val bundle = Bundle()
         sendFirebaseEvent(FIREBASE_SHOW_STORY_TEXT)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_TEXT)
     }
 
     fun showStoryInfo() {
         Logger.d(ANALYTICS_EVENTS, " :showStoryInfo()")
-        sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO)
+        val bundle = Bundle()
+        sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO,bundle)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_INFO)
     }
 
