@@ -10,6 +10,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogEnterAgeBinding
+import ir.kidzyland.story.databinding.DialogUpdateAppBinding
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.Toaster
 
@@ -41,8 +42,10 @@ class EnterAgeDialog : BaseDialog() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.dialog_enter_age, container)
+    ): View {
+
+        binding = DialogEnterAgeBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
