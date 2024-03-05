@@ -179,14 +179,13 @@
 
     <ir.vidzy.app.view.widget.FullScreenNoData
         android:id="@+id/homeNoData"
-        style="@style/NoData"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:alpha="1"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/menuShowItemsShadow"
+        app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
 
