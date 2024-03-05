@@ -233,6 +233,7 @@ dependencies {
 
     // bazaar in app billing
     bazaarImplementation deps.bazaar
+    implementation deps.bazaar_auth
 
     //myket in app billing
     myketImplementation deps.myket
@@ -251,9 +252,6 @@ dependencies {
     implementation deps.fetch
 
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
-
-
-
 
 }
 
