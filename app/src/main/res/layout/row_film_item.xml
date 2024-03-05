@@ -76,14 +76,20 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_very_tiny"
             android:layout_marginRight="@dimen/margin_padding_very_tiny"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
             android:textColor="@color/white"
             android:fontFamily="@font/pelak_bold"
             android:gravity="right"
             android:text="@{film.title}"
             android:textSize="12sp"
             android:ellipsize="marquee"
+            android:elevation="2dp"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:freezesText="true"
+            android:scrollHorizontally="true"
             app:layout_constraintLeft_toRightOf="@id/durationTextView"
             app:layout_constraintRight_toRightOf="@+id/videoParent"
             app:layout_constraintTop_toBottomOf="@id/videoParent" />
@@ -100,7 +106,7 @@
             android:gravity="left"
             app:layout_constraintLeft_toLeftOf="@id/videoParent"
             app:layout_constraintTop_toBottomOf="@id/videoParent"
-            app:layout_constraintRight_toLeftOf="@+id/nameTextView"/>
+            />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
