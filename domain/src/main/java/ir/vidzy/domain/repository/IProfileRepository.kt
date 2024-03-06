@@ -23,5 +23,9 @@ interface IProfileRepository {
 
     fun getSupportNumber():String
 
+    fun settingIconIsClicked(): Boolean
+
+    fun setSettingIconIsClicked()
+
 
 }

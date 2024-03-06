@@ -40,7 +40,7 @@ interface SubscriptionApiService {
     ): GenericResponse<SubscriptionRequestItem>
 
     @NeedAuthentication
-    @GET("api/usersubscription/validateBazarPaymentAndActivatePodSubscription")
+    @GET("api/usersubscription/validateBazarPaymentAndActivatePodSubscription/V2")
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("bazarProductId") bazarProductId: String,
@@ -49,7 +49,7 @@ interface SubscriptionApiService {
     ): GenericResponse<Boolean>
 
     @NeedAuthentication
-    @GET("api/usersubscription/validateMyketPaymentAndActivatePodSubscription")
+    @GET("api/usersubscription/validateMyketPaymentAndActivatePodSubscription/V2")
     suspend fun validateMyketPaymentAndActivatePodSubscription(
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("myketProductId") myketProductId: String,
@@ -68,16 +68,14 @@ interface SubscriptionApiService {
     @NeedAuthentication
     @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
     suspend fun saveWatchTime(
-        @Query("entityId") entityId : Long,
-        @Query("watchTime") watchTime : Long,
-        @Query("marketType") marketType : String,
+        @Query("entityId") entityId: Long,
+        @Query("watchTime") watchTime: Long,
+        @Query("marketType") marketType: String,
     ): GenericResponse<Boolean>
-
-
 
 
     @NeedAuthentication
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
-    suspend fun checkUserUsageSubscriptionStatus():GenericResponse<UsageSubscriptionStatusItem>
+    suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItem>
 
 }

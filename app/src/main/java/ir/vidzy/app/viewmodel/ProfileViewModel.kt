@@ -151,15 +151,15 @@ class ProfileViewModel @Inject constructor(
                     notLoggedIn.value = false
                     messageEvent.value = MessageEvent(text = loginSuccessString)
                     // set new age
-/*                    val currentProfile = UserModel(
-                        profile.value!!.userId,
-                        newUserName,
-                        getUserAvatar(),
-                        getUserAge()
-                    )
+                    /*                    val currentProfile = UserModel(
+                                            profile.value!!.userId,
+                                            newUserName,
+                                            getUserAvatar(),
+                                            getUserAge()
+                                        )
 
-                    profile.value = currentProfile
-                    newProfile.value = currentProfile*/
+                                        profile.value = currentProfile
+                                        newProfile.value = currentProfile*/
                     dismissAvatarsPopup.value = true
                 }
 
@@ -221,7 +221,8 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
-    fun getSubscriptionPlanPercentage() = subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
+    fun getSubscriptionPlanPercentage() =
+        subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
 
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
@@ -233,6 +234,17 @@ class ProfileViewModel @Inject constructor(
      */
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
+    }
+
+    /**
+     * setting
+     */
+    fun settingIconIsClicked(): Boolean {
+        return profileRepositoryUseCase.settingIconIsClicked()
+    }
+
+    fun setSettingIconIsClicked() {
+        profileRepositoryUseCase.setSettingIconIsClicked()
     }
 
 

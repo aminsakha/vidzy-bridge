@@ -44,7 +44,7 @@
         <TextView
             android:id="@+id/btnSendCodeAgain"
             style="@style/Button"
-            android:onClick="@{() -> viewModel.requestForOtpCode()}"
+            android:onClick="@{() -> viewModel.requestForOtpCode(viewModel.mobileNumber)}"
             android:text="@string/login_validate_send_code_again"/>
 
     </LinearLayout>
