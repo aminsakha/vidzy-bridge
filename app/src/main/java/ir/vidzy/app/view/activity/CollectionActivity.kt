@@ -73,9 +73,36 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
+    override fun onBackPressed() {
+
+        if (selectedAgeRange!=AgeRange.NONE){
+            selectedAgeRange = AgeRange.NONE
+            collectionAdapter.clear()
+            collectionAdapter.addAll(collectionItems)
+            imageAgaRange_2_5.background = getDrawable(R.color.transparent)
+            imageAgaRange_6_9.background = getDrawable(R.color.transparent)
+            imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
+            changeCollectionListTopMargin(false)
+            triangle_10.gone()
+            triangle_2.gone()
+            triangle_6.gone()
+            return
+        }
+
+        super.onBackPressed()
+
+    }
+
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(
+            usageTimerLockView.renewalButton,
+            usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            }, onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         viewModel.enterCollectionActivity()
         val rowCount = 5
@@ -112,7 +139,7 @@ class CollectionActivity : BaseActivity() {
 
         btnBack.setTvFocusableChange()
         btnBack.setVidzyClickListener {
-            finish()
+            onBackPressed()
         }
 
         // buttons

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.internal.safeparcel.SafeParcelable.Constructor
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -13,7 +14,10 @@ import javax.inject.Inject
 
 
 @HiltViewModel
-class UsageTimerViewModel @Inject constructor(private val settingRepositoryUseCase: SettingRepositoryUseCase) :
+class UsageTimerViewModel @Inject constructor(
+    private val settingRepositoryUseCase: SettingRepositoryUseCase,
+    private val eventManager: EventManager
+) :
     ViewModel() {
 
     /**
@@ -35,11 +39,25 @@ class UsageTimerViewModel @Inject constructor(private val settingRepositoryUseCa
      */
     fun checkAppUsagePermission() {
         usageTimerIsFinished.value = !settingRepositoryUseCase.isPermittedToUseApp()
+        if (usageTimerIsFinished.value == true)
+            showFinishTimerDialog()
     }
 
 
     fun calculateUsedUsageTime(usageTime: Long) =
         settingRepositoryUseCase.calculateUsedUsageTime(usageTime)
+
+    private fun showFinishTimerDialog() {
+        eventManager.showFinishTimerDialog()
+    }
+
+    fun clickOnRenewalTimerDialog() {
+        eventManager.clickOnRenewalTimerDialog()
+    }
+
+    fun clickOnExitTimerDialog() {
+        eventManager.clickOnExitTimerDialog()
+    }
 
     fun checkAppUsageTimer() {
         if (timerJob == null || timerJob != null && !timerJob!!.isActive)

@@ -71,6 +71,7 @@ class SettingEnterPasswordFragment : BaseFragment() {
     fun initViews() {
 
         binding.setPasswordTextView.setVidzyClickListener {
+            viewModel.clickOnForgetPassword()
             viewModel.forgetSettingPassword()
         }
 

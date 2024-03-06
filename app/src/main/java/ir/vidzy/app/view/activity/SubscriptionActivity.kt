@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
+import com.farsitel.bazaar.BazaarClientProxy
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
@@ -314,8 +315,14 @@ class SubscriptionActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        if (BuildConfig.FLAVOR == BAZAAR_VERSION && viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN)
-            initService()
+        if (BuildConfig.FLAVOR == BAZAAR_VERSION)
+            if (BazaarClientProxy.isBazaarInstalledOnDevice(this)) {
+                if (viewModel.currentState.value == SubscriptionViewModel.SubscriptionState.SELECT_PLAN)
+                    initService()
+            } else {
+                showMustInstallBazaarDialog()
+            }
+
     }
 
     private fun loadSubscriptions() {
@@ -412,6 +419,23 @@ class SubscriptionActivity : BaseActivity() {
             {
                 finish()
             })
+    }
+
+    private fun showMustInstallBazaarDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.subscription_must_install_bazaar_application),
+            {
+                goToBazaarInstallationPage()
+            },
+            {
+
+            })
+    }
+
+    private fun goToBazaarInstallationPage() {
+        val url = "https://cafebazaar.ir/install"
+        this.openUrlInBrowser(url)
     }
 
 

@@ -133,6 +133,9 @@ class SettingReportFragment : BaseFragment() {
         binding.btnConfirm.setVidzyClickListener {
             viewModel.apply {
                 saveSettingChanges(newUserSetting.value!!)
+                newUserSetting.value?.periodTypeSendingSMS?.let {
+                    clickOnSaveReportButton(it)
+                }
             }
         }
 

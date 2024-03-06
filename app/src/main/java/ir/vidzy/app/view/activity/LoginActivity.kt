@@ -51,7 +51,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun initView() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         btnLoginAction.setTvFocusableChange()
         btnLoginAction.setVidzyClickListener {

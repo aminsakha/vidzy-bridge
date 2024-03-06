@@ -7,30 +7,24 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.fragment.SettingBaseFragment
-import ir.vidzy.app.view.fragment.SettingReportFragment
 import ir.vidzy.app.view.fragment.SettingChangePasswordFragment
 import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
+import ir.vidzy.app.view.fragment.SettingReportFragment
 import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
 import kotlinx.android.synthetic.main.activity_films.filmsLoading
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SettingActivity : AppCompatActivity() {
@@ -108,10 +102,12 @@ class SettingActivity : AppCompatActivity() {
             Logger.d("SettingDialogState", "SettingDialogState : ${it.toString()}")
             when (it) {
                 SettingViewModel.SettingDialogState.BASE -> {
+                    settingViewModel.showEnterPasswordDialog("multiple")
                     showFragment(SettingBaseFragment(), R.id.settingFragmentContainer, true)
                 }
 
                 SettingViewModel.SettingDialogState.ENTER_PASSWORD -> {
+                    settingViewModel.showEnterPasswordDialog("custom")
                     showFragment(
                         SettingEnterPasswordFragment(),
                         R.id.settingFragmentContainer,
@@ -184,6 +180,7 @@ class SettingActivity : AppCompatActivity() {
         binding.btnSetPassword.setTvFocusableChange()
         binding.btnSetPassword.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnSetPassword)) {
+                settingViewModel.clickOnSetPasswordIcon()
                 discardUserChanges()
                 selectDesiredItem(binding.btnSetPassword)
                 showFragment(SettingChangePasswordFragment(), R.id.settingFragmentHolder)
@@ -198,6 +195,7 @@ class SettingActivity : AppCompatActivity() {
         binding.btnShowReposts.setTvFocusableChange()
         binding.btnShowReposts.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnShowReposts)) {
+                settingViewModel.clickOnReportIcon()
                 discardUserChanges()
                 selectDesiredItem(binding.btnShowReposts)
                 showFragment(SettingReportFragment(), R.id.settingFragmentHolder)
@@ -208,6 +206,7 @@ class SettingActivity : AppCompatActivity() {
         binding.btnUsageTimer.setTvFocusableChange()
         binding.btnUsageTimer.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnUsageTimer)) {
+                settingViewModel.clickOnTimerIcon()
                 discardUserChanges()
                 selectDesiredItem(binding.btnUsageTimer)
                 showFragment(SettingUsageTimerFragment(), R.id.settingFragmentHolder)

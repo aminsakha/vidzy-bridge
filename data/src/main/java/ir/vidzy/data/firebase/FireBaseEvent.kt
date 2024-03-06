@@ -5,6 +5,7 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
+import io.adtrace.sdk.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
@@ -48,7 +49,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
-        private const val FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY = "enter_free_videos_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER =
             "enter_collection_activity_banner"
@@ -122,8 +122,35 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUCCESS_OTP_EVENT = "success_confirm_otp"
         private const val FIREBASE_GET_CHILDREN = "success_get_children"
 
-
-
+        //setting
+        private const val FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE =
+            "click_on_setting_icon_profile_page"
+        private const val FIREBASE_SHOW_ENTER_PASS_DIALOG =
+            "show_enter_pass_dialog"
+        private const val FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE =
+            "wrong_pass_multiple_setting_page"
+        private const val FIREBASE_CORRECT_PASS_MULTIPLE_SETTING_PAGE =
+            "correct_pass_multiple_setting_page"
+        private const val FIREBASE_WRONG_PASS_CUSTOM_SETTING_PAGE = "wrong_pass_custom_setting_page"
+        private const val FIREBASE_CORRECT_PASS_CUSTOM_SETTING_PAGE =
+            "correct_pass_custom_setting_page"
+        private const val FIREBASE_CLICK_ON_REPORT_ICON_SETTING_PAGE =
+            "click_on_report_icon_setting_page"
+        private const val FIREBASE_CLICK_ON_SET_PASS_ICON_SETTING_PAGE =
+            "click_on_set_pass_icon_setting_page"
+        private const val FIREBASE_CLICK_ON_TIMER_ICON_SETTING_PAGE =
+            "click_on_timer_icon_setting_page"
+        private const val FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE =
+            "click_on_save_report_setting_page"
+        private const val FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE =
+            "click_on_save_pass_setting_page"
+        private const val FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE =
+            "click_on_save_timer_setting_page"
+        private const val FIREBASE_SHOW_FINISH_TIMER_DIALOG = "show_finish_timer_dialog"
+        private const val FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG = "click_on_exit_timer_dialog"
+        private const val FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG = "click_on_renewal_timer_dialog"
+        private const val FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD =
+            "click_on_forget_password_setting_page"
 
 
         // AdTrace
@@ -153,17 +180,109 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
     }
 
+
+    fun clickOnForgetPassword() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_forget_password_setting_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD)
+
+    }
+
+    fun clickOnRenewalTimerDialog() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_renewal_timer_dialog")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG)
+    }
+
+    fun clickOnExitTimerDialog() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_exit_timer_dialog")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG)
+    }
+
+    fun showFinishTimerDialog() {
+        ir.kidzy.logger.Logger.d("Events", "show_finish_timer_dialog")
+        sendFirebaseEvent(FIREBASE_SHOW_FINISH_TIMER_DIALOG)
+    }
+
+    fun clickOnSaveTimerButton(hour: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_save_timer_setting_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, hour)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE, bundle)
+    }
+
+    fun clickOnSavePasswordButton() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_save_pass_setting_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE)
+    }
+
+    fun clickOnSaveReportButton(reportType: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_save_report_setting_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, reportType)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE, bundle)
+    }
+
+    fun clickOnTimerIcon() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_timer_icon_setting_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_TIMER_ICON_SETTING_PAGE)
+    }
+
+    fun clickOnSetPasswordIcon() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_set_pass_icon_setting_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SET_PASS_ICON_SETTING_PAGE)
+    }
+
+    fun clickOnReportIcon() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_report_icon_setting_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_REPORT_ICON_SETTING_PAGE)
+    }
+
+    fun correctPasswordCustomSettingPage() {
+        ir.kidzy.logger.Logger.d("Events", "correct_pass_custom_setting_page")
+        sendFirebaseEvent(FIREBASE_CORRECT_PASS_CUSTOM_SETTING_PAGE)
+    }
+
+    fun wrongPasswordCustomSettingPage() {
+        ir.kidzy.logger.Logger.d("Events", "wrong_pass_custom_setting_page")
+        sendFirebaseEvent(FIREBASE_WRONG_PASS_CUSTOM_SETTING_PAGE)
+    }
+
+    fun correctPasswordMultipleSettingPage() {
+        ir.kidzy.logger.Logger.d("Events", "correct_pass_multiple_setting_page")
+        sendFirebaseEvent(FIREBASE_CORRECT_PASS_MULTIPLE_SETTING_PAGE)
+    }
+
+    fun wrongPasswordMultipleSettingPage() {
+        ir.kidzy.logger.Logger.d("Events", "wrong_pass_multiple_setting_page")
+        sendFirebaseEvent(FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE)
+    }
+
+    fun showEnterPasswordDialog(dialogType: String) {
+        ir.kidzy.logger.Logger.d("Events", "show_enter_pass_dialog")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, dialogType)
+        }
+        sendFirebaseEvent(FIREBASE_SHOW_ENTER_PASS_DIALOG, bundle)
+    }
+
+    fun clickOnSettingIconProfilePage() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_setting_icon_profile_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE)
+    }
+
     fun sendDownloadStart(title: String) {
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
         sendFirebaseEvent(FIREBASE_DOWNLOAD_START, bundle)
     }
+
     fun sendSuccessOtp() {
         sendFirebaseEvent(FIREBASE_SUCCESS_OTP_EVENT)
     }
 
-    fun sendGetChildren(){
+    fun sendGetChildren() {
         sendFirebaseEvent(FIREBASE_GET_CHILDREN)
     }
 
@@ -250,7 +369,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE, bundle)
     }
 
-    fun sendVoiceSearchKeyWord(name: String){
+    fun sendVoiceSearchKeyWord(name: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_VOICE_SEARCH_KEYWORD, bundle)
     }
@@ -354,11 +473,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_COLLECTION_SCREEN_END_LIST)
     }
 
-    fun enterFreeVideosActivity() {
-        sendFirebaseEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
-        sendAdTraceEvent(FIREBASE_ENTER_FREE_VIDEOS_ACTIVITY)
-    }
-
     fun enterCollectionActivity() {
         sendFirebaseEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
         sendAdTraceEvent(FIREBASE_ENTER_COLLECTION_ACTIVITY)
@@ -452,7 +566,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON, hashMap)
     }
-
 
 
     fun videoErrorEvent() {

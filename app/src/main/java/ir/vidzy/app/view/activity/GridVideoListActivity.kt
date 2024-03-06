@@ -28,7 +28,6 @@ class GridVideoListActivity : BaseActivity() {
     companion object {
         const val ACTIVITY_TYPE = "activity_type"
         const val FAVOURITE_ACTIVITY_TYPE = "favourite_activity_type"
-        const val FREE_VIDEOS_ACTIVITY_TYPE = "free_videos_activity_type"
         const val CHARACTER_DATA_ACTIVITY_TYPE = "character_data_activity_type"
 
         private const val CHARACTER_NAME = "character_name"
@@ -36,12 +35,6 @@ class GridVideoListActivity : BaseActivity() {
         fun showFavouritesActivity(context: Context) {
             val intent = Intent(context, GridVideoListActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE, FAVOURITE_ACTIVITY_TYPE)
-            context.startActivity(intent)
-        }
-
-        fun showFreeVideosActivity(context: Context) {
-            val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, FREE_VIDEOS_ACTIVITY_TYPE)
             context.startActivity(intent)
         }
 
@@ -85,14 +78,6 @@ class GridVideoListActivity : BaseActivity() {
                     )
                 }
 
-                FREE_VIDEOS_ACTIVITY_TYPE -> {
-                    pageTitle.text = resources.getString(R.string.free_videos_title)
-                    videosNoData.setData(
-                        R.drawable.ic_no_video,
-                        R.string.video_list_not_found
-                    )
-                }
-
                 CHARACTER_DATA_ACTIVITY_TYPE -> {
                     intent.getStringExtra(CHARACTER_NAME).let { characterName ->
                         viewModel.characterName = characterName!!
@@ -110,7 +95,13 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         //firebase event
         viewModel.sendEventToFirebase()

@@ -130,7 +130,15 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
 
     fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(
+            usageTimerLockView.renewalButton,
+            usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         val fetchConfiguration: FetchConfiguration =
             FetchConfiguration.Builder(applicationContext)
@@ -280,7 +288,7 @@ class DownloadVideoActivity : BaseActivity(), FetchListener {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 usageTimerLockView.show()
-            }else{
+            } else {
                 usageTimerLockView.gone()
             }
         }

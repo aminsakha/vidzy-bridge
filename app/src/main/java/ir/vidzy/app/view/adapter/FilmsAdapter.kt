@@ -50,6 +50,8 @@ class FilmsAdapter(
                 binding.durationTextView.gone()
             }
 
+            binding.nameTextView.setSelected(true)
+
             binding.executePendingBindings()
             binding.root.setTvFocusableChange()
             binding.root.setVidzyClickListener { onClick(film) }

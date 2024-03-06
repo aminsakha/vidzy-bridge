@@ -124,6 +124,9 @@ class SettingUsageTimerFragment : BaseFragment() {
             viewModel.apply {
                 newUserSetting.value?.let {
                     saveSettingChanges(it)
+                    it.inAppPresenceLimitationHourPerDay?.let { inAppPresenceLimitationHourPerDay ->
+                        clickOnSaveTimerButton(inAppPresenceLimitationHourPerDay.toString())
+                    }
                 }
             }
         }
