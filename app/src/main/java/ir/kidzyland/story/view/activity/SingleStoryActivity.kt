@@ -234,7 +234,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-
     }
 
 
@@ -390,17 +389,17 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.getStory()
     }
 
-    private var selecTedType: TextType? = null
+    private var selectedType: TextType? = null
     private fun showTextLayer(textType: TextType) {
 
         checkAlignment(textType)
 
-        if (binding.storyTextParent.isVisible() && selecTedType == textType) {
+        if (binding.storyTextParent.isVisible() && selectedType == textType) {
             animateStoryTextParent()
             toggleShowingPlayMode(true)
             createDelayForHidingSlider()
 
-            selecTedType = null
+            selectedType = null
 
         } else if (binding.storyTextParent.isVisible()) {
             when (textType) {
@@ -424,7 +423,7 @@ class SingleStoryActivity : BaseActivity() {
                 }
             }
 
-            selecTedType = textType
+            selectedType = textType
 
         } else {
             animateStoryTextParent()
@@ -448,7 +447,7 @@ class SingleStoryActivity : BaseActivity() {
                     }
                 }
             }
-            selecTedType = textType
+            selectedType = textType
         }
     }
 
@@ -473,7 +472,7 @@ class SingleStoryActivity : BaseActivity() {
 
         downloadIntent.putExtra(
             DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-            viewModel.downloadSize
+            viewModel.downloadSizeLiveData.value
         )
         downloadIntent.putExtra(
             DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
@@ -890,6 +889,13 @@ class SingleStoryActivity : BaseActivity() {
         if (viewModel.storyModelIsInitialized() && !viewModel.storyIsInitialized()) {
             viewModel.getStory()
         }
+
+        if (MainViewModel.selectedStoryModel != null && viewModel.storyIsInitialized()) {
+            if (MainViewModel.selectedStoryModel!!.entityId != viewModel.story.value!!.entityId){
+                viewModel.story.value = MainViewModel.selectedStoryModel
+            }
+        }
+
         if (mediaBrowser.isConnected)
             startTimer()
 
@@ -1198,12 +1204,15 @@ class SingleStoryActivity : BaseActivity() {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_NOTING_FETCH) {
-                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
-                    viewModel.nextStory?.let {
-                        playSuggestedStory(viewModel.nextStory!!)
+                    MainViewModel.nextStoryModel?.let {
+//                        playSuggestedStory(viewModel.nextStory!!)
+
+                        viewModel.story.value = MainViewModel.nextStoryModel
                     }
+
                 }
             }
         }

@@ -81,7 +81,13 @@ interface StoryApiService {
         @Query("storyId") storyId: Int
     ): GenericResponse<StoryListResponse>
 
-    @Version11
+//    @Version11
+//    @NeedAuthentication
+//    @GET("/api/Story/GetSuggestedStories")
+//    suspend fun getSuggestedStories(
+//        @Query("storyId") storyId: Int
+//    ): GenericResponse<StoryListResponse>
+
     @NeedAuthentication
     @GET("/api/Story/GetSuggestedStories")
     suspend fun getSuggestedStories(

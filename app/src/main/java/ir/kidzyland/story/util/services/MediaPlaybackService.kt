@@ -14,6 +14,7 @@ import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.text.TextUtils
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.ContextCompat
@@ -36,9 +37,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
@@ -50,6 +55,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NA
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
+import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -98,6 +104,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         private const val SERVER_ADDRESS_PRODUCTION = "https://offline-stream.pod.ir:80/"
         private const val SERVER_ADDRESS_SANDBOX = "https://sandbox-offline-stream.pod.ir"
         private const val REFRESH_TOKEN_MAX_COUNTER = 3
+        private const val TAG = "MediaPlaybackService"
     }
 
 
@@ -291,15 +298,15 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         override fun onNotificationCancelled(notificationId: Int, dismissedByUser: Boolean) {
             stopForeground(true)
             isForegroundService = false
-            stopSelf()
+            storyPlayer?.stop(true)
+            countDownTimer?.cancel()
         }
     }
 
-    //it uses for mediaItem (downloaded story)
     private inner class PlayerEventListener : Player.Listener {
 
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-
+            Logger.d(TAG, "playbackState:  $playbackState")
             when (playbackState) {
                 Player.STATE_BUFFERING,
                 Player.STATE_READY -> {
@@ -343,8 +350,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     if (playbackState == Player.STATE_ENDED) {
                         createUserStoryInfo()
 
+                        Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
+
+
+                        nextStory?.let {
+                            registerStory(nextStory!!.entityId)
+                        }
+
                         eventManager.storyEndedEvent(entityId, storyName)
-                        isForegroundService = true
 
 
                         //we use METADATA_KEY_YEAR for mediaSource error and end event
@@ -360,12 +373,35 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         )
                         mediaSession.setMetadata(metadataBuilder.build())
                     }
+                    isForegroundService = false
                     notificationManager.hideNotification()
                 }
             }
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
+
+            if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
+                && events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
+                && !events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+            ) {
+//                createUserStoryInfo()
+
+                Logger.d(TAG, "playbackState:  Player.STATE_ENDED 2222222222222222 ")
+
+
+
+
+
+                notificationManager.hideNotification()
+                nextStory?.let {
+                    registerStory(nextStory!!.entityId)
+                }
+
+            }
+
+
+
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
                 || events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
@@ -382,7 +418,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         override fun onPlayerError(error: PlaybackException) {
             var message = "R.string.generic_error;"
-            Log.e("TAG", "Player error: " + error.errorCodeName + " (" + error.errorCode + ")");
+            Log.e("TAG", "Player error: " + error.errorCodeName + " (" + error.errorCode + ")")
             if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
                 || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
             ) {
@@ -451,17 +487,21 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
-        eventManager.playStoryErrorEvent(entityId, storyName)
+//        eventManager.playStoryErrorEvent(entityId, storyName)
 
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
                 Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
                 refreshTokenAndSetMediaSource()
+
+                eventManager.playStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("BACK_PLAY", "onError SDK : updateProgressiveLinkAndResume()")
                 // we handle this in Single story viewModel and register story again
+
+                eventManager.playStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_TIMEOUT -> {
@@ -478,6 +518,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     )
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
+                eventManager.playStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_NOTING_FETCH -> {
@@ -496,6 +537,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     0
                 )
                 mediaSession.setMetadata(metadataBuilder.build())
+                eventManager.playStoryErrorEvent(entityId, storyName)
             }
         }
     }
@@ -519,6 +561,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     )
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
+
+                getSuggestedStories(entityId.toInt())
             }
         }
     }
@@ -630,6 +674,146 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val builder = DefaultLoadControl.Builder()
             builder.setBackBuffer(1000, true)
             storyPlayer = ExoPlayer.Builder(context).setLoadControl(builder.build()).build()
+        }
+    }
+
+    fun registerStory(entityId: Long) {
+//        sendPlayStoryErrorEventsOnce = true
+        serviceScope.launch {
+//            storyIsLoading.value = true
+//            registerError.value = false
+
+//            SingleStoryViewModel.storyRegisterStartTime = System.currentTimeMillis()
+//            SingleStoryViewModel.newStoryPreparation = true
+
+//            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+                is ir.kidzyland.domain.base.Result.Success -> {
+//                    getSuggestedStories(storyModel.entityId.toInt())
+//                    sendStoryRegisterDurationEvent()
+
+                    result.data.let { streamItem ->
+                        if (TextUtils.isEmpty(streamItem.link)) {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            return@launch
+                        }
+//                        downloadLinkLiveData.value = streamItem.link
+//                        downloadSizeLiveData.value = streamItem.size
+//                        downloadSize = streamItem.size
+
+                        val storyType = PLAYBACK_COMMAND_KEY_ONLINE_STORY
+                        val size = streamItem.size
+                        val link = streamItem.link
+//                        addStoryToPlayer(storyType, link, size)
+//                        if (lastLink != link) {
+//                        }
+
+//                        addOneToGuestPlayedStory()
+
+                        val playStoryInBackgroundIntent =
+                            Intent(
+                                this@MediaPlaybackService,
+                                MediaPlaybackService::class.java
+                            )
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_COMMAND_KEY,
+                            storyType
+                        )
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_ENTITY_ID,
+                            entityId
+                        )
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_MODEL_SIZE,
+                            size
+                        )
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_MODEL_Link,
+                            link
+                        )
+
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_NAME,
+                            nextStory?.persianName
+                        )
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_NARRATOR,
+                            nextStory?.narrators
+                        )
+
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_COVER_IMAGE_URL,
+                            BuildConfig.IMAGE_BASE_URL + nextStory?.coverImage
+                        )
+
+                        onStartCommand(playStoryInBackgroundIntent, 0, 1)
+                        MainViewModel.selectedStoryModel = nextStory
+
+//                        ContextCompat.startForegroundService(
+//                            this@MediaPlaybackService,
+//                            playStoryInBackgroundIntent
+//                        )
+                    }
+                }
+
+                is ir.kidzyland.domain.base.Result.Error -> {
+//                    storyIsLoading.value = false
+//                    registerStoryErrorEvent()
+
+                    when (result.error) {
+                        Error.NotFound -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
+
+                        Error.AccessDenied -> {
+                        }
+
+                        Error.Internet -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+//                            registerError.value = true
+                        }
+
+                        else -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                            registerError.value = true
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    //    val suggestedStories: MutableList<StoryModel> = arrayListOf()
+    private var nextStory: StoryModel? = null
+    private fun getSuggestedStories(storyId: Int) {
+//        suggestedStories.clear()
+        serviceScope.launch {
+            when (val result = storyRepositoryUseCase.getSuggestedStories(
+                storyId,
+                true
+//                profileRepositoryUseCase.isLoggedIn()
+            )
+            ) {
+                is ir.kidzyland.domain.base.Result.Success -> {
+                    if (result.data.isNotEmpty()) {
+//                        suggestedStories.addAll(result.data.map { it.toPresentation() })
+
+//                       if (nextStory!=null)  {
+//                            if (nextStory!!.persianName==result.data.first().toPresentation().persianName)
+//                                nextStory = result.data[1].toPresentation()
+//                        }else{
+                        nextStory = result.data.first().toPresentation()
+                        MainViewModel.nextStoryModel = nextStory
+//                       }
+
+                        Logger.d(TAG, "nextStory:  ${nextStory!!.persianName}")
+                    }
+                }
+
+                is ir.kidzyland.domain.base.Result.Error -> {
+//                    handleError(result.error)
+                }
+            }
         }
     }
 

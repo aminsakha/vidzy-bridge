@@ -39,12 +39,12 @@ class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListenerImp {
+) : BaseViewModel() {
 
     lateinit var storyModel: StoryModel
     var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
-    var downloadSize: Long = 0
+//    var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     var nextStory: StoryModel? = null
@@ -92,8 +92,6 @@ class SingleStoryViewModel @Inject constructor(
 
     private var sendPlayStoryErrorEventsOnce = true
 
-    var timeStart = 0L
-    var timeEnd = 0L
     var ssoId = "0"
 
 
@@ -133,40 +131,40 @@ class SingleStoryViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
-        super.onMediaSourcePrepared(mediaSource)
-    }
-
-    override fun onError(error: ErrorOutPut?) {
-        super.onError(error)
-        when (error?.errorCode?.toInt()) {
-            Constants.ERROR_CODE_UNAUTHORIZED -> {
-                Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
-            }
-
-            Constants.ERROR_CODE_NOT_FOUND -> {
-                registerStory(storyModel.entityId)
-            }
-
-            Constants.ERROR_CODE_TIMEOUT -> {
-                Logger.d("SingleStoryViewModel", "get timeout")
-                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-                    Logger.d("SingleStoryViewModel", "no internet")
-                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
-                }
-            }
-
-            else -> {
-                sendPlayStoryErrorEvent()
-                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-            }
-        }
-    }
-
-    override fun onLog(logMessage: String?) {
-        super.onLog(logMessage)
-        Logger.d("onLog Offline SDK : ", "$logMessage")
-    }
+//    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
+//        super.onMediaSourcePrepared(mediaSource)
+//    }
+//
+//    override fun onError(error: ErrorOutPut?) {
+//        super.onError(error)
+//        when (error?.errorCode?.toInt()) {
+//            Constants.ERROR_CODE_UNAUTHORIZED -> {
+//                Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
+//            }
+//
+//            Constants.ERROR_CODE_NOT_FOUND -> {
+//                registerStory(storyModel.entityId)
+//            }
+//
+//            Constants.ERROR_CODE_TIMEOUT -> {
+//                Logger.d("SingleStoryViewModel", "get timeout")
+//                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
+//                    Logger.d("SingleStoryViewModel", "no internet")
+//                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
+//                }
+//            }
+//
+//            else -> {
+//                sendPlayStoryErrorEvent()
+//                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//            }
+//        }
+//    }
+//
+//    override fun onLog(logMessage: String?) {
+//        super.onLog(logMessage)
+//        Logger.d("onLog Offline SDK : ", "$logMessage")
+//    }
 
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
@@ -335,7 +333,7 @@ class SingleStoryViewModel @Inject constructor(
                         }
                         downloadLinkLiveData.value = streamItem.link
                         downloadSizeLiveData.value = streamItem.size
-                        downloadSize = streamItem.size
+//                        downloadSize = streamItem.size
 
                         addOneToGuestPlayedStory()
                     }
