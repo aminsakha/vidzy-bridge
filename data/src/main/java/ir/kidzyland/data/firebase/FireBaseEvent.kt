@@ -389,10 +389,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_BY_STATION, hashMap)
     }
 
-    fun openPlayerByNotification() {
-        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification()")
-        sendFirebaseEvent(FIREBASE_OPEN_PLAYER_BY_NOTIFICATION)
-        sendAdTraceEvent(AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION)
+    fun openPlayerByNotification(storyName: String) {
+        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification(), title :$storyName")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
+        sendFirebaseEvent(FIREBASE_OPEN_PLAYER_BY_NOTIFICATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = storyName
+        sendAdTraceEvent(AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION, hashMap)
     }
 
     fun playStoryErrorEvent(entityId: Long, title: String) {
