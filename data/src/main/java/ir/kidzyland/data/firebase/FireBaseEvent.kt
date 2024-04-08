@@ -641,10 +641,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_OPEN_FAVE_PAGE)
     }
 
-    fun sendPlayerWentBackgroundEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground()")
-        sendFirebaseEvent(FIREBASE_PLAYER_WENT_BACKGROUND)
-        sendAdTraceEvent(AD_TRACE_PLAYER_WENT_BACKGROUND)
+    fun sendPlayerWentBackgroundEvent(storyName: String) {
+        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground(), title :$storyName")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
+        sendFirebaseEvent(FIREBASE_PLAYER_WENT_BACKGROUND, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = storyName
+        sendAdTraceEvent(AD_TRACE_PLAYER_WENT_BACKGROUND, hashMap)
     }
 
     fun addFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {

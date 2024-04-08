@@ -606,7 +606,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             override fun onFinish() {
                 Log.i("TIMER", "Timer finished")
                 if (storyPlayer?.isPlaying == true)
-                    eventManager.sendPlayerWentBackgroundEvent()
+                    eventManager.sendPlayerWentBackgroundEvent(storyName!!)
                 else
                     Log.i("TIMER", "Player is not Playing")
 
