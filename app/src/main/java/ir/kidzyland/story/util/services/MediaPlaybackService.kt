@@ -1,6 +1,7 @@
 package ir.kidzyland.story.util.services
 
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -17,6 +18,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import android.text.TextUtils
 import android.util.Log
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.media.MediaBrowserServiceCompat
 import com.fanap.android.offlinestream.data.model.ErrorOutPut
@@ -38,12 +40,12 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
@@ -107,6 +109,28 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         private const val TAG = "MediaPlaybackService"
     }
 
+    private fun createPlaceholderNotification(): Notification {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = NotificationManager.CHANNEL_NAME
+            val descriptionText = NotificationManager.CHANNEL_NAME
+            val importance = android.app.NotificationManager.IMPORTANCE_DEFAULT
+            val channel = NotificationChannel(NotificationManager.CHANNEL_ID, name, importance).apply {
+                description = descriptionText
+            }
+            // Register the channel with the system
+            val notificationManager1: android.app.NotificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            notificationManager1.createNotificationChannel(channel)
+        }
+
+        // Create a notification with a placeholder message or icon
+        // This is just an example; adjust according to your app's design
+        return NotificationCompat.Builder(this, NotificationManager.CHANNEL_ID)
+            .setContentTitle("Loading...")
+            .setSmallIcon(R.drawable.ic_parande_64)
+            .build()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -114,6 +138,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
+
+        // Create a placeholder notification
+        val placeholderNotification = createPlaceholderNotification()
+
+        // Start the service in the foreground with the placeholder notification
+        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, placeholderNotification)
+
 
         // Build a PendingIntent that can be used to launch the UI.
         //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
@@ -184,6 +215,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                             mediaSessionConnector?.setPlayer(storyPlayer)
                             storyPlayer.prepare()
                             storyPlayer.playWhenReady = true
+
+                            notificationManager.showNotificationForPlayer(storyPlayer)
 
                             if (storyName.isNotEmpty()) {
                                 metadataBuilder.putString(
