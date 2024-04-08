@@ -101,7 +101,7 @@ class SearchViewModel @Inject constructor(
                 is Result.Success -> {
                     if (pageNum == 1) {
                         if (response.data.isEmpty())
-                            sendSearchStoryResultEvent(searchKeyword, searchType)
+                            sendSearchStoryResultByZeroValueEvent(searchKeyword, searchType)
                         else
                             sendSearchStoryResultEvent(
                                 searchKeyword,
@@ -179,7 +179,7 @@ class SearchViewModel @Inject constructor(
         eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
     }
 
-    private fun sendSearchStoryResultEvent(
+    private fun sendSearchStoryResultByZeroValueEvent(
         searchWord: String,
         searchType: EventManager.SearchType
     ) {

@@ -63,7 +63,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR =
             "enter_mobile_number_with_09_error"
         private const val FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR = "letter_in_mobile_number_error"
-        private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = "back_pressed_on_mobil_entry_page"
+        private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE =
+            "back_pressed_on_mobil_entry_page"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
@@ -73,7 +74,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
-        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "search_story_result_by_zero_value"
+        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE =
+            "search_story_result_by_zero_value"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
@@ -97,7 +99,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
         private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
-        private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION = "from_enter_to_first_play_duration"
+        private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION =
+            "from_enter_to_first_play_duration"
         private const val FIREBASE_USER_REGISTER_DURATION = "user_register_duration"
         private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
         private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
@@ -469,7 +472,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
-    fun openHomePageScreenTimeEvent(time : String) {
+    fun openHomePageScreenTimeEvent(time: String) {
         Logger.d(
             ANALYTICS_EVENTS,
             " :openHomePageScreenTimeEvent(), screenTime = $time"
@@ -810,15 +813,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun showStoryText() {
         Logger.d(ANALYTICS_EVENTS, " :showStoryText()")
-        val bundle = Bundle()
         sendFirebaseEvent(FIREBASE_SHOW_STORY_TEXT)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_TEXT)
     }
 
     fun showStoryInfo() {
         Logger.d(ANALYTICS_EVENTS, " :showStoryInfo()")
-        val bundle = Bundle()
-        sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO,bundle)
+        sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_INFO)
     }
 
