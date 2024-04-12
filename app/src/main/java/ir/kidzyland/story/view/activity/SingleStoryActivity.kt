@@ -714,13 +714,15 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.downloadStoryModel.observe(this) {
             it?.let {
-                MainViewModel.selectedStoryModel = it
-                playStoryInBackground(
-                    PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
-                    it.entityId,
-                    it.audioFile!!,
-                    0
-                )
+                it.audioFile?.let { audioFile ->
+                    MainViewModel.selectedStoryModel = it
+                    playStoryInBackground(
+                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                        it.entityId,
+                        audioFile,
+                        0
+                    )
+                }
             }
         }
 

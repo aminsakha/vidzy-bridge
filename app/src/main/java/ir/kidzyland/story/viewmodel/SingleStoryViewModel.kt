@@ -23,6 +23,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
 import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -174,12 +175,18 @@ class SingleStoryViewModel @Inject constructor(
         readyForFirstTime = true
     }
 
-    fun getOneStory(entityId: Long) {
+    fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSingleStory(entityId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.audioFile.isNullOrEmpty()
-                    story.value = result.data.toPresentation()
+
+                    if (result.data.audioFile.isNullOrEmpty())
+                        if (tryOneTimeMore)
+                            getOneStory(entityId, false)
+                        else
+                            errorEvent.value = Error.NotFound.toEvent()
+                    else
+                        story.value = result.data.toPresentation()
                 }
 
                 is Result.Error -> {
