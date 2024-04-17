@@ -4,13 +4,8 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.fanap.android.offlinestream.data.model.ErrorOutPut
-import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
-import com.fanap.android.offlinestream.util.Constants
-import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -45,10 +40,8 @@ class SingleStoryViewModel @Inject constructor(
     lateinit var storyModel: StoryModel
     var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
-//    var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
-    var nextStory: StoryModel? = null
 
     companion object {
         var downloadStartTime: Long = 0
@@ -69,9 +62,6 @@ class SingleStoryViewModel @Inject constructor(
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
-
-    //TODO needSubscription dosent in use anywhere
-    val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
     val showInfoIcon: MutableLiveData<Boolean> = MutableLiveData()
@@ -95,9 +85,6 @@ class SingleStoryViewModel @Inject constructor(
 
     var ssoId = "0"
 
-
-    private var readyForFirstTime = true
-
     fun getStoryTitle(): String = storyModel.persianName.toString()
 
     fun getStoryAudioTitle(): String = storyModel.audioTitle.toString()
@@ -117,7 +104,7 @@ class SingleStoryViewModel @Inject constructor(
         getProfile()
     }
 
-    fun getProfile() {
+    private fun getProfile() {
         profileRepositoryUseCase.getProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
@@ -132,47 +119,11 @@ class SingleStoryViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-//    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
-//        super.onMediaSourcePrepared(mediaSource)
-//    }
-//
-//    override fun onError(error: ErrorOutPut?) {
-//        super.onError(error)
-//        when (error?.errorCode?.toInt()) {
-//            Constants.ERROR_CODE_UNAUTHORIZED -> {
-//                Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
-//            }
-//
-//            Constants.ERROR_CODE_NOT_FOUND -> {
-//                registerStory(storyModel.entityId)
-//            }
-//
-//            Constants.ERROR_CODE_TIMEOUT -> {
-//                Logger.d("SingleStoryViewModel", "get timeout")
-//                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-//                    Logger.d("SingleStoryViewModel", "no internet")
-//                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
-//                }
-//            }
-//
-//            else -> {
-//                sendPlayStoryErrorEvent()
-//                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-//            }
-//        }
-//    }
-//
-//    override fun onLog(logMessage: String?) {
-//        super.onLog(logMessage)
-//        Logger.d("onLog Offline SDK : ", "$logMessage")
-//    }
-
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
 
         this.storyModel = storyModel
         storyIsLoading.value = true
-        readyForFirstTime = true
     }
 
     fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {
@@ -215,8 +166,6 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
-
-                        nextStory = result.data.first().toPresentation()
                     }
                 }
 
@@ -230,7 +179,7 @@ class SingleStoryViewModel @Inject constructor(
 
     private fun storyHasInfo(): Boolean {
 
-        var infoList = arrayListOf(
+        val infoList = arrayListOf(
             storyModel.author,
             storyModel.editor,
             storyModel.translator,
@@ -297,7 +246,6 @@ class SingleStoryViewModel @Inject constructor(
                     }) {
                     is Result.Success -> {
                         getStoryError.value = false
-                        needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
                         story.value = result.data.toPresentation()
                         showTextIcon.postValue(!TextUtils.isEmpty(result.data.text))
@@ -340,7 +288,6 @@ class SingleStoryViewModel @Inject constructor(
                         }
                         downloadLinkLiveData.value = streamItem.link
                         downloadSizeLiveData.value = streamItem.size
-//                        downloadSize = streamItem.size
 
                         addOneToGuestPlayedStory()
                     }
