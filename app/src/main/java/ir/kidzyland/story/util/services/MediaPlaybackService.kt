@@ -386,9 +386,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                         Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
 
-
-                        nextStory?.let {
-                            registerStory(nextStory!!.entityId)
+                        MainViewModel.nextStoryModel?.let {
+                            registerStory(MainViewModel.nextStoryModel!!)
                         }
 
                         eventManager.storyEndedEvent(entityId, storyName)
@@ -774,25 +773,21 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                         playStoryInBackgroundIntent.putExtra(
                             PLAYBACK_STORY_NAME,
-                            nextStory?.persianName
+                            MainViewModel.nextStoryModel?.persianName
                         )
                         playStoryInBackgroundIntent.putExtra(
                             PLAYBACK_STORY_NARRATOR,
-                            nextStory?.narrators
+                            MainViewModel.nextStoryModel?.narrators
                         )
 
                         playStoryInBackgroundIntent.putExtra(
                             PLAYBACK_STORY_COVER_IMAGE_URL,
-                            BuildConfig.IMAGE_BASE_URL + nextStory?.coverImage
+                            BuildConfig.IMAGE_BASE_URL + MainViewModel.nextStoryModel?.coverImage
                         )
-
+                        //call onStartCommand to start play
                         onStartCommand(playStoryInBackgroundIntent, 0, 1)
-                        MainViewModel.selectedStoryModel = nextStory
-
-//                        ContextCompat.startForegroundService(
-//                            this@MediaPlaybackService,
-//                            playStoryInBackgroundIntent
-//                        )
+                        // this uses to notification onclick
+                        MainViewModel.selectedStoryModel = storyModel
                     }
                 }
 
@@ -823,8 +818,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
-    //    val suggestedStories: MutableList<StoryModel> = arrayListOf()
-    private var nextStory: StoryModel? = null
     private fun getSuggestedStories(storyId: Int) {
 //        suggestedStories.clear()
         serviceScope.launch {
@@ -836,17 +829,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             ) {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
-//                        suggestedStories.addAll(result.data.map { it.toPresentation() })
-
-//                       if (nextStory!=null)  {
-//                            if (nextStory!!.persianName==result.data.first().toPresentation().persianName)
-//                                nextStory = result.data[1].toPresentation()
-//                        }else{
-                        nextStory = result.data.first().toPresentation()
-                        MainViewModel.nextStoryModel = nextStory
-//                       }
-
-                        Logger.d(TAG, "nextStory:  ${nextStory!!.persianName}")
+                        MainViewModel.nextStoryModel = result.data.first().toPresentation()
                     }
                 }
 
