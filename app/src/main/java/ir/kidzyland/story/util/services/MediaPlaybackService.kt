@@ -51,6 +51,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
@@ -96,7 +97,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var duration = 0L
     private var narrator = ""
     private var bigIcon = ""
-    private var lastLink = ""
+    private var lastHash = ""
     private var iconUri: Uri? = null
     private var isForegroundService = false
     private var refreshTokenCounter = 0
@@ -620,8 +621,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
             val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
-            if (lastLink != link) {
-                addStoryToPlayer(storyType, link, size)
+            val hash = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
+
+            hash?.let {
+                if (lastHash != hash) {
+                    lastHash = hash
+                    addStoryToPlayer(storyType, link, size, hash)
+                }
             }
         }
 
@@ -655,14 +661,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         return super.onBind(intent)
     }
 
-    private fun addStoryToPlayer(storyType: String?, link: String?, size: Long) {
+    private fun addStoryToPlayer(storyType: String?, link: String?, size: Long, hash: String?) {
         if (storyPlayer?.isPlaying == true) {
             sendPlayStoryScreenTimeEvent()
         }
         startPlayingTime = System.currentTimeMillis()
 
         if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
-            lastLink = ""
             serviceScope.launch {
                 withContext(Dispatchers.Main) {
                     storyPlayer?.apply {
@@ -674,8 +679,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
             }
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
-            link?.let {
-                lastLink = link
+            hash?.let {
                 serviceScope.launch {
                     withContext(Dispatchers.Main) {
                         val file = File(baseContext.filesDir.path)
@@ -737,9 +741,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         val storyType = PLAYBACK_COMMAND_KEY_ONLINE_STORY
                         val size = streamItem.size
                         val link = streamItem.link
-//                        addStoryToPlayer(storyType, link, size)
-//                        if (lastLink != link) {
-//                        }
+                        val hash = storyModel.audioFile
 
 //                        addOneToGuestPlayedStory()
 
@@ -763,6 +765,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         playStoryInBackgroundIntent.putExtra(
                             PLAYBACK_STORY_MODEL_Link,
                             link
+                        )
+
+                        playStoryInBackgroundIntent.putExtra(
+                            PLAYBACK_STORY_MODEL_HASH,
+                            hash
                         )
 
                         playStoryInBackgroundIntent.putExtra(

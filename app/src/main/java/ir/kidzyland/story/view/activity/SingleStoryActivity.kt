@@ -492,7 +492,8 @@ class SingleStoryActivity : BaseActivity() {
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
-        link: String,
+        hash: String? = null,
+        link: String? = null,
         size: Long
     ) {
         resetPlayer(false)
@@ -520,11 +521,20 @@ class SingleStoryActivity : BaseActivity() {
             MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
             size
         )
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link,
-            link
-        )
 
+        link?.let {
+            playStoryInBackgroundIntent.putExtra(
+                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link,
+                link
+            )
+        }
+
+        hash?.let {
+            playStoryInBackgroundIntent.putExtra(
+                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH,
+                hash
+            )
+        }
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_NAME,
             viewModel.story.value?.persianName
@@ -720,7 +730,8 @@ class SingleStoryActivity : BaseActivity() {
                         PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
                         it.entityId,
                         audioFile,
-                        0
+                        null,
+                        0,
                     )
                 }
             }
@@ -836,6 +847,7 @@ class SingleStoryActivity : BaseActivity() {
                 playStoryInBackground(
                     PLAYBACK_COMMAND_KEY_ONLINE_STORY,
                     viewModel.storyModel.entityId,
+                    viewModel.storyModel.audioFile,
                     downloadLink,
                     downloadSize
                 )
