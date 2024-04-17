@@ -46,6 +46,8 @@ import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
@@ -1222,10 +1224,19 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
                     MainViewModel.nextStoryModel?.let {
-//                        playSuggestedStory(viewModel.nextStory!!)
-
                         viewModel.story.value = MainViewModel.nextStoryModel
                     }
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
+                    viewModel.storyIsLoading.value = true
+                    Log.d("LOADING", "meta ---  storyIsLoading.value = true")
+
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
+                    viewModel.storyIsLoading.value = false
+                    Log.d("LOADING", "meta ---  storyIsLoading.value = false")
+
+                } else {
 
                 }
             }
@@ -1240,8 +1251,6 @@ class SingleStoryActivity : BaseActivity() {
             when (event) {
 //                NETWORK_FAILURE -> networkFailure.postValue(true)
             }
-            Log.d("PLAY_BACK", "onSessionEvent method called $event ----  ${extras.toString()}")
-
         }
 
         /**

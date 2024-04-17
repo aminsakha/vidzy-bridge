@@ -46,6 +46,8 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
@@ -345,6 +347,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 Player.STATE_BUFFERING,
                 Player.STATE_READY -> {
                     Log.d("PLAYS_TATE", "STATE_READY STATE_BUFFERING")
+                    buildCustomMetadata(IS_LOADING_TRUE)
 
                     serviceScope.launch {
                         withContext(Dispatchers.Main) {
@@ -376,14 +379,15 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                             }
                         }
                     }
-                    if (playbackState == Player.STATE_READY)
+                    if (playbackState == Player.STATE_READY){
+                        buildCustomMetadata(IS_LOADING_FALSE)
                         notificationManager.showNotificationForPlayer(storyPlayer!!)
+                    }
                 }
 
                 else -> {
                     if (playbackState == Player.STATE_ENDED) {
                         createUserStoryInfo()
-
                         Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
 
                         MainViewModel.nextStoryModel?.let {
@@ -392,20 +396,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                         eventManager.storyEndedEvent(entityId, storyName)
 
-
-                        //we use METADATA_KEY_YEAR for mediaSource error and end event
-                        metadataBuilder.putLong(
-                            MediaMetadataCompat.METADATA_KEY_YEAR,
-                            STORY_ENDED
-                        )
-                        mediaSession.setMetadata(metadataBuilder.build())
-
-                        metadataBuilder.putLong(
-                            MediaMetadataCompat.METADATA_KEY_YEAR,
-                            0
-                        )
-                        mediaSession.setMetadata(metadataBuilder.build())
+                        buildCustomMetadata(STORY_ENDED)
                     }
+
                     isForegroundService = false
                     notificationManager.hideNotification()
                 }
@@ -414,26 +407,16 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
         override fun onEvents(player: Player, events: Player.Events) {
 
+            //we check this to recognize Player.STATE_ENDED
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 && events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
                 && !events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
             ) {
-//                createUserStoryInfo()
-
-                Logger.d(TAG, "playbackState:  Player.STATE_ENDED 2222222222222222 ")
-
-
-
-
-
-                notificationManager.hideNotification()
-                nextStory?.let {
-                    registerStory(nextStory!!.entityId)
-                }
-
+                Logger.d(
+                    TAG,
+                    "playbackState:  Player.STATE_ENDED 2 or playing ended in middle og story "
+                )
             }
-
-
 
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
@@ -483,7 +466,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
     private fun updateTokenAndResume(userToken: String) {
-//        storyIsLoading.value = true
+        buildCustomMetadata(IS_LOADING_TRUE)
+
         dataSourceManager?.let {
             Logger.d("BACK_PLAY", "updateTokenAndResume() New Token = $userToken")
             it.updateTokenAndContinue(userToken)
@@ -492,11 +476,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     private fun refreshTokenAndSetMediaSource() {
         serviceScope.launch {
-//            storyIsLoading.value = true
-//            slideIsLoading.value = true
-            when (val result = storyRepositoryUseCase.refreshToken().also {
-//                slideIsLoading.value = false
-            }) {
+            buildCustomMetadata(IS_LOADING_TRUE)
+            when (val result = storyRepositoryUseCase.refreshToken()) {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     refreshTokenCounter = 0
                     storyRepositoryUseCase.getToken()?.let {
@@ -544,32 +525,16 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     Logger.d("SingleStoryViewModel", "no internet")
 //                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
 
-                    //we use METADATA_KEY_YEAR for mediaSource error
-                    metadataBuilder.putLong(
-                        MediaMetadataCompat.METADATA_KEY_YEAR,
-                        Constants.ERROR_CODE_TIMEOUT.toLong()
-                    )
-                    mediaSession.setMetadata(metadataBuilder.build())
+                    buildCustomMetadata(Constants.ERROR_CODE_TIMEOUT.toLong())
                 }
                 eventManager.playStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_NOTING_FETCH -> {
-                //we use METADATA_KEY_YEAR for mediaSource error
-                metadataBuilder.putLong(
-                    MediaMetadataCompat.METADATA_KEY_YEAR,
-                    Constants.ERROR_CODE_NOTING_FETCH.toLong()
-                )
-                mediaSession.setMetadata(metadataBuilder.build())
+                buildCustomMetadata(Constants.ERROR_CODE_NOTING_FETCH.toLong())
             }
 
             else -> {
-                //we use METADATA_KEY_YEAR for mediaSource error
-                metadataBuilder.putLong(
-                    MediaMetadataCompat.METADATA_KEY_YEAR,
-                    0
-                )
-                mediaSession.setMetadata(metadataBuilder.build())
                 eventManager.playStoryErrorEvent(entityId, storyName)
             }
         }
@@ -713,17 +678,17 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
-    fun registerStory(entityId: Long) {
+    fun registerStory(storyModel: StoryModel) {
 //        sendPlayStoryErrorEventsOnce = true
         serviceScope.launch {
-//            storyIsLoading.value = true
+            buildCustomMetadata(IS_LOADING_TRUE)
 //            registerError.value = false
 
 //            SingleStoryViewModel.storyRegisterStartTime = System.currentTimeMillis()
 //            SingleStoryViewModel.newStoryPreparation = true
 
 //            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
-            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+            when (val result = storyRepositoryUseCase.registerStory(storyModel.entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
 //                    getSuggestedStories(storyModel.entityId.toInt())
 //                    sendStoryRegisterDurationEvent()
@@ -733,9 +698,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 //                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
-//                        downloadLinkLiveData.value = streamItem.link
-//                        downloadSizeLiveData.value = streamItem.size
-//                        downloadSize = streamItem.size
 
                         val storyType = PLAYBACK_COMMAND_KEY_ONLINE_STORY
                         val size = streamItem.size
@@ -792,7 +754,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-//                    storyIsLoading.value = false
+                    buildCustomMetadata(IS_LOADING_FALSE)
+
 //                    registerStoryErrorEvent()
 
                     when (result.error) {
@@ -819,7 +782,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
     private fun getSuggestedStories(storyId: Int) {
-//        suggestedStories.clear()
         serviceScope.launch {
             when (val result = storyRepositoryUseCase.getSuggestedStories(
                 storyId,
@@ -838,6 +800,21 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
             }
         }
+    }
+
+    private fun buildCustomMetadata(event: Long) {
+        //we use METADATA_KEY_YEAR for mediaSource error and event
+        metadataBuilder.putLong(
+            MediaMetadataCompat.METADATA_KEY_YEAR,
+            event
+        )
+        mediaSession.setMetadata(metadataBuilder.build())
+
+        metadataBuilder.putLong(
+            MediaMetadataCompat.METADATA_KEY_YEAR,
+            0
+        )
+        mediaSession.setMetadata(metadataBuilder.build())
     }
 
     override fun onDestroy() {

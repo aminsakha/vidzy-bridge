@@ -17,6 +17,7 @@ object MediaPlaybackConstants {
 
     const val PLAYBACK_STORY_MODEL_SIZE = "playbackSize"
     const val PLAYBACK_STORY_MODEL_Link = "playbackLink"
+    const val PLAYBACK_STORY_MODEL_HASH = "playbackHash"
     const val PLAYBACK_STORY_NAME = "playbackStoryName"
     const val PLAYBACK_STORY_ENTITY_ID = "entityId"
     const val PLAYBACK_STORY_NARRATOR = "playbackStoryNarrator"
@@ -24,5 +25,7 @@ object MediaPlaybackConstants {
 
 
     const val STORY_ENDED = 999999L
+    const val IS_LOADING_TRUE = 888888L
+    const val IS_LOADING_FALSE = 777777L
 
 }
