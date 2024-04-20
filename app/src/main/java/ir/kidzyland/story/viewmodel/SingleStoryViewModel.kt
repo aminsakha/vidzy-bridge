@@ -46,7 +46,6 @@ class SingleStoryViewModel @Inject constructor(
     companion object {
         var downloadStartTime: Long = 0
         var storyRegisterStartTime: Long = 0
-        var newStoryPreparation = false
     }
 
     fun storyModelIsInitialized() = ::storyModel.isInitialized
@@ -265,15 +264,12 @@ class SingleStoryViewModel @Inject constructor(
      */
 
     fun registerStory(entityId: Long) {
-        sendPlayStoryErrorEventsOnce = true
         viewModelScope.launch {
             storyIsLoading.value = true
             registerError.value = false
 
             storyRegisterStartTime = System.currentTimeMillis()
-            newStoryPreparation = true
 
-            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     getSuggestedStories(storyModel.entityId.toInt())
@@ -345,6 +341,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun registerStoryErrorEvent() {
+        storyRegisterStartTime = 0
         story.value?.entityId?.let {
             eventManager.registerStoryErrorEvent(
                 it, story.value?.persianName.toString()
@@ -476,16 +473,12 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun sendStoryRegisterDurationEvent() {
-        eventManager.storyRegisterDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
+        if (storyRegisterStartTime != 0L) {
+            eventManager.storyRegisterDurationEvent(
+                calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+            )
+        }
     }
-
-//    fun sendStoryPreparationDurationEvent() {
-//        eventManager.storyPreparationDurationEvent(
-//            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-//        )
-//    }
 
     fun updateUserSliderTimerWaitingCount() {
         userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()

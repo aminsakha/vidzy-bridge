@@ -22,6 +22,7 @@ object MediaPlaybackConstants {
     const val PLAYBACK_STORY_ENTITY_ID = "entityId"
     const val PLAYBACK_STORY_NARRATOR = "playbackStoryNarrator"
     const val PLAYBACK_STORY_COVER_IMAGE_URL = "playbackStoryCoverImageURL"
+    const val PLAYBACK_STORY_REGISTER_START_TIME = "storyRegisterStartTime"
 
 
     const val STORY_ENDED = 999999L

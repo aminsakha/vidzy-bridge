@@ -78,7 +78,7 @@ import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
-import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.newStoryPreparation
+import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.storyRegisterStartTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -537,6 +537,12 @@ class SingleStoryActivity : BaseActivity() {
                 hash
             )
         }
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME,
+            storyRegisterStartTime
+        )
+
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_NAME,
             viewModel.story.value?.persianName
@@ -991,10 +997,6 @@ class SingleStoryActivity : BaseActivity() {
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
                                     initializeSliderItemsStartTimes(duration)
-                                    if (newStoryPreparation) {
-                                        viewModel.sendStoryPreparationDurationEvent()
-                                        newStoryPreparation = false
-                                    }
                                 }
                             }
                         }

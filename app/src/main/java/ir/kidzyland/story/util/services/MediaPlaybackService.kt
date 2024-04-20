@@ -40,12 +40,14 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
@@ -58,6 +60,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MO
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import ir.kidzyland.story.viewmodel.MainViewModel
@@ -92,6 +95,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     private var currentPlaylistItems: List<MediaMetadataCompat> = emptyList()
     private var currentMediaItemIndex: Int = 0
     private var startPlayingTime: Long = 0
+    private var storyRegisterStartTime: Long = 0
 
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
@@ -380,6 +384,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                                 )
 
                                 mediaSession.setMetadata(metadataBuilder.build())
+                                sendStoryPreparationDurationEvent()
                             }
                         }
                     }
@@ -564,6 +569,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     mediaSession.setMetadata(metadataBuilder.build())
                 }
 
+                sendStoryPreparationDurationEvent()
+
                 getSuggestedStories(entityId.toInt())
             }
         }
@@ -589,10 +596,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
             val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
-            val hash = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
+            val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
+            val time = it.getLongExtra(PLAYBACK_STORY_REGISTER_START_TIME, 0)
 
-            hash?.let {
+            audioFile?.let { hash ->
                 if (lastHash != hash) {
+                    if (time > 0)
+                        storyRegisterStartTime = time
+
                     lastHash = hash
                     addStoryToPlayer(storyType, link, size, hash)
                 }
@@ -684,35 +695,36 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
-    private var storyRegisterStartTime: Long = 0
-    private var newStoryPreparation = false
     private fun sendStoryRegisterDurationEvent() {
-        eventManager.storyRegisterDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
-        newStoryPreparation = false
+        if (storyRegisterStartTime != 0L) {
+            eventManager.storyRegisterDurationEvent(
+                calculateTimeDifference(
+                    storyRegisterStartTime,
+                    System.currentTimeMillis()
+                )
+            )
+        }
     }
 
-    fun sendStoryPreparationDurationEvent() {
-        eventManager.storyPreparationDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
+    private fun sendStoryPreparationDurationEvent() {
+        if (storyRegisterStartTime != 0L) {
+            eventManager.storyPreparationDurationEvent(
+                calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+            )
+            storyRegisterStartTime = 0L
+        }
     }
 
     fun registerStory(storyModel: StoryModel) {
-//        sendPlayStoryErrorEventsOnce = true
         serviceScope.launch {
             buildCustomMetadata(IS_LOADING_TRUE)
 //            registerError.value = false
 
-//            SingleStoryViewModel.storyRegisterStartTime = System.currentTimeMillis()
-//            SingleStoryViewModel.newStoryPreparation = true
+            storyRegisterStartTime = System.currentTimeMillis()
 
-//            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(storyModel.entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
-//                    getSuggestedStories(storyModel.entityId.toInt())
-//                    sendStoryRegisterDurationEvent()
+                    sendStoryRegisterDurationEvent()
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
@@ -804,10 +816,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         serviceScope.launch {
             when (val result = storyRepositoryUseCase.getSuggestedStories(
                 storyId,
-                true
-//                profileRepositoryUseCase.isLoggedIn()
-            )
-            ) {
+                profileRepositoryUseCase.isLoggedIn()
+            )) {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
