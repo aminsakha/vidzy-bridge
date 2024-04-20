@@ -50,7 +50,12 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_UNKNOWN_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_INFO
 import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
@@ -913,7 +918,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         if (MainViewModel.selectedStoryModel != null && viewModel.storyIsInitialized()) {
-            if (MainViewModel.selectedStoryModel!!.entityId != viewModel.story.value!!.entityId){
+            if (MainViewModel.selectedStoryModel!!.entityId != viewModel.story.value!!.entityId) {
                 viewModel.story.value = MainViewModel.selectedStoryModel
             }
         }
@@ -1218,7 +1223,10 @@ class SingleStoryActivity : BaseActivity() {
 
             //we use METADATA_KEY_YEAR for mediaSource error
             metadata?.bundle?.let {
-                if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
+                if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == 0) {
+                    // nothing to do
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_NOTING_FETCH) {
@@ -1233,14 +1241,26 @@ class SingleStoryActivity : BaseActivity() {
                     viewModel.storyIsLoading.value = true
                     Log.d("LOADING", "meta ---  storyIsLoading.value = true")
 
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
                     viewModel.storyIsLoading.value = false
                     Log.d("LOADING", "meta ---  storyIsLoading.value = false")
 
-                } else {
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_TRUE) {
+                    viewModel.registerError.value = true
 
-                }
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_FALSE) {
+                    viewModel.registerError.value = false
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR_NOT_FOUND) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_UNKNOWN_ERROR) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+
+                } else { }
             }
         }
 
@@ -1264,7 +1284,6 @@ class SingleStoryActivity : BaseActivity() {
         override fun onSessionDestroyed() {
             mediaBrowserConnectionCallback.onConnectionSuspended()
             Log.d("PLAY_BACK", "onSessionDestroyed method called")
-
         }
     }
 

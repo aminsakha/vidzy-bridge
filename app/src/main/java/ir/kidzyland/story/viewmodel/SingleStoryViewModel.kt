@@ -329,17 +329,6 @@ class SingleStoryViewModel @Inject constructor(
         )
     }
 
-    private fun sendPlayStoryErrorEvent() {
-        story.value?.entityId?.let {
-            if (sendPlayStoryErrorEventsOnce) {
-                sendPlayStoryErrorEventsOnce = false
-                eventManager.playStoryErrorEvent(
-                    it, story.value?.persianName.toString()
-                )
-            }
-        }
-    }
-
     private fun registerStoryErrorEvent() {
         storyRegisterStartTime = 0
         story.value?.entityId?.let {

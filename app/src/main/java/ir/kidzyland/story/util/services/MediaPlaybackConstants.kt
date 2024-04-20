@@ -26,7 +26,14 @@ object MediaPlaybackConstants {
 
 
     const val STORY_ENDED = 999999L
-    const val IS_LOADING_TRUE = 888888L
-    const val IS_LOADING_FALSE = 777777L
 
+    const val IS_LOADING_TRUE = 888881L
+    const val IS_LOADING_FALSE = 888882L
+
+    const val REGISTER_ERROR_TRUE = 777771L
+    const val REGISTER_ERROR_FALSE = 777772L
+
+    const val STORY_PLAY_SOURCE_ERROR_NOT_FOUND = 666661L
+    const val STORY_PLAY_SOURCE_ERROR = 666662L
+    const val STORY_PLAY_UNKNOWN_ERROR = 666663L
 }

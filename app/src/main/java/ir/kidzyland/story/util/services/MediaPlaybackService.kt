@@ -62,7 +62,12 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NA
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_UNKNOWN_ERROR
 import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -510,21 +515,20 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
     override fun onError(error: ErrorOutPut?) {
         super.onError(error)
-//        eventManager.playStoryErrorEvent(entityId, storyName)
 
         when (error?.errorCode?.toInt()) {
             Constants.ERROR_CODE_UNAUTHORIZED -> {
                 Logger.d("BACK_PLAY", "onError SDK : refreshTokenAndSetMediaSource()")
                 refreshTokenAndSetMediaSource()
 
-                eventManager.playStoryErrorEvent(entityId, storyName)
+                sendPlayStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_NOT_FOUND -> {
                 Logger.d("BACK_PLAY", "onError SDK : updateProgressiveLinkAndResume()")
                 // we handle this in Single story viewModel and register story again
 
-                eventManager.playStoryErrorEvent(entityId, storyName)
+                sendPlayStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_TIMEOUT -> {
@@ -532,11 +536,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 Logger.d("SingleStoryViewModel", "get timeout")
                 if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
                     Logger.d("SingleStoryViewModel", "no internet")
-//                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
 
                     buildCustomMetadata(Constants.ERROR_CODE_TIMEOUT.toLong())
                 }
-                eventManager.playStoryErrorEvent(entityId, storyName)
+                sendPlayStoryErrorEvent(entityId, storyName)
             }
 
             Constants.ERROR_CODE_NOTING_FETCH -> {
@@ -544,7 +547,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             }
 
             else -> {
-                eventManager.playStoryErrorEvent(entityId, storyName)
+                sendPlayStoryErrorEvent(entityId, storyName)
             }
         }
     }
@@ -718,7 +721,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     fun registerStory(storyModel: StoryModel) {
         serviceScope.launch {
             buildCustomMetadata(IS_LOADING_TRUE)
-//            registerError.value = false
+            buildCustomMetadata(REGISTER_ERROR_FALSE)
 
             storyRegisterStartTime = System.currentTimeMillis()
 
@@ -728,7 +731,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            buildCustomMetadata(STORY_PLAY_UNKNOWN_ERROR)
                             return@launch
                         }
 
@@ -787,24 +790,24 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 is ir.kidzyland.domain.base.Result.Error -> {
                     buildCustomMetadata(IS_LOADING_FALSE)
 
-//                    registerStoryErrorEvent()
+                    registerStoryErrorEvent(storyModel)
 
                     when (result.error) {
                         Error.NotFound -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                            buildCustomMetadata(STORY_PLAY_SOURCE_ERROR_NOT_FOUND)
                         }
 
                         Error.AccessDenied -> {
                         }
 
                         Error.Internet -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-//                            registerError.value = true
+                            buildCustomMetadata(STORY_PLAY_SOURCE_ERROR)
+                            buildCustomMetadata(REGISTER_ERROR_TRUE)
                         }
 
                         else -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-//                            registerError.value = true
+                            buildCustomMetadata(STORY_PLAY_UNKNOWN_ERROR)
+                            buildCustomMetadata(REGISTER_ERROR_TRUE)
                         }
                     }
                 }
@@ -860,5 +863,20 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             delay(100)
             stopSelf()
         }
+    }
+
+    private fun registerStoryErrorEvent(story: StoryModel) {
+        storyRegisterStartTime = 0
+        story.entityId.let {
+            eventManager.registerStoryErrorEvent(
+                it, story.persianName.toString()
+            )
+        }
+    }
+
+    private fun sendPlayStoryErrorEvent(entityId: Long, persianName: String) {
+        eventManager.playStoryErrorEvent(
+            entityId, persianName
+        )
     }
 }
