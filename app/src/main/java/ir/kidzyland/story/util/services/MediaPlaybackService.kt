@@ -78,6 +78,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     lateinit var storyRepositoryUseCase: StoryRepositoryUseCase
 
     @Inject
+    lateinit var profileRepositoryUseCase: ProfileRepositoryUseCase
+
+    @Inject
     lateinit var eventManager: EventManager
 
     private var dataSourceManager: ProgressiveSourceHelper? = null
@@ -118,9 +121,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val name = NotificationManager.CHANNEL_NAME
             val descriptionText = NotificationManager.CHANNEL_NAME
             val importance = android.app.NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(NotificationManager.CHANNEL_ID, name, importance).apply {
-                description = descriptionText
-            }
+            val channel =
+                NotificationChannel(NotificationManager.CHANNEL_ID, name, importance).apply {
+                    description = descriptionText
+                }
             // Register the channel with the system
             val notificationManager1: android.app.NotificationManager =
                 getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
@@ -379,7 +383,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                             }
                         }
                     }
-                    if (playbackState == Player.STATE_READY){
+                    if (playbackState == Player.STATE_READY) {
                         buildCustomMetadata(IS_LOADING_FALSE)
                         notificationManager.showNotificationForPlayer(storyPlayer!!)
                     }
@@ -642,6 +646,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                     mediaSession.setCallback(MediaSessionCallback())
                 }
             }
+            addOneToGuestPlayedStory()
+
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             hash?.let {
                 serviceScope.launch {
@@ -678,6 +684,21 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         }
     }
 
+    private var storyRegisterStartTime: Long = 0
+    private var newStoryPreparation = false
+    private fun sendStoryRegisterDurationEvent() {
+        eventManager.storyRegisterDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
+        newStoryPreparation = false
+    }
+
+    fun sendStoryPreparationDurationEvent() {
+        eventManager.storyPreparationDurationEvent(
+            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+        )
+    }
+
     fun registerStory(storyModel: StoryModel) {
 //        sendPlayStoryErrorEventsOnce = true
         serviceScope.launch {
@@ -703,8 +724,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         val size = streamItem.size
                         val link = streamItem.link
                         val hash = storyModel.audioFile
-
-//                        addOneToGuestPlayedStory()
 
                         val playStoryInBackgroundIntent =
                             Intent(
@@ -800,6 +819,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                 }
             }
         }
+    }
+
+    private fun addOneToGuestPlayedStory() {
+        profileRepositoryUseCase.addOneToGuestPlayedStory()
     }
 
     private fun buildCustomMetadata(event: Long) {

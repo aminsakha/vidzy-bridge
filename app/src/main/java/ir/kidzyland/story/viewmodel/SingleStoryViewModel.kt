@@ -81,8 +81,6 @@ class SingleStoryViewModel @Inject constructor(
         showSuggestedView.value = true
     }
 
-    private var sendPlayStoryErrorEventsOnce = true
-
     var ssoId = "0"
 
     fun getStoryTitle(): String = storyModel.persianName.toString()
@@ -288,8 +286,6 @@ class SingleStoryViewModel @Inject constructor(
                         }
                         downloadLinkLiveData.value = streamItem.link
                         downloadSizeLiveData.value = streamItem.size
-
-                        addOneToGuestPlayedStory()
                     }
                 }
 
@@ -443,17 +439,6 @@ class SingleStoryViewModel @Inject constructor(
         return getGuestPlayRemainCount() > 0
     }
 
-    private fun addOneToGuestPlayedStory() {
-        Logger.d("GustStory", "gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d("GustStory", "gust Played one time : " + getGuestPlayRemainCount())
-        profileRepositoryUseCase.addOneToGuestPlayedStory()
-        Logger.d("GustStory", "now gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d(
-            "GustStory",
-            "------------------------------------------------------------------------------------ "
-        )
-    }
-
     fun calculateNextSlideTime(playerCurrentTime: Int) {
 
         sliderItemsStartTimes?.let {
@@ -496,11 +481,11 @@ class SingleStoryViewModel @Inject constructor(
         )
     }
 
-    fun sendStoryPreparationDurationEvent() {
-        eventManager.storyPreparationDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
-    }
+//    fun sendStoryPreparationDurationEvent() {
+//        eventManager.storyPreparationDurationEvent(
+//            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+//        )
+//    }
 
     fun updateUserSliderTimerWaitingCount() {
         userSlideChangeTimer = storyRepositoryUseCase.getUserChangedSliderTimerCount()
