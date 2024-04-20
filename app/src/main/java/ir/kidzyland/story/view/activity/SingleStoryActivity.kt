@@ -1059,7 +1059,7 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    fun toggleShowingPlayMode(show: Boolean) {
+    private fun toggleShowingPlayMode(show: Boolean) {
         resizeSlider(binding.storiesSlider, show)
         if (show) {
             isShowingState = true
