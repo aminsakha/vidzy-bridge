@@ -215,6 +215,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStory() {
         slideIsLoading.value = true
+        Logger.d("LOADING", "Story is Loading true get story")
+
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
@@ -236,7 +238,8 @@ class SingleStoryViewModel @Inject constructor(
         } else {
             viewModelScope.launch {
                 storyIsLoading.value = true
-                Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+                Logger.d("LOADING", "Story is Loading true get story else")
+
                 when (val result =
                     storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
                         slideIsLoading.value = false
@@ -266,6 +269,7 @@ class SingleStoryViewModel @Inject constructor(
     fun registerStory(entityId: Long) {
         viewModelScope.launch {
             storyIsLoading.value = true
+            Logger.d("LOADING", "Story is Loading true registerStory")
             registerError.value = false
 
             storyRegisterStartTime = System.currentTimeMillis()
@@ -274,6 +278,7 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     getSuggestedStories(storyModel.entityId.toInt())
                     sendStoryRegisterDurationEvent()
+                    storyIsLoading.value = false
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {

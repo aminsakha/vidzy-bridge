@@ -1155,6 +1155,22 @@ class SingleStoryActivity : BaseActivity() {
             mediaController = MediaControllerCompat(context, mediaBrowser.sessionToken).apply {
                 registerCallback(MediaControllerCallback())
             }
+
+            if (mediaController.playbackState.state == PlaybackStateCompat.STATE_PLAYING) {
+                // Update your UI to reflect the new state
+                binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                binding.exoPlay.setOnClickListener {
+                    mediaController.transportControls.pause()
+                }
+                viewModel.storyIsLoading.value = false
+            } else {
+                binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                binding.exoPlay.setOnClickListener {
+                    mediaController.transportControls.play()
+                }
+                viewModel.storyIsLoading.value = false
+            }
+
             viewModel.downloadStoryModel.value?.let {
                 mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
             }
@@ -1239,7 +1255,8 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
                     viewModel.storyIsLoading.value = true
-                    Log.d("LOADING", "meta ---  storyIsLoading.value = true")
+                    Logger.d("LOADING", "Story is Loading true METADATA_KEY_YEAR")
+
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
                     viewModel.storyIsLoading.value = false
