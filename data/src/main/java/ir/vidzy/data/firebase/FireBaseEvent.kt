@@ -73,14 +73,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE =
             "click_on_download_icon_single_page"
         private const val FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE =
-            "click_on_internal_download_icon_single_page"
+            "click_on_inner_dl_icon_single_page"
         private const val FIREBASE_CLICK_ON_SEE_SUBSCRIPTIONS_LIST =
             "click_on_see_subscriptions_list"
         private const val FIREBASE_CLICK_ON_SUBSCRIPTION_PLAN = "click_on_subscription_plan"
         private const val FIREBASE_CLICK_ON_PLAY_DOWNLOADED_VIDEO =
-            "click_on_play_downloaded_video_from_download_page"
+            "click_on_play_download_page"
         private const val FIREBASE_CLICK_ON_REMOVE_DOWNLOADED_VIDEO =
-            "click_on_remove_downloaded_video_from_download_page"
+            "click_on_remove_download_page"
         private const val FIREBASE_CLICK_ON_RESUME_DOWNLOADING_VIDEO =
             "click_on_resume_downloading_video"
         private const val FIREBASE_CLICK_ON_PAUSE_DOWNLOADING_VIDEO =
