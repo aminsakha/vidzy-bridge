@@ -199,5 +199,18 @@ object DialogManager {
         )
     }
 
+    fun showMustLoginDialog(
+        context: Context,
+        onLoginAction: () -> Unit,
+        onCloseAction: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            NeedLoginDialog().setValues("", "", onCloseAction, onLoginAction), ""
+
+        )
+
+    }
+
 
 }
