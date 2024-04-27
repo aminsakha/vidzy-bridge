@@ -123,7 +123,7 @@ deps.carousel_recyclerview = "com.github.sparrow007:carouselrecyclerview:$versio
 deps.wheel_view = "com.github.lukedeighton:wheelview:$versions.wheel_view"
 
 //Exo PLayer
-versions.exo_player = "2.18.1"
+versions.exo_player = "2.18.7"
 
 deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
 deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
