@@ -84,8 +84,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.id = viewPagerId
 
 
-
-
         val viewPagerParams =
             LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         viewPagerParams.addRule(CENTER_VERTICAL)

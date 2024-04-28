@@ -52,7 +52,7 @@ class AppIntroFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentIntroBinding.inflate(inflater, container, false)
         return binding.root
     }

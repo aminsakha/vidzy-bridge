@@ -2,13 +2,14 @@ package ir.kidzyland.story.view.widget
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.view.View
+import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.widget.AppCompatImageView
-import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.WidgetSmallStoryBinding
 import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadHomePageStoryImages
+import ir.kidzyland.story.view.utils.extension.show
 
 @SuppressLint("ViewConstructor")
 class StoryImageView(
@@ -17,15 +18,13 @@ class StoryImageView(
     storyPosition: StoryPosition,
 ) : FrameLayout(context) {
 
-    private var storyImage: AppCompatImageView
+    private var binding: WidgetSmallStoryBinding =
+        WidgetSmallStoryBinding.inflate(LayoutInflater.from(context), this, true)
 
 
     init {
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        val parent = View.inflate(context, R.layout.widget_small_story, this)
-        storyImage = parent.findViewById(R.id.storyImage)
         initialView(imageHash, storyPosition)
-
     }
 
 
@@ -37,7 +36,15 @@ class StoryImageView(
         this.translationY = storyPosition.yPosition
 
         imageHash?.let {
-            storyImage.loadHomePageStoryImages(hash = it)
+            binding.storyImage.loadHomePageStoryImages(hash = it)
         }
+    }
+
+    fun showIcon() {
+        binding.iconNew.show()
+    }
+
+    fun showDownloadedIcon(isStoryDownloaded: Boolean) {
+        if (isStoryDownloaded) binding.iconDownloaded.show() else binding.iconDownloaded.hide()
     }
 }

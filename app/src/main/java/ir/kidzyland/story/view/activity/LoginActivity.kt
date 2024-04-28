@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.TextUtils
 import android.text.style.UnderlineSpan
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -38,10 +39,6 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_login_reason.btnLoginReason
-import kotlinx.android.synthetic.main.activity_login_reason.gustPlayStoryRemainCount
-import kotlinx.android.synthetic.main.activity_login_reason.loginInfoParent
-import kotlinx.android.synthetic.main.activity_login_reason.reasonText
 
 
 @AndroidEntryPoint
@@ -77,6 +74,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
+
         setContentView(binding.root)
         //viewModel.sendOpenAppLoginModeEvent()
         initView()
@@ -86,6 +84,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
         Logger.e("App hash is : ${appSign.appSignatures[0]}")
+
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
     }
 
 
@@ -127,14 +132,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 onBackPressed()
             }
 
-            btnLoginReason.setStoryClickListener {
+            binding.loginReason.btnLoginReason.setStoryClickListener {
                 viewModel.sendLoginReasonRegisterClickedEvent(
                     viewModel.getGuestPlayRemainCount(),
                     getGustStoryId(),
                     getGustStoryTitle()
                 )
 
-                loginInfoParent.gone()
+                binding.loginReason.loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
             }
 
@@ -145,9 +150,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             )
             val content = SpannableString(text)
             content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            gustPlayStoryRemainCount.text = content
+            binding.loginReason.gustPlayStoryRemainCount.text = content
 
-            gustPlayStoryRemainCount.setStoryClickListener {
+            binding.loginReason.gustPlayStoryRemainCount.setStoryClickListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
 
@@ -251,9 +256,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
         viewModel.reasonText.observe(this) { loginReasonText ->
             if (!TextUtils.isEmpty(loginReasonText)) {
-                reasonText.text = loginReasonText.htmlToString()
+                binding.loginReason.reasonText.text = loginReasonText.htmlToString()
             } else {
-                reasonText.text = getString(R.string.login_reason_text)
+                binding.loginReason.reasonText.text = getString(R.string.login_reason_text)
             }
         }
     }
@@ -317,7 +322,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showLoginInfo() {
         binding.apply {
-            loginInfoParent.show()
+            binding.loginReason.loginInfoParent.show()
             viewModel.sendLoginReasonOpenEvent()
         }
     }
@@ -362,13 +367,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         showFragment(fragment, R.id.loginContentFrame, false)
     }
 
-
-    override fun onBackPressed() {
-        if (!viewModel.isBackPressedDisabled()) {
-            handleBackPressed()
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
 
@@ -377,20 +375,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun handleBackPressed() {
-        when {
-            viewModel.isLoginInfoState() -> {
-                // one of these events will be sent
+        if (!viewModel.isBackPressedDisabled()) {
+            when {
+                viewModel.isLoginInfoState() -> {
+                    // one of these events will be sent
 
-                viewModel.sendLoginReasonDismissedEvent(
-                    viewModel.getGuestPlayRemainCount(),
-                    getGustStoryId(),
-                    getGustStoryTitle()
-                )
-                showMainActivity()
-            }
+                    viewModel.sendLoginReasonDismissedEvent(
+                        viewModel.getGuestPlayRemainCount(),
+                        getGustStoryId(),
+                        getGustStoryTitle()
+                    )
+                    showMainActivity()
+                }
 
-            else -> {
-                viewModel.backToTheLastState()
+                else -> {
+                    viewModel.backToTheLastState()
+                }
             }
         }
     }
