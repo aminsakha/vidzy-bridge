@@ -14,6 +14,8 @@ import ir.vidzy.app.R;
  */
 public class MusicManager {
 
+    public static Boolean backgroundMusicIsMute = true;
+
     private static MusicManager mInstance;
     private MediaPlayer clickMediaPlayer;
     private MediaPlayer backgroundMediaPlayer;
@@ -122,12 +124,14 @@ public class MusicManager {
 
     public void playClickSound(final Context context) {
         try {
-            // if there's an existing stream playing already
-            if (clickMediaPlayer == null) {
-                // create a new stream for the sound to play
-                clickMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.bloop);
+            if (!backgroundMusicIsMute) {
+                // if there's an existing stream playing already
+                if (clickMediaPlayer == null) {
+                    // create a new stream for the sound to play
+                    clickMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.bloop);
+                }
+                clickMediaPlayer.start();
             }
-            clickMediaPlayer.start();
         } catch (IllegalStateException e) {
             Logger.INSTANCE.e(e);
         }

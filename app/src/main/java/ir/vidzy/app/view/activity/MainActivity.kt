@@ -17,6 +17,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -70,7 +71,13 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         viewModel.checkProgressiveDownloaderFiles(this)
 
@@ -408,6 +415,7 @@ class MainActivity : BaseActivity() {
                     viewModel.sendBannerClickedEvent()
                 }, onDismiss = {
                     // do nothing
+                    viewModel.resumeBackgroundMusicState()
                 })
             }
 
@@ -449,10 +457,14 @@ class MainActivity : BaseActivity() {
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
+        if (isMute){
             playMute.setIcon(R.drawable.ic_mute_bg_song)
-        else
+            MusicManager.backgroundMusicIsMute = true
+        }
+        else{
             playMute.setIcon(R.drawable.ic_play_bg_song)
+            MusicManager.backgroundMusicIsMute = false
+        }
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -547,6 +559,8 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        Logger.d("javad", "onResume")
 
         allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)

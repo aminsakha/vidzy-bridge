@@ -27,7 +27,7 @@ class VideoGridListViewModel @Inject constructor(
 
     var characterName = ""
 
-    private enum class ActivityType { FAVOURITE, FREE_VIDEOS, CHARACTER_DATA, DOWNLOADED_VIDEOS }
+    private enum class ActivityType { FAVOURITE, CHARACTER_DATA, DOWNLOADED_VIDEOS }
 
     private var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
@@ -51,10 +51,6 @@ class VideoGridListViewModel @Inject constructor(
         when (activityType) {
             GridVideoListActivity.FAVOURITE_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.FAVOURITE
-            }
-
-            GridVideoListActivity.FREE_VIDEOS_ACTIVITY_TYPE -> {
-                this.activityType.value = ActivityType.FREE_VIDEOS
             }
 
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
@@ -133,10 +129,6 @@ class VideoGridListViewModel @Inject constructor(
         when (activityType.value) {
             ActivityType.FAVOURITE -> {
                 eventManager.enterFavouriteActivity()
-            }
-
-            ActivityType.FREE_VIDEOS -> {
-                eventManager.enterFreeVideosActivity()
             }
 
             ActivityType.CHARACTER_DATA -> {

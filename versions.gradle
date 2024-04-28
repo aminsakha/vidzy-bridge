@@ -90,6 +90,7 @@ versions.install_referrer ="1.1.2"
 
 //market
 versions.bazaar ="2.1.0"
+versions.bazaar_auth ="1.0.2"
 versions.myket = "1.4"
 versions.play_store_review = "2.0.1"
 
@@ -230,6 +231,7 @@ deps.glide = glide
 
 //market
 deps.bazaar = "com.github.cafebazaar.Poolakey:poolakey:$versions.bazaar"
+deps.bazaar_auth = "com.github.cafebazaar.CafeBazaarAuth:auth:$versions.bazaar_auth"
 deps.myket= "com.github.myketstore:myket-billing-client:$versions.myket"
 
 //play store review

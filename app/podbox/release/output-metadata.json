@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "artifactType": {
     "type": "APK",
     "kind": "Directory"
@@ -10,9 +10,11 @@
     {
       "type": "SINGLE",
       "filters": [],
-      "versionCode": 300,
-      "versionName": "0.3.0.podbox",
-      "outputFile": "Vidzy_0.3.0.podbox.apk"
+      "attributes": [],
+      "versionCode": 30602,
+      "versionName": "Vidzy_3.6.2.podbox",
+      "outputFile": "Vidzy_3.6.2.podbox_30602.apk"
     }
-  ]
+  ],
+  "elementType": "File"
 }

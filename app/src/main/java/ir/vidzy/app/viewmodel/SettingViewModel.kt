@@ -1,8 +1,10 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
+import android.os.Bundle
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.analytics.FirebaseAnalytics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
@@ -65,8 +67,10 @@ class SettingViewModel @Inject constructor(
     fun checkMultiplePassword(text: CharSequence?, correctAnswer: Int) {
         if (text.toString() == correctAnswer.toString()) {
             //change state
+            correctPasswordMultipleSettingPage()
             currentState.value = SettingDialogState.FINISH
         } else {
+            wrongPasswordMultipleSettingPage()
             errorEvent.value = ErrorEvent("جواب نادرست است")
         }
     }
@@ -218,8 +222,10 @@ class SettingViewModel @Inject constructor(
 
     fun checkSettingPassword(password: String) {
         if (settingRepositoryUseCase.checkSettingPassword(password)) {
+            correctPasswordCustomSettingPage()
             setCurrentState(SettingDialogState.FINISH)
         } else {
+            wrongPasswordCustomSettingPage()
             passwordIsWrong.value = true
         }
     }
@@ -234,4 +240,56 @@ class SettingViewModel @Inject constructor(
 
     fun getUsedUsageTime() = settingRepositoryUseCase.getUsedUsageTime()
     fun getWholeUsageTime() = settingRepositoryUseCase.getWholeUsageTime()
+
+    /**
+     * events
+     */
+    fun clickOnForgetPassword() {
+        eventManager.clickOnForgetPassword()
+    }
+
+
+    fun clickOnSaveTimerButton(hour: String) {
+        eventManager.clickOnSaveTimerButton(hour)
+    }
+
+    fun clickOnSavePasswordButton() {
+        eventManager.clickOnSavePasswordButton()
+    }
+
+    fun clickOnSaveReportButton(reportType: String) {
+        eventManager.clickOnSaveReportButton(reportType)
+    }
+
+    fun clickOnTimerIcon() {
+        eventManager.clickOnTimerIcon()
+    }
+
+    fun clickOnSetPasswordIcon() {
+        eventManager.clickOnSetPasswordIcon()
+    }
+
+    fun clickOnReportIcon() {
+        eventManager.clickOnReportIcon()
+    }
+
+    private fun correctPasswordCustomSettingPage() {
+        eventManager.correctPasswordCustomSettingPage()
+    }
+
+    private fun wrongPasswordCustomSettingPage() {
+        eventManager.wrongPasswordCustomSettingPage()
+    }
+
+    private fun correctPasswordMultipleSettingPage() {
+        eventManager.correctPasswordMultipleSettingPage()
+    }
+
+    private fun wrongPasswordMultipleSettingPage() {
+        eventManager.wrongPasswordMultipleSettingPage()
+    }
+
+    fun showEnterPasswordDialog(dialogType: String) {
+        eventManager.showEnterPasswordDialog(dialogType)
+    }
 }

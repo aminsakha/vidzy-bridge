@@ -71,7 +71,13 @@ class ProfileActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton)
+        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         initAgeRange()
 
@@ -143,6 +149,7 @@ class ProfileActivity : BaseActivity() {
         btnSetting.setTvFocusableChange()
         btnSetting.setVidzyClickListener {
             viewModel.setSettingIconIsClicked()
+            viewModel.sendClickOnSetting()
             SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
         }
 

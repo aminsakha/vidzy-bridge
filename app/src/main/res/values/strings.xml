@@ -201,6 +201,7 @@
     <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
     <string name="subscription_purchase_not_successful">مشکلی در فرایند خرید اشتراک به وجود اومده ! </string>
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید وارد بازار بشی! "</string>
+    <string name="subscription_must_install_bazaar_application">به نظر میرسه برنامه بازار رو گوشیت نصب نیست، دوست داری رو گوشیت نصبش کنی؟ </string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی کارتون رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کن.</string>
     <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>

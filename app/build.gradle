@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 5
+def versionMinor = 6
 def versionPatch = 2
 def versionDebug = 0
 
@@ -233,6 +233,7 @@ dependencies {
 
     // bazaar in app billing
     bazaarImplementation deps.bazaar
+    implementation deps.bazaar_auth
 
     //myket in app billing
     myketImplementation deps.myket
@@ -251,9 +252,6 @@ dependencies {
     implementation deps.fetch
 
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
-
-
-
 
 }
 
