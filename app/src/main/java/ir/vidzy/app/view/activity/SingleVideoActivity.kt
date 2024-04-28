@@ -18,16 +18,13 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.FetchConfiguration
-import com.tonyodev.fetch2.Status
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -40,7 +37,23 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.disableKeepScreenOn
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.keepScreenOn
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.sharePost
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.startDownloadService
+import ir.vidzy.app.util.extension.stop
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -52,8 +65,27 @@ import ir.vidzy.domain.model.Video
 import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
 import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
 import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.launch
+import kotlinx.android.synthetic.main.activity_single_video.btnBack
+import kotlinx.android.synthetic.main.activity_single_video.btnFav
+import kotlinx.android.synthetic.main.activity_single_video.btnFullScreenToggle
+import kotlinx.android.synthetic.main.activity_single_video.btnInnerDownload
+import kotlinx.android.synthetic.main.activity_single_video.btnShare
+import kotlinx.android.synthetic.main.activity_single_video.btnVideoAction
+import kotlinx.android.synthetic.main.activity_single_video.downloadBtn
+import kotlinx.android.synthetic.main.activity_single_video.downloadLoading
+import kotlinx.android.synthetic.main.activity_single_video.playVideoButton
+import kotlinx.android.synthetic.main.activity_single_video.playerParent
+import kotlinx.android.synthetic.main.activity_single_video.playerViewHolder
+import kotlinx.android.synthetic.main.activity_single_video.registerBtn
+import kotlinx.android.synthetic.main.activity_single_video.registerView
+import kotlinx.android.synthetic.main.activity_single_video.relativeNoData
+import kotlinx.android.synthetic.main.activity_single_video.relativeVideoList
+import kotlinx.android.synthetic.main.activity_single_video.relativeVideosLoading
+import kotlinx.android.synthetic.main.activity_single_video.root
+import kotlinx.android.synthetic.main.activity_single_video.transparentHolder
+import kotlinx.android.synthetic.main.activity_single_video.videoImage
+import kotlinx.android.synthetic.main.activity_single_video.videoLoading
+import kotlinx.android.synthetic.main.activity_single_video.videoTitle
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -186,12 +218,17 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
 
         if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
-            showLoginActivity(
-                activity = this@SingleVideoActivity,
-                finishLastActivity = false,
-                timeMillis = 300
-            )
+            DialogManager.showMustLoginDialog(this, onLoginAction = {
+                showLoginActivity(
+                    activity = this@SingleVideoActivity,
+                    finishLastActivity = true,
+                    timeMillis = 300
+                )
+            }, onCloseAction = {
+                finish()
+            })
         }
+
 
         playVideoButton.setTvFocusableChange()
         playVideoButton.setVidzyClickListener {
