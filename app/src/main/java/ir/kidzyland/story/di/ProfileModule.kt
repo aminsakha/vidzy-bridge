@@ -4,8 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -20,7 +19,7 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 
 
 @Module
-@InstallIn(ViewModelComponent::class)
+@InstallIn(SingletonComponent::class)
 abstract class ProfileBindingModule {
 
     @Binds
@@ -28,7 +27,7 @@ abstract class ProfileBindingModule {
 }
 
 @Module
-@InstallIn(ActivityComponent::class)
+@InstallIn(SingletonComponent::class)
 class ProfileModule {
     @Provides
     fun provideProfileUseCases(
@@ -63,6 +62,10 @@ class ProfileModule {
         )
 
     @Provides
-    fun provideCachedProfileDataSource(cacher: Cacher, storyPreferences: StoryPreferences, userDAO: UserDAO): CachedProfileDataSource =
+    fun provideCachedProfileDataSource(
+        cacher: Cacher,
+        storyPreferences: StoryPreferences,
+        userDAO: UserDAO
+    ): CachedProfileDataSource =
         CachedProfileDataSource(cacher, storyPreferences, userDAO)
 }

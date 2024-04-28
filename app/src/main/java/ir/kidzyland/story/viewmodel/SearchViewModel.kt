@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
@@ -100,7 +101,7 @@ class SearchViewModel @Inject constructor(
                 is Result.Success -> {
                     if (pageNum == 1) {
                         if (response.data.isEmpty())
-                            sendSearchStoryResultEvent(searchKeyword, searchType)
+                            sendSearchStoryResultByZeroValueEvent(searchKeyword, searchType)
                         else
                             sendSearchStoryResultEvent(
                                 searchKeyword,
@@ -138,7 +139,9 @@ class SearchViewModel @Inject constructor(
         suggestedStories.clear()
         showSuggestedTitle.value = true
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSuggestedStories().also {
+
+            // we will return favorite story list in remotedatasource so we pass LIST_TAG_FAV_CAT_ID
+            when (val result = storyRepositoryUseCase.getSuggestedStoriesForSearch(BuildConfig.LIST_TAG_FAV_CAT_ID).also {
                 stopLoading()
             }) {
                 is Result.Success -> {
@@ -176,7 +179,7 @@ class SearchViewModel @Inject constructor(
         eventManager.searchStoryResultEvent(searchWord, foundStoriesCount, searchType)
     }
 
-    private fun sendSearchStoryResultEvent(
+    private fun sendSearchStoryResultByZeroValueEvent(
         searchWord: String,
         searchType: EventManager.SearchType
     ) {

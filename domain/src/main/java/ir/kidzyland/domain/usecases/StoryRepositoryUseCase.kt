@@ -48,7 +48,10 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
 
-    suspend fun getSuggestedStories() = iStoryRepository.getSuggestedStories()
+    suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean) =
+        iStoryRepository.getSuggestedStories(storyId, isLoggedIn)
+
+    suspend fun getSuggestedStoriesForSearch(code: String?) = iStoryRepository.getSuggestedStoriesForSearch(code)
 
     suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
 
@@ -103,11 +106,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.getFreeDownloadLimitCount()
     }
 
-     fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-         iStoryRepository.updateUserChangedSliderTimerCount(timerCount)
+    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        iStoryRepository.updateUserChangedSliderTimerCount(timerCount)
     }
 
-     fun getUserChangedSliderTimerCount(): Int {
+    fun getUserChangedSliderTimerCount(): Int {
         return iStoryRepository.getUserChangedSliderTimerCount()
     }
 

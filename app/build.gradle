@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 2
-def versionMinor = 8
+def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 3
+def versionDebug = 12
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -33,7 +33,7 @@ android {
             useSupportLibrary = true
         }
 
-        renderscriptTargetApi 33
+        renderscriptTargetApi 34
         renderscriptSupportModeEnabled true
 
         multiDexEnabled true

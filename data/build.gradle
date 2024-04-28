@@ -15,6 +15,7 @@ android {
 
         // for play free videos without login
         buildConfigField "String", "GUEST_TOKEN", GUEST_TOKEN
+//        buildConfigField "String", "GUEST_TOKEN_SAND_BOX", GUEST_TOKEN
 
         // default config
         buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER

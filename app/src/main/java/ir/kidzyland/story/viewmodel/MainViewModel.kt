@@ -38,6 +38,7 @@ class MainViewModel @Inject constructor(
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
         var selectedStoryModel: StoryModel? = null
+        var nextStoryModel: StoryModel? = null
 
         var appStartTime: Long = 0
     }
@@ -339,8 +340,8 @@ class MainViewModel @Inject constructor(
         eventManager.openStoryAsGuestEvent(entityId, title)
     }
 
-    fun sendOpenPlayerByNotificationEvent() {
-        eventManager.openPlayerByNotification()
+    fun sendOpenPlayerByNotificationEvent(storyName: String) {
+        eventManager.openPlayerByNotification(storyName)
     }
 
     private fun setMusicMute(mute: Boolean) {
