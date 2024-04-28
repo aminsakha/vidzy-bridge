@@ -9,6 +9,7 @@ import android.os.Handler
 import android.view.MotionEvent
 import android.view.View
 import android.widget.RelativeLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -34,7 +35,6 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.widget_small_story.view.*
 
 
 @AndroidEntryPoint
@@ -94,6 +94,12 @@ class MainActivity : BaseActivity() {
 
         initView()
         initObservers()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
     }
 
     private fun handleUiForLowMemoryDevices() {
@@ -112,7 +118,7 @@ class MainActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent()
+                viewModel.sendOpenPlayerByNotificationEvent(MainViewModel.selectedStoryModel!!.persianName?:"")
                 SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
             }
         }
@@ -309,14 +315,10 @@ class MainActivity : BaseActivity() {
                             viewModel.getFavFromDb(story.id)
                         }
                         if (story.tags?.contains(MainViewModel.NEW_TAG) == true) {
-                            storyItem.iconNew.show()
+                            storyItem.showIcon()
                         }
 
-                        if (story.isStoryDownloaded()) {
-                            storyItem.iconDownloaded.show()
-                        } else {
-                            storyItem.iconDownloaded.hide()
-                        }
+                        storyItem.showDownloadedIcon(story.isStoryDownloaded())
                         binding.storiesParent.addView(storyItem, params)
                     }
                 }
@@ -570,7 +572,7 @@ class MainActivity : BaseActivity() {
             binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 
-    override fun onBackPressed() {
+    private fun handleBackPressed() {
         if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true

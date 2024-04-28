@@ -1,7 +1,5 @@
 package ir.kidzyland.story.view.activity
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle

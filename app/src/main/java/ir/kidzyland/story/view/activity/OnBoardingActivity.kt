@@ -2,8 +2,6 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.github.appintro.AppIntro
@@ -11,7 +9,6 @@ import com.github.appintro.AppIntroPageTransformerType
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.AppIntroFragment
-import ir.kidzyland.story.view.utils.extension.gone
 
 @AndroidEntryPoint
 class OnBoardingActivity : AppIntro() {
@@ -26,7 +23,7 @@ class OnBoardingActivity : AppIntro() {
                 actionButtonText = R.string.app_intro_next_button,
                 showActionButton = true
             ) {
-                findViewById<View>(R.id.next).performClick()
+                goToNextSlide(false)
             }
         )
 
@@ -38,7 +35,7 @@ class OnBoardingActivity : AppIntro() {
                 actionButtonText = R.string.app_intro_next_button,
                 showActionButton = true
             ) {
-                findViewById<View>(R.id.next).performClick()
+                goToNextSlide(false)
             }
         )
 
@@ -72,15 +69,9 @@ class OnBoardingActivity : AppIntro() {
 
         setNextArrowColor(ContextCompat.getColor(this, R.color.white))
         setBackArrowColor(ContextCompat.getColor(this, R.color.white))
-
-//        setDoneText("@string/app_intro_done_button")
-//        setColorDoneText(R.color.color_accent)
         setDoneText("")
 
-        val doneText = findViewById<TextView>(R.id.done)
-        doneText.gone()
-        val line = findViewById<View>(R.id.bottom_separator)
-        line.gone()
+        showSeparator(false)
 
         // user can navigate
         isWizardMode = true

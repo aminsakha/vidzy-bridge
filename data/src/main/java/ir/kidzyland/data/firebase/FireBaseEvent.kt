@@ -63,17 +63,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR =
             "enter_mobile_number_with_09_error"
         private const val FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR = "letter_in_mobile_number_error"
-        private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = "back_pressed_on_mobil_entry_page"
+        private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE =
+            "back_pressed_on_mobil_entry_page"
 
         private const val FIREBASE_STORY_ENDED = "story_ended"
 
         private const val FIREBASE_OPEN_SEARCH_PAGE = "open_search_page"
-        private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "CLICK_ON_VOICE_SEARCH"
+        private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "click_on_voice_search"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
-        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "search_story_result_by_zero_value"
+        private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE =
+            "search_story_result_by_zero_value"
 
         private const val FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON =
             "click_on_mute_un_mute_button"
@@ -97,13 +99,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
         private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
-        private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION = "from_enter_to_first_play_duration"
+        private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION =
+            "from_enter_to_first_play_duration"
         private const val FIREBASE_USER_REGISTER_DURATION = "user_register_duration"
         private const val FIREBASE_STORY_REGISTER_DURATION = "story_register_duration"
         private const val FIREBASE_STORY_PREPARATION_DURATION = "story_preparation_duration"
         private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
-        private const val FIREBASE_SHOW_STORY_TEXT = "firebase_show_story_text"
-        private const val FIREBASE_SHOW_STORY_INFO = "firebase_show_story_info"
+        private const val FIREBASE_SHOW_STORY_TEXT = "show_story_text"
+        private const val FIREBASE_SHOW_STORY_INFO = "show_story_info"
 
 
 
@@ -300,7 +303,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun userLoginError() {
-        Logger.d(ANALYTICS_EVENTS, " :userLoginError()")
+        Logger.d(ANALYTICS_EVENTS, " :loginError()")
         sendFirebaseEvent(FIREBASE_LOGIN_ERROR)
         sendAdTraceEvent(AD_TRACE_LOGIN_ERROR)
     }
@@ -389,10 +392,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_BY_STATION, hashMap)
     }
 
-    fun openPlayerByNotification() {
-        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification()")
-        sendFirebaseEvent(FIREBASE_OPEN_PLAYER_BY_NOTIFICATION)
-        sendAdTraceEvent(AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION)
+    fun openPlayerByNotification(storyName: String) {
+        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification(), title :$storyName")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
+        sendFirebaseEvent(FIREBASE_OPEN_PLAYER_BY_NOTIFICATION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = storyName
+        sendAdTraceEvent(AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION, hashMap)
     }
 
     fun playStoryErrorEvent(entityId: Long, title: String) {
@@ -463,7 +472,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
-    fun openHomePageScreenTimeEvent(time : String) {
+    fun openHomePageScreenTimeEvent(time: String) {
         Logger.d(
             ANALYTICS_EVENTS,
             " :openHomePageScreenTimeEvent(), screenTime = $time"
@@ -632,10 +641,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_OPEN_FAVE_PAGE)
     }
 
-    fun sendPlayerWentBackgroundEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground()")
-        sendFirebaseEvent(FIREBASE_PLAYER_WENT_BACKGROUND)
-        sendAdTraceEvent(AD_TRACE_PLAYER_WENT_BACKGROUND)
+    fun sendPlayerWentBackgroundEvent(storyName: String) {
+        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground(), title :$storyName")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
+        sendFirebaseEvent(FIREBASE_PLAYER_WENT_BACKGROUND, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = storyName
+        sendAdTraceEvent(AD_TRACE_PLAYER_WENT_BACKGROUND, hashMap)
     }
 
     fun addFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {
