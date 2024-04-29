@@ -43,11 +43,19 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="Text.DarkBlue">
+        <item name="android:textColor">@color/sub_cat_bg_color</item>
+    </style>
+
     <style name="Text.Orange">
         <item name="android:textColor">@color/primary_color</item>
     </style>
 
     <style name="Text.White.Bold">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.DarkBlue.Bold">
         <item name="android:textStyle">bold</item>
     </style>
 

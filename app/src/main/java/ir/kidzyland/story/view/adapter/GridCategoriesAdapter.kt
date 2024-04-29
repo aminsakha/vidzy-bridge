@@ -1,0 +1,46 @@
+package ir.kidzyland.story.view.adapter
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import ir.kidzyland.story.databinding.RowCategoryBinding
+import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.view.utils.extension.loadCircleImage
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+
+class GridCategoriesAdapter(
+        val itemWidth: Int,
+        objects: MutableList<TagTreeModel>,
+        val onClick: (TagTreeModel) -> Unit
+) :
+        BaseRecyclerAdapter<TagTreeModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
+
+    private lateinit var inflater: LayoutInflater
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryViewHolder {
+        if (!::inflater.isInitialized) {
+            inflater = LayoutInflater.from(parent.context)
+        }
+
+        return CategoryViewHolder(RowCategoryBinding.inflate(inflater, parent, false))
+    }
+
+    override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    inner class CategoryViewHolder(private val binding: RowCategoryBinding) :
+            RecyclerView.ViewHolder(binding.root) {
+        fun bind(tagTreeModel: TagTreeModel) {
+            binding.apply {
+                storyCategoryImage.loadCircleImage(tagTreeModel.image)
+                storyCategoryName.text = tagTreeModel.name
+                storyCategoryName.isSelected = true
+                root.setOnClickListener {
+                    binding.root.setStoryClickListener {
+                        onClick(tagTreeModel)
+                    }
+                }
+            }
+        }
+    }
+}
