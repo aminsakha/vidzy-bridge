@@ -165,7 +165,7 @@ class MainActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-                StoryListActivity.showList(this)
+//                StoryListActivity.showList(this)
             }
 
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
@@ -228,7 +228,7 @@ class MainActivity : BaseActivity() {
             }
 
             btnStoryList.setStoryClickListener {
-                StoryListActivity.showList(this@MainActivity)
+//                StoryListActivity.showList(this@MainActivity)
             }
 
             btnSearch.setStoryClickListener {

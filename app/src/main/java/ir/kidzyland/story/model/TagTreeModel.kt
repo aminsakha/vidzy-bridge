@@ -1,6 +1,9 @@
 package ir.kidzyland.story.model
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
 
+@Parcelize
 data class TagTreeModel(
     val id: Int,
     val name: String?,
@@ -11,8 +14,9 @@ data class TagTreeModel(
     val level: Int?,
     val order: String?,
     var selected : Boolean = false
-)
+) : Parcelable
 
+@Parcelize
 data class TagModel(
     val id: Int,
     val code: String?,
@@ -21,4 +25,4 @@ data class TagModel(
     val name: String?,
     val order: String?,
     var selected : Boolean = false
-)
+): Parcelable

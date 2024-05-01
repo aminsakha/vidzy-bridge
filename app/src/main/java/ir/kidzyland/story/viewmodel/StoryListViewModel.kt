@@ -27,7 +27,7 @@ class StoryListViewModel @Inject constructor(
 
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
+    val category: MutableLiveData<TagTreeModel> = MutableLiveData()
     val collections: MutableLiveData<List<CollectionModel>> = MutableLiveData()
 
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
@@ -53,7 +53,7 @@ class StoryListViewModel @Inject constructor(
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
     fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
-    fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
+//    fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
     fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
     fun isFirstPage() = pageNum == 1
 
@@ -75,7 +75,7 @@ class StoryListViewModel @Inject constructor(
                         val items = result.data.map { it.toPresentation() }
                         _categories.addAll(items)
                         _categories[0].selected = true
-                        categories.value = _categories
+//                        categories.value = _categories
                         selectNewCategories(_categories[0].name.toString(), _categories[0])
                     }
                 }

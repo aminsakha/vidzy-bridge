@@ -123,7 +123,7 @@ class HomeActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-                StoryListActivity.showList(this)
+//                StoryListActivity.showList(this)
             }
 
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
@@ -199,7 +199,6 @@ class HomeActivity : BaseActivity() {
                             notLoginText = getString(R.string.error_not_login_fav_list_story)
                     )
                 }
-
             }
 
             btnFavList.setStoryClickListener {
@@ -223,7 +222,6 @@ class HomeActivity : BaseActivity() {
                 ProfileActivity.showProfile(this@HomeActivity)
             }
 
-
             // category list
             val rowCount = getCatGridSize()
             val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
@@ -239,12 +237,9 @@ class HomeActivity : BaseActivity() {
 
             categoryList.adapter =
                     GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
-
-                        StoryListActivity.showList(this@HomeActivity)
+                        StoryListActivity.showList(this@HomeActivity, category)
                     })
-
         }
-
     }
 
     private fun initObservers() {
