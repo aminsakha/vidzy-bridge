@@ -325,6 +325,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_SEARCH_FROM_CATEGORY)
         sendAdTraceEvent(AD_TRACE_SEARCH_FROM_CATEGORY)
     }
+    fun searchFromNewsPage() {
+
+    }
 
     fun signupAsDependentUser() {
         Logger.d(ANALYTICS_EVENTS, " :registerAsDependentUser()")
@@ -453,6 +456,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openListPageEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :openListPageEvent()")
+        sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE)
+        sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
+    }
+
+    fun openNewsPageEvent() {
         Logger.d(ANALYTICS_EVENTS, " :openListPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
