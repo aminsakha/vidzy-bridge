@@ -32,9 +32,12 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.start
@@ -83,14 +86,15 @@ class StoryListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!viewModel.isCollectionLoaded())
-            viewModel.getAllCollections()
-        //viewModel.isMute.value = MusicManager.getInstance().isMute
-        // viewModel.getProfile()
+//        if (!viewModel.isCollectionLoaded())
+//            viewModel.getAllCollections()
+        viewModel.isMute.value = MusicManager.getInstance().isMute
+        viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
-                        MediaPlaybackService::class.java
-                )) {
+                MediaPlaybackService::class.java
+            )
+        ) {
             MusicManager.getInstance().muteMusic()
         }
         viewModel.sendScreenViewEvent(activityName())
@@ -100,32 +104,14 @@ class StoryListActivity : BaseActivity() {
 //        if (!viewModel.isCategoriesLoaded())
 //            viewModel.getAllTags()
         if (!viewModel.isStoriesLoaded() && !TextUtils.isEmpty(viewModel.selectedCategory))
-            viewModel.selectNewCategories(viewModel.selectedCategory)
-        if (!viewModel.isSlidersLoaded())
-            viewModel.getSliders()
+            viewModel.getStories(viewModel.selectedCategory)
+//        if (!viewModel.isSlidersLoaded())
+//            viewModel.getSliders()
     }
 
     private fun initViews() {
-//        initCategoryList()
         initStoryList()
         setupBlurView()
-
-//        val width =
-//                resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
-//        val params = binding.slider.layoutParams
-//        params.height = (width.roundToInt() / 2.70).roundToInt()
-//        binding.slider.layoutParams = params
-//
-//        binding.slider.setOnPageChanged {
-//
-//        }
-//
-//        binding.slider.setItemClickListener { _, _, index, _ ->
-//            handleSliderAction(index)
-//        }
-//        binding.slider.setOnViewPagerClicked {
-//            //nothing
-//        }
 
         binding.btnBack.setStoryClickListener {
             showMainActivity()
@@ -135,53 +121,30 @@ class StoryListActivity : BaseActivity() {
             viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
-
-        /*btnHome.setStoryClickListener {
-            showMainActivity()
-        }
-
-        btnScrollDown.setStoryClickListener {
-            storyList.smoothScrollToPosition(
-                (storyList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
-            )
-        }
-
-        // toggle bg song
-        playMute.setStoryClickListener {
-            viewModel.toggleMainIntro()
-        }
-
-        btnProfileParent.setStoryClickListener {
-            showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
-        }
-
-        userAvatarParent.setStoryClickListener {
-            ProfileActivity.showProfile(this@StoryListActivity)
-        }*/
     }
 
-    private fun initCategoryList(category: TagTreeModel) {
+    private fun initCategory(category: TagTreeModel) {
         binding.apply {
-
+            viewModel.loading.value = true
             if (category.displayName == viewModel.selectedCategory) {
                 //do Nothing
             } else {
                 if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                    selectCollection(category.displayName.toString())
+                    viewModel.getAllCollections()
 
                 } else if (!category.children.isNullOrEmpty()) {
                     initSubCategoryList(category.children)
                     subTagsList.adapter?.let {
                         (it as SubCategoryAdapter).selectSubTag(0)
                         category.children[0].name?.let { childName ->
-                            viewModel.selectNewCategories(
-                                    childName
+                            viewModel.getStories(
+                                childName
                             )
                         }
                     }
                 } else {
                     subTagsList.gone()
-                    category.name?.let { viewModel.selectNewCategories(it, category) }
+                    category.name?.let { viewModel.getStories(it, category) }
                 }
             }
 
@@ -195,11 +158,11 @@ class StoryListActivity : BaseActivity() {
             subTagsList.itemAnimator = DefaultItemAnimator()
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
-                    SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
-                        category.name?.let { viewModel.selectNewCategories(it) }
-                    })
+                SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
+                    category.name?.let { viewModel.getStories(it) }
+                })
             subTagsList.show()
-            YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
+            YoYo.with(Techniques.FadeIn).duration(300).playOn(subTagsList)
         }
     }
 
@@ -210,25 +173,24 @@ class StoryListActivity : BaseActivity() {
             subTagsList.itemAnimator = DefaultItemAnimator()
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
-                    CollectionAdapter(collections.toMutableList(), onClick = { collection ->
-                        collection.let {
-                            viewModel.selectNewCategories(
-                                    it.persianName ?: "",
-                                    null,
-                                    collectionId = it.entityId
-                            )
-                        }
-                    })
+                CollectionAdapter(collections.toMutableList(), onClick = { collection ->
+                    collection.let {
+                        viewModel.getStories(
+                            it.persianName ?: "",
+                            null,
+                            collectionId = it.entityId
+                        )
+                    }
+                })
             subTagsList.show()
-            YoYo.with(Techniques.SlideInDown).duration(300).playOn(subTagsList)
+            YoYo.with(Techniques.FadeIn).duration(300).playOn(subTagsList)
         }
     }
 
     private fun initStoryList() {
-        // story list
-        val rowCount = 5
-        val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        layoutManager.reverseLayout = true
+
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
 
         binding.apply {
 
@@ -236,23 +198,23 @@ class StoryListActivity : BaseActivity() {
             storyList.itemAnimator = DefaultItemAnimator()
             storyList.setHasFixedSize(true)
             val itemWidth =
-                    (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                            R.dimen.margin_padding_small
-                    ) - 2 * resources.getDimensionPixelOffset(
-                            R.dimen.margin_padding_xNormal
-                    )) / rowCount
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                )) / rowCount
             storyList.adapter =
-                    GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                        //viewModel.sendClickOnStory(story.title)
-                        StoryDetailsActivity.showStory(
-                                this@StoryListActivity,
-                                story.entityId,
-                                storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
-                        )
-                    })
+                GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    //viewModel.sendClickOnStory(story.title)
+                    StoryDetailsActivity.showStory(
+                        this@StoryListActivity,
+                        story.entityId,
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                    )
+                })
 
             storyList.addOnScrollListener(object :
-                    EndlessRecyclerViewScrollListener(layoutManager) {
+                EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
                     viewModel.getStoriesByCategory()
                 }
@@ -263,9 +225,9 @@ class StoryListActivity : BaseActivity() {
 
     private fun setupBlurView() {
         binding.listPageBlurView.setupWith(binding.rootParent)
-                .setBlurAlgorithm(RenderScriptBlur(this))
-                .setBlurRadius(0.5f)
-                .setBlurAutoUpdate(true)
+            .setBlurAlgorithm(RenderScriptBlur(this))
+            .setBlurRadius(0.5f)
+            .setBlurAutoUpdate(true)
     }
 
     private fun initObservers() {
@@ -277,19 +239,21 @@ class StoryListActivity : BaseActivity() {
                 hideLoading()
         }
 
-//        viewModel.storiesUpdated.observe(this) { stories ->
-//            if (viewModel.isFirstPage()) {
-//                binding.slider.gone()
-//                binding.storyList.show()
-//            }
-//            binding.storyList.adapter?.let {
-//                (it as GridStoryListAdapter).addAll(stories)
-//            }
-//        }
+        viewModel.storiesUpdated.observe(this) { stories ->
+            if (viewModel.isFirstPage()) {
+                binding.storyList.show()
+            }
+            binding.storyList.adapter?.let {
+                (it as GridStoryListAdapter).addAll(stories)
+            }
+        }
 
         viewModel.collections.observe(this) { collections ->
             if (!collections.isNullOrEmpty()) {
                 this.collections = collections
+
+                initCollectionList(collections)
+                selectCollection(viewModel.category.value!!.displayName.toString())
             }
         }
 
@@ -302,31 +266,24 @@ class StoryListActivity : BaseActivity() {
 
         viewModel.category.observe(this) { category ->
             binding.title.text = category.name
-            initCategoryList(category)
+            category.image?.let {
+                binding.categoryImage.loadImageWithRoundedCornersLargeForList(
+                    category.image,
+                    binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
+                    R.drawable.ic_parande_circle
+                )
+            }
+            binding.categoryImage
+            initCategory(category)
         }
-//    }
-
-//        viewModel.sliders.observe(this) { sliders ->
-//            binding.storyList.hide()
-//            binding.slider.show()
-//            binding.slider.removeAllViews()
-//            binding.slider.addSlides(sliders.map { bannerModel ->
-//                Slide(createImageUrlFromHash(bannerModel.image))
-//            })
-//            binding.slider.setAutoSlide(true)
-//            YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-//                    .playOn(binding.slider)
-//            binding.slider.unFade()
-//        }
-
 
         viewModel.storyListEmptyStateCause.observe(this) { state ->
             if (!viewModel.isStoriesLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(
-                            this,
-                            getString(R.string.error_no_story_found_for_this_category)
+                        this,
+                        getString(R.string.error_no_story_found_for_this_category)
                     )
 
                     EmptyStateCause.None -> hideNoData()
@@ -335,28 +292,6 @@ class StoryListActivity : BaseActivity() {
             else
                 hideNoData()
         }
-
-//}
-        /*viewModel.profileUpdated.observe(this) { user ->
-                binding.userAvatar.loadAvatar(user.avatar)
-                if (viewModel.isLoggedIn()) {
-                    binding.btnProfileParent.visibility = View.INVISIBLE
-                    binding.userAvatarParent.show()
-                } else {
-                    binding.userAvatarParent.visibility = View.INVISIBLE
-                    binding.btnProfileParent.show()
-                }
-            }*/
-
-        /* viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-                 if (notLoggedIn) {
-                     binding.userAvatarParent.visibility = View.INVISIBLE
-                     binding.btnProfileParent.show()
-                 } else {
-                     binding.btnProfileParent.visibility = View.INVISIBLE
-                     binding.userAvatarParent.show()
-                 }
-             }*/
 
         viewModel.errorEvent.observe(this)
         { errorEvent ->
@@ -369,29 +304,9 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    /*        viewModel.noVideosFound.observe(this) {
-                if (it) {
-                    binding.storyListNoData.unFade()
-                } else {
-                    binding.storyListNoData.fade()
-                }
-            }*/
-
-    /*viewModel.isMute.observe(this) { isMute ->
-        changeStateOfBgSongImage(isMute)
-    }*/
-
-
     private fun hideLoading() {
         binding.loading.stop()
     }
-
-    /*private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
-    }*/
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
@@ -409,9 +324,9 @@ class StoryListActivity : BaseActivity() {
                 dataUri?.lastPathSegment?.let {
                     try {
                         StoryDetailsActivity.showStory(
-                                this,
-                                it.toLong(),
-                                storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                         )
                     } catch (e: NumberFormatException) {
                         finish()
@@ -424,8 +339,8 @@ class StoryListActivity : BaseActivity() {
                     ProfileActivity.showProfile(this)
                 else
                     showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_profile)
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
 
@@ -438,58 +353,15 @@ class StoryListActivity : BaseActivity() {
                 dataUri?.let {
                     dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
                         openCategory(
-                                tagTreeCode,
-                                dataUri.getQueryParameter("tagModelName"),
-                                dataUri.getQueryParameter("collectionId")
+                            tagTreeCode,
+                            dataUri.getQueryParameter("tagModelName"),
+                            dataUri.getQueryParameter("collectionId")
                         )
                     }
                 }
             }
         }
     }
-
-//    private fun handleSliderAction(index: Int) {
-//        var banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
-//
-////        banner?.link =
-//
-////            دنباله دار ها با کالکشن آیدی
-////            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
-//
-////           دنباله دار ها بدون کالکشن آیدی
-////            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId="
-//
-//
-//        //قصه گو ها با اسم قصه گو
-////            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
-//
-//        //قصه گو ها بدون اسم قصه گو
-////            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
-//
-//
-//        // بدون سابتگ
-////            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7aa45030f&tagModelName=&collectionId="
-//
-//
-//        if (!banner?.link.isNullOrEmpty()) {
-//            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
-//                handleDeepLink(banner.link!!, banner.link!!.toUri())
-//            } else {
-//                banner?.link?.let { openUrlInBrowser(it) }
-//            }
-//        } else if (!banner?.productIds.isNullOrEmpty()) {
-//            showLoading()
-//            banner?.productIds?.first()?.toLong()?.let {
-//                StoryDetailsActivity.showStory(
-//                        this,
-//                        it,
-//                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
-//                )
-//            }.also {
-//                hideLoading()
-//            }
-//        }
-//    }
 
     private fun openCategory(tagTreeCode: String, tagModelName: String?, collectionId: String?) {
 
@@ -558,6 +430,7 @@ class StoryListActivity : BaseActivity() {
                         if (collectionId?.toInt() == collection.entityId.toInt()) {
                             try {
                                 selectedPosition = collections.indexOf(collection)
+                                collection.selected = true
                                 break
                             } catch (_: java.lang.Exception) {
                             }
@@ -567,13 +440,13 @@ class StoryListActivity : BaseActivity() {
             } catch (_: java.lang.Exception) {
             }
 
-            initCollectionList(collections)
+//            initCollectionList(collections)
             binding.subTagsList.adapter.let {
                 (it as CollectionAdapter).selectSubTag(selectedPosition)
                 collections[selectedPosition].entityId.let { entityId ->
-                    viewModel.selectNewCategories(
-                            if (categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
-                            collectionId = collections[selectedPosition].entityId
+                    viewModel.getStories(
+                        if (categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
+                        collectionId = collections[selectedPosition].entityId
                     )
                 }
                 binding.subTagsList.scrollToPosition(selectedPosition)
@@ -581,12 +454,11 @@ class StoryListActivity : BaseActivity() {
 
         } else {
             Toaster.error(
-                    context = applicationContext,
-                    getString(R.string.error_no_collection_found_for_this_category)
+                context = applicationContext,
+                getString(R.string.error_no_collection_found_for_this_category)
             )
             viewModel.getAllCollections()
             binding.storyList.hide()
-//            binding.slider.hide()
         }
     }
 
@@ -597,10 +469,10 @@ class StoryListActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyListNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.INTERNET_ERROR,
-                R.string.error_no_network_try_again,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network_try_again,
+            R.string.retry
         ) {
             hideNoData()
             loadData()
@@ -611,10 +483,10 @@ class StoryListActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.SERVER_ERROR,
-                R.string.error_server_unknown,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
+            R.string.error_server_unknown,
+            R.string.retry
         ) {
             hideNoData()
             loadData()
