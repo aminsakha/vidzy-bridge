@@ -30,7 +30,13 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.loadAvatar
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.StoryImageView
 import ir.kidzyland.story.view.widget.Toaster
@@ -118,7 +124,9 @@ class MainActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent(MainViewModel.selectedStoryModel!!.persianName?:"")
+                viewModel.sendOpenPlayerByNotificationEvent(
+                    MainViewModel.selectedStoryModel!!.persianName ?: ""
+                )
                 SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
             }
         }
