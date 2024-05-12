@@ -124,6 +124,13 @@ class SingleVideoViewModel @Inject constructor(
     val isMyketType = BuildConfig.FLAVOR == "myket"
 
 
+    val finishedFreemiumStatus: MutableLiveData<FinishedFreemiumState> = MutableLiveData()
+
+    enum class FinishedFreemiumState {
+        FINISHED_MOVIE, FINISHED_EPISODE
+    }
+
+
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
@@ -444,7 +451,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
 
-        if (!isLoggedIn()){
+        if (!isLoggedIn()) {
             stopLoading()
             videoIsLoading.value = false
             needRegisterAgain.postValue(true)
@@ -503,6 +510,18 @@ class SingleVideoViewModel @Inject constructor(
 
                             needRegisterVideoPremiumService.value = true
 
+                        }
+
+                        Error.FinishedEpisodeFreemium -> {
+                            pauseVideo()
+                            needRegisterAgain.postValue(true)
+                            finishedFreemiumStatus.value = FinishedFreemiumState.FINISHED_EPISODE
+                        }
+
+                        Error.FinishedMovieFreemium -> {
+                            pauseVideo()
+                            needRegisterAgain.postValue(true)
+                            finishedFreemiumStatus.value = FinishedFreemiumState.FINISHED_MOVIE
                         }
 
                         else -> {
