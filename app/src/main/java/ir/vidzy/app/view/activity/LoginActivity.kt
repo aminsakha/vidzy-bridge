@@ -227,8 +227,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         Logger.d("otp received, $otp")
 
         otp?.let {
-            val otpCodeString = it.substring(0, 6)
-            val otpCode = otpCodeString.toIntOrNull()
+            val otpCodeString = extractSixDigitNumber(it)
+            val otpCode = otpCodeString?.toIntOrNull()
+            Logger.d("otpTest", "otpCode is :  $otpCode")
             otpCode?.let { code -> viewModel.setRetrivedOtpCode(code.toString()) }
         }
 
@@ -312,6 +313,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.calculatePreviousState()
             }
         }
+    }
+
+    fun extractSixDigitNumber(input: String): String? {
+        val regex = Regex("\\d{6}")
+        val matchResult = regex.find(input)
+        return matchResult?.value
     }
 
 }

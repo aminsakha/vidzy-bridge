@@ -258,3 +258,4 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 
+/.idea
