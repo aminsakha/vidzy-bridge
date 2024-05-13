@@ -10,6 +10,7 @@ data class TagTreeItem(
     val code: String?,
     val displayName: String?,
     val image : String?,
+    val icon : String?,
     val level: Int?,
     val name: String?,
     val order: String?,

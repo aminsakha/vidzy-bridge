@@ -9,6 +9,7 @@ data class TagTreeModel(
     val name: String?,
     val displayName: String?,
     val image : String?,
+    val iconSquare : String?,
     val children: List<TagModel>?,
     val code: String?,
     val level: Int?,
