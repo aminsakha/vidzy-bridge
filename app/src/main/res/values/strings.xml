@@ -243,9 +243,11 @@
 
     <!--film videos-->
     <string name="film_page_title">. سینمایی ها</string>
+    <string name="film_page_title_dialog">سینمایی ها</string>
 
     <!--collection videos-->
     <string name="collection_page_title">. مجموعه ها</string>
+    <string name="collection_page_title_dialog">مجموعه ها</string>
 
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>
@@ -322,6 +324,10 @@
     <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
+    <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
+    <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
+    <string name="dialog_end_episode_freemium_description">برای ادامه میتونی اشتراک بخری یا فیلم سینمایی ببینی</string>
+    <string name="dialog_end_movie_freemium_description">برای ادامه میتونی اشتراک بخری یا مجموعه ها رو ببینی</string>
 
 
 </resources>
