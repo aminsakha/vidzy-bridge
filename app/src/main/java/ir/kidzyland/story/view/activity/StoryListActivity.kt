@@ -89,7 +89,7 @@ class StoryListActivity : BaseActivity() {
 //        if (!viewModel.isCollectionLoaded())
 //            viewModel.getAllCollections()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        viewModel.getProfile()
+//        viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java

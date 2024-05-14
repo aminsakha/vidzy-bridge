@@ -67,6 +67,9 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.registerStory(entityId)
     }
 
+    override suspend fun registerStoryHLS(entityId: Long) =
+        storyDataSource.registerStoryHLS(entityId)
+
     override suspend fun getSuggestedStories(
         storyId: Int,
         isLoggedIn: Boolean

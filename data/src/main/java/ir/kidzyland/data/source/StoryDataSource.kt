@@ -128,6 +128,9 @@ class StoryDataSource @Inject constructor(
     suspend fun registerStory(entityId: Long): Result<StreamItem> =
         remoteStoryDataSource.registerStory(entityId)
 
+    suspend fun registerStoryHLS(entityId: Long) =
+        remoteStoryDataSource.registerStoryHLS(entityId)
+
     suspend fun getSuggestedStories(
         storyId: Int,
         isLoggedIn: Boolean

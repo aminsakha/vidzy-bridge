@@ -5,6 +5,7 @@ import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
@@ -45,6 +46,8 @@ interface IStoryRepository {
     suspend fun getDownloadedStory(entityId: Long): SingleStory
 
     suspend fun registerStory(entityId: Long): Result<StreamItem>
+
+    suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
     suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>

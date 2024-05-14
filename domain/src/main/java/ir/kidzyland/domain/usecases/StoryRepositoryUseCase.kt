@@ -48,6 +48,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
 
+    suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
+
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean) =
         iStoryRepository.getSuggestedStories(storyId, isLoggedIn)
 

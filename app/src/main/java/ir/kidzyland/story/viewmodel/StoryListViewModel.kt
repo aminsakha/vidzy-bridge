@@ -41,7 +41,7 @@ class StoryListViewModel @Inject constructor(
     var selectedCategory: String = ""
     var showLoading = true
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-    private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+//    private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     private var getStoriesJob: Job? = null
     private var getCollectionJob: Job? = null
@@ -49,7 +49,7 @@ class StoryListViewModel @Inject constructor(
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
-    fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
+//    fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
     fun isFirstPage() = pageNum == 1
 
 
@@ -290,21 +290,21 @@ class StoryListViewModel @Inject constructor(
 
     }
 
-    fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    profileUpdated.value = result.data.toPresentation()
-                }
-
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
-                        notLoggedIn.value = true
-                }
-            }
-        }.launchIn(viewModelScope)
-    }
+//    fun getProfile() {
+//        profileRepositoryUseCase.getProfile(true).onEach { result ->
+//            when (result) {
+//                is Result.Success -> {
+//                    notLoggedIn.value = false
+//                    profileUpdated.value = result.data.toPresentation()
+//                }
+//
+//                is Result.Error -> {
+//                    if (result.error is Error.NotLoggedIn)
+//                        notLoggedIn.value = true
+//                }
+//            }
+//        }.launchIn(viewModelScope)
+//    }
 
     /**
      * toggle music mute-unMute

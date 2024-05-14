@@ -274,6 +274,51 @@ class SingleStoryViewModel @Inject constructor(
 
             storyRegisterStartTime = System.currentTimeMillis()
 
+            when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
+                is Result.Success -> {
+//                    getSuggestedStories(storyModel.entityId.toInt())
+//                    sendStoryRegisterDurationEvent()
+//                    storyIsLoading.value = false
+                    Log.d("HLS", result.data.toString())
+
+
+                    result.data.let {  hlsItem->
+                        if (TextUtils.isEmpty(hlsItem.m3U8Link)) {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            return@launch
+                        }
+//                        downloadLinkLiveData.value = hlsItem.m3U8Link
+//                        downloadSizeLiveData.value = hlsItem.m3U8Link
+                    }
+                }
+
+                is Result.Error -> {
+//                    storyIsLoading.value = false
+//                    registerStoryErrorEvent()
+
+                    Log.d("HLS", result.error.toString())
+
+//                    when (result.error) {
+//                        Error.NotFound -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+//                        }
+//
+//                        Error.AccessDenied -> {
+//                        }
+//
+//                        Error.Internet -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+//                            registerError.value = true
+//                        }
+//
+//                        else -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                            registerError.value = true
+//                        }
+//                    }
+                }
+            }
+
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
                     getSuggestedStories(storyModel.entityId.toInt())
