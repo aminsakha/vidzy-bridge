@@ -1,5 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,17 +40,18 @@ class StoryListViewModel @Inject constructor(
     private var pageNum = 1
     private var hasMoreStories = true
     var selectedCategory: String = ""
-    var showLoading = true
+    var showLoading = false
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     private var getStoriesJob: Job? = null
     private var getCollectionJob: Job? = null
     private var getAllCollectionCounter = 0
+    private var selectedCollectionId: Long? = null
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
-    fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
+
     fun isFirstPage() = pageNum == 1
 
 
@@ -63,31 +65,38 @@ class StoryListViewModel @Inject constructor(
         categoryModel: TagTreeModel? = null,
         collectionId: Long? = null
     ) {
-
+        selectedCollectionId = collectionId
         if (categoryName == selectedCategory && noDataIsNotVisible)
             return
         sendSelectCategoryEvent(categoryName) //ToDo
-        getStoriesJob?.cancel()
-        stopLoading()
+
 
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
         selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        when (categoryModel?.code) {
-            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> {}
-            BuildConfig.LIST_TAG_NEW_CAT_ID, BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(
-                categoryModel.code,
-                selectedCategory
-            )
+        loadStories(category.value?.code)
+    }
 
-            else -> {
-                if (collectionId != null) {
-                    getAllCollectionAudioStories(collectionId)
-                } else
-                    getStoriesByCategory()
+    fun loadStories(categoryCode: String?) {
+
+        getStoriesJob?.cancel()
+        stopLoading()
+
+        Log.d("PAGE", "-----> $pageNum")
+        when (categoryCode) {
+            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> {}
+
+            BuildConfig.LIST_TAG_ALL_CAT_ID -> getAllAudioStories()
+
+            BuildConfig.LIST_TAG_NEW_CAT_ID,
+            BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(categoryCode, selectedCategory)
+
+            BuildConfig.LIST_SERIES_CAT_ID -> selectedCollectionId?.let {
+                getAllCollectionAudioStories(selectedCollectionId!!)
             }
+            else -> getStoriesByCategory()
         }
     }
 
@@ -144,6 +153,10 @@ class StoryListViewModel @Inject constructor(
                         val items = result.data.map { it.toPresentation() }
                         storiesUpdated.value = items.toMutableList()
                         pageNum += 1
+
+                        //Query Stories have no Paging so add this two lines here
+                        sendArriveEndOfStoriesListEvent(selectedCategory)
+                        hasMoreStories = false
                     }
                 }
 
@@ -152,7 +165,7 @@ class StoryListViewModel @Inject constructor(
                         is Error.NotFound -> {
                             sendOpenListPageErrorEvent()
                             // show noData
-                            if (pageNum == 1)
+                            if (isFirstPage())
                                 storyListEmptyStateCause.postValue(EmptyStateCause.Data)
                             else {
                                 sendArriveEndOfStoriesListEvent(selectedCategory)
@@ -186,6 +199,7 @@ class StoryListViewModel @Inject constructor(
             code = code,
             category
         ).onEach { result ->
+
             when (result) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
@@ -200,6 +214,10 @@ class StoryListViewModel @Inject constructor(
                         val items = result.data.map { it.toPresentation() }
                         storiesUpdated.value = items.toMutableList()
                         pageNum += 1
+
+                        //Query Stories have no Paging so add this two lines here
+                        sendArriveEndOfStoriesListEvent(selectedCategory)
+                        hasMoreStories = false
                     }
                 }
 
@@ -228,7 +246,69 @@ class StoryListViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun getStoriesByCategory() {
+    private fun getAllAudioStories() {
+
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getAllAudioStories(
+
+            page = pageNum,
+            pageSize = 9,
+            null,
+            null
+        ).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        if (isFirstPage()) {
+                            storiesUpdated.value = mutableListOf()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
+                            hasMoreStories = false
+                        }
+                    } else {
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
+                        pageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
+                            // show noData
+                            if (isFirstPage())
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
+                                hasMoreStories = false
+                            }
+
+                        }
+
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }.launchIn(viewModelScope)
+
+    }
+
+    private fun getStoriesByCategory() {
 
         if (isLoading())
             return

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.text.TextUtils
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -67,6 +66,7 @@ class StoryListActivity : BaseActivity() {
     private lateinit var binding: ActivityStoryListBinding
     private val viewModel: StoryListViewModel by viewModels()
     private var collections: List<CollectionModel> = arrayListOf()
+    private var selectedCollectionPosition = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,8 +86,7 @@ class StoryListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-//        if (!viewModel.isCollectionLoaded())
-//            viewModel.getAllCollections()
+
         viewModel.isMute.value = MusicManager.getInstance().isMute
         viewModel.getProfile()
 
@@ -101,12 +100,10 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun loadData() {
-//        if (!viewModel.isCategoriesLoaded())
-//            viewModel.getAllTags()
-        if (!viewModel.isStoriesLoaded() && !TextUtils.isEmpty(viewModel.selectedCategory))
-            viewModel.getStories(viewModel.selectedCategory)
-//        if (!viewModel.isSlidersLoaded())
-//            viewModel.getSliders()
+        if (!viewModel.isStoriesLoaded())
+            viewModel.category.value?.code?.let {
+                viewModel.loadStories(viewModel.category.value!!.code)
+            }
     }
 
     private fun initViews() {
@@ -126,28 +123,23 @@ class StoryListActivity : BaseActivity() {
     private fun initCategory(category: TagTreeModel) {
         binding.apply {
             viewModel.loading.value = true
-            if (category.displayName == viewModel.selectedCategory) {
-                //do Nothing
-            } else {
-                if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                    viewModel.getAllCollections()
+            if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
+                viewModel.getAllCollections()
 
-                } else if (!category.children.isNullOrEmpty()) {
-                    initSubCategoryList(category.children)
-                    subTagsList.adapter?.let {
-                        (it as SubCategoryAdapter).selectSubTag(0)
-                        category.children[0].name?.let { childName ->
-                            viewModel.getStories(
-                                childName
-                            )
-                        }
+            } else if (!category.children.isNullOrEmpty()) {
+                initSubCategoryList(category.children)
+                subTagsList.adapter?.let {
+                    (it as SubCategoryAdapter).selectSubTag(0)
+                    category.children[0].name?.let { childName ->
+                        viewModel.getStories(
+                            childName
+                        )
                     }
-                } else {
-                    subTagsList.gone()
-                    category.name?.let { viewModel.getStories(it, category) }
                 }
+            } else {
+                subTagsList.gone()
+                category.name?.let { viewModel.getStories(it, category) }
             }
-
         }
     }
 
@@ -203,9 +195,9 @@ class StoryListActivity : BaseActivity() {
                 ) - 2 * resources.getDimensionPixelOffset(
                     R.dimen.margin_padding_xxxLarge
                 )) / rowCount
+
             storyList.adapter =
                 GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    //viewModel.sendClickOnStory(story.title)
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
                         story.entityId,
@@ -216,10 +208,11 @@ class StoryListActivity : BaseActivity() {
             storyList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
-                    viewModel.getStoriesByCategory()
+                    viewModel.loadStories(
+                        viewModel.category.value?.code
+                    )
                 }
             })
-
         }
     }
 
@@ -422,14 +415,12 @@ class StoryListActivity : BaseActivity() {
 
         if (collections.isNotEmpty()) {
 
-            var selectedPosition = 0
-
             try {
                 collectionId?.toInt().let {
                     for (collection in collections) {
                         if (collectionId?.toInt() == collection.entityId.toInt()) {
                             try {
-                                selectedPosition = collections.indexOf(collection)
+                                selectedCollectionPosition = collections.indexOf(collection)
                                 collection.selected = true
                                 break
                             } catch (_: java.lang.Exception) {
@@ -440,16 +431,15 @@ class StoryListActivity : BaseActivity() {
             } catch (_: java.lang.Exception) {
             }
 
-//            initCollectionList(collections)
             binding.subTagsList.adapter.let {
-                (it as CollectionAdapter).selectSubTag(selectedPosition)
-                collections[selectedPosition].entityId.let { entityId ->
+                (it as CollectionAdapter).selectSubTag(selectedCollectionPosition)
+                collections[selectedCollectionPosition].entityId.let { entityId ->
                     viewModel.getStories(
                         if (categoryName == "null") "دنباله\u200Cدارامون" else categoryName,
-                        collectionId = collections[selectedPosition].entityId
+                        collectionId = collections[selectedCollectionPosition].entityId
                     )
                 }
-                binding.subTagsList.scrollToPosition(selectedPosition)
+                binding.subTagsList.scrollToPosition(selectedCollectionPosition)
             }
 
         } else {
@@ -499,7 +489,6 @@ class StoryListActivity : BaseActivity() {
         binding.storyListNoData.gone()
         viewModel.noDataIsNotVisible = false
     }
-
 
     private fun handleIntentData() {
         intent?.extras?.apply {

@@ -35,7 +35,8 @@ class GridCategoriesAdapter(
             binding.apply {
                 storyCategoryImage.loadImageWithRoundedCornersLargeForList(
                     tagTreeModel.iconSquare,
-                    binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_normal)
+                    binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_normal),
+                    placeholder = R.drawable.ic_parande_square
                 )
                 storyCategoryName.text = tagTreeModel.name
                 storyCategoryName.isSelected = true

@@ -30,7 +30,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         )
 
 
-    suspend fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
+     fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
 

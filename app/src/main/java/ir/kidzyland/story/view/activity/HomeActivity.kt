@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
-import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -12,9 +11,12 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.TagModel
+import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -75,8 +77,10 @@ class HomeActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent(MainViewModel.selectedStoryModel!!.persianName
-                        ?: "")
+                viewModel.sendOpenPlayerByNotificationEvent(
+                    MainViewModel.selectedStoryModel!!.persianName
+                        ?: ""
+                )
                 SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
             }
         }
@@ -102,9 +106,9 @@ class HomeActivity : BaseActivity() {
                 dataUri?.lastPathSegment?.let {
                     try {
                         StoryDetailsActivity.showStory(
-                                this,
-                                it.toLong(),
-                                storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
                         )
                     } catch (e: NumberFormatException) {
                         finish()
@@ -117,8 +121,8 @@ class HomeActivity : BaseActivity() {
                     ProfileActivity.showProfile(this)
                 else
                     showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_profile)
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
 
@@ -162,8 +166,8 @@ class HomeActivity : BaseActivity() {
 
     override fun onDestroy() {
         if (applicationContext.isMyServiceRunning(
-                        MediaPlaybackService::class.java
-                )
+                MediaPlaybackService::class.java
+            )
         ) {
             stopService(Intent(this, MediaPlaybackService::class.java))
         }
@@ -195,8 +199,8 @@ class HomeActivity : BaseActivity() {
                 } else {
                     viewModel.sendOpenLoginFromClickOnFavePagePage()
                     showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_fav_list_story)
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
                     )
                 }
             }
@@ -208,8 +212,8 @@ class HomeActivity : BaseActivity() {
                 } else {
                     viewModel.sendOpenLoginFromClickOnFavePagePage()
                     showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_fav_list_story)
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
                     )
                 }
             }
@@ -229,16 +233,16 @@ class HomeActivity : BaseActivity() {
             categoryList.itemAnimator = DefaultItemAnimator()
             categoryList.setHasFixedSize(true)
             val itemWidth =
-                    (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                            R.dimen.margin_padding_small
-                    ) - 2 * resources.getDimensionPixelOffset(
-                            R.dimen.margin_padding_xxxLarge
-                    )) / rowCount
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                )) / rowCount
 
             categoryList.adapter =
-                    GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
-                        StoryListActivity.showList(this@HomeActivity, category)
-                    })
+                GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
+                    StoryListActivity.showList(this@HomeActivity, category)
+                })
         }
     }
 
@@ -296,21 +300,6 @@ class HomeActivity : BaseActivity() {
             }
 
         }
-//
-//        viewModel.showPopUp.observe(this) { showPopUp ->
-//            if (showPopUp) {
-//
-//                if (!viewModel.isLoggedIn()) {
-//                    viewModel.selectedStory!!.persianName?.let {
-//                        viewModel.sendOpenStoryAsGuestEvent(
-//                                viewModel.selectedStory!!.entityId,
-//                                it
-//                        )
-//                    }
-//                }
-//
-//            }
-//        }
 
         viewModel.updateReady.observe(this) { updateModel ->
 
@@ -323,21 +312,21 @@ class HomeActivity : BaseActivity() {
 
             if (updateModel.isUpdateReady)
                 DialogManager.showUpdateAppDialog(
-                        this,
-                        updateModel.title,
-                        updateModel.description,
-                        updateModel.newFeatures,
-                        onPositive = {
-                            openAppPageInMarket(
-                                    directLink = updateModel.link,
-                                    podBoxLink = updateModel.podBoxLink
-                            )
-                        },
-                        onDismiss = {
-                            if (updateModel.isForceUpdate)
-                                finish()
-                        },
-                        !updateModel.isForceUpdate
+                    this,
+                    updateModel.title,
+                    updateModel.description,
+                    updateModel.newFeatures,
+                    onPositive = {
+                        openAppPageInMarket(
+                            directLink = updateModel.link,
+                            podBoxLink = updateModel.podBoxLink
+                        )
+                    },
+                    onDismiss = {
+                        if (updateModel.isForceUpdate)
+                            finish()
+                    },
+                    !updateModel.isForceUpdate
                 )
         }
 
@@ -346,18 +335,37 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.categories.observe(this) { categories ->
-            Log.d("HOME", "${categories.size}")
-//            if (categories.size > getListsGridSize()) {
-//                binding.btnScrollDown.show()
-//                YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
-//            } else
-//                binding.btnScrollDown.gone()
             if (!categories.isNullOrEmpty()) {
-                binding.categoryList.adapter?.let { (it as GridCategoriesAdapter).addAll(categories) }
+
+                //remove news
+                val filteredCategories = categories.filterNot { category ->
+                    category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
+                }.toMutableList()
+
+
+                // Creating a TagTreeModel instance
+                val tagTreeModelInstance = TagTreeModel(
+                    id = 1,
+                    name = "همه قصه\u200Cها",
+                    displayName = "همه قصه\u200Cها",
+                    image = "image_url",
+                    iconSquare = "",
+                    children = listOf(),
+                    code = BuildConfig.LIST_TAG_ALL_CAT_ID,
+                    level = 1,
+                    order = "0",
+                    selected = false
+                )
+
+                filteredCategories.add(0,tagTreeModelInstance)
+
+                binding.categoryList.adapter?.let {
+                    (it as GridCategoriesAdapter).addAll(
+                        filteredCategories
+                    )
+                }
             }
-
         }
-
     }
 
     /**
@@ -365,10 +373,10 @@ class HomeActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.INTERNET_ERROR,
-                R.string.error_no_network,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network,
+            R.string.retry
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
@@ -380,10 +388,10 @@ class HomeActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.SERVER_ERROR,
-                R.string.error_server_unknown,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
+            R.string.error_server_unknown,
+            R.string.retry
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
@@ -395,9 +403,9 @@ class HomeActivity : BaseActivity() {
 
     private fun showNoDataView() {
         binding.homeNoData.setData(
-                R.drawable.bg_transparent,
-                R.string.error_no_story_found,
-                R.string.retry
+            R.drawable.bg_transparent,
+            R.string.error_no_story_found,
+            R.string.retry
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
