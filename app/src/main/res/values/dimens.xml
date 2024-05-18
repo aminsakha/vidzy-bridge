@@ -58,7 +58,7 @@
     <dimen name="corner_radius_normal">7dp</dimen>
     <dimen name="corner_radius_xNormal">10dp</dimen>
     <dimen name="corner_radius_xxNormal">16dp</dimen>
-    <dimen name="corner_radius_large">20dp</dimen>
+    <dimen name="corner_radius_large">10dp</dimen>
     <dimen name="corner_radius_xLarge">25dp</dimen>
     <dimen name="corner_infinity">100dp</dimen>
 
@@ -137,7 +137,7 @@
     <dimen name="primary_btn_negative_margin">-20dp</dimen>
     <dimen name="primary_btn_minWidth">200dp</dimen>
     <dimen name="primary_btn_stroke_width">5dp</dimen>
-    <dimen name="primary_btn_corner_radius">30dp</dimen>
+    <dimen name="primary_btn_corner_radius">10dp</dimen>
 
     <!--toolbar-->
     <dimen name="statusbar_height">0dp</dimen>
@@ -249,7 +249,7 @@
 
 
     <!--Subscription-->
-    <dimen name="subscription_item_width">230dp</dimen>
+    <dimen name="subscription_item_height">50dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>

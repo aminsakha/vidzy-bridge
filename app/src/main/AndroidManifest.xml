@@ -111,7 +111,7 @@
             android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.SubscriptionActivity"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.GridVideoListActivity"

@@ -71,12 +71,6 @@ class SubscriptionsAdapter(
 
             }
 
-            when (position % 3) {
-                0 -> binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_pink)
-                1 -> binding.planParent.setBackgroundResource(R.drawable.bg_subscription_plan_blue)
-                2 -> binding.planParent.setBackgroundResource(R.drawable.bg_subscription_yellow)
-            }
-
 
             binding.root.setVidzyClickListener {
                 selectedId = item.id

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".1" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".9" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".25" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".85" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline"
+        app:srcCompat="@drawable/bg_edit_texts" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton"
+        android:padding="@dimen/margin_padding_tiny"
+        app:ib_icon="@drawable/ic_close_purple"
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline" />
+
+
+    <!--Separators Views -->
+    <View
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:background="@color/purple_100"
+        app:layout_constraintBottom_toTopOf="@id/voucherPriceHolder"
+        app:layout_constraintLeft_toLeftOf="@id/planPriceTextView"
+        app:layout_constraintRight_toRightOf="@id/planNameTextView"
+        app:layout_constraintTop_toBottomOf="@id/planNameTextView" />
+
+
+    <View
+        android:id="@+id/separatorViewMiddle"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:background="@color/purple_100"
+        app:layout_constraintBottom_toTopOf="@id/lastPriceHolder"
+        app:layout_constraintLeft_toLeftOf="@id/planPriceTextView"
+        app:layout_constraintRight_toRightOf="@id/planNameTextView"
+        app:layout_constraintTop_toBottomOf="@id/voucherPriceHolder" />
+
+    <View
+        android:id="@+id/separatorViewLast"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:background="@color/purple_100"
+        app:layout_constraintLeft_toLeftOf="@id/planPriceTextView"
+        app:layout_constraintRight_toRightOf="@id/planNameTextView"
+        app:layout_constraintTop_toBottomOf="@id/lastPriceHolder" />
+
+
+    <!--voucher-->
+    <TextView
+        android:id="@+id/planNameTextView"
+        style="@style/Text.Purple"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:paddingRight="@dimen/margin_padding_very_tiny"
+        android:text="اشتراک سه ماهه : "
+        app:layout_constraintBottom_toTopOf="@+id/voucherPriceHolder"
+        app:layout_constraintRight_toRightOf="@id/rightGuideline"
+        app:layout_constraintTop_toBottomOf="@id/btnClose" />
+
+
+    <TextView
+        android:id="@+id/planPriceTextView"
+        style="@style/Text.Purple"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:paddingLeft="@dimen/margin_padding_very_tiny"
+        android:text="120 هزار تومان"
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/planNameTextView" />
+
+    <TextView
+        android:id="@+id/voucherPriceHolder"
+        style="@style/Text.Purple"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:paddingRight="@dimen/margin_padding_very_tiny"
+        android:text="مبلغ تخفیف : "
+        app:layout_constraintBottom_toTopOf="@id/lastPriceHolder"
+        app:layout_constraintRight_toRightOf="@id/rightGuideline" />
+
+    <TextView
+        android:id="@+id/voucherTextView"
+        style="@style/Text.Purple"
+        android:paddingLeft="@dimen/margin_padding_very_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:text="8 هزار تومان "
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/voucherPriceHolder" />
+
+    <TextView
+        android:id="@+id/lastPriceHolder"
+        style="@style/Text.Purple.Dark.Bold"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:text="مبلغ نهایی پرداخت : "
+        android:paddingRight="@dimen/margin_padding_very_tiny"
+        android:elevation="1dp"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        app:layout_constraintRight_toRightOf="@id/rightGuideline"
+        app:layout_constraintTop_toBottomOf="@+id/voucherPriceHolder" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        app:layout_constraintBottom_toTopOf="@id/separatorViewLast"
+        app:layout_constraintLeft_toLeftOf="@id/lastPriceTextView"
+        app:layout_constraintRight_toRightOf="@id/lastPriceHolder"
+        app:layout_constraintTop_toBottomOf="@id/separatorViewMiddle"
+        app:srcCompat="@color/primary_color_purple_25" />
+
+    <TextView
+        android:id="@+id/lastPriceTextView"
+        style="@style/Text.Purple.Dark.Bold"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:paddingLeft="@dimen/margin_padding_very_tiny"
+        android:text="8 هزار تومان "
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/lastPriceHolder" />
+
+
+    <TextView
+        android:id="@+id/btnSetVoucher"
+        style="@style/Button.Primary"
+        android:layout_width="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:text="@string/subscription_voucher_action_button"
+        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintRight_toLeftOf="@id/rightGuideline" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+

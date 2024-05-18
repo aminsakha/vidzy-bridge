@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.SubscriptionModel
 
 
 object DialogManager {
@@ -197,6 +198,15 @@ object DialogManager {
                 onDontShowAction
             ), ""
         )
+    }
+
+    fun showFactorDialog(
+        context: Context,
+        subscriptionModel: SubscriptionModel,
+        onActionClick: () -> Unit,
+        onCloseClick: () -> Unit
+    ) {
+        showDialogFragment(context, FactorDialog().setValues(subscriptionModel,onActionClick, onCloseClick), "")
     }
 
 

@@ -160,6 +160,17 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="Text.Purple.Dark">
+        <item name="android:textColor">@color/primary_color_purple_800</item>
+    </style>
+
+    <style name="Text.Purple.Dark.Bold">
+        <item name="android:textColor">@color/primary_color_purple_800</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+
+
     <style name="Text.Purple.Bold">
         <item name="android:textStyle">bold</item>
     </style>
@@ -191,7 +202,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">@font/pelak</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -202,7 +213,7 @@
 
     <style name="EditText">
         <item name="android:layout_height">@dimen/edit_text_height</item>
-        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_width">wrap_content</item>
         <item name="android:background">@drawable/bg_edit_texts</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
@@ -212,7 +223,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textVisiblePassword</item>
-        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textColor">@color/primary_color_blue_500</item>
         <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
@@ -301,7 +312,7 @@
         <item name="android:layout_height">@dimen/primary_btn_height</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
-        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
@@ -311,8 +322,18 @@
     </style>
 
     <style name="Button.Primary">
+        <item name="android:background">@drawable/bg_button_purple</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Button.Secondary">
         <item name="android:background">@drawable/bg_button_primary</item>
         <item name="android:textColor">@color/button_primary_text_color</item>
+    </style>
+
+    <style name="Button.Red">
+        <item name="android:background">@drawable/bg_button_red</item>
+        <item name="android:textColor">@color/white</item>
     </style>
 
     <style name="Button.White">

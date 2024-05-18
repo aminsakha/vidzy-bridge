@@ -137,6 +137,7 @@
     <color name="indigo_900">#1A237E</color>
 
     <!--Purple-->
+    <color name="purple_100">#B374BD</color>
     <color name="purple_300">#BA68C8</color>
     <color name="purple_500">#9C27B0</color>
     <color name="purple_700">#7B1FA2</color>
@@ -223,6 +224,16 @@
     <color name="about_us_desc_text">#7e7e7e</color>
     <color name="home_main_menu_end">#48B2FF</color>
     <color name="home_main_menu_start">#4417C2</color>
+
+    <!--design language-->
+    <color name="primary_color_purple_500">#6126C1</color>
+    <color name="primary_color_purple_25">#E8DEF8</color>
+    <color name="primary_color_blue_500">#302FED</color>
+    <color name="secondary_color_yellow_500">#FFC738</color>
+    <color name="color_white_25_percent">#E8DEF8</color>
+    <color name="primary_color_purple_800">#180930</color>
+    <color name="color_error_red">#F04438</color>
+
 
 
 </resources>

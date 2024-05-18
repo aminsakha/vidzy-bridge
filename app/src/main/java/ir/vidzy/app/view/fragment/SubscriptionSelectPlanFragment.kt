@@ -100,18 +100,6 @@ class SubscriptionSelectPlanFragment : BaseFragment() {
                     return@SubscriptionsAdapter
                 }
 
-                viewModel.apply {
-                    currentState
-                    activity?.let {
-                        viewModel.sendClickOnSubscriptionPlan(plan.name)
-                        setSelectedPlan(plan)
-                        showSetVoucherState(
-                            getProductId(),
-                            requireContext(),
-                            it.activityResultRegistry
-                        )
-                    }
-                }
             }) {
             viewModel.selectedBackgroundColor = it
 
