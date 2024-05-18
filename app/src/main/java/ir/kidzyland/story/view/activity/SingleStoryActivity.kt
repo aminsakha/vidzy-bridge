@@ -496,6 +496,73 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
+
+    private fun playHLSInBackground(
+        storyType: String,
+        entityId: Long,
+        hash: String? = null,
+        linkHLS: String
+    ) {
+        resetPlayer(false)
+
+        viewModel.sendPlayStoryEvent()
+        if (isFirstPlay) {
+            viewModel.sendFromEnterToFirstPlayDurationEvent()
+            isFirstPlay = false
+        }
+
+        val playStoryInBackgroundIntent =
+            Intent(
+                this@SingleStoryActivity,
+                MediaPlaybackService::class.java
+            )
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
+            storyType
+        )
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID,
+            entityId
+        )
+
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_HLS_LINK,
+            linkHLS
+        )
+
+        hash?.let {
+            playStoryInBackgroundIntent.putExtra(
+                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH,
+                hash
+            )
+        }
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME,
+            storyRegisterStartTime
+        )
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_NAME,
+            viewModel.story.value?.persianName
+        )
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR,
+            viewModel.story.value?.narrators
+        )
+
+        playStoryInBackgroundIntent.putExtra(
+            MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL,
+            BuildConfig.IMAGE_BASE_URL + viewModel.getStoryImage()
+        )
+
+        ContextCompat.startForegroundService(
+            this@SingleStoryActivity,
+            playStoryInBackgroundIntent
+        )
+    }
+
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
@@ -531,7 +598,7 @@ class SingleStoryActivity : BaseActivity() {
 
         link?.let {
             playStoryInBackgroundIntent.putExtra(
-                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link,
+                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_LINK,
                 link
             )
         }
@@ -863,6 +930,18 @@ class SingleStoryActivity : BaseActivity() {
                     viewModel.storyModel.audioFile,
                     downloadLink,
                     downloadSize
+                )
+            }
+        }
+
+        viewModel.hlsLinkLiveData.observe(this) { hlsLink ->
+
+            hlsLink?.let {
+                playHLSInBackground(
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                    viewModel.storyModel.entityId,
+                    viewModel.storyModel.audioFile,
+                    hlsLink
                 )
             }
         }
@@ -1277,7 +1356,8 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_UNKNOWN_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
 
-                } else { }
+                } else {
+                }
             }
         }
 

@@ -55,8 +55,9 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_HLS_LINK
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH
-import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_Link
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_LINK
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
@@ -598,7 +599,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         intent?.let {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val size = it.getLongExtra(PLAYBACK_STORY_MODEL_SIZE, 0)
-            val link = it.getStringExtra(PLAYBACK_STORY_MODEL_Link)
+            val link = it.getStringExtra(PLAYBACK_STORY_MODEL_LINK)
+            val linkHLS = it.getStringExtra(PLAYBACK_STORY_HLS_LINK)
             val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
             val time = it.getLongExtra(PLAYBACK_STORY_REGISTER_START_TIME, 0)
 
@@ -608,7 +610,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                         storyRegisterStartTime = time
 
                     lastHash = hash
-                    addStoryToPlayer(storyType, link, size, hash)
+                    addStoryToPlayer(storyType, linkHLS, size, hash)
                 }
             }
         }
@@ -758,7 +760,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
                             size
                         )
                         playStoryInBackgroundIntent.putExtra(
-                            PLAYBACK_STORY_MODEL_Link,
+                            PLAYBACK_STORY_MODEL_LINK,
                             link
                         )
 

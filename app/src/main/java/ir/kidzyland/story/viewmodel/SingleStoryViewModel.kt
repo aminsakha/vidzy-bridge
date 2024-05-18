@@ -43,6 +43,8 @@ class SingleStoryViewModel @Inject constructor(
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
+    var hlsLinkLiveData: MutableLiveData<String?> = MutableLiveData()
+
     companion object {
         var downloadStartTime: Long = 0
         var storyRegisterStartTime: Long = 0
@@ -93,7 +95,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryText(): String? = storyModel.text
 
-    fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty()
+    fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
     fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty()
 
     init {
@@ -284,11 +286,10 @@ class SingleStoryViewModel @Inject constructor(
 
                     result.data.let {  hlsItem->
                         if (TextUtils.isEmpty(hlsItem.m3U8Link)) {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                            erroÆrEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
-//                        downloadLinkLiveData.value = hlsItem.m3U8Link
-//                        downloadSizeLiveData.value = hlsItem.m3U8Link
+                        hlsLinkLiveData.value = hlsItem.m3U8Link
                     }
                 }
 
