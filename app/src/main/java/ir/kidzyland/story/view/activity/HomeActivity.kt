@@ -15,7 +15,6 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -26,7 +25,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.loadAvatar
@@ -227,7 +226,7 @@ class HomeActivity : BaseActivity() {
             }
 
             // category list
-            val rowCount = getCatGridSize()
+            val rowCount = getListsGridSize()
             val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
             categoryList.layoutManager = layoutManager
             categoryList.itemAnimator = DefaultItemAnimator()
@@ -357,7 +356,7 @@ class HomeActivity : BaseActivity() {
                     selected = false
                 )
 
-                filteredCategories.add(0,tagTreeModelInstance)
+                filteredCategories.add(0, tagTreeModelInstance)
 
                 binding.categoryList.adapter?.let {
                     (it as GridCategoriesAdapter).addAll(

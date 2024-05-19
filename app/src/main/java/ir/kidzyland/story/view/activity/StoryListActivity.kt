@@ -181,11 +181,9 @@ class StoryListActivity : BaseActivity() {
 
     private fun initStoryList() {
 
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this, rowCount)
-
         binding.apply {
-
+            val rowCount = getListsGridSize()
+            val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
             storyList.layoutManager = layoutManager
             storyList.itemAnimator = DefaultItemAnimator()
             storyList.setHasFixedSize(true)
