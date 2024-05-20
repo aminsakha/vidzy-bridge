@@ -35,7 +35,6 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.NewsViewModel
-import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class NewsActivity : BaseActivity() {
@@ -73,8 +72,8 @@ class NewsActivity : BaseActivity() {
         // viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
-                        MediaPlaybackService::class.java
-                )
+                MediaPlaybackService::class.java
+            )
         ) {
             MusicManager.getInstance().muteMusic()
         }
@@ -88,12 +87,6 @@ class NewsActivity : BaseActivity() {
 
     private fun initViews() {
         setupBlurView()
-
-//        val width =
-//                resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.single_slider_margin)
-//        val params = binding.slider.layoutParams
-//        params.height = (width.roundToInt() / 2.70).roundToInt()
-//        binding.slider.layoutParams = params
 
         val displayWidth = resources.displayMetrics.widthPixels
         val paddingPix = (displayWidth / 3)
@@ -124,9 +117,9 @@ class NewsActivity : BaseActivity() {
 
     private fun setupBlurView() {
         binding.listPageBlurView.setupWith(binding.rootParent)
-                .setBlurAlgorithm(RenderScriptBlur(this))
-                .setBlurRadius(0.5f)
-                .setBlurAutoUpdate(true)
+            .setBlurAlgorithm(RenderScriptBlur(this))
+            .setBlurRadius(0.5f)
+            .setBlurAutoUpdate(true)
     }
 
     private fun initObservers() {
@@ -146,7 +139,7 @@ class NewsActivity : BaseActivity() {
             })
             binding.slider.setAutoSlide(true)
             YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                    .playOn(binding.slider)
+                .playOn(binding.slider)
             binding.slider.unFade()
         }
 
@@ -156,8 +149,8 @@ class NewsActivity : BaseActivity() {
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(
-                            this,
-                            getString(R.string.error_no_story_found_for_this_category)
+                        this,
+                        getString(R.string.error_no_story_found_for_this_category)
                     )
 
                     EmptyStateCause.None -> hideNoData()
@@ -180,13 +173,6 @@ class NewsActivity : BaseActivity() {
         binding.loading.stop()
     }
 
-    /*private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
-    }*/
-
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
@@ -203,9 +189,9 @@ class NewsActivity : BaseActivity() {
                 dataUri?.lastPathSegment?.let {
                     try {
                         StoryDetailsActivity.showStory(
-                                this,
-                                it.toLong(),
-                                storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                         )
                     } catch (e: NumberFormatException) {
                         finish()
@@ -218,8 +204,8 @@ class NewsActivity : BaseActivity() {
                     ProfileActivity.showProfile(this)
                 else
                     showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.error_not_login_profile)
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
                     )
             }
 
@@ -231,11 +217,12 @@ class NewsActivity : BaseActivity() {
 
                 dataUri?.let {
                     dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
-//                        openCategory(
-//                                tagTreeCode,
-//                                dataUri.getQueryParameter("tagModelName"),
-//                                dataUri.getQueryParameter("collectionId")
-//                        )
+                        StoryListActivity.showList(
+                            this@NewsActivity,
+                            tagTreeCode,
+                            dataUri.getQueryParameter("tagModelName"),
+                            dataUri.getQueryParameter("collectionId")
+                        )
                     }
                 }
             }
@@ -275,9 +262,9 @@ class NewsActivity : BaseActivity() {
             showLoading()
             banner?.productIds?.first()?.toLong()?.let {
                 StoryDetailsActivity.showStory(
-                        this,
-                        it,
-                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                    this,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
                 )
             }.also {
                 hideLoading()
@@ -292,10 +279,10 @@ class NewsActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyListNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.INTERNET_ERROR,
-                R.string.error_no_network_try_again,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network_try_again,
+            R.string.retry
         ) {
             hideNoData()
             loadData()
@@ -306,10 +293,10 @@ class NewsActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-                R.drawable.bg_error,
-                NoData.ErrorType.SERVER_ERROR,
-                R.string.error_server_unknown,
-                R.string.retry
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
+            R.string.error_server_unknown,
+            R.string.retry
         ) {
             hideNoData()
             loadData()

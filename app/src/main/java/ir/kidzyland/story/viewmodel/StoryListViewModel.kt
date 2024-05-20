@@ -20,6 +20,7 @@ import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,6 +33,8 @@ class StoryListViewModel @Inject constructor(
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val category: MutableLiveData<TagTreeModel> = MutableLiveData()
+    val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
+    private val _categories: MutableList<TagTreeModel> = mutableListOf()
     val collections: MutableLiveData<List<CollectionModel>> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
     var noDataIsNotVisible = true
@@ -40,6 +43,7 @@ class StoryListViewModel @Inject constructor(
     private var pageNum = 1
     private var hasMoreStories = true
     var selectedCategory: String = ""
+    var categoryCode: String = ""
     var showLoading = false
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -368,6 +372,31 @@ class StoryListViewModel @Inject constructor(
             stopLoading()
         }.launchIn(viewModelScope)
 
+    }
+
+    fun getCategories() {
+        startLoading()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree().also {
+                stopLoading()
+            }) {
+                is Result.Success -> {
+                    if (result.data.isNotEmpty()) {
+                        val items = result.data.map { it.toPresentation() }
+                        _categories.addAll(items)
+                        categories.value = _categories
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+            }
+        }
     }
 
     fun getProfile() {
