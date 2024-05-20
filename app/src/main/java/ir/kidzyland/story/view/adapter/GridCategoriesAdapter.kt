@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
@@ -34,9 +35,9 @@ class GridCategoriesAdapter(
         fun bind(tagTreeModel: TagTreeModel) {
             binding.apply {
                 storyCategoryImage.loadImageWithRoundedCornersLargeForList(
-                    tagTreeModel.iconSquare,
-                    binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_normal),
-                    placeholder = R.drawable.ic_parande_square
+                    createImageUrlFromHash(tagTreeModel.image),
+                    binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
+                    placeholder = R.drawable.ic_all_stories_round_corner
                 )
                 storyCategoryName.text = tagTreeModel.name
                 storyCategoryName.isSelected = true

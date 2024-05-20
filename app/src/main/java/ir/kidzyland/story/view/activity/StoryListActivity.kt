@@ -279,7 +279,7 @@ class StoryListActivity : BaseActivity() {
                 binding.categoryImage.loadImageWithRoundedCornersLargeForList(
                     category.image,
                     binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
-                    R.drawable.ic_parande_circle
+                    R.drawable.ic_all_stories_circle
                 )
             }
             binding.categoryImage

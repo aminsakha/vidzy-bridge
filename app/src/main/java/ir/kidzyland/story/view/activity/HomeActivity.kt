@@ -341,13 +341,12 @@ class HomeActivity : BaseActivity() {
                     category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
                 }.toMutableList()
 
-
-                // Creating a TagTreeModel instance
+                // Creating a TagTreeModel instance for All Stories
                 val tagTreeModelInstance = TagTreeModel(
                     id = 1,
                     name = "همه قصه\u200Cها",
                     displayName = "همه قصه\u200Cها",
-                    image = "image_url",
+                    image = "",
                     iconSquare = "",
                     children = listOf(),
                     code = BuildConfig.LIST_TAG_ALL_CAT_ID,

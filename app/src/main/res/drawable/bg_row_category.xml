@@ -3,6 +3,6 @@
     <stroke android:color="@color/white"
         android:width="2dp"
         />
-    <corners android:radius="@dimen/corner_radius_normal"/>
+    <corners android:radius="@dimen/corner_radius_xNormal"/>
 
 </shape>
