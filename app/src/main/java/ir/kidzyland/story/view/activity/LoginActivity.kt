@@ -297,8 +297,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         Logger.d("otp received, $otp")
 
         otp?.let {
-            val otpCodeString = it.substring(0, 6)
-            val otpCode = otpCodeString.toIntOrNull()
+            val otpCodeString = extractSixDigitNumber(it)
+            val otpCode = otpCodeString?.toIntOrNull()
             otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
         }
 
@@ -315,6 +315,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onOTPReceivedError(error: String?) {
         Logger.d("Otp retirver has an error, $error")
     }
+
+    private fun extractSixDigitNumber(input: String): String? {
+        val regex = Regex("\\d{6}")
+        val matchResult = regex.find(input)
+        return matchResult?.value
+    }
+
 
     /**
      * Fragments

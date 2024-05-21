@@ -47,26 +47,31 @@ class StoryDataSource @Inject constructor(
      * Get Stories list page by page
      * @param page page number
      */
-    suspend fun getStories(
+     fun getAllStories(
         page: Int,
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<SingleStory>> {
+    ): Flow<Result<List<SingleStory>>> {
 
-        return when (val result = remoteStoryDataSource.getStories(
-            storyPreferences.isUserLoggedIn(),
-            page = page,
-            pageSize = pageSize,
-            query = query,
-            tags = tags
-        )) {
-            is Result.Success -> {
-                updateItemsDownloadState(result.data)
-                result
-            }
+        return flow {
+            emit(
+                when (val result = remoteStoryDataSource.getAllStories(
+                    storyPreferences.isUserLoggedIn(),
+                    page = page,
+                    pageSize = pageSize,
+                    query = query,
+                    tags = tags
+                )) {
+                    is Result.Success -> {
+                        result
+                    }
 
-            else -> result
+                    else ->
+                        result
+
+                }
+            )
         }
     }
 

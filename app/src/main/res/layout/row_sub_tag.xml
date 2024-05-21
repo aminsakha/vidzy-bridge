@@ -13,7 +13,6 @@
             android:id="@+id/subTagName"
             style="@style/Text.Bold"
             android:background="@drawable/bg_row_sub_tags"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             android:paddingLeft="@dimen/margin_padding_normal"
             android:paddingTop="@dimen/margin_padding_tiny"
             android:paddingRight="@dimen/margin_padding_normal"

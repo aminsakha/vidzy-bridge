@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 0
 def versionPatch = 0
-def versionDebug = 0
+def versionDebug = 2
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -65,6 +65,8 @@ android {
 //            buildConfigField "String", "LIST_SERIES_CAT_ID", LIST_SANDBOX_SERIES_CAT_ID
 //            buildConfigField "String", "LIST_TAG_NEW_CAT_ID", LIST_SANDBOX_TAG_NEW_CAT_ID
 //            buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_SANDBOX_TAG_FAV_CAT_ID
+//            buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_SANDBOX_ALL_CAT_ID
+
 
             buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
@@ -74,6 +76,7 @@ android {
             buildConfigField "String", "LIST_SERIES_CAT_ID", LIST_PRODUCTION_SERIES_CAT_ID
             buildConfigField "String", "LIST_TAG_NEW_CAT_ID", LIST_PRODUCTION_NEW_CAT_ID
             buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_PRODUCTION_FAV_CAT_ID
+            buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_PRODUCTION_ALL_CAT_ID
 
             minifyEnabled false
             debuggable true

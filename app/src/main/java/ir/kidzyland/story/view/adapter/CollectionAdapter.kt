@@ -35,27 +35,27 @@ class CollectionAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(position: Int) {
-            val category = getItem(position)
-            binding.subTagName.text = category.persianName
-            if (category.selected) {
+            val collection = getItem(position)
+            binding.subTagName.text = collection.persianName
+            if (collection.selected) {
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
                         binding.root.context,
-                        R.color.primary_color_dark
+                        R.color.white
                     )
                 )
-                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_selected)
+                binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_selected_2)
             } else {
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
                         binding.root.context,
-                        R.color.color_collection_text_not_selected
+                        R.color.color_sub_text_not_selected
                     )
                 )
                 binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags)
             }
             binding.root.setOnClickListener {
-                onClick(category)
+                onClick(collection)
                 selectSubTag(position)
             }
         }

@@ -150,6 +150,14 @@ fun Activity.getListsGridSize(): Int {
     }
 }
 
+fun Activity.getCatGridSize(): Int {
+    return when (getDeviceSizeCategory()) {
+        DeviceSize.TABLET -> 6
+        DeviceSize.PHONE_SMALL -> 4
+        else -> 5
+    }
+}
+
 /**
  * Screen on / off
  **/
