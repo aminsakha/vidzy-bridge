@@ -206,8 +206,43 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getSuggestedStories(): Result<List<SingleStory>> {
-        return when (val response = storyApiService.getSuggestedStories()) {
+    suspend fun getSuggestedStories(
+        storyId: Int,
+        isLoggedIn: Boolean,
+    ): Result<List<SingleStory>> {
+        return when (val response = if (isLoggedIn)
+            storyApiService.getSuggestedStories(storyId)
+        else
+            storyApiService.getSuggestedStoriesForGuest(storyId)
+        ) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.entities
+                stories.let { items ->
+                    return Result.Success(items.map { it.toDomain() })
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> {
+        return when (val response = storyApiService.getQueryStories(code)) {
+
             is NetworkResponse.Success -> {
                 val stories = response.body.entities
                 stories.let { items ->

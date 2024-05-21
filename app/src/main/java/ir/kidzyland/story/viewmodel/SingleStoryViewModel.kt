@@ -4,13 +4,8 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.fanap.android.offlinestream.data.model.ErrorOutPut
-import com.fanap.android.offlinestream.progressivedatasource.EventListenerImp
-import com.fanap.android.offlinestream.util.Constants
-import com.google.android.exoplayer2.source.MediaSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -23,10 +18,10 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
 import ir.kidzyland.story.viewmodel.MainViewModel.Companion.appStartTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -40,19 +35,17 @@ class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
-) : BaseViewModel(), EventListenerImp {
+) : BaseViewModel() {
 
     lateinit var storyModel: StoryModel
     var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
-    var downloadSize: Long = 0
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
     companion object {
         var downloadStartTime: Long = 0
         var storyRegisterStartTime: Long = 0
-        var newStoryPreparation = false
     }
 
     fun storyModelIsInitialized() = ::storyModel.isInitialized
@@ -65,14 +58,9 @@ class SingleStoryViewModel @Inject constructor(
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
-    var resetPlayer = true
-
-    private var startPlayingTime: Long = 0
-    private var storyDurationTime: Long = 0
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
-    val needSubscription: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
     val showInfoIcon: MutableLiveData<Boolean> = MutableLiveData()
@@ -92,14 +80,7 @@ class SingleStoryViewModel @Inject constructor(
         showSuggestedView.value = true
     }
 
-    private var sendPlayStoryErrorEventsOnce = true
-
-    var timeStart = 0L
-    var timeEnd = 0L
     var ssoId = "0"
-
-
-    private var readyForFirstTime = true
 
     fun getStoryTitle(): String = storyModel.persianName.toString()
 
@@ -120,7 +101,7 @@ class SingleStoryViewModel @Inject constructor(
         getProfile()
     }
 
-    fun getProfile() {
+    private fun getProfile() {
         profileRepositoryUseCase.getProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
@@ -135,57 +116,25 @@ class SingleStoryViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    override fun onMediaSourcePrepared(mediaSource: MediaSource?) {
-        super.onMediaSourcePrepared(mediaSource)
-        if (startPlayingTime == 0L) startPlaying()
-    }
-
-    override fun onError(error: ErrorOutPut?) {
-        super.onError(error)
-        when (error?.errorCode?.toInt()) {
-            Constants.ERROR_CODE_UNAUTHORIZED -> {
-                Logger.d("Mehdi", "onError SDK : refreshTokenAndSetMediaSource()")
-            }
-
-            Constants.ERROR_CODE_NOT_FOUND -> {
-                resetPlayer = false
-                registerStory(storyModel.entityId, resetPlayer)
-            }
-
-            Constants.ERROR_CODE_TIMEOUT -> {
-                Logger.d("SingleStoryViewModel", "get timeout")
-                if (CheckConnectivityModule.checkHasConnectionAndInternet() != CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-                    Logger.d("SingleStoryViewModel", "no internet")
-                    errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
-                }
-            }
-
-            else -> {
-                sendPlayStoryErrorEvent()
-                errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-            }
-        }
-    }
-
-    override fun onLog(logMessage: String?) {
-        super.onLog(logMessage)
-        Logger.d("onLog Offline SDK : ", "$logMessage")
-    }
-
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
 
         this.storyModel = storyModel
         storyIsLoading.value = true
-        readyForFirstTime = true
     }
 
-    fun getOneStory(entityId: Long) {
+    fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSingleStory(entityId)) {
                 is Result.Success -> {
-                    needSubscription.value = result.data.audioFile.isNullOrEmpty()
-                    story.value = result.data.toPresentation()
+
+                    if (result.data.audioFile.isNullOrEmpty())
+                        if (tryOneTimeMore)
+                            getOneStory(entityId, false)
+                        else
+                            errorEvent.value = Error.NotFound.toEvent()
+                    else
+                        story.value = result.data.toPresentation()
                 }
 
                 is Result.Error -> {
@@ -197,18 +146,20 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
-        resetPlayer = true
         showSuggestedView.value = false
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-        } else registerStory(storyModel.entityId, resetPlayer)
+        } else registerStory(storyModel.entityId)
     }
 
-    private fun getSuggestedStories() {
+    private fun getSuggestedStories(storyId: Int) {
         suggestedStories.clear()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSuggestedStories()) {
+            when (val result = storyRepositoryUseCase.getSuggestedStories(
+                storyId,
+                profileRepositoryUseCase.isLoggedIn()
+            )) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
@@ -222,18 +173,10 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Save plying time
-     */
-
-    private fun startPlaying() {
-        timeStart = System.currentTimeMillis()
-        startPlayingTime = System.currentTimeMillis() / 1000
-    }
 
     private fun storyHasInfo(): Boolean {
 
-        var infoList = arrayListOf(
+        val infoList = arrayListOf(
             storyModel.author,
             storyModel.editor,
             storyModel.translator,
@@ -272,6 +215,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStory() {
         slideIsLoading.value = true
+        Logger.d("LOADING", "Story is Loading true get story")
+
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
@@ -293,14 +238,14 @@ class SingleStoryViewModel @Inject constructor(
         } else {
             viewModelScope.launch {
                 storyIsLoading.value = true
-                Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
+                Logger.d("LOADING", "Story is Loading true get story else")
+
                 when (val result =
                     storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
                         slideIsLoading.value = false
                     }) {
                     is Result.Success -> {
                         getStoryError.value = false
-                        needSubscription.value = result.data.audioFile.isNullOrEmpty()
 
                         story.value = result.data.toPresentation()
                         showTextIcon.postValue(!TextUtils.isEmpty(result.data.text))
@@ -321,21 +266,19 @@ class SingleStoryViewModel @Inject constructor(
      * Register story and get progressiveLink and size
      */
 
-    fun registerStory(entityId: Long, resetPlayer: Boolean) {
-        sendPlayStoryErrorEventsOnce = true
+    fun registerStory(entityId: Long) {
         viewModelScope.launch {
             storyIsLoading.value = true
+            Logger.d("LOADING", "Story is Loading true registerStory")
             registerError.value = false
 
             storyRegisterStartTime = System.currentTimeMillis()
-            newStoryPreparation = true
 
-            delay(2000)
-            Logger.d("SingleStoryViewModel", "entityId = ${storyModel.entityId}")
             when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
-                    getSuggestedStories()
+                    getSuggestedStories(storyModel.entityId.toInt())
                     sendStoryRegisterDurationEvent()
+                    storyIsLoading.value = false
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
@@ -344,9 +287,6 @@ class SingleStoryViewModel @Inject constructor(
                         }
                         downloadLinkLiveData.value = streamItem.link
                         downloadSizeLiveData.value = streamItem.size
-                        downloadSize = streamItem.size
-
-                        addOneToGuestPlayedStory()
                     }
                 }
 
@@ -394,18 +334,8 @@ class SingleStoryViewModel @Inject constructor(
         )
     }
 
-    private fun sendPlayStoryErrorEvent() {
-        story.value?.entityId?.let {
-            if (sendPlayStoryErrorEventsOnce) {
-                sendPlayStoryErrorEventsOnce = false
-                eventManager.playStoryErrorEvent(
-                    it, story.value?.persianName.toString()
-                )
-            }
-        }
-    }
-
     private fun registerStoryErrorEvent() {
+        storyRegisterStartTime = 0
         story.value?.entityId?.let {
             eventManager.registerStoryErrorEvent(
                 it, story.value?.persianName.toString()
@@ -500,17 +430,6 @@ class SingleStoryViewModel @Inject constructor(
         return getGuestPlayRemainCount() > 0
     }
 
-    private fun addOneToGuestPlayedStory() {
-        Logger.d("GustStory", "gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d("GustStory", "gust Played one time : " + getGuestPlayRemainCount())
-        profileRepositoryUseCase.addOneToGuestPlayedStory()
-        Logger.d("GustStory", "now gust PlayRemainCount is : " + getGuestPlayRemainCount())
-        Logger.d(
-            "GustStory",
-            "------------------------------------------------------------------------------------ "
-        )
-    }
-
     fun calculateNextSlideTime(playerCurrentTime: Int) {
 
         sliderItemsStartTimes?.let {
@@ -548,15 +467,11 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun sendStoryRegisterDurationEvent() {
-        eventManager.storyRegisterDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
-    }
-
-    fun sendStoryPreparationDurationEvent() {
-        eventManager.storyPreparationDurationEvent(
-            calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
-        )
+        if (storyRegisterStartTime != 0L) {
+            eventManager.storyRegisterDurationEvent(
+                calculateTimeDifference(storyRegisterStartTime, System.currentTimeMillis())
+            )
+        }
     }
 
     fun updateUserSliderTimerWaitingCount() {

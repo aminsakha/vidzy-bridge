@@ -2,6 +2,7 @@ package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
+import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -74,9 +75,17 @@ interface StoryApiService {
         @Query("storyId") entityId: Long
     ): GenericResponse<StreamItemResponse>
 
+    @Version11
+    @GET("/api/Story/GetSuggestedStoriesForGuest")
+    suspend fun getSuggestedStoriesForGuest(
+        @Query("storyId") storyId: Int
+    ): GenericResponse<StoryListResponse>
+
+    @Version11
     @NeedAuthentication
     @GET("/api/Story/GetSuggestedStories")
     suspend fun getSuggestedStories(
+        @Query("storyId") storyId: Int
     ): GenericResponse<StoryListResponse>
 
     @NeedAuthentication

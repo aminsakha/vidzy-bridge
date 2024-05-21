@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogUpdateAppBinding
 import ir.kidzyland.story.view.adapter.UpdateFeaturesAdapter
 import ir.kidzyland.story.view.utils.extension.gone
@@ -33,7 +32,7 @@ class UpdateAppDialog : BaseDialog() {
         features: MutableList<String>,
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside : Boolean
+        closeDialogWhenClickOutside: Boolean
     ): UpdateAppDialog {
 
         this.title = title
@@ -49,8 +48,10 @@ class UpdateAppDialog : BaseDialog() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.dialog_update_app, container)
+
+    ): View {
+        binding = DialogUpdateAppBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -69,7 +70,11 @@ class UpdateAppDialog : BaseDialog() {
 
         val adapter = UpdateFeaturesAdapter(features)
         binding.updateFeatureList.layoutManager =
-            LinearLayoutManager(binding.updateFeatureList.context, LinearLayoutManager.VERTICAL, false)
+            LinearLayoutManager(
+                binding.updateFeatureList.context,
+                LinearLayoutManager.VERTICAL,
+                false
+            )
         binding.updateFeatureList.setHasFixedSize(true)
         binding.updateFeatureList.adapter = adapter
 
