@@ -93,7 +93,7 @@ class OnBoardingActivity : AppIntro() {
     }
 
     private fun showNextActivity() {
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 }

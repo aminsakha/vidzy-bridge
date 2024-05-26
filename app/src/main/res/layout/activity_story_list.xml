@@ -49,7 +49,7 @@
                 app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
                 app:layout_constraintRight_toRightOf="@id/bgStoryCategories"
                 app:layout_constraintTop_toTopOf="@id/bgStoryCategories"
-                tools:src="@drawable/ic_parande_circle" />
+                tools:src="@drawable/ic_all_stories_circle" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/title"
@@ -97,10 +97,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:clipToPadding="false"
-                android:fadingEdge="horizontal"
+                android:fadingEdge="vertical"
                 android:fadingEdgeLength="@dimen/margin_padding_large"
-                android:requiresFadingEdge="horizontal"
+                android:requiresFadingEdge="vertical"
                 android:visibility="invisible"
+                android:paddingLeft="@dimen/margin_padding_xxxLarge"
+                android:paddingRight="@dimen/margin_padding_xxxLarge"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/categoryImage"
                 tools:listitem="@layout/row_grid_story" />

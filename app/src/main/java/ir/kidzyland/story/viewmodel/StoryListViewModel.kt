@@ -1,5 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,7 @@ import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,6 +33,8 @@ class StoryListViewModel @Inject constructor(
     val storyListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val category: MutableLiveData<TagTreeModel> = MutableLiveData()
+    val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
+    private val _categories: MutableList<TagTreeModel> = mutableListOf()
     val collections: MutableLiveData<List<CollectionModel>> = MutableLiveData()
     val clearAdapter: MutableLiveData<Boolean> = MutableLiveData()
     var noDataIsNotVisible = true
@@ -39,17 +43,19 @@ class StoryListViewModel @Inject constructor(
     private var pageNum = 1
     private var hasMoreStories = true
     var selectedCategory: String = ""
-    var showLoading = true
+    var categoryCode: String = ""
+    var showLoading = false
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-//    private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+    private val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
     private var getStoriesJob: Job? = null
     private var getCollectionJob: Job? = null
     private var getAllCollectionCounter = 0
+    private var selectedCollectionId: Long? = null
 
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
-//    fun isCollectionLoaded() = !collections.value.isNullOrEmpty()
+
     fun isFirstPage() = pageNum == 1
 
 
@@ -63,31 +69,38 @@ class StoryListViewModel @Inject constructor(
         categoryModel: TagTreeModel? = null,
         collectionId: Long? = null
     ) {
-
+        selectedCollectionId = collectionId
         if (categoryName == selectedCategory && noDataIsNotVisible)
             return
         sendSelectCategoryEvent(categoryName) //ToDo
-        getStoriesJob?.cancel()
-        stopLoading()
+
 
         hasMoreStories = true
         pageNum = 1
         clearAdapter.value = true
         selectedCategory = categoryName
         storiesUpdated.value = mutableListOf()
-        when (categoryModel?.code) {
-            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> {}
-            BuildConfig.LIST_TAG_NEW_CAT_ID, BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(
-                categoryModel.code,
-                selectedCategory
-            )
+        loadStories(category.value?.code)
+    }
 
-            else -> {
-                if (collectionId != null) {
-                    getAllCollectionAudioStories(collectionId)
-                } else
-                    getStoriesByCategory()
+    fun loadStories(categoryCode: String?) {
+
+        getStoriesJob?.cancel()
+        stopLoading()
+
+        Log.d("PAGE", "-----> $pageNum")
+        when (categoryCode) {
+            BuildConfig.SLIDERS_TAG_UNIQUE_ID -> {}
+
+            BuildConfig.LIST_TAG_ALL_CAT_ID -> getAllAudioStories()
+
+            BuildConfig.LIST_TAG_NEW_CAT_ID,
+            BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(categoryCode, selectedCategory)
+
+            BuildConfig.LIST_SERIES_CAT_ID -> selectedCollectionId?.let {
+                getAllCollectionAudioStories(selectedCollectionId!!)
             }
+            else -> getStoriesByCategory()
         }
     }
 
@@ -144,6 +157,10 @@ class StoryListViewModel @Inject constructor(
                         val items = result.data.map { it.toPresentation() }
                         storiesUpdated.value = items.toMutableList()
                         pageNum += 1
+
+                        //Query Stories have no Paging so add this two lines here
+                        sendArriveEndOfStoriesListEvent(selectedCategory)
+                        hasMoreStories = false
                     }
                 }
 
@@ -152,7 +169,7 @@ class StoryListViewModel @Inject constructor(
                         is Error.NotFound -> {
                             sendOpenListPageErrorEvent()
                             // show noData
-                            if (pageNum == 1)
+                            if (isFirstPage())
                                 storyListEmptyStateCause.postValue(EmptyStateCause.Data)
                             else {
                                 sendArriveEndOfStoriesListEvent(selectedCategory)
@@ -186,6 +203,7 @@ class StoryListViewModel @Inject constructor(
             code = code,
             category
         ).onEach { result ->
+
             when (result) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
@@ -200,6 +218,10 @@ class StoryListViewModel @Inject constructor(
                         val items = result.data.map { it.toPresentation() }
                         storiesUpdated.value = items.toMutableList()
                         pageNum += 1
+
+                        //Query Stories have no Paging so add this two lines here
+                        sendArriveEndOfStoriesListEvent(selectedCategory)
+                        hasMoreStories = false
                     }
                 }
 
@@ -228,7 +250,69 @@ class StoryListViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun getStoriesByCategory() {
+    private fun getAllAudioStories() {
+
+        if (isLoading())
+            return
+        if (!hasMoreStories)
+            return
+
+        storyListEmptyStateCause.postValue(EmptyStateCause.None)
+
+        showLoading = true
+        startLoading()
+        getStoriesJob = storyRepositoryUseCase.getAllAudioStories(
+
+            page = pageNum,
+            pageSize = 9,
+            null,
+            null
+        ).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        if (isFirstPage()) {
+                            storiesUpdated.value = mutableListOf()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        } else {
+                            sendArriveEndOfStoriesListEvent(selectedCategory)
+                            hasMoreStories = false
+                        }
+                    } else {
+                        val items = result.data.map { it.toPresentation() }
+                        storiesUpdated.value = items.toMutableList()
+                        pageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            sendOpenListPageErrorEvent()
+                            // show noData
+                            if (isFirstPage())
+                                storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                            else {
+                                sendArriveEndOfStoriesListEvent(selectedCategory)
+                                hasMoreStories = false
+                            }
+
+                        }
+
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> {
+                            sendOpenListPageErrorEvent()
+                            storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                        }
+                    }
+                }
+            }
+            stopLoading()
+        }.launchIn(viewModelScope)
+
+    }
+
+    private fun getStoriesByCategory() {
 
         if (isLoading())
             return
@@ -290,21 +374,46 @@ class StoryListViewModel @Inject constructor(
 
     }
 
-//    fun getProfile() {
-//        profileRepositoryUseCase.getProfile(true).onEach { result ->
-//            when (result) {
-//                is Result.Success -> {
-//                    notLoggedIn.value = false
-//                    profileUpdated.value = result.data.toPresentation()
-//                }
-//
-//                is Result.Error -> {
-//                    if (result.error is Error.NotLoggedIn)
-//                        notLoggedIn.value = true
-//                }
-//            }
-//        }.launchIn(viewModelScope)
-//    }
+    fun getCategories() {
+        startLoading()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree().also {
+                stopLoading()
+            }) {
+                is Result.Success -> {
+                    if (result.data.isNotEmpty()) {
+                        val items = result.data.map { it.toPresentation() }
+                        _categories.addAll(items)
+                        categories.value = _categories
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> storyListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> storyListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> storyListEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+            }
+        }
+    }
+
+    fun getProfile() {
+        profileRepositoryUseCase.getProfile(true).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profileUpdated.value = result.data.toPresentation()
+                }
+
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        notLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
 
     /**
      * toggle music mute-unMute

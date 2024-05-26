@@ -40,13 +40,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         )
     }
 
-    override suspend fun getAllAudioStories(
+    override fun getAllAudioStories(
         page: Int,
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<SingleStory>> =
-        storyDataSource.getStories(page = page, pageSize = pageSize, query = query, tags = tags)
+    ): Flow<Result<List<SingleStory>>> =
+        storyDataSource.getAllStories(page = page, pageSize = pageSize, query = query, tags = tags)
 
     override suspend fun getHomePageStories(): Result<List<SingleStory>> {
         return storyDataSource.getHomePageStories()

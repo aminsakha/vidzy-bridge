@@ -72,7 +72,7 @@ class RemoteStoryDataSource @Inject constructor(
      * @param page page number
      */
 
-    suspend fun getStories(
+    suspend fun getAllStories(
         isLoggedIn: Boolean,
         page: Int,
         pageSize: Int,

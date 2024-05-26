@@ -28,12 +28,12 @@ interface IStoryRepository {
         storyDurationTime: Long
     ): Result<Unit>
 
-    suspend fun getAllAudioStories(
+     fun getAllAudioStories(
         page: Int,
         pageSize: Int,
         query: String?,
         tags: List<String>?
-    ): Result<List<SingleStory>>
+    ): Flow<Result<List<SingleStory>>>
 
 
     suspend fun getHomePageStories(): Result<List<SingleStory>>
