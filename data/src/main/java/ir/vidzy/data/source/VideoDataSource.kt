@@ -220,6 +220,32 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+
+    suspend fun searchFilm(page: Int, name: String): Result<List<Video>> {
+        return when (val response =
+            videoApiService.searchFilm(calculateOffsetFromPageNum(page), name = name)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { item ->
+                    if (item.isNotEmpty())
+                        return Result.Success(item.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                }
+                Result.Error(Error.NotFound)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
     /**
      * Stream
      */

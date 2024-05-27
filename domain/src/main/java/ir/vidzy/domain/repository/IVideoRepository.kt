@@ -31,6 +31,8 @@ interface IVideoRepository {
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
+    suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>>
+
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
     suspend fun getHomeData(page: Int): Result<List<HomeGroup>>

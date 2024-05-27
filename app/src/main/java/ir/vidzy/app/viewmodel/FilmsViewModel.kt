@@ -1,14 +1,18 @@
 package ir.vidzy.app.viewmodel
 
+import android.graphics.pdf.PdfDocument.Page
+import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.FilmBannerModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -26,7 +30,7 @@ class FilmsViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val filmBanners: MutableLiveData<MutableList<FilmBannerModel>> = MutableLiveData()
+    val filmBanners: MutableLiveData<List<FilmBannerModel>> = MutableLiveData()
     private var filmPageNum = 1
     private var hasMoreFilms = true
     private val filmItemsSize = 50
@@ -38,9 +42,40 @@ class FilmsViewModel @Inject constructor(
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val filmEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
+
+    //search
+    private var searchKeyword: String = ""
+    private var pageNumSearch = 1
+    private var hasMoreSearchedVideos = true
+
+    enum class SearchButtonMode {
+        SEARCH_READY,
+        CLEAR_READY
+    }
+
+    enum class PageState {
+        SEARCHED, FILMS
+    }
+
+    val pageState: MutableLiveData<PageState> = MutableLiveData()
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+    private val searchedFilms: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val updatedSearchedFilms: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+
+
     init {
         resetData()
         isUserAllowedToRate()
+        changePageState(PageState.FILMS)
+        changeSearchButtonState(SearchButtonMode.SEARCH_READY)
+    }
+
+    fun changePageState(pageState: PageState) {
+        this.pageState.value = pageState
+    }
+
+    fun changeSearchButtonState(buttonState: SearchButtonMode) {
+        this.searchButtonMode.value = buttonState
     }
 
 
@@ -62,12 +97,10 @@ class FilmsViewModel @Inject constructor(
                 is ir.vidzy.domain.base.Result.Success -> {
 
                     if (!result.data.isNullOrEmpty()) {
-                        result.data[0].let {
-                            filmBanners.postValue(
-                                arrayListOf(it.toPresentation())
-                                    .toMutableList()
-                            )
-                        }
+                        val list = result.data
+                        filmBanners.postValue(
+                            list.map { it -> it.toPresentation() }
+                        )
                     }
 
                 }
@@ -124,6 +157,79 @@ class FilmsViewModel @Inject constructor(
             hasMoreFilms = false
         }
     }
+
+
+    /**
+     * search video
+     */
+
+    fun searchTheWord(keyword: String, searchType: String) {
+        if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
+        }
+
+        when (searchType) {
+            "keyboard" -> {
+//                sendClickOnSearchBoxSearchPage(keyword)
+                Logger.d("searchButtonMode", "SEARCH_READY: ")
+            }
+
+            "voice" -> {
+//                sendVoiceSearchKeyWord(keyword)
+                Logger.d("searchButtonMode", "VOICE_READY: ")
+            }
+        }
+
+        searchFilm(keyword)
+    }
+
+    private fun searchFilm(keyword: String) {
+        changePageState(PageState.SEARCHED)
+
+
+        if (!hasMoreSearchedVideos)
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val response =
+                videoRepositoryUseCase.searchFilm(page = pageNumSearch, keyword)
+                    .also {
+                        stopLoading()
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                    }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreSearchedVideos = false
+                        updatedSearchedFilms.value = arrayListOf()
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        searchedFilms.value?.addAll(result)
+                        updatedSearchedFilms.value = result.toMutableList()
+                        pageNumSearch += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (response.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            updatedSearchedFilms.value = arrayListOf()
+
+                        }
+
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+    }
+
+
+    private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
+
 
     /**
      * film banner

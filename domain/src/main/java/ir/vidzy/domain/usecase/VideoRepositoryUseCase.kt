@@ -41,6 +41,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun searchForVideo(page: Int, videoName: String) =
         iVideoRepository.searchForVideo(page, videoName)
 
+    suspend fun searchFilm(page: Int, videoName: String) =
+        iVideoRepository.searchFilm(page, videoName)
+
     suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
         iVideoRepository.getFreeVideos(page, pageSize)
 

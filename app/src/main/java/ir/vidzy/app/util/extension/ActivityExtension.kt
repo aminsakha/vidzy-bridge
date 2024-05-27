@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -33,6 +35,8 @@ const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
+
+const val RQ_SPEECH_REC = 102
 
 
 /**
@@ -149,10 +153,28 @@ fun Activity.showKeyboard(view: View) {
     inputMethodManager.showSoftInput(view, 0)
 }
 
-fun Activity.hideKeyboard(view: View) {
+fun Activity.hideKeyboard(view: View?) {
     val inputMethodManager: InputMethodManager =
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
+    inputMethodManager.hideSoftInputFromWindow(view?.windowToken, 0)
+}
+
+fun Activity.askSpeechInput() {
+    if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        Toaster.message(this, "تشخیص صدا فعال نیست")
+    } else {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        i.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        )
+        i.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE, "fa"
+        )
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "اسم ویدیو رو بگو")
+
+        startActivityForResult(i, RQ_SPEECH_REC)
+    }
 }
 
 /**

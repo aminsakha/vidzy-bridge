@@ -3,9 +3,8 @@
 
     <item>
         <shape>
-            <gradient android:angle="90" android:endColor="@color/transparent" android:startColor="#262A92" android:type="linear" />
+            <gradient android:angle="90" android:endColor="@color/transparent" android:startColor="@color/primary_color_purple_500" android:type="linear" />
 
-            <corners android:bottomLeftRadius="@dimen/home_video_row_image_corner_radius" android:bottomRightRadius="@dimen/home_video_row_image_corner_radius" />
         </shape>
     </item>
 

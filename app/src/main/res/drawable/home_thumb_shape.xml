@@ -3,7 +3,6 @@
     <item
         android:bottom="5dp"
         android:left="12dp"
-        android:right="12dp"
         android:top="5dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/white" />

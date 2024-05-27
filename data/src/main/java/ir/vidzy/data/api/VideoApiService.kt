@@ -99,6 +99,13 @@ interface VideoApiService {
         @Query("name") name: String,
     ): GenericResponse<VideoItem>
 
+    @GET("api/product/search-film")
+    suspend fun searchFilm(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("name") name: String,
+    ): GenericResponse<VideoItem>
+
 
     /**
      * get free videos

@@ -1,29 +1,47 @@
 package ir.vidzy.app.view.activity
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityFilmsBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.FilmBannerAdapter
+import ir.vidzy.app.util.extension.GlideApp
+import ir.vidzy.app.util.extension.RQ_SPEECH_REC
+import ir.vidzy.app.util.extension.askSpeechInput
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.giveMarketRate
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.FilmsViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_films.*
+import org.imaginativeworld.whynotimagecarousel.ImageCarousel
+import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
+import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
+
 
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
@@ -52,9 +70,16 @@ class FilmsActivity : BaseActivity() {
 
     private val viewModel: FilmsViewModel by viewModels()
 
+    private lateinit var binding: ActivityFilmsBinding
+
+    private var filmsAdapter: FilmsAdapter? = null
+    private var searchedAdapter: FilmsAdapter? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_films)
+
+        binding = ActivityFilmsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         initViews()
         initObservers()
@@ -75,7 +100,15 @@ class FilmsActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        //calculate movie banner height
+        val bannerWidth =
+            windowManager.defaultDisplay.width
+        val bannerHeight = bannerWidth / 2.2
+
+        binding.bannersList.layoutParams.height = bannerHeight.toInt()
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -83,26 +116,7 @@ class FilmsActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-
-        val bannerLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
-        bannersList.apply {
-            layoutManager = bannerLayoutManager
-            itemAnimator = DefaultItemAnimator()
-//            setHasFixedSize(true)
-            adapter = FilmBannerAdapter(mutableListOf(), onClick = { banner ->
-                viewModel.sendClickOnFilmBanner()
-                if (!banner.link.isNullOrEmpty()) {
-                    if (banner.link.contains(DEEPLINK_DOMAIN)) {
-                        handleDeepLink(banner.link, Uri.parse(banner.link))
-                    } else {
-                        openUrlInBrowser(banner.link)
-                    }
-                }
-
-            })
-        }
-
-        val rowCount = 4
+        val rowCount = 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
@@ -110,25 +124,96 @@ class FilmsActivity : BaseActivity() {
             )) / rowCount
 
 
+        searchedAdapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
+            SingleVideoActivity.showVideo(this@FilmsActivity, film)
+        }, this@FilmsActivity)
 
-        filmsList.apply {
+
+        filmsAdapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
+            SingleVideoActivity.showVideo(this@FilmsActivity, film)
+        }, this@FilmsActivity)
+        binding.filmsList.apply {
             layoutManager = filmLayoutManager
             itemAnimator = DefaultItemAnimator()
-            adapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
-                SingleVideoActivity.showVideo(this@FilmsActivity, film)
-            }, this@FilmsActivity)
+            adapter = filmsAdapter
         }
 
-        filmsList.addOnScrollListener(object :
+        binding.filmsList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(filmLayoutManager) {
             override fun onLoadMore() {
-                viewModel.getAllFilms("")
+                if (viewModel.pageState.value == FilmsViewModel.PageState.FILMS)
+                    viewModel.getAllFilms("")
             }
         })
 
-        btnBack.setVidzyClickListener {
+        binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }
+
+        binding.searchBox?.voiceSearchIcon?.setVidzyClickListener {
+            hideKeyboard(binding.searchBox?.searchVideoEditText)
+            askSpeechInput()
+
+        }
+
+        binding.searchBox?.searchVideoIcon?.setVidzyClickListener {
+            viewModel.searchButtonMode.value?.let {
+                when (it) {
+                    FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
+                        searchForTheWord()
+                    }
+
+                    FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
+                        binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+                        binding.searchBox?.searchVideoEditText?.text?.clear()
+                        binding.filmsList.adapter = filmsAdapter
+                        binding.filmsList.show()
+                        viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changePageState(FilmsViewModel.PageState.FILMS)
+
+                    }
+                }
+            }
+        }
+
+
+        // Carousel listener
+        (binding.bannersList as ImageCarousel).carouselListener = object : CarouselListener {
+
+            override fun onClick(position: Int, carouselItem: CarouselItem) {
+                viewModel.sendClickOnFilmBanner()
+                carouselItem.caption?.let {
+                    if (it.contains(DEEPLINK_DOMAIN)) {
+                        handleDeepLink(it, Uri.parse(it))
+                    } else {
+                        openUrlInBrowser(it)
+                    }
+                }
+            }
+
+            override fun onLongClick(position: Int, dataObject: CarouselItem) {
+                // ...
+            }
+        }
+
+
+        binding.searchBox?.searchVideoEditText?.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                binding.searchBox?.searchVideoEditText?.showSoftKey(this)
+        }
+
+        binding.searchBox?.searchVideoEditText?.setOnEditorActionListener(object :
+            TextView.OnEditorActionListener {
+            override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    hideKeyboard(binding.searchBox?.searchVideoEditText)
+                    searchForTheWord()
+                    return true
+                }
+                return false
+            }
+        })
+
 
     }
 
@@ -137,9 +222,9 @@ class FilmsActivity : BaseActivity() {
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
+                binding.usageTimerLockView.root.show()
             } else {
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.gone()
             }
         }
 
@@ -154,6 +239,31 @@ class FilmsActivity : BaseActivity() {
                     }, onDontShowAction = {
                         viewModel.setDontShowDate()
                     })
+            }
+        }
+
+
+        viewModel.searchButtonMode.observe(this) {
+            when (it) {
+                FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
+                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_clear_text_purple)
+                }
+
+                FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
+                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search)
+                }
+            }
+        }
+
+        viewModel.updatedSearchedFilms.observe(this) { films ->
+            if (films.isNotEmpty()) {
+                binding.filmsList.adapter = searchedAdapter
+                binding.filmsList.adapter.let {
+                    (it as FilmsAdapter).addAll(films)
+                }
+            } else {
+                binding.filmsList.gone()
+                Toaster.error(this, "نتیجه ای یافت نشد. ")
             }
         }
 
@@ -172,12 +282,24 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.filmBanners.observe(this) { banners ->
-            bannersList.adapter?.let { (it as FilmBannerAdapter).addAll(banners) }
+//            bannersList.adapter?.let { (it as FilmBannerAdapter).addAll(banners) }
+            val list = mutableListOf<CarouselItem>()
+            for (banner in banners)
+                list.add(
+                    CarouselItem(
+                        imageUrl = BuildConfig.IMAGE_BASE_URL + banner.imageHash,
+                        caption = banner.link
+                    )
+                )
+
+            (binding.bannersList as ImageCarousel).setData(list)
+//            (binding.bannersList as ImageCarousel).setIndicator(CircleIndicator2())
+
         }
 
         viewModel.films.observe(this) { films ->
             if (films.size > 0)
-                filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+                binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
         }
 
         viewModel.filmEmptyState.observe(this) { state ->
@@ -189,20 +311,27 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.loading.observe(this) { isLoading ->
-            filmsLoading.changeState(isLoading)
+            binding.filmsLoading.changeState(isLoading)
         }
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                filmsNoData.unFade()
-                bannersList.unFade()
+                binding.filmsNoData.unFade()
+                binding.bannersList.unFade()
 
             } else {
-                filmsNoData.fade()
-                bannersList.fade()
+                binding.filmsNoData.fade()
+                binding.bannersList.fade()
             }
         }
 
+    }
+
+
+    private fun searchForTheWord(searchType: String = "keyboard") {
+        binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
+            viewModel.searchTheWord(word, searchType)
+        }
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -297,7 +426,7 @@ class FilmsActivity : BaseActivity() {
 
 
     private fun showNoInternetEmptyState() {
-        filmsNoData.setData(
+        binding.filmsNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
             R.string.retry, backClickListener = {
@@ -307,15 +436,15 @@ class FilmsActivity : BaseActivity() {
                 viewModel.getAllFilms("")
             }
         )
-        filmsNoData.show()
+        binding.filmsNoData.show()
     }
 
     private fun hideEmptyState() {
-        filmsNoData.hide()
+        binding.filmsNoData.hide()
     }
 
     private fun showServerEmptyState() {
-        filmsNoData.setData(
+        binding.filmsNoData.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry, backClickListener = {
@@ -325,6 +454,21 @@ class FilmsActivity : BaseActivity() {
                 viewModel.getAllFilms("")
             })
 
-        filmsNoData.show()
+        binding.filmsNoData.show()
+    }
+
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+
+        if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
+            val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            res?.get(0).toString()
+            res?.get(0)?.let {
+                binding.searchBox?.searchVideoEditText?.setText(it)
+                viewModel.searchTheWord(it, "voice")
+            }
+        }
     }
 }
