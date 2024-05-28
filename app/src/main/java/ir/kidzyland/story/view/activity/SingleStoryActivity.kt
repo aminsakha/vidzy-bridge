@@ -1,9 +1,12 @@
 package ir.kidzyland.story.view.activity
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.MediaMetadataCompat.METADATA_KEY_YEAR
@@ -18,7 +21,9 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -174,6 +179,24 @@ class SingleStoryActivity : BaseActivity() {
         })
     }
 
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            val isServiceRunning = applicationContext.isMyServiceRunning(
+                DownloadForegroundService::class.java
+            )
+            viewModel.downloadStory(isServiceRunning)
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                startActivity(settingsIntent)
+            }
+        }
+    }
+
     private fun handleBackPressed() {
         if (binding.storyTextParent.isVisible())
             animateStoryTextParent()
@@ -244,6 +267,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun initViews() {
 
         binding.apply {
@@ -314,11 +338,7 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-                Log.d("DOWNLOAD", "download btn clicked ")
-                val isServiceRunning = applicationContext.isMyServiceRunning(
-                    DownloadForegroundService::class.java
-                )
-                viewModel.downloadStory(isServiceRunning)
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
 
             storiesSlider.setOnPageChanged {
@@ -489,6 +509,9 @@ class SingleStoryActivity : BaseActivity() {
             DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
             0L
         )
+
+        // Specify the service type for android 14
+        downloadIntent.putExtra("service_type", "generic");
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
