@@ -1,6 +1,7 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import kotlinx.android.parcel.Parcelize
 
@@ -39,9 +40,19 @@ data class HomeModel(
 
 }
 
-data class HomeGroupModel(val title: String, val items: MutableList<HomeModel> , val type: ProductType  ){
+data class HomeGroupModel(
+    val title: String,
+    val items: MutableList<HomeModel>,
+    val type: HomeProductType
+) {
 
-    fun isBannerGroup() :Boolean = type == ProductType.Banner
+    fun isBannerGroup(): Boolean = type == HomeProductType.Banners
+
+    fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
+
+    fun isFilmOrSerialGroup(): Boolean =
+        type == HomeProductType.Films || type == HomeProductType.Serials
 }
+
 
 class HomeErrorModel(val errorMessage: String, val errorCode: Int)

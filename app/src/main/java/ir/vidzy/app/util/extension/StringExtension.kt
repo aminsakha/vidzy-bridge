@@ -34,3 +34,8 @@ fun String.htmlToString(): Spanned {
         Html.fromHtml(this)
     }
 }
+
+fun String.keepSubstringAfterDelimiter(delimiter: String): String {
+    val index = this.indexOf(delimiter)
+    return if (index != -1) this.substring(index, this.length) else this
+}

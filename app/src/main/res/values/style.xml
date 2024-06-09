@@ -24,7 +24,17 @@
         <item name="layout_constraintGuide_percent">@dimen/top_guideline_percent</item>
     </style>
 
+    <style name="GuideLine.TopVertical">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/top_guideline_percent</item>
+    </style>
+
     <style name="GuideLine.Bottom">
+        <item name="android:orientation">horizontal</item>
+        <item name="layout_constraintGuide_percent">@dimen/bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.BottomVertical">
         <item name="android:orientation">horizontal</item>
         <item name="layout_constraintGuide_percent">@dimen/bottom_guideline_percent</item>
     </style>
@@ -34,7 +44,16 @@
         <item name="layout_constraintGuide_percent">@dimen/right_guideline_percent</item>
     </style>
 
+    <style name="GuideLine.RightVertical">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/right_guideline_percent</item>
+    </style>
+
     <style name="GuideLine.Left">
+        <item name="android:orientation">vertical</item>
+        <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
+    </style>
+    <style name="GuideLine.LeftVertical">
         <item name="android:orientation">vertical</item>
         <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
     </style>
@@ -184,7 +203,7 @@
         <item name="android:shadowRadius">3</item>
         <item name="android:shadowDy">4</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
     </style>
@@ -510,6 +529,18 @@
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
         <item name="android:background">@drawable/bg_voucher_button_purple</item>
         <item name="android:text">@string/subscription_voucher_button_delete</item>
+    </style>
+
+    <style name="HomeCardView" parent="@style/Widget.MaterialComponents.CardView">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialCardView.Cut</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.MaterialCardView.Cut" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopRight">15dp</item>
+        <item name="cornerSizeTopLeft">15dp</item>
+        <item name="cornerSizeBottomRight">15dp</item>
+        <item name="cornerSizeBottomLeft">15dp</item>
     </style>
 
     <style name="EditText.Voucher">

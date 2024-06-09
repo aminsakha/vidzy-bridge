@@ -1,6 +1,7 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.ProductType
 import kotlinx.android.parcel.Parcelize
 
@@ -23,7 +24,7 @@ data class VideoModel(
     val publishYear: Long?,
     val order: Long,
     val duration: Int?,
-    var offlineUrl :String?
+    var offlineUrl: String?
 ) : Parcelable {
 
     fun isPremium(): Boolean = price > 0
@@ -32,9 +33,19 @@ data class VideoModel(
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 
+    fun isCollection(): Boolean = type == ProductType.Serial
+
+    fun isFilm(): Boolean = type == ProductType.Film
+
     fun isSeason(): Boolean = type == ProductType.Season
 
     fun isSerial(): Boolean = type == ProductType.Serial
+
+    fun isEpisodeOrSeason() = type == ProductType.Season || type == ProductType.Episode
+
+    fun getVideoName(): String = title.substringBefore("فصل").replace("-", " ")
+
+    fun getVideoDetail(): String = title.keepSubstringAfterDelimiter("فصل").replace("-", " ")
 
 }
 

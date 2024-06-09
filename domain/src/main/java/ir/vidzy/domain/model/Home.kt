@@ -14,12 +14,16 @@ data class Home(
     val jsonAnimationHash: String?,
     val link: String?,
     val gifHash: String?,
-    val order : Long,
+    val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
 
-):Product()
+    ) : Product()
 
 data class HomeGroup(
-    val title: String, val items: List<Home>
+    val title: String, val items: List<Home>, val type: HomeProductType
 )
+
+enum class HomeProductType {
+    Serials, Films, Banners, Characters, Others
+}

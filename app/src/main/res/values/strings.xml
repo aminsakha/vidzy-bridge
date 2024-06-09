@@ -167,8 +167,6 @@
     <string name="single_ads_text">بعد از تبلیغ</string>
 
 
-
-
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک</string>
     <string name="subscription_plan_button_title">خرید اشتراک</string>
@@ -240,7 +238,6 @@
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
 
 
-
     <!--film videos-->
     <string name="film_page_title"> سینمایی ها</string>
 
@@ -267,7 +264,6 @@
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_error_notification">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
-
 
 
     <!--vpn dialog -->

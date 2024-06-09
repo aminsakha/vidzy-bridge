@@ -47,7 +47,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnClose"
-        style="@style/ImageButton"
+        style="@style/ImageButton.Small"
         android:padding="@dimen/margin_padding_tiny"
         app:ib_icon="@drawable/ic_close_purple"
         app:layout_constraintLeft_toLeftOf="@id/leftGuideline"

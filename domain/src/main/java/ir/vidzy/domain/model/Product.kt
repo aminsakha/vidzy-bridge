@@ -12,5 +12,5 @@ sealed class Product :java.io.Serializable {
 }
 
 enum class ProductType {
-    Serial, Season, Episode, Film , Banner
+    Serial, Season, Episode, Film , Banner,Character
 }

@@ -1,5 +1,7 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -29,6 +31,15 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class CollectionActivity : BaseActivity() {
+
+
+    companion object {
+
+        fun showCollectionActivity(context: Context) {
+            context.startActivity(Intent(context, CollectionActivity::class.java))
+        }
+
+    }
 
     private val viewModel: CollectionViewModel by viewModels()
 
@@ -528,7 +539,7 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
-    enum class AgeRange {
+    private enum class AgeRange {
         AGE_2_5, AGE_6_9, AGE_10_PLUS, NONE
     }
 }

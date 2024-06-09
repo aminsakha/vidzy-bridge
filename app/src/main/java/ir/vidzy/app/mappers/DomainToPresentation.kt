@@ -89,7 +89,7 @@ fun Download.toDomain(): Video {
             DownloadState.IS_DOWNLOADING
         }
 
-        Status.QUEUED->{
+        Status.QUEUED -> {
             DownloadState.IS_DOWNLOADING
         }
 
@@ -128,7 +128,7 @@ fun Download.toDomain(): Video {
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId =  extras.getString("downloadId", "0").toInt(),
+        downloadId = extras.getString("downloadId", "0").toInt(),
     )
 }
 
@@ -178,7 +178,7 @@ fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList(),
-        type = if (items.isNotEmpty()) items[0].type!! else ProductType.Film
+        type = type
     )
 }
 
@@ -247,6 +247,30 @@ internal fun Promotion.toPresentation(): PromotionModel {
  */
 internal fun Character.toPresentation(): CharacterModel {
     return CharacterModel(title = title, image = image)
+}
+
+internal fun Character.toHome(): HomeModel {
+    return HomeModel(
+        1,
+        1,
+        ProductType.Character,
+        this.title,
+        image,
+        null,
+        0,
+        false,
+        false,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null
+    )
+}
+
+internal fun HomeModel.toCharacter():Character{
+    return Character(title, image)
 }
 
 /**

@@ -30,6 +30,7 @@
     <application
         android:name=".VidzyApp"
         android:allowBackup="true"
+        android:banner="@mipmap/ic_vidzy_banner"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -40,12 +41,10 @@
         android:theme="@style/Vidzy"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
-        tools:targetApi="n"
-        android:banner="@mipmap/ic_vidzy_banner">
+        tools:targetApi="n">
         <activity
             android:name=".view.activity.FilmsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait">
+            android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -66,10 +65,11 @@
         <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:theme="@style/Vidzy.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
 
@@ -77,8 +77,7 @@
         </activity>
         <activity
             android:name=".view.activity.MainActivity"
-            android:exported="true"
-            android:screenOrientation="landscape">
+            android:exported="true">
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
 

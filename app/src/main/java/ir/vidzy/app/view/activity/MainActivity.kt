@@ -6,30 +6,35 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.HomeModel
-import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.HomeVideosAdapter
+import ir.vidzy.app.databinding.ActivityMainBinding
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.handleDeepLink
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.loadAvatar
+import ir.vidzy.app.util.extension.openAppPageInMarket
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.lang.Exception
 
 
 @AndroidEntryPoint
@@ -52,12 +57,20 @@ class MainActivity : BaseActivity() {
     }
 
     private val viewModel: MainViewModel by viewModels()
+    lateinit var binding: ActivityMainBinding
+
+
     private var backedOnce = false
     private var allowToShowPromotionDialog = true
 
+
+    val homeIconViewList: MutableList<View> = arrayListOf()
+    val homeIconBackgroundViewList: MutableList<View> = arrayListOf()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         handleIntentData(intent)
         initView()
@@ -71,7 +84,15 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        homeIconViewList.add(0, binding.btnShowProfile)
+        homeIconBackgroundViewList.add(0, binding.profileSelectedBackground)
+        homeIconViewList.add(1, binding.btnShowHome)
+        homeIconBackgroundViewList.add(1, binding.homeSelectedBackground)
+        homeIconViewList.add(2, binding.btnShowDownloads)
+        homeIconBackgroundViewList.add(2, binding.downloadsSelectedBackground)
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -81,60 +102,49 @@ class MainActivity : BaseActivity() {
 
         viewModel.checkProgressiveDownloaderFiles(this)
 
-        userAvatar.setTvFocusableChange()
+        binding.btnShowProfile.setTvFocusableChange()
 
-        btnShowMore.setVidzyClickListener {
-            homeLists.smoothScrollToPosition((homeLists.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() + 1)
-        }
-
-        // searchBox
-        btnShowSearchBox.setTvFocusableChange()
-        btnShowSearchBox.setVidzyClickListener {
-            viewModel.sendClickOnSearchIconHomePage()
-            SearchActivity.showSearch(this)
-        }
+        /*        // searchBox
+                btnShowSearchBox.setTvFocusableChange()
+                btnShowSearchBox.setVidzyClickListener {
+                    viewModel.sendClickOnSearchIconHomePage()
+                    SearchActivity.showSearch(this)
+                }*/
 
         // collection
-        btnShowCollection.setTvFocusableChange()
-        btnShowCollection.setVidzyClickListener {
-            viewModel.sendClickOnCollectionIconHomePage()
-            showCollectionActivity()
-        }
+        /*        btnShowCollection.setTvFocusableChange()
+                btnShowCollection.setVidzyClickListener {
+                    viewModel.sendClickOnCollectionIconHomePage()
+                    showCollectionActivity()
+                }*/
 
         //film products
-        btnShowFilms.setTvFocusableChange()
-        btnShowFilms.setVidzyClickListener {
-            viewModel.sendClickOnFilmIconHomePage()
-            FilmsActivity.showMoviesActivity(this)
-        }
+        /*        btnShowFilms.setTvFocusableChange()
+                btnShowFilms.setVidzyClickListener {
+                    viewModel.sendClickOnFilmIconHomePage()
+                    FilmsActivity.showMoviesActivity(this)
+                }*/
 
         //downloads
-        btnShowDownloads.setTvFocusableChange()
-        btnShowDownloads.setVidzyClickListener {
+        binding.btnShowDownloads.setTvFocusableChange()
+        binding.btnShowDownloads.setVidzyClickListener {
             viewModel.clickOnDownloadIconHomePage()
-            DownloadVideoActivity.showDownloadActivity(
-                this,
-                DownloadVideoActivity.State.NORMAL_MODE
-            )
+            /*            DownloadVideoActivity.showDownloadActivity(
+                            this,
+                            DownloadVideoActivity.State.NORMAL_MODE
+                        )*/
+            if (!viewModel.isDownloadsPageState())
+                viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
         }
 
-        // favourites products
-        userFavourites.setTvFocusableChange()
-        userFavourites.setVidzyClickListener {
-            GridVideoListActivity.showFavouritesActivity(this)
+        binding.btnShowProfile.setVidzyClickListener {
+            if (!viewModel.isProfilePageState())
+                viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
         }
 
-        // toggle bg song
-        playMute.setTvFocusableChange()
-        playMute.setVidzyClickListener {
-            viewModel.toggleMainIntro()
-        }
-
-        //premium
-        btnShowPremium.setTvFocusableChange()
-        btnShowPremium.setVidzyClickListener {
-            viewModel.clickOnPremiumIconHomePage()
-            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
+        binding.btnShowHome.setVidzyClickListener {
+            if (!viewModel.isHomePageState())
+                viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
         }
 
         //home lists
@@ -142,122 +152,13 @@ class MainActivity : BaseActivity() {
 
     }
 
-    private fun scrollHomeIcons() {
-        try {
-
-            lifecycleScope.launch(Dispatchers.IO) {
-                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.bottom) }
-                delay(1000)
-                iconsScrollView.post { iconsScrollView.smoothScrollTo(0, iconsScrollView.top) }
-            }
-
-        } catch (e: Exception) {
-            e.stackTrace
-        }
-    }
-
     private fun showCollectionActivity() {
         startActivity(Intent(this, CollectionActivity::class.java))
     }
 
     private fun initHomeList() {
-        val layoutManager = LinearLayoutManager(this)
-
-        homeLists.layoutManager = layoutManager
-        homeLists.itemAnimator = DefaultItemAnimator()
-        homeLists.setHasFixedSize(true)
-        homeLists.itemAnimator = null
-        homeLists.itemAnimator?.changeDuration = 0
-        homeLists.setItemViewCacheSize(20)
 
 
-        homeLists.adapter = HomeVideosAdapter(arrayListOf(), onVideoClick = { video ->
-            when {
-                video.isVideo() -> {
-                    viewModel.sendClickOnVideo(video.title, video.type)
-                    SingleVideoActivity.showVideo(this, video)
-                }
-
-                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
-                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
-            }
-        }, onBannerClick = { banner ->
-            // send fire base
-            viewModel.sendClickOnHomeBanner(banner.title)
-            // open deep link
-            handleBannerAction(banner)
-        }, scrolledToEndBannerList = {
-            viewModel.sendHomeBannerEndList()
-        })
-
-        homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-
-                if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                    //send event to firebase
-                    viewModel.sendHomeScreenEndListEvent()
-                }
-            }
-
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                super.onScrollStateChanged(recyclerView, newState)
-                try {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        changeShowMoreButtonState(!recyclerView.canScrollVertically(-1))
-                    }
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }
-        })
-    }
-
-    private fun showNoInternetEmptyState() {
-        homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.loadHomeData()
-            }
-        )
-        homeNoData.show()
-
-    }
-
-    private fun showServerEmptyState() {
-        homeNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.loadHomeData()
-            }
-        )
-        homeNoData.show()
-    }
-
-    private fun hideEmptyState() {
-        homeNoData.hide()
-    }
-
-    private fun changeShowMoreButtonState(show: Boolean) {
-        if (show) {
-            btnShowMore.show()
-        } else {
-            btnShowMore.hide()
-        }
-
-        homeLists.adapter?.let {
-            if (it.itemCount == 0)
-                btnShowMore.hide()
-        }
     }
 
     /**
@@ -266,11 +167,31 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        viewModel.mainPageState.observe(this) { mainPageState ->
+            when (mainPageState) {
+                MainViewModel.MainPageState.HOME -> {
+                    animateSelectedNavIcon(binding.btnShowHome)
+                    showFragment(HomeFragment())
+                }
+
+                MainViewModel.MainPageState.PROFILE -> {
+                    animateSelectedNavIcon(binding.btnShowProfile)
+                    showFragment(HomeFragment())
+                }
+
+                MainViewModel.MainPageState.DOWNLOAD -> {
+                    animateSelectedNavIcon(binding.btnShowDownloads)
+                    showFragment(HomeFragment())
+                }
+            }
+
+        }
+
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
-            }else{
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.show()
+            } else {
+                binding.usageTimerLockView.root.gone()
             }
         }
 
@@ -325,7 +246,9 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            userAvatar.getImageView().loadAvatar(user.avatar)
+            binding.btnShowProfile.layoutParams.width = binding.btnShowHome.width
+            binding.btnShowProfile.layoutParams.height = binding.btnShowHome.height
+            binding.btnShowProfile.loadAvatar(user.avatar)
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -335,43 +258,16 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                setDefaultIconToAvatar()
-                userAvatar.setVidzyClickListener {
+/*            if (notLoggedIn) {
+//                setDefaultIconToAvatar()
+                btnShowProfile.setVidzyClickListener {
                     showLoginActivity(true)
                 }
             } else {
-                userAvatar.setVidzyClickListener {
+                btnShowProfile.setVidzyClickListener {
                     ProfileActivity.showProfile(this)
                 }
-            }
-        }
-
-        viewModel.videoEmptyState.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.None -> hideEmptyState()
-                else -> {
-                    showNoInternetEmptyState()
-                }
-            }
-        }
-
-        // lists
-        viewModel.homeVideos.observe(this) { videoGroups ->
-            homeLists.adapter?.let {
-                (it as HomeVideosAdapter).addAllToPosition(0, videoGroups)
-                scrollToTheTop()
-                if (videoGroups.size > 0)
-                    scrollHomeIcons()
-            }
-        }
-
-        viewModel.videosLoading.observe(this) {
-            homeNoData.hide()
-            homeLoading.changeState(it)
-            if (!it) {
-                homeLists.unFade()
-            }
+            }*/
         }
 
         // show update app dialog
@@ -407,7 +303,14 @@ class MainActivity : BaseActivity() {
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                     if (!link.isNullOrEmpty()) {
                         if (link.contains(DEEPLINK_DOMAIN)) {
-                            handleDeepLink(link, Uri.parse(link))
+                            handleDeepLink(
+                                link,
+                                Uri.parse(link),
+                                onBuyingSubscription = {
+                                    viewModel.extractionDataFromPaymentUri(
+                                        Uri.parse(link)
+                                    )
+                                })
                         } else {
                             openUrlInBrowser(link)
                         }
@@ -419,11 +322,6 @@ class MainActivity : BaseActivity() {
                 })
             }
 
-        }
-
-        // background music
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
         }
 
     }
@@ -440,122 +338,49 @@ class MainActivity : BaseActivity() {
         )
     }
 
-
-    private fun scrollToTheTop() {
-        try {
-            homeLists.post {
-                try {
-                    homeLists.scrollTo(0, 0)
-                    changeShowMoreButtonState(!homeLists.canScrollVertically(-1))
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
-    }
-
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute){
-            playMute.setIcon(R.drawable.ic_mute_bg_song)
-            MusicManager.backgroundMusicIsMute = true
-        }
-        else{
-            playMute.setIcon(R.drawable.ic_play_bg_song)
-            MusicManager.backgroundMusicIsMute = false
-        }
-    }
-
     private fun handleIntentData(intent: Intent?) {
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
+            handleDeepLink(this.toString(), this, onBuyingSubscription = {
+                viewModel.extractionDataFromPaymentUri(it)
+            })
         }
     }
 
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-        when {
-            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
-                var subscriptionId: Long? = null
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                }
+    private fun showFragment(fragment: BaseFragment) {
+        removeSystemUi(window)
+        showFragment(fragment, R.id.homeContentFrame, false)
+    }
 
-                SubscriptionActivity.showSubscription(
-                    this,
-                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
-                    selectedSubscriptionId = subscriptionId
-                )
-            }
+    private fun animateSelectedNavIcon(selectedView: View) {
 
-            link.contains(ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
-            }
+        var selectedViewPosition = 0
 
-            link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                ProfileActivity.showProfile(this)
+        homeIconViewList.forEachIndexed { index, view ->
+            if (view.id != selectedView.id) {
+                view.scaleX = 1f
+                view.scaleY = 1f
+                homeIconBackgroundViewList[index].gone()
+            } else {
+                view.scaleX = 1.1f
+                view.scaleY = 1.1f
+                selectedViewPosition = index
             }
         }
+
+        try {
+            YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
+            homeIconBackgroundViewList[selectedViewPosition].show()
+            YoYo.with(Techniques.ZoomIn).duration(400)
+                .playOn(homeIconBackgroundViewList[selectedViewPosition])
+            //todo , yoyo for background
+        } catch (e: Exception) {
+            Logger.d("${e.message}")
+        }
+
+
     }
+
 
     override fun onResume() {
         super.onResume()
@@ -572,12 +397,6 @@ class MainActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        try {
-            homeLists.scrollTo(0, 0)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
-
     }
 
     override fun onStop() {
@@ -613,22 +432,12 @@ class MainActivity : BaseActivity() {
     }
 
     private fun setDefaultIconToAvatar() {
-        userAvatar.setIcon(R.mipmap.ic_default_avatar)
+//        userAvatar.setIcon(R.mipmap.ic_default_avatar)
     }
 
     override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
 //        super.onSaveInstanceState(outState, outPersistentState)
     }
 
-
-    private fun handleBannerAction(banner: HomeModel) {
-        if (!banner.link.isNullOrEmpty()) {
-            if (banner.link.contains(DEEPLINK_DOMAIN)) {
-                handleDeepLink(banner.link, Uri.parse(banner.link))
-            } else {
-                openUrlInBrowser(banner.link)
-            }
-        }
-    }
 
 }

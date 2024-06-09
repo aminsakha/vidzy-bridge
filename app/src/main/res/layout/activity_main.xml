@@ -9,184 +9,131 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_background" />
+        android:background="@color/primary_color_purple_500"
+        android:scaleType="centerCrop" />
 
-
-    <!--Lists-->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/homeLists"
+    <FrameLayout
+        android:id="@+id/homeContentFrame"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_alignParentLeft="true"
-        android:layout_marginRight="@dimen/home_main_menu_home_recyclerview"
-        android:alpha="0"
-        android:clipToPadding="false"
-        android:descendantFocusability="beforeDescendants"
-        android:focusableInTouchMode="true"
-        android:paddingBottom="@dimen/margin_padding_xxLarge"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/menuShowItemsShadow"/>
 
 
     <!--MainMenu-->
-    <com.gigamole.library.ShadowLayout
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/menuShowItemsShadow"
-        style="@style/ShadowLayout.Left"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintStart_toStartOf="parent">
 
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_side_main_menu"
-            android:paddingLeft="@dimen/margin_padding_normal"
-            android:paddingRight="@dimen/margin_padding_small">
+            app:shapeAppearanceOverlay="@style/HomeCardView"
+            android:paddingBottom="@dimen/margin_padding_xTiny"
+            android:background="@color/primary_color_purple_400">
 
-            <ScrollView
-                android:id="@+id/iconsScrollView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fadeScrollbars="false">
+            <View
+                android:id="@+id/profileSelectedBackground"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/bg_selected_home_bav_bar"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowProfile"
+                app:layout_constraintTop_toTopOf="@id/btnShowProfile"
+                app:layout_constraintBottom_toBottomOf="@id/btnShowProfile"
+                app:layout_constraintRight_toRightOf="@id/btnShowProfile"/>
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/menuShowItems"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:paddingRight="@dimen/margin_padding_tiny">
-
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/userAvatar"
-                        style="@style/ImageButton.MainMenu"
-                        android:layout_marginTop="@dimen/margin_padding_xSmall"
-                        app:ib_icon="@mipmap/ic_default_avatar"
-                        app:layout_constraintBottom_toTopOf="@+id/btnShowPremium"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <com.airbnb.lottie.LottieAnimationView
-                        android:id="@+id/btnShowPremium"
-                        android:layout_width="@dimen/image_button_main_menu_size"
-                        android:layout_height="@dimen/image_button_main_menu_size"
-                        app:lottie_rawRes="@raw/ic_premium"
-                        app:lottie_autoPlay="true"
-                        app:lottie_renderMode="automatic"
-                        android:visibility="visible"
-                        app:lottie_loop="true"
-                        app:lottie_speed="2"
-                        app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/userAvatar" />
+            <View
+                android:id="@+id/homeSelectedBackground"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/bg_selected_home_bav_bar"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowHome"
+                app:layout_constraintTop_toTopOf="@id/btnShowHome"
+                app:layout_constraintBottom_toBottomOf="@id/btnShowHome"
+                app:layout_constraintRight_toRightOf="@id/btnShowHome"/>
 
 
+            <View
+                android:id="@+id/downloadsSelectedBackground"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/bg_selected_home_bav_bar"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowDownloads"
+                app:layout_constraintTop_toTopOf="@id/btnShowDownloads"
+                app:layout_constraintBottom_toBottomOf="@id/btnShowDownloads"
+                app:layout_constraintRight_toRightOf="@id/btnShowDownloads"/>
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowCollection"
-                        style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_collection_main_menu"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnShowProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/ic_profile"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_xTiny"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowPremium" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.White"
+                android:text="پروفایل"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowProfile"
+                app:layout_constraintRight_toRightOf="@id/btnShowProfile"
+                app:layout_constraintTop_toBottomOf="@id/btnShowProfile"/>
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowFilms"
-                        style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_movies_main_menu"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowCollection" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnShowHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/ic_home"
+                app:layout_constraintLeft_toRightOf="@id/btnShowProfile"
+                app:layout_constraintRight_toLeftOf="@id/btnShowDownloads"
+                app:layout_constraintTop_toTopOf="@id/btnShowProfile" />
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowDownloads"
-                        app:ib_icon="@drawable/ic_download"
-                        style="@style/ImageButton.MainMenu"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowFilms" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.White"
+                android:text="خانه"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowHome"
+                app:layout_constraintRight_toRightOf="@id/btnShowHome"
+                app:layout_constraintTop_toBottomOf="@id/btnShowHome"/>
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/btnShowSearchBox"
-                        style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_search"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowDownloads" />
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/userFavourites"
-                        app:ib_icon="@drawable/ic_not_like"
-                        style="@style/ImageButton.MainMenu"
-                        android:visibility="visible"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/btnShowSearchBox" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/btnShowDownloads"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/ic_download"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/btnShowProfile" />
 
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/playMute"
-                        style="@style/ImageButton.MainMenu"
-                        app:ib_icon="@drawable/ic_play_bg_song"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/userFavourites" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </ScrollView>
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.White"
+                android:text="دانلودها"
+                app:layout_constraintLeft_toLeftOf="@id/btnShowDownloads"
+                app:layout_constraintRight_toRightOf="@id/btnShowDownloads"
+                app:layout_constraintTop_toBottomOf="@id/btnShowDownloads"/>
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-    </com.gigamole.library.ShadowLayout>
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/homeLoading"
-            style="@style/LottieLoadingView"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-
-    <!--ShowMore-->
-    <FrameLayout
-        android:id="@+id/btnShowMore"
-        android:layout_width="@dimen/iconSize_xxLarge"
-        android:layout_height="@dimen/iconSize_xxLarge"
-        android:layout_marginBottom="@dimen/margin_padding_small"
-        android:background="@drawable/bg_home_show_more"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/menuShowItemsShadow"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:visibility="visible">
-
-                <com.airbnb.lottie.LottieAnimationView
-                    style="@style/Lottie"
-                    android:layout_width="match_parent"
-                    android:paddingBottom="@dimen/margin_padding_tiny"
-                    app:lottie_rawRes="@raw/anim_show_more" />
-
-    </FrameLayout>
-
-    <ir.vidzy.app.view.widget.FullScreenNoData
-        android:id="@+id/homeNoData"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:alpha="1"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toLeftOf="@id/menuShowItemsShadow"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    </com.google.android.material.card.MaterialCardView>
 
 
     <!--timer locker-->
@@ -194,9 +141,9 @@
         android:id="@+id/usageTimerLockView"
         layout="@layout/activity_base_timer_is_finished"
         android:layout_width="match_parent"
-        android:elevation="@dimen/margin_padding_tiny"
         android:layout_height="match_parent"
-        android:visibility="gone"/>
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

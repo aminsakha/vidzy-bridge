@@ -145,7 +145,15 @@ internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
 internal fun HomePageItem.toDomain(hasSubscription: Boolean): HomeGroup {
     return HomeGroup(
         title,
-        items = homeItems?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
+        items = homeItems?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() },
+        type = when (englishTitle) {
+            "mainPageBanners" -> HomeProductType.Banners
+            "film_products" -> HomeProductType.Films
+            "serial_products" -> HomeProductType.Serials
+            "character_products" -> HomeProductType.Characters
+            else -> HomeProductType.Others
+        }
+    )
 }
 
 internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {

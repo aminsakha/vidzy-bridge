@@ -91,10 +91,10 @@
 
 
     <!--GuidLines-->
-    <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
-    <item name="bottom_guideline_percent" format="float" type="dimen">0.96</item>
-    <item name="left_guideline_percent" format="float" type="dimen">0.04</item>
-    <item name="right_guideline_percent" format="float" type="dimen">0.96</item>
+    <item name="top_guideline_percent" format="float" type="dimen">0.25</item>
+    <item name="bottom_guideline_percent" format="float" type="dimen">0.77</item>
+    <item name="left_guideline_percent" format="float" type="dimen">0.15</item>
+    <item name="right_guideline_percent" format="float" type="dimen">0.85</item>
     <!--    dialog-->
     <item name="dialog_top_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="dialog_bottom_guideline_percent" format="float" type="dimen">0.85</item>
@@ -167,8 +167,8 @@
     <!--    Home-->
     <dimen name="home_icons_size">55dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
-    <dimen name="home_video_list_height">124dp</dimen>
-    <dimen name="home_video_item_width">190dp</dimen>
+    <dimen name="home_video_list_height">85dp</dimen>
+    <dimen name="home_video_item_width">130dp</dimen>
     <dimen name="home_video_list_padding_top">30dp</dimen>
     <dimen name="home_video_row_image_corner_radius">7dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>

@@ -16,10 +16,16 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.MainActivity
+import ir.vidzy.app.view.activity.ProfileActivity
+import ir.vidzy.app.view.activity.SeasonActivity
 import ir.vidzy.app.view.activity.SettingActivity
 import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
+import ir.vidzy.app.view.activity.SingleVideoActivity
+import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +43,18 @@ const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
 const val RQ_SPEECH_REC = 102
+
+const val ACTION_BUY_SUBSCRIPTION = "subscription"
+private const val ACTION_OPEN_FILM = "films"
+private const val ACTION_OPEN_SEASON = "episodes"
+private const val ACTION_OPEN_SERIAL = "seasons"
+private const val ACTION_EDIT_PROFILE = "profile"
+private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+
+private const val REDIRECT_URL_KEY = "redirectUrl"
+
+private const val TOAST_DELAY_TIME: Long = 1000
+private const val DEEPLINK_DOMAIN = "kidzy.land"
 
 
 /**
@@ -228,4 +246,99 @@ fun Activity.initializeUsageTimerLocker(
         finishAffinity()
     }
 
+}
+
+/**
+ * deep link
+ */
+
+fun Activity.handleDeepLink(
+    link: String,
+    dataUri: Uri? = null,
+    onBuyingSubscription: (uri: Uri) -> Unit
+) {
+    when {
+        link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+            var subscriptionId: Long? = null
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                        Logger.e(e)
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    subscriptionId = it.toLong()
+                } catch (e: NumberFormatException) {
+                    Logger.e(e)
+                }
+            }
+
+            SubscriptionActivity.showSubscription(
+                this,
+                redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                selectedSubscriptionId = subscriptionId
+            )
+        }
+
+        link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+            dataUri?.let { onBuyingSubscription(it) }
+        }
+
+        link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    SingleVideoActivity.showVideo(this, it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    SeasonActivity.showSeason(this, seasonId = it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    SeasonActivity.showSerial(this, serialId = it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+            ProfileActivity.showProfile(this)
+        }
+    }
 }

@@ -257,6 +257,11 @@ dependencies {
 
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
 
+
+    //slider
+    implementation deps.indicator
+    implementation deps.slider
+
 }
 
 
