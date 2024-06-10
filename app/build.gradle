@@ -230,6 +230,9 @@ dependencies {
     implementation deps.exo_player
     implementation deps.exo_player_extension
 
+    implementation("com.google.android.exoplayer:exoplayer-core:2.18.7")
+    implementation("com.google.android.exoplayer:exoplayer-hls:2.18.7") // Ensure this is included for HLS support
+
 
     //POD Offline Stream
     implementation deps.pod_offline_stream_core

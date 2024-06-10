@@ -33,7 +33,11 @@ import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
 import com.google.android.exoplayer2.source.MediaSource
+import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
+import com.google.android.exoplayer2.upstream.DataSource
+import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.util.Util
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
@@ -77,6 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.HashMap
 import javax.inject.Inject
 
 
@@ -604,19 +609,24 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
             val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
             val time = it.getLongExtra(PLAYBACK_STORY_REGISTER_START_TIME, 0)
 
-            audioFile?.let { hash ->
-                if (lastHash != hash) {
-                    if (time > 0)
-                        storyRegisterStartTime = time
-
-                    lastHash = hash
-                    addStoryToPlayer(storyType, linkHLS, size, hash)
-                }
+            linkHLS?.let {
+                addHLSLinkToPlayer(linkHLS)
             }
+
+//            audioFile?.let { hash ->
+//                if (lastHash != hash) {
+//                    if (time > 0)
+//                        storyRegisterStartTime = time
+//
+//                    lastHash = hash
+//                    addStoryToPlayer(storyType, linkHLS, size, hash)
+//                }
+//            }
         }
 
         return START_NOT_STICKY
     }
+
 
     private fun startWentBackgroundTimer() {
         countDownTimer?.cancel()
@@ -645,6 +655,33 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         return super.onBind(intent)
     }
 
+    private fun addHLSLinkToPlayer(linkHLS: String) {
+        serviceScope.launch {
+            withContext(Dispatchers.Main) {
+
+                storyPlayer?.apply {
+                    val headersMap = HashMap<String, String>()
+                    headersMap["Authorization"] = "Bearer ${storyRepositoryUseCase.getToken()}"
+
+                    val defaultHttpDataSourceFactory = DefaultHttpDataSource.Factory()
+                    defaultHttpDataSourceFactory.setDefaultRequestProperties(headersMap)
+                    val mediaItem =
+                        MediaItem.fromUri(linkHLS)
+                    val mediaSource =
+                        HlsMediaSource.Factory(defaultHttpDataSourceFactory)
+                            .createMediaSource(mediaItem)
+
+                    setMediaSource(mediaSource)
+
+                    prepare()
+                    playWhenReady = true
+                }
+
+                mediaSession.setCallback(MediaSessionCallback())
+            }
+        }
+    }
+
     private fun addStoryToPlayer(storyType: String?, link: String?, size: Long, hash: String?) {
         if (storyPlayer?.isPlaying == true) {
             sendPlayStoryScreenTimeEvent()
@@ -654,11 +691,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
         if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
             serviceScope.launch {
                 withContext(Dispatchers.Main) {
+
+
                     storyPlayer?.apply {
                         dataSourceManager?.prepareStreaming(
                             FileSetup.Builder().setProgressiveLink(link).setSize(size).build()
                         )
                     }
+
                     mediaSession.setCallback(MediaSessionCallback())
                 }
             }

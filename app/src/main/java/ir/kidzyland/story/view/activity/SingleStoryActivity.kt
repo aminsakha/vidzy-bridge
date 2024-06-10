@@ -829,13 +829,13 @@ class SingleStoryActivity : BaseActivity() {
             it?.let {
                 it.audioFile?.let { audioFile ->
                     MainViewModel.selectedStoryModel = it
-                    playStoryInBackground(
-                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
-                        it.entityId,
-                        audioFile,
-                        null,
-                        0,
-                    )
+//                    playStoryInBackground(
+//                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+//                        it.entityId,
+//                        audioFile,
+//                        null,
+//                        0,
+//                    )
                 }
             }
         }
@@ -947,13 +947,13 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.downloadSizeLiveData.observe(this) { downloadSize ->
 
             viewModel.downloadLinkLiveData.value?.let { downloadLink ->
-                playStoryInBackground(
-                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                    viewModel.storyModel.entityId,
-                    viewModel.storyModel.audioFile,
-                    downloadLink,
-                    downloadSize
-                )
+//                playStoryInBackground(
+//                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+//                    viewModel.storyModel.entityId,
+//                    viewModel.storyModel.audioFile,
+//                    downloadLink,
+//                    downloadSize
+//                )
             }
         }
 

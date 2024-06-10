@@ -320,46 +320,46 @@ class SingleStoryViewModel @Inject constructor(
                 }
             }
 
-            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
-                is Result.Success -> {
-                    getSuggestedStories(storyModel.entityId.toInt())
-                    sendStoryRegisterDurationEvent()
-                    storyIsLoading.value = false
-
-                    result.data.let { streamItem ->
-                        if (TextUtils.isEmpty(streamItem.link)) {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-                            return@launch
-                        }
-                        downloadLinkLiveData.value = streamItem.link
-                        downloadSizeLiveData.value = streamItem.size
-                    }
-                }
-
-                is Result.Error -> {
-                    storyIsLoading.value = false
-                    registerStoryErrorEvent()
-
-                    when (result.error) {
-                        Error.NotFound -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-                        }
-
-                        Error.AccessDenied -> {
-                        }
-
-                        Error.Internet -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-                            registerError.value = true
-                        }
-
-                        else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-                            registerError.value = true
-                        }
-                    }
-                }
-            }
+//            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+//                is Result.Success -> {
+//                    getSuggestedStories(storyModel.entityId.toInt())
+//                    sendStoryRegisterDurationEvent()
+//                    storyIsLoading.value = false
+//
+//                    result.data.let { streamItem ->
+//                        if (TextUtils.isEmpty(streamItem.link)) {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                            return@launch
+//                        }
+//                        downloadLinkLiveData.value = streamItem.link
+//                        downloadSizeLiveData.value = streamItem.size
+//                    }
+//                }
+//
+//                is Result.Error -> {
+//                    storyIsLoading.value = false
+//                    registerStoryErrorEvent()
+//
+//                    when (result.error) {
+//                        Error.NotFound -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+//                        }
+//
+//                        Error.AccessDenied -> {
+//                        }
+//
+//                        Error.Internet -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+//                            registerError.value = true
+//                        }
+//
+//                        else -> {
+//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+//                            registerError.value = true
+//                        }
+//                    }
+//                }
+//            }
         }
     }
 
