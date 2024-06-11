@@ -2,19 +2,21 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/parentView"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/imageView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
         app:srcCompat="@drawable/bg_simple" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/viewHolder"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fitsSystemWindows="true">
+        android:layout_height="match_parent">
 
         <ScrollView
             android:id="@+id/profileScrollView"
@@ -48,12 +50,12 @@
                     android:id="@+id/settingIconBadge"
                     android:layout_width="@dimen/setting_batch_size"
                     android:layout_height="@dimen/setting_batch_size"
-                    android:layout_marginRight="@dimen/margin_padding_xTiny"
                     android:layout_marginTop="@dimen/margin_padding_xTiny"
-                    android:elevation="1dp"
+                    android:layout_marginRight="@dimen/margin_padding_xTiny"
                     android:background="@drawable/circle_icon_batch_"
-                    app:layout_constraintTop_toTopOf="@id/btnSetting"
-                    app:layout_constraintRight_toRightOf="@id/btnSetting"/>
+                    android:elevation="1dp"
+                    app:layout_constraintRight_toRightOf="@id/btnSetting"
+                    app:layout_constraintTop_toTopOf="@id/btnSetting" />
 
                 <ir.vidzy.app.view.widget.ImageButton
                     android:id="@+id/btnSetting"
@@ -143,22 +145,21 @@
                         app:layout_constraintBottom_toBottomOf="@+id/btnBuySubscription"
                         app:layout_constraintLeft_toRightOf="@+id/subscriptionStatus"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription">
-                    </com.gigamole.library.ShadowLayout>
+                        app:layout_constraintTop_toTopOf="@+id/btnBuySubscription"></com.gigamole.library.ShadowLayout>
 
                     <ProgressBar
                         android:id="@+id/subscriptionProgress"
+                        style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="0dp"
                         android:layout_height="0dp"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:progress="100"
+                        android:indeterminate="false"
                         android:padding="@dimen/margin_padding_xTiny"
+                        android:progress="100"
+                        android:progressDrawable="@drawable/circular_progress_bar"
                         app:layout_constraintBottom_toBottomOf="@+id/progressBarrParent"
                         app:layout_constraintLeft_toLeftOf="@+id/progressBarrParent"
                         app:layout_constraintRight_toRightOf="@+id/progressBarrParent"
-                        app:layout_constraintTop_toTopOf="@+id/progressBarrParent"
-                        android:progressDrawable="@drawable/circular_progress_bar"
-                        android:indeterminate="false"/>
+                        app:layout_constraintTop_toTopOf="@+id/progressBarrParent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -259,11 +260,57 @@
         android:id="@+id/btnUpdateProfile"
         style="@style/Button.Primary"
         android:layout_gravity="center_horizontal"
+        android:layout_marginLeft="@dimen/margin_padding_large"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:text="@string/dialog_update_profile_confirm_button"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/btnSettingParent"
+        android:layout_width="200dp"
+        android:layout_height="@dimen/primary_btn_height"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:elevation="2dp"
+        app:cardCornerRadius="@dimen/primary_btn_corner_radius"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_button_purple">
+
+            <TextView
+                android:id="@+id/forParentTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size_xxNormal"
+                android:fontFamily="@font/pelak"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:text="@string/activity_setting_timer_for_parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toRightOf="@id/lockImageView"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/lockImageView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:foregroundGravity="right"
+                app:srcCompat="@drawable/ic_small_lock_white"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/forParentTextView"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
 
 
     <!--Support-->
@@ -271,6 +318,7 @@
         android:id="@+id/supportBtn"
         style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_margin="@dimen/margin_padding_small"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
@@ -288,8 +336,8 @@
         android:id="@+id/usageTimerLockView"
         layout="@layout/activity_base_timer_is_finished"
         android:layout_width="match_parent"
-        android:elevation="@dimen/margin_padding_tiny"
         android:layout_height="match_parent"
-        android:visibility="gone"/>
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

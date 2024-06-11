@@ -8,11 +8,14 @@ import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityProfileBinding
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -26,26 +29,6 @@ import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.dialog.AvatarsDialog
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_profile.ageRangeList
-import kotlinx.android.synthetic.main.activity_profile.btnBack
-import kotlinx.android.synthetic.main.activity_profile.btnBuySubscription
-import kotlinx.android.synthetic.main.activity_profile.btnLogout
-import kotlinx.android.synthetic.main.activity_profile.btnSetting
-import kotlinx.android.synthetic.main.activity_profile.btnUpdateProfile
-import kotlinx.android.synthetic.main.activity_profile.editAvatar
-import kotlinx.android.synthetic.main.activity_profile.edtUsername
-import kotlinx.android.synthetic.main.activity_profile.leftArrow
-import kotlinx.android.synthetic.main.activity_profile.progressBarrParent
-import kotlinx.android.synthetic.main.activity_profile.rightArrow
-import kotlinx.android.synthetic.main.activity_profile.settingIconBadge
-import kotlinx.android.synthetic.main.activity_profile.subscriptionProgress
-import kotlinx.android.synthetic.main.activity_profile.subscriptionStatus
-import kotlinx.android.synthetic.main.activity_profile.supportBtn
-import kotlinx.android.synthetic.main.activity_profile.supportImage
-import kotlinx.android.synthetic.main.activity_profile.userAvatar
 
 
 @AndroidEntryPoint
@@ -59,19 +42,59 @@ class ProfileActivity : BaseActivity() {
 
     }
 
+    // A/B test flag
+    private val isButtonState = BuildConfig.FLAVOR == "myket"
+
+    private lateinit var binding: ActivityProfileBinding
+
     private val viewModel: ProfileViewModel by viewModels()
     private var avatarsDialog: DialogFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_profile)
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         initViews()
         initObservers()
     }
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        viewModel.enterProfilePage()
+
+        // A/B test
+        if (isButtonState) {
+            binding.btnSetting.gone()
+            binding.settingIconBadge.gone()
+            binding.btnSettingParent?.show()
+        } else {
+            binding.btnSetting.show()
+            binding.btnSettingParent?.gone()
+
+
+            val constraintLayout = findViewById<ConstraintLayout>(R.id.parentView)
+            val constraintSet = ConstraintSet()
+            constraintSet.clone(constraintLayout)
+            constraintSet.connect(
+                R.id.btnUpdateProfile,
+                ConstraintSet.RIGHT,
+                R.id.parentView,
+                ConstraintSet.RIGHT,
+                0
+            )
+            constraintSet.connect(
+                R.id.btnUpdateProfile,
+                ConstraintSet.LEFT,
+                R.id.btnUpdateProfile,
+                ConstraintSet.LEFT,
+                0
+            )
+            constraintSet.applyTo(constraintLayout);
+
+        }
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -83,19 +106,20 @@ class ProfileActivity : BaseActivity() {
 
         //setting icon badge
         if (viewModel.settingIconIsClicked())
-            settingIconBadge.gone()
+            binding.settingIconBadge.gone()
         else
-            settingIconBadge.show()
+            if (!isButtonState)
+                binding.settingIconBadge.show()
 
 
 
-        edtUsername.setTvFocusableChange()
-        edtUsername.setOnFocusChangeListener { v, hasFocus ->
+        binding.edtUsername.setTvFocusableChange()
+        binding.edtUsername.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus)
-                edtUsername.showSoftKey(this)
+                binding.edtUsername.showSoftKey(this)
         }
-        edtUsername.showSoftInputOnFocus = true
-        edtUsername.addTextChangedListener(object : TextWatcher {
+        binding.edtUsername.showSoftInputOnFocus = true
+        binding.edtUsername.addTextChangedListener(object : TextWatcher {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
                 viewModel.setNewName(s.toString())
             }
@@ -110,8 +134,8 @@ class ProfileActivity : BaseActivity() {
         })
 
         //click listeners
-        btnUpdateProfile.setTvFocusableChange()
-        btnUpdateProfile.setVidzyClickListener {
+        binding.btnUpdateProfile.setTvFocusableChange()
+        binding.btnUpdateProfile.setVidzyClickListener {
             viewModel.updateProfile(
                 getString(
                     R.string.profile_updated_successfully,
@@ -120,36 +144,41 @@ class ProfileActivity : BaseActivity() {
             )
         }
 
-        editAvatar.setTvFocusableChange()
-        editAvatar.setVidzyClickListener { showAvatarsDialog() }
+        binding.editAvatar.setTvFocusableChange()
+        binding.editAvatar.setVidzyClickListener { showAvatarsDialog() }
 
-        btnBuySubscription.setTvFocusableChange()
-        btnBuySubscription.setVidzyClickListener {
+        binding.btnBuySubscription.setTvFocusableChange()
+        binding.btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
-        btnLogout.setTvFocusableChange()
-        btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
+        binding.btnLogout.setTvFocusableChange()
+        binding.btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
-        btnBack.setTvFocusableChange()
-        btnBack.setVidzyClickListener { onBackPressed() }
+        binding.btnBack.setTvFocusableChange()
+        binding.btnBack.setVidzyClickListener { onBackPressed() }
 
 
 
-        supportBtn.setTvFocusableChange()
-        supportBtn.gone()
-        supportImage.gone()
-        supportBtn.setVidzyClickListener {
+        binding.supportBtn.setTvFocusableChange()
+        binding.supportBtn.gone()
+        binding.supportImage.gone()
+        binding.supportBtn.setVidzyClickListener {
             DialogManager.showSupportDialog(this) {
                 this.callToNumber(viewModel.getSupportNumber())
             }
         }
 
-        btnSetting.setTvFocusableChange()
-        btnSetting.setVidzyClickListener {
+        binding.btnSetting.setTvFocusableChange()
+        binding.btnSetting.setVidzyClickListener {
             viewModel.setSettingIconIsClicked()
             viewModel.sendClickOnSetting()
+            SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
+        }
+
+        binding.btnSettingParent.setVidzyClickListener {
+            viewModel.sendClickOnSettingParent()
             SettingActivity.showSettingActivity(this, SettingActivity.SETTING_TYPE_WITH_PASS)
         }
 
@@ -158,37 +187,38 @@ class ProfileActivity : BaseActivity() {
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
-            subscriptionProgress.show()
-            subscriptionProgress.isIndeterminate = false;
+            binding.subscriptionProgress.show()
+            binding.subscriptionProgress.isIndeterminate = false;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                subscriptionProgress.setProgress(
+                binding.subscriptionProgress.setProgress(
                     100 - viewModel.getSubscriptionPlanPercentage(),
                     true
                 )
             } else {
-                subscriptionProgress.progress = 100 - viewModel.getSubscriptionPlanPercentage()
+                binding.subscriptionProgress.progress =
+                    100 - viewModel.getSubscriptionPlanPercentage()
             }
-            subscriptionStatus.text = timeLeft(
+            binding.subscriptionStatus.text = timeLeft(
                 (timeEnd - System.currentTimeMillis()) / 1000
             )
-            btnBuySubscription.gone()
+            binding.btnBuySubscription.gone()
         } else {
-            subscriptionStatus.text = getString(R.string.profile_you_have_subscription)
-            btnBuySubscription.gone()
+            binding.subscriptionStatus.text = getString(R.string.profile_you_have_subscription)
+            binding.btnBuySubscription.gone()
         }
     }
 
     private fun setUserData() {
         // set current name and avatar
         if (!TextUtils.isEmpty(viewModel.getUserName(this)))
-            edtUsername.setText(viewModel.getUserName(this))
-        userAvatar.loadAvatar(viewModel.getUserAvatar())
+            binding.edtUsername.setText(viewModel.getUserName(this))
+        binding.userAvatar.loadAvatar(viewModel.getUserAvatar())
 
         if (viewModel.getUserAge() > 0) {
-            ageRangeList.adapter?.let {
+            binding.ageRangeList.adapter?.let {
                 val index = (it as AgeRangeAdapter).setCurrentAge(viewModel.getUserAge())
                 if (index >= 0)
-                    ageRangeList.layoutManager?.scrollToPosition(index)
+                    binding.ageRangeList.layoutManager?.scrollToPosition(index)
             }
         }
     }
@@ -223,25 +253,25 @@ class ProfileActivity : BaseActivity() {
      * Age range
      */
     private fun initAgeRange() {
-        ageRangeList.layoutManager =
+        binding.ageRangeList.layoutManager =
             LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-        ageRangeList.itemAnimator = null
+        binding.ageRangeList.itemAnimator = null
         val ageRangeAdapter =
             AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { newAge ->
                 viewModel.setNewAge(newAge)
             }
-        ageRangeList.adapter = ageRangeAdapter
+        binding.ageRangeList.adapter = ageRangeAdapter
 
-        rightArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+        binding.rightArrow.setOnClickListener {
+            val linearLayoutManager = (binding.ageRangeList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findLastCompletelyVisibleItemPosition() < ageRangeAdapter.itemCount - 1) {
                 linearLayoutManager.scrollToPosition(
                     linearLayoutManager.findLastCompletelyVisibleItemPosition() + 1
                 )
             }
         }
-        leftArrow.setOnClickListener {
-            val linearLayoutManager = (ageRangeList.layoutManager as LinearLayoutManager)
+        binding.leftArrow.setOnClickListener {
+            val linearLayoutManager = (binding.ageRangeList.layoutManager as LinearLayoutManager)
             if (linearLayoutManager.findFirstCompletelyVisibleItemPosition() > 0) {
                 linearLayoutManager.scrollToPosition(
                     linearLayoutManager.findFirstCompletelyVisibleItemPosition() - 1
@@ -263,17 +293,17 @@ class ProfileActivity : BaseActivity() {
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
+                binding.usageTimerLockView.root.show()
             } else {
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.gone()
             }
         }
 
         viewModel.newProfile.observe(this) {
             if (viewModel.isThereChange()) {
-                btnUpdateProfile.show()
+                binding.btnUpdateProfile.show()
             } else {
-                btnUpdateProfile.gone()
+                binding.btnUpdateProfile.gone()
             }
         }
 
@@ -281,10 +311,11 @@ class ProfileActivity : BaseActivity() {
             if (viewModel.hasSubscription()) {
                 changeSubscriptionStatus(timeEnd)
             } else {
-                subscriptionStatus.text = getString(R.string.dialog_update_profile_no_subscription)
-                btnBuySubscription.show()
-                subscriptionProgress.gone()
-                progressBarrParent.gone()
+                binding.subscriptionStatus.text =
+                    getString(R.string.dialog_update_profile_no_subscription)
+                binding.btnBuySubscription.show()
+                binding.subscriptionProgress.gone()
+                binding.progressBarrParent.gone()
             }
         }
 
