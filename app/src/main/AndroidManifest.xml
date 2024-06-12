@@ -55,14 +55,6 @@
             android:screenOrientation="landscape"></activity>
 
         <activity
-            android:name=".view.activity.DownloadVideoActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" /> <!-- support very long phone -->
-        <meta-data
-            android:name="android.max_aspect"
-            android:value="2.1" />
-
-        <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
             android:screenOrientation="portrait"

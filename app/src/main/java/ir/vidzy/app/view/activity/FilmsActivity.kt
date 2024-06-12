@@ -271,10 +271,7 @@ class FilmsActivity : BaseActivity() {
             DialogManager.showOfflineDialog(
                 this,
                 onDownloadsAction = {
-                    DownloadVideoActivity.showDownloadActivity(
-                        this,
-                        DownloadVideoActivity.State.OFFLINE_MODE
-                    )
+                    MainActivity.showDownloadPage(this)
                 },
                 onTryAgainAction = {
                     viewModel.getAllFilms("")
@@ -298,7 +295,7 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.films.observe(this) { films ->
-            if (films.size > 0)
+            if (films.isNotEmpty())
                 binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
         }
 

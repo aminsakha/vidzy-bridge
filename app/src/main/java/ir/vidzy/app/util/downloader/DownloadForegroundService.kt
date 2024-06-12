@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
-import android.text.TextUtils
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.PRIORITY_MAX
@@ -29,7 +28,6 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.notification.FirebaseMessagingService
 import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
@@ -38,8 +36,9 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.extension.createImageUrlFromHash
 import ir.vidzy.app.util.extension.startDownloadService
-import ir.vidzy.app.view.activity.DownloadVideoActivity
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -106,7 +105,8 @@ class DownloadForegroundService : Service(), FetchListener {
 
         notificationBuilder.setOnlyAlertOnce(true)
         notificationBuilder.setOngoing(true)
-        val intent = Intent(this, DownloadVideoActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java)
+        intent.putExtra(MainActivity.PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
         intent.flags = FLAG_ACTIVITY_NEW_TASK
         intent.flags = FLAG_ACTIVITY_CLEAR_TASK
         val pendingIntentFlag =

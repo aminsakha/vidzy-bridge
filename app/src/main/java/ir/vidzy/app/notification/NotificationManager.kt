@@ -15,8 +15,10 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.view.activity.DownloadVideoActivity
+import ir.vidzy.app.view.activity.DownloadVideoFragment
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SplashActivity
+import ir.vidzy.app.viewmodel.MainViewModel
 
 object NotificationManager {
 
@@ -113,7 +115,8 @@ object NotificationManager {
     ) {
         createNotificationChannel(context)
 
-        val intent = Intent(context, DownloadVideoActivity::class.java)
+        val intent = Intent(context, MainActivity::class.java)
+        intent.putExtra(MainActivity.PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
         val pendingIntentFlag =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                 PendingIntent.FLAG_IMMUTABLE

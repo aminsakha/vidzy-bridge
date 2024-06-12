@@ -86,7 +86,7 @@ class CollectionActivity : BaseActivity() {
 
     override fun onBackPressed() {
 
-        if (selectedAgeRange!=AgeRange.NONE){
+        if (selectedAgeRange != AgeRange.NONE) {
             selectedAgeRange = AgeRange.NONE
             collectionAdapter.clear()
             collectionAdapter.addAll(collectionItems)
@@ -385,10 +385,7 @@ class CollectionActivity : BaseActivity() {
                 DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
-                        DownloadVideoActivity.showDownloadActivity(
-                            this,
-                            DownloadVideoActivity.State.OFFLINE_MODE
-                        )
+                        MainActivity.showDownloadPage(this)
                     },
                     onTryAgainAction = {
                         viewModel.getAllSerials()

@@ -153,10 +153,7 @@ class GridVideoListActivity : BaseActivity() {
             DialogManager.showOfflineDialog(
                 this,
                 onDownloadsAction = {
-                    DownloadVideoActivity.showDownloadActivity(
-                        this,
-                        DownloadVideoActivity.State.OFFLINE_MODE
-                    )
+                    MainActivity.showDownloadPage(this)
                 },
                 onTryAgainAction = {
                     viewModel.getVideoList()

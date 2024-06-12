@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.activity
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -53,6 +54,15 @@ class MainActivity : BaseActivity() {
 
         private const val TOAST_DELAY_TIME: Long = 1000
         private const val DEEPLINK_DOMAIN = "kidzy.land"
+
+        const val PAGE_STATE_KEY = "page_state_key"
+
+
+        fun showDownloadPage(context: Context) {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
+            context.startActivity(intent)
+        }
 
     }
 
@@ -129,10 +139,6 @@ class MainActivity : BaseActivity() {
         binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
             viewModel.clickOnDownloadIconHomePage()
-            /*            DownloadVideoActivity.showDownloadActivity(
-                            this,
-                            DownloadVideoActivity.State.NORMAL_MODE
-                        )*/
             if (!viewModel.isDownloadsPageState())
                 viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
         }
@@ -181,7 +187,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
-                    showFragment(HomeFragment())
+                    showFragment(DownloadVideoFragment())
                 }
             }
 
@@ -218,10 +224,7 @@ class MainActivity : BaseActivity() {
                 DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
-                        DownloadVideoActivity.showDownloadActivity(
-                            this,
-                            DownloadVideoActivity.State.OFFLINE_MODE
-                        )
+                        viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
                     },
                     onTryAgainAction = {
                         viewModel.loadHomeData()
@@ -339,6 +342,26 @@ class MainActivity : BaseActivity() {
     }
 
     private fun handleIntentData(intent: Intent?) {
+
+        intent?.extras?.let {
+            if (it.containsKey(PAGE_STATE_KEY)) {
+                when (it.get(PAGE_STATE_KEY)) {
+                    MainViewModel.MainPageState.DOWNLOAD -> {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+                    }
+
+                    MainViewModel.MainPageState.PROFILE -> {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+                    }
+
+                    else -> {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+                    }
+                }
+            }
+        }
+
+
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this, onBuyingSubscription = {

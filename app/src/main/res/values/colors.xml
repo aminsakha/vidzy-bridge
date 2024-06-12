@@ -73,7 +73,7 @@
 
 
     <!--  Download Activity  -->
-    <color name="download_item_bg">#8A1AFB</color>
+    <color name="download_item_bg">#FFFFFF</color>
     <color name="download_progress_color">#36A9E1</color>
 
     <!--*** Default material pallet ****-->
@@ -96,6 +96,10 @@
     <color name="white_transparent_30">#4DFFFFFF</color>
     <color name="white_transparent_20">#33FFFFFF</color>
     <color name="white_transparent_10">#1AFFFFFF</color>
+
+    <!--Purple Transparent-->
+    <color name="purple_transparent_40">#996126C1</color>
+
 
     <!--Gray-->
     <color name="gray900">#212121</color>
@@ -228,7 +232,9 @@
     <!--design language-->
     <color name="primary_color_purple_500">#6126C1</color>
     <color name="primary_color_purple_600">#491D91</color>
+    <color name="primary_color_purple_700">#311361</color>
     <color name="primary_color_purple_400">#7437D8</color>
+    <color name="primary_color_purple_200">#A37AE5</color>
     <color name="primary_color_purple_25">#E8DEF8</color>
     <color name="primary_color_blue_500">#302FED</color>
     <color name="secondary_color_yellow_500">#FFC738</color>
@@ -236,6 +242,8 @@
     <color name="color_white_25_percent">#E8DEF8</color>
     <color name="primary_color_purple_800">#180930</color>
     <color name="color_error_red">#F04438</color>
+
+
 
 
 
