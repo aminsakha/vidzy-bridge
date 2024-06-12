@@ -546,8 +546,12 @@ class SingleVideoActivity : BaseActivity() {
                     DialogManager.showEndEpisodeOrMovieFreemiumDialog(
                         this,
                         finishedFreemiumStatus,
-                        onActionClicked = { Intent(this, CollectionActivity::class.java) },
+                        onActionClicked = {
+                            viewModel.clickOnCollectionFreemiumDialog()
+                            Intent(this, CollectionActivity::class.java)
+                        },
                         onBuyingSubscriptionClicked = {
+                            viewModel.clickOnBuySubFreemiumDialogFilmFinished()
                             SubscriptionActivity.showSubscription(
                                 this,
                                 BuildConfig.PAYMENT_REDIRECT_URL
@@ -560,8 +564,11 @@ class SingleVideoActivity : BaseActivity() {
                     DialogManager.showEndEpisodeOrMovieFreemiumDialog(
                         this,
                         finishedFreemiumStatus,
-                        onActionClicked = { FilmsActivity.showMoviesActivity(this) },
+                        onActionClicked = {
+                            viewModel.clickOnFilmFreemiumDialog()
+                            FilmsActivity.showMoviesActivity(this) },
                         onBuyingSubscriptionClicked = {
+                            viewModel.clickOnBuySubFreemiumDialogEpisodeFinished()
                             SubscriptionActivity.showSubscription(
                                 this,
                                 BuildConfig.PAYMENT_REDIRECT_URL

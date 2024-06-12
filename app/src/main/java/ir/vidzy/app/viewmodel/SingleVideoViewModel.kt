@@ -814,6 +814,22 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.clickOnPlayButtonEvent(videoModel.title)
     }
 
+    fun clickOnCollectionFreemiumDialog() {
+        eventManager.clickOnCollectionFreemiumDialog()
+    }
+
+    fun clickOnBuySubFreemiumDialogFilmFinished() {
+        eventManager.clickOnBuySubFreemiumDialogFilmFinished()
+    }
+
+    fun clickOnFilmFreemiumDialog() {
+        eventManager.clickOnFilmFreemiumDialog()
+    }
+
+    fun clickOnBuySubFreemiumDialogEpisodeFinished() {
+        eventManager.clickOnBuySubFreemiumDialogEpisodeFinished()
+    }
+
 
     fun releaseExo() {
         hlsVideoPlayer?.release()

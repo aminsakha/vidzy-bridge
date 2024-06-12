@@ -338,6 +338,7 @@ class MainActivity : BaseActivity() {
             if (notLoggedIn) {
                 setDefaultIconToAvatar()
                 userAvatar.setVidzyClickListener {
+                    viewModel.clickOnProfileIconHomePage()
                     showLoginActivity(true)
                 }
             } else {

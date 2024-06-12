@@ -70,6 +70,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "click_on_premium_icon_home_page"
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE =
             "click_on_download_icon_home_page"
+        private const val FIREBASE_CLICK_ON_PROFILE_ICON_HOME_PAGE =
+            "click_on_profile_icon_home_page"
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE =
             "click_on_download_icon_single_page"
         private const val FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE =
@@ -121,10 +123,20 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_DOWNLOAD_COMPLETE = "download_complete"
         private const val FIREBASE_SUCCESS_OTP_EVENT = "success_confirm_otp"
         private const val FIREBASE_GET_CHILDREN = "success_get_children"
+        private const val FIREBASE_ENTER_PROFILE_PAGE = "enter_profile_page"
+        private const val FIREBASE_CLICK_ON_COLLECTION_FREEMIUM_DIALOG =
+            "click_on_collection_freemium_dialog"
+        private const val FIREBASE_CLICK_ON_FILM_FREEMIUM_DIALOG = "click_on_film_freemium_dialog"
+        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_EPISODE_FREEMIUM_DIALOG =
+            "click_buy_sub_finish_ep_freemium_dlg"
+        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_FILM_FREEMIUM_DIALOG =
+            "click_buy_sub_finish_film_freemium_dlg"
 
         //setting
         private const val FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE =
             "click_on_setting_icon_profile_page"
+        private const val FIREBASE_CLICK_ON_PARENT_SETTING_ICON_PROFILE_PAGE =
+            "click_parent_setting_icn_profile_page"
         private const val FIREBASE_SHOW_ENTER_PASS_DIALOG =
             "show_enter_pass_dialog"
         private const val FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE =
@@ -180,6 +192,32 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
     }
 
+
+    fun enterProfilePage() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_forget_password_setting_page")
+        sendFirebaseEvent(FIREBASE_ENTER_PROFILE_PAGE)
+    }
+
+    fun clickOnCollectionFreemiumDialog() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_collection_freemium_dialog")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_COLLECTION_FREEMIUM_DIALOG)
+    }
+
+
+    fun clickOnBuySubFreemiumDialogFilmFinished() {
+        ir.kidzy.logger.Logger.d("Events", "click_buy_sub_finish_film_freemium_dlg")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_FILM_FREEMIUM_DIALOG)
+    }
+
+    fun clickOnFilmFreemiumDialog() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_film_freemium_dialog")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_FILM_FREEMIUM_DIALOG)
+    }
+
+    fun clickOnBuySubFreemiumDialogEpisodeFinished() {
+        ir.kidzy.logger.Logger.d("Events", "click_buy_sub_finish_ep_freemium_dlg")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_EPISODE_FREEMIUM_DIALOG)
+    }
 
     fun clickOnForgetPassword() {
         ir.kidzy.logger.Logger.d("Events", "click_on_forget_password_setting_page")
@@ -269,6 +307,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun clickOnSettingIconProfilePage() {
         ir.kidzy.logger.Logger.d("Events", "click_on_setting_icon_profile_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE)
+    }
+
+    fun clickOnParentSettingIconProfilePage() {
+        ir.kidzy.logger.Logger.d("Events", "click_parent_setting_icn_profile_page")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PARENT_SETTING_ICON_PROFILE_PAGE)
     }
 
     fun sendDownloadStart(title: String) {
@@ -463,6 +506,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun clickOnDownloadIconHomePage() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE)
+    }
+
+    fun clickOnProfileIconHomePage() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_PROFILE_ICON_HOME_PAGE)
     }
 
     fun homeScreenEndList() {
