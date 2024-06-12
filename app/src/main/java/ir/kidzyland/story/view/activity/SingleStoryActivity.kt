@@ -829,13 +829,13 @@ class SingleStoryActivity : BaseActivity() {
             it?.let {
                 it.audioFile?.let { audioFile ->
                     MainViewModel.selectedStoryModel = it
-//                    playStoryInBackground(
-//                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
-//                        it.entityId,
-//                        audioFile,
-//                        null,
-//                        0,
-//                    )
+                    playStoryInBackground(
+                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                        it.entityId,
+                        audioFile,
+                        null,
+                        0,
+                    )
                 }
             }
         }
@@ -1088,6 +1088,7 @@ class SingleStoryActivity : BaseActivity() {
 
                     currentPlayerPosition = (mediaController.playbackState.position / 1000).toInt()
                     Log.d("PLAYS_TATE", "currentPlayerPosition: $currentPlayerPosition ")
+                    Log.d("PLAYS_TATE", "mediaController.playbackState: ${mediaController.playbackState} ")
 
                     if (!durationIsSet) {
                         Log.d("PLAYS_TATE", "duration: $durationIsSet ")

@@ -35,8 +35,6 @@ import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
-import com.google.android.exoplayer2.upstream.DataSource
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.util.Util
 import dagger.hilt.android.AndroidEntryPoint
@@ -81,7 +79,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.HashMap
 import javax.inject.Inject
 
 
@@ -656,6 +653,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
     }
 
     private fun addHLSLinkToPlayer(linkHLS: String) {
+
+        if (storyPlayer?.isPlaying == true) {
+            sendPlayStoryScreenTimeEvent()
+        }
+        startPlayingTime = System.currentTimeMillis()
+
         serviceScope.launch {
             withContext(Dispatchers.Main) {
 
@@ -675,11 +678,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat(), EventListenerImp {
 
                     prepare()
                     playWhenReady = true
+                    mediaSessionConnector?.setPlayer(storyPlayer)
                 }
 
                 mediaSession.setCallback(MediaSessionCallback())
             }
         }
+        addOneToGuestPlayedStory()
     }
 
     private fun addStoryToPlayer(storyType: String?, link: String?, size: Long, hash: String?) {
