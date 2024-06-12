@@ -1,29 +1,24 @@
 package ir.vidzy.app.view.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowHomeVideosBinding
 import ir.vidzy.app.mappers.toCharacter
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.mappers.toVideoModel
 import ir.vidzy.app.model.HomeGroupModel
-import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.domain.model.ProductType
-import kotlinx.android.synthetic.main.activity_main.*
 
 
 class HomeVideosAdapter(
     objects: MutableList<HomeGroupModel>,
     val onVideoClick: (VideoModel) -> Unit,
     val onCharacterClick: (String) -> Unit,
-    val onMoreItemClick: (String) -> Unit,
+    val onMoreItemClick: (HomeGroupModel) -> Unit,
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
 
@@ -52,11 +47,11 @@ class HomeVideosAdapter(
                 binding.executePendingBindings()
 
                 binding.moreItemsIcon.setVidzyClickListener {
-                    onMoreItemClick(videoGroupModel.title)
+                    onMoreItemClick(videoGroupModel)
                 }
 
                 binding.moreItemsTextView.setVidzyClickListener {
-                    onMoreItemClick(videoGroupModel.title)
+                    onMoreItemClick(videoGroupModel)
                 }
 
                 binding.videoList.apply {

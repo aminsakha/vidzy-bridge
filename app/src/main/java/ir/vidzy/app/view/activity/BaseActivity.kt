@@ -13,22 +13,13 @@ import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
-import ir.vidzy.app.viewmodel.CollectionViewModel
-import ir.vidzy.app.viewmodel.SettingViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import kotlin.system.exitProcess
 
 open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {

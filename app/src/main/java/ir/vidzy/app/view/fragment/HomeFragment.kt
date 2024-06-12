@@ -273,10 +273,10 @@ class HomeFragment : BaseFragment() {
                     )
                 }
             }, onMoreItemClick = {
-                if (it == "عناوین سینمایی")
+                if (it.isFilmGroup())
                     FilmsActivity.showMoviesActivity(requireActivity())
 
-                if (it == "عناوین مجموعه ها")
+                if (it.isSerialGroup())
                     CollectionActivity.showCollectionActivity(requireActivity())
             }, onCharacterClick = {
                 // got to character page

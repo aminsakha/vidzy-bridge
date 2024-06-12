@@ -52,6 +52,12 @@ data class HomeGroupModel(
 
     fun isFilmOrSerialGroup(): Boolean =
         type == HomeProductType.Films || type == HomeProductType.Serials
+
+    fun isFilmGroup() = type == HomeProductType.Films
+
+    fun isSerialGroup() = type == HomeProductType.Serials
+
+
 }
 
 
