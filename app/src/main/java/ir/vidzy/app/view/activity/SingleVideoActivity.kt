@@ -539,6 +539,39 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
+
+        viewModel.finishedFreemiumStatus.observe(this) { finishedFreemiumStatus ->
+            when (finishedFreemiumStatus) {
+                SingleVideoViewModel.FinishedFreemiumState.FINISHED_MOVIE -> {
+                    DialogManager.showEndEpisodeOrMovieFreemiumDialog(
+                        this,
+                        finishedFreemiumStatus,
+                        onActionClicked = { Intent(this, CollectionActivity::class.java) },
+                        onBuyingSubscriptionClicked = {
+                            SubscriptionActivity.showSubscription(
+                                this,
+                                BuildConfig.PAYMENT_REDIRECT_URL
+                            )
+                        },
+                        onCloseClicked = {})
+                }
+
+                SingleVideoViewModel.FinishedFreemiumState.FINISHED_EPISODE -> {
+                    DialogManager.showEndEpisodeOrMovieFreemiumDialog(
+                        this,
+                        finishedFreemiumStatus,
+                        onActionClicked = { FilmsActivity.showMoviesActivity(this) },
+                        onBuyingSubscriptionClicked = {
+                            SubscriptionActivity.showSubscription(
+                                this,
+                                BuildConfig.PAYMENT_REDIRECT_URL
+                            )
+                        },
+                        onCloseClicked = {})
+                }
+            }
+        }
+
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
                 if (it.isNotEmpty()) {
@@ -745,7 +778,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-                videoTitle.text = newTitle
+            videoTitle.text = newTitle
         }
 
         viewModel.fullscreenStateChanged.observe(this) {

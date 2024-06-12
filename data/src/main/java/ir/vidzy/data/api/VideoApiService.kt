@@ -163,6 +163,17 @@ interface VideoApiService {
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItem>
 
+    @UseGuestToken
+    @NeedAuthentication
+    @GET("api/stream/registerHLS/v4")
+    suspend fun registerHlsVideoV4(
+        @Query("entityId") entityId: Long,
+        @Query("videoQuality") quality: String,
+        @Query("marketType") marketType: String,
+        @Query("progressive") progressive: Boolean = false,
+        @Query("security") security: Boolean = false,
+    ): GenericResponse<StreamItem>
+
 
     @UseGuestToken
     @NeedAuthentication

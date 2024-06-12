@@ -228,7 +228,7 @@ class VideoDataSource @Inject constructor(
         flavor: String,
     ): Result<Stream> {
         return when (val response =
-            videoApiService.registerHlsVideo(videoId, getDefaultQuality(), flavor)) {
+            videoApiService.registerHlsVideoV4(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
@@ -250,6 +250,8 @@ class VideoDataSource @Inject constructor(
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
                     HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    427 -> Result.Error(Error.FinishedMovieFreemium)
+                    428 -> Result.Error(Error.FinishedEpisodeFreemium)
                     else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
             }
