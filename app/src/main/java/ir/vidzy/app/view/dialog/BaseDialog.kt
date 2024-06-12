@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.dialog
 
 import android.content.Context
+import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -10,6 +11,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
 import ir.vidzy.app.util.removeSystemUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -18,6 +20,10 @@ import java.util.logging.Logger
 open class BaseDialog : DialogFragment() {
 
     var myWindow: Window? = null
+
+
+    private var mBlurEngine: BlurDialogEngine? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,6 +49,20 @@ open class BaseDialog : DialogFragment() {
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        mBlurEngine = BlurDialogEngine(activity)
+        mBlurEngine?.apply {
+            setBlurRadius(3)
+            setDownScaleFactor(3f)
+            debug(false)
+            setBlurActionBar(true)
+            setUseRenderScript(true)
+        }
+    }
+
     override fun onAttach(context: Context) {
         super.onAttach(context)
         myWindow = activity?.window
@@ -60,6 +80,11 @@ open class BaseDialog : DialogFragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mBlurEngine?.onResume(getRetainInstance());
     }
 
     override fun onStart() {
@@ -103,10 +128,18 @@ open class BaseDialog : DialogFragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        mBlurEngine?.onDetach();
 
         myWindow?.let {
             removeSystemUi(it)
         }
         super.onDestroy()
+    }
+
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+
+        mBlurEngine?.onDismiss()
     }
 }

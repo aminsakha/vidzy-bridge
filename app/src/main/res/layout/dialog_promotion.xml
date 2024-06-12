@@ -6,8 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    tools:alpha="1"
-    android:background="@color/dialog_back_color">
+    tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
@@ -29,12 +28,10 @@
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:padding="@dimen/dialog_stroke_width"
         app:layout_constraintTop_toTopOf="@+id/topGuideline"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        android:background="@drawable/bg_dialogs">
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline">
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/dataLoading"
@@ -49,13 +46,11 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnClose"
-        style="@style/ImageButton"
-        android:paddingTop="@dimen/margin_padding_xNormal"
-        app:layout_constraintTop_toTopOf="@+id/promotionContent"
-        app:layout_constraintBottom_toTopOf="@+id/promotionContent"
-        app:layout_constraintStart_toEndOf="@+id/promotionContent"
-        app:layout_constraintEnd_toEndOf="@+id/promotionContent"
-        app:ib_icon="@drawable/ic_close"/>
+        style="@style/ImageButton.Small"
+        android:padding="@dimen/margin_padding_tiny"
+        app:ib_icon="@drawable/ic_close_purple"
+        app:layout_constraintLeft_toLeftOf="@id/promotionContent"
+        app:layout_constraintTop_toTopOf="@id/promotionContent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
