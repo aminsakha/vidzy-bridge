@@ -42,6 +42,7 @@ class SingleStoryViewModel @Inject constructor(
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    val onlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
     var hlsLinkLiveData: MutableLiveData<String?> = MutableLiveData()
 
@@ -152,7 +153,10 @@ class SingleStoryViewModel @Inject constructor(
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-        } else registerStory(storyModel.entityId)
+        } else {
+            registerStory(storyModel.entityId)
+            onlineStoryModel.value = storyModel
+        }
     }
 
     private fun getSuggestedStories(storyId: Int) {
@@ -276,90 +280,46 @@ class SingleStoryViewModel @Inject constructor(
 
             storyRegisterStartTime = System.currentTimeMillis()
 
-            when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
                 is Result.Success -> {
-//                    getSuggestedStories(storyModel.entityId.toInt())
-//                    sendStoryRegisterDurationEvent()
-//                    storyIsLoading.value = false
-                    Log.d("HLS", result.data.toString())
+                    getSuggestedStories(storyModel.entityId.toInt())
+                    sendStoryRegisterDurationEvent()
+                    storyIsLoading.value = false
 
-
-                    result.data.let {  hlsItem->
-                        if (TextUtils.isEmpty(hlsItem.m3U8Link)) {
-//                            erroÆrEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                    result.data.let { streamItem ->
+                        if (TextUtils.isEmpty(streamItem.link)) {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                             return@launch
                         }
-                        hlsLinkLiveData.value = hlsItem.m3U8Link
+                        downloadLinkLiveData.value = streamItem.link
+                        downloadSizeLiveData.value = streamItem.size
                     }
                 }
 
                 is Result.Error -> {
-//                    storyIsLoading.value = false
-//                    registerStoryErrorEvent()
+                    storyIsLoading.value = false
+                    registerStoryErrorEvent()
 
-                    Log.d("HLS", result.error.toString())
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
 
-//                    when (result.error) {
-//                        Error.NotFound -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-//                        }
-//
-//                        Error.AccessDenied -> {
-//                        }
-//
-//                        Error.Internet -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-//                            registerError.value = true
-//                        }
-//
-//                        else -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-//                            registerError.value = true
-//                        }
-//                    }
+                        Error.AccessDenied -> {
+                        }
+
+                        Error.Internet -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                            registerError.value = true
+                        }
+
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            registerError.value = true
+                        }
+                    }
                 }
             }
-
-//            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
-//                is Result.Success -> {
-//                    getSuggestedStories(storyModel.entityId.toInt())
-//                    sendStoryRegisterDurationEvent()
-//                    storyIsLoading.value = false
-//
-//                    result.data.let { streamItem ->
-//                        if (TextUtils.isEmpty(streamItem.link)) {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-//                            return@launch
-//                        }
-//                        downloadLinkLiveData.value = streamItem.link
-//                        downloadSizeLiveData.value = streamItem.size
-//                    }
-//                }
-//
-//                is Result.Error -> {
-//                    storyIsLoading.value = false
-//                    registerStoryErrorEvent()
-//
-//                    when (result.error) {
-//                        Error.NotFound -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-//                        }
-//
-//                        Error.AccessDenied -> {
-//                        }
-//
-//                        Error.Internet -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-//                            registerError.value = true
-//                        }
-//
-//                        else -> {
-//                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-//                            registerError.value = true
-//                        }
-//                    }
-//                }
-//            }
         }
     }
 

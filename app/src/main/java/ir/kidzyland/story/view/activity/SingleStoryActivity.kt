@@ -589,9 +589,7 @@ class SingleStoryActivity : BaseActivity() {
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
-        hash: String? = null,
-        link: String? = null,
-        size: Long
+        hash: String? = null
     ) {
         resetPlayer(false)
 
@@ -614,17 +612,6 @@ class SingleStoryActivity : BaseActivity() {
             MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID,
             entityId
         )
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SIZE,
-            size
-        )
-
-        link?.let {
-            playStoryInBackgroundIntent.putExtra(
-                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_LINK,
-                link
-            )
-        }
 
         hash?.let {
             playStoryInBackgroundIntent.putExtra(
@@ -832,9 +819,20 @@ class SingleStoryActivity : BaseActivity() {
                     playStoryInBackground(
                         PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
                         it.entityId,
-                        audioFile,
-                        null,
-                        0,
+                        audioFile
+                    )
+                }
+            }
+        }
+
+        viewModel.onlineStoryModel.observe(this) {
+            it?.let {
+                it.audioFile?.let { audioFile ->
+                    MainViewModel.selectedStoryModel = it
+                    playStoryInBackground(
+                        PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                        it.entityId,
+                        audioFile
                     )
                 }
             }
