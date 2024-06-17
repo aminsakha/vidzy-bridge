@@ -562,11 +562,6 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME,
-            storyRegisterStartTime
-        )
-
-        playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_NAME,
             viewModel.story.value?.persianName
         )
@@ -940,19 +935,6 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) binding.btnDownload.hide()
             else if (!guestMode) binding.btnDownload.show()
-        }
-
-        viewModel.downloadSizeLiveData.observe(this) { downloadSize ->
-
-            viewModel.downloadLinkLiveData.value?.let { downloadLink ->
-//                playStoryInBackground(
-//                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-//                    viewModel.storyModel.entityId,
-//                    viewModel.storyModel.audioFile,
-//                    downloadLink,
-//                    downloadSize
-//                )
-            }
         }
 
         viewModel.hlsLinkLiveData.observe(this) { hlsLink ->
