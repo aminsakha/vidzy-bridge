@@ -28,6 +28,7 @@ import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -309,7 +310,7 @@ class HomeActivity : BaseActivity() {
 
             viewModel.updateUserChangedSliderTimerCount(updateModel.userChangedSliderTimerCount)
 
-            if (updateModel.isUpdateReady)
+            if (updateModel.isUpdateReady) {
                 DialogManager.showUpdateAppDialog(
                     this,
                     updateModel.title,
@@ -327,6 +328,9 @@ class HomeActivity : BaseActivity() {
                     },
                     !updateModel.isForceUpdate
                 )
+            } else {
+                checkVPN()
+            }
         }
 
         viewModel.isMute.observe(this) { isMute ->
@@ -444,6 +448,20 @@ class HomeActivity : BaseActivity() {
         } else {
             finish()
         }
+    }
+
+    private fun checkVPN() {
+        if (this.isVpnActive())
+            DialogManager.showVPNisOnDialog(
+                this,
+                getString(R.string.dialog_vpn_is_on_title),
+                getString(R.string.dialog_vpn_is_on_comment),
+                onPositive = {
+                },
+                onDismiss = {
+                },
+                true
+            )
     }
 
     override fun onNewIntent(intent: Intent?) {

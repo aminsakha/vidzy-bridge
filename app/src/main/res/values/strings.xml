@@ -44,6 +44,11 @@
 
     <string name="dialog_logout_message">می‌خوای از پرنده بیای بیرون!؟</string>
 
+    <!--dialog vpn-->
+    <string name="dialog_vpn_is_on_button">فهمیدم</string>
+    <string name="dialog_vpn_is_on_title">وی پی ان را خاموش کنید</string>
+    <string name="dialog_vpn_is_on_comment">استفاده از vpn ممکن است در روند استفاده از پرنده اخلال ایجاد کند</string>
+
 
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">%s دقیقه قبل</string>
