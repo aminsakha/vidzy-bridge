@@ -23,7 +23,7 @@ interface DownloadStoryDAO {
     @Query("SELECT * FROM DownloadStoryEntity WHERE entityId = :id")
     suspend fun getStory(id: Long): DownloadStoryEntity
 
-    @Query("SELECT * FROM DownloadStoryEntity WHERE downloadState = 1")
+    @Query("SELECT * FROM DownloadStoryEntity")
     fun getAllDownloadedStories(): Flow<List<DownloadStoryEntity>?>
 
     @Query("DELETE FROM DownloadStoryEntity WHERE entityId = :entityId")
@@ -42,9 +42,10 @@ interface DownloadStoryDAO {
         downloadState: Int
     ): Int
 
-    @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState WHERE entityId = :entityId")
+    @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState, downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
     fun updateAsIsDownloadingStory(
         entityId: Long,
+        downloadedBytes: Long,
         downloadState: DownloadState = DownloadState.IS_DOWNLOADING
     ): Int
 

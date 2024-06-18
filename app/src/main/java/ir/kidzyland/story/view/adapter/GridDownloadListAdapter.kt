@@ -4,11 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.DownloadDiffCallBack
 
 class GridDownloadListAdapter(
@@ -47,9 +50,22 @@ class GridDownloadListAdapter(
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
-            binding.parentCard.setStoryClickListener { onClick(story) }
-            binding.btnDeleteStory.setStoryClickListener {
-                onDeleteClicked(story)
+            if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
+                binding.parentCard.setStoryClickListener {
+                    onClick(story)
+                }
+
+                binding.btnDeleteStory.setStoryClickListener {
+                    onDeleteClicked(story)
+                }
+
+                binding.btnDeleteStory.show()
+
+            } else {
+                binding.btnDeleteStory.hide()
+                story.downloadedBytes?.let {
+                    binding.txtTitle.text = (story.downloadedBytes!!/100).toString()
+                }
             }
         }
     }
