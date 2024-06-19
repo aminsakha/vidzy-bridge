@@ -61,28 +61,29 @@
 
                 <ProgressBar
                     android:id="@+id/download_progress"
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
                     style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginHorizontal="3dp"
+                    android:progress="50"
                     android:progressDrawable="@drawable/custom_progress_bg"
-                    android:layout_marginHorizontal="2dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/bottomSectionView"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintBottom_toBottomOf="@+id/storyPicture"/>
+                    app:layout_constraintTop_toTopOf="@+id/bottomSectionView" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/txtTitle"
                     style="@style/Text.Bold"
                     selectable="@{true}"
                     android:layout_width="0dp"
-                    android:layout_marginBottom="@dimen/margin_padding_small"
                     android:ellipsize="marquee"
                     android:gravity="center"
                     android:marqueeRepeatLimit="marquee_forever"
                     android:singleLine="true"
                     android:text="@{story.persianName}"
                     android:textSize="@dimen/text_size_xNormal"
-                    app:layout_constraintBottom_toBottomOf="@id/btnOpenStory"
+                    app:layout_constraintBottom_toTopOf="@id/bottomSectionView"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toLeftOf="@id/btnOpenStory"
                     app:layout_constraintTop_toBottomOf="@id/storyPicture"
@@ -103,11 +104,11 @@
         </androidx.cardview.widget.CardView>
 
         <ir.kidzyland.story.view.widget.ImageButton
-            android:paddingTop="16dp"
             android:id="@+id/btnDeleteStory"
             style="@style/ImageButton.Small"
             android:layout_marginLeft="6dp"
             android:elevation="4dp"
+            android:paddingTop="16dp"
             app:ib_icon="@drawable/ic_delete"
             app:layout_constraintBottom_toTopOf="@+id/parentCard"
             app:layout_constraintLeft_toLeftOf="@+id/parentCard"

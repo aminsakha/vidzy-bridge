@@ -9,6 +9,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -60,10 +61,12 @@ class GridDownloadListAdapter(
                 }
 
                 binding.btnOpenStory.show()
+                binding.btnDeleteStory.show()
                 binding.downloadProgress.gone()
 
             } else {
                 binding.btnOpenStory.gone()
+                binding.btnDeleteStory.hide()
                 binding.downloadProgress.show()
                 story.downloadedBytes?.let {
                     story.size?.let {
