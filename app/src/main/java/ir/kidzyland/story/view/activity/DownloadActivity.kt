@@ -9,12 +9,12 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.view.adapter.GridDownloadListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -59,7 +59,7 @@ class DownloadActivity : BaseActivity() {
                     R.dimen.margin_padding_xxxLarge
                 )) / rowCount
             downloadsList.adapter =
-                GridDownloadListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                GridDownloadedStoriesAdapter(itemWidth, onClick = { story ->
                     StoryDetailsActivity.showStory(
                         this@DownloadActivity,
                         story,
@@ -121,7 +121,7 @@ class DownloadActivity : BaseActivity() {
                 binding.btnScrollDown.gone()
 
             binding.downloadsList.adapter?.let {
-                (it as GridDownloadListAdapter).updateDownloadListItems(
+                (it as GridDownloadedStoriesAdapter).submitList(
                     stories
                 )
             }
@@ -185,9 +185,6 @@ class DownloadActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        binding.downloadsList.adapter?.let {
-            (it as GridDownloadListAdapter).clear()
-        }
         viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
     }
