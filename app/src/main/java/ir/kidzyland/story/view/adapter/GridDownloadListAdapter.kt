@@ -8,6 +8,7 @@ import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -16,7 +17,7 @@ import ir.kidzyland.story.view.widget.DownloadDiffCallBack
 
 class GridDownloadListAdapter(
     val itemWidth: Int,
-    val objects: MutableList<StoryModel>,
+    var objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
     private var isSubsActivated: Boolean = false
@@ -59,10 +60,10 @@ class GridDownloadListAdapter(
                     onDeleteClicked(story)
                 }
 
-                binding.btnDeleteStory.show()
+                binding.btnOpenStory.show()
 
             } else {
-                binding.btnDeleteStory.hide()
+                binding.btnOpenStory.gone()
                 story.downloadedBytes?.let {
                     binding.txtTitle.text = (story.downloadedBytes!!/100).toString()
                 }
