@@ -46,8 +46,8 @@
 
     <!--dialog vpn-->
     <string name="dialog_vpn_is_on_button">فهمیدم</string>
-    <string name="dialog_vpn_is_on_title">وی پی ان را خاموش کنید</string>
-    <string name="dialog_vpn_is_on_comment">استفاده از vpn ممکن است در روند استفاده از پرنده اخلال ایجاد کند</string>
+    <string name="dialog_vpn_is_on_title">وی‌پی‌ان روشنه!</string>
+    <string name="dialog_vpn_is_on_comment">وقتی فیلترشکن روشن باشه، پرنده نمی‌تونه خوب پرواز کنه! لطفاً وی‌پی‌ان رو خاموش کن تا پرنده با بهترین کیفیت برات باز بشه.</string>
 
 
     <!--Date-->
