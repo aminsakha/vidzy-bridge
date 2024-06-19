@@ -45,6 +45,7 @@ fun StoryModel.toDomain(): SingleStory {
         type = ProductType.SingleStory,
         isFaved = isFaved,
         durationTime = durationTime,
+        size = size,
         category = category,
         downloadState = downloadState
     )

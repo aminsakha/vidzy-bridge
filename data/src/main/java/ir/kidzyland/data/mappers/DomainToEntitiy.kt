@@ -74,6 +74,7 @@ internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
         category = category,
         text = text,
         episode = episode,
+        size = size,
         downloadedBytes = downloadedBytes,
         downloadState = downloadState!!.toInt()
     )

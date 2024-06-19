@@ -932,6 +932,10 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
+        viewModel.downloadSizeLiveData.observe(this) { downloadSize ->
+            viewModel.storyModel.size = downloadSize
+        }
+
         viewModel.downloadLinkLiveData.observe(this) {
             if (it.isNullOrEmpty()) binding.btnDownload.hide()
             else if (!guestMode) binding.btnDownload.show()

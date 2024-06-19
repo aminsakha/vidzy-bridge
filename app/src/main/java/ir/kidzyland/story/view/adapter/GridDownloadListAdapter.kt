@@ -9,7 +9,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -61,11 +60,19 @@ class GridDownloadListAdapter(
                 }
 
                 binding.btnOpenStory.show()
+                binding.downloadProgress.gone()
 
             } else {
                 binding.btnOpenStory.gone()
+                binding.downloadProgress.show()
                 story.downloadedBytes?.let {
-                    binding.txtTitle.text = (story.downloadedBytes!!/100).toString()
+                    story.size?.let {
+                        if (story.size!!.toInt() != 0)
+                            binding.downloadProgress.progress =
+                            ((story.downloadedBytes!! * 100) / story.size!!).toInt()
+                        else
+                            binding.downloadProgress.progress = 50
+                    }
                 }
             }
         }

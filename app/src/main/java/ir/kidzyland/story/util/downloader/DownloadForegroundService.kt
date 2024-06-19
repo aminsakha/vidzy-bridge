@@ -243,6 +243,9 @@ class DownloadForegroundService : Service() {
         }
 
         CoroutineScope(Dispatchers.IO).launch {
+
+            storyRepositoryUseCase.cleanDownloadData()
+
             delay(100)
             stopSelf()
         }
