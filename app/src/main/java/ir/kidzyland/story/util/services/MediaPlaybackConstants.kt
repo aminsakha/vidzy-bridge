@@ -9,6 +9,7 @@ object MediaPlaybackConstants {
     const val PLAYBACK_STORY_MODEL_KEY = "playback_story_model"
     const val PLAYER_WENT_BACKGROUND = "player_went_background"
 
+    //storyType
     const val PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY = "downloaded_story"
     const val PLAYBACK_COMMAND_KEY_ONLINE_STORY = "online_story"
 

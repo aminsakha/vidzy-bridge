@@ -44,7 +44,6 @@ class SingleStoryViewModel @Inject constructor(
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     val onlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
 
-    var hlsLinkLiveData: MutableLiveData<String?> = MutableLiveData()
 
     companion object {
         var downloadStartTime: Long = 0

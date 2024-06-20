@@ -519,73 +519,12 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-
-    private fun playHLSInBackground(
-        storyType: String,
-        entityId: Long,
-        hash: String? = null,
-        linkHLS: String
-    ) {
-        resetPlayer(false)
-
-        viewModel.sendPlayStoryEvent()
-        if (isFirstPlay) {
-            viewModel.sendFromEnterToFirstPlayDurationEvent()
-            isFirstPlay = false
-        }
-
-        val playStoryInBackgroundIntent =
-            Intent(
-                this@SingleStoryActivity,
-                MediaPlaybackService::class.java
-            )
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
-            storyType
-        )
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID,
-            entityId
-        )
-
-
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_HLS_LINK,
-            linkHLS
-        )
-
-        hash?.let {
-            playStoryInBackgroundIntent.putExtra(
-                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH,
-                hash
-            )
-        }
-
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_NAME,
-            viewModel.story.value?.persianName
-        )
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR,
-            viewModel.story.value?.narrators
-        )
-
-        playStoryInBackgroundIntent.putExtra(
-            MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL,
-            BuildConfig.IMAGE_BASE_URL + viewModel.getStoryImage()
-        )
-
-        ContextCompat.startForegroundService(
-            this@SingleStoryActivity,
-            playStoryInBackgroundIntent
-        )
-    }
-
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
         hash: String? = null
     ) {
+        MainViewModel.playingStoryType = storyType
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
@@ -807,15 +746,17 @@ class SingleStoryActivity : BaseActivity() {
             )
         }
 
-        viewModel.downloadStoryModel.observe(this) {
+        viewModel.downloadStoryModel.observe(this) { it ->
             it?.let {
                 it.audioFile?.let { audioFile ->
-                    MainViewModel.selectedStoryModel = it
-                    playStoryInBackground(
-                        PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
-                        it.entityId,
-                        audioFile
-                    )
+                    if (!isTheSameMusicIsPlaying(it)) {
+                        MainViewModel.selectedStoryModel = it
+                        playStoryInBackground(
+                            PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY,
+                            it.entityId,
+                            audioFile
+                        )
+                    }
                 }
             }
         }
@@ -823,12 +764,14 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.onlineStoryModel.observe(this) {
             it?.let {
                 it.audioFile?.let { audioFile ->
-                    MainViewModel.selectedStoryModel = it
-                    playStoryInBackground(
-                        PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                        it.entityId,
-                        audioFile
-                    )
+                    if (!isTheSameMusicIsPlaying(it)) {
+                        MainViewModel.selectedStoryModel = it
+                        playStoryInBackground(
+                            PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                            it.entityId,
+                            audioFile
+                        )
+                    }
                 }
             }
         }
@@ -919,7 +862,6 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.story.observe(this) {
-            MainViewModel.selectedStoryModel = it
             initViews()
             setStory(it)
         }
@@ -927,7 +869,10 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyDuration.observe(this) {
             if (it > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
                 viewModel.sliderItemsStartTimes =
-                    evaluateSlidesStartTimes((it / 1000).toInt(), binding.storiesSlider.slideCount)
+                    evaluateSlidesStartTimes(
+                        (it / 1000).toInt(),
+                        binding.storiesSlider.slideCount
+                    )
                 viewModel.calculateNextSlideTime(0)
             }
         }
@@ -941,18 +886,6 @@ class SingleStoryActivity : BaseActivity() {
             else if (!guestMode) binding.btnDownload.show()
         }
 
-        viewModel.hlsLinkLiveData.observe(this) { hlsLink ->
-
-            hlsLink?.let {
-                playHLSInBackground(
-                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
-                    viewModel.storyModel.entityId,
-                    viewModel.storyModel.audioFile,
-                    hlsLink
-                )
-            }
-        }
-
         viewModel.showTextIcon.observe(this) { showTextIcon ->
             storyHasText = showTextIcon
             if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
@@ -964,13 +897,20 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
+    private fun isTheSameMusicIsPlaying(story: StoryModel): Boolean {
+        return (mediaBrowser.isConnected &&
+                MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
+                story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0))
+    }
+
     private fun showSuggestedStories() {
         viewModel.suggestedIsShow = true
         try {
             if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
                 binding.suggestedStoriesList.show()
                 binding.storiesSlider.fade()
-                YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.suggestedStoriesList)
+                YoYo.with(Techniques.FadeInUp).duration(500)
+                    .playOn(binding.suggestedStoriesList)
             }
         } catch (e: Exception) {
         }
@@ -981,7 +921,8 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.suggestedIsShow = false
         try {
             if (binding.suggestedStoriesList.isVisible()) {
-                YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.suggestedStoriesList)
+                YoYo.with(Techniques.FadeOutDown).duration(500)
+                    .playOn(binding.suggestedStoriesList)
                 binding.suggestedStoriesList.gone()
                 binding.storiesSlider.unFade()
             }
@@ -1070,9 +1011,13 @@ class SingleStoryActivity : BaseActivity() {
 
                 if (mediaBrowser.isConnected) {
 
-                    currentPlayerPosition = (mediaController.playbackState.position / 1000).toInt()
+                    currentPlayerPosition =
+                        (mediaController.playbackState.position / 1000).toInt()
                     Log.d("PLAYS_TATE", "currentPlayerPosition: $currentPlayerPosition ")
-                    Log.d("PLAYS_TATE", "mediaController.playbackState: ${mediaController.playbackState} ")
+                    Log.d(
+                        "PLAYS_TATE",
+                        "mediaController.playbackState: ${mediaController.playbackState} "
+                    )
 
                     if (!durationIsSet) {
                         Log.d("PLAYS_TATE", "duration: $durationIsSet ")
@@ -1142,7 +1087,6 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
     }
-
 
     private fun updatePlayerPosition(position: Long) {
         if (durationIsSet) {
@@ -1332,7 +1276,9 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
 
-                } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_NOTING_FETCH) {
+                } else if (it.getLong(METADATA_KEY_YEAR, 0)
+                        .toInt() == ERROR_CODE_NOTING_FETCH
+                ) {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
@@ -1355,7 +1301,11 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_FALSE) {
                     viewModel.registerError.value = false
 
-                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR_NOT_FOUND) {
+                } else if (it.getLong(
+                        METADATA_KEY_YEAR,
+                        0
+                    ) == STORY_PLAY_SOURCE_ERROR_NOT_FOUND
+                ) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
