@@ -704,6 +704,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
     }
 
+    private var getNextStoryCounter = 3
     private fun getSuggestedStories(storyId: Int) {
         serviceScope.launch {
             when (val result = storyRepositoryUseCase.getSuggestedStories(
@@ -713,11 +714,16 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
+                        Log.d("NEXTSTORY", "${MainViewModel.nextStoryModel!!.persianName}")
+                        getNextStoryCounter = 3
                     }
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-//                    handleError(result.error)
+                    if (getNextStoryCounter>0){
+                    getSuggestedStories(storyId)
+                        getNextStoryCounter--
+                    }
                 }
             }
         }
