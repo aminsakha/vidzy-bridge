@@ -200,7 +200,7 @@ class HomeActivity : BaseActivity() {
                     viewModel.sendOpenLoginFromClickOnFavePagePage()
                     showLoginActivity(
                         true,
-                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                        notLoginText = getString(R.string.error_not_login_downloaded_list_story)
                     )
                 }
             }
