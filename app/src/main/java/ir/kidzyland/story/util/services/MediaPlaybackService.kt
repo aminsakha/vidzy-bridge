@@ -29,17 +29,19 @@ import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
 import com.google.android.exoplayer2.util.Util
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.util.CustomHttpDataSource
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
@@ -77,6 +79,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     @Inject
     lateinit var profileRepositoryUseCase: ProfileRepositoryUseCase
+
+    @Inject
+    lateinit var storyPreferences: StoryPreferences
+
+    @Inject
+    lateinit var tokenRefresher: TokenRefresher
 
     @Inject
     lateinit var eventManager: EventManager
@@ -579,7 +587,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             headersMap["Authorization"] =
                                 "Bearer ${storyRepositoryUseCase.getToken()}"
 
-                            val defaultHttpDataSourceFactory = DefaultHttpDataSource.Factory()
+                            val defaultHttpDataSourceFactory = CustomHttpDataSource.Factory(tokenRefresher)
                             defaultHttpDataSourceFactory.setDefaultRequestProperties(headersMap)
                             val mediaItem =
                                 MediaItem.fromUri(linkHLS)
