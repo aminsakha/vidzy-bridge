@@ -147,6 +147,7 @@ internal fun TagTree.toPresentation(): TagTreeModel {
         name,
         displayName,
         image,
+        iconSquare,
         children?.map { it.toPresentation() },
         code,
         level,

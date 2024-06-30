@@ -107,7 +107,7 @@ class SearchActivity : BaseActivity() {
             }
 
             btnHome.setStoryClickListener {
-                val intent = Intent(this@SearchActivity, MainActivity::class.java)
+                val intent = Intent(this@SearchActivity, HomeActivity::class.java)
                 startActivity(intent)
             }
 

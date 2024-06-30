@@ -15,8 +15,8 @@ import com.bumptech.glide.request.RequestOptions
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
 import ir.kidzyland.story.R
-import ir.kidzyland.story.view.activity.MainActivity
-import ir.kidzyland.story.view.activity.MainActivity.Companion.SHOW_PLAYER
+import ir.kidzyland.story.view.activity.HomeActivity
+import ir.kidzyland.story.view.activity.HomeActivity.Companion.SHOW_PLAYER
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -89,7 +89,7 @@ internal class UampNotificationManager(
         override fun createCurrentContentIntent(player: Player): PendingIntent? {
             val intent = Intent(
                 context,
-                MainActivity::class.java
+                HomeActivity::class.java
             )
             intent.putExtra(SHOW_PLAYER, "showPlayer")
             return PendingIntent.getActivity(context, 0, intent, pendingIntentFlag)

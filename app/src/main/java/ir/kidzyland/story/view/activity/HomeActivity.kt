@@ -1,0 +1,453 @@
+package ir.kidzyland.story.view.activity
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.DefaultItemAnimator
+import com.google.firebase.messaging.FirebaseMessaging
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.story.R
+import ir.kidzyland.story.databinding.ActivityHomeBinding
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.util.services.MediaPlaybackService
+import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.loadAvatar
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.widget.NoData
+import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.HomeViewModel
+import ir.kidzyland.story.viewmodel.MainViewModel
+
+
+@AndroidEntryPoint
+class HomeActivity : BaseActivity() {
+
+    override fun activityName(): String = "HomeActivity"
+
+
+    // Deep Link Actions
+    companion object {
+        const val SHOW_PLAYER = "showPlayer"
+    }
+
+
+    private lateinit var binding: ActivityHomeBinding
+    private var backedOnce = false
+
+    private val viewModel: HomeViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityHomeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
+        handleIntentData(intent)
+
+        initView()
+        initObservers()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPressed()
+            }
+        })
+    }
+
+    private fun handleIntentData(intent: Intent?) {
+
+        intent?.getStringExtra(SHOW_PLAYER)?.let {
+            if (it == "showPlayer") {
+                viewModel.sendOpenPlayerByNotificationEvent(
+                    MainViewModel.selectedStoryModel!!.persianName
+                        ?: ""
+                )
+                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+            }
+        }
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this)
+        }
+    }
+
+    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+        when {
+            link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        SingleStoryActivity.playStory(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryDetailsActivity.showStory(
+                            this,
+                            it.toLong(),
+                            storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                        )
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                }
+            }
+
+            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+                if (viewModel.isLoggedIn())
+                    ProfileActivity.showProfile(this)
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
+                    )
+            }
+
+            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+//                StoryListActivity.showList(this)
+            }
+
+            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+                FavouritesActivity.showFaves(this)
+            }
+        }
+    }
+
+
+    override fun onStart() {
+        viewModel.playMainIntro(this)
+        super.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.isMute.value = viewModel.isMusicMute()
+
+
+        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
+            viewModel.updateMusicSettingWithPlayer()
+        }
+
+        viewModel.getProfile()
+        viewModel.checkForUpdate()
+        loadData()
+        viewModel.sendScreenViewEvent(activityName())
+    }
+
+    private fun loadData() {
+        if (!viewModel.isCategoriesLoaded()) {
+            viewModel.getCategories()
+        }
+    }
+
+
+    override fun onDestroy() {
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            stopService(Intent(this, MediaPlaybackService::class.java))
+        }
+
+        super.onDestroy()
+        viewModel.stopMainInto()
+    }
+
+    private fun initView() {
+        binding.apply {
+            // toggle bg song
+
+            playMute.setStoryClickListener {
+                viewModel.toggleMainIntro()
+            }
+
+            btnNotification.setStoryClickListener {
+                NewsActivity.showNews(this@HomeActivity)
+            }
+
+            btnSearch.setStoryClickListener {
+                SearchActivity.showSearch(this@HomeActivity)
+            }
+
+            btnDownload.setStoryClickListener {
+                if (viewModel.isLoggedIn()) {
+                    viewModel.openDownloadPageEvent()
+                    startActivity(Intent(this@HomeActivity, DownloadActivity::class.java))
+                } else {
+                    viewModel.sendOpenLoginFromClickOnFavePagePage()
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
+                }
+            }
+
+            btnFavList.setStoryClickListener {
+                if (viewModel.isLoggedIn()) {
+                    viewModel.openFavePage()
+                    FavouritesActivity.showFaves(this@HomeActivity)
+                } else {
+                    viewModel.sendOpenLoginFromClickOnFavePagePage()
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_fav_list_story)
+                    )
+                }
+            }
+
+            btnProfileParent.setStoryClickListener {
+                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
+            }
+
+            userAvatarParent.setStoryClickListener {
+                ProfileActivity.showProfile(this@HomeActivity)
+            }
+
+            // category list
+            val rowCount = getListsGridSize()
+            val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
+            categoryList.layoutManager = layoutManager
+            categoryList.itemAnimator = DefaultItemAnimator()
+            categoryList.setHasFixedSize(true)
+            val itemWidth =
+                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_small
+                ) - 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_xxxLarge
+                )) / rowCount
+
+            categoryList.adapter =
+                GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
+                    StoryListActivity.showList(this@HomeActivity, category)
+                })
+        }
+    }
+
+    private fun initObservers() {
+
+        viewModel.loading.observe(this) { isLoading ->
+            binding.homeNoData.gone()
+            binding.btnSearch.show()
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.homeDataEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isCategoriesLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
+                }
+            else
+                hideNoData()
+        }
+
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            } else {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            }
+        }
+
+        viewModel.profileUpdated.observe(this) { user ->
+            binding.userAvatar.loadAvatar(user.avatar)
+            if (viewModel.isLoggedIn()) {
+                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.show()
+            } else {
+                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.show()
+            }
+
+        }
+
+        viewModel.updateReady.observe(this) { updateModel ->
+
+            viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
+            updateModel.storyLimitCountForGuestUser?.let {
+                viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
+            }
+
+            viewModel.updateUserChangedSliderTimerCount(updateModel.userChangedSliderTimerCount)
+
+            if (updateModel.isUpdateReady)
+                DialogManager.showUpdateAppDialog(
+                    this,
+                    updateModel.title,
+                    updateModel.description,
+                    updateModel.newFeatures,
+                    onPositive = {
+                        openAppPageInMarket(
+                            directLink = updateModel.link,
+                            podBoxLink = updateModel.podBoxLink
+                        )
+                    },
+                    onDismiss = {
+                        if (updateModel.isForceUpdate)
+                            finish()
+                    },
+                    !updateModel.isForceUpdate
+                )
+        }
+
+        viewModel.isMute.observe(this) { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.categories.observe(this) { categories ->
+            if (!categories.isNullOrEmpty()) {
+
+                //remove news
+                val filteredCategories = categories.filterNot { category ->
+                    category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
+                }.toMutableList()
+
+                // Creating a TagTreeModel instance for All Stories
+                val tagTreeModelInstance = TagTreeModel(
+                    id = 1,
+                    name = "همه قصه\u200Cها",
+                    displayName = "همه قصه\u200Cها",
+                    image = "",
+                    iconSquare = "",
+                    children = listOf(),
+                    code = BuildConfig.LIST_TAG_ALL_CAT_ID,
+                    level = 1,
+                    order = "0",
+                    selected = false
+                )
+
+                filteredCategories.add(0, tagTreeModelInstance)
+
+                binding.categoryList.adapter?.let {
+                    (it as GridCategoriesAdapter).addAll(
+                        filteredCategories
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Error in ui
+     */
+    private fun showInternetError() {
+        binding.homeNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.INTERNET_ERROR,
+            R.string.error_no_network,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            binding.btnSearch.show()
+            viewModel.getCategories()
+        }
+        binding.btnSearch.gone()
+        binding.homeNoData.show()
+    }
+
+    private fun showServerError() {
+        binding.homeNoData.setData(
+            R.drawable.bg_error,
+            NoData.ErrorType.SERVER_ERROR,
+            R.string.error_server_unknown,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            binding.btnSearch.show()
+            viewModel.getCategories()
+        }
+        binding.homeNoData.show()
+        binding.btnSearch.gone()
+    }
+
+    private fun showNoDataView() {
+        binding.homeNoData.setData(
+            R.drawable.bg_transparent,
+            R.string.error_no_story_found,
+            R.string.retry
+        ) {
+            binding.homeNoData.gone()
+            binding.btnSearch.show()
+            viewModel.getCategories()
+        }
+        binding.homeNoData.show()
+        binding.btnSearch.gone()
+    }
+
+    private fun hideNoData() {
+        binding.homeNoData.gone()
+        binding.btnSearch.show()
+    }
+
+    private fun hideSystemUi() {
+        binding.root.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMute.setIcon(R.drawable.ic_mute_music)
+        else
+            binding.playMute.setIcon(R.drawable.ic_play_music)
+    }
+
+    private fun handleBackPressed() {
+        if (!backedOnce) {
+            Toaster.exitMessage(this@HomeActivity)
+            backedOnce = true
+            Handler().postDelayed({
+                backedOnce = false
+            }, 3000)
+        } else {
+            finish()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        handleIntentData(intent)
+    }
+}

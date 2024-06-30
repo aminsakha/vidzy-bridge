@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
+    tools:context=".view.activity.HomeActivity">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine.Top" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        style="@style/GuideLine.Bottom" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.Left" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.Right" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_home_circle" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_marginEnd="-50dp"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.7"
+        app:srcCompat="@drawable/ic_parande_home" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_home_cloud" />
+
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/categoryList"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/margin_padding_xxLarge"
+        android:paddingLeft="0dp"
+        android:paddingRight="0dp"
+        android:paddingBottom="@dimen/margin_padding_xxxLarge"
+        android:layout_marginHorizontal="@dimen/appintro_statusbar_height"
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline"
+        tools:listitem="@layout/row_grid_fav_card" />
+
+    <!-- Search-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSearch"
+        style="@style/ImageButton.Home"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_search"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Profile-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnProfileParent"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:padding="0dp"
+        android:visibility="invisible"
+        app:ib_icon="@drawable/ic_profile"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/userAvatarParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginBottom="@dimen/margin_padding_small"
+        app:layout_constraintBottom_toBottomOf="@+id/btnProfileParent"
+        app:layout_constraintEnd_toEndOf="@+id/btnProfileParent"
+        app:layout_constraintStart_toStartOf="@+id/btnProfileParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/home_icons_size"
+            android:layout_height="@dimen/home_icons_size"
+            android:padding="2dp"
+            app:srcCompat="@drawable/bg_selected_avatar" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/userAvatar"
+            android:layout_width="@dimen/home_icons_size"
+            android:layout_height="@dimen/home_icons_size"
+            android:padding="4dp"
+            app:srcCompat="@drawable/ic_placeholder_avatar" />
+    </com.gigamole.library.ShadowLayout>
+
+    <!-- Fav List-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnFavList"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_fav_star"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnProfileParent" />
+
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnDownload"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        android:visibility="visible"
+        app:ib_icon="@drawable/ic_download"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnFavList" />
+
+
+    <!-- List-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnNotification"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_toast_info"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnDownload" />
+
+
+    <!-- Mute/ unMute-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/playMute"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_play_music"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnNotification" />
+
+
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/homeNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

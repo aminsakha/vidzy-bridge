@@ -227,6 +227,7 @@ internal fun TagTreeItem.toDomain(): TagTree {
         name = name,
         displayName = displayName,
         image = image,
+        iconSquare = icon,
         children = children?.map { it.toDomain() },
         code = code,
         level = level,

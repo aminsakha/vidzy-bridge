@@ -75,7 +75,7 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun startMainActivity() {
-        startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+        startActivity(Intent(this@SplashActivity, HomeActivity::class.java))
         finish()
     }
 }

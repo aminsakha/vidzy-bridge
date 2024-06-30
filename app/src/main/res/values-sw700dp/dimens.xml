@@ -214,7 +214,7 @@
     <dimen name="search_list_margin_top">120dp</dimen>
     <dimen name="search_play_button_margin_top">6dp</dimen>
     <dimen name="single_story_retry_width">150dp</dimen>
-    <dimen name="story_list_top_section_height">140dp</dimen>
+    <dimen name="story_list_top_section_height">70dp</dimen>
     <dimen name="story_list_sub_tag_height">80dp</dimen>
     <dimen name="row_story_category_parent_width">120dp</dimen>
 

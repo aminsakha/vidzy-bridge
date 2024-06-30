@@ -1,0 +1,93 @@
+package ir.kidzyland.story.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.BannerModel
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class NewsViewModel @Inject constructor(
+        private val storyRepositoryUseCase: StoryRepositoryUseCase,
+        private val eventManager: EventManager
+
+) : BaseViewModel() {
+    val newsListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
+    var noDataIsNotVisible = true
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
+    fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
+
+    init {
+        isMute.value = MusicManager.getInstance().isMute
+        sendOpenNewsPageEvent()
+    }
+
+    fun getSliders() {
+        startLoading()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
+                is Result.Success -> {
+                    if (result.data.isNotEmpty())
+                        sliders.value = result.data.map { it.toPresentation() }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> newsListEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> newsListEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> newsListEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+                else -> {
+                    newsListEmptyStateCause.postValue(EmptyStateCause.Server)
+                }
+            }
+        }
+    }
+
+    fun getSelectedSlider(position: Int): BannerModel? {
+        sliders.value?.let {
+            return it[position]
+        }
+        return null
+    }
+
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            MusicManager.getInstance().muteMusic()
+            isMute.value = true
+        } else {
+            MusicManager.getInstance().unMuteMusic()
+            isMute.value = false
+        }
+    }
+
+    /**
+     * send firebase events
+     */
+
+    private fun sendOpenNewsPageEvent() {
+        eventManager.openNewsPageEvent()
+    }
+
+    fun sendSearchFromNewsPage() {
+        eventManager.searchFromNewsPage()
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
+    }
+}
