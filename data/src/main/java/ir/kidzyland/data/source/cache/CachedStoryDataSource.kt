@@ -86,7 +86,7 @@ class CachedStoryDataSource @Inject constructor(
     }
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean {
-        return downloadedStoryDAO.updateAsIsDownloadingStory(singleStory.entityId) > -1
+        return downloadedStoryDAO.updateAsIsDownloadingStory(singleStory.entityId,singleStory.downloadedBytes) > -1
     }
 
     fun updateDownloadStoryEntity(singleStory: SingleStory): Boolean {

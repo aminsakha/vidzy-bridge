@@ -21,6 +21,7 @@ import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
@@ -183,6 +184,38 @@ class RemoteStoryDataSource @Inject constructor(
                     storyApiService.registerStoryForGuest(entityId)
                 } else {
                     storyApiService.registerStory(entityId)
+                }
+        ) {
+            is NetworkResponse.Success -> {
+                response.body.let {
+                    val userToken =
+                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
+                    return Result.Success(it.toDomain(userToken))
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                }
+            }
+
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun registerStoryHLS(
+        entityId: Long
+    ): Result<HLSItem> {
+        return when (
+            val response =
+                if (!storyPreferences.isUserLoggedIn() && storyPreferences.getGustPlayRemainCount() > 0) {
+                    storyApiService.registerStoryHLSForGuest(entityId)
+                } else {
+                    storyApiService.registerStoryHLS(entityId)
                 }
         ) {
             is NetworkResponse.Success -> {

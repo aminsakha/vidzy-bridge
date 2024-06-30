@@ -102,5 +102,6 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         category = category,
         downloadState = downloadState.toDownloadState<DownloadState>(),
         downloadedBytes = downloadedBytes,
+        size = size,
     )
 }

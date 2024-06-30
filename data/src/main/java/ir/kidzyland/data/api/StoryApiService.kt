@@ -75,6 +75,18 @@ interface StoryApiService {
         @Query("storyId") entityId: Long
     ): GenericResponse<StreamItemResponse>
 
+    @NeedAuthentication
+    @GET("/api/Stream/HLSRegisterFile")
+    suspend fun registerStoryHLS(
+        @Query("storyId") entityId: Long
+    ): GenericResponse<HLSItemResponse>
+
+    @UseGuestToken
+    @GET("/api/Stream/HLSRegisterFile")
+    suspend fun registerStoryHLSForGuest(
+        @Query("storyId") entityId: Long
+    ): GenericResponse<HLSItemResponse>
+
     @Version11
     @GET("/api/Story/GetSuggestedStoriesForGuest")
     suspend fun getSuggestedStoriesForGuest(

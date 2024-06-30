@@ -18,7 +18,7 @@ import ir.kidzyland.data.util.ImageGalleryConvertor
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 
@@ -74,6 +74,12 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN imagesGallery TEXT")
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN imagesGalleryTimes TEXT")
+            }
+        }
+
+        val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN size INTEGER")
             }
         }
     }

@@ -22,7 +22,7 @@ class DownloadDiffCallBack(
     }
 
     override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-        return oldStoryList[oldItemPosition] == newStoryList[newItemPosition]
+        return oldStoryList[oldItemPosition].downloadedBytes == newStoryList[newItemPosition].downloadedBytes
     }
 
     override fun getChangePayload(oldItemPosition: Int, newItemPosition: Int): Any? {

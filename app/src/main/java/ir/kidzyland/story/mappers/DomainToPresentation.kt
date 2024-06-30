@@ -125,6 +125,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         durationTime = durationTime,
         category = category,
         episode = episode,
+        size = size,
+        downloadedBytes = downloadedBytes,
         downloadState = downloadState
     )
 }

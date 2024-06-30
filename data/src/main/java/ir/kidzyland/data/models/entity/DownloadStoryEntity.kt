@@ -62,4 +62,6 @@ class DownloadStoryEntity(
     val downloadState: Int,
     @ColumnInfo(name = "downloadedBytes")
     val downloadedBytes: Long,
+    @ColumnInfo(name = "size")
+    val size: Long?
 )

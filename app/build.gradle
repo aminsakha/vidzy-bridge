@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 5
+def versionDebug = 11
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -229,6 +229,9 @@ dependencies {
     //Exoplayer
     implementation deps.exo_player
     implementation deps.exo_player_extension
+
+    implementation("com.google.android.exoplayer:exoplayer-core:2.18.7")
+    implementation("com.google.android.exoplayer:exoplayer-hls:2.18.7") // Ensure this is included for HLS support
 
 
     //POD Offline Stream
