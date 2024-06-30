@@ -11,39 +11,87 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_child_profile" />
+        app:srcCompat="@drawable/bg_profile" />
 
-    <com.lukedeighton.wheelview.WheelView
-        android:id="@+id/wheelView"
+
+    <!--username-->
+    <EditText
+        android:id="@+id/edtUsernameLogin"
+        style="@style/EditText"
+        android:layout_width="@dimen/login_mobile_field_width"
+        android:background="@drawable/bg_login_input"
+        android:layout_marginTop="@dimen/margin_padding_huge"
+        android:hint="@string/login_enter_name_hint"
+        android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
+        android:maxLength="@integer/username_limit"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:textColor="@color/white"
+        android:text="@={loginViewModel.nickname}"
+        android:textColorHint="@color/white_transparent_50"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <!--age title-->
+    <TextView
+        android:id="@+id/ageTitle"
+        style="@style/LoginTitle"
+        android:text="@string/login_username_field_title"
+        android:textSize="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/iconSize_xNormal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/edtUsernameLogin" />
+
+    <!--Age-->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/ageList"
+        android:layout_width="@dimen/login_age_list_width"
+        android:layout_height="@dimen/login_age_list_height"
+        android:visibility="gone"
+        android:alpha="0"
+        tools:visibility="visible"
+        tools:alpha="1"
+        android:background="@drawable/bg_login_input"
+        android:layout_marginLeft="@dimen/margin_padding_xxxLarge"
+        android:layout_marginTop="@dimen/text_size_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_xxxLarge"
+        android:fadingEdge="horizontal"
+        android:fadingEdgeLength="@dimen/margin_padding_xLarge"
+        android:requiresFadingEdge="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ageTitle"/>
+
+    <com.jackandphantom.carouselrecyclerview.CarouselRecyclerview
+        android:id="@+id/avatarList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:repeatItems="true"
-        app:rotatableWheelDrawable="false"
-        app:selectionAngle="90.0"
-        app:wheelColor="@color/transparent"
-        app:wheelItemCount="12"
-        app:wheelItemRadius="@dimen/profile_wheel_item_radius"
-        app:wheelOffsetY="@dimen/profile_wheel_y_offset"
-        app:wheelPadding="13dp"
-        app:wheelPosition="bottom"
-        app:wheelRadius="@dimen/profile_wheel_view_radius" />
+        android:layout_height="@dimen/login_avatar_list_height"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ageList"
+        app:layout_constraintBottom_toTopOf="@+id/btnUpdateParent"/>
 
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnScrollDownParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+<!--    <com.gigamole.library.ShadowLayout-->
+<!--        android:id="@+id/btnScrollDownParent"-->
+<!--        style="@style/ShadowLayout.Bottom.Wrap"-->
+<!--        android:layout_marginTop="@dimen/content_top_padding"-->
+<!--        android:layout_marginBottom="@dimen/margin_padding_normal"-->
+<!--        app:layout_constraintLeft_toLeftOf="parent"-->
+<!--        app:layout_constraintRight_toRightOf="parent"-->
+<!--        app:layout_constraintTop_toTopOf="parent">-->
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/btnScrollDown"
-            android:layout_width="@dimen/home_icons_size"
-            android:layout_height="@dimen/home_icons_size"
-            android:padding="0dp"
-            app:srcCompat="@drawable/ic_scroll_down" />
-    </com.gigamole.library.ShadowLayout>
+<!--        <androidx.appcompat.widget.AppCompatImageView-->
+<!--            android:id="@+id/btnScrollDown"-->
+<!--            android:layout_width="@dimen/home_icons_size"-->
+<!--            android:layout_height="@dimen/home_icons_size"-->
+<!--            android:padding="0dp"-->
+<!--            app:srcCompat="@drawable/ic_scroll_down" />-->
+<!--    </com.gigamole.library.ShadowLayout>-->
 
 
     <com.gigamole.library.ShadowLayout
