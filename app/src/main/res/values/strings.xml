@@ -242,7 +242,7 @@
     <string name="film_page_title"> سینمایی ها</string>
 
     <!--collection videos-->
-    <string name="collection_page_title">. مجموعه ها</string>
+    <string name="collection_page_title">سریال ها</string>
 
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>

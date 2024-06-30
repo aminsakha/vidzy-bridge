@@ -13,4 +13,6 @@ interface ISerialRepository {
 
     suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>>
 
+    suspend fun searchSerial(page: Int, name: String): Result<List<Serial>>
+
 }

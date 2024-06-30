@@ -8,7 +8,8 @@ import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.repository.ISerialRepository
 import javax.inject.Inject
 
-class SerialRepository @Inject constructor(private val serialDataSource: SerialDataSource) : ISerialRepository {
+class SerialRepository @Inject constructor(private val serialDataSource: SerialDataSource) :
+    ISerialRepository {
 
     override suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Serial>> {
         return serialDataSource.getAllSerials(page, pageSize)
@@ -21,5 +22,8 @@ class SerialRepository @Inject constructor(private val serialDataSource: SerialD
     override suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
         return serialDataSource.getEpisodesOfSeason(seasonId)
     }
+
+    override suspend fun searchSerial(page: Int, name: String): Result<List<Serial>> =
+        serialDataSource.searchSerial(page, name)
 
 }

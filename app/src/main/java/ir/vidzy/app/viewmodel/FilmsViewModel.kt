@@ -208,7 +208,7 @@ class FilmsViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         searchedFilms.value?.addAll(result)
                         updatedSearchedFilms.value = result.toMutableList()
-                        pageNumSearch += 1
+//                        pageNumSearch += 1
                     }
                 }
 

@@ -23,6 +23,9 @@ class SerialDataSource @Inject constructor(
         )
     }
 
+    suspend fun searchSerial(page: Int, name: String): Result<List<Serial>> =
+        remoteSerialDataSource.searchSerial(page, name)
+
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
 //        return when (val cacheResult = cachedSerialDataSource.getSerialSeasons(serialId)) {
 //            is Result.Success -> {

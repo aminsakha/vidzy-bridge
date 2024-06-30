@@ -19,7 +19,11 @@ class RemoteSerialDataSource @Inject constructor(
     private val cachedSerialDataSource: CachedSerialDataSource
 ) {
 
-    suspend fun getAllSerials(hasSubscription: Boolean, page: Int, pageSize: Int): Result<List<Serial>> {
+    suspend fun getAllSerials(
+        hasSubscription: Boolean,
+        page: Int,
+        pageSize: Int
+    ): Result<List<Serial>> {
         return when (val response =
             serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
@@ -28,19 +32,51 @@ class RemoteSerialDataSource @Inject constructor(
                 }
                 Result.Error(Error.Unknown)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
 
-    suspend fun getSeasonsOfSerialWithEpisodes(hasSubscription: Boolean, serialId: Long, justUpdateCache: Boolean = false): Result<List<Season>> {
+    suspend fun searchSerial(page: Int, name: String): Result<List<Serial>> {
+        return when (val response =
+            serialApiService.searchSerial(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { item ->
+                    if (item.isNotEmpty())
+                        return Result.Success(item.map { it.toDomain(false) })
+                }
+                Result.Error(Error.NotFound)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getSeasonsOfSerialWithEpisodes(
+        hasSubscription: Boolean,
+        serialId: Long,
+        justUpdateCache: Boolean = false
+    ): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
                 val seasons: MutableList<Season> = mutableListOf()
@@ -63,19 +99,25 @@ class RemoteSerialDataSource @Inject constructor(
                     Result.Error(Error.NotFound)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
         }
     }
 
-    private suspend fun getEpisodesOfEachSeason(hasSubscription: Boolean, seasonId: Long): List<Video>? {
+    private suspend fun getEpisodesOfEachSeason(
+        hasSubscription: Boolean,
+        seasonId: Long
+    ): List<Video>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 return if (response.body.result.isNullOrEmpty())
@@ -83,6 +125,7 @@ class RemoteSerialDataSource @Inject constructor(
                 else
                     response.body.result.map { it.toDomain(hasSubscription) }
             }
+
             else -> null
         }
     }
@@ -95,12 +138,15 @@ class RemoteSerialDataSource @Inject constructor(
                 }
                 Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

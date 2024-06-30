@@ -78,6 +78,7 @@
 
     <!--edit text-->
     <dimen name="edit_text_corner_radius">20dp</dimen>
+    <dimen name="edit_text_corner_radius_small">10dp</dimen>
 
 
     <!--Image button-->

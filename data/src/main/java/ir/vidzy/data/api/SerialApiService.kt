@@ -27,4 +27,11 @@ interface SerialApiService {
         @Query("entityId") seasonId: Long,
     ) : GenericResponse<VideoItem>
 
+    @GET("api/product/search-serial")
+    suspend fun searchSerial(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("name") name: String,
+    ): GenericResponse<SerialItem>
+
 }

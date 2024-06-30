@@ -32,6 +32,7 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -87,6 +88,7 @@ class FilmsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        removeSystemUi(window)
     }
 
     override fun onTrimMemory(level: Int) {
