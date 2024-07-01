@@ -36,6 +36,7 @@ class ProfileViewModel @Inject constructor(
     val profile: MutableLiveData<UserModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
+    val avatarsHash: MutableLiveData<MutableList<String>> = MutableLiveData()
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
     val hashes: MutableList<String> = arrayListOf()
@@ -93,7 +94,7 @@ class ProfileViewModel @Inject constructor(
 
     fun getUserAvatar(): String? = profile.value?.avatar
 
-    fun avatarsIsLoaded() = !avatars.value.isNullOrEmpty()
+    fun avatarsIsLoaded() = !avatarsHash.value.isNullOrEmpty()
 
 
     private fun isAgeOk(age: Int): Boolean = age > 0
@@ -180,6 +181,30 @@ class ProfileViewModel @Inject constructor(
                         is Error.NotFound -> profileEmptyStateCause.postValue(EmptyStateCause.Data)
                         else -> handleError(result.error)
                     }
+                }
+            }
+        }
+    }
+
+    fun getAvatarsFromServer() {
+//        if (isAvatarsLoading)
+//            return
+
+        viewModelScope.launch {
+//            isAvatarsLoading = true
+            startLoading()
+            when (val result =
+                profileRepositoryUseCase.getAvatarsForLogin().also {
+//                    isAvatarsLoading = false
+                    stopLoading()
+                }) {
+                is Result.Success -> {
+                    val avatarList = result.data.map { it.toPresentation() }.toMutableList()
+                    avatarsHash.value = avatarList
+                }
+
+                else -> {
+                    avatarsHash.value = arrayListOf()
                 }
             }
         }

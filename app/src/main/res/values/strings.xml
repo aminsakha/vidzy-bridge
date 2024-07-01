@@ -104,6 +104,8 @@
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="profile_updated_successfully">چه عکس قشنگی انتخاب کردی!</string>
     <string name="profile_page_update_avatar">انتخاب</string>
+    <string name="profile_page_save">ذخیره</string>
+    <string name="profile_kid_name">سن کودک شما</string>
 
 
     <!--Login-->
