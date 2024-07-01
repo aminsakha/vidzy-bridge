@@ -216,6 +216,17 @@ fun Activity.getListsGridSize(): Int {
 }
 
 /**
+ * soft key
+ */
+
+fun Activity.closeSoftKey(){
+    this.currentFocus?.let { view ->
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+}
+
+/**
  * Screen on / off
  **/
 

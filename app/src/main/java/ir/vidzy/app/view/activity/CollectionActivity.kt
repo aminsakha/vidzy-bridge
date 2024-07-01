@@ -26,6 +26,7 @@ import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
@@ -43,6 +44,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.CollectionViewModel
+import ir.vidzy.app.viewmodel.FilmsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -88,15 +90,8 @@ class CollectionActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        Logger.d("tst", "onResume collection")
         removeSystemUi(window)
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        Logger.d("tst", "onPause collection")
-
+        closeSoftKey()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -217,6 +212,16 @@ class CollectionActivity : BaseActivity() {
         })
 
 
+        binding.searchBox.clearTextIcon.setVidzyClickListener {
+            binding.searchBox.searchVideoEditText.hint = "جست  و جو کن"
+            binding.searchBox.searchVideoEditText.text?.clear()
+            binding.collectionList.adapter = collectionAdapter
+            binding.collectionList.layoutManager = RtlGridLayoutManager(this, rowCount)
+            binding.collectionList.show()
+            viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
+            viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+        }
+
         binding.searchBox.searchVideoEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
@@ -229,10 +234,6 @@ class CollectionActivity : BaseActivity() {
             override fun afterTextChanged(s: Editable?) {
                 if (!s.isNullOrEmpty()) {
                     if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED) {
-                        binding.collectionList.adapter = collectionAdapter
-                        binding.collectionList.layoutManager =
-                            LinearLayoutManager(this@CollectionActivity)
-                        binding.collectionList.show()
                         viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
                     }
@@ -245,11 +246,16 @@ class CollectionActivity : BaseActivity() {
         viewModel.searchButtonMode.observe(this) {
             when (it) {
                 CollectionViewModel.SearchButtonMode.CLEAR_READY -> {
-                    binding.searchBox?.searchVideoIcon.setImageResource(R.drawable.ic_clear_text_purple)
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.clearTextIcon.show()
                 }
 
                 CollectionViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
+                        binding.searchBox.clearTextIcon.gone()
+                    else
+                        binding.searchBox.clearTextIcon.show()
                 }
             }
         }
@@ -460,6 +466,8 @@ class CollectionActivity : BaseActivity() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox.searchVideoEditText.text.toString().let { word ->
             searchedAdapter?.clear()
+            removeSystemUi(window)
+            closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
     }

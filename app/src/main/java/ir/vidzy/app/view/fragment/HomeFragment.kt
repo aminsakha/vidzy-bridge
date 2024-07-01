@@ -25,6 +25,7 @@ import ir.vidzy.app.databinding.FragmentHomeBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hide
@@ -32,6 +33,7 @@ import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
@@ -92,6 +94,10 @@ class HomeFragment : BaseFragment() {
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeLoading.changeState(isLoading)
+            if (isLoading)
+                binding.loadingBackground?.show()
+            else
+                binding.loadingBackground?.gone()
         }
 
         viewModel.updatedSearchedVideos.observe(this) { films ->
@@ -114,11 +120,16 @@ class HomeFragment : BaseFragment() {
         viewModel.searchButtonMode.observe(this) {
             when (it) {
                 HomeViewModel.SearchButtonMode.CLEAR_READY -> {
-                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_clear_text_purple)
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.clearTextIcon.show()
                 }
 
                 HomeViewModel.SearchButtonMode.SEARCH_READY -> {
-                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search)
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
+                        binding.searchBox.clearTextIcon.gone()
+                    else
+                        binding.searchBox.clearTextIcon.show()
                 }
             }
         }
@@ -236,13 +247,23 @@ class HomeFragment : BaseFragment() {
             }
         })
 
-        binding.searchBox.searchVideoEditText.setOnKeyListener({ view, keyCode, keyEvent ->
+        binding.searchBox.searchVideoEditText.setOnKeyListener { view, keyCode, keyEvent ->
             if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.action == KeyEvent.ACTION_UP) {
                 //do something.
                 searchForTheWord()
                 true
             } else false
-        })
+        }
+
+        binding.searchBox.clearTextIcon.setVidzyClickListener {
+            binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+            binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.homeLists.adapter = homeAdapter
+            binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
+            binding.homeLists.show()
+            viewModel.changeSearchButtonState(HomeViewModel.SearchButtonMode.SEARCH_READY)
+            viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
+        }
 
 
         binding.btnBuySubscription.setVidzyClickListener {
@@ -350,9 +371,9 @@ class HomeFragment : BaseFragment() {
             override fun afterTextChanged(s: Editable?) {
                 if (!s.isNullOrEmpty()) {
                     if (viewModel.pageState.value == HomeViewModel.PageState.SEARCHED) {
-                        binding.homeLists.adapter = homeAdapter
-                        binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
-                        binding.homeLists.show()
+                        /*                        binding.homeLists.adapter = homeAdapter
+                                                binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
+                                                binding.homeLists.show()*/
                         viewModel.changeSearchButtonState(HomeViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
                     }
@@ -432,6 +453,8 @@ class HomeFragment : BaseFragment() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
             searchedAdapter?.clear()
+            removeSystemUi(requireActivity().window)
+            requireActivity().closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
     }

@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
@@ -22,6 +24,7 @@ import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
@@ -89,6 +92,7 @@ class FilmsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         removeSystemUi(window)
+        closeSoftKey()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -158,6 +162,36 @@ class FilmsActivity : BaseActivity() {
 
         }
 
+        binding.searchBox?.clearTextIcon?.setVidzyClickListener {
+            binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+            binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.filmsList.adapter = filmsAdapter
+            binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
+            binding.filmsList.show()
+            viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
+            viewModel.changePageState(FilmsViewModel.PageState.FILMS)
+        }
+
+        binding.searchBox?.searchVideoEditText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                if (!s.isNullOrEmpty()) {
+                    if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED) {
+                        viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changePageState(FilmsViewModel.PageState.FILMS)
+                    }
+                }
+            }
+
+        })
+
         binding.searchBox?.searchVideoIcon?.setVidzyClickListener {
             viewModel.searchButtonMode.value?.let {
                 when (it) {
@@ -176,6 +210,11 @@ class FilmsActivity : BaseActivity() {
                     }
                 }
             }
+        }
+
+        binding.searchBox?.searchVideoEditText?.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                binding.searchBox!!.searchVideoEditText.showSoftKey(this)
         }
 
 
@@ -248,11 +287,16 @@ class FilmsActivity : BaseActivity() {
         viewModel.searchButtonMode.observe(this) {
             when (it) {
                 FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_clear_text_purple)
+                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox?.clearTextIcon?.show()
                 }
 
                 FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox?.searchVideoEditText?.text.isNullOrEmpty())
+                        binding.searchBox?.clearTextIcon?.gone()
+                    else
+                        binding.searchBox?.clearTextIcon?.show()
                 }
             }
         }
@@ -329,9 +373,13 @@ class FilmsActivity : BaseActivity() {
 
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
+            searchedAdapter?.clear()
+            removeSystemUi(window)
+            closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
     }
+
 
     private fun handleIntentData(intent: Intent?) {
         // check for payment or deep link data

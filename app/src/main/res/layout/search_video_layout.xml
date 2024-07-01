@@ -56,6 +56,19 @@
         app:layout_constraintBottom_toBottomOf="parent"/>
 
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/clearTextIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        app:srcCompat="@drawable/ic_clear_text_purple"
+        android:visibility="gone"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        />
+
     <EditText
         android:id="@+id/searchVideoEditText"
         android:layout_width="0dp"
@@ -71,7 +84,7 @@
         android:fontFamily="@font/pelak"
         android:maxLines="1"
         app:layout_constraintLeft_toRightOf="@id/horizontalSeparator"
-        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/clearTextIcon"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginRight="@dimen/margin_padding_normal"/>
