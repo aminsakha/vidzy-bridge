@@ -36,12 +36,12 @@
             app:srcCompat="@drawable/ic_placeholder_avatar" />
     </com.gigamole.library.ShadowLayout>
 
-
     <!--username-->
     <EditText
         android:id="@+id/edtUsername"
         style="@style/EditText"
         android:layout_width="@dimen/login_mobile_field_width"
+        android:autofillHints=""
         android:background="@drawable/bg_login_input"
         android:layout_marginTop="@dimen/margin_padding_tiny"
         android:hint="@string/login_enter_name_hint"
@@ -61,8 +61,8 @@
         android:id="@+id/ageTitle"
         style="@style/LoginTitle"
         android:text="@string/profile_kid_name"
-        android:textSize="@dimen/margin_padding_xNormal"
-        android:layout_marginTop="@dimen/iconSize_tiny"
+        android:textSize="@dimen/text_size_xNormal"
+        android:layout_marginTop="@dimen/iconSize_small"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/edtUsername" />
@@ -88,6 +88,7 @@
         android:layout_height="@dimen/login_avatar_list_height"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_marginHorizontal="@dimen/margin_padding_xxLarge"
         app:layout_constraintBottom_toTopOf="@+id/btnUpdateParent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"

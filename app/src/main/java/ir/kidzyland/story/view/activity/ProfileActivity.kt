@@ -17,7 +17,6 @@ import com.jackandphantom.carouselrecyclerview.CarouselLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
-import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
@@ -73,18 +72,6 @@ class ProfileActivity : BaseActivity() {
         }
     }
 
-    private fun initWheelView(avatars: List<AvatarsModel>) {
-        avatars.forEach { avatarsModel ->
-            avatarsModel.categoryAvatars.forEach {
-                viewModel.hashes.add(it)
-            }
-        }
-
-        viewModel.configWheelSize()
-
-//        binding.wheelView.setWheelItemCount(viewModel.wheelSize)
-        loadAvatarToDrawable()
-    }
 
     private fun loadAvatarToDrawable() {
         Glide.with(this)
