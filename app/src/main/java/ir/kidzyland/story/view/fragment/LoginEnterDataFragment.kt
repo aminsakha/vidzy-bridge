@@ -144,7 +144,7 @@ class LoginEnterDataFragment : BaseFragment() {
         binding.ageList.itemAnimator = DefaultItemAnimator()
         binding.ageList.setHasFixedSize(true)
         val adapter =
-            AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { selectedAge ->
+            AgeRangeAdapter(requireContext(),false,resources.getIntArray(R.array.ages).toMutableList()) { selectedAge ->
                 if (selectedAge == 11) {
                     DialogManager.showEnterAgeDialog(
                         activity,

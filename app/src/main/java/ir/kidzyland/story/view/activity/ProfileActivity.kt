@@ -37,6 +37,7 @@ class ProfileActivity : BaseActivity() {
     override fun activityName(): String = "ProfileActivity"
 
     private lateinit var binding: ActivityProfileBinding
+    private var ageAdapter: AgeRangeAdapter? = null
 
     companion object {
         fun showProfile(context: Context) {
@@ -70,6 +71,7 @@ class ProfileActivity : BaseActivity() {
                 viewModel.updateProfile(this@ProfileActivity)
             }
         }
+        initAgeRangeList()
     }
 
 
@@ -268,15 +270,18 @@ class ProfileActivity : BaseActivity() {
             LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         binding.ageList.itemAnimator = DefaultItemAnimator()
         binding.ageList.setHasFixedSize(true)
-        val adapter =
-            AgeRangeAdapter(resources.getIntArray(R.array.ages).toMutableList()) { selectedAge ->
+        ageAdapter =
+            AgeRangeAdapter(
+                this, true,
+                resources.getIntArray(R.array.ages).toMutableList()
+            ) { selectedAge ->
                 if (selectedAge == 11) {
                     DialogManager.showEnterAgeDialog(
                         this,
                         "سن",
                         getString(R.string.login_enter_age_hint),
                         onPositive = { age ->
-//                            setSelectedAge(age)
+                            viewModel.setNewAge(age)
                         },
                         onDismiss = {
 
@@ -284,27 +289,10 @@ class ProfileActivity : BaseActivity() {
                         true
                     )
                 } else {
-                    setSelectedAge(selectedAge)
+                    viewModel.setNewAge(selectedAge)
                 }
             }
-        binding.ageList.adapter = adapter
-//        viewModel.userAge.let {
-            val position = adapter.setCurrentAge(5)
-            binding.ageList.scrollToPosition(position)
-
-//        }
-    }
-
-    private fun setSelectedAge(selectedAge: Int) {
-//        viewModel.userAge = selectedAge
-//        binding.txtViewAgeLogin.text = selectedAge.toString()
-//        binding.txtViewAgeLogin.setTextColor(Color.WHITE)
-//        binding.txtViewAgeLogin.show()
-//        binding.edtUsernameLogin.show()
-//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
-//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
-//        YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
-//        binding.ageList.gone()
+        binding.ageList.adapter = ageAdapter
     }
 
     override fun onResume() {
