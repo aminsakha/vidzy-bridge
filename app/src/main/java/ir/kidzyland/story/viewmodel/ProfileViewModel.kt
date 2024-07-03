@@ -1,7 +1,5 @@
 package ir.kidzyland.story.viewmodel
 
-import android.content.Context
-import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -29,46 +27,44 @@ class ProfileViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    companion object {
-        private const val USERNAME_MIN_LENGTH = 3
-    }
+    private var profile: UserModel? = null
+    val name: MutableLiveData<String?> = MutableLiveData()
+    val age: MutableLiveData<Int?> = MutableLiveData()
+    val avatar: MutableLiveData<String?> = MutableLiveData()
 
-    val profile: MutableLiveData<UserModel> = MutableLiveData()
-    val newName: MutableLiveData<String?> = MutableLiveData()
-    val newAge: MutableLiveData<Int?> = MutableLiveData()
-    val newAvatar: MutableLiveData<String?> = MutableLiveData()
+    val emptyNameError: MutableLiveData<Boolean> = MutableLiveData()
+    val zeroAgeError: MutableLiveData<Boolean> = MutableLiveData()
 
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val avatarsHash: MutableLiveData<MutableList<String>> = MutableLiveData()
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
-    val showAvatars: MutableLiveData<Boolean> = MutableLiveData()
-    val hashes: MutableList<String> = arrayListOf()
-    var counter = 0
-    var wheelSize = hashes.size
-    val avatarsDrawable: MutableList<Drawable> = arrayListOf()
-
     val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
-//    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-//    fun profileIsLoaded() = profile.value != null
-
     fun setNewName(name: String?) {
-            newName.value = name
+        profile?.let {
+            profile!!.fullName = name
+        }
     }
 
     fun setNewAge(age: Int?) {
-            newAge.value = age!!
+        profile?.let {
+            profile!!.age = age
+        }
     }
 
     fun setNewAvatar(avatar: String?) {
-        newAvatar.value = avatar
+        profile?.let {
+            profile!!.avatar = avatar
+        }
+        this.avatar.value = avatar
     }
 
     init {
-        showAvatars.value = false
         getProfile()
+        zeroAgeError.value = false
+        emptyNameError.value = false
     }
 
     fun getProfile() {
@@ -76,13 +72,16 @@ class ProfileViewModel @Inject constructor(
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    profile.value = result.data.toPresentation()
 
-                    setNewName(profile.value!!.fullName)
-                    setNewAge(profile.value!!.age)
-                    setNewAvatar(profile.value!!.avatar)
+                    profile = result.data.toPresentation()
 
+                    profile?.let {
+                        this.name.value = profile!!.fullName
+                        this.age.value = profile!!.age
+                        this.avatar.value = profile!!.avatar
+                    }
                 }
+
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
@@ -91,70 +90,59 @@ class ProfileViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
-
-    fun getUserAge(): Int {
-        val number = profile.value?.age ?: kotlin.run { 1 }
+    private fun getUserAge(): Int {
+        val number = profile!!.age ?: kotlin.run { 1 }
         return if (number == 0)
             1
         else
             number
     }
 
-    fun getUserAvatar(): String? = profile.value?.avatar
+    private fun getUserAvatar(): String? = profile?.avatar
 
     fun avatarsIsLoaded() = !avatarsHash.value.isNullOrEmpty()
 
 
-    private fun isAgeOk(age: Int): Boolean = age > 0
-
-    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
-
-    fun updateProfile(context: Context) {
-        var newUserName = profile.value?.fullName ?: kotlin.run { "" }
-        if (newUserName.length > 20) {
-            newUserName = context.getString(R.string.default_username)
+    private fun isAgeOk(): Boolean {
+        profile?.let {
+            profile!!.age?.let {
+                return (profile!!.age!! > 0)
+            }
         }
-        /*if (!isNameOk(newUserName)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            return
-        } else if (newUserName.length < USERNAME_MIN_LENGTH) {
-            errorEvent.value = ErrorEvent(textRes = R.string.login_username_error_short)
-            return
-        } else if (newUserName.onlyContainNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            return
-        } else if (newUserName.containPhoneNumber()) {
-            errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            return
-        } else if (newUserName.containForbiddenNames()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-            return
-        }*/
+        return false
+    }
 
+    private fun isNameOk(): Boolean {
+        profile?.let {
+            return !TextUtils.isEmpty(profile!!.fullName)
+        }
+        return false
+    }
+
+    fun updateProfile() {
         if (isLoading())
             return
+
+        if ((!isNameOk()).also { emptyNameError.value = it }) {
+            return
+        }
+
+        if ((!isAgeOk()).also { zeroAgeError.value = it }) {
+            return
+        }
 
         startLoading()
         viewModelScope.launch {
             when (val result =
                 profileRepositoryUseCase.updateProfile(
-                    newUserName,
+                    profile?.fullName!!,
                     getUserAge(),
                     getUserAvatar()
                 )) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
                     messageEvent.value =
                         MessageEvent(textRes = R.string.profile_updated_successfully)
-                    // set new age
-                    val currentProfile = profile.value!!
-                    currentProfile.age = getUserAge()
-                    currentProfile.fullName = newUserName
-                    currentProfile.avatar = getUserAvatar()
 
-                    profile.value = currentProfile
                     closeProfileActivity.value = true
                 }
 

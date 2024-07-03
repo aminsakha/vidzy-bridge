@@ -44,6 +44,7 @@
         android:autofillHints=""
         android:background="@drawable/bg_box_round"
         android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:paddingRight="25dp"
         android:hint="@string/login_enter_name_hint"
         android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
         android:maxLength="@integer/username_limit"

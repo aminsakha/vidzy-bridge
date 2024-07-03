@@ -2,15 +2,15 @@ package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.jackandphantom.carouselrecyclerview.CarouselLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
@@ -19,13 +19,13 @@ import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.toEditable
 import ir.kidzyland.story.view.widget.NoData
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.ProfileViewModel
 
 
@@ -64,39 +64,25 @@ class ProfileActivity : BaseActivity() {
             }
 
             btnUpdateParent.setStoryClickListener {
-                viewModel.updateProfile(this@ProfileActivity)
+                viewModel.updateProfile()
             }
-        }
-        initAgeRangeList()
-    }
 
+            edtUsername.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
-    private fun loadAvatarToDrawable() {
-        Glide.with(this)
-            .asDrawable()
-            .circleCrop()
-            .load(createImageUrlFromHash(viewModel.hashes[viewModel.counter]))
-            .into(object : CustomTarget<Drawable>() {
-                override fun onResourceReady(
-                    resource: Drawable,
-                    transition: Transition<in Drawable>?
-                ) {
-                    viewModel.avatarsDrawable.add(resource)
-//                    if (viewModel.profile.value?.avatar == viewModel.hashes[viewModel.counter])
-//                        binding.wheelView.setSelected(viewModel.counter)
-//                    viewModel.counter += 1
-                    if (viewModel.counter == viewModel.wheelSize) {
-                        viewModel.showAvatars.value = true
-                    }
-                    if (viewModel.counter < viewModel.wheelSize)
-                        loadAvatarToDrawable()
                 }
 
-                override fun onLoadCleared(placeholder: Drawable?) {
+                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
+                }
+
+                override fun afterTextChanged(p0: Editable?) {
+                    viewModel.setNewName(p0.toString())
                 }
 
             })
+        }
+        initAgeRangeList()
     }
 
     private fun showConfirmLogoutDialog() {
@@ -107,7 +93,8 @@ class ProfileActivity : BaseActivity() {
             }, onNegative = {
                 // just dismiss dialog, do nothing
             },
-            true)
+            true
+        )
     }
 
     private fun initObservers() {
@@ -124,6 +111,23 @@ class ProfileActivity : BaseActivity() {
                 showLoadingDialog()
             else
                 hideLoadingDialog()
+        }
+
+        viewModel.emptyNameError.observe(this) { emptyNameError ->
+            if (emptyNameError) {
+                YoYo.with(Techniques.Shake).duration(700).playOn(binding.edtUsername)
+                Toaster.message(this, "اسم را وارد کنید")
+                viewModel.emptyNameError.value = false
+            }
+        }
+
+        viewModel.zeroAgeError.observe(this) { zeroAgeError ->
+            if (zeroAgeError) {
+                YoYo.with(Techniques.Shake).duration(700).playOn(binding.ageList)
+                Toaster.message(this, "سن با مقدار صفر وارد شده است")
+                viewModel.zeroAgeError.value = false
+            }
+
         }
 
         viewModel.avatarsHash.observe(this) { avatars ->
@@ -145,39 +149,15 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-
-//        viewModel.avatars.observe(this) { avatars ->
-//
-//
-//
-//            if (avatars.size > 0) {
-//                binding.avatarList.adapter?.let {
-//                    viewModel.userAvatar = avatars[0]
-//                    if (it.itemCount == 0) {
-//                        (it as HorizontalAvatarsAdapter).addAll(avatars)
-//                    }
-//                    binding.avatarList.setItemSelectListener(object :
-//                        CarouselLayoutManager.OnSelected {
-//                        override fun onItemSelected(position: Int) {
-//                            viewModel.userAvatar = avatars[position]
-//                        }
-//                    })
-//                }
-//            }
-//        }
-
-
         viewModel.profileEmptyStateCause.observe(this) { state ->
             if (!viewModel.avatarsIsLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError {
-//                        viewModel.getAvatars()
                         viewModel.getAvatarsFromServer()
                     }
 
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError {
-//                        viewModel.getAvatars()
                         viewModel.getAvatarsFromServer()
                     }
                 }
@@ -190,12 +170,12 @@ class ProfileActivity : BaseActivity() {
             when (state) {
                 EmptyStateCause.Internet -> showInternetError {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.updateProfile(this@ProfileActivity)
+                    viewModel.getProfile()
                 }
 
                 EmptyStateCause.Server -> showServerError {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.updateProfile(this@ProfileActivity)
+                    viewModel.getProfile()
                 }
 
                 else -> hideNoData()
@@ -208,14 +188,14 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        viewModel.newName.observe(this) { name ->
+        viewModel.name.observe(this) { name ->
             name?.let {
                 binding.edtUsername.text = name.toEditable()
 
             }
         }
 
-        viewModel.newAge.observe(this) { age ->
+        viewModel.age.observe(this) { age ->
             age?.let {
                 ageAdapter?.let {
                     val position = ageAdapter!!.setCurrentAge(age)
@@ -225,7 +205,7 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        viewModel.newAvatar.observe(this) { avatar ->
+        viewModel.avatar.observe(this) { avatar ->
             avatar?.let {
                 binding.userAvatar.loadAvatar(avatar)
             }
