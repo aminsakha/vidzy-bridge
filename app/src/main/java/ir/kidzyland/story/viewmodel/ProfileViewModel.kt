@@ -34,6 +34,10 @@ class ProfileViewModel @Inject constructor(
     }
 
     val profile: MutableLiveData<UserModel> = MutableLiveData()
+    val newName: MutableLiveData<String?> = MutableLiveData()
+    val newAge: MutableLiveData<Int?> = MutableLiveData()
+    val newAvatar: MutableLiveData<String?> = MutableLiveData()
+
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val avatarsHash: MutableLiveData<MutableList<String>> = MutableLiveData()
@@ -47,19 +51,19 @@ class ProfileViewModel @Inject constructor(
     val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
-    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-    fun profileIsLoaded() = profile.value != null
+//    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
+//    fun profileIsLoaded() = profile.value != null
 
-    fun setNewName(newName: String) {
-        profile.value?.fullName = newName
+    fun setNewName(name: String?) {
+            newName.value = name
     }
 
-    fun setNewAge(newAge: Int) {
-        profile.value?.age = newAge
+    fun setNewAge(age: Int?) {
+            newAge.value = age!!
     }
 
-    fun setNewAvatar(newAvatar: String?) {
-        profile.value?.avatar = newAvatar
+    fun setNewAvatar(avatar: String?) {
+        newAvatar.value = avatar
     }
 
     init {
@@ -73,6 +77,11 @@ class ProfileViewModel @Inject constructor(
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profile.value = result.data.toPresentation()
+
+                    setNewName(profile.value!!.fullName)
+                    setNewAge(profile.value!!.age)
+                    setNewAvatar(profile.value!!.avatar)
+
                 }
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
@@ -230,12 +239,6 @@ class ProfileViewModel @Inject constructor(
             }
             loading.value = false
         }
-    }
-
-    fun configWheelSize() {
-        wheelSize = hashes.size
-        if (wheelSize > 12)
-            wheelSize = 12
     }
 
     private fun sendLogOutEvent() {

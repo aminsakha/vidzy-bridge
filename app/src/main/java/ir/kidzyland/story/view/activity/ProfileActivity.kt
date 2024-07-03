@@ -11,8 +11,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import com.jackandphantom.carouselrecyclerview.CarouselLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
@@ -23,7 +21,7 @@ import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isVisible
+import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.toEditable
@@ -53,8 +51,6 @@ class ProfileActivity : BaseActivity() {
         setContentView(binding.root)
 
         initViews()
-        initAgeRangeList()
-        binding.ageList.show()
         initObservers()
     }
 
@@ -142,7 +138,7 @@ class ProfileActivity : BaseActivity() {
                     binding.avatarList.setItemSelectListener(object :
                         CarouselLayoutManager.OnSelected {
                         override fun onItemSelected(position: Int) {
-//                            viewModel.userAvatar = avatars[position]
+                            viewModel.setNewAvatar(avatars[position])
                         }
                     })
                 }
@@ -170,27 +166,6 @@ class ProfileActivity : BaseActivity() {
 //            }
 //        }
 
-        viewModel.showAvatars.observe(this) { showAvatars ->
-            if (showAvatars) {
-                viewModel.stopLoading()
-
-
-//                binding.wheelView.adapter = object : WheelAdapter {
-//                    override fun getDrawable(position: Int): Drawable {
-//                        binding.wheelView.setOnWheelItemSelectedListener { _, _, index ->
-//                            YoYo.with(Techniques.Bounce).duration(1000).delay(200)
-//                                .playOn(binding.btnScrollDown)
-//                            viewModel.setNewAvatar(viewModel.hashes[index])
-//                        }
-//                        return viewModel.avatarsDrawable[position]
-//                    }
-//
-//                    override fun getCount(): Int {
-//                        return viewModel.avatarsDrawable.size
-//                    }
-//                }
-            }
-        }
 
         viewModel.profileEmptyStateCause.observe(this) { state ->
             if (!viewModel.avatarsIsLoaded())
@@ -199,6 +174,7 @@ class ProfileActivity : BaseActivity() {
 //                        viewModel.getAvatars()
                         viewModel.getAvatarsFromServer()
                     }
+
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError {
 //                        viewModel.getAvatars()
@@ -216,10 +192,12 @@ class ProfileActivity : BaseActivity() {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
                     viewModel.updateProfile(this@ProfileActivity)
                 }
+
                 EmptyStateCause.Server -> showServerError {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
                     viewModel.updateProfile(this@ProfileActivity)
                 }
+
                 else -> hideNoData()
             }
         }
@@ -230,16 +208,28 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        viewModel.profile.observe(this) { userModel ->
-            userModel.fullName?.let {
-                binding.edtUsername.text = userModel.fullName!!.toEditable()
+        viewModel.newName.observe(this) { name ->
+            name?.let {
+                binding.edtUsername.text = name.toEditable()
+
             }
         }
 
-//        combineTuple(viewModel.avatars, viewModel.profile).observe(this) { (avatars, _) ->
-//            if (!avatars.isNullOrEmpty() && viewModel.profileIsLoaded())
-//                initWheelView(avatars)
-//        }
+        viewModel.newAge.observe(this) { age ->
+            age?.let {
+                ageAdapter?.let {
+                    val position = ageAdapter!!.setCurrentAge(age)
+                    binding.ageList.scrollToPosition(position)
+                }
+
+            }
+        }
+
+        viewModel.newAvatar.observe(this) { avatar ->
+            avatar?.let {
+                binding.userAvatar.loadAvatar(avatar)
+            }
+        }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
@@ -256,15 +246,9 @@ class ProfileActivity : BaseActivity() {
             setInfinite(true)
             setIntervalRatio(0.97f)
             setFlat(false)
+        }
+    }
 
-        }
-    }
-    private fun animateAgeList() {
-        if (!binding.ageList.isVisible()) {
-            binding.ageList.show()
-            YoYo.with(Techniques.FadeIn).duration(5000).playOn(binding.ageList)
-        }
-    }
     private fun initAgeRangeList() {
         binding.ageList.layoutManager =
             LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
@@ -297,11 +281,11 @@ class ProfileActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.getProfile()
-        viewModel.getAvatarsFromServer()
+        if (!viewModel.avatarsIsLoaded())
+            viewModel.getAvatarsFromServer()
 
-//        if (!viewModel.avatarsIsLoaded())
-//            viewModel.getAvatars()
+        viewModel.getProfile()
+
         viewModel.sendScreenViewEvent(activityName())
     }
 
