@@ -27,7 +27,7 @@ class ProfileViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    private var profile: UserModel? = null
+    var profile: UserModel? = null
     val name: MutableLiveData<String?> = MutableLiveData()
     val age: MutableLiveData<Int?> = MutableLiveData()
     val avatar: MutableLiveData<String?> = MutableLiveData()

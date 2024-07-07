@@ -84,6 +84,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ageTitle"/>
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/rightArrow"
+        android:layout_width="@dimen/image_button_toolbar_size"
+        android:layout_height="@dimen/image_button_toolbar_size"
+        android:padding="4dp"
+        app:srcCompat="@drawable/ic_arrow_right"
+        app:layout_constraintStart_toEndOf="@+id/ageList"
+        app:layout_constraintBottom_toBottomOf="@+id/ageList"
+        app:layout_constraintTop_toTopOf="@+id/ageList"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/leftArrow"
+        android:layout_width="@dimen/image_button_toolbar_size"
+        android:layout_height="@dimen/image_button_toolbar_size"
+        android:padding="4dp"
+        app:srcCompat="@drawable/ic_arrow_left"
+        app:layout_constraintEnd_toStartOf="@+id/ageList"
+        app:layout_constraintBottom_toBottomOf="@+id/ageList"
+        app:layout_constraintTop_toTopOf="@+id/ageList"/>
+
     <com.jackandphantom.carouselrecyclerview.CarouselRecyclerview
         android:id="@+id/avatarList"
         android:layout_width="match_parent"

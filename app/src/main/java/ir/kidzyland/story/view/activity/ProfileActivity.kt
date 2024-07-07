@@ -83,6 +83,30 @@ class ProfileActivity : BaseActivity() {
             })
         }
         initAgeRangeList()
+
+        binding.leftArrow.setStoryClickListener {
+            viewModel.profile?.let {
+                if (viewModel.profile!!.age!! > 2) {
+                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
+                    ageAdapter?.let {
+                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
+                        binding.ageList.scrollToPosition(position)
+                    }
+                }
+            }
+        }
+
+        binding.rightArrow.setStoryClickListener {
+            viewModel.profile?.let {
+                if (viewModel.profile!!.age!! < 11) {
+                    viewModel.profile!!.age = viewModel.profile!!.age?.plus(1)
+                    ageAdapter?.let {
+                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
+                        binding.ageList.scrollToPosition(position)
+                    }
+                }
+            }
+        }
     }
 
     private fun showConfirmLogoutDialog() {
