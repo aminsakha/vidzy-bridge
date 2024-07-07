@@ -175,7 +175,7 @@
     </style>
 
     <style name="Text.Purple">
-        <item name="android:textColor">@color/download_item_bg</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
         <item name="android:gravity">center</item>
     </style>
 

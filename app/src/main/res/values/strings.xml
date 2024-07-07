@@ -234,7 +234,7 @@
 
     <!--download activity-->
     <string name="dialog_download_try_again">تلاش مجدد</string>
-    <string name="dialog_download_downloads">تماشای دانلودها</string>
+    <string name="dialog_download_downloads"> دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
 
 

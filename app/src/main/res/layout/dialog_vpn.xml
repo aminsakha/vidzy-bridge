@@ -91,6 +91,7 @@
             app:srcCompat="@drawable/bg_vpn_is_connected"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@id/dialogDescription"/>
 
         <ir.vidzy.app.view.widget.ImageButton

@@ -15,7 +15,7 @@
     <dimen name="text_size_xLarge">26dp</dimen>
     <dimen name="text_size_xxLarge">28dp</dimen>
     <dimen name="text_size_huge">32dp</dimen>
-    <dimen name="text_size_dialog">14dp</dimen>
+    <dimen name="text_size_dialog">12dp</dimen>
     <dimen name="text_size_dialog_tittle">18dp</dimen>
     <dimen name="text_size_dialog_txt">14dp</dimen>
 
@@ -94,8 +94,8 @@
     <!--GuidLines-->
     <item name="top_guideline_percent" format="float" type="dimen">0.25</item>
     <item name="bottom_guideline_percent" format="float" type="dimen">0.77</item>
-    <item name="left_guideline_percent" format="float" type="dimen">0.15</item>
-    <item name="right_guideline_percent" format="float" type="dimen">0.85</item>
+    <item name="left_guideline_percent" format="float" type="dimen">0.05</item>
+    <item name="right_guideline_percent" format="float" type="dimen">0.95</item>
     <!--    dialog-->
     <item name="dialog_top_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="dialog_bottom_guideline_percent" format="float" type="dimen">0.85</item>
