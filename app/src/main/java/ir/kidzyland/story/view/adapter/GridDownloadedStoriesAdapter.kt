@@ -10,7 +10,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -19,6 +18,7 @@ class GridDownloadedStoriesAdapter(
     val itemWidth: Int,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
+    val onDownloadControlClicked: (StoryModel) -> Unit,
 ) : ListAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(DiffCallback()) {
 
     private class DiffCallback : DiffUtil.ItemCallback<StoryModel>() {
@@ -78,11 +78,27 @@ class GridDownloadedStoriesAdapter(
                 binding.btnOpenStory.show()
                 binding.btnDeleteStory.show()
                 binding.downloadProgress.gone()
+                binding.btnPauseDownload.gone()
 
             } else {
                 binding.btnOpenStory.gone()
-                binding.btnDeleteStory.hide()
                 binding.downloadProgress.show()
+
+                if (story.downloadState == DownloadState.IS_PAUSED) {
+                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
+                    binding.btnDeleteStory.show()
+
+                }else{
+//                    binding.btnDeleteStory.hide()
+                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
+                    binding.btnPauseDownload.setStoryClickListener {
+                        onDownloadControlClicked(story)
+                    }
+                }
+
+                binding.btnPauseDownload.show()
+
+
                 story.downloadedBytes?.let {
                     story.size?.let {
                         if (story.size!!.toInt() != 0)
