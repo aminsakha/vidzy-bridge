@@ -1,20 +1,25 @@
 package ir.kidzyland.story.view.activity
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.downloader.DownloadConstants
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -77,7 +82,11 @@ class DownloadActivity : BaseActivity() {
                         onNegative = {},
                         true
                     )
-                })
+                },
+                    onDownloadControlClicked = { story ->
+                        pauseStoryDownloading(storyModel = story)
+                    }
+                )
 
             btnBack.setStoryClickListener {
                 finish()
@@ -94,6 +103,44 @@ class DownloadActivity : BaseActivity() {
                 )
             }
         }
+    }
+
+    private fun pauseStoryDownloading(storyModel: StoryModel) {
+        val downloadIntent =
+            Intent(
+                this@DownloadActivity,
+                DownloadForegroundService::class.java
+            )
+
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+            DownloadConstants.DOWNLOAD_COMMAND_PAUSE
+        )
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+            storyModel
+        )
+
+//        downloadIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+//            viewModel.downloadSizeLiveData.value
+//        )
+//        downloadIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+//            viewModel.downloadLinkLiveData.value
+//        )
+//        downloadIntent.putExtra(
+//            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+//            0L
+//        )
+
+        // Specify the service type for android 14
+        downloadIntent.putExtra("service_type", "generic");
+
+        ContextCompat.startForegroundService(
+            this@DownloadActivity,
+            downloadIntent
+        )
     }
 
     @SuppressLint("SuspiciousIndentation")
