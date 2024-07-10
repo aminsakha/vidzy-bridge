@@ -293,6 +293,10 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+        return cachedStoryDataSource.updateAsPausedStory(singleStory.entityId,singleStory.downloadedBytes)
+    }
+
     fun updateDownloadingStoryEntity(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
     }

@@ -115,6 +115,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
+    override fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+        return storyDataSource.updateAsPausedStory(singleStory)
+    }
+
     override fun getAllDownloadedStories(): Flow<List<SingleStory>> {
         return storyDataSource.getAllDownloadedStories()
     }
