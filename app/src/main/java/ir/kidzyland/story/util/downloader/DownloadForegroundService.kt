@@ -24,9 +24,9 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RES
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_RANGE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
@@ -76,7 +76,7 @@ class DownloadForegroundService() : Service(),
                 command = it.getStringExtra(DOWNLOAD_COMMAND_KEY)?: DOWNLOAD_COMMAND_START
                 val tempStoryModel = it.getParcelableExtra(DOWNLOAD_STORY_MODEL_KEY) as StoryModel?
                 val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
-                val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
+                val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK)
                 val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0L)
                 val state = DownloadState.IS_DOWNLOADING
 
@@ -133,7 +133,6 @@ class DownloadForegroundService() : Service(),
                         soundDesigner
                     )
                 }
-
 
                 if (command == DOWNLOAD_COMMAND_PAUSE) {
                     onDownloadPaused(tempSingleStory!!)

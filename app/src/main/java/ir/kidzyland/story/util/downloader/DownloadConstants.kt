@@ -12,7 +12,7 @@ object DownloadConstants {
     /**fields **/
 
     const val DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE = "downloadSize"
-    const val DOWNLOAD_STORY_MODEL_download_Link = "downloadLink"
+    const val DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK = "downloadLink"
     const val DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES = "downloaded_bytes"
     const val DOWNLOAD_STORY_MODEL_DOWNLOAD_STATE = "download_state"
 

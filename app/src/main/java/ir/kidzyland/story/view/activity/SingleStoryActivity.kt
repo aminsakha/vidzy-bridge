@@ -502,7 +502,7 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.downloadSizeLiveData.value
         )
         downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
             viewModel.downloadLinkLiveData.value
         )
         downloadIntent.putExtra(
