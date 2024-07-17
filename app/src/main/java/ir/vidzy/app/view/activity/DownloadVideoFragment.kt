@@ -140,7 +140,6 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
         fetch = Fetch.getInstance(fetchConfiguration)
 
-        configDownloadEmptyState()
 
         binding.downloadsList.layoutManager =
             RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
@@ -265,7 +264,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                 }
                 DialogManager.showConfirmationDialog(
                     requireActivity(),
-                    "میخوای این ویدیو رو پاک کنی ؟ ",
+                    getString(R.string.activity_download_remove_video),
                     onPositive = {
                         fetch?.remove(video.downloadId)
                         fetch?.delete(video.downloadId)
@@ -283,30 +282,22 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         viewModel.videos.observe(this) { videos ->
             if (videos.isNotEmpty()) {
                 binding.downloadsList.adapter?.let {
-                    binding.videoFullScreenNoData.gone()
+                    binding.noVideoImageView.gone()
+                    binding.noVideosTextView.gone()
+                    binding.noVideosHolder.gone()
                     (it as DownloadVideoAdapter).updateDownloadListItems(videos)
                 }
             } else {
-                binding.videoFullScreenNoData.show()
+                binding.noVideoImageView.show()
+                binding.noVideosTextView.show()
+                binding.noVideosHolder.show()
             }
         }
 
         viewModel.isInternetConnected.observe(this) {
             if (it)
-                Toaster.message(requireContext(), "به نظر میرسه اینترنتت وصل شده")
+                Toaster.message(requireContext(), getString(R.string.service_download_internet_is_connected))
         }
-    }
-
-    private fun configDownloadEmptyState() {
-        binding.videoFullScreenNoData.setData(
-            R.drawable.bg_download_empty_full_screen,
-            R.string.error_download_is_empty,
-            R.string.retry, backClickListener = {
-
-            }, buttonClickListener = {
-            }, actionVisibility = false
-        )
-        binding.videoFullScreenNoData.gone()
     }
 
     private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int, videoSize: Long) {

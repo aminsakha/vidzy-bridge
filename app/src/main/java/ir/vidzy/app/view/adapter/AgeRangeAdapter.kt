@@ -33,10 +33,14 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
             binding.age = age
             binding.executePendingBindings()
 
-            if (position == selectedPosition)
+            if (position == selectedPosition) {
                 binding.txtAge.setBackgroundResource(R.drawable.bg_edit_profile_age_selected)
-            else
+                binding.txtAge.setTextColor(binding.root.context.resources.getColor(R.color.white))
+
+            } else {
                 binding.txtAge.setBackgroundResource(R.drawable.bg_row_age_range_hover)
+                binding.txtAge.setTextColor(binding.root.context.resources.getColor(R.color.primary_color_purple_500))
+            }
 
             binding.txtAge.setTvFocusableChange()
             binding.txtAge.setVidzyClickListener {

@@ -63,4 +63,6 @@ interface ISubscriptionRepository {
 
     fun isUserLogIn(): Boolean
 
+    suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
+
 }

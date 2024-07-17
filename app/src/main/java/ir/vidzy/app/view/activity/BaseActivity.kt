@@ -285,7 +285,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             }
 
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                ProfileActivity.showProfile(this)
+                MainActivity.showProfilePage(this)
             }
         }
     }

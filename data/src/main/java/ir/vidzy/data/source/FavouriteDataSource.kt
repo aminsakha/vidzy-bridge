@@ -35,7 +35,7 @@ class FavouriteDataSource @Inject constructor(
                     if (it.isNotEmpty())
                         return Result.Success(it.map { item -> item.toDomain(vidzyPreferences.hasSubscription()) })
                 }
-                Result.Error(Error.NotFound)
+                Result.Error(Error.EmptyResult)
             }
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))

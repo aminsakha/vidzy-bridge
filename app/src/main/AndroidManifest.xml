@@ -15,7 +15,6 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
-
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
@@ -25,7 +24,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
-
 
     <application
         android:name=".VidzyApp"
@@ -43,6 +41,15 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
+            android:name=".view.activity.EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.activity.VidzyInformationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.activity.FavouritesActivity"
+            android:exported="false" />
+        <activity
             android:name=".view.activity.FilmsActivity"
             android:exported="false">
             <meta-data
@@ -52,8 +59,7 @@
         <activity
             android:name=".view.activity.SettingActivity"
             android:exported="false"
-            android:screenOrientation="landscape"></activity>
-
+            android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
@@ -64,7 +70,6 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-
             </intent-filter>
         </activity>
         <activity
@@ -109,9 +114,6 @@
             android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.SeasonActivity"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.ProfileActivity"
             android:screenOrientation="landscape" />
         <activity
             android:name=".view.activity.LoginActivity"
@@ -159,7 +161,6 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
-
         <service android:name=".util.downloader.DownloadForegroundService" />
 
         <meta-data

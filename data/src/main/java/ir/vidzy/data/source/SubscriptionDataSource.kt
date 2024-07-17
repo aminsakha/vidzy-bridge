@@ -8,6 +8,7 @@ import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
@@ -118,6 +119,33 @@ class SubscriptionDataSource @Inject constructor(
                     Result.Success(it.remained)
                 } ?: kotlin.run {
                     Result.Success(0)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(it.toDomain())
+                } ?: kotlin.run {
+                    Result.Error(Error.Unknown)
                 }
             }
 

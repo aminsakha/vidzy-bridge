@@ -10,7 +10,7 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/primary_color_purple_500"
+        android:background="@drawable/bg_background"
         android:scaleType="centerCrop" />
 
 
@@ -142,7 +142,7 @@
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/homeLoading"
-        style="@style/LottieLoadingView"
+        style="@style/LottieLoadingView.White"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

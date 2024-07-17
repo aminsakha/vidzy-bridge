@@ -64,6 +64,12 @@ class MainActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        fun showProfilePage(context: Context) {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.PROFILE)
+            context.startActivity(intent)
+        }
+
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -182,7 +188,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(HomeFragment())
+                    showFragment(ProfileFragment())
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {

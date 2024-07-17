@@ -247,6 +247,13 @@
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
 
+    <style name="EditText.Purple">
+        <item name="android:background">@drawable/bg_edit_text_purple</item>
+    </style>
+
+
+
+
     <style name="HomeListHeader" parent="Text.White.Bold">
         <item name="android:paddingLeft">4px</item>
         <item name="android:paddingBottom">4px</item>
@@ -293,6 +300,10 @@
         <item name="lottie_autoPlay">true</item>
         <item name="lottie_loop">true</item>
         <item name="lottie_rawRes">@raw/loading</item>
+    </style>
+
+    <style name="LottieLoadingView.White">
+        <item name="lottie_rawRes">@raw/loading_white</item>
     </style>
 
     <style name="LottieLoadingView.Video">

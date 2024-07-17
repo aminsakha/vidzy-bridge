@@ -20,7 +20,6 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.ProfileActivity
 import ir.vidzy.app.view.activity.SeasonActivity
 import ir.vidzy.app.view.activity.SettingActivity
 import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
@@ -349,7 +348,7 @@ fun Activity.handleDeepLink(
         }
 
         link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-            ProfileActivity.showProfile(this)
+            MainActivity.showProfilePage(this)
         }
     }
 }

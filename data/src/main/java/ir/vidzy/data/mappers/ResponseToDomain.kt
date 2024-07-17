@@ -326,6 +326,14 @@ internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boole
     )
 }
 
+internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
+    return PurchasedSubscription(
+        status = status,
+        remained = remained,
+        name = plan.name
+    )
+}
+
 /**
  * Promotion
  */

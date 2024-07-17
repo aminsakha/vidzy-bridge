@@ -10,21 +10,21 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.model.UserModel
-import ir.vidzy.app.util.extension.containForbiddenNames
-import ir.vidzy.app.util.extension.containPhoneNumber
-import ir.vidzy.app.util.extension.onlyContainNumber
-import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.TimerModel
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,52 +32,39 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
+    private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    companion object {
-        private const val USERNAME_MIN_LENGTH = 3
-    }
-
     val profile: MutableLiveData<UserModel> = MutableLiveData()
-    val newProfile: MutableLiveData<UserModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
     val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
 
+    // favourites
+    val favouritesVideos: MutableLiveData<MutableList<Video>> = MutableLiveData()
+
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
-    fun isThereChange(): Boolean {
-        return profile.value != newProfile.value
-    }
+    val remainTimer: MutableLiveData<TimerModel> = MutableLiveData()
 
-    fun setNewName(newName: String) {
-        newProfile.value?.fullName = newName
-        newProfile.apply {
-            value = value
-        }
-    }
+    val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
 
-    fun setNewAge(newAge: Int) {
-        newProfile.value?.age = newAge
-        newProfile.apply {
-            value = value
-        }
-    }
+    val isUserLoggedIn: MutableLiveData<Boolean> = MutableLiveData()
 
-    fun setNewAvatar(newAvatar: String?) {
-        newProfile.value?.avatar = newAvatar
-        newProfile.apply {
-            value = value
-        }
-    }
 
     init {
         profile.value = UserModel(0, null, null, 1)
-        newProfile.value = UserModel(0, null, null, 1)
     }
 
-    fun getProfile() {
+    fun checkUserLogin(){
+        isUserLoggedIn.value = profileRepositoryUseCase.isLoggedIn()
+    }
+
+    fun getUserProfile() {
         viewModelScope.launch {
             // no need to update from remote because updated in home page
             profileRepositoryUseCase.getProfile(false).onEach { result ->
@@ -85,7 +72,6 @@ class ProfileViewModel @Inject constructor(
                     is Result.Success -> {
                         notLoggedIn.value = false
                         profile.value = result.data.toPresentation()
-                        newProfile.value = result.data.toPresentation()
                     }
 
                     is Result.Error -> {
@@ -98,87 +84,34 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
-    fun getNewUserName(context: Context): String? = newProfile.value?.getDisplayName(context)
 
     fun getUserAge(): Int = profile.value?.age ?: kotlin.run { 0 }
-    fun getNewUserAge(): Int = newProfile.value?.age ?: kotlin.run { 0 }
 
     fun getUserAvatar(): String? = profile.value?.avatar
-    fun getNewUserAvatar(): String? = newProfile.value?.avatar
 
 
     private fun isAgeOk(age: Int): Boolean = age > 0
 
     private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
-    fun updateProfile(loginSuccessString: String) {
-        val newUserName = newProfile.value?.fullName ?: kotlin.run { "" }
-        if (!isNameOk(newUserName)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            return
-        } else if (newUserName.length < USERNAME_MIN_LENGTH) {
-            errorEvent.value = ErrorEvent(textRes = R.string.login_username_error_short)
-            return
-        } else if (newUserName.onlyContainNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            return
-        } else if (newUserName.containPhoneNumber()) {
-            errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            return
-        } else if (newUserName.containForbiddenNames()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-            return
-        }
 
-        if (!isAgeOk(getNewUserAge())) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_age)
-            return
-        }
-
-        if (isLoading())
-            return
-
-        startLoading()
+    // favourites
+    fun getFavourites() {
         viewModelScope.launch {
-            when (val result =
-                profileRepositoryUseCase.updateProfile(
-                    newUserName,
-                    getNewUserAge(),
-                    getNewUserAvatar()
-                )) {
+            when (val result = favouriteRepositoryUseCase.getFavourites(1, 3)) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(text = loginSuccessString)
-                    // set new age
-                    /*                    val currentProfile = UserModel(
-                                            profile.value!!.userId,
-                                            newUserName,
-                                            getUserAvatar(),
-                                            getUserAge()
-                                        )
-
-                                        profile.value = currentProfile
-                                        newProfile.value = currentProfile*/
-                    dismissAvatarsPopup.value = true
-                }
-
-                is Result.Error -> handleError(result.error)
-            }
-            stopLoading()
-        }
-    }
-
-    fun getAvatars() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars()) {
-                is Result.Success -> {
-                    val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarCats
+                    val list = result.data
+                    Logger.d("favourites", "getFavourites size is : ${list.size} ")
+                    if (!list.isNullOrEmpty()) {
+                        favouritesVideos.value =
+                            list.toMutableList()
+                    } else {
+                        favouritesVideos.value = arrayListOf()
+                    }
                 }
 
                 else -> {
-                    avatars.value = arrayListOf()
+
                 }
             }
         }
@@ -204,6 +137,49 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    /**
+     * toggle music mute-unMute
+     */
+    fun toggleMainIntro() {
+        if (isMute.value == false) {
+            muteBackgroundMusic()
+            isMute.value = true
+            baseRepositoryUseCase.setMusicState(true)
+        } else {
+            unMuteBackgroundMusic()
+            isMute.value = false
+            baseRepositoryUseCase.setMusicState(false)
+        }
+    }
+
+    /**
+     * Background music initialization
+     */
+    fun initializeBackgroundMusicState(context: Context) {
+        initializeMediaPlayer(context)
+        isMute.value = baseRepositoryUseCase.readMusicState()
+        if (isMute.value!!)
+            muteBackgroundMusic()
+        else
+            unMuteBackgroundMusic()
+
+    }
+
+    /**
+     * Media player initialization
+     */
+    private fun initializeMediaPlayer(context: Context) {
+        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    }
+
+    private fun muteBackgroundMusic() {
+        MusicManager.getInstance().muteMusic()
+    }
+
+    private fun unMuteBackgroundMusic() {
+        MusicManager.getInstance().unMuteMusic()
+    }
+
 
     /**
      * get subscription time ends onCreate
@@ -211,9 +187,26 @@ class ProfileViewModel @Inject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
+            getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()
             subscriptionRepositoryUseCase.updateSubscriptionStatus()
             getSubscriptionTimeEnds()
+        }
+    }
+
+    private fun getLastActiveSubscriptionOfUserRemainedTime() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
+                is Result.Success -> {
+                    val purchasedSubscription = result.data
+                    calculateLeagueTimer(purchasedSubscription.remained / 1000)
+                    purchasedSubscriptionName.value = purchasedSubscription.name
+                }
+
+                else -> {
+
+                }
+            }
         }
     }
 
@@ -224,10 +217,28 @@ class ProfileViewModel @Inject constructor(
     fun getSubscriptionPlanPercentage() =
         subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
 
-
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
     fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
+
+    /**
+     * Timer calculator
+     */
+    private fun calculateLeagueTimer(seconds: Long) {
+        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
+        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
+        val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
+        val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
+        remainTimer.value = TimerModel(day, hours, minute, second)
+    }
+
+    fun decreaseRemainingTimer() {
+        val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
+        decreasedRemainingTimeSeconds?.let {
+            calculateLeagueTimer(decreasedRemainingTimeSeconds)
+        }
+
+    }
 
     /**
      * event

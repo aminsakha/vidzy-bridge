@@ -94,10 +94,6 @@ class HomeFragment : BaseFragment() {
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeLoading.changeState(isLoading)
-            if (isLoading)
-                binding.loadingBackground?.show()
-            else
-                binding.loadingBackground?.gone()
         }
 
         viewModel.updatedSearchedVideos.observe(this) { films ->

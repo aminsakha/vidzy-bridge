@@ -24,14 +24,60 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.vidzy.app.view.widget.FullScreenNoData
-        android:id="@+id/videoFullScreenNoData"
-        style="@style/NoData"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_centerInParent="true"
-        android:alpha="1"
-        android:visibility="invisible" />
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/noVideosHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:cardCornerRadius="@dimen/button_corner_radius"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:visibility="gone"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/noVideoImageView"
+        app:layout_constraintBottom_toBottomOf="@id/noVideosTextView"
+        >
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            app:srcCompat="@color/primary_color_purple_25" />
+    </com.google.android.material.card.MaterialCardView>
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/noVideoImageView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:visibility="gone"
+        app:layout_constraintWidth_percent=".33"
+        app:layout_constraintDimensionRatio="1:1"
+        app:srcCompat="@drawable/bg_no_downloads"
+        android:elevation="2dp"
+        android:paddingTop="@dimen/margin_padding_xNormal"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
+
+    <TextView
+        android:id="@+id/noVideosTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/Text.Purple.Bold"
+        android:elevation="2dp"
+        android:visibility="gone"
+        android:text="@string/activity_download_no_downloaded_vidzy_title"
+        android:paddingBottom="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintTop_toBottomOf="@id/noVideoImageView"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"/>
 
 
     <!--timer locker-->

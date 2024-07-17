@@ -44,3 +44,9 @@ data class UsageSubscriptionStatus(
     val isCandidForPurchase: Boolean,
     val isCandidForReserve: Boolean
 )
+
+data class PurchasedSubscription(
+    val status: String,
+    val remained: Long,
+    val name: String
+)

@@ -206,8 +206,59 @@ object DialogManager {
         onActionClick: () -> Unit,
         onCloseClick: () -> Unit
     ) {
-        showDialogFragment(context, FactorDialog().setValues(subscriptionModel,onActionClick, onCloseClick), "")
+        showDialogFragment(
+            context,
+            FactorDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
+            "showFactorDialog"
+        )
     }
+
+    fun showProfileMoreOptions(
+        context: Context,
+        onSettingClick: () -> Unit,
+        onLogOutClick: () -> Unit,
+        onAboutUsClick: () -> Unit,
+        onPrivacyClick: () -> Unit,
+        onCloseClick: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ProfileMoreOptionDialog().setValues(
+                onSettingClick,
+                onLogOutClick,
+                onAboutUsClick,
+                onPrivacyClick,
+                onCloseClick
+            ),
+            "showProfileMoreOptions"
+        )
+    }
+
+    fun showUnFavDialog(
+        context: Context,
+        imageHash: String?,
+        onRemoveClick: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            UnFavDialog().setValues(imageHash, onRemoveClick),
+            "showUnFavDialog"
+        )
+    }
+
+    fun showLogOutDialog(
+        context: Context,
+        onActionClick: () -> Unit,
+        onRemoveClick: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            LogOutDialog().setValues(onActionClick, onRemoveClick),
+            "showLogOutDialog"
+        )
+    }
+
+
 
 
 }

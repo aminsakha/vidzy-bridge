@@ -1,0 +1,351 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Intent
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.databinding.FragmentProfileBinding
+import ir.vidzy.app.util.extension.callToNumber
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.loadAvatar
+import ir.vidzy.app.util.extension.relativeDateSubscription
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.viewmodel.ProfileViewModel
+import ir.vidzy.domain.model.TimerModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+
+@AndroidEntryPoint
+class ProfileFragment : BaseFragment() {
+
+
+    override fun fragmentTag(): String = "ProfileFragment"
+
+
+    private val viewModel: ProfileViewModel by viewModels()
+    private var avatarsDialog: DialogFragment? = null
+
+    private lateinit var binding: FragmentProfileBinding
+
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        binding = FragmentProfileBinding.inflate(inflater)
+        return binding.root
+    }
+
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        initViews()
+        initObservers()
+    }
+
+
+    private fun initViews() {
+
+        // init recycler view
+        binding.favouritesRecyclerView.layoutManager =
+            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
+        binding.favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
+        binding.favouritesRecyclerView.setHasFixedSize(true)
+        val adapter =
+            FavouritesVideoAdapter(isActionNeed = false,
+                objects = arrayListOf(), onItemClick = { video, i ->
+
+                }, onRemoveClick = { video, i ->
+
+                })
+        binding.favouritesRecyclerView.adapter = adapter
+
+        //setting icon badge
+        if (viewModel.settingIconIsClicked())
+            binding.settingIconBadge.gone()
+        else
+            binding.settingIconBadge.show()
+
+
+        binding.editAvatar.setTvFocusableChange()
+        binding.editAvatar.setVidzyClickListener {
+            EditProfileActivity.showEditProfileActivity(requireActivity())
+        }
+
+        binding.moreOptionButton.setVidzyClickListener {
+            DialogManager.showProfileMoreOptions(
+                requireActivity(),
+                onSettingClick = {
+                    SettingActivity.showSettingActivity(requireActivity())
+                },
+                onLogOutClick = {
+                    DialogManager.showLogOutDialog(
+                        requireActivity(),
+                        onActionClick = {
+                            viewModel.logout()
+                        },
+                        onRemoveClick = {
+
+                        })
+                },
+                onCloseClick = {
+
+                },
+                onAboutUsClick = {
+                    VidzyInformationActivity.showAboutUsActivity(requireActivity())
+                },
+                onPrivacyClick = {
+                    VidzyInformationActivity.showPrivacyActivity(requireActivity())
+                })
+        }
+
+        binding.withoutSubscriptionLayout.btnBuySubscription.setTvFocusableChange()
+        binding.withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
+            viewModel.sendOpenSubscriptionFromProfilePage()
+            SubscriptionActivity.showSubscription(
+                requireActivity(),
+                BuildConfig.PAYMENT_REDIRECT_URL
+            )
+        }
+
+        binding.btnLogout.setTvFocusableChange()
+        binding.btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
+
+        // toggle bg song
+        binding.playMuteMusic.setTvFocusableChange()
+        binding.playMuteMusic.setVidzyClickListener {
+            viewModel.toggleMainIntro()
+        }
+
+        binding.supportBtn.setTvFocusableChange()
+        binding.supportBtn.gone()
+        binding.supportImage.gone()
+        binding.supportBtn.setVidzyClickListener {
+            DialogManager.showSupportDialog(requireActivity()) {
+                requireActivity().callToNumber(viewModel.getSupportNumber())
+            }
+        }
+
+        binding.btnSetting.setTvFocusableChange()
+        binding.btnSetting.setVidzyClickListener {
+            viewModel.setSettingIconIsClicked()
+            viewModel.sendClickOnSetting()
+            SettingActivity.showSettingActivity(
+                requireActivity(),
+                SettingActivity.SETTING_TYPE_WITH_PASS
+            )
+        }
+
+        binding.moreItemTextView.setVidzyClickListener {
+            FavouritesActivity.openFavouritesActivity(requireActivity())
+        }
+
+        binding.moreFavItemsButton.setVidzyClickListener {
+            FavouritesActivity.openFavouritesActivity(requireActivity())
+        }
+
+        binding.mustLoginLayout.goToLoginButton.setVidzyClickListener {
+            showLoginActivity(requireActivity(), showToast = false)
+        }
+
+    }
+
+    private fun changeSubscriptionStatus(timeEnd: Long) {
+        if (timeEnd - System.currentTimeMillis() > 0) {
+            Logger.d("profile sub", "timeEnd - System.currentTimeMillis() > 0")
+            binding.withSubscriptionLayout?.root?.show()
+            binding.withoutSubscriptionLayout?.root?.hide()
+        } else {
+            Logger.d("profile sub", "timeEnd - System.currentTimeMillis() < 0")
+            binding.withSubscriptionLayout?.root?.hide()
+            binding.withoutSubscriptionLayout?.root?.show()
+        }
+    }
+
+    private fun setUserData() {
+        // set current name and avatar
+        if (!TextUtils.isEmpty(viewModel.getUserName(requireActivity())))
+            binding.userNameTextView.text = viewModel.getUserName(requireActivity())
+        binding.userAvatar.loadAvatar(viewModel.getUserAvatar())
+        if (viewModel.getUserAge() > 0)
+            binding.userAgeTextView.text = viewModel.getUserAge().toString() + " ساله "
+    }
+
+
+    private fun showConfirmLogoutDialog() {
+        DialogManager.showConfirmationDialog(requireActivity(),
+            getString(R.string.dialog_logout_message),
+            onPositive = {
+                viewModel.logout()
+            }, onNegative = {
+                // just dismiss dialog, do nothing
+            })
+    }
+
+
+    /**
+     * Subscription days left
+     */
+    private fun timeLeft(secondsLeft: Long): String =
+        getString(
+            R.string.subscription_time_left, requireActivity().relativeDateSubscription(secondsLeft)
+        )
+
+
+    private fun initObservers() {
+
+        viewModel.loading.observe(viewLifecycleOwner) {
+            if (it)
+                DialogManager.showLoadingDialog(requireActivity())
+        }
+
+        viewModel.isUserLoggedIn.observe(viewLifecycleOwner) { isUserLoggedIn ->
+            if (isUserLoggedIn) {
+                binding.profileScrollView.show()
+                binding.mustLoginLayout.root.gone()
+            } else {
+                binding.profileScrollView.gone()
+                binding.mustLoginLayout.root.show()
+            }
+        }
+
+        viewModel.favouritesVideos.observe(viewLifecycleOwner) { list ->
+            Logger.d("favourites", "favouritesVideos size is : ${list.size} ")
+            if (list.isNotEmpty()) {
+                binding.favouritesRecyclerView.show()
+                binding.moreFavItemsButton.show()
+                binding.moreItemTextView.show()
+                binding.noFavouritesDataTextView.gone()
+                binding.noFavouritesImageView.gone()
+                binding.noFavouritesHolder.gone()
+                (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
+                    list
+                )
+            } else {
+                binding.favouritesRecyclerView.hide()
+                binding.moreFavItemsButton.gone()
+                binding.moreItemTextView.gone()
+                binding.noFavouritesDataTextView.show()
+                binding.noFavouritesImageView.show()
+                binding.noFavouritesHolder.show()
+            }
+        }
+
+        // background music
+        viewModel.isMute.observe(this) { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.subscriptionTimeEnds.observe(viewLifecycleOwner) { timeEnd ->
+            if (viewModel.hasSubscription()) {
+                Logger.d("profile sub", "has sub")
+                changeSubscriptionStatus(timeEnd)
+            } else {
+                Logger.d("profile sub", "has not sub")
+                binding.withSubscriptionLayout.root.gone()
+                binding.withoutSubscriptionLayout.root.show()
+            }
+        }
+
+
+        viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
+            if (remainTimer.isPositive()) {
+                binding.withSubscriptionLayout.timerWidget.root.show()
+                updateLeagueTimerView(remainTimer)
+                lifecycleScope.launch {
+                    delay(1000)
+                    viewModel.decreaseRemainingTimer()
+                }
+            } else {
+                binding.withSubscriptionLayout.timerWidget.root.gone()
+            }
+        }
+
+        viewModel.purchasedSubscriptionName.observe(viewLifecycleOwner) {
+            binding.withSubscriptionLayout.subscriptionName.text = it
+        }
+
+        viewModel.messageEvent.observe(viewLifecycleOwner) { messageEvent ->
+            messageEvent.showToast(requireActivity())
+        }
+
+        viewModel.errorEvent.observe(viewLifecycleOwner) { error ->
+            error.showToast(requireActivity())
+        }
+
+        viewModel.loading.observe(viewLifecycleOwner) { loading ->
+/*            if (loading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()*/
+        }
+
+        viewModel.profile.observe(viewLifecycleOwner) { user ->
+            setUserData()
+        }
+
+
+        viewModel.userLoggedOut.observe(viewLifecycleOwner) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
+    }
+
+    private fun changeStateOfBgSongImage(isMute: Boolean) {
+        if (isMute)
+            binding.playMuteMusic.setIcon(R.drawable.ic_mute_bg_song)
+        else
+            binding.playMuteMusic.setIcon(R.drawable.ic_play_bg_song)
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.checkUserLogin()
+        viewModel.getUserProfile()
+        viewModel.updateActiveSubscriptionStatus()
+        viewModel.initializeBackgroundMusicState(requireActivity())
+        viewModel.getFavourites()
+    }
+
+    fun resetApp() {
+        lifecycleScope.launch {
+            val intent = Intent(requireActivity(), SplashActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            startActivity(intent)
+            requireActivity().finish()
+        }
+    }
+
+    private fun updateLeagueTimerView(timer: TimerModel) {
+        binding.withSubscriptionLayout.timerWidget.day.text = timer.day.toString()
+        binding.withSubscriptionLayout.timerWidget.hour.text = timer.getHour()
+        binding.withSubscriptionLayout.timerWidget.minute.text = timer.getMinute()
+        binding.withSubscriptionLayout.timerWidget.seconds.text = timer.getSecond()
+    }
+
+}

@@ -57,7 +57,7 @@
     <string name="dialog_update_app_default_title">بروزرسانی</string>
     <string name="dialog_update_app_default_description">نسخه جدید ویدزی ویژگی های زیر آماده ست</string>
 
-    <string name="dialog_logout_message">به همین زودی میخوای بری؟</string>
+    <string name="dialog_logout_message">میخوای از ویدزی خارج بشی ؟</string>
 
     <string name="exception_catch_detail">خطایی در برنامه رخ داده، سعی می کنیم زود برطرفش کنیم. می‌خوای ویدزی را دوباره اجرا کنی؟ </string>
 
@@ -123,6 +123,15 @@
     <string name="dialog_update_profile_no_subscription">اشتراک ویدزی بخر، یه دنیا کارتون ببین</string>
     <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
+    <string name="profile_single_timer_day">روز</string>
+    <string name="profile_single_timer_hour">ساعت</string>
+    <string name="profile_single_timer_minute">دقیقه</string>
+    <string name="profile_single_timer_seconds">ثانیه</string>
+    <string name="activity_profile_log_out_title">خروج از ویدزی</string>
+    <string name="activity_edit_profile_title">ویرایش پروفایل</string>
+
+
+
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
@@ -209,6 +218,8 @@
     <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
     <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
+    <string name="subscription_activity_toman">"  تومان "</string>
+
 
 
     <!--grid video list activity -->
@@ -236,6 +247,12 @@
     <string name="dialog_download_try_again">تلاش مجدد</string>
     <string name="dialog_download_downloads"> دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
+    <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
+    <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>
+    <string name="activity_download_no_downloaded_vidzy_title">هنوز کارتونی رو تو ویدزی دانلود نکردی</string>
+
+
+
 
 
     <!--film videos-->
@@ -284,6 +301,7 @@
 
 
     <!--setting dialog-->
+    <string name="activity_profile_parent_setting_title">تنظیمات والد</string>
     <string name="dialog_setting_confirm">ادامه</string>
     <string name="dialog_setting_go">برو بریم</string>
     <string name="dialog_setting_ok">تایید</string>
@@ -318,6 +336,21 @@
     <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
+
+
+    <!--edit profile -->
+    <string name="activity_edit_profile_confirm">تایید</string>
+
+    <!--favourite activity-->
+    <string name="activity_favourites_text_description">کارتون های محبوبت رو به اینجا اضافه کن.</string>
+    <string name="activity_favourites_un_fav_description">دیگه این انیمیشن رو دوست نداری ؟</string>
+    <string name="activity_favourites_confirm_remove">حذف بشه</string>
+    <string name="activity_favourites_title">"لیست علاقه مندی ها "</string>
+    <string name="activity_profile_more_item">بیشتر</string>
+
+    <!--login layout-->
+    <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
+    <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
 
 </resources>

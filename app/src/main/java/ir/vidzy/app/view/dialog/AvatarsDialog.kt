@@ -111,10 +111,10 @@ class AvatarsDialog : BaseDialog() {
             val tabView = LayoutInflater.from(activity).inflate(R.layout.row_avatar_pager_tab, null)
             try {
                 tabView.avatar.loadCircleImage(avatarsList[position].categoryIcon)
-                if (position == avatarsPager.currentItem)
+/*                if (position == avatarsPager.currentItem)
                     tabView.selectedTab.unFade()
                 else
-                    tabView.selectedTab.fade()
+                    tabView.selectedTab.fade()*/
                 tabView.avatarTabParent.setOnClickListener {
                     avatarsPager.setCurrentItem(
                         position,
@@ -132,11 +132,11 @@ class AvatarsDialog : BaseDialog() {
                 super.onPageSelected(position)
                 try {
                     for (index in 0 until avatarPagerTabLayout.tabCount) {
-                        if (index == position) {
+/*                        if (index == position) {
                             (avatarPagerTabLayout.getTabAt(index)?.customView as ViewGroup).selectedTab.unFade()
                         } else {
                             (avatarPagerTabLayout.getTabAt(index)?.customView as ViewGroup).selectedTab.fade()
-                        }
+                        }*/
                     }
                 } catch (e: Exception) {
                     Logger.e(e)

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingBottom="@dimen/margin_padding_normal">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/dayParent"
+        android:layout_width="@dimen/single_bg_timer_width"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_single_game_timer"
+        android:orientation="vertical"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/day"
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:textSize="@dimen/text_size_xNormal"
+            tools:text="7" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:background="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginBottom="@dimen/margin_padding_very_tiny"
+            android:text="@string/profile_single_timer_day"
+            android:textSize="@dimen/text_size_small" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/hourParent"
+        android:layout_width="@dimen/single_bg_timer_width"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_single_game_timer"
+        android:orientation="vertical"
+        app:layout_constraintLeft_toRightOf="@id/dayParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/hour"
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:textSize="@dimen/text_size_xNormal"
+            tools:text="08" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:background="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginBottom="@dimen/margin_padding_very_tiny"
+            android:text="@string/profile_single_timer_hour"
+            android:textSize="@dimen/text_size_small" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/minuteParent"
+        android:layout_width="@dimen/single_bg_timer_width"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_single_game_timer"
+        android:orientation="vertical"
+        app:layout_constraintLeft_toRightOf="@id/hourParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/minute"
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:textSize="@dimen/text_size_xNormal"
+            tools:text="23" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:background="@color/white" />
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginBottom="@dimen/margin_padding_very_tiny"
+            android:text="@string/profile_single_timer_minute"
+            android:textSize="@dimen/text_size_small" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/secondsParent"
+        android:layout_width="@dimen/single_bg_timer_width"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_single_game_timer"
+        android:orientation="vertical"
+        app:layout_constraintLeft_toRightOf="@id/minuteParent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/seconds"
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_very_tiny"
+            android:textSize="@dimen/text_size_xNormal"
+            tools:text="40" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_tiny"
+            android:background="@color/white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            style="@style/Text.White"
+            android:layout_gravity="center"
+            android:layout_marginBottom="@dimen/margin_padding_very_tiny"
+            android:text="@string/profile_single_timer_seconds"
+            android:textSize="@dimen/text_size_small" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

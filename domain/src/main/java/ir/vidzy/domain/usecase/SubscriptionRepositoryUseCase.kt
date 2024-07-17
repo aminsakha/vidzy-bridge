@@ -87,4 +87,8 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     fun isUserLogIn(): Boolean = iSubscriptionRepository.isUserLogIn()
 
+
+    suspend fun getActiveSubscriptionOfUserInfo() =
+        iSubscriptionRepository.getActiveSubscriptionOfUserInfo()
+
 }

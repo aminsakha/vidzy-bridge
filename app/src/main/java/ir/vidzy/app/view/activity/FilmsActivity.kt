@@ -466,7 +466,7 @@ class FilmsActivity : BaseActivity() {
             }
 
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                ProfileActivity.showProfile(this)
+                MainActivity.showProfilePage(this)
             }
         }
     }
