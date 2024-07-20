@@ -41,7 +41,8 @@ data class StoryModel(
     val category: String?,
     val episode: String?,
     var size: Long? = 0,
-    var downloadedBytes: Long? = 0,
+    val downloadLink: String? = null,
+    var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
 ) : Parcelable {
 

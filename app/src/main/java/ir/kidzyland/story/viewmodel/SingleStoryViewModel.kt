@@ -43,6 +43,7 @@ class SingleStoryViewModel @Inject constructor(
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     val onlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    val showDownloadIcon: MutableLiveData<Boolean> = MutableLiveData()
 
 
     companion object {
@@ -96,7 +97,13 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
-    fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty()
+    fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty() && showDownloadIcon.value == true
+
+    fun isStoryDownloaded() {
+        viewModelScope.launch(Dispatchers.IO) {
+            showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+        }
+    }
 
     init {
         slideIsLoading.value = false
@@ -384,18 +391,7 @@ class SingleStoryViewModel @Inject constructor(
         loading.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && isServiceRunning) {
-                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
-                loading.postValue(false)
-
-            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
-                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
-                loading.postValue(false)
-                viewModelScope.launch {
-                    storyRepositoryUseCase.cleanDownloadData()
-                }
-
-            } else if (isServiceRunning) {
+            if (isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 

@@ -10,6 +10,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -18,7 +19,8 @@ class GridDownloadedStoriesAdapter(
     val itemWidth: Int,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
-    val onDownloadControlClicked: (StoryModel) -> Unit,
+    val onPauseDownloadClicked: (StoryModel) -> Unit,
+    val onResumeDownloadClicked: (StoryModel) -> Unit
 ) : ListAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(DiffCallback()) {
 
     private class DiffCallback : DiffUtil.ItemCallback<StoryModel>() {
@@ -29,7 +31,7 @@ class GridDownloadedStoriesAdapter(
             oldItem: StoryModel,
             newItem: StoryModel
         ): Boolean {
-            return oldItem.entityId == newItem.entityId && oldItem.downloadedBytes == newItem.downloadedBytes
+            return oldItem.entityId == newItem.entityId && oldItem.downloadedBytes == newItem.downloadedBytes && oldItem.downloadState == newItem.downloadState
         }
     }
 
@@ -66,17 +68,23 @@ class GridDownloadedStoriesAdapter(
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
+
+            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
+                binding.btnDeleteStory.hide()
+            } else {
+                binding.btnDeleteStory.show()
+            }
+
+            binding.btnDeleteStory.setStoryClickListener {
+                onDeleteClicked(story)
+            }
+
             if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
                 binding.parentCard.setStoryClickListener {
                     onClick(story)
                 }
 
-                binding.btnDeleteStory.setStoryClickListener {
-                    onDeleteClicked(story)
-                }
-
                 binding.btnOpenStory.show()
-                binding.btnDeleteStory.show()
                 binding.downloadProgress.gone()
                 binding.btnPauseDownload.gone()
 
@@ -86,18 +94,19 @@ class GridDownloadedStoriesAdapter(
 
                 if (story.downloadState == DownloadState.IS_PAUSED) {
                     binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
-                    binding.btnDeleteStory.show()
-
+                    binding.btnPauseDownload.setStoryClickListener {
+                        onResumeDownloadClicked(story)
+//                        binding.btnPauseDownload.gone()
+//                        binding.btnDeleteStory.hide()
+                    }
                 }else{
-//                    binding.btnDeleteStory.hide()
                     binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
                     binding.btnPauseDownload.setStoryClickListener {
-                        onDownloadControlClicked(story)
+                        onPauseDownloadClicked(story)
                     }
                 }
 
                 binding.btnPauseDownload.show()
-
 
                 story.downloadedBytes?.let {
                     story.size?.let {

@@ -4,14 +4,18 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import toDomain
 import javax.inject.Inject
 
@@ -68,6 +72,12 @@ class DownloadViewModel @Inject constructor(
         } else {
             MusicManager.getInstance().unMuteMusic()
             setMusicMute(false)
+        }
+    }
+
+    fun updateAsIsDownloadingStory(singleStory: SingleStory) {
+        CoroutineScope(Dispatchers.IO).launch {
+            storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
         }
     }
 

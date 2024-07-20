@@ -882,8 +882,13 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.downloadLinkLiveData.observe(this) {
-            if (it.isNullOrEmpty()) binding.btnDownload.hide()
-            else if (!guestMode) binding.btnDownload.show()
+            if (it.isNullOrEmpty()) viewModel.showDownloadIcon.value = false
+            else if (guestMode) viewModel.showDownloadIcon.value = false
+            else viewModel.isStoryDownloaded()
+        }
+
+        viewModel.showDownloadIcon.observe(this){ showIcon ->
+           if (showIcon) binding.btnDownload.show() else binding.btnDownload.hide()
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->

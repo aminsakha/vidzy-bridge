@@ -294,7 +294,8 @@ class StoryDataSource @Inject constructor(
     }
 
     fun updateAsPausedStory(singleStory: SingleStory): Boolean {
-        return cachedStoryDataSource.updateAsPausedStory(singleStory.entityId,singleStory.downloadedBytes)
+        singleStory.downloadState = DownloadState.IS_PAUSED
+        return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
     }
 
     fun updateDownloadingStoryEntity(singleStory: SingleStory): Boolean {
@@ -397,7 +398,7 @@ class StoryDataSource @Inject constructor(
                         )
                         story.downloadedBytes = allSize.toLong()
 
-                        if (story.downloadedBytes!! >= storySize.toLong()) {
+                        if (story.downloadedBytes >= storySize.toLong()) {
                             story.downloadState = DownloadState.DOWNLOAD_COMPLETED
                             updateDownloadingStoryEntity(story)
                             Logger.d(
@@ -439,8 +440,8 @@ class StoryDataSource @Inject constructor(
                     }
 
                     is Result.Error -> {
-                        Logger.d("DOWNLOAD", "DownLOAD FAILED ")
-
+                        Logger.d("DOWNLOAD", "DownLOAD FAILED dataSource")
+                        updateAsPausedStory(story)
                         when (result.error) {
 
                             Error.TokenExpired -> {
