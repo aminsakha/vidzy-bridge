@@ -118,7 +118,6 @@
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
-            android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"

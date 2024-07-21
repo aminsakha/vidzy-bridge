@@ -152,16 +152,16 @@
     <dimen name="dialog_update_list_height">110dp</dimen>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.08</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.88</item>
-    <item name="login_left_guideline_percent" format="float" type="dimen">0.1</item>
-    <item name="login_right_guideline_percent" format="float" type="dimen">0.9</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.7</item>
+    <item name="login_left_guideline_percent" format="float" type="dimen">0.05</item>
+    <item name="login_right_guideline_percent" format="float" type="dimen">0.95</item>
 
     <dimen name="login_mobile_field_width">290dp</dimen>
     <dimen name="login_age_list_width">240dp</dimen>
     <dimen name="login_avatar_list_height">55dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
-    <dimen name="login_otp_view_size">60dp</dimen>
+    <dimen name="login_otp_view_size">45dp</dimen>
     <dimen name="login_star_image_size">80dp</dimen>
 
 

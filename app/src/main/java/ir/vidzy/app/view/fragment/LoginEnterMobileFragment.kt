@@ -1,24 +1,20 @@
 package ir.vidzy.app.view.fragment
 
-import android.app.Activity
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterPhoneBinding
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.fragment_login_enter_phone.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -29,6 +25,8 @@ open class LoginEnterMobileFragment : BaseFragment() {
 
     private lateinit var viewModel: LoginViewModel
 
+    private lateinit var binding: FragmentLoginEnterPhoneBinding
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -37,9 +35,7 @@ open class LoginEnterMobileFragment : BaseFragment() {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
 
-        val binding: FragmentLoginEnterPhoneBinding = DataBindingUtil.inflate(
-            inflater, R.layout.fragment_login_enter_phone, container, false
-        )
+        binding = FragmentLoginEnterPhoneBinding.inflate(inflater)
 
         binding.viewModel = viewModel
         return binding.root
@@ -54,27 +50,35 @@ open class LoginEnterMobileFragment : BaseFragment() {
     }
 
     private fun initViews() {
-        edtLoginMobileNum.setOnFocusChangeListener { v, hasFocus ->
-            Log.d("setOnFocusChangeListener", "hasFocus : $hasFocus")
+        binding.edtLoginMobileNum.setOnFocusChangeListener { v, hasFocus ->
+            Log.d("setOnFocusChange", "hasFocus : $hasFocus")
             if (hasFocus)
                 lifecycleScope.launch {
                     delay(1000)
-                    edtLoginMobileNum.showSoftKey(requireActivity())
+                    binding.edtLoginMobileNum.showSoftKey(requireActivity())
                 }
         }
+
+        binding.confirmMobileNumberButton.setVidzyClickListener {
+            viewModel.apply {
+                requestForOtpCode(mobileNumber)
+            }
+        }
+
+
     }
 
     private fun initObservers() {
         viewModel.mobileError.observe(viewLifecycleOwner) { hasError ->
             if (hasError)
-                YoYo.with(Techniques.Shake).playOn(edtLoginMobileNum)
+                YoYo.with(Techniques.Shake).playOn(binding.edtLoginMobileNum)
         }
 
-        edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
+        binding.edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
-                parent.requestFocus()
+                binding.parent.requestFocus()
                 viewModel.apply {
                     requestForOtpCode(mobileNumber)
                 }

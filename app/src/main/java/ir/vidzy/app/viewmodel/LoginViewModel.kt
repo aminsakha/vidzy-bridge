@@ -471,9 +471,10 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun requestOtpForParent(parentPhoneNumber: String) {
+        startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)) {
+                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber).also { stopLoading() }) {
                 is Result.Success -> {
                     sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
