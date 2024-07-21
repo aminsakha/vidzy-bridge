@@ -18,7 +18,7 @@ import ir.kidzyland.data.util.ImageGalleryConvertor
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 
