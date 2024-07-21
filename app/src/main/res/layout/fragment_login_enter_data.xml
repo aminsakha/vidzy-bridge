@@ -114,8 +114,7 @@
             android:layout_marginBottom="@dimen/margin_padding_xxNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/avatarTitle"
-            />
+            app:layout_constraintTop_toBottomOf="@+id/avatarTitle" />
 
 
         <!-- avatar loading-->

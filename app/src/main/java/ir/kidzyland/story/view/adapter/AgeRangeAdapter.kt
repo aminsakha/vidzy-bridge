@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.adapter
 
+import android.content.Context
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -7,7 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowAgeRangeBinding
 
-class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
+class AgeRangeAdapter(private val context: Context,
+                      private var zoomSelectedItem : Boolean? = false,
+                      objects: MutableList<Int>, val onClick: (Int) -> Unit) :
     BaseRecyclerAdapter<Int, AgeRangeAdapter.AgeRangeViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -23,6 +26,17 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
 
     override fun onBindViewHolder(holder: AgeRangeViewHolder, position: Int) {
         holder.bind(getItem(position), position)
+
+        if (zoomSelectedItem!!){
+            // Apply scaling based on selection
+            if (position == selectedPosition) {
+                holder.itemView.scaleX = 1.3f // Make the selected item 10% wider
+                holder.itemView.scaleY = 1.3f // Make the selected item 10% taller
+            } else {
+                holder.itemView.scaleX = 1f // Reset scale for unselected items
+                holder.itemView.scaleY = 1f
+            }
+        }
     }
 
     inner class AgeRangeViewHolder(private val binding: RowAgeRangeBinding) :
@@ -37,6 +51,7 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
                 binding.txtAge.setTextColor(Color.WHITE)
             } else {
                 binding.txtAge.setBackgroundResource(R.drawable.bg_age_range)
+                binding.txtAge.setTextColor(context.resources.getColor(R.color.color_accent))
             }
 
             binding.txtAge.setOnClickListener {
@@ -47,7 +62,8 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
     }
 
     fun setCurrentAge(currentAge: Int): Int {
-        val currentIndex = findCurrentAgePosition(currentAge)
+        val age = if (currentAge > 10) 11 else currentAge
+        val currentIndex = findCurrentAgePosition(age)
         changeSelectedPosition(currentIndex)
         return currentIndex
     }

@@ -32,6 +32,9 @@
     <!--cat-->
     <color name="sub_cat_bg_color">#094097</color>
 
+    <!--text-->
+    <color name="profile_name_color">#094097</color>
+
     <!--search-->
     <color name="search_box_blue">#06AAE1</color>
 
