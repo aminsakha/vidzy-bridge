@@ -809,7 +809,6 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsLoading.observe(this) { isLoading ->
-            Logger.d("Story is Loading")
             if (isLoading)
                 binding.loading.start()
             else {
@@ -887,8 +886,8 @@ class SingleStoryActivity : BaseActivity() {
             else viewModel.isStoryDownloaded()
         }
 
-        viewModel.showDownloadIcon.observe(this){ showIcon ->
-           if (showIcon) binding.btnDownload.show() else binding.btnDownload.hide()
+        viewModel.showDownloadIcon.observe(this) { showIcon ->
+            if (showIcon) binding.btnDownload.show() else binding.btnDownload.hide()
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -1038,6 +1037,7 @@ class SingleStoryActivity : BaseActivity() {
                                     binding.exoProgress.setDuration(duration)
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
+                                    viewModel.storyIsLoading.value = false
                                     initializeSliderItemsStartTimes(duration)
                                 }
                             }
@@ -1198,13 +1198,12 @@ class SingleStoryActivity : BaseActivity() {
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.pause()
                 }
-                viewModel.storyIsLoading.value = false
+
             } else {
                 binding.exoPlay.setImageResource(R.drawable.ic_play_button)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.play()
                 }
-                viewModel.storyIsLoading.value = false
             }
 
             viewModel.downloadStoryModel.value?.let {
@@ -1248,6 +1247,7 @@ class SingleStoryActivity : BaseActivity() {
                     // Update your UI to reflect the new state
                     binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
                     viewModel.storyIsLoading.value = false
+                    Log.d("LOADING", "Story is Loading false STATE_PLAYING")
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
@@ -1298,7 +1298,7 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
                     viewModel.storyIsLoading.value = false
-                    Log.d("LOADING", "meta ---  storyIsLoading.value = false")
+                    Log.d("LOADING", "Story is Loading false METADATA_KEY_YEAR")
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_TRUE) {
                     viewModel.registerError.value = true

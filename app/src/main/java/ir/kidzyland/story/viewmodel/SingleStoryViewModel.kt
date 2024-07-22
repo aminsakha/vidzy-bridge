@@ -97,7 +97,8 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
-    fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty() && showDownloadIcon.value == true
+    fun isDownloadReady(): Boolean =
+        !downloadLinkLiveData.value.isNullOrEmpty() && showDownloadIcon.value == true
 
     fun isStoryDownloaded() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -106,7 +107,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     init {
-        slideIsLoading.value = false
+        slideIsLoading.value = true
         getProfile()
     }
 
@@ -226,9 +227,6 @@ class SingleStoryViewModel @Inject constructor(
 
 
     fun getStory() {
-        slideIsLoading.value = true
-        Logger.d("LOADING", "Story is Loading true get story")
-
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
@@ -249,12 +247,9 @@ class SingleStoryViewModel @Inject constructor(
 
         } else {
             viewModelScope.launch {
-                storyIsLoading.value = true
-                Logger.d("LOADING", "Story is Loading true get story else")
 
                 when (val result =
                     storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                        slideIsLoading.value = false
                     }) {
                     is Result.Success -> {
                         getStoryError.value = false
@@ -280,8 +275,6 @@ class SingleStoryViewModel @Inject constructor(
 
     fun registerStory(entityId: Long) {
         viewModelScope.launch {
-            storyIsLoading.value = true
-            Logger.d("LOADING", "Story is Loading true registerStory")
             registerError.value = false
 
             storyRegisterStartTime = System.currentTimeMillis()
@@ -290,7 +283,6 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     getSuggestedStories(storyModel.entityId.toInt())
                     sendStoryRegisterDurationEvent()
-                    storyIsLoading.value = false
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
@@ -303,7 +295,6 @@ class SingleStoryViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    storyIsLoading.value = false
                     registerStoryErrorEvent()
 
                     when (result.error) {
