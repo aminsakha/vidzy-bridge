@@ -62,7 +62,7 @@ class SingleStoryViewModel @Inject constructor(
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
-    val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val slideIsLoading: MutableLiveData<Boolean?> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
@@ -107,7 +107,7 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     init {
-        slideIsLoading.value = true
+        storyIsLoading.value = true
         getProfile()
     }
 
@@ -130,7 +130,12 @@ class SingleStoryViewModel @Inject constructor(
         downloadLinkLiveData.value = null
 
         this.storyModel = storyModel
-        storyIsLoading.value = true
+        if (storyModel.imagesGallery?.size!! > 1) {
+            slideIsLoading.value = true
+        } else {
+            slideIsLoading.value = null
+            storyIsLoading.value = true
+        }
     }
 
     fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {
@@ -241,8 +246,6 @@ class SingleStoryViewModel @Inject constructor(
                     showInfoIcon.value = (storyHasInfo())
                 }
             }
-
-            slideIsLoading.value = false
             storyIsLoading.value = false
 
         } else {

@@ -616,6 +616,8 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             if (!viewModel.getStorySlides().isNullOrEmpty()) {
+                viewModel.slideIsLoading.value = true
+
                 viewModel.getStorySlides()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
@@ -625,6 +627,7 @@ class SingleStoryActivity : BaseActivity() {
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
+                    viewModel.slideIsLoading.value = false
                 }
 
                 if (binding.storiesSlider.slideCount > 1) {
@@ -809,6 +812,8 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsLoading.observe(this) { isLoading ->
+            Log.d("LOADINGGGG", "storyIsLoading $isLoading")
+
             if (isLoading)
                 binding.loading.start()
             else {
@@ -818,15 +823,19 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
-            if (isLoading)
+            Log.d("LOADINGGGG", "slideIsLoading $isLoading")
+
+            if (isLoading == true)
                 binding.loading.start()
-            else {
+            else if (isLoading == false){
                 binding.loading.stop()
                 removeSystemUi(window)
             }
         }
 
         viewModel.loading.observe(this) { isLoading ->
+            Log.d("LOADINGGGG", "loading $isLoading")
+
             if (isLoading)
                 binding.loading.start()
             else {
@@ -1037,7 +1046,8 @@ class SingleStoryActivity : BaseActivity() {
                                     binding.exoProgress.setDuration(duration)
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
-                                    viewModel.storyIsLoading.value = false
+                                    if (viewModel.slideIsLoading.value != true)
+                                        viewModel.storyIsLoading.value = false
                                     initializeSliderItemsStartTimes(duration)
                                 }
                             }
