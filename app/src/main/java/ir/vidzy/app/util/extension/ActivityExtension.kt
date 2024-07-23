@@ -19,8 +19,9 @@ import androidx.fragment.app.FragmentActivity
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SeasonActivity
+import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SettingActivity
 import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.activity.SingleVideoActivity
@@ -317,13 +318,13 @@ fun Activity.handleDeepLink(
             dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
                 ?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+                        GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                 try {
-                    SeasonActivity.showSeason(this, seasonId = it.toLong())
+                    GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
                 } catch (e: NumberFormatException) {
                     finish()
                 }
@@ -334,13 +335,13 @@ fun Activity.handleDeepLink(
             dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
                 ?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                 try {
-                    SeasonActivity.showSerial(this, serialId = it.toLong())
+                    SerialActivity.showSerial(this, serialId = it.toLong())
                 } catch (e: NumberFormatException) {
                     finish()
                 }

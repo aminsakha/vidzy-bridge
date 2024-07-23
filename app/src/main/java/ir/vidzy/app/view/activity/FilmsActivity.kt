@@ -436,13 +436,13 @@ class FilmsActivity : BaseActivity() {
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -452,13 +452,13 @@ class FilmsActivity : BaseActivity() {
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }

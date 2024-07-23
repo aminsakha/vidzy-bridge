@@ -101,12 +101,5 @@ class HomeVideosAdapter(
         }
     }
 
-    fun updateSubscriptionStatus() {
-        allItems.forEach {
-            it.items.forEach { video ->
-                video.hasSubscription = true
-            }
-        }
-        notifyItemRangeChanged(0, itemCount)
-    }
+
 }

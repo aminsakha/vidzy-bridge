@@ -75,10 +75,10 @@ fun Video.toPresentation(): VideoModel {
         image = thumbnail,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
-        offlineUrl = downloadLink
+        offlineUrl = downloadLink,
+        description = description
     )
 }
 
@@ -116,7 +116,6 @@ fun Download.toDomain(): Video {
         tag!!,
         null,
         0,
-        true,
         extras.getString("thumbnail", ""),
         true,
         extras.getString("videoHash", ""),
@@ -128,7 +127,7 @@ fun Download.toDomain(): Video {
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId = extras.getString("downloadId", "0").toInt(),
+        downloadId = extras.getString("downloadId", "0").toInt()
     )
 }
 
@@ -141,13 +140,12 @@ fun Home.toPresentation(): HomeModel {
         image = thumbnail,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
         order = order,
-        ageRange = ageRange, publishYear = publishYear
+        ageRange = ageRange, publishYear = publishYear, description = description
     )
 }
 
@@ -160,10 +158,9 @@ fun HomeModel.toVideoModel(): VideoModel {
         image = image,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         ageRange, publishYear, order, null,
-        offlineUrl = null
+        offlineUrl = null, description = null
     )
 }
 
@@ -259,17 +256,16 @@ internal fun Character.toHome(): HomeModel {
         null,
         0,
         false,
-        false,
         null,
         null,
         null,
         1,
         null,
-        null
+        null, null
     )
 }
 
-internal fun HomeModel.toCharacter():Character{
+internal fun HomeModel.toCharacter(): Character {
     return Character(title, image)
 }
 

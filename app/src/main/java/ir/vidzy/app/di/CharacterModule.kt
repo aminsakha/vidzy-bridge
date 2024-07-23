@@ -34,7 +34,6 @@ class CharacterModule {
     @Provides
     fun provideCharacterDataSource(
         characterApiService: CharacterApiService,
-        vidzyPreferences: VidzyPreferences
-    ) = CharacterDataSource(characterApiService, vidzyPreferences)
+    ) = CharacterDataSource(characterApiService)
 
 }

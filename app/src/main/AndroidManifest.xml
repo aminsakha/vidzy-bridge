@@ -112,9 +112,7 @@
         <activity
             android:name=".view.activity.GridVideoListActivity"
             android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.SeasonActivity"
-            android:screenOrientation="landscape" />
+        <activity android:name=".view.activity.SerialActivity" />
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"

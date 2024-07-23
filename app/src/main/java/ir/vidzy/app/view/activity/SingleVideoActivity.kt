@@ -18,10 +18,8 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.NonNull
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -578,7 +576,6 @@ class SingleVideoActivity : BaseActivity() {
                         viewModel.videoModel.title,
                         null,
                         0,
-                        false,
                         viewModel.videoModel.image,
                         false,
                         viewModel.videoModel.videoHash,

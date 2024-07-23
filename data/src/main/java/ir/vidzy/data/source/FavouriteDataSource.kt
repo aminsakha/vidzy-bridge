@@ -33,7 +33,7 @@ class FavouriteDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     if (it.isNotEmpty())
-                        return Result.Success(it.map { item -> item.toDomain(vidzyPreferences.hasSubscription()) })
+                        return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.EmptyResult)
             }

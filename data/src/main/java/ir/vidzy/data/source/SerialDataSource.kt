@@ -27,24 +27,10 @@ class SerialDataSource @Inject constructor(
         remoteSerialDataSource.searchSerial(page, name)
 
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> {
-//        return when (val cacheResult = cachedSerialDataSource.getSerialSeasons(serialId)) {
-//            is Result.Success -> {
-//                CoroutineScope(Dispatchers.IO).launch {
-//                    remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
-//                        vidzyPreferences.hasSubscription(),
-//                        serialId,
-//                        true
-//                    )
-//                }
-//                cacheResult
-//            }
-//            else -> {
         return remoteSerialDataSource.getSeasonsOfSerialWithEpisodes(
-            vidzyPreferences.hasSubscription(),
             serialId
         )
-//            }
-//        }
+
     }
 
     suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {

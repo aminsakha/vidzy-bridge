@@ -18,7 +18,6 @@ data class HomeModel(
     val image: String?,
     var videoHash: String?,
     val price: Int,
-    var hasSubscription: Boolean,
     var isFaved: Boolean,
     val jsonAnimationHash: String?,
     val link: String?,
@@ -26,11 +25,9 @@ data class HomeModel(
     val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
+    val description:String?
 ) : Parcelable {
 
-    fun isPremium(): Boolean = price > 0
-
-    fun isLocked(): Boolean = isPremium() && !hasSubscription
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 

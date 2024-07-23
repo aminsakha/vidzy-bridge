@@ -38,7 +38,7 @@ import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.app.view.activity.SeasonActivity
+import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
@@ -277,16 +277,14 @@ class HomeFragment : BaseFragment() {
                         SingleVideoActivity.showVideo(requireActivity(), video)
                     }
 
-                    video.isSeason() -> SeasonActivity.showSeason(
+                    video.isSeason() -> GridVideoListActivity.showSeasonActivity(
                         requireActivity(),
                         video.entityId,
                         video.title
                     )
 
-                    video.isSerial() -> SeasonActivity.showSerial(
-                        requireActivity(),
-                        video.entityId,
-                        video.title
+                    video.isSerial() -> SerialActivity.showSerial(
+                        requireActivity(), serial = video
                     )
                 }
             }, onMoreItemClick = {
@@ -315,16 +313,15 @@ class HomeFragment : BaseFragment() {
                     SingleVideoActivity.showVideo(requireActivity(), video)
                 }
 
-                video.isSeason() -> SeasonActivity.showSeason(
+                video.isSeason() -> GridVideoListActivity.showSeasonActivity(
                     requireActivity(),
                     video.entityId,
                     video.title
                 )
 
-                video.isSerial() -> SeasonActivity.showSerial(
+                video.isSerial() -> SerialActivity.showSerial(
                     requireActivity(),
-                    video.entityId,
-                    video.title
+                    video
                 )
             }
         }, requireContext())

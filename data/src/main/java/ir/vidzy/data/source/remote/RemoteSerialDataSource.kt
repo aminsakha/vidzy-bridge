@@ -73,30 +73,15 @@ class RemoteSerialDataSource @Inject constructor(
     }
 
     suspend fun getSeasonsOfSerialWithEpisodes(
-        hasSubscription: Boolean,
         serialId: Long,
-        justUpdateCache: Boolean = false
     ): Result<List<Season>> {
         return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
             is NetworkResponse.Success -> {
-                val seasons: MutableList<Season> = mutableListOf()
-                val results = response.body.result?.map { it.toDomain(hasSubscription) }
+                val results = response.body.result?.map { it.toDomain() }
                 results?.let {
-                    it.forEach { season ->
-                        getEpisodesOfEachSeason(hasSubscription, season.entityId)?.let { episodes ->
-                            season.episodes = episodes
-                            if (!justUpdateCache)
-                                EventBus.getDefault().post(season)
-                            seasons.add(season)
-                        }
-                    }
-                }
-
-                return if (seasons.isNotEmpty()) {
-                    cachedSerialDataSource.saveSerialSeasons(serialId, seasons)
+                    Result.Success(it)
+                } ?: run {
                     Result.Success(arrayListOf())
-                } else {
-                    Result.Error(Error.NotFound)
                 }
             }
 
@@ -115,7 +100,6 @@ class RemoteSerialDataSource @Inject constructor(
     }
 
     private suspend fun getEpisodesOfEachSeason(
-        hasSubscription: Boolean,
         seasonId: Long
     ): List<Video>? {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
@@ -123,7 +107,7 @@ class RemoteSerialDataSource @Inject constructor(
                 return if (response.body.result.isNullOrEmpty())
                     null
                 else
-                    response.body.result.map { it.toDomain(hasSubscription) }
+                    response.body.result.map { it.toDomain() }
             }
 
             else -> null
@@ -134,7 +118,7 @@ class RemoteSerialDataSource @Inject constructor(
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain(hasSubscription) })
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.NotFound)
             }

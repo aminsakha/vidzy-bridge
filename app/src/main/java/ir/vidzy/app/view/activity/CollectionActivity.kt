@@ -44,7 +44,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.CollectionViewModel
-import ir.vidzy.app.viewmodel.FilmsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,8 +89,8 @@ class CollectionActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi(window)
         closeSoftKey()
+        removeSystemUi(window)
     }
 
     override fun onTrimMemory(level: Int) {
@@ -138,11 +137,11 @@ class CollectionActivity : BaseActivity() {
 
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
+                SerialActivity.showSerial(this, serialId = serial.id, serial.name)
             }, this)
 
         searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-            SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
+            SerialActivity.showSerial(this, serialId = serial.id, serial.name)
         }, this)
 
         binding.collectionList.adapter = collectionAdapter

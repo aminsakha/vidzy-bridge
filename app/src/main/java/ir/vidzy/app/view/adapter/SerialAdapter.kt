@@ -1,0 +1,43 @@
+package ir.vidzy.app.view.adapter
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.databinding.RowSerialBinding
+import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
+
+
+class SerialAdapter(objects: MutableList<SeasonModel>, val onClick: (VideoModel) -> Unit) :
+    BaseRecyclerAdapter<SeasonModel, SerialAdapter.CategoryViewHolder>(objects) {
+
+    private lateinit var inflater: LayoutInflater
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryViewHolder {
+        if (!::inflater.isInitialized) {
+            inflater = LayoutInflater.from(parent.context)
+        }
+
+        return CategoryViewHolder(RowSerialBinding.inflate(inflater, parent, false))
+    }
+
+    override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+
+    inner class CategoryViewHolder(private val binding: RowSerialBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(season: SeasonModel) {
+            binding.season = season
+            binding.executePendingBindings()
+            val serialName = season.getSerialName()
+            val seasonName = season.getSeasonName()
+            binding.serialNameTextView.text = serialName
+            binding.seasonNameTextView.text = seasonName
+
+        }
+    }
+}
