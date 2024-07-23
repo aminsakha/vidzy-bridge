@@ -12,6 +12,7 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginEnterDataBinding
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.stop
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
@@ -43,9 +44,16 @@ class LoginEnterDataFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        initViews()
         initAgeRange()
         initAvatarsList()
         initObservers()
+    }
+
+    private fun initViews() {
+        binding.createChildButton.setVidzyClickListener {
+            viewModel.registerNewChild()
+        }
     }
 
     private fun initObservers() {

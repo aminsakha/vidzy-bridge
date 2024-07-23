@@ -6,8 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginDependentUsersBinding
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.message
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.DependentUsersAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -42,6 +45,13 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     private fun initView() {
         initDependentUserList()
+
+        binding.confirmMobileNumberButton.setVidzyClickListener {
+            if (viewModel.canCreateNewUser()) {
+                viewModel.showEnterUserData()
+            } else
+                requireActivity().message(message = R.string.max_dependent_user_count)
+        }
     }
 
     private fun initDependentUserList() {

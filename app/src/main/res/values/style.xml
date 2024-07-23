@@ -470,7 +470,7 @@
         <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:itemBackground">@drawable/bg_enter_number_edit_text</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>
-        <item name="OtpItemSpacing">@dimen/margin_padding_xSmall</item>
+        <item name="OtpItemSpacing">@dimen/margin_padding_tiny</item>
         <item name="OtpItemWidth">@dimen/login_otp_view_size</item>
         <item name="OtpItemHeight">@dimen/login_otp_view_size</item>
         <item name="OtpLineColor">@color/transparent</item>
