@@ -5,11 +5,10 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowSerialBinding
 import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 
-class SerialAdapter(objects: MutableList<SeasonModel>, val onClick: (VideoModel) -> Unit) :
+class SerialAdapter(objects: MutableList<SeasonModel>, val onClick: (SeasonModel) -> Unit) :
     BaseRecyclerAdapter<SeasonModel, SerialAdapter.CategoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -37,6 +36,10 @@ class SerialAdapter(objects: MutableList<SeasonModel>, val onClick: (VideoModel)
             val seasonName = season.getSeasonName()
             binding.serialNameTextView.text = serialName
             binding.seasonNameTextView.text = seasonName
+
+            binding.root.setVidzyClickListener {
+                onClick(season)
+            }
 
         }
     }

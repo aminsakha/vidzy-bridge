@@ -108,8 +108,8 @@ class SerialActivity : BaseActivity() {
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
         binding.seasonList.adapter = SerialAdapter(arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title, video.type)
-            SingleVideoActivity.showVideo(this, video)
+//            viewModel.sendClickOnVideo(video.title, video.type)
+            GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
         })
     }
 
@@ -173,7 +173,7 @@ class SerialActivity : BaseActivity() {
         viewModel.serial.observe(this) {
             binding.serialTitleTextView.text = it?.title
             binding.serialImageView.loadImage(it?.image)
-            binding.ageRangeTextView.text = "+" + it?.ageRange.toString()
+            binding.ageRangeTextView.text = " +" + "${it?.ageRange.toString()} "
             if (!it?.description.isNullOrBlank()) {
                 binding.serialDescriptionTextView.text = it.description
             } else {

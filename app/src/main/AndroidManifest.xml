@@ -98,9 +98,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".view.activity.SearchActivity"
-            android:screenOrientation="landscape" />
-        <activity
             android:name=".view.activity.CrashActivity"
             android:launchMode="singleInstance"
             android:screenOrientation="landscape"
@@ -109,9 +106,7 @@
             android:name=".view.activity.SubscriptionActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-        <activity
-            android:name=".view.activity.GridVideoListActivity"
-            android:screenOrientation="landscape" />
+        <activity android:name=".view.activity.GridVideoListActivity" />
         <activity android:name=".view.activity.SerialActivity" />
         <activity
             android:name=".view.activity.LoginActivity"

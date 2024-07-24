@@ -235,7 +235,7 @@
     <string name="video_list_not_found">هیچ کارتونی یافت نشد ): </string>
     <string name="video_list_not_downloaded_found">هنوز کارتونی را دانلود نکرده ای ): </string>
     <string name="video_downloaded_list_page_name">. کارتونهای دانلود شده </string>
-    <string name="page_title_character_name" formatted="false">. کارتونهای %s</string>
+    <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>
 
     <!--free videos-->
     <string name="free_videos_title">. ویدیوهای رایگان</string>

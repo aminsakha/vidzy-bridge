@@ -114,7 +114,7 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    suspend fun getEpisodesOfSeason(hasSubscription: Boolean, seasonId: Long): Result<List<Video>> {
+    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
         return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {

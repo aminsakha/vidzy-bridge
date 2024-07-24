@@ -12,7 +12,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class GridVideoListAdapter(
     val itemWidth: Int, objects: MutableList<VideoModel>,
     val onClick: (VideoModel) -> Unit,
-    private var isSubsActivated: Boolean = false
+    val isSeasonAdapter: Boolean = false
 ) :
     BaseRecyclerAdapter<VideoModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
@@ -35,6 +35,21 @@ class GridVideoListAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(video: VideoModel) {
+            if (isSeasonAdapter) {
+                val title = video.getVideoDetail()
+                binding.txtTitle.text = title
+                binding.txtSubTitle.gone()
+            } else {
+                val name = video.getVideoName()
+                val detail = video.getVideoDetail()
+                if (name == video.title) {
+                    binding.txtSubTitle.gone()
+                    binding.txtTitle.text = video.title
+                } else {
+                    binding.txtSubTitle.text = detail
+                    binding.txtTitle.text = name
+                }
+            }
             binding.video = video
             binding.executePendingBindings()
             binding.parent.layoutParams.width = itemWidth
@@ -42,10 +57,5 @@ class GridVideoListAdapter(
             binding.parent.setVidzyClickListener { onClick(video) }
             binding.parent.setTvFocusableChange()
         }
-    }
-
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
     }
 }

@@ -13,37 +13,36 @@
 
     </data>
 
-    <RelativeLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/parent"
-        android:layout_width="@dimen/search_video_item_width"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/margin_padding_normal"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        android:focusable="true"
-        android:background="@drawable/bg_row_video_hover"
-        android:padding="@dimen/search_video_item_padding">
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_tiny"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginBottom="@dimen/margin_padding_xSmall">
 
         <ImageView
             android:id="@+id/videoPicture"
             cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
             imageUrl="@{video.image}"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/search_video_item_height" />
+            android:layout_height="@dimen/home_video_list_height"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            />
 
 
 
         <TextView
             android:id="@+id/txtTitle"
-            style="@style/Text.White"
+            style="@style/Text.White.Bold"
             selectable="@{true}"
             android:layout_alignParentRight="true"
-            android:layout_width="wrap_content"
-            android:layout_alignRight="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
+            android:layout_width="0dp"
             android:layout_marginLeft="@dimen/margin_padding_tiny"
-            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
             android:layout_marginBottom="@dimen/margin_padding_tiny"
             android:ellipsize="marquee"
@@ -51,17 +50,36 @@
             android:elevation="2dp"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
-            android:text="@{video.title}"
-            tools:text="خوک صورتی" />
+            android:textSize="@dimen/text_size_small"
+            tools:text="خوک صورتی"
+            app:layout_constraintTop_toBottomOf="@id/videoPicture"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_alignLeft="@+id/videoPicture"
-            android:layout_alignBottom="@+id/videoPicture"
-            android:background="@drawable/bg_text_row_video" />
+        <TextView
+            android:id="@+id/txtSubTitle"
+            style="@style/Text.White"
+            selectable="@{true}"
+            android:layout_alignParentRight="true"
+            android:layout_width="0dp"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:ellipsize="marquee"
+            android:gravity="right"
+            android:elevation="2dp"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
+            android:textSize="@dimen/text_size_small"
+            tools:text="خوک صورتی"
+            app:layout_constraintTop_toBottomOf="@id/txtTitle"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            />
 
-    </RelativeLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 </layout>

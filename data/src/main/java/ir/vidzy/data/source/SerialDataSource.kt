@@ -35,7 +35,6 @@ class SerialDataSource @Inject constructor(
 
     suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
         return remoteSerialDataSource.getEpisodesOfSeason(
-            vidzyPreferences.hasSubscription(),
             seasonId
         )
     }
