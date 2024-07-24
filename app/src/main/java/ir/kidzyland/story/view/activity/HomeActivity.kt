@@ -189,6 +189,7 @@ class HomeActivity : BaseActivity() {
             }
 
             btnSearch.setStoryClickListener {
+                viewModel.sendSearchFromHomePageEvent()
                 SearchActivity.showSearch(this@HomeActivity)
             }
 

@@ -14,7 +14,6 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
@@ -205,6 +204,11 @@ class HomeViewModel @Inject constructor(
 
     fun sendOpenStoryAsGuestEvent(entityId: Long, title: String) {
         eventManager.openStoryAsGuestEvent(entityId, title)
+    }
+
+
+    fun sendSearchFromHomePageEvent() {
+        eventManager.searchFromHomePage()
     }
 
     fun sendOpenPlayerByNotificationEvent(storyName: String) {

@@ -88,6 +88,13 @@ class DownloadViewModel @Inject constructor(
     private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         eventManager.deleteDownloadedStoryEvent(entityId, title)
     }
+    fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
+        eventManager.pauseDownloadedStoryEvent(entityId, title)
+    }
+
+    fun resumeDownloadedStoryEvent(entityId: Long, title: String) {
+        eventManager.resumeDownloadedStoryEvent(entityId, title)
+    }
 
     suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
         if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {

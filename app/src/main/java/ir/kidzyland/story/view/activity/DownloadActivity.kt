@@ -112,6 +112,10 @@ class DownloadActivity : BaseActivity() {
     }
 
     private fun pauseStoryDownloading(storyModel: StoryModel) {
+        storyModel.persianName?.let {
+            viewModel.pauseDownloadedStoryEvent(storyModel.entityId, storyModel.persianName)
+        }
+
         val downloadIntent =
             Intent(
                 this@DownloadActivity,
@@ -137,6 +141,9 @@ class DownloadActivity : BaseActivity() {
     }
 
     private fun resumeDownloadingStory(storyModel: StoryModel) {
+        storyModel.persianName?.let {
+            viewModel.resumeDownloadedStoryEvent(storyModel.entityId, storyModel.persianName)
+        }
 
         if (this.isMyServiceRunning(DownloadForegroundService::class.java)) {
             viewModel.messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))

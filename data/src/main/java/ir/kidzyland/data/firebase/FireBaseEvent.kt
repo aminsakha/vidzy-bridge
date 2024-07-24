@@ -28,6 +28,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_PLAY_STORY_ERROR = "play_story_error"
         private const val FIREBASE_PLAY_STORY_SCREEN_TIME = "play_story_screen_time"
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
+        private const val FIREBASE_OPEN_NEWS_PAGE = "open_news_page"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
         private const val FIREBASE_OPEN_HOME_PAGE_ERROR = "open_home_page_error"
         private const val FIREBASE_REGISTER_STORY_ERROR = "register_story_error"
@@ -72,6 +73,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_VOICE_SEARCH = "click_on_voice_search"
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
+        private const val FIREBASE_SEARCH_FROM_HOME_PAGE = "search_from_home_page"
+        private const val FIREBASE_SEARCH_FROM_NEWS_PAGE = "search_from_news_page"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
         private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE =
@@ -94,6 +97,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
         private const val FIREBASE_START_DOWNLOAD = "start_download"
         private const val FIREBASE_DELETE_DOWNLOAD = "delete_download"
+        private const val FIREBASE_PAUSE_DOWNLOAD = "pause_download"
+        private const val FIREBASE_RESUME_DOWNLOAD = "resume_download"
         private const val FIREBASE_DOWNLOAD_DONE = "download_done"
         private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
         private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
@@ -123,6 +128,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
         private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
         private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
+        private const val AD_TRACE_OPEN_NEWS_PAGE = ""
         private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
@@ -163,6 +169,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
         private const val AD_TRACE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "dg7rxj"
         private const val AD_TRACE_SEARCH_FROM_CATEGORY = "q6exj4"
+        private const val AD_TRACE_SEARCH_FROM_HOME_PAGE = ""
+        private const val AD_TRACE_SEARCH_FROM_NEWS_PAGE = ""
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
         private const val AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON = "sizoc3"
@@ -179,6 +187,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
         private const val AD_TRACE_START_DOWNLOAD = "suhr99"
         private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
+        private const val AD_TRACE_PAUSE_DOWNLOADED_STORY = ""
+        private const val AD_TRACE_RESUME_DOWNLOADED_STORY = ""
         private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
         private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
@@ -325,8 +335,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_SEARCH_FROM_CATEGORY)
         sendAdTraceEvent(AD_TRACE_SEARCH_FROM_CATEGORY)
     }
+    fun searchFromHomePage() {
+        Logger.d(ANALYTICS_EVENTS, " :searchFromHomePage()")
+        sendFirebaseEvent(FIREBASE_SEARCH_FROM_HOME_PAGE)
+        sendAdTraceEvent(AD_TRACE_SEARCH_FROM_HOME_PAGE)
+    }
     fun searchFromNewsPage() {
-
+        Logger.d(ANALYTICS_EVENTS, " :searchFromNewsPage()")
+        sendFirebaseEvent(FIREBASE_SEARCH_FROM_NEWS_PAGE)
+        sendAdTraceEvent(AD_TRACE_SEARCH_FROM_NEWS_PAGE)
     }
 
     fun signupAsDependentUser() {
@@ -462,9 +479,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openNewsPageEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openListPageEvent()")
-        sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE)
-        sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
+        Logger.d(ANALYTICS_EVENTS, " :openNewsPageEvent()")
+        sendFirebaseEvent(FIREBASE_OPEN_NEWS_PAGE)
+        sendAdTraceEvent(AD_TRACE_OPEN_NEWS_PAGE)
     }
 
     fun openListPageErrorEvent() {
@@ -864,6 +881,32 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_DELETE_DOWNLOADED_STORY, hashMap)
+    }
+    fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :pauseDownloadedStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_PAUSE_DOWNLOAD, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_PAUSE_DOWNLOADED_STORY, hashMap)
+    }
+    fun resumeDownloadedStoryEvent(entityId: Long, title: String) {
+        Logger.d(ANALYTICS_EVENTS, " :resumeDownloadedStoryEvent(), title :$title")
+        val bundle = Bundle().apply {
+            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+        }
+        sendFirebaseEvent(FIREBASE_RESUME_DOWNLOAD, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
+        sendAdTraceEvent(AD_TRACE_RESUME_DOWNLOADED_STORY, hashMap)
     }
 
     fun downloadStoryErrorEvent(entityId: Long, title: String) {
