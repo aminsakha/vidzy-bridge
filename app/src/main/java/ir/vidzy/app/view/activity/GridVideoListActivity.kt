@@ -114,6 +114,14 @@ class GridVideoListActivity : BaseActivity() {
                             SingleVideoActivity.showVideo(this, video)
                         }
 
+                        video.isSeason() -> {
+                            GridVideoListActivity.showSeasonActivity(
+                                this,
+                                video.entityId,
+                                video.title
+                            )
+                        }
+
 
                         video.isSerial() -> SerialActivity.showSerial(this, video.entityId)
                     }
@@ -196,10 +204,6 @@ class GridVideoListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        binding.videosList.adapter?.let {
-            (it as GridVideoListAdapter).clear()
-        }
 
     }
 
