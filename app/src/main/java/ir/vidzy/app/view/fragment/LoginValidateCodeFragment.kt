@@ -50,6 +50,18 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
     private fun initViews() {
 
+
+        // otp width and height initialization
+        val itemWidth =
+            (requireActivity().windowManager.defaultDisplay.width - 10 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_tiny
+            ) - 2 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_normal
+            )) / 6
+
+        binding.otpCodeView.itemWidth = itemWidth
+        binding.otpCodeView.itemHeight = itemWidth
+
         binding.confirmButton.setVidzyClickListener {
             activity?.hideKeyboard(requireView())
             viewModel.confirmOtp()
