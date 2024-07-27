@@ -102,10 +102,11 @@
     <string name="dialog_update_profile_number_error">از حروف فارسی یا انگلیسی استفاده کنید</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
-    <string name="profile_updated_successfully">چه عکس قشنگی انتخاب کردی!</string>
+    <string name="dialog_age_less_than_two_error">نمی تونی کمتر از 2 وارد کنی</string>
+    <string name="profile_updated_successfully">پروفایلت بروز شد!</string>
     <string name="profile_page_update_avatar">انتخاب</string>
     <string name="profile_page_save">ذخیره</string>
-    <string name="profile_kid_name">سن کودک شما</string>
+    <string name="profile_kid_age_title">سن کودک شما :     </string>
 
 
     <!--Login-->

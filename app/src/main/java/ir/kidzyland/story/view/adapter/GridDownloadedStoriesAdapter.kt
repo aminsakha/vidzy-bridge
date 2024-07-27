@@ -68,7 +68,6 @@ class GridDownloadedStoriesAdapter(
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
-
             if (story.downloadState == DownloadState.IS_DOWNLOADING) {
                 binding.btnDeleteStory.hide()
             } else {
@@ -91,28 +90,25 @@ class GridDownloadedStoriesAdapter(
             } else {
                 binding.btnOpenStory.gone()
                 binding.downloadProgress.show()
+                binding.btnPauseDownload.show()
 
                 if (story.downloadState == DownloadState.IS_PAUSED) {
                     binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
                     binding.btnPauseDownload.setStoryClickListener {
                         onResumeDownloadClicked(story)
-//                        binding.btnPauseDownload.gone()
-//                        binding.btnDeleteStory.hide()
                     }
-                }else{
+                } else {
                     binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
                     binding.btnPauseDownload.setStoryClickListener {
                         onPauseDownloadClicked(story)
                     }
                 }
 
-                binding.btnPauseDownload.show()
-
-                story.downloadedBytes?.let {
+                story.downloadedBytes.let {
                     story.size?.let {
                         if (story.size!!.toInt() != 0)
                             binding.downloadProgress.progress =
-                                ((story.downloadedBytes!! * 100) / story.size!!).toInt()
+                                ((story.downloadedBytes * 100) / story.size!!).toInt()
                     }
                 }
             }

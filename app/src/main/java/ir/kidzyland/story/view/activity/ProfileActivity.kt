@@ -88,10 +88,14 @@ class ProfileActivity : BaseActivity() {
             viewModel.profile?.let {
                 if (viewModel.profile!!.age!! > 2) {
                     viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
+                    setNewAge(viewModel.profile!!.age!!)
                     ageAdapter?.let {
                         val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
                         binding.ageList.scrollToPosition(position)
                     }
+                } else if (viewModel.profile!!.age!! > 11) {
+                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
+                    setNewAge(viewModel.profile!!.age!!)
                 }
             }
         }
@@ -99,11 +103,9 @@ class ProfileActivity : BaseActivity() {
         binding.rightArrow.setStoryClickListener {
             viewModel.profile?.let {
                 if (viewModel.profile!!.age!! < 11) {
-                    viewModel.profile!!.age = viewModel.profile!!.age?.plus(1)
-                    ageAdapter?.let {
-                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
-                        binding.ageList.scrollToPosition(position)
-                    }
+                    addOne()
+                } else {
+                    addOne()
                 }
             }
         }
@@ -159,7 +161,6 @@ class ProfileActivity : BaseActivity() {
             initAvatarsList(avatars)
             if (avatars.size > 0) {
                 binding.avatarList.adapter?.let {
-//                    viewModel.userAvatar = avatars[0]
                     if (it.itemCount == 0) {
                         (it as HorizontalAvatarsAdapter).addAll(avatars)
                     }
@@ -215,7 +216,6 @@ class ProfileActivity : BaseActivity() {
         viewModel.name.observe(this) { name ->
             name?.let {
                 binding.edtUsername.text = name.toEditable()
-
             }
         }
 
@@ -225,7 +225,7 @@ class ProfileActivity : BaseActivity() {
                     val position = ageAdapter!!.setCurrentAge(age)
                     binding.ageList.scrollToPosition(position)
                 }
-
+                binding.age.text = "$age"
             }
         }
 
@@ -264,23 +264,37 @@ class ProfileActivity : BaseActivity() {
                 resources.getIntArray(R.array.ages).toMutableList()
             ) { selectedAge ->
                 if (selectedAge == 11) {
-                    DialogManager.showEnterAgeDialog(
-                        this,
-                        "سن",
-                        getString(R.string.login_enter_age_hint),
-                        onPositive = { age ->
-                            viewModel.setNewAge(age)
-                        },
-                        onDismiss = {
-
-                        },
-                        true
-                    )
+                    showEnterAgeDialog()
                 } else {
-                    viewModel.setNewAge(selectedAge)
+                    setNewAge(selectedAge)
                 }
             }
+
         binding.ageList.adapter = ageAdapter
+    }
+
+    private fun showEnterAgeDialog() {
+        DialogManager.showEnterAgeDialog(
+            this,
+            "سن",
+            getString(R.string.login_enter_age_hint),
+            onPositive = { age ->
+                setNewAge(age)
+            },
+            onDismiss = {
+
+            },
+            true
+        )
+    }
+
+    private fun setNewAge(age: Int) {
+        viewModel.setNewAge(age)
+    }
+
+    private fun addOne() {
+        viewModel.profile!!.age = viewModel.profile!!.age?.plus(1)
+        setNewAge(viewModel.profile!!.age!!)
     }
 
     override fun onResume() {

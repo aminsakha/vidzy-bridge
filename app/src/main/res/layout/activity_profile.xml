@@ -11,8 +11,9 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_profile" />
-
+        app:srcCompat="@drawable/bg_profile"
+        tools:layout_editor_absoluteX="-16dp"
+        tools:layout_editor_absoluteY="0dp" />
 
     <com.gigamole.library.ShadowLayout
         android:id="@+id/userAvatarParent"
@@ -41,18 +42,18 @@
         android:id="@+id/edtUsername"
         style="@style/EditText"
         android:layout_width="@dimen/login_mobile_field_width"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
         android:autofillHints=""
         android:background="@drawable/bg_box_round"
-        android:layout_marginTop="@dimen/margin_padding_tiny"
-        android:paddingRight="25dp"
+        android:drawableLeft="@drawable/pen"
         android:hint="@string/login_enter_name_hint"
         android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
         android:maxLength="@integer/username_limit"
         android:maxLines="1"
+        android:paddingRight="25dp"
         android:singleLine="true"
         android:textColor="@color/profile_name_color"
         android:textColorHint="@color/blue_300"
-        android:drawableLeft="@drawable/pen"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
@@ -61,13 +62,23 @@
     <!--age title-->
     <TextView
         android:id="@+id/ageTitle"
-        style="@style/LoginTitle"
-        android:text="@string/profile_kid_name"
-        android:textSize="@dimen/text_size_xNormal"
+        style="@style/Text.White.xNormal"
         android:layout_marginTop="@dimen/iconSize_small"
+        android:text="@string/profile_kid_age_title"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.52"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/edtUsername" />
+
+    <!--age title-->
+    <TextView
+        android:id="@+id/age"
+        style="@style/LoginTitle"
+        tools:text="25"
+        android:layout_marginEnd="@dimen/text_size_xxTiny"
+        app:layout_constraintBottom_toBottomOf="@id/ageTitle"
+        app:layout_constraintEnd_toStartOf="@+id/ageTitle"
+        app:layout_constraintTop_toTopOf="@id/ageTitle" />
 
     <!--Age-->
     <androidx.recyclerview.widget.RecyclerView
@@ -82,35 +93,35 @@
         android:requiresFadingEdge="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ageTitle"/>
+        app:layout_constraintTop_toBottomOf="@+id/ageTitle" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/rightArrow"
         android:layout_width="@dimen/image_button_toolbar_size"
         android:layout_height="@dimen/image_button_toolbar_size"
         android:padding="4dp"
-        app:srcCompat="@drawable/ic_arrow_right"
-        app:layout_constraintStart_toEndOf="@+id/ageList"
         app:layout_constraintBottom_toBottomOf="@+id/ageList"
-        app:layout_constraintTop_toTopOf="@+id/ageList"/>
+        app:layout_constraintStart_toEndOf="@+id/ageList"
+        app:layout_constraintTop_toTopOf="@+id/ageList"
+        app:srcCompat="@drawable/ic_arrow_right" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/leftArrow"
         android:layout_width="@dimen/image_button_toolbar_size"
         android:layout_height="@dimen/image_button_toolbar_size"
         android:padding="4dp"
-        app:srcCompat="@drawable/ic_arrow_left"
-        app:layout_constraintEnd_toStartOf="@+id/ageList"
         app:layout_constraintBottom_toBottomOf="@+id/ageList"
-        app:layout_constraintTop_toTopOf="@+id/ageList"/>
+        app:layout_constraintEnd_toStartOf="@+id/ageList"
+        app:layout_constraintTop_toTopOf="@+id/ageList"
+        app:srcCompat="@drawable/ic_arrow_left" />
 
     <com.jackandphantom.carouselrecyclerview.CarouselRecyclerview
         android:id="@+id/avatarList"
         android:layout_width="match_parent"
         android:layout_height="@dimen/login_avatar_list_height"
+        android:layout_marginHorizontal="@dimen/margin_padding_xLarge"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_normal"
-        android:layout_marginHorizontal="@dimen/margin_padding_xLarge"
         app:layout_constraintBottom_toTopOf="@+id/btnUpdateParent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
@@ -124,8 +135,8 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/image_button_big_size"
         android:layout_marginBottom="@dimen/margin_padding_normal"
-        app:layout_constraintDimensionRatio="w,150:50"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="w,150:50"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
@@ -154,8 +165,6 @@
                 android:textSize="@dimen/text_size_header" />
         </RelativeLayout>
     </com.gigamole.library.ShadowLayout>
-
-
 
 
     <ir.kidzyland.story.view.widget.ImageButton

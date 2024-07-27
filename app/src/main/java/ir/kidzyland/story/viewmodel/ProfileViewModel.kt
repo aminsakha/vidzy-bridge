@@ -52,6 +52,7 @@ class ProfileViewModel @Inject constructor(
         profile?.let {
             profile!!.age = age
         }
+        this.age.value = age
     }
 
     fun setNewAvatar(avatar: String?) {

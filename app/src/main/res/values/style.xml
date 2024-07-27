@@ -55,6 +55,12 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="Text.White.xNormal">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+
+    </style>
+
     <style name="Text.DarkBlue.Bold">
         <item name="android:textStyle">bold</item>
     </style>

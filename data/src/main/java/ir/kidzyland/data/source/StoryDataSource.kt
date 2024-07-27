@@ -47,7 +47,7 @@ class StoryDataSource @Inject constructor(
      * Get Stories list page by page
      * @param page page number
      */
-     fun getAllStories(
+    fun getAllStories(
         page: Int,
         pageSize: Int,
         query: String?,
@@ -64,6 +64,7 @@ class StoryDataSource @Inject constructor(
                     tags = tags
                 )) {
                     is Result.Success -> {
+                        updateItemsDownloadState(result.data)
                         result
                     }
 
@@ -298,6 +299,11 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
     }
 
+    private fun updateAsHasErrorStory(singleStory: SingleStory): Boolean {
+        singleStory.downloadState = DownloadState.HAS_ERROR
+        return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
+    }
+
     fun updateDownloadingStoryEntity(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
     }
@@ -440,9 +446,9 @@ class StoryDataSource @Inject constructor(
                     }
 
                     is Result.Error -> {
+                        updateAsPausedStory(story)
                         Logger.d("DOWNLOAD", "DownLOAD FAILED dataSource")
                         when (result.error) {
-
                             Error.TokenExpired -> {
                                 when (val resultToken = refreshToken()) {
                                     is Result.Success -> {
