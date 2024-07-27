@@ -2,7 +2,9 @@ package ir.kidzyland.story.util.downloader
 
 import android.app.Service
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
@@ -29,6 +31,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.view.utils.extension.saveFile
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -178,7 +181,11 @@ class DownloadForegroundService : Service(),
     }
 
     private fun handleError() {
-        Logger.d("DOWNLOAD", "onError ,  دانلود قصه با خطا مواجه شد ")
+
+        Handler(Looper.getMainLooper()).post {
+            Toaster.message(this,  getString(R.string.download_story_error))
+        }
+
         downloadingStory?.let {
             sendDownloadStoryErrorEvent(it)
         }

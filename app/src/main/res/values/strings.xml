@@ -193,5 +193,6 @@
     <string name="delete_story">می‌خوای حذف بشه؟</string>
     <string name="story_is_downloading">در حال دانلود! </string>
     <string name="want_to_download_story">می‌خوای این قصه رو دانلود کنی؟</string>
+    <string name="download_story_error">دانلود قصه با خطا مواجه شد!</string>
 
 </resources>

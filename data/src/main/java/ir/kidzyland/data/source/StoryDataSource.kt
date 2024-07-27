@@ -441,7 +441,6 @@ class StoryDataSource @Inject constructor(
 
                     is Result.Error -> {
                         Logger.d("DOWNLOAD", "DownLOAD FAILED dataSource")
-                        updateAsPausedStory(story)
                         when (result.error) {
 
                             Error.TokenExpired -> {
@@ -474,6 +473,7 @@ class StoryDataSource @Inject constructor(
                         if (downloadRetryCounter <= tryAgainCountLimit)
                             continue
                         else {
+                            updateAsPausedStory(story)
                             emit(Result.Error(result.error))
                             break
                         }
