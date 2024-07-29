@@ -87,7 +87,10 @@ class DownloadActivity : BaseActivity() {
                     )
                 },
                     onPauseDownloadClicked = { story ->
-                        pauseStoryDownloading(storyModel = story)
+                        if (isMyServiceRunning(DownloadForegroundService::class.java))
+                            pauseStoryDownloading(storyModel = story)
+                        else
+                            resumeDownloadingStory(story)
                     },
                     onResumeDownloadClicked = {
                         resumeDownloadingStory(it)
@@ -131,6 +134,11 @@ class DownloadActivity : BaseActivity() {
             storyModel
         )
 
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+            storyModel.size
+        )
+
         // Specify the service type for android 14
         downloadIntent.putExtra("service_type", "generic")
 
@@ -148,7 +156,7 @@ class DownloadActivity : BaseActivity() {
         if (this.isMyServiceRunning(DownloadForegroundService::class.java)) {
             viewModel.messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
 
-        }else{
+        } else {
 
             viewModel.updateAsIsDownloadingStory(storyModel.toDomain())
 

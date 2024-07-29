@@ -319,11 +319,11 @@ class DownloadForegroundService : Service(),
         Logger.d("DOWNLOAD", "updateAsPausedStory is called in DownloadForegroundService ")
 
         launch {
+            cancelDownload()
 
             val isPaused = storyRepositoryUseCase.updateAsPausedStory(singleStory)
             Logger.d("DOWNLOAD", "updateAsPausedStory $isPaused ")
         }.also {
-            cancelDownload()
             stopSelf()
         }
     }

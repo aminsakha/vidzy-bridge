@@ -72,10 +72,9 @@ class GridDownloadedStoriesAdapter(
                 binding.btnDeleteStory.hide()
             } else {
                 binding.btnDeleteStory.show()
-            }
-
-            binding.btnDeleteStory.setStoryClickListener {
-                onDeleteClicked(story)
+                binding.btnDeleteStory.setStoryClickListener {
+                    onDeleteClicked(story)
+                }
             }
 
             if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
