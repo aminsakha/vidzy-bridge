@@ -40,6 +40,7 @@ class DownloadActivity : BaseActivity() {
 
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
+    private var downloadingStoryModel: StoryModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,11 +90,12 @@ class DownloadActivity : BaseActivity() {
                     onPauseDownloadClicked = { story ->
                         if (isMyServiceRunning(DownloadForegroundService::class.java))
                             pauseStoryDownloading(storyModel = story)
-                        else
-                            resumeDownloadingStory(story)
+                        else {
+                            updateLinkAndGetReadyToResume(story)
+                        }
                     },
-                    onResumeDownloadClicked = {
-                        resumeDownloadingStory(it)
+                    onResumeDownloadClicked = { story ->
+                        updateLinkAndGetReadyToResume(story)
                     }
                 )
 
@@ -148,9 +150,18 @@ class DownloadActivity : BaseActivity() {
         )
     }
 
+    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
+        downloadingStoryModel = storyModel
+        viewModel.registerStory(storyModel.entityId)
+    }
+
     private fun resumeDownloadingStory(storyModel: StoryModel) {
+
         storyModel.persianName?.let {
-            viewModel.resumeDownloadedStoryEvent(storyModel.entityId, storyModel.persianName)
+            viewModel.resumeDownloadedStoryEvent(
+                downloadingStoryModel!!.entityId,
+                downloadingStoryModel!!.persianName ?: ""
+            )
         }
 
         if (this.isMyServiceRunning(DownloadForegroundService::class.java)) {
@@ -243,6 +254,17 @@ class DownloadActivity : BaseActivity() {
 
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
+            downloadLink?.let {
+                downloadingStoryModel?.let {
+                    it.downloadLink = downloadLink
+                    downloadingStoryModel = it
+                    resumeDownloadingStory(downloadingStoryModel!!)
+                    downloadingStoryModel = null
+                }
+            }
         }
     }
 

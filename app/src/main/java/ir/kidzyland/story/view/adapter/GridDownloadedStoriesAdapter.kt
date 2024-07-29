@@ -68,6 +68,7 @@ class GridDownloadedStoriesAdapter(
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
+            //delete
             if (story.downloadState == DownloadState.IS_DOWNLOADING) {
                 binding.btnDeleteStory.hide()
             } else {
@@ -77,6 +78,7 @@ class GridDownloadedStoriesAdapter(
                 }
             }
 
+            //complete
             if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
                 binding.parentCard.setStoryClickListener {
                     onClick(story)

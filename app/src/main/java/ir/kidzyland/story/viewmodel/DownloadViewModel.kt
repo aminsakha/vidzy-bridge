@@ -1,16 +1,21 @@
 package ir.kidzyland.story.viewmodel
 
+import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
@@ -27,6 +32,7 @@ class DownloadViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
@@ -116,5 +122,42 @@ class DownloadViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    fun registerStory(entityId: Long) {
+        viewModelScope.launch {
+
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+                is Result.Success -> {
+
+                    result.data.let { streamItem ->
+                        if (TextUtils.isEmpty(streamItem.link)) {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            return@launch
+                        }
+                        downloadLinkLiveData.value = streamItem.link
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
+
+                        Error.AccessDenied -> {
+                        }
+
+                        Error.Internet -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                        }
+
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
