@@ -298,7 +298,7 @@
 
     <style name="Button.Primary.NoData">
         <item name="android:layout_height">@dimen/nodata_button_height</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minWidth">200dp</item>
     </style>
 
     <style name="Button.Secondary">
