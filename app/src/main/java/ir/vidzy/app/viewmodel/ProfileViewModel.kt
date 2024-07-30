@@ -11,6 +11,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.AvatarsModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -60,7 +61,7 @@ class ProfileViewModel @Inject constructor(
         profile.value = UserModel(0, null, null, 1)
     }
 
-    fun checkUserLogin(){
+    fun checkUserLogin() {
         isUserLoggedIn.value = profileRepositoryUseCase.isLoggedIn()
     }
 
@@ -110,9 +111,33 @@ class ProfileViewModel @Inject constructor(
                     }
                 }
 
-                else -> {
-
+                is Result.Error -> {
+                    if (result.error == Error.EmptyResult)
+                        favouritesVideos.value = arrayListOf()
                 }
+            }
+        }
+    }
+
+    fun removeFromFavourites(entityId: Long, postId: Long) {
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                favouriteRepositoryUseCase.removeFromFavourites(
+                    entityId,
+                    postId
+                )
+                    .also { stopLoading() }) {
+                is Result.Success -> {
+                    favouriteRepositoryUseCase.deleteFav(postId)
+                    // delete
+                    messageEvent.value =
+                        MessageEvent(textRes = R.string.video_remove_from_favourite)
+
+                    getFavourites()
+                }
+
+                is Result.Error -> handleError(result.error)
             }
         }
     }

@@ -16,6 +16,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
+import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
@@ -41,6 +42,7 @@ class ProfileFragment : BaseFragment() {
     override fun fragmentTag(): String = "ProfileFragment"
 
 
+    private var loadingDialog: DialogFragment? = null
     private val viewModel: ProfileViewModel by viewModels()
     private var avatarsDialog: DialogFragment? = null
 
@@ -73,11 +75,19 @@ class ProfileFragment : BaseFragment() {
         binding.favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
         binding.favouritesRecyclerView.setHasFixedSize(true)
         val adapter =
-            FavouritesVideoAdapter(isActionNeed = false,
+            FavouritesVideoAdapter(isActionNeed = true,
                 objects = arrayListOf(), onItemClick = { video, i ->
-
+                    SingleVideoActivity.showVideo(
+                        context = requireContext(),
+                        video = video.toPresentation()
+                    )
                 }, onRemoveClick = { video, i ->
-
+                    DialogManager.showUnFavDialog(
+                        requireActivity(),
+                        video.thumbnail,
+                        onRemoveClick = {
+                            viewModel.removeFromFavourites(video.entityId, video.postId)
+                        })
                 })
         binding.favouritesRecyclerView.adapter = adapter
 
@@ -217,7 +227,9 @@ class ProfileFragment : BaseFragment() {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it)
-                DialogManager.showLoadingDialog(requireActivity())
+                loadingDialog = DialogManager.showLoadingDialog(requireActivity())
+            else
+                loadingDialog?.dismiss()
         }
 
         viewModel.isUserLoggedIn.observe(viewLifecycleOwner) { isUserLoggedIn ->
