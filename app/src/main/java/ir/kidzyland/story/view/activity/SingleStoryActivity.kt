@@ -733,6 +733,7 @@ class SingleStoryActivity : BaseActivity() {
                                     }
                                 })
                         }
+
                     },
                     onNegative = {},
                     true
@@ -788,6 +789,10 @@ class SingleStoryActivity : BaseActivity() {
                 binding.retryBlurView.setOnClickListener {
                     viewModel.registerStory(
                         entityId = viewModel.storyModel.entityId
+
+                        //TODO
+
+
                     )
                 }
                 binding.retryBlurView.show()
@@ -827,7 +832,7 @@ class SingleStoryActivity : BaseActivity() {
 
             if (isLoading == true)
                 binding.loading.start()
-            else if (isLoading == false){
+            else if (isLoading == false) {
                 binding.loading.stop()
                 removeSystemUi(window)
             }
@@ -889,10 +894,10 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.storyModel.size = downloadSize
         }
 
-        viewModel.downloadLinkLiveData.observe(this) {
-            if (it.isNullOrEmpty()) viewModel.showDownloadIcon.value = false
-            else if (guestMode) viewModel.showDownloadIcon.value = false
-            else viewModel.isStoryDownloaded()
+        viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
+            downloadLink?.let {
+                viewModel.showDownloadDialog.postValue(true)
+            }
         }
 
         viewModel.showDownloadIcon.observe(this) { showIcon ->

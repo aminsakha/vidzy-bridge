@@ -97,10 +97,9 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
-    fun isDownloadReady(): Boolean =
-        !downloadLinkLiveData.value.isNullOrEmpty() && showDownloadIcon.value == true
+    fun isDownloadReady(): Boolean = showDownloadIcon.value == true
 
-    fun isStoryDownloaded() {
+    private fun isStoryDownloaded() {
         viewModelScope.launch(Dispatchers.IO) {
             showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
         }
@@ -128,8 +127,8 @@ class SingleStoryViewModel @Inject constructor(
 
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
-
         this.storyModel = storyModel
+        isStoryDownloaded()
         if (storyModel.imagesGallery?.size!! > 1) {
             slideIsLoading.value = true
         } else {
@@ -161,12 +160,12 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
+        isStoryDownloaded()
         showSuggestedView.value = false
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
         } else {
-            registerStory(storyModel.entityId)
             onlineStoryModel.value = storyModel
         }
     }
@@ -401,7 +400,7 @@ class SingleStoryViewModel @Inject constructor(
         loading.postValue(false)
 
         if (downloadLicense.isAllowed) {
-            showDownloadDialog.postValue(true)
+            registerStory(storyModel.entityId)
 
         } else {
             showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
