@@ -338,7 +338,9 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                if (!viewModel.isLoading()) {
+                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
 
             storiesSlider.setOnPageChanged {
