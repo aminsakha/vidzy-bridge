@@ -164,6 +164,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD =
             "click_on_forget_password_setting_page"
 
+        // play video
+        private const val FIREBASE_WATCHED_25_PERCENT = "watched_25_percent"
+        private const val FIREBASE_WATCHED_50_PERCENT = "watched_50_percent"
+        private const val FIREBASE_WATCHED_75_PERCENT = "watched_75_percent"
+
 
         // AdTrace
         private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
@@ -765,6 +770,22 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
 
+    fun percent25IsWatched(title: String) {
+        ir.kidzy.logger.Logger.d("Events", "watched_25_percent , title is : $title")
+        sendFirebaseEvent(FIREBASE_WATCHED_25_PERCENT)
+    }
+
+    fun percent50IsWatched(title: String) {
+        ir.kidzy.logger.Logger.d("Events", "watched_50_percent , title is : $title")
+        sendFirebaseEvent(FIREBASE_WATCHED_50_PERCENT)
+    }
+
+    fun percent75IsWatched(title: String) {
+        ir.kidzy.logger.Logger.d("Events", "watched_75_percent , title is : $title")
+        sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
+    }
+
+
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
             val adTraceEvent = AdTraceEvent(key)
@@ -780,6 +801,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             firebaseAnalytics.logEvent(key, bundle)
         }
     }
+
 
 
 }
