@@ -8,15 +8,15 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srcCompat="@drawable/bg_background"
-        android:scaleType="centerCrop" />
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_background" />
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/splashVideo"
         style="@style/Lottie"
-        app:lottie_loop="false"
         android:scaleType="centerCrop"
-        app:lottie_rawRes="@raw/splash_intro"/>
+        app:lottie_loop="false"
+        app:lottie_rawRes="@raw/splash_intro" />
 
     <TextView
         android:id="@+id/txtVersions"

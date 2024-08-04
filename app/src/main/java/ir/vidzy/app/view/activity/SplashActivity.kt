@@ -50,7 +50,7 @@ class SplashActivity : BaseActivity() {
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
-            delay(4000)
+            delay(6000)
             MusicManager.getInstance().stopSplashSound()
             startMainActivity()
         }
