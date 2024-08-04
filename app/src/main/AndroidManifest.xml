@@ -104,7 +104,6 @@
         <activity
             android:name=".view.activity.CrashActivity"
             android:launchMode="singleInstance"
-            android:screenOrientation="landscape"
             android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.SubscriptionActivity"
