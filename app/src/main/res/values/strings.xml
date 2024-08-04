@@ -131,8 +131,6 @@
     <string name="activity_edit_profile_title">ویرایش پروفایل</string>
 
 
-
-
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
@@ -144,8 +142,6 @@
     <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
     <string name="serial_age_rage_description">این محتوا برای سنین بالای %1$s سال مناسب است</string>
     <string name="serial_page_season_count">"تعداد فصل : "</string>
-
-
 
 
     <!--Single Video-->
@@ -178,6 +174,12 @@
     <string name="single_download_is_started">دانلود شروع شد.</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="single_ads_text">بعد از تبلیغ</string>
+    <string name="single_play_trailer">پخش پیش نمایش</string>
+    <string name="single_share_video">اشتراک گذاری</string>
+    <string name="single_download_video">دانلود</string>
+    <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
+    <string name="single_related_video"> کارتون های مرتبط :</string>
+
 
 
     <!--Subscription-->
@@ -225,7 +227,6 @@
     <string name="subscription_activity_toman">"  تومان "</string>
 
 
-
     <!--grid video list activity -->
     <string name="favourites_title">. علاقه مندی ها</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
@@ -254,9 +255,6 @@
     <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
     <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>
     <string name="activity_download_no_downloaded_vidzy_title">هنوز کارتونی رو تو ویدزی دانلود نکردی</string>
-
-
-
 
 
     <!--film videos-->

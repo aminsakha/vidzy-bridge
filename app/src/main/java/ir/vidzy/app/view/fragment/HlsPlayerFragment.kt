@@ -35,6 +35,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.view.widget.ExoHttpDataSource
+import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
@@ -63,7 +64,8 @@ class HlsPlayerFragment : BaseFragment(), Listener {
     var videoPlayer: SimpleExoPlayer? = null
 
 
-    private lateinit var viewModel: SingleVideoViewModel
+
+    private lateinit var viewModel: PlayVideoViewModel
     private lateinit var timerViewModel: UsageTimerViewModel
 
     private var currentPosition: Long? = null
@@ -80,7 +82,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        viewModel = ViewModelProvider(requireActivity()).get(SingleVideoViewModel::class.java)
+        viewModel = ViewModelProvider(requireActivity()).get(PlayVideoViewModel::class.java)
         timerViewModel = ViewModelProvider(requireActivity()).get(UsageTimerViewModel::class.java)
         // Inflate the layout for this fragment
         binding = FragmentHlsPlayerBinding.inflate(inflater, container, false)
@@ -147,14 +149,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-        viewModel.newVideoIsReady.observe(viewLifecycleOwner) { newVideoIsReady ->
-            if (newVideoIsReady) {
-                context?.let {
-                    binding.actionLinkTextView.text = it.getString(R.string.single_ads_text)
-                }
-                changeAdsClickableState(false)
-            }
-        }
+
 
         viewModel.offlineVideo.observe(viewLifecycleOwner) { videoModel ->
             context?.let {
@@ -310,12 +305,12 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             }
         }
 
-        viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
+/*        viewModel.isDownloadedVideo.observe(requireActivity()) { isDownloaded ->
             if (isDownloaded)
                 exoQuality?.gone()
             else
                 exoQuality?.show()
-        }
+        }*/
 
         exoQuality?.setOnClickListener {
             initPopupQuality()

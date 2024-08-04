@@ -361,6 +361,11 @@
         <item name="android:textColor">@color/button_primary_text_color</item>
     </style>
 
+    <style name="Button.PrimaryLight">
+        <item name="android:background">@drawable/bg_button_purple_very_light</item>
+        <item name="android:textColor">@color/button_primary_text_color</item>
+    </style>
+
     <style name="Button.Red">
         <item name="android:background">@drawable/bg_button_red</item>
         <item name="android:textColor">@color/white</item>

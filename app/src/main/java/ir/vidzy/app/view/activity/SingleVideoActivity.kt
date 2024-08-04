@@ -10,26 +10,22 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.transition.ChangeBounds
-import android.transition.Transition
-import android.transition.TransitionManager
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.FetchConfiguration
-import com.tonyodev.fetch2.Status
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivitySingleVideoBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
@@ -38,7 +34,18 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.sharePost
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.startDownloadService
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -47,11 +54,6 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_single_video.*
-import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -62,10 +64,6 @@ class SingleVideoActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_VIDEO = "video_extra"
-        private const val PLAYER_TYPE = "player_type"
-        const val ONLINE_PLAYER_TYPE = "online_player_type"
-        const val OFFLINE_PLAYER_TYPE = "offline_player_type"
-
         private const val EXTRA_VIDEO_ID = "video_extra_id"
 
 
@@ -74,14 +72,12 @@ class SingleVideoActivity : BaseActivity() {
         fun showVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
-            intent.putExtra(PLAYER_TYPE, ONLINE_PLAYER_TYPE)
             context.startActivity(intent)
         }
 
         fun showVideo(context: Context, videoId: Long) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO_ID, videoId)
-            intent.putExtra(PLAYER_TYPE, ONLINE_PLAYER_TYPE)
             context.startActivity(intent)
         }
 
@@ -89,7 +85,6 @@ class SingleVideoActivity : BaseActivity() {
         fun showDownloadedVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
-            intent.putExtra(PLAYER_TYPE, OFFLINE_PLAYER_TYPE)
             context.startActivity(intent)
         }
 
@@ -98,24 +93,19 @@ class SingleVideoActivity : BaseActivity() {
 
     private val ACTION_OPEN_FILM = "films"
 
-    private var playerFragment: HlsPlayerFragment? = null
 
     private val viewModel: SingleVideoViewModel by viewModels()
-    private var isFullScreen = false
-    private var isFullScreenForFirstTime = false
 
-    private var videoViewCornerSize = 35
-
-    private var currentActivityType = ONLINE_PLAYER_TYPE
 
     var fetch: Fetch? = null
+
+    lateinit var binding: ActivitySingleVideoBinding
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_single_video)
-
-        videoViewCornerSize = resources.getDimensionPixelSize(R.dimen.corner_radius_xxNormal)
+        binding = ActivitySingleVideoBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         handleIntentData()
         initViews()
@@ -135,7 +125,7 @@ class SingleVideoActivity : BaseActivity() {
                 keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
                 keyCode == KeyEvent.KEYCODE_DPAD_UP ||
                 keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
-                keyCode == KeyEvent.KEYCODE_DPAD_CENTER) && isFullScreen
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER)
 
         return super.onKeyDown(keyCode, event)
 
@@ -145,14 +135,8 @@ class SingleVideoActivity : BaseActivity() {
 
         // get game data from intent
         intent?.extras?.apply {
-
-            if (containsKey(PLAYER_TYPE)) {
-                currentActivityType = getString(PLAYER_TYPE)!!
-                viewModel.setSingleActivityType(currentActivityType)
-            }
-
             if (containsKey(EXTRA_VIDEO)) {
-                setVideo(getParcelable(EXTRA_VIDEO))
+                setVideoDetail(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
                 viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
             }
@@ -183,24 +167,16 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun initViews() {
 
-        if (!viewModel.isLoggedIn() && currentActivityType == ONLINE_PLAYER_TYPE) {
-            showLoginActivity(
-                activity = this@SingleVideoActivity,
-                finishLastActivity = false,
-                timeMillis = 300
-            )
+        binding.playVideoButton.setVidzyClickListener {
+            PlayVideoActivity.showVideo(this, viewModel.videoModel)
         }
 
-        playVideoButton.setTvFocusableChange()
-        playVideoButton.setVidzyClickListener {
-            viewModel.apply {
-                btnInnerDownload.gone()
-                viewModel.sendClickOnPlayButtonEvent()
-                registerVideo(videoModel.entityId)
-            }
+        binding.buySubscriptionButton.setVidzyClickListener {
+            SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -208,96 +184,43 @@ class SingleVideoActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        showFragment(HlsPlayerFragment(), R.id.playerViewHolder, true)
 
 
-        registerBtn.setTvFocusableChange()
-        registerBtn.setVidzyClickListener {
-            viewModel.registerVideo(viewModel.videoModel.entityId)
-            registerView.gone()
-        }
 
-        btnFullScreenToggle.setTvFocusableChange()
-        btnFullScreenToggle.setVidzyClickListener {
-            animateVideoToFullscreenAndBack()
-        }
 
-        btnInnerDownload.setTvFocusableChange()
-        btnInnerDownload.setVidzyClickListener {
-            Log.d("downloadVideoFile", "setVidzyClickListener ")
-            viewModel.apply {
-                sendClickOnInternalDownloadIcon(videoModel.title)
-            }
-            if (!viewModel.isLoggedIn()) {
-                showLoginActivity(true)
-                return@setVidzyClickListener
-            }
 
-            //check android 13 notification
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(
-                        this,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) !=
-                    PackageManager.PERMISSION_GRANTED
-                ) {
-                    Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    return@setVidzyClickListener
-                }
-            }
-            var isExist = false
-            fetch?.getDownloads() { downloads ->
-                for (download in downloads) {
-                    if (download.extras.getString(
-                            "videoHash",
-                            ""
-                        ) == viewModel.videoModel.videoHash
-                    ) {
-                        isExist = true
-                        break
-                    }
-                }
-                viewModel.isVideoExitInDownloadList.value = isExist
-            }
-        }
 
-        btnBack.setTvFocusableChange()
-        btnBack.setVidzyClickListener {
-            playerFragment?.onDestroy()
-            if (!isFullScreen)
-                onBackPressed()
+        binding.btnBack.setTvFocusableChange()
+        binding.btnBack.setVidzyClickListener {
+            onBackPressed()
 //            viewModel.getWatchTime()
             /*if (!isFullScreen)
                 onBackPressed()*/
         }
 
         // fav
-        btnFav.setTvFocusableChange()
-        btnFav.setVidzyClickListener {
+        binding.btnFav.setTvFocusableChange()
+        binding.btnFav.setVidzyClickListener {
             if (!viewModel.isLoggedIn()) {
                 showLoginActivity(true)
                 return@setVidzyClickListener
             }
 
-            if (!isFullScreen)
-                viewModel.switchFavStatus()
         }
 
-        btnShare.setTvFocusableChange()
-        btnShare.setVidzyClickListener {
-            if (!isFullScreen) {
-                viewModel.sendClickOnShare()
-                sharePost(
-                    getString(R.string.video_share_description, viewModel.getVideoTitle())
-                            + "\r\n"
-                            + shareUrl()
-                )
-            }
+        binding.btnShare.setTvFocusableChange()
+        binding.btnShare.setVidzyClickListener {
+            viewModel.sendClickOnShare()
+            sharePost(
+                getString(R.string.video_share_description, viewModel.getVideoTitle())
+                        + "\r\n"
+                        + shareUrl()
+            )
+
         }
 
         // download
-        downloadBtn.setVidzyClickListener {
+        binding.downloadBtn.setVidzyClickListener {
             Log.d("downloadVideoFile", "setVidzyClickListener ")
             viewModel.apply {
                 sendClickOnDownloadIcon(videoModel.title)
@@ -342,149 +265,106 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun showRelatedNoInternetEmptyState() {
-        relativeNoData.setData(R.string.error_no_network, R.string.retry) {
+        binding.relativeNoData.setData(R.string.error_no_network, R.string.retry) {
             hideRelatedEmptyState()
             viewModel.updateRelatedVideos()
         }
-        relativeNoData.show()
+        binding.relativeNoData.show()
     }
 
     private fun showRelatedServerEmptyState() {
-        relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
+        binding.relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
             hideRelatedEmptyState()
             viewModel.updateRelatedVideos()
         }
-        relativeNoData.show()
+        binding.relativeNoData.show()
     }
 
     private fun hideRelatedEmptyState() {
-        relativeNoData.hide()
+        binding.relativeNoData.hide()
     }
 
     private fun shareUrl() =
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
 
-    private fun setVideo(video: VideoModel?) {
-        if (currentActivityType == ONLINE_PLAYER_TYPE) {
-            video?.let {
-                viewModel.videoModel = video
-                viewModel.getVideoImage()?.let { image ->
-                    videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
-                    videoImage.show()
-                }
-
-                if (viewModel.isMyketType) {
-                    downloadBtn.gone()
-                    transparentHolder.show()
-                    playVideoButton.show()
-                    btnInnerDownload.show()
-                } else {
-                    downloadBtn.show()
-                    transparentHolder.gone()
-                    playVideoButton.gone()
-                    btnInnerDownload.gone()
-                }
-
-                if (video.videoHash == null)
-                    Log.d("javad", "videoHash is null   :  ")
-
-                val fetchConfiguration: FetchConfiguration =
-                    FetchConfiguration.Builder(applicationContext)
-                        .enableLogging(BuildConfig.DEBUG)
-                        .build()
-
-                fetch = Fetch.getInstance(fetchConfiguration)
-
-                viewModel.apply { isDownloaded(videoModel.videoHash!!, fetch) }
-
-                playerViewHolder.gone()
-
-                // check fav state
-                setFavState()
-                clearRelativeAdapter()
-                isFullScreenForFirstTime = false
-                videoTitle.unFade()
+    private fun setVideoDetail(video: VideoModel?) {
+        video?.let {
+            viewModel.videoModel = video
+            viewModel.setVideo(video)
+            viewModel.getVideoImage()?.let { image ->
+                binding.videoImage.loadImage(image)
+                binding.videoImage.show()
+            } ?: run {
 
             }
-        } else {
-            //
-            video?.let {
-                viewModel.videoModel = it
-                viewModel.setVideo(video)
-                setOfflineViews()
+
+            video.description?.let {
+                binding.videoDescriptionTextView.text = it
+            } ?: run {
+                binding.videoDescriptionTextView.gone()
             }
+
+            video.ageRange?.let {
+                binding.ageRangeDescriptionTextView.text =
+                    getString(R.string.serial_age_rage_description, it.toString())
+                binding.ageRangeTextView.text = " +" + "$it "
+            } ?: run {
+                binding.ageRangeDescriptionTextView.gone()
+                binding.ageRangeTextView.gone()
+            }
+
+            val fetchConfiguration: FetchConfiguration =
+                FetchConfiguration.Builder(applicationContext)
+                    .enableLogging(BuildConfig.DEBUG)
+                    .build()
+
+            fetch = Fetch.getInstance(fetchConfiguration)
+
+            viewModel.apply { isDownloaded(videoModel.videoHash!!, fetch) }
+
+
+            // check fav state
+            setFavState()
+            binding.videoTitle.unFade()
+
         }
+
 
     }
 
     private fun setOfflineViews() {
         removeSystemUi(window)
-        btnFav.fade()
-        btnShare.fade()
-        downloadBtn.gone()
-        videoTitle.unFade()
-        relativeVideoList.gone()
-        playerViewHolder.show()
+        binding.btnFav.fade()
+        binding.btnShare.fade()
+        binding.downloadBtn.gone()
+        binding.videoTitle.unFade()
+        binding.relativeVideoList.gone()
     }
 
-    private fun clearRelativeAdapter() {
-        relativeVideoList.adapter?.let { adapter ->
-            (adapter as RelativeVideosAdapter).clear()
-        }
-    }
 
     private fun setFavState() {
-        btnFav.show()
+        binding.btnFav.show()
         if (viewModel.isVideoFaved()) {
-            btnFav.setIcon(R.drawable.ic_like_button)
+            binding.btnFav.setIcon(R.drawable.ic_like_button)
         } else {
-            btnFav.setIcon(R.drawable.ic_not_like)
+            binding.btnFav.setIcon(R.drawable.ic_not_like)
         }
     }
 
-    private fun setLockedState() {
-        videoLoading.stop()
-        btnVideoAction.show()
-        videoImage.show()
-        btnVideoAction.setVidzyClickListener {
-            showVideoPremiumDialog()
-        }
-        if (isFullScreen)
-            animateVideoToFullscreenAndBack()
-    }
-
-
-    private fun setNotLockedState() {
-        btnVideoAction.hide()
-    }
-
-    private fun setPlayingState() {
-        if (!isFullScreen && !isFullScreenForFirstTime)
-            animateVideoToFullscreenAndBack()
-        videoImage.gone()
-        registerView.gone()
-        videoLoading.stop()
-        btnVideoAction.hide()
-        playerViewHolder.show()
-        keepScreenOn()
-    }
 
     /**
      * Relative videos
      */
     private fun initRelativeVideosList() {
         val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
-        relativeVideoList.layoutManager = layoutManager
-        relativeVideoList.itemAnimator = DefaultItemAnimator()
-        relativeVideoList.setHasFixedSize(true)
-        relativeVideoList.adapter = RelativeVideosAdapter(mutableListOf(), onClick = { video ->
-            if (!isFullScreen) {
-                viewModel.sendClickOnVideo(video.title, video.type)
+        binding.relativeVideoList.layoutManager = layoutManager
+        binding.relativeVideoList.itemAnimator = DefaultItemAnimator()
+        binding.relativeVideoList.setHasFixedSize(true)
+        binding.relativeVideoList.adapter =
+            RelativeVideosAdapter(mutableListOf(), onClick = { video ->
                 viewModel.sendClickOnRelatedVideo()
-                playerFragment?.onDestroy()
-                setVideo(video)
-            }
-        })
+                SingleVideoActivity.showVideo(this, video)
+            })
     }
 
     /**
@@ -492,35 +372,27 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initObservers() {
 
+        viewModel.loading.observe(this) {
+            if (it)
+                binding.playVideoLoading.show()
+            else
+                binding.playVideoLoading.gone()
+        }
+
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
+                binding.usageTimerLockView.root.show()
             } else {
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.gone()
             }
         }
 
-        viewModel.adsActionLink.observe(this) { link ->
-            link?.let {
-                if (it.isNotEmpty()) {
-                    if (link.contains(ACTION_OPEN_FILM, ignoreCase = true)) {
-                        finish()
-                    }
-                    if (link.contains(DEEPLINK_DOMAIN)) {
-                        handleDeepLink(it, Uri.parse(it), {})
-                    } else {
-                        openUrlInBrowser(it)
-                    }
-                }
-            }
-        }
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
             viewModel.apply { setVideo(videoModel) }
-            downloadLoading.gone()
+            binding.downloadLoading.gone()
             if (isDownloaded) {
-                downloadBtn.gone()
-                setPlayingState()
+                binding.downloadBtn.gone()
                 Toaster.message(
                     this,
                     R.string.video_downloaded_is_playing,
@@ -555,8 +427,8 @@ class SingleVideoActivity : BaseActivity() {
                 viewModel.sendStartDownloadVideo()
 
                 Logger.d("download link is :  $isPermitToDownload")
-                downloadLoading.gone()
-                downloadBtn.unFade()
+                binding.downloadLoading.gone()
+                binding.downloadBtn.unFade()
 
 
                 val downloadIntent =
@@ -612,46 +484,28 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
-        viewModel.needWatchingPremiumService.observe(this) {
-            if (it) {
-                setLockedState()
-                showVideoPremiumDialog(true)
-            } else {
-                setNotLockedState()
-            }
-        }
+        /*                viewModel.needWatchingPremiumService.observe(this) {
+                            if (it) {
+                                setLockedState()
+                                showVideoPremiumDialog(true)
+                            } else {
+                                setNotLockedState()
+                            }
+                        }*/
 
         viewModel.needRegisterVideoPremiumService.observe(this) {
             if (it) {
-                setLockedState()
-                showVideoPremiumDialog()
+                binding.playVideoButton.gone()
+                binding.playVideoImageView.gone()
+                binding.buySubscriptionButton.show()
             } else {
-                setNotLockedState()
+                binding.playVideoButton.show()
+                binding.playVideoImageView.show()
+                binding.buySubscriptionButton.gone()
             }
         }
 
-        viewModel.hlsControllerIsVisible.observe(this) {
-            if (it) {
-                btnFullScreenToggle.show()
-                if (!viewModel.isAdVideo)
-                    videoTitle.unFade()
-                btnFullScreenToggle.unFade()
-                if (viewModel.isMyketType) {
-                    btnInnerDownload.show()
-                    btnInnerDownload.unFade()
-                }
-            } else {
-                videoTitle.fade()
-                btnFullScreenToggle.fade()
-                btnInnerDownload.fade()
-            }
-        }
 
-        viewModel.hlsStream.observe(this) { stream ->
-            stream?.link?.let {
-                setPlayingState()
-            }
-        }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             // set isFullScreen flag true because os can't
@@ -667,15 +521,7 @@ class SingleVideoActivity : BaseActivity() {
             }, Companion.TOAST_DELAY_TIME)
         }
 
-        viewModel.videoIsLoading.observe(this) {
-            videoLoading.changeState(it)
-            if (it) {
-                btnVideoAction.hide()
-                registerView.gone()
-                transparentHolder.gone()
-                playVideoButton.gone()
-            }
-        }
+
 
         viewModel.needInformationDialog.observe(this) {
             if (it) {
@@ -686,53 +532,27 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.videoIsPlaying.observe(this) { isPlaying ->
-            Logger.d("Video is Playing : $isPlaying")
-            if (isPlaying) {
-                setPlayingState()
-            } else {
-                if (!viewModel.isVideoLoading())
-                    disableKeepScreenOn()
-            }
-        }
-
-        viewModel.needRegisterAgain.observe(this) { state ->
-            if (state) {
-                registerView.show()
-            } else {
-                registerView.gone()
-            }
-        }
-
         viewModel.videoTitleChanged.observe(this) { newTitle ->
-                videoTitle.text = newTitle
+            binding.videoTitle.text = newTitle
         }
 
-        viewModel.fullscreenStateChanged.observe(this) {
-            if (it) {
-                animateVideoToFullscreenAndBack()
-            }
-
-        }
 
         // Fav
         viewModel.favedStateSwitched.observe(this) { faved ->
             if (faved)
-                btnFav.setIcon(R.drawable.ic_like_button)
+                binding.btnFav.setIcon(R.drawable.ic_like_button)
             else
-                btnFav.setIcon(R.drawable.ic_not_like)
+                binding.btnFav.setIcon(R.drawable.ic_not_like)
         }
 
         //Relative videos
         viewModel.relativeVideosLoading.observe(this) { loading ->
             if (loading) {
-                relativeVideosLoading.playAnimation()
-                relativeVideosLoading.show()
-                if (viewModel.isRelatedFirstPage())
-                    clearRelativeAdapter()
+                binding.relativeVideosLoading.playAnimation()
+                binding.relativeVideosLoading.show()
             } else {
-                relativeVideosLoading.pauseAnimation()
-                relativeVideosLoading.gone()
+                binding.relativeVideosLoading.pauseAnimation()
+                binding.relativeVideosLoading.gone()
             }
         }
 
@@ -745,47 +565,26 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.relativeVideos.observe(this) { videos ->
-            relativeVideoList.adapter?.let {
+            binding.relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
                 hideRelatedEmptyState()
             }
         }
 
         viewModel.video.observe(this) {
-            setVideo(it)
+            setVideoDetail(it)
         }
 
         //download icon src
         viewModel.videoIsDownloading.observe(this) {
-            if (currentActivityType == ONLINE_PLAYER_TYPE) {
-                if (it)
-                    downloadBtn.setIcon(R.drawable.ic_download_off)
-                else
-                    downloadBtn.setIcon(R.drawable.ic_download)
-            }
+            if (it)
+                binding.downloadBtn.setIcon(R.drawable.ic_download_off)
+            else
+                binding.downloadBtn.setIcon(R.drawable.ic_download)
+
         }
 
 
-    }
-
-    private fun showVideoPremiumDialog(finishPage: Boolean = false) {
-        DialogManager.showNeedPremiumDialog(this,
-            getString(R.string.dialog_need_premium_description),
-            getString(R.string.dialog_need_premium_tittle),
-
-            onAction = {
-                viewModel.sendClickOnYesPremiumTimeDialog()
-                SubscriptionActivity.showSubscription(
-                    this,
-                    BuildConfig.PAYMENT_REDIRECT_URL
-                )
-            }, onCancel = {
-                viewModel.sendClickOnNoPremiumTimeDialog()
-                viewModel.apply {
-                    if (finishPage)
-                        finish()
-                }
-            })
     }
 
     override fun onResume() {
@@ -805,107 +604,25 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (isFullScreen) {
-            animateVideoToFullscreenAndBack()
-        } else {
-            showMainActivity()
-        }
+        showMainActivity()
+
 
     }
 
     override fun onDestroy() {
         super.onDestroy()
         try {
-            viewModel.releaseExo()
         } catch (e: Exception) {
             Logger.d(Log.getStackTraceString(e))
         }
     }
 
-    /**
-     * Animations
-     */
-
-    private fun animateVideoToFullscreenAndBack() {
-        val constraint1 = ConstraintSet()
-        constraint1.clone(this, R.layout.activity_single_video)
-        val constraint2 = ConstraintSet()
-        constraint2.clone(this, R.layout.activity_single_video_alt)
-
-        val transition: Transition = ChangeBounds()
-        transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(transition: Transition?) {
-                removeSystemUi(window)
-            }
-
-            override fun onTransitionEnd(transition: Transition?) {
-                if (isFullScreen) {
-                    isFullScreenForFirstTime = true
-                    playerParent.setBackgroundResource(R.color.black)
-                    videoTitle.fade()
-                } else {
-                    videoTitle.unFade()
-                    playerParent.setBackgroundResource(R.color.transparent)
-                    // check relativeVideos list
-                    relativeVideoList.adapter?.let {
-                        if (it.itemCount == 0 && !viewModel.isRelatedVideosLoading()) {
-                            relativeNoData.show()
-                        } else {
-                            hideRelatedEmptyState()
-                        }
-                    }
-                    viewModel.isDownloadedVideo.value?.let {
-                        if (it) {
-                            downloadBtn.gone()
-                            downloadLoading.gone()
-                        }
-                    }
-
-                    if (currentActivityType == OFFLINE_PLAYER_TYPE)
-                        setOfflineViews()
-
-
-
-                    if (viewModel.isMyketType) {
-                        downloadBtn.gone()
-                        btnInnerDownload.show()
-                        transparentHolder.show()
-                        playVideoButton.show()
-                    } else {
-                        downloadBtn.show()
-                        btnInnerDownload.gone()
-                        transparentHolder.gone()
-                        playVideoButton.gone()
-                    }
-                    transparentHolder.gone()
-                    playVideoButton.gone()
-                }
-            }
-
-            override fun onTransitionCancel(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionPause(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionResume(transition: Transition?) {
-                // it is not used
-            }
-        })
-        TransitionManager.beginDelayedTransition(root, transition)
-        val constraint = if (isFullScreen) constraint1 else constraint2
-        constraint.applyTo(root)
-        isFullScreen = !isFullScreen
-        btnFav.show()
-    }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideo(viewModel.videoModel)
+            setVideoDetail(viewModel.videoModel)
         }
     }
 
@@ -914,15 +631,15 @@ class SingleVideoActivity : BaseActivity() {
     fun onMessageEvent(event: EventBusVideoModel?) {
         event?.let {
             if (viewModel.videoModel.videoHash == event.videoHash && !event.isFinished) {
-                downloadLoading.show()
-                downloadBtn.fade()
+                binding.downloadLoading.show()
+                binding.downloadBtn.fade()
             } else {
-                downloadBtn.unFade()
-                downloadLoading.gone()
+                binding.downloadBtn.unFade()
+                binding.downloadLoading.gone()
             }
         } ?: kotlin.run {
-            downloadBtn.unFade()
-            downloadLoading.gone()
+            binding.downloadBtn.unFade()
+            binding.downloadLoading.gone()
         }
     }
 
