@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -17,12 +18,14 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
+import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
 import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
 import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
@@ -52,8 +55,11 @@ class MainActivity : BaseActivity() {
     }
 
     private val viewModel: MainViewModel by viewModels()
+    private val subscriptionViewModel: SubscriptionViewModel by viewModels()
     private var backedOnce = false
     private var allowToShowPromotionDialog = true
+
+    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -139,6 +145,9 @@ class MainActivity : BaseActivity() {
 
         //home lists
         initHomeList()
+
+        // check subscription
+        subscriptionViewModel.loadSubscriptionsPlans(false)
 
     }
 
@@ -266,10 +275,40 @@ class MainActivity : BaseActivity() {
 
     private fun initObservers() {
 
+        // subscription
+        subscriptionViewModel.subscriptionPlans.observe(this) {
+            if (isMarketType && it.isNotEmpty()) {
+                subscriptionViewModel.checkMarketPurchase(this)
+            }
+        }
+
+        subscriptionViewModel.getMarketPurchaseToken().observe(this) {
+            it?.let { token ->
+                if (token.isNotEmpty()) {
+                    subscriptionViewModel.getMarketSelectedModel()
+                    subscriptionViewModel.handleMarketPurchaseVerification(this, it)
+                }
+            }
+        }
+
+        subscriptionViewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
+            Logger.d("marketState is :  ${marketState?.name}")
+            when (marketState) {
+                MarketPurchaseState.CONSUMED -> {
+                    Toaster.message(
+                        this,
+                        messageRes = R.string.subscription_plan_activated,
+                        Toast.LENGTH_LONG,
+                        false
+                    )
+                }
+            }
+        }
+
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 usageTimerLockView.show()
-            }else{
+            } else {
                 usageTimerLockView.gone()
             }
         }
@@ -458,11 +497,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute){
+        if (isMute) {
             playMute.setIcon(R.drawable.ic_mute_bg_song)
             MusicManager.backgroundMusicIsMute = true
-        }
-        else{
+        } else {
             playMute.setIcon(R.drawable.ic_play_bg_song)
             MusicManager.backgroundMusicIsMute = false
         }
