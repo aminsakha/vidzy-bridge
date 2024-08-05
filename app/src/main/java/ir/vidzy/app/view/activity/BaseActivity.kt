@@ -81,6 +81,11 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             }
             exitProcess(0)
         }
+
+        usageTimerViewModel.showEndingAppUsageInterval.observe(this) {
+            if (it)
+                Toaster.error(this, R.string.setting_usage_timer_is_coming)
+        }
     }
 
     /**
@@ -111,7 +116,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     override fun onPause() {
         super.onPause()
         MusicManager.getInstance().pauseMusic()
-        usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 -  usageTimerViewModel.startResumeTime)
+        usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
         Logger.d("tst", "onPause base")
 
     }

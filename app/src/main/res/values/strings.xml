@@ -332,12 +332,17 @@
     <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
     <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
+    <string name="setting_usage_timer_is_coming">حواست باشه، فقط چند دقیقه از زمان قابل استقاده ات مونده ! </string>
     <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
     <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
     <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>
     <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
+    <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
+    <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
+    <string name="dialog_end_episode_freemium_description">برای ادامه میتونی اشتراک بخری یا فیلم سینمایی ببینی</string>
+    <string name="dialog_end_movie_freemium_description">برای ادامه میتونی اشتراک بخری یا مجموعه ها رو ببینی</string>
 
 
     <!--edit profile -->

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
+import android.widget.Toast
 import android.view.View
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -16,6 +17,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
@@ -33,6 +40,12 @@ import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
+import ir.vidzy.app.viewmodel.SubscriptionViewModel
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
+import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
+import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
+import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.lang.Exception
@@ -73,11 +86,14 @@ class MainActivity : BaseActivity() {
     }
 
     private val viewModel: MainViewModel by viewModels()
+    private val subscriptionViewModel: SubscriptionViewModel by viewModels()
     lateinit var binding: ActivityMainBinding
 
 
     private var backedOnce = false
     private var allowToShowPromotionDialog = true
+
+    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
 
 
     val homeIconViewList: MutableList<View> = arrayListOf()
@@ -162,6 +178,9 @@ class MainActivity : BaseActivity() {
         //home lists
         initHomeList()
 
+        // check subscription
+        subscriptionViewModel.loadSubscriptionsPlans(false)
+
     }
 
     private fun showCollectionActivity() {
@@ -178,6 +197,36 @@ class MainActivity : BaseActivity() {
      */
 
     private fun initObservers() {
+
+        // subscription
+        subscriptionViewModel.subscriptionPlans.observe(this) {
+            if (isMarketType && it.isNotEmpty()) {
+                subscriptionViewModel.checkMarketPurchase(this)
+            }
+        }
+
+        subscriptionViewModel.getMarketPurchaseToken().observe(this) {
+            it?.let { token ->
+                if (token.isNotEmpty()) {
+                    subscriptionViewModel.getMarketSelectedModel()
+                    subscriptionViewModel.handleMarketPurchaseVerification(this, it)
+                }
+            }
+        }
+
+        subscriptionViewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
+            Logger.d("marketState is :  ${marketState?.name}")
+            when (marketState) {
+                MarketPurchaseState.CONSUMED -> {
+                    Toaster.message(
+                        this,
+                        messageRes = R.string.subscription_plan_activated,
+                        Toast.LENGTH_LONG,
+                        false
+                    )
+                }
+            }
+        }
 
         viewModel.mainPageState.observe(this) { mainPageState ->
             when (mainPageState) {

@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.app.model.SubscriptionModel
 
 
@@ -259,6 +260,38 @@ object DialogManager {
     }
 
 
+
+    fun showMustLoginDialog(
+        context: Context,
+        onLoginAction: () -> Unit,
+        onCloseAction: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            NeedLoginDialog().setValues("", "", onCloseAction, onLoginAction), ""
+
+        )
+
+    }
+
+    fun showEndEpisodeOrMovieFreemiumDialog(
+        context: Context,
+        finishedFreemiumStatus: SingleVideoViewModel.FinishedFreemiumState,
+        onActionClicked: () -> Unit,
+        onBuyingSubscriptionClicked: () -> Unit,
+        onCloseClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            EndEpisodeOrMovieFreemiumDialog().setValues(
+                finishedFreemiumStatus,
+                onActionClicked,
+                onBuyingSubscriptionClicked,
+                onCloseClicked
+            ), "EndEpisodeOrMovieFreemiumDialog"
+
+        )
+    }
 
 
 }

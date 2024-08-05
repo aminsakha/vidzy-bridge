@@ -78,6 +78,9 @@
         </activity>
         <activity
             android:name=".view.activity.MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape">
+            <intent-filter android:autoVerify="true">
             android:exported="true">
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
@@ -85,20 +88,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <!-- data for user deeplink https scheme -->
-                <data
-                    android:scheme="https"
-                    android:sspPattern="//kidzy.land/deeplink?schema=vidzy.*" />
-
-                <!-- data for pod pox and router deeplink vidzy scheme -->
-                <data
-                    android:host="web.vidzy.ir"
-                    android:scheme="vidzy" />
-
-                <!-- data for redirect from charge wallet -->
-                <data
-                    android:host="vdz.vidzy.com"
-                    android:scheme="vdz" />
+                <data android:scheme="https" />
+                <data android:scheme="vdz" />
+                <data android:scheme="vidzy" />
+                <data android:host="vdz.vidzy.com" />
+                <data android:host="web.vidzy.ir" />
             </intent-filter>
         </activity>
         <activity

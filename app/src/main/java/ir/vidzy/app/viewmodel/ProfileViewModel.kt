@@ -268,12 +268,20 @@ class ProfileViewModel @Inject constructor(
     /**
      * event
      */
+
+    fun enterProfilePage(){
+        eventManager.enterProfilePage()
+    }
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }
 
     fun sendClickOnSetting() {
         eventManager.clickOnSettingIconProfilePage()
+    }
+
+    fun sendClickOnSettingParent() {
+        eventManager.clickOnParentSettingIconProfilePage()
     }
 
     /**

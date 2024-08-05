@@ -17,6 +17,10 @@ sealed class Error {
 
     object AccessDenied : Error() // 403
 
+    object FinishedMovieFreemium : Error() // 427
+
+    object FinishedEpisodeFreemium : Error() // 428
+
     object EmptyResult : Error() // 200 but without and data
 
     // local
