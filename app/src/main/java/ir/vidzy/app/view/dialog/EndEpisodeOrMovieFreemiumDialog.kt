@@ -10,9 +10,8 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogEndEpisodeOrMovieFreemiumBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
-import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 class EndEpisodeOrMovieFreemiumDialog : BaseDialog() {
@@ -20,11 +19,11 @@ class EndEpisodeOrMovieFreemiumDialog : BaseDialog() {
     private lateinit var onCancelDialog: () -> Unit
     private lateinit var onBuyingSubscriptionClicked: () -> Unit
     private lateinit var onAction: () -> Unit
-    private lateinit var finishedFreemiumStatus: SingleVideoViewModel.FinishedFreemiumState
+    private lateinit var finishedFreemiumStatus: PlayVideoViewModel.FinishedFreemiumState
     private lateinit var binding: DialogEndEpisodeOrMovieFreemiumBinding
 
     fun setValues(
-        finishedFreemiumStatus: SingleVideoViewModel.FinishedFreemiumState,
+        finishedFreemiumStatus: PlayVideoViewModel.FinishedFreemiumState,
         onActionClicked: () -> Unit,
         onBuyingSubscriptionClicked: () -> Unit,
         onCloseClicked: () -> Unit
@@ -60,18 +59,18 @@ class EndEpisodeOrMovieFreemiumDialog : BaseDialog() {
 
         if (::finishedFreemiumStatus.isInitialized) {
             when (finishedFreemiumStatus) {
-                SingleVideoViewModel.FinishedFreemiumState.FINISHED_EPISODE -> {
+                PlayVideoViewModel.FinishedFreemiumState.FINISHED_EPISODE -> {
                     binding.txtTittle.text = getString(R.string.dialog_end_episode_freemium_title)
                     binding.dialogDescription.text =
                         getString(R.string.dialog_end_episode_freemium_description)
-                    binding.btnAction.text = getString(R.string.film_page_title_dialog)
+                    binding.btnAction.text = getString(R.string.film_page_title)
                 }
 
-                SingleVideoViewModel.FinishedFreemiumState.FINISHED_MOVIE -> {
+                PlayVideoViewModel.FinishedFreemiumState.FINISHED_MOVIE -> {
                     binding.txtTittle.text = getString(R.string.dialog_end_movie_freemium_title)
                     binding.dialogDescription.text =
                         getString(R.string.dialog_end_movie_freemium_description)
-                    binding.btnAction.text = getString(R.string.collection_page_title_dialog)
+                    binding.btnAction.text = getString(R.string.collection_page_title)
                 }
             }
         }

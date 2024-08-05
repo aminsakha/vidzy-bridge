@@ -30,20 +30,17 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.widget.ExoHttpDataSource
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import kotlinx.android.synthetic.main.activity_play_video.exoPlayerView
-import kotlinx.android.synthetic.main.player_control_view.exo_screen
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
 import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
 import kotlinx.android.synthetic.main.player_control_view.view.exo_play
@@ -361,13 +358,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         exoQuality?.setOnClickListener {
             initPopupQuality()
         }
-
-        exo_screen?.setVidzyClickListener {
-            // todo , rotate screen size
-            //            currentPosition = videoPlayer?.currentPosition
-            animateVideoToFullscreenAndBack()
-        }
-
 
 
         binding.exoPlayerView

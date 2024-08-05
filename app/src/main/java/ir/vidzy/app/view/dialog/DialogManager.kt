@@ -5,8 +5,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 object DialogManager {
@@ -276,7 +276,7 @@ object DialogManager {
 
     fun showEndEpisodeOrMovieFreemiumDialog(
         context: Context,
-        finishedFreemiumStatus: SingleVideoViewModel.FinishedFreemiumState,
+        finishedFreemiumStatus: PlayVideoViewModel.FinishedFreemiumState,
         onActionClicked: () -> Unit,
         onBuyingSubscriptionClicked: () -> Unit,
         onCloseClicked: () -> Unit

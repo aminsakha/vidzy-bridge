@@ -83,10 +83,17 @@ class PlayVideoViewModel @Inject constructor(
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
 
+    val finishedFreemiumStatus: MutableLiveData<FinishedFreemiumState> = MutableLiveData()
 
-/*    private enum class SingleActivityType { ONLINE, OFFLINE }
+    enum class FinishedFreemiumState {
+        FINISHED_MOVIE, FINISHED_EPISODE
+    }
 
-    private var activityType: SingleActivityType = SingleActivityType.ONLINE*/
+
+
+    /*    private enum class SingleActivityType { ONLINE, OFFLINE }
+
+        private var activityType: SingleActivityType = SingleActivityType.ONLINE*/
 
 
     private var premiumTimerJob: Job? = null
