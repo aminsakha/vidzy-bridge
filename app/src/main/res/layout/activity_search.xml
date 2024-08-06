@@ -95,7 +95,7 @@
                 android:shadowDy="1"
                 android:shadowRadius="4"
                 android:text="@string/search_text_empty_error"
-                android:textColor="@color/gray850"
+                android:textColor="@color/primaryText"
                 android:textSize="@dimen/text_size_header"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"

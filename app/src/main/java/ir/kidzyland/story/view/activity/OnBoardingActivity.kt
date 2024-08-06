@@ -64,7 +64,7 @@ class OnBoardingActivity : AppIntro() {
         // Change Indicator Color
         setIndicatorColor(
             selectedIndicatorColor = ContextCompat.getColor(this, R.color.color_accent),
-            unselectedIndicatorColor = ContextCompat.getColor(this, R.color.gray300)
+            unselectedIndicatorColor = ContextCompat.getColor(this, R.color.neutral_color_200)
         )
 
         setNextArrowColor(ContextCompat.getColor(this, R.color.white))

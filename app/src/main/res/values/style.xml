@@ -119,7 +119,7 @@
         <item name="android:padding">@dimen/margin_padding_xTiny</item>
         <item name="android:hint">@string/search_text_hint</item>
         <item name="android:textColor">@color/search_box_blue</item>
-        <item name="android:textColorHint">@color/gray300</item>
+        <item name="android:textColorHint">@color/neutral_color_200</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
     </style>
 
@@ -301,9 +301,9 @@
         <item name="android:minWidth">200dp</item>
     </style>
 
-    <style name="Button.Secondary">
-        <item name="android:background">@drawable/bg_button_secondary</item>
-    </style>
+<!--    <style name="Button.Secondary">-->
+<!--        <item name="android:background">@drawable/bg_button_secondary</item>-->
+<!--    </style>-->
 
     <style name="Button.White">
         <item name="android:background">@drawable/bg_button_white</item>
@@ -330,7 +330,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">match_parent</item>
         <item name="sl_shadowed">true</item>
-        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_color">@color/black_transparent_27</item>
         <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
         <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
     </style>
