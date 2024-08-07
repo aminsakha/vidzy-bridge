@@ -176,6 +176,7 @@ class SerialActivity : BaseActivity() {
             binding.ageRangeTextView.text = " +" + "${it?.ageRange.toString()} "
             if (!it?.description.isNullOrBlank()) {
                 binding.serialDescriptionTextView.text = it.description
+                binding.serialDescriptionTextView.show()
             } else {
                 binding.serialDescriptionTextView.gone()
             }
