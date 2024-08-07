@@ -38,8 +38,8 @@
                     <org.imaginativeworld.whynotimagecarousel.ImageCarousel
                         android:id="@+id/bannersList"
                         android:layout_width="0dp"
-                        android:layout_height="200dp"
-                        app:layout_constraintWidth_percent=".7"
+                        android:layout_height="150dp"
+                        app:layout_constraintWidth_percent=".5"
                         android:visibility="visible"
                         app:autoPlay="true"
                         app:carouselGravity="CENTER"
@@ -130,7 +130,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/btnBuySubscription"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/btnBuySubscription" />
+                    app:layout_constraintTop_toBottomOf="@id/searchBox" />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>
