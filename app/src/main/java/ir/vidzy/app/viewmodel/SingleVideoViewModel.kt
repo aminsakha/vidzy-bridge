@@ -1,19 +1,15 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.android.exoplayer2.ExoPlayer
 import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchConfiguration
 import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
@@ -21,20 +17,16 @@ import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.net.HttpURLConnection
 import javax.inject.Inject
 
 
@@ -44,8 +36,7 @@ class SingleVideoViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager,
-    val tokenRefresher: TokenRefresher
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     private var lastRegisterJob: Job? = null
@@ -59,7 +50,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
     val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
-    val needRegisterVideoPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needPremiumSubscriptionToWatch: MutableLiveData<Boolean> = MutableLiveData()
     val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -130,7 +121,7 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
 
-        registerAndGetRelativeVideos()
+        checkWatchingAndGetRelativeVideos()
 
     }
 
@@ -138,7 +129,7 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
-                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
+                    needPremiumSubscriptionToWatch.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
                     video.value = result.data.toPresentation()
                 }
@@ -187,14 +178,14 @@ class SingleVideoViewModel @Inject constructor(
 
     fun resumeVideo() {
         updateActiveSubscriptionStatus()
-        val needSubscribe = needRegisterVideoPremiumService.value?.let {
+        val needSubscribe = needPremiumSubscriptionToWatch.value?.let {
             it
         } ?: kotlin.run {
             false
         }
         lastRegisterJob?.let {
             if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
-                registerVideo(videoModel.entityId)
+                checkWatching(videoModel.entityId)
             }
         }
 
@@ -207,10 +198,10 @@ class SingleVideoViewModel @Inject constructor(
     fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
     fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
 
-    private fun registerAndGetRelativeVideos() {
+    private fun checkWatchingAndGetRelativeVideos() {
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
-            registerVideo(videoModel.entityId)
+            checkWatching(videoModel.entityId)
             getRelativeVideos()
         }
     }
@@ -269,10 +260,11 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun registerVideo(entityId: Long) {
+    fun checkWatching(entityId: Long) {
 
         if (!isLoggedIn()) {
             stopLoading()
+            needPremiumSubscriptionToWatch.postValue(false)
             return
         }
 
@@ -283,7 +275,7 @@ class SingleVideoViewModel @Inject constructor(
                 BuildConfig.FLAVOR
             ).also { stopLoading() }) {
                 is Result.Success -> {
-                    needRegisterVideoPremiumService.postValue(false)
+                    needPremiumSubscriptionToWatch.postValue(false)
                 }
 
                 is Result.Error -> {
@@ -299,7 +291,7 @@ class SingleVideoViewModel @Inject constructor(
                             if (needDialog)
                                 needInformationDialog.value = true
 
-                            needRegisterVideoPremiumService.value = true
+                            needPremiumSubscriptionToWatch.value = true
 
                         }
 

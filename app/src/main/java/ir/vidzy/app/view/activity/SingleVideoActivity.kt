@@ -39,7 +39,6 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.sharePost
@@ -49,7 +48,6 @@ import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.HlsPlayerFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
@@ -112,6 +110,14 @@ class SingleVideoActivity : BaseActivity() {
         initObservers()
     }
 
+    override fun onRestart() {
+        super.onRestart()
+
+        viewModel.apply {
+            checkWatching(videoModel.entityId)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
 
@@ -168,7 +174,15 @@ class SingleVideoActivity : BaseActivity() {
     private fun initViews() {
 
         binding.playVideoButton.setVidzyClickListener {
-            PlayVideoActivity.showVideo(this, viewModel.videoModel)
+            if (viewModel.isLoggedIn())
+                PlayVideoActivity.showVideo(this, viewModel.videoModel)
+            else {
+                DialogManager.showMustLoginDialog(this, onLoginAction = {
+                    showLoginActivity(false)
+                }, onCloseAction = {
+
+                })
+            }
         }
 
         binding.buySubscriptionButton.setVidzyClickListener {
@@ -206,6 +220,7 @@ class SingleVideoActivity : BaseActivity() {
                 return@setVidzyClickListener
             }
 
+            viewModel.switchFavStatus()
         }
 
         binding.btnShare.setTvFocusableChange()
@@ -305,6 +320,8 @@ class SingleVideoActivity : BaseActivity() {
             }
 
             video.ageRange?.let {
+                binding.ageRangeDescriptionTextView.show()
+                binding.ageRangeTextView.show()
                 binding.ageRangeDescriptionTextView.text =
                     getString(R.string.serial_age_rage_description, it.toString())
                 binding.ageRangeTextView.text = " +" + "$it "
@@ -493,7 +510,7 @@ class SingleVideoActivity : BaseActivity() {
                             }
                         }*/
 
-        viewModel.needRegisterVideoPremiumService.observe(this) {
+        viewModel.needPremiumSubscriptionToWatch.observe(this) {
             if (it) {
                 binding.playVideoButton.gone()
                 binding.playVideoImageView.gone()
@@ -632,6 +649,7 @@ class SingleVideoActivity : BaseActivity() {
         event?.let {
             if (viewModel.videoModel.videoHash == event.videoHash && !event.isFinished) {
                 binding.downloadLoading.show()
+                binding.downloadTextView.text = "در حال دانلود"
                 binding.downloadBtn.fade()
             } else {
                 binding.downloadBtn.unFade()
