@@ -80,20 +80,6 @@ class SettingReportFragment : BaseFragment() {
                 binding.reportSwitch.setBackgroundResource(R.drawable.bg_setting_switch_button)
         }
 
-        binding.weeklyRadioGroup.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked)
-                binding.weeklyReportHolder.setBackgroundResource(R.drawable.bg_text_view_pink)
-            else
-                binding.weeklyReportHolder.setBackgroundResource(R.drawable.bg_text_view_grey)
-        }
-
-        binding.monthlyRadioGroup.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked)
-                binding.monthlyReportHolder.setBackgroundResource(R.drawable.bg_text_view_pink)
-            else
-                binding.monthlyReportHolder.setBackgroundResource(R.drawable.bg_text_view_grey)
-        }
-
 
         binding.reportSwitch.setVidzyClickListener {
             viewModel.apply {

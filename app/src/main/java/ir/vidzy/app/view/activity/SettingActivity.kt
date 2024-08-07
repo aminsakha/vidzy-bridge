@@ -13,6 +13,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -66,6 +67,7 @@ class SettingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
         binding = ActivitySettingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -158,6 +160,8 @@ class SettingActivity : AppCompatActivity() {
 
     private fun initViews() {
 
+        binding.toolBar.titleTextView.text = getString(R.string.activity_setting_header)
+
         if (currentActivityType == SETTING_TYPE_WITH_PASS) {
             binding.promotionContent.show()
             binding.transparentView.show()
@@ -213,8 +217,8 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnBack.setTvFocusableChange()
-        binding.btnBack.setVidzyClickListener {
+        binding.toolBar.backButton.setTvFocusableChange()
+        binding.toolBar.backButton.setVidzyClickListener {
             onBackPressed()
         }
     }

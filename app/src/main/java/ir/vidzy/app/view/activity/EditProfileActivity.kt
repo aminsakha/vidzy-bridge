@@ -31,7 +31,7 @@ import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.avatarTabParent
 
 
 @AndroidEntryPoint
-class EditProfileActivity : AppCompatActivity() {
+class EditProfileActivity : BaseActivity() {
 
 
     companion object {

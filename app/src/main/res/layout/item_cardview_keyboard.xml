@@ -23,6 +23,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/pelak_bold"
         android:textSize="@dimen/text_size_xxNormal"
+        android:textColor="@color/purple_500"
         android:gravity="center"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"

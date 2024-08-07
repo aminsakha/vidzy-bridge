@@ -107,7 +107,9 @@ class ProfileFragment : BaseFragment() {
             DialogManager.showProfileMoreOptions(
                 requireActivity(),
                 onSettingClick = {
-                    SettingActivity.showSettingActivity(requireActivity())
+                    SettingActivity.showSettingActivity(
+                        requireActivity(), SettingActivity.SETTING_TYPE_WITH_PASS
+                    )
                 },
                 onLogOutClick = {
                     DialogManager.showLogOutDialog(
