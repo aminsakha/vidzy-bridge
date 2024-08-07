@@ -29,6 +29,7 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
 import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -95,7 +96,7 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        requestedOrientation = orientationInitialization()
         binding = ActivitySubscriptionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

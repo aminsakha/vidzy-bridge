@@ -2,7 +2,6 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -19,6 +18,7 @@ import ir.vidzy.app.databinding.ActivityEditProfileBinding
 import ir.vidzy.app.util.extension.getAvatarGridSize
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.removeSystemUi
@@ -48,6 +48,7 @@ class EditProfileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
         binding = ActivityEditProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -12,6 +12,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFavouritesBinding
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.removeSystemUi
@@ -40,6 +41,7 @@ class FavouritesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
         binding = ActivityFavouritesBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

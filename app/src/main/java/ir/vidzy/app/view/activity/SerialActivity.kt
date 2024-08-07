@@ -55,7 +55,7 @@ class SerialActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        requestedOrientation = orientationInitialization()
         binding = ActivitySerialBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

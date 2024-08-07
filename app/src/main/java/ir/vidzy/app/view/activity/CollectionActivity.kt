@@ -33,6 +33,7 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -79,6 +80,7 @@ class CollectionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
         binding = ActivityCollectionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

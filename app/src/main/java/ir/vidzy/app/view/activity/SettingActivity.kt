@@ -25,7 +25,6 @@ import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
 import ir.vidzy.app.view.fragment.SettingReportFragment
 import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
-import kotlinx.android.synthetic.main.activity_films.filmsLoading
 
 @AndroidEntryPoint
 class SettingActivity : AppCompatActivity() {
@@ -154,7 +153,7 @@ class SettingActivity : AppCompatActivity() {
         }
 
         settingViewModel.loading.observe(this) { isLoading ->
-            filmsLoading.changeState(isLoading)
+            binding.filmsLoading.changeState(isLoading)
         }
     }
 

@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
@@ -14,6 +15,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -260,13 +262,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -276,13 +278,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }

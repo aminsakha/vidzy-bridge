@@ -40,7 +40,6 @@ import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.widget.ExoHttpDataSource
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
-import kotlinx.android.synthetic.main.activity_play_video.exoPlayerView
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
 import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
 import kotlinx.android.synthetic.main.player_control_view.view.exo_play
@@ -431,12 +430,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun initializeControllerViewsForTv() {
         exoQuality = findViewById(R.id.exo_quality)
-        exoPlayerView.exo_rew.setTvFocusableChange()
-        exoPlayerView.exo_shuffle.setTvFocusableChange()
-        exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
-        exoPlayerView.exo_play.setTvFocusableChange()
-        exoPlayerView.exo_pause.setTvFocusableChange()
-        exoPlayerView.exo_ffwd.setTvFocusableChange()
+        binding.exoPlayerView.exo_rew.setTvFocusableChange()
+        binding.exoPlayerView.exo_shuffle.setTvFocusableChange()
+        binding.exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
+        binding.exoPlayerView.exo_play.setTvFocusableChange()
+        binding.exoPlayerView.exo_pause.setTvFocusableChange()
+        binding.exoPlayerView.exo_ffwd.setTvFocusableChange()
 
         if (exoQuality != null) {
             exoQuality?.setTvFocusableChange()

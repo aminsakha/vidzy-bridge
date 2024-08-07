@@ -63,6 +63,7 @@ class GridVideoListActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
         binding = ActivityGridVideoListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
