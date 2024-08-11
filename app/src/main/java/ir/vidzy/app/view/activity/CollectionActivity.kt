@@ -33,6 +33,7 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -129,7 +130,7 @@ class CollectionActivity : BaseActivity() {
             })
 
         viewModel.enterCollectionActivity()
-        val rowCount = 2
+        val rowCount = if (isTablet(this)) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.collectionList.layoutManager = layoutManager
         binding.collectionList.itemAnimator = DefaultItemAnimator()

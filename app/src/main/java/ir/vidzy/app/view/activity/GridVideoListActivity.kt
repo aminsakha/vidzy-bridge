@@ -93,7 +93,7 @@ class GridVideoListActivity : BaseActivity() {
         viewModel.sendEventToFirebase()
 
         // search list
-        val rowCount = 2
+        val rowCount = if (isTablet(this)) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.videosList.layoutManager = layoutManager
         binding.videosList.itemAnimator = DefaultItemAnimator()
