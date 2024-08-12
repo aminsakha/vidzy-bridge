@@ -42,7 +42,7 @@
 
     <TextView
         android:id="@id/exo_position"
-        style="@style/Text.White"
+        style="@style/Text.Medium.White"
         android:includeFontPadding="true"
         android:textSize="@dimen/text_size_xNormal"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -71,7 +71,7 @@
 
     <TextView
         android:id="@id/exo_duration"
-        style="@style/Text.White"
+        style="@style/Text.Medium.White"
         android:layout_marginStart="@dimen/margin_padding_xSmall"
         android:includeFontPadding="false"
         android:text=""

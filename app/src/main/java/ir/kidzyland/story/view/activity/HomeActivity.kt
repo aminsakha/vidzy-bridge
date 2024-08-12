@@ -25,7 +25,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
@@ -228,7 +228,7 @@ class HomeActivity : BaseActivity() {
             }
 
             // category list
-            val rowCount = getListsGridSize()
+            val rowCount = getCatGridSize()
             val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
             categoryList.layoutManager = layoutManager
             categoryList.itemAnimator = DefaultItemAnimator()

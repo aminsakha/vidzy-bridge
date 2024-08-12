@@ -84,7 +84,7 @@
 
         <TextView
             android:id="@id/exo_position"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_width="60dp"
             android:includeFontPadding="true"
             android:text="00:00"
@@ -112,7 +112,7 @@
 
         <TextView
             android:id="@id/exo_duration"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_marginStart="@dimen/margin_padding_xSmall"
             android:includeFontPadding="false"
             android:text="00:00"
@@ -194,7 +194,7 @@
 
     <TextView
         android:id="@+id/storyTitle"
-        style="@style/Text.White.Bold"
+        style="@style/Text.Bold.White"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:layout_marginRight="@dimen/margin_padding_large"

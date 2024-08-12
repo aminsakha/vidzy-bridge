@@ -61,7 +61,7 @@
 
             <TextView
                 android:id="@+id/reasonText"
-                style="@style/Text.White"
+                style="@style/Text.Medium.White"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
@@ -108,7 +108,7 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/gustPlayStoryRemainCount"
-        style="@style/Text.White"
+        style="@style/Text.Medium.White"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingLeft="@dimen/margin_padding_xLarge"

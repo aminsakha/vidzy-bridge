@@ -62,7 +62,7 @@
 
     <TextView
         android:id="@+id/dialogDescription"
-        style="@style/Text.White"
+        style="@style/Text.Medium.White"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:gravity="center"
@@ -88,7 +88,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnNegativeText"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -112,7 +112,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnPositiveText"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"

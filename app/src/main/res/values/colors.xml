@@ -95,7 +95,8 @@
 
     <!--text-->
     <color name="primaryText">@color/primary_color_900</color>
-    <color name="secondaryText">@color/primary_color_600</color>
+    <color name="secondaryText">@color/primary_color_700</color>
+    <color name="tertiaryText">@color/primary_color_500</color>
 
     <!--toaster-->
     <color name="toaster_background_start_color">#3195D3</color>

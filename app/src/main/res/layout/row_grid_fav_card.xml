@@ -51,9 +51,8 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/txtTitle"
-                style="@style/Text.Bold"
+                style="@style/Text.Medium"
                 selectable="@{true}"
-                android:textSize="@dimen/text_size_xNormal"
                 android:layout_width="0dp"
                 android:layout_marginBottom="@dimen/margin_padding_small"
                 android:ellipsize="marquee"

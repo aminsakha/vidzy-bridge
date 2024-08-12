@@ -85,8 +85,13 @@
     <dimen name="dialog_update_list_bottom_height">16dp</dimen>
     <dimen name="another_user_profile_accept_reject_width">110dp</dimen>
 
+    <!--Image button padding-->
+    <dimen name="image_button_padding_tiny">5dp</dimen>
+    <dimen name="image_button_padding_normal">10dp</dimen>
+
     <!--Image button-->
     <dimen name="image_button_toolbar_size">35dp</dimen>
+    <dimen name="image_button_toolbar_tiny">45dp</dimen>
     <dimen name="image_button_small_size">50dp</dimen>
     <dimen name="image_button_size">65dp</dimen>
     <dimen name="image_button_big_size">70dp</dimen>
@@ -231,7 +236,7 @@
 
     <!-- Search -->
     <dimen name="search_box_height">30dp</dimen>
-    <dimen name="row_search_story_bottom_height">15dp</dimen>
+    <dimen name="row_search_story_bottom_height">8dp</dimen>
     <dimen name="search_item_height">190dp</dimen>
     <dimen name="search_item_width">140dp</dimen>
     <dimen name="search_button_width">80dp</dimen>

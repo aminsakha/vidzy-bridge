@@ -58,7 +58,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/updateTitle"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:paddingLeft="@dimen/margin_padding_xNormal"
             android:paddingTop="@dimen/margin_padding_small"
             android:paddingRight="@dimen/margin_padding_xNormal"
@@ -71,7 +71,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/updateDescription"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_normal"
@@ -114,7 +114,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/acceptTitle"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_marginBottom="8dp"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"

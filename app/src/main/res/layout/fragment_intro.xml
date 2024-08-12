@@ -27,7 +27,7 @@
 
     <TextView
         android:id="@+id/title"
-        style="@style/Text.White.Bold"
+        style="@style/Text.Bold.White"
         android:layout_width="0dp"
         android:gravity="right"
         android:paddingTop="@dimen/margin_padding_normal"
@@ -43,7 +43,7 @@
 
     <TextView
         android:id="@+id/description"
-        style="@style/Text.Secondary"
+        style="@style/Text.Medium.Secondary"
         android:layout_width="0dp"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:gravity="right"

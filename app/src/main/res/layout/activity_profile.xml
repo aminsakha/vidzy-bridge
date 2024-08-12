@@ -62,7 +62,7 @@
     <!--age title-->
     <TextView
         android:id="@+id/ageTitle"
-        style="@style/Text.White.xNormal"
+        style="@style/Text.Bold.White.xNormal"
         android:layout_marginTop="@dimen/iconSize_small"
         android:text="@string/profile_kid_age_title"
         app:layout_constraintEnd_toEndOf="parent"
@@ -156,7 +156,7 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/btnText"
-                style="@style/Text.White.Bold"
+                style="@style/Text.Bold.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/margin_padding_xTiny"

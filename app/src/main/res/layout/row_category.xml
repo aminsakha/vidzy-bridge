@@ -40,14 +40,13 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyCategoryName"
-            style="@style/Text.DarkBlue.Bold"
+            style="@style/Text.Medium.Secondary"
             android:layout_width="match_parent"
             android:layout_marginTop="0dp"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
-            android:textSize="@dimen/margin_padding_xSmall"
             app:layout_constraintLeft_toLeftOf="@id/storyCategoryParent"
             app:layout_constraintRight_toRightOf="@id/storyCategoryParent"
             app:layout_constraintBottom_toBottomOf="parent"

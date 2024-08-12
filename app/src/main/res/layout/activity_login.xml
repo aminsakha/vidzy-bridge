@@ -85,7 +85,7 @@
 
         <TextView
             android:id="@+id/btnPrivacy"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_marginLeft="@dimen/margin_padding_large"
             android:shadowColor="@color/black_transparent_25"
             android:shadowDy="5"
@@ -98,7 +98,7 @@
 
         <TextView
             android:id="@+id/btnAbout"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_marginRight="@dimen/margin_padding_large"
             android:shadowColor="@color/black_transparent_25"
             android:shadowDy="5"
@@ -112,7 +112,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/title"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_about_us_title"

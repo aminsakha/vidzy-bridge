@@ -86,7 +86,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/txtTitle"
-                    style="@style/Text.Bold"
+                    style="@style/Text.Medium"
                     selectable="@{true}"
                     android:layout_width="0dp"
                     android:ellipsize="marquee"
@@ -97,7 +97,6 @@
                     android:layout_marginBottom="@dimen/text_size_tiny"
                     android:text="@{story.persianName}"
                     android:padding="4dp"
-                    android:textSize="@dimen/text_size_normal"
                     app:layout_constraintBottom_toTopOf="@id/bottomSectionView"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toLeftOf="@id/btnOpenStory"
