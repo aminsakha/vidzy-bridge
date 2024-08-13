@@ -46,6 +46,8 @@ data class VideoModel(
 
     fun getVideoDetail(): String = title.keepSubstringAfterDelimiter("فصل").replace("-", " ")
 
+    fun getVideoEpisode(): String = title.keepSubstringAfterDelimiter("قسمت").replace("-", " ")
+
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)

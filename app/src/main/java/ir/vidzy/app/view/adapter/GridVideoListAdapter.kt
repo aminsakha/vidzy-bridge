@@ -36,7 +36,7 @@ class GridVideoListAdapter(
 
         fun bind(video: VideoModel) {
             if (isSeasonAdapter) {
-                val title = video.getVideoDetail()
+                val title = video.getVideoEpisode()
                 binding.txtTitle.text = title
                 binding.txtSubTitle.gone()
             } else {

@@ -73,7 +73,7 @@ class GridVideoListActivity : BaseActivity() {
     }
 
     private fun handleActivityTypeIntent() {
-        intent.getStringExtra(ACTIVITY_TYPE).let {
+        intent.getStringExtra(ACTIVITY_TYPE)?.let {
             viewModel.setActivityType(it!!)
         }
     }
