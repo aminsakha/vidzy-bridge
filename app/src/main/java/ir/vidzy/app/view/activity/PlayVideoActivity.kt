@@ -44,6 +44,7 @@ import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
 import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
@@ -147,11 +148,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.needRegisterAgain.observe(this) {
-            if (it){
+            if (it) {
                 binding.registerAgainButton.show()
                 videoPlayer?.release()
-            }
-            else
+            } else
                 binding.registerAgainButton.gone()
         }
 
@@ -699,6 +699,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
             "onPlayerError",
             "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
         )
+        error.message?.let {
+            Toaster.error(this, message = it, isFullScreen = false)
+        }
 
         if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
             Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
@@ -727,7 +730,18 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
         super.onPlayerStateChanged(playWhenReady, playbackState)
-        Log.d("playertest", "onPlayerStateChanged :  ${videoPlayer?.duration}")
+        Log.d("playertest", "onPlayerStateChanged : player duration is : ${videoPlayer?.duration}")
+        Log.d("playertest", "onPlayerStateChanged : playbackState is : $playbackState")
+
+        viewModel.apply {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> startLoading()
+                Player.STATE_READY -> stopLoading()
+                Player.STATE_ENDED -> stopLoading()
+                Player.STATE_IDLE -> stopLoading()
+            }
+        }
+
         if (playbackState == Player.STATE_READY)
             viewModel.halfDurationOfVideo = videoPlayer?.duration?.div(1000)?.div(2)
 
