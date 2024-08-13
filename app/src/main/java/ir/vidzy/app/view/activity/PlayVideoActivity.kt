@@ -32,6 +32,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.openUrlInBrowser
@@ -109,7 +110,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     override fun onResume() {
         super.onResume()
-
+        removeSystemUi(window)
+        MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
     }
 
