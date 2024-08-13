@@ -147,9 +147,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.needRegisterAgain.observe(this) {
-            videoPlayer?.release()
-            if (it)
+            if (it){
                 binding.registerAgainButton.show()
+                videoPlayer?.release()
+            }
             else
                 binding.registerAgainButton.gone()
         }
