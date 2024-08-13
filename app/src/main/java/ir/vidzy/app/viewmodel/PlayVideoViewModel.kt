@@ -166,10 +166,11 @@ class PlayVideoViewModel @Inject constructor(
     }
 
     private fun getNextVideoData(videoId: Long) {
+        startLoading()
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
+            when (val result = videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
                 is Result.Success -> {
-                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
+//                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
                 }
 
