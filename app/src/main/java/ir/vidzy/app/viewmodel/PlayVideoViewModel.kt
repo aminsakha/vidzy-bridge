@@ -2,25 +2,17 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.android.exoplayer2.ExoPlayer
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchConfiguration
-import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
@@ -31,11 +23,9 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.net.HttpURLConnection
 import javax.inject.Inject
 
 
@@ -52,6 +42,8 @@ class PlayVideoViewModel @Inject constructor(
     private var lastRegisterJob: Job? = null
     private lateinit var refreshTokenJob: Job
 
+    private val ACTIVE_SKIP_ADS_INTERVAL = 10000
+
     lateinit var videoModel: VideoModel
     val video: MutableLiveData<VideoModel> = MutableLiveData()
     var offlineVideo: MutableLiveData<VideoModel> = MutableLiveData()
@@ -63,8 +55,7 @@ class PlayVideoViewModel @Inject constructor(
 
 
     val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
-    val needRegisterVideoPremiumService: MutableLiveData<Boolean> = MutableLiveData()
-    val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needRegisterPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
@@ -83,12 +74,7 @@ class PlayVideoViewModel @Inject constructor(
     val fullscreenStateChanged: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
 
-    val finishedFreemiumStatus: MutableLiveData<FinishedFreemiumState> = MutableLiveData()
-
-    enum class FinishedFreemiumState {
-        FINISHED_MOVIE, FINISHED_EPISODE
-    }
-
+    val finishedFreemiumStatus: MutableLiveData<Boolean> = MutableLiveData()
 
 
     /*    private enum class SingleActivityType { ONLINE, OFFLINE }
@@ -122,15 +108,15 @@ class PlayVideoViewModel @Inject constructor(
     }
 
     fun setSingleActivityType(activityType: String) {
-/*        when (activityType) {
-            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
-                this.activityType = SingleActivityType.ONLINE
-            }
+        /*        when (activityType) {
+                    SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
+                        this.activityType = SingleActivityType.ONLINE
+                    }
 
-            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
-                this.activityType = SingleActivityType.OFFLINE
-            }
-        }*/
+                    SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
+                        this.activityType = SingleActivityType.OFFLINE
+                    }
+                }*/
     }
 
 
@@ -168,7 +154,7 @@ class PlayVideoViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getVideo(videoId)) {
                 is Result.Success -> {
-                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
                 }
 
@@ -183,7 +169,7 @@ class PlayVideoViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.getNextVideo(videoId)) {
                 is Result.Success -> {
-                    needRegisterVideoPremiumService.value = result.data.videoHash.isNullOrEmpty()
+                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
                 }
 
@@ -208,7 +194,7 @@ class PlayVideoViewModel @Inject constructor(
     private fun saveWatchTime(desiredWatchTime: Long) {
         Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.saveWatchTime(
+            when (val result = videoRepositoryUseCase.saveWatchTime(
                 videoModel.entityId,
                 desiredWatchTime, BuildConfig.FLAVOR
             )
@@ -217,8 +203,12 @@ class PlayVideoViewModel @Inject constructor(
                     Logger.d("javad", "result.data is ${result.data}")
                     sentWatchTime = totalWatchedTime
                     needWatchingPremiumService.value = !result.data
-                    if (!result.data)
+                    needRegisterAgain.value = !result.data
+                    if (!result.data) {
                         premiumTimerJob?.cancel()
+
+                    }
+
                 }
 
                 is Result.Error -> {
@@ -238,7 +228,7 @@ class PlayVideoViewModel @Inject constructor(
     }
 
     fun resumeVideo() {
-        val needSubscribe = needRegisterVideoPremiumService.value?.let {
+        val needSubscribe = needRegisterPremiumService.value?.let {
             it
         } ?: kotlin.run {
             false
@@ -268,20 +258,23 @@ class PlayVideoViewModel @Inject constructor(
         hlsVideoPlayer?.release()
         publishMiddleSent = false
         newVideoIsReady.value = false
+        startLoading()
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(
                 entityId,
                 BuildConfig.FLAVOR
-            ).also { newVideoIsReady.value = true }) {
+            ).also {
+                newVideoIsReady.value = true
+                stopLoading()
+            }) {
                 is Result.Success -> {
                     if (secondRegister) {
                         isAdVideo = false
                         hlsStream.value = result.data
                     } else {
-                        needRegisterVideoPremiumService.postValue(false)
+                        needRegisterPremiumService.postValue(false)
                         needRegisterAgain.value = false
-
 
 
                         result.data.advertisement?.let {
@@ -292,8 +285,7 @@ class PlayVideoViewModel @Inject constructor(
                         }
                         hlsStream.value = result.data
 
-                        if (videoModel.type == ProductType.Film)
-                            startPremiumTimer()
+                        startPremiumWatchTimeTimer()
 
                         startPlayerWatchTimeTimer()
 
@@ -303,6 +295,7 @@ class PlayVideoViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    needRegisterAgain.postValue(true)
                     when (result.error) {
                         Error.NotFound -> {
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
@@ -315,12 +308,11 @@ class PlayVideoViewModel @Inject constructor(
                             if (needDialog)
                                 needInformationDialog.value = true
 
-                            needRegisterVideoPremiumService.value = true
+                            needRegisterPremiumService.value = true
 
                         }
 
                         else -> {
-                            needRegisterAgain.postValue(true)
                             eventManager.videoErrorEvent()
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }
@@ -331,7 +323,7 @@ class PlayVideoViewModel @Inject constructor(
         }
     }
 
-    private fun startPremiumTimer() {
+    private fun startPremiumWatchTimeTimer() {
         premiumTimerJob?.cancel()
         premiumTimerJob = premiumTimer(1000, getFilmWatchTimeInterval() * 60000) {
             Logger.d(
@@ -372,11 +364,8 @@ class PlayVideoViewModel @Inject constructor(
 
                         halfDurationOfVideo?.let { halfDurationOfVideo ->
                             hlsVideoPlayer?.currentPosition?.let { currentPosition ->
-                                if (!isAdVideo && currentPosition / 1000 > halfDurationOfVideo) {
-                                    publishMiddleViewEvent()
-                                }
 
-                                if (isAdVideo && currentPosition > 10000) {
+                                if (isAdVideo && currentPosition > ACTIVE_SKIP_ADS_INTERVAL) {
                                     // active skipp ads button
                                     if (activeSkippAdsButton.value == false)
                                         activeSkippAdsButton.value = true
@@ -443,17 +432,6 @@ class PlayVideoViewModel @Inject constructor(
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
             videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
-        }
-    }
-
-    fun publishMiddleViewEvent() {
-        if (!publishMiddleSent) {
-            publishMiddleSent = true
-            publishMiddleJob = viewModelScope.launch {
-                delay(2000)
-                Log.d("playertest", "publishMiddleViewEvent: ")
-                videoRepositoryUseCase.publishMiddleViewEvent(videoModel.entityId)
-            }
         }
     }
 

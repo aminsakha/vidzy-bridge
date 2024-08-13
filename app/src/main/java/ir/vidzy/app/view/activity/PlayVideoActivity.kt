@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.Transition
@@ -27,17 +28,20 @@ import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
@@ -118,6 +122,35 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.adsActionLink.observe(this) { link ->
+            link?.let {
+                if (it.isNotEmpty()) {
+                    if (link.contains(DEEPLINK_DOMAIN)) {
+                        handleDeepLink(it, Uri.parse(it), {})
+                    } else {
+                        openUrlInBrowser(it)
+                    }
+                }
+            }
+        }
+
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                binding.playVideoLoading.show()
+            } else {
+                binding.playVideoLoading.gone()
+            }
+        }
+
+        viewModel.needRegisterAgain.observe(this) {
+            videoPlayer?.release()
+            if (it)
+                binding.registerAgainButton.show()
+            else
+                binding.registerAgainButton.gone()
+        }
 
         viewModel.hlsControllerIsVisible.observe(this) {
 /*            if (it) {
@@ -223,13 +256,37 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.needWatchingPremiumService.observe(this) {
-            if (it)
+            if (it) {
                 videoPlayer?.release()
+                DialogManager.showEndWatchTimeFreemiumDialog(
+                    this,
+                    onBuyingSubscriptionClicked = {
+                        SubscriptionActivity.showSubscription(
+                            this,
+                            BuildConfig.PAYMENT_REDIRECT_URL
+                        )
+                    },
+                    onCloseClicked = {
+                        finish()
+                    })
+            }
         }
 
-        viewModel.needRegisterVideoPremiumService.observe(this) {
-            if (it)
+        viewModel.needRegisterPremiumService.observe(this) {
+            if (it) {
                 videoPlayer?.release()
+                DialogManager.showEndWatchTimeFreemiumDialog(
+                    this,
+                    onBuyingSubscriptionClicked = {
+                        SubscriptionActivity.showSubscription(
+                            this,
+                            BuildConfig.PAYMENT_REDIRECT_URL
+                        )
+                    },
+                    onCloseClicked = {
+                        finish()
+                    })
+            }
         }
 
         viewModel.hlsStream.observe(this) { stream ->
@@ -287,6 +344,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
                 videoPlayer!!.prepare()
                 binding.exoPlayerView.player = videoPlayer
+                viewModel.stopLoading()
 
 
                 /*                currentPosition?.let {
@@ -352,6 +410,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
+
+        binding.registerAgainButton.setVidzyClickListener {
+            viewModel.apply {
+                registerVideo(videoModel.entityId)
+            }
+        }
 
 
         exoQuality?.setOnClickListener {
@@ -656,16 +720,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
             "playertest",
             "onPositionDiscontinuity : oldPosition = ${oldPosition.positionMs} and newPosition = ${newPosition.positionMs}"
         )
-
-        viewModel.apply {
-            halfDurationOfVideo?.let {
-                if (!isAdVideo && newPosition.positionMs / 1000 > it) {
-                    viewModel.publishMiddleViewEvent()
-                }
-
-            }
-
-        }
     }
 
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {

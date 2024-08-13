@@ -72,4 +72,10 @@ interface IVideoRepository {
 
     fun getAllowedWatchTimeFilm(): String?
 
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean>
+
 }

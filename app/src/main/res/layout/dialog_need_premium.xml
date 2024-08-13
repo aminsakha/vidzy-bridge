@@ -11,19 +11,19 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Fit" />
+        style="@style/GuideLine.LeftVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Fit" />
+        style="@style/GuideLine.RightVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Fit" />
+        style="@style/GuideLine.TopVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Fit" />
+        style="@style/GuideLine.BottomVertical" />
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -46,7 +46,7 @@
 
         <TextView
             android:id="@+id/txtTittle"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Purple.Bold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="bottom|center_horizontal"
@@ -62,7 +62,7 @@
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"

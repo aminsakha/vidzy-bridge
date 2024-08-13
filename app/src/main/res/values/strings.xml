@@ -341,8 +341,7 @@
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
     <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
     <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
-    <string name="dialog_end_episode_freemium_description">برای ادامه میتونی اشتراک بخری یا فیلم سینمایی ببینی</string>
-    <string name="dialog_end_movie_freemium_description">برای ادامه میتونی اشتراک بخری یا سریال ها رو ببینی</string>
+    <string name="dialog_end_freemium_description">برای ادامه باید اشتراک بخری</string>
 
 
     <!--edit profile -->

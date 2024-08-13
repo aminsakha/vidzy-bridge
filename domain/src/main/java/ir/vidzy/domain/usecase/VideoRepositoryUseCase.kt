@@ -85,4 +85,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()
 
     fun getFilmWatchTimeInterval(): Long = iVideoRepository.getFilmWatchTimeInterval()
+
+    suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
+        iVideoRepository.saveWatchTime(entityId, watchTime, marketType)
 }

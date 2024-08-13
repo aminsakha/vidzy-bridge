@@ -116,7 +116,7 @@ class SingleVideoActivity : BaseActivity() {
         super.onRestart()
 
         viewModel.apply {
-            checkWatching(videoModel.entityId)
+            userCanWatch(videoModel.entityId)
         }
     }
 

@@ -36,7 +36,6 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.view.widget.ExoHttpDataSource
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
-import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.android.synthetic.main.fragment_hls_player.exoPlayerView
 import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
@@ -190,7 +189,7 @@ class HlsPlayerFragment : BaseFragment(), Listener {
                 videoPlayer?.release()
         }
 
-        viewModel.needRegisterVideoPremiumService.observe(viewLifecycleOwner) {
+        viewModel.needRegisterPremiumService.observe(viewLifecycleOwner) {
             if (it)
                 videoPlayer?.release()
         }
@@ -522,16 +521,6 @@ class HlsPlayerFragment : BaseFragment(), Listener {
             "playertest",
             "onPositionDiscontinuity : oldPosition = ${oldPosition.positionMs} and newPosition = ${newPosition.positionMs}"
         )
-
-        viewModel.apply {
-            halfDurationOfVideo?.let {
-                if (!isAdVideo && newPosition.positionMs / 1000 > it) {
-                    viewModel.publishMiddleViewEvent()
-                }
-
-            }
-
-        }
     }
 
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {

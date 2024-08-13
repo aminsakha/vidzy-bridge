@@ -65,14 +65,6 @@ interface SubscriptionApiService {
         @Query("vouchers") vouchers: Array<String>
     ): GenericResponse<String>
 
-    @NeedAuthentication
-    @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
-    suspend fun saveWatchTime(
-        @Query("entityId") entityId: Long,
-        @Query("watchTime") watchTime: Long,
-        @Query("marketType") marketType: String,
-    ): GenericResponse<Boolean>
-
 
     @NeedAuthentication
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")

@@ -254,7 +254,7 @@ class VideoDataSource @Inject constructor(
         flavor: String,
     ): Result<Stream> {
         return when (val response =
-            videoApiService.registerHlsVideoV4(videoId, getDefaultQuality(), flavor)) {
+            videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
@@ -512,6 +512,33 @@ class VideoDataSource @Inject constructor(
 
     fun getFilmWatchTimeInterval() =
         vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
+
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean> {
+        return when (val response =
+            videoApiService.saveWatchTime(
+                entityId, watchTime, marketType
+            )) {
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.singleResult!!)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 
 
 }

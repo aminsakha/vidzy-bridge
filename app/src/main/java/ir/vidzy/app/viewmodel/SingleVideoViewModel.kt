@@ -142,35 +142,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
 
-    private fun refreshTokenAndSetMediaSource() {
-        val token = videoRepositoryUseCase.getToken()
-        refreshTokenJob = viewModelScope.launch {
-            when (val result =
-                videoRepositoryUseCase.refreshToken()) {
-                is Result.Success -> {
-                    if (result.data != token) {
-//                        podStreamer?.setToken(result.data)
-                    }
-                }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
-            }
-        }
-    }
-
-    private fun refreshTokenChecking() {
-        if (::refreshTokenJob.isInitialized) {
-            if (!refreshTokenJob.isActive) {
-                refreshTokenAndSetMediaSource()
-            }
-        } else {
-            refreshTokenAndSetMediaSource()
-        }
-    }
-
-
     fun pauseVideo() {
         lastRegisterJob?.cancel()
         videoIsPlaying.postValue(false)
@@ -185,7 +156,7 @@ class SingleVideoViewModel @Inject constructor(
         }
         lastRegisterJob?.let {
             if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
-                checkWatching(videoModel.entityId)
+                userCanWatch(videoModel.entityId)
             }
         }
 
@@ -201,7 +172,7 @@ class SingleVideoViewModel @Inject constructor(
     private fun checkWatchingAndGetRelativeVideos() {
         // Its important to run getRelativeVideos firstly and then  registerVideo
         viewModelScope.launch {
-            checkWatching(videoModel.entityId)
+            userCanWatch(videoModel.entityId)
             getRelativeVideos()
         }
     }
@@ -260,7 +231,7 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun checkWatching(entityId: Long) {
+    fun userCanWatch(entityId: Long) {
 
         if (!isLoggedIn()) {
             stopLoading()
@@ -285,14 +256,7 @@ class SingleVideoViewModel @Inject constructor(
                         }
 
                         Error.AccessDenied -> {
-                            pauseVideo()
-                            val needDialog: Boolean =
-                                subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
-                            if (needDialog)
-                                needInformationDialog.value = true
-
                             needPremiumSubscriptionToWatch.value = true
-
                         }
 
                         else -> {

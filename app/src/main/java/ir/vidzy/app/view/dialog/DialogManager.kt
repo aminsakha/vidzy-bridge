@@ -260,7 +260,6 @@ object DialogManager {
     }
 
 
-
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,
@@ -274,18 +273,14 @@ object DialogManager {
 
     }
 
-    fun showEndEpisodeOrMovieFreemiumDialog(
+    fun showEndWatchTimeFreemiumDialog(
         context: Context,
-        finishedFreemiumStatus: PlayVideoViewModel.FinishedFreemiumState,
-        onActionClicked: () -> Unit,
         onBuyingSubscriptionClicked: () -> Unit,
         onCloseClicked: () -> Unit
     ) {
         showDialogFragment(
             context,
-            EndEpisodeOrMovieFreemiumDialog().setValues(
-                finishedFreemiumStatus,
-                onActionClicked,
+            EndWatchTimeFreemiumDialog().setValues(
                 onBuyingSubscriptionClicked,
                 onCloseClicked
             ), "EndEpisodeOrMovieFreemiumDialog"
