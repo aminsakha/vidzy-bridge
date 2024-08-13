@@ -72,6 +72,7 @@ class FavouritesActivity : AppCompatActivity() {
                 binding.noFavouritesHolder.show()
                 binding.noFavouritesImageView.show()
                 binding.noFavouritesDataTextView.show()
+                binding.favouritesRecyclerView.gone()
             }
         }
 
