@@ -42,6 +42,8 @@ class SingleStoryViewModel @Inject constructor(
     var downloadSizeLiveData: MutableLiveData<Long> = MutableLiveData()
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    val onlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+
 
     companion object {
         var downloadStartTime: Long = 0
@@ -93,7 +95,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStoryText(): String? = storyModel.text
 
-    fun isSuggestedStoriesLoaded(): Boolean = !suggestedStories.isNullOrEmpty()
+    fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
     fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty()
 
     init {
@@ -150,7 +152,10 @@ class SingleStoryViewModel @Inject constructor(
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
-        } else registerStory(storyModel.entityId)
+        } else {
+            registerStory(storyModel.entityId)
+            onlineStoryModel.value = storyModel
+        }
     }
 
     private fun getSuggestedStories(storyId: Int) {

@@ -8,8 +8,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.db.AppDatabase
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.DownloadStoryDAO
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import javax.inject.Singleton
@@ -32,6 +32,7 @@ object DatabaseModule {
             .addMigrations(AppDatabase.MIGRATION_3_4)
             .addMigrations(AppDatabase.MIGRATION_4_5)
             .addMigrations(AppDatabase.MIGRATION_5_6)
+            .addMigrations(AppDatabase.MIGRATION_6_7)
             .build()
     }
 

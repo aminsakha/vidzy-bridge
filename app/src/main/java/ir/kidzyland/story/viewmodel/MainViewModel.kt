@@ -38,6 +38,7 @@ class MainViewModel @Inject constructor(
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
         var selectedStoryModel: StoryModel? = null
+        var playingStoryType  = ""
         var nextStoryModel: StoryModel? = null
 
         var appStartTime: Long = 0

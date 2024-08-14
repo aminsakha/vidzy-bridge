@@ -85,6 +85,29 @@ object DialogManager {
         }
     }
 
+    fun showVPNisOnDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        onPositive: () -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                VPNisOnDialog().setValues(
+                    title,
+                    description,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
+                "VPNisOnDialogFragment"
+            )
+        }
+    }
+
     fun showEnterAgeDialog(
         context: Context?,
         title: String?,
@@ -157,6 +180,5 @@ object DialogManager {
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
-
     }
 }

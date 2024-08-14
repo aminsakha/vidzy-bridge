@@ -106,7 +106,7 @@ class StoryListActivity : BaseActivity() {
         super.onResume()
 
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        viewModel.getProfile()
+//        viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java
