@@ -338,7 +338,9 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             btnDownload.setStoryClickListener {
-                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                if (!viewModel.isLoading()) {
+                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
 
             storiesSlider.setOnPageChanged {
@@ -502,7 +504,7 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.downloadSizeLiveData.value
         )
         downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link,
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
             viewModel.downloadLinkLiveData.value
         )
         downloadIntent.putExtra(
@@ -616,6 +618,8 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             if (!viewModel.getStorySlides().isNullOrEmpty()) {
+                viewModel.slideIsLoading.value = true
+
                 viewModel.getStorySlides()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
                     binding.storiesSlider.addSlides(slides.map { imageHash ->
@@ -625,6 +629,7 @@ class SingleStoryActivity : BaseActivity() {
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
+                    viewModel.slideIsLoading.value = false
                 }
 
                 if (binding.storiesSlider.slideCount > 1) {
@@ -730,6 +735,7 @@ class SingleStoryActivity : BaseActivity() {
                                     }
                                 })
                         }
+
                     },
                     onNegative = {},
                     true
@@ -785,6 +791,10 @@ class SingleStoryActivity : BaseActivity() {
                 binding.retryBlurView.setOnClickListener {
                     viewModel.registerStory(
                         entityId = viewModel.storyModel.entityId
+
+                        //TODO
+
+
                     )
                 }
                 binding.retryBlurView.show()
@@ -809,7 +819,8 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsLoading.observe(this) { isLoading ->
-            Logger.d("Story is Loading")
+            Log.d("LOADINGGGG", "storyIsLoading $isLoading")
+
             if (isLoading)
                 binding.loading.start()
             else {
@@ -819,15 +830,19 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.slideIsLoading.observe(this) { isLoading ->
-            if (isLoading)
+            Log.d("LOADINGGGG", "slideIsLoading $isLoading")
+
+            if (isLoading == true)
                 binding.loading.start()
-            else {
+            else if (isLoading == false) {
                 binding.loading.stop()
                 removeSystemUi(window)
             }
         }
 
         viewModel.loading.observe(this) { isLoading ->
+            Log.d("LOADINGGGG", "loading $isLoading")
+
             if (isLoading)
                 binding.loading.start()
             else {
@@ -881,9 +896,14 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.storyModel.size = downloadSize
         }
 
-        viewModel.downloadLinkLiveData.observe(this) {
-            if (it.isNullOrEmpty()) binding.btnDownload.hide()
-            else if (!guestMode) binding.btnDownload.show()
+        viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
+            downloadLink?.let {
+                viewModel.showDownloadDialog.postValue(true)
+            }
+        }
+
+        viewModel.showDownloadIcon.observe(this) { showIcon ->
+            if (showIcon) binding.btnDownload.show() else binding.btnDownload.hide()
         }
 
         viewModel.showTextIcon.observe(this) { showTextIcon ->
@@ -1033,6 +1053,8 @@ class SingleStoryActivity : BaseActivity() {
                                     binding.exoProgress.setDuration(duration)
                                     viewModel.storyDuration.value = duration
                                     durationIsSet = true
+                                    if (viewModel.slideIsLoading.value != true)
+                                        viewModel.storyIsLoading.value = false
                                     initializeSliderItemsStartTimes(duration)
                                 }
                             }
@@ -1193,13 +1215,12 @@ class SingleStoryActivity : BaseActivity() {
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.pause()
                 }
-                viewModel.storyIsLoading.value = false
+
             } else {
                 binding.exoPlay.setImageResource(R.drawable.ic_play_button)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.play()
                 }
-                viewModel.storyIsLoading.value = false
             }
 
             viewModel.downloadStoryModel.value?.let {
@@ -1243,6 +1264,7 @@ class SingleStoryActivity : BaseActivity() {
                     // Update your UI to reflect the new state
                     binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
                     viewModel.storyIsLoading.value = false
+                    Log.d("LOADING", "Story is Loading false STATE_PLAYING")
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
@@ -1293,7 +1315,7 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
                     viewModel.storyIsLoading.value = false
-                    Log.d("LOADING", "meta ---  storyIsLoading.value = false")
+                    Log.d("LOADING", "Story is Loading false METADATA_KEY_YEAR")
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_TRUE) {
                     viewModel.registerError.value = true

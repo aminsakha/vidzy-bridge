@@ -43,6 +43,7 @@ class SingleStoryViewModel @Inject constructor(
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val downloadStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
     val onlineStoryModel: MutableLiveData<StoryModel> = MutableLiveData()
+    val showDownloadIcon: MutableLiveData<Boolean> = MutableLiveData()
 
 
     companion object {
@@ -61,7 +62,7 @@ class SingleStoryViewModel @Inject constructor(
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
-    val slideIsLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val slideIsLoading: MutableLiveData<Boolean?> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
     val showTextIcon: MutableLiveData<Boolean> = MutableLiveData()
@@ -96,10 +97,16 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
-    fun isDownloadReady(): Boolean = !downloadLinkLiveData.value.isNullOrEmpty()
+    fun isDownloadReady(): Boolean = showDownloadIcon.value == true
+
+    private fun isStoryDownloaded() {
+        viewModelScope.launch(Dispatchers.IO) {
+            showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+        }
+    }
 
     init {
-        slideIsLoading.value = false
+        storyIsLoading.value = true
         getProfile()
     }
 
@@ -120,9 +127,14 @@ class SingleStoryViewModel @Inject constructor(
 
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
-
         this.storyModel = storyModel
-        storyIsLoading.value = true
+        isStoryDownloaded()
+        if (storyModel.imagesGallery?.size!! > 1) {
+            slideIsLoading.value = true
+        } else {
+            slideIsLoading.value = null
+            storyIsLoading.value = true
+        }
     }
 
     fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {
@@ -148,12 +160,12 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
+        isStoryDownloaded()
         showSuggestedView.value = false
         suggestedIsShow = false
         if (storyModel.isStoryDownloaded()) {
             downloadStoryModel.value = storyModel
         } else {
-            registerStory(storyModel.entityId)
             onlineStoryModel.value = storyModel
         }
     }
@@ -219,9 +231,6 @@ class SingleStoryViewModel @Inject constructor(
 
 
     fun getStory() {
-        slideIsLoading.value = true
-        Logger.d("LOADING", "Story is Loading true get story")
-
         getStoryError.value = false
 
         if (storyModel.isStoryDownloaded()) {
@@ -236,18 +245,13 @@ class SingleStoryViewModel @Inject constructor(
                     showInfoIcon.value = (storyHasInfo())
                 }
             }
-
-            slideIsLoading.value = false
             storyIsLoading.value = false
 
         } else {
             viewModelScope.launch {
-                storyIsLoading.value = true
-                Logger.d("LOADING", "Story is Loading true get story else")
 
                 when (val result =
                     storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                        slideIsLoading.value = false
                     }) {
                     is Result.Success -> {
                         getStoryError.value = false
@@ -273,8 +277,6 @@ class SingleStoryViewModel @Inject constructor(
 
     fun registerStory(entityId: Long) {
         viewModelScope.launch {
-            storyIsLoading.value = true
-            Logger.d("LOADING", "Story is Loading true registerStory")
             registerError.value = false
 
             storyRegisterStartTime = System.currentTimeMillis()
@@ -283,7 +285,6 @@ class SingleStoryViewModel @Inject constructor(
                 is Result.Success -> {
                     getSuggestedStories(storyModel.entityId.toInt())
                     sendStoryRegisterDurationEvent()
-                    storyIsLoading.value = false
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
@@ -296,7 +297,6 @@ class SingleStoryViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    storyIsLoading.value = false
                     registerStoryErrorEvent()
 
                     when (result.error) {
@@ -384,18 +384,7 @@ class SingleStoryViewModel @Inject constructor(
         loading.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (storyRepositoryUseCase.isStoryExist(storyModel.entityId) && isServiceRunning) {
-                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADING))
-                loading.postValue(false)
-
-            } else if (storyRepositoryUseCase.isStoryExist(storyModel.entityId)) {
-                messageEvent.postValue(MessageEvent(textRes = R.string.THIS_STORY_IS_DOWNLOADED_BEFORE))
-                loading.postValue(false)
-                viewModelScope.launch {
-                    storyRepositoryUseCase.cleanDownloadData()
-                }
-
-            } else if (isServiceRunning) {
+            if (isServiceRunning) {
                 messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
                 loading.postValue(false)
 
@@ -411,7 +400,7 @@ class SingleStoryViewModel @Inject constructor(
         loading.postValue(false)
 
         if (downloadLicense.isAllowed) {
-            showDownloadDialog.postValue(true)
+            registerStory(storyModel.entityId)
 
         } else {
             showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())

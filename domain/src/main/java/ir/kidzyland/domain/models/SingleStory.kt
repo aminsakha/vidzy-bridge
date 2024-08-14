@@ -26,7 +26,7 @@ data class SingleStory(
     val isFaved: Boolean,
     val durationTime: String?,
     val size: Long? = 0,
-    val downloadLink: String? = null,
+    var downloadLink: String? = null,
     var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
     val category: String? = null,

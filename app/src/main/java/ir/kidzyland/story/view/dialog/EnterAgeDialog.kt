@@ -10,7 +10,6 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogEnterAgeBinding
-import ir.kidzyland.story.databinding.DialogUpdateAppBinding
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.Toaster
 
@@ -75,7 +74,18 @@ class EnterAgeDialog : BaseDialog() {
             } else {
                 try {
                     age = binding.edtEnterAge.text.toString().toInt()
-                    onPositive(age)
+                    if (age < 2) {
+                        this.context?.let {
+                            Toaster.message(
+                                it,
+                                R.string.dialog_age_less_than_two_error
+                            )
+                        }
+                        onPositive(2)
+
+                    } else {
+                        onPositive(age)
+                    }
                 } catch (e: Exception) {
 
                 }

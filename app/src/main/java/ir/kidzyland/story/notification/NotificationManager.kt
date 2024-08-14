@@ -146,6 +146,10 @@ class NotificationManager @Inject constructor(
         )
     }
 
+    fun cancelNotification(notificationId: Int){
+        notificationManagerCompat.cancel(notificationId)
+    }
+
     fun updateDownloadNotificationProgressBar(
         updatedValue: Int,
         all: Long,

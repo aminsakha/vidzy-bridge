@@ -80,7 +80,10 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     }
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean =
-        iStoryRepository.updateAsIsDownloadingStory(singleStory)
+            iStoryRepository.updateAsIsDownloadingStory(singleStory)
+
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean =
+        iStoryRepository.updateAsPausedStory(singleStory)
 
 
     operator fun invoke(): Flow<List<SingleStory>> =
@@ -94,10 +97,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
         return iStoryRepository.deleteDownloadedStory(story)
-    }
-
-    suspend fun cleanDownloadData() {
-        iStoryRepository.cleanDownloadData()
     }
 
     fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {

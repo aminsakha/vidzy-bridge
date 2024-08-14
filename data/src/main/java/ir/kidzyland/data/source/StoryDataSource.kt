@@ -47,7 +47,7 @@ class StoryDataSource @Inject constructor(
      * Get Stories list page by page
      * @param page page number
      */
-     fun getAllStories(
+    fun getAllStories(
         page: Int,
         pageSize: Int,
         query: String?,
@@ -64,6 +64,7 @@ class StoryDataSource @Inject constructor(
                     tags = tags
                 )) {
                     is Result.Success -> {
+                        updateItemsDownloadState(result.data)
                         result
                     }
 
@@ -293,6 +294,16 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.updateAsIsDownloadingStory(singleStory)
     }
 
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean {
+        singleStory.downloadState = DownloadState.IS_PAUSED
+        return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
+    }
+
+    private fun updateAsHasErrorStory(singleStory: SingleStory): Boolean {
+        singleStory.downloadState = DownloadState.HAS_ERROR
+        return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
+    }
+
     fun updateDownloadingStoryEntity(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.updateDownloadStoryEntity(singleStory)
     }
@@ -393,7 +404,7 @@ class StoryDataSource @Inject constructor(
                         )
                         story.downloadedBytes = allSize.toLong()
 
-                        if (story.downloadedBytes!! >= storySize.toLong()) {
+                        if (story.downloadedBytes >= storySize.toLong()) {
                             story.downloadState = DownloadState.DOWNLOAD_COMPLETED
                             updateDownloadingStoryEntity(story)
                             Logger.d(
@@ -435,10 +446,9 @@ class StoryDataSource @Inject constructor(
                     }
 
                     is Result.Error -> {
-                        Logger.d("DOWNLOAD", "DownLOAD FAILED ")
-
+                        updateAsPausedStory(story)
+                        Logger.d("DOWNLOAD", "DownLOAD FAILED dataSource")
                         when (result.error) {
-
                             Error.TokenExpired -> {
                                 when (val resultToken = refreshToken()) {
                                     is Result.Success -> {
@@ -469,6 +479,7 @@ class StoryDataSource @Inject constructor(
                         if (downloadRetryCounter <= tryAgainCountLimit)
                             continue
                         else {
+                            updateAsPausedStory(story)
                             emit(Result.Error(result.error))
                             break
                         }

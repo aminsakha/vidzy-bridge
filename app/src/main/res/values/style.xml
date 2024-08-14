@@ -55,6 +55,12 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="Text.White.xNormal">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+
+    </style>
+
     <style name="Text.DarkBlue.Bold">
         <item name="android:textStyle">bold</item>
     </style>
@@ -292,7 +298,7 @@
 
     <style name="Button.Primary.NoData">
         <item name="android:layout_height">@dimen/nodata_button_height</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minWidth">200dp</item>
     </style>
 
     <style name="Button.Secondary">

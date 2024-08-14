@@ -77,6 +77,8 @@ interface IStoryRepository {
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
 
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean
+
     fun getAllDownloadedStories(): Flow<List<SingleStory>>
 
     fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean

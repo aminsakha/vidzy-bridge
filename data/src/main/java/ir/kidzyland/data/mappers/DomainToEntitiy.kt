@@ -3,7 +3,9 @@ package ir.kidzyland.data.mappers
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.toInt
 
 internal fun User.toEntity(): UserEntity {
     return UserEntity(
@@ -75,6 +77,7 @@ internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
         text = text,
         episode = episode,
         size = size,
+        downloadLink = downloadLink,
         downloadedBytes = downloadedBytes,
         downloadState = downloadState!!.toInt()
     )

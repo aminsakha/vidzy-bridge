@@ -1,6 +1,9 @@
 package ir.kidzyland.data.models.entity
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
 import ir.kidzyland.data.util.ImageGalleryConvertor
 
 @Entity(tableName = "DownloadStoryEntity")
@@ -58,6 +61,8 @@ class DownloadStoryEntity(
     var text: String?,
     @ColumnInfo(name = "episode")
     var episode: String?,
+    @ColumnInfo(name = "downloadLink")
+    var downloadLink: String?,
     @ColumnInfo(name = "downloadState")
     val downloadState: Int,
     @ColumnInfo(name = "downloadedBytes")

@@ -686,6 +686,8 @@ class RemoteStoryDataSource @Inject constructor(
                     else -> Result.Error(Error.Unknown)
                 }
             }
+            Logger.d("DOWNLOAD", "Exception =$e , ${e.message} = ${e.cause}")
+
             Result.Error(Error.Unknown)
         }
     }

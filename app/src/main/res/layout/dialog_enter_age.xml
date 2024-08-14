@@ -82,7 +82,7 @@
             android:background="@drawable/bg_login_input"
             android:hint="@string/login_enter_age_hint"
             android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
-            android:inputType="numberDecimal"
+            android:inputType="numberSigned"
             android:maxLength="2"
             android:maxLines="1"
             android:singleLine="true"

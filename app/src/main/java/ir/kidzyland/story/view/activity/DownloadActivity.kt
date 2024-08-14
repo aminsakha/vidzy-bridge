@@ -1,29 +1,37 @@
 package ir.kidzyland.story.view.activity
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.downloader.DownloadConstants
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.DownloadViewModel
 import kotlinx.coroutines.launch
+import toDomain
 
 @AndroidEntryPoint
 class DownloadActivity : BaseActivity() {
@@ -32,6 +40,7 @@ class DownloadActivity : BaseActivity() {
 
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
+    private var downloadingStoryModel: StoryModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,7 +86,18 @@ class DownloadActivity : BaseActivity() {
                         onNegative = {},
                         true
                     )
-                })
+                },
+                    onPauseDownloadClicked = { story ->
+                        if (isMyServiceRunning(DownloadForegroundService::class.java))
+                            pauseStoryDownloading(storyModel = story)
+                        else {
+                            updateLinkAndGetReadyToResume(story)
+                        }
+                    },
+                    onResumeDownloadClicked = { story ->
+                        updateLinkAndGetReadyToResume(story)
+                    }
+                )
 
             btnBack.setStoryClickListener {
                 finish()
@@ -93,6 +113,99 @@ class DownloadActivity : BaseActivity() {
                     (downloadsList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
                 )
             }
+        }
+    }
+
+    private fun pauseStoryDownloading(storyModel: StoryModel) {
+        storyModel.persianName?.let {
+            viewModel.pauseDownloadedStoryEvent(storyModel.entityId, storyModel.persianName)
+        }
+
+        val downloadIntent =
+            Intent(
+                this@DownloadActivity,
+                DownloadForegroundService::class.java
+            )
+
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_COMMAND_KEY,
+            DownloadConstants.DOWNLOAD_COMMAND_PAUSE
+        )
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+            storyModel
+        )
+
+        downloadIntent.putExtra(
+            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+            storyModel.size
+        )
+
+        // Specify the service type for android 14
+        downloadIntent.putExtra("service_type", "generic")
+
+        ContextCompat.startForegroundService(
+            this@DownloadActivity,
+            downloadIntent
+        )
+    }
+
+    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
+        downloadingStoryModel = storyModel
+        viewModel.registerStory(storyModel.entityId)
+    }
+
+    private fun resumeDownloadingStory(storyModel: StoryModel) {
+
+        storyModel.persianName?.let {
+            viewModel.resumeDownloadedStoryEvent(
+                downloadingStoryModel!!.entityId,
+                downloadingStoryModel!!.persianName ?: ""
+            )
+        }
+
+        if (this.isMyServiceRunning(DownloadForegroundService::class.java)) {
+            viewModel.messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
+
+        } else {
+
+            viewModel.updateAsIsDownloadingStory(storyModel.toDomain())
+
+            val downloadIntent =
+                Intent(
+                    this@DownloadActivity,
+                    DownloadForegroundService::class.java
+                )
+
+            downloadIntent.putExtra(
+                DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                DownloadConstants.DOWNLOAD_COMMAND_RESUME
+            )
+            downloadIntent.putExtra(
+                DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+                storyModel
+            )
+
+            downloadIntent.putExtra(
+                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+                storyModel.size
+            )
+            downloadIntent.putExtra(
+                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
+                storyModel.downloadLink
+            )
+            downloadIntent.putExtra(
+                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+                storyModel.downloadedBytes
+            )
+
+            // Specify the service type for android 14
+            downloadIntent.putExtra("service_type", "generic");
+
+            ContextCompat.startForegroundService(
+                this@DownloadActivity,
+                downloadIntent
+            )
         }
     }
 
@@ -141,6 +254,17 @@ class DownloadActivity : BaseActivity() {
 
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
+            downloadLink?.let {
+                downloadingStoryModel?.let {
+                    it.downloadLink = downloadLink
+                    downloadingStoryModel = it
+                    resumeDownloadingStory(downloadingStoryModel!!)
+                    downloadingStoryModel = null
+                }
+            }
         }
     }
 

@@ -85,8 +85,6 @@
                 android:id="@+id/btnDownload"
                 style="@style/Button.Primary.NoData"
                 android:layout_gravity="center"
-                android:paddingLeft="@dimen/margin_padding_large"
-                android:paddingRight="@dimen/margin_padding_large"
                 android:text="برو به دانلودها" />
 
         </com.gigamole.library.ShadowLayout>

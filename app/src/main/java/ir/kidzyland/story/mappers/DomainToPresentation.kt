@@ -1,8 +1,25 @@
 package ir.kidzyland.story.mappers
 
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Avatar
+import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.story.model.*
+import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.Tag
+import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.UpdateInfo
+import ir.kidzyland.domain.models.User
+import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.model.BannerModel
+import ir.kidzyland.story.model.CollectionModel
+import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.TagModel
+import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.UpdateInfoModel
+import ir.kidzyland.story.model.UserModel
 
 
 /**
@@ -126,6 +143,7 @@ internal fun SingleStory.toPresentation(): StoryModel {
         category = category,
         episode = episode,
         size = size,
+        downloadLink = downloadLink,
         downloadedBytes = downloadedBytes,
         downloadState = downloadState
     )
