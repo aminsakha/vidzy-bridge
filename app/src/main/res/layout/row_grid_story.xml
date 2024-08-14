@@ -67,7 +67,7 @@
                 style="@style/Text.Medium.Tertiary"
                 selectable="@{true}"
                 android:layout_width="0dp"
-                android:layout_marginBottom="@dimen/margin_padding_small"
+                android:layout_marginBottom="@dimen/margin_padding_more_tiny"
                 android:ellipsize="marquee"
                 android:gravity="center"
                 android:marqueeRepeatLimit="marquee_forever"

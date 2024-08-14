@@ -6,7 +6,6 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textStyle">normal</item>
         <item name="android:gravity">center</item>
     </style>
 
