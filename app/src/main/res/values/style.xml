@@ -85,12 +85,13 @@
     <!--Search-->
     <style name="EditText.Search">
         <item name="android:inputType">textPersonName</item>
+        <item name="android:fontFamily">@font/pelak_light</item>
         <item name="android:background">@color/transparent</item>
         <item name="android:gravity">right|center_vertical</item>
         <item name="android:padding">@dimen/margin_padding_xTiny</item>
         <item name="android:hint">@string/search_text_hint</item>
         <item name="android:textColor">@color/search_box_blue</item>
-        <item name="android:textColorHint">@color/neutral_color_200</item>
+        <item name="android:textColorHint">@color/primary_color_200</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
     </style>
 

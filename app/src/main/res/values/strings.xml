@@ -115,6 +115,7 @@
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_enter_name_hint">اسم---------------</string>
     <string name="login_enter_age_hint">سن خود را وارد کنید</string>
+    <string name="login_write_your_age">سنت را بنویس</string>
     <string name="login_mobile_number_hint">۰۹-----------</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">ورود به پرنده</string>
