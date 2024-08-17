@@ -265,17 +265,6 @@ class MainActivity : BaseActivity() {
                         btnShowPremium.show()
                 }*/
 
-        viewModel.getInternetConnection().observe(this) {
-            if (it)
-                DialogManager.showOfflineDialog(
-                    this,
-                    onDownloadsAction = {
-                        viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
-                    },
-                    onTryAgainAction = {
-                        viewModel.loadHomeData()
-                    })
-        }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {

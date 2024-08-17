@@ -93,7 +93,7 @@ class RemoteProfileDataSource @Inject constructor(
                     val avatars: MutableList<AvatarItem> = mutableListOf()
                     avatarCats.forEach {
                         try {
-                            avatars.addAll(it.avatars.subList(0, 3).toMutableList())
+                            avatars.addAll(it.avatars.toMutableList())
                         } catch (e: Exception) {
                         }
                     }

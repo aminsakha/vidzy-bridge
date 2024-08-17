@@ -38,14 +38,17 @@ import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.GridVideoListActivity
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.HomeVideosAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.HomeViewModel
+import kotlinx.android.synthetic.main.server_error_layout.view.tryAgainButton
 import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
@@ -156,10 +159,18 @@ class HomeFragment : BaseFragment() {
         }
 
         viewModel.videoEmptyState.observe(this) { state ->
+            Logger.d("videoEmptyState", "videoEmptyState is : $state")
             when (state) {
-                EmptyStateCause.None -> hideEmptyState()
-                else -> {
-                    showNoInternetEmptyState()
+                EmptyStateCause.Internet -> {
+                    DialogManager.showOfflineDialog(
+                        requireActivity(),
+                        onDownloadsAction = { MainActivity.showDownloadPage(requireActivity()) },
+                        onTryAgainAction = { viewModel.loadHomeData() })
+                }
+
+                EmptyStateCause.Data, EmptyStateCause.Server -> {
+                    binding.serverErrorLayout?.root?.show()
+                    binding.bannersList.gone()
                 }
             }
         }
@@ -177,16 +188,18 @@ class HomeFragment : BaseFragment() {
                         )
                     )
 
+            binding.bannersList.show()
             binding.bannersList.setData(bannerList)
 
             if (videoGroups.size > 0)
                 binding.homeLists.adapter?.let {
+                    binding.homeLists.show()
+                    binding.serverErrorLayout?.root?.gone()
                     (it as HomeVideosAdapter).addAllToPosition(
                         0,
                         videoGroups.subList(1, videoGroups.size - 1)
                     )
-                    /*if (videoGroups.size > 0)
-                        scrollHomeIcons()*/
+
                 }
         }
 
@@ -242,6 +255,10 @@ class HomeFragment : BaseFragment() {
                 }
             }
         })
+
+        binding.serverErrorLayout?.root?.tryAgainButton?.setVidzyClickListener {
+            viewModel.loadHomeData()
+        }
 
         binding.searchBox.searchVideoEditText.setOnKeyListener { view, keyCode, keyEvent ->
             if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.action == KeyEvent.ACTION_UP) {

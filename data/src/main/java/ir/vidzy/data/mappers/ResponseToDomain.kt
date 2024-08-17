@@ -139,10 +139,10 @@ internal fun HomePageListItem.toDomain(): VideoGroup {
         items = videos?.map { it.toDomain() } ?: kotlin.run { arrayListOf() })
 }
 
-internal fun HomePageItem.toDomain(hasSubscription: Boolean): HomeGroup {
+internal fun HomePageItem.toDomain(): HomeGroup {
     return HomeGroup(
         title,
-        items = homeItems?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() },
+        items = homeItems?.map { it.toDomain() } ?: kotlin.run { arrayListOf() },
         type = when (englishTitle) {
             "mainPageBanners" -> HomeProductType.Banners
             "film_products" -> HomeProductType.Films
@@ -153,7 +153,7 @@ internal fun HomePageItem.toDomain(hasSubscription: Boolean): HomeGroup {
     )
 }
 
-internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
+internal fun HomeItem.toDomain(): Home {
     var productType: ProductType = ProductType.Banner
     if (!cmsProductTypeUniqueId.isNullOrBlank()) {
         productType = when (cmsProductTypeUniqueId) {

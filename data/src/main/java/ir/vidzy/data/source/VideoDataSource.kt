@@ -172,7 +172,7 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { listItem ->
                     if (listItem.isNotEmpty()) {
-                        return Result.Success(listItem.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                        return Result.Success(listItem.map { it.toDomain() })
                     }
                 }
                 return Result.Error(Error.NotFound)

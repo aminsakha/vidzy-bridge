@@ -19,8 +19,6 @@
         android:layout_height="match_parent">
 
     <com.google.android.material.appbar.AppBarLayout
-
-
             android:id="@+id/appBarLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -130,6 +128,19 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/searchBox"
                     app:layout_constraintTop_toBottomOf="@id/btnBuySubscription" />
+
+
+                <include
+                    android:id="@+id/serverErrorLayout"
+                    layout="@layout/server_error_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>

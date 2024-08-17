@@ -162,18 +162,12 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun handleNoVideo(error: Error? = null) {
-        if (videosPageNumber == 1) {
-            when (error) {
-                is Error.Internet -> {
-                    setNoInternet()
-                }
-
-                else -> videoEmptyState.postValue(EmptyStateCause.Server)
+        when (error) {
+            is Error.Internet -> {
+                videoEmptyState.postValue(EmptyStateCause.Internet)
             }
 
-        } else {
-            error?.let { handleError(it) }
-            hasMoreVideos = false
+            else -> videoEmptyState.postValue(EmptyStateCause.Server)
         }
     }
 
