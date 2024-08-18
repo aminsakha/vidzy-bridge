@@ -281,8 +281,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        binding.bgPlayStory.setImageResource(R.drawable.bg_open_story_button)
-        binding.btnPlayStory.setIcon(R.drawable.ic_play_story)
+//        binding.btnPlayStory.setImageResource(R.drawable.bg_accept_confirm_dialog)
+//        binding.buttonImage.setImageResource(R.drawable.ic_play_story)
 
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()

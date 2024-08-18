@@ -41,14 +41,10 @@
             android:id="@+id/tagDownloaded"
             android:layout_width="@dimen/iconSize_xLarge"
             android:layout_height="@dimen/iconSize_xLarge"
-            android:paddingRight="6dp"
-            android:paddingTop="6dp"
-            app:layout_constraintTop_toTopOf="@+id/storyImage"
-            app:layout_constraintBottom_toTopOf="@+id/storyImage"
-            app:layout_constraintLeft_toRightOf="@+id/storyImage"
+            android:visibility="visible"
             app:layout_constraintRight_toRightOf="@+id/storyImage"
-            android:visibility="invisible"
-            app:srcCompat="@drawable/ic_download_tag" />
+            app:layout_constraintTop_toTopOf="@+id/storyImage"
+            app:srcCompat="@drawable/download_badge" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyTitle"
@@ -86,31 +82,71 @@
             app:ib_icon="@drawable/ic_share"
             app:layout_constraintEnd_toStartOf="@+id/btnFavStory"
             app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
-
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- open story button-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bgPlayStory"
-        android:layout_width="@dimen/story_details_dialog_open_story"
-        android:layout_height="@dimen/story_details_dialog_open_story"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="@dimen/margin_padding_large"
-        app:srcCompat="@drawable/bg_open_story_button_white" />
 
-    <ir.kidzyland.story.view.widget.ImageButton
+    <com.gigamole.library.ShadowLayout
         android:id="@+id/btnPlayStory"
-        style="@style/ImageButton.Big"
-        android:padding="0dp"
-        android:layout_marginTop="4dp"
-        app:ib_icon="@drawable/ic_play_story"
-        app:layout_constraintBottom_toBottomOf="@+id/bgPlayStory"
-        app:layout_constraintEnd_toEndOf="@+id/bgPlayStory"
-        app:layout_constraintStart_toStartOf="@+id/bgPlayStory"
-        app:layout_constraintTop_toTopOf="@+id/bgPlayStory" />
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintWidth_percent="0.4"
+        app:layout_constraintDimensionRatio="H,250:53"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="@dimen/margin_padding_xNormal"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/buttonImage"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:layout_marginBottom="8dp"
+                android:paddingVertical="@dimen/text_size_xTiny"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                app:srcCompat="@drawable/ic_play_story" />
+
+        </RelativeLayout>
+
+    </com.gigamole.library.ShadowLayout>
+
+
+
+
+    <!--    <androidx.appcompat.widget.AppCompatImageView-->
+    <!--        android:id="@+id/bgPlayStory"-->
+    <!--        android:layout_width="@dimen/story_details_dialog_open_story"-->
+    <!--        android:layout_height="@dimen/story_details_dialog_open_story"-->
+    <!--        app:layout_constraintEnd_toEndOf="parent"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintBottom_toBottomOf="parent"-->
+    <!--        android:layout_marginBottom="@dimen/margin_padding_large"-->
+    <!--        app:srcCompat="@drawable/bg_open_story_button_white" />-->
+
+    <!--    <ir.kidzyland.story.view.widget.ImageButton-->
+    <!--        android:id="@+id/btnPlayStory"-->
+    <!--        style="@style/ImageButton.Big"-->
+    <!--        android:padding="0dp"-->
+    <!--        android:layout_marginTop="4dp"-->
+    <!--        app:ib_icon="@drawable/ic_play_story"-->
+    <!--        app:layout_constraintBottom_toBottomOf="@+id/bgPlayStory"-->
+    <!--        app:layout_constraintEnd_toEndOf="@+id/bgPlayStory"-->
+    <!--        app:layout_constraintStart_toStartOf="@+id/bgPlayStory"-->
+    <!--        app:layout_constraintTop_toTopOf="@+id/bgPlayStory" />-->
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"
@@ -118,7 +154,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/storyDetailsNoData"
