@@ -1,8 +1,10 @@
 package ir.kidzyland.story.view.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.TagTreeModel
@@ -44,6 +46,10 @@ class GridCategoriesAdapter(
                     binding.root.setStoryClickListener {
                         onClick(tagTreeModel)
                     }
+                }
+
+                tagTreeModel.code?.let { code ->
+                    newBadge.visibility = if (code == BuildConfig.LIST_TAG_NEW_CAT_ID )  View.VISIBLE else View.INVISIBLE
                 }
             }
         }

@@ -38,6 +38,16 @@
 
         </com.gigamole.library.ShadowLayout>
 
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/newBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintRight_toRightOf="@+id/storyCategoryParent"
+            app:layout_constraintTop_toTopOf="@+id/storyCategoryParent"
+            android:visibility="invisible"
+            app:srcCompat="@drawable/new_badge" />
+
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyCategoryName"
             style="@style/Text.Medium.Secondary"
