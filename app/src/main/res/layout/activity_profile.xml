@@ -12,7 +12,7 @@
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
         app:srcCompat="@drawable/bg_profile_new"
-        tools:layout_editor_absoluteX="0dp"
+        tools:layout_editor_absoluteX="47dp"
         tools:layout_editor_absoluteY="0dp" />
 
     <com.gigamole.library.ShadowLayout
@@ -177,6 +177,16 @@
         app:ib_icon="@drawable/ic_logout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSetting"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_setting"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnLogout" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/childProfileNoData"

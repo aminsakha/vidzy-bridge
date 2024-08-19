@@ -109,6 +109,10 @@ class ProfileActivity : BaseActivity() {
                 }
             }
         }
+
+        binding.btnSetting.setStoryClickListener{
+            SettingActivity.showSetting(this)
+        }
     }
 
     private fun showConfirmLogoutDialog() {
