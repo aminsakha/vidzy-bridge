@@ -303,6 +303,11 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
+            updateModel.startDay?.let {
+                updateModel.endDay?.let {
+                    viewModel.updateNightMode(updateModel.startDay, updateModel.endDay)
+                }
+            }
 
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
             updateModel.storyLimitCountForGuestUser?.let {
@@ -336,6 +341,19 @@ class HomeActivity : BaseActivity() {
 
         viewModel.isMute.observe(this) { isMute ->
             changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == HomeViewModel.NightMode.NIGHT.name) {
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
+            } else {
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
+
+//                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
+//                binding.bgHome.setImageResource(R.drawable.bg_home_cloud_day)
+            }
         }
 
         viewModel.categories.observe(this) { categories ->

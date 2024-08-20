@@ -87,6 +87,8 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         link,
         newFeatures,
         podBoxLink,
+        startDay,
+        endDay,
         adminMobileNumber,
         freeDownloadLimitCount,
         storyLimitCountForGuestUser,
@@ -104,8 +106,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         imagesGalleryTimes = mutableListOf()
 
         for (model in imagesGalleryModels!!) {
-                (imagesGallery as MutableList<String>).add(model.hash)
-                (imagesGalleryTimes as MutableList<String>).add(model.displayTime?:"")
+            (imagesGallery as MutableList<String>).add(model.hash)
+            (imagesGalleryTimes as MutableList<String>).add(model.displayTime ?: "")
         }
     }
 

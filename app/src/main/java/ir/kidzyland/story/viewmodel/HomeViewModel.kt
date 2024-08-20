@@ -19,6 +19,7 @@ import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
+import ir.kidzyland.story.util.getDaySeconds
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -26,12 +27,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-        private val storyRepositoryUseCase: StoryRepositoryUseCase,
-        private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-        private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-        private val eventManager: EventManager
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val eventManager: EventManager
 ) :
-        BaseViewModel() {
+    BaseViewModel() {
 
     companion object {
         const val NEW_TAG = "New"
@@ -46,6 +47,8 @@ class HomeViewModel @Inject constructor(
 
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val nightMode: MutableLiveData<String> = MutableLiveData()
+
 //    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
 //    var selectedStory: StoryModel? = null
 
@@ -103,6 +106,22 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    fun updateNightMode(startTime: String, endTime: String) {
+        nightMode.value = if (profileRepositoryUseCase.getNightMode() == NightMode.AUTO.name) {
+            val currentTimeSec = getDaySeconds(getCurrentTime())
+            val startDaySec = getDaySeconds(startTime)
+            val endDaySec = getDaySeconds(endTime)
+
+            if (currentTimeSec < startDaySec || currentTimeSec > endDaySec) {
+                NightMode.NIGHT.name
+            } else {
+                NightMode.DAY.name
+            }
+        } else {
+            profileRepositoryUseCase.getNightMode()
+        }
     }
 
 
@@ -221,9 +240,15 @@ class HomeViewModel @Inject constructor(
     }
 
     fun isMusicMute(): Boolean =
-            profileRepositoryUseCase.isMusicMute()
+        profileRepositoryUseCase.isMusicMute()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    enum class NightMode(mode: String) {
+        DAY("day"),
+        NIGHT("night"),
+        AUTO("auto")
     }
 }
