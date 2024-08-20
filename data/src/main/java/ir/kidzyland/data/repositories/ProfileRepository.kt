@@ -2,7 +2,9 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Avatar
+import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.repositories.IProfileRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -74,5 +76,12 @@ class ProfileRepository @Inject constructor(
     override fun getGuestPlayRemainCount(): Int {
         return profileDataSource.getGustPlayRemainCount()
     }
+
+    override fun setNightMode(mode: String) {
+        profileDataSource.setNightMode(mode)
+    }
+
+    override fun getNightMode(): String =  profileDataSource.getNightMode()
+
 
 }

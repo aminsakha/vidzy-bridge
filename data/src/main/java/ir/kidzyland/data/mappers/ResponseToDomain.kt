@@ -171,6 +171,8 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
         link.value,
         newFeature.toMutableList(),
         podBoxLink = podBoxLink?.value.toString(),
+        startDay = startDay?.value.toString(),
+        endDay = endDay?.value.toString(),
         adminMobileNumber = adminMobileNumber?.value,
         freeDownloadLimitCount = try {
             freeDownloadLimitCount.value.toInt()

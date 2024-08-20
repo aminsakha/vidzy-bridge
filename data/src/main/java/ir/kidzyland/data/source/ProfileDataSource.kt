@@ -82,6 +82,7 @@ class ProfileDataSource @Inject constructor(
                 CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
                 cacheResult
             }
+
             else -> {
                 remoteProfileDataSource.getAvatars()
             }
@@ -138,7 +139,7 @@ class ProfileDataSource @Inject constructor(
         storyPreferences.isBackgroundMusicMute = mute
     }
 
-    fun getGustPlayRemainCount() : Int = storyPreferences.getGustPlayRemainCount()
+    fun getGustPlayRemainCount(): Int = storyPreferences.getGustPlayRemainCount()
 
     fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
 
@@ -151,4 +152,14 @@ class ProfileDataSource @Inject constructor(
     fun setGuestPlayLimitCount(count: Int) {
         storyPreferences.gustPlayLimitCount = count
     }
+
+    fun setNightMode(mode: String) {
+        storyPreferences.nightMode = mode
+    }
+
+    fun getNightMode(): String {
+
+        return storyPreferences.nightMode!!
+    }
+
 }

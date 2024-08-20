@@ -44,5 +44,7 @@ interface IProfileRepository {
     fun setGuestPlayLimitCount(limitCount: Int)
 
     fun getGuestPlayRemainCount(): Int
+    fun setNightMode(mode: String)
+    fun getNightMode(): String
 
 }
