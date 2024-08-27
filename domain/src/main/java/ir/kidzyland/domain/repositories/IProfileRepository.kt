@@ -44,7 +44,17 @@ interface IProfileRepository {
     fun setGuestPlayLimitCount(limitCount: Int)
 
     fun getGuestPlayRemainCount(): Int
+
     fun setNightMode(mode: String)
+
     fun getNightMode(): String
+
+    fun setStartDay(timeString: String)
+
+    fun getStartDay(): String
+
+    fun setEndDay(timeString: String)
+
+    fun getEndDay(): String
 
 }
