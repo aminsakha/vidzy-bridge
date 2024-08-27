@@ -587,6 +587,25 @@ class SingleVideoViewModel @Inject constructor(
                                         activeSkippAdsButton.value = true
                                 }
 
+                                //firebase events
+                                if (!isAdVideo) {
+                                    Logger.d(
+                                        "durationEvents",
+                                        "currentPosition is : ${currentPosition / 1000} and halfDurationOfVideo is : $halfDurationOfVideo"
+                                    )
+                                    if (halfDurationOfVideo / 2 == currentPosition / 1000) {
+                                        send25PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if (halfDurationOfVideo == currentPosition / 1000) {
+                                        send50PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000) {
+                                        send75PercentIsWatched(videoModel.title)
+                                    }
+                                }
+
                             }
 
                         }
@@ -597,6 +616,7 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
     }
+
 
     private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
 
@@ -812,6 +832,34 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnPlayButtonEvent() {
         eventManager.clickOnPlayButtonEvent(videoModel.title)
+    }
+
+    fun clickOnCollectionFreemiumDialog() {
+        eventManager.clickOnCollectionFreemiumDialog()
+    }
+
+    fun clickOnBuySubFreemiumDialogFilmFinished() {
+        eventManager.clickOnBuySubFreemiumDialogFilmFinished()
+    }
+
+    fun clickOnFilmFreemiumDialog() {
+        eventManager.clickOnFilmFreemiumDialog()
+    }
+
+    fun clickOnBuySubFreemiumDialogEpisodeFinished() {
+        eventManager.clickOnBuySubFreemiumDialogEpisodeFinished()
+    }
+
+    private fun send25PercentIsWatched(title: String) {
+        eventManager.percent25IsWatched(title)
+    }
+
+    private fun send50PercentIsWatched(title: String) {
+        eventManager.percent50IsWatched(title)
+    }
+
+    private fun send75PercentIsWatched(title: String) {
+        eventManager.percent75IsWatched(title)
     }
 
 

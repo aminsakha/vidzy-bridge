@@ -318,6 +318,7 @@
     <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
     <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
+    <string name="setting_usage_timer_is_coming">حواست باشه، فقط چند دقیقه از زمان قابل استقاده ات مونده ! </string>
     <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
     <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
     <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>

@@ -349,6 +349,10 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnDownloadIconHomePage()
     }
 
+    fun clickOnProfileIconHomePage(){
+        eventManager.clickOnProfileIconHomePage()
+    }
+
     fun sendClickOnFilmIconHomePage() {
         eventManager.clickOnFilmIconHomePage()
     }
