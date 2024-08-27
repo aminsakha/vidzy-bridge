@@ -35,6 +35,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import ir.kidzyland.story.viewmodel.MainViewModel
 
@@ -155,6 +156,7 @@ class HomeActivity : BaseActivity() {
         viewModel.checkForUpdate()
         loadData()
         viewModel.sendScreenViewEvent(activityName())
+        viewModel.checkNightMode()
     }
 
     private fun loadData() {
@@ -258,7 +260,6 @@ class HomeActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }
@@ -303,11 +304,16 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
+
+            //update nightMode times
             updateModel.startDay?.let {
-                updateModel.endDay?.let {
-                    viewModel.updateNightMode(updateModel.startDay, updateModel.endDay)
-                }
+                viewModel.setStartDay(updateModel.startDay)
             }
+
+            updateModel.endDay?.let {
+                viewModel.setEndDay(updateModel.endDay)
+            }
+
 
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
             updateModel.storyLimitCountForGuestUser?.let {
@@ -344,15 +350,12 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == HomeViewModel.NightMode.NIGHT.name) {
+            if (nightMode == BaseViewModel.NightMode.NIGHT.name) {
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
                 binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
             } else {
-                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
-                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
-
-//                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
-//                binding.bgHome.setImageResource(R.drawable.bg_home_cloud_day)
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_day)
             }
         }
 
