@@ -7,11 +7,12 @@
     tools:context=".view.activity.ProfileActivity">
 
     <androidx.appcompat.widget.AppCompatImageView
+       android:id="@+id/bg_profile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_profile_new"
+        app:srcCompat="@drawable/bg_profile_day"
         tools:layout_editor_absoluteX="47dp"
         tools:layout_editor_absoluteY="0dp" />
 

@@ -237,4 +237,13 @@ class ProfileViewModel @Inject constructor(
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
     }
+
+
+    fun checkNightMode() {
+        updateNightMode(
+            profileRepositoryUseCase.getNightMode(),
+            profileRepositoryUseCase.getStartDay(),
+            profileRepositoryUseCase.getEndDay()
+        )
+    }
 }

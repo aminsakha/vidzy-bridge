@@ -26,6 +26,7 @@ import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.toEditable
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.ProfileViewModel
 
 
@@ -128,6 +129,15 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == BaseViewModel.NightMode.NIGHT.name) {
+                binding.bgProfile.setImageResource(R.drawable.bg_profile_night)
+            } else {
+                binding.bgProfile.setImageResource(R.drawable.bg_profile_day)
+            }
+        }
+
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }
@@ -303,11 +313,11 @@ class ProfileActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.checkNightMode()
         if (!viewModel.avatarsIsLoaded())
             viewModel.getAvatarsFromServer()
 
         viewModel.getProfile()
-
         viewModel.sendScreenViewEvent(activityName())
     }
 
