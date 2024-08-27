@@ -7,13 +7,12 @@
     tools:context=".view.activity.ProfileActivity">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_setting"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_profile_new"
-        tools:layout_editor_absoluteX="47dp"
-        tools:layout_editor_absoluteY="0dp" />
+        app:srcCompat="@drawable/bg_profile_day"/>
 
 
     <ir.kidzyland.story.view.widget.NoData
@@ -36,5 +35,122 @@
         app:ib_icon="@drawable/ic_back"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/nightModeIconParent"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/margin_padding_large"
+        app:layout_constraintVertical_bias="0.2"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:paddingHorizontal="@dimen/text_size_tiny"
+        app:layout_constraintEnd_toEndOf="@+id/btnNightModeActionParent"
+        app:layout_constraintStart_toStartOf="@+id/btnNightModeActionParent"
+        android:orientation="horizontal">
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ic_night"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_moon_day" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ic_auto"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_sun_moon_day" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ic_day"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_sun_day" />
+
+    </LinearLayout>
+
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnNightModeActionParent"
+        style="@style/ShadowLayout.Bottom"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:layout_marginTop="@dimen/text_size_tiny"
+        app:layout_constraintTop_toBottomOf="@+id/nightModeIconParent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/margin_padding_xLarge"
+            android:background="@drawable/bg_box_round"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:padding="1dp"
+            android:orientation="horizontal"
+            android:shadowRadius="2">
+
+            <ir.kidzyland.story.view.widget.NightModeButton
+                android:id="@+id/btnNighMode"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/night_mode_btn_size"
+                app:selected="false"
+                app:text="حالت شب" />
+
+            <ir.kidzyland.story.view.widget.NightModeButton
+                android:id="@+id/btnAutoMode"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/night_mode_btn_size"
+                app:selected="false"
+                app:text="حالت خودکار" />
+
+            <ir.kidzyland.story.view.widget.NightModeButton
+                android:id="@+id/btnDayMode"
+                android:layout_height="match_parent"
+                android:layout_width="@dimen/night_mode_btn_size"
+                app:selected="true"
+                app:text="حالت روز" />
+
+        </LinearLayout>
+
+    </com.gigamole.library.ShadowLayout>
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnLoginActionParent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintVertical_bias="0.9"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/btnNightModeActionParent"
+        app:layout_constraintStart_toStartOf="@+id/btnNightModeActionParent">
+
+        <FrameLayout
+            android:id="@+id/btnLoginAction"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <TextView
+                android:id="@+id/btnLoginTextView"
+                style="@style/ButtonText"
+                android:text="@string/profile_page_save" />
+        </FrameLayout>
+
+    </com.gigamole.library.ShadowLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

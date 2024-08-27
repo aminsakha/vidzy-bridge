@@ -27,12 +27,12 @@ class SettingViewModel @Inject constructor(
     val name: MutableLiveData<String?> = MutableLiveData()
     val age: MutableLiveData<Int?> = MutableLiveData()
     val avatar: MutableLiveData<String?> = MutableLiveData()
+    var nightModeSwitch: MutableLiveData<String> = MutableLiveData()
 
 
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-
 
 
     init {
@@ -71,7 +71,6 @@ class SettingViewModel @Inject constructor(
     }
 
     private fun getUserAvatar(): String? = profile?.avatar
-
 
 
     private fun isAgeOk(): Boolean {
@@ -126,5 +125,20 @@ class SettingViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    fun setNighMode(nightMode: NightMode) {
+        profileRepositoryUseCase.setNightMode(nightMode.name)
+        nightModeSwitch.value = nightMode.name
+        checkNightMode()
+    }
+
+    fun checkNightMode() {
+        nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
+        updateNightMode(
+            profileRepositoryUseCase.getNightMode(),
+            profileRepositoryUseCase.getStartDay(),
+            profileRepositoryUseCase.getEndDay()
+        )
     }
 }

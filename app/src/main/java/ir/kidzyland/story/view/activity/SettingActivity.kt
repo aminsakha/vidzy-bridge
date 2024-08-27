@@ -8,7 +8,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySettingBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.widget.NoData
+import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.SettingViewModel
 
 
@@ -39,10 +41,21 @@ class SettingActivity : BaseActivity() {
     private fun initViews() {
         binding.apply {
 
-//            btnBack.setStoryClickListener {
-//                onBackPressed()
-//            }
+            btnBack.setStoryClickListener {
+                onBackPressed()
+            }
 
+            btnDayMode.setOnClick {
+                viewModel.setNighMode(BaseViewModel.NightMode.DAY)
+            }
+
+            btnAutoMode.setOnClick {
+                viewModel.setNighMode(BaseViewModel.NightMode.AUTO)
+            }
+
+            btnNighMode.setOnClick {
+                viewModel.setNighMode(BaseViewModel.NightMode.NIGHT)
+            }
         }
     }
 
@@ -63,21 +76,35 @@ class SettingActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
+        viewModel.nightMode.observe(this) { nightMode ->
 
+            when (nightMode) {
+                BaseViewModel.NightMode.NIGHT.name -> {
+                    binding.bgSetting.setImageResource(R.drawable.bg_profile_night)
+                }
+                else -> {
+                    binding.bgSetting.setImageResource(R.drawable.bg_profile_day)
+                }
+            }
+        }
+
+        viewModel.nightModeSwitch.observe(this) { nightMode ->
+            setNightModeSelected(nightMode)
+        }
 
         viewModel.profileEmptyStateCause.observe(this) { state ->
 
-                when (state) {
-                    EmptyStateCause.Internet -> showInternetError {
+            when (state) {
+                EmptyStateCause.Internet -> showInternetError {
 //                        viewModel.getAvatarsFromServer()
-                    }
-
-                    EmptyStateCause.None -> hideNoData()
-                    else -> showServerError {
-//                        viewModel.getAvatarsFromServer()
-                    }
                 }
-                hideNoData()
+
+                EmptyStateCause.None -> hideNoData()
+                else -> showServerError {
+//                        viewModel.getAvatarsFromServer()
+                }
+            }
+            hideNoData()
             viewModel.stopLoading()
         }
 
@@ -104,13 +131,32 @@ class SettingActivity : BaseActivity() {
         }
     }
 
+    private fun setNightModeSelected(nightMode: String) {
+        when (nightMode) {
+            BaseViewModel.NightMode.NIGHT.name -> {
+                binding.btnNighMode.selected(true)
+                binding.btnDayMode.selected(false)
+                binding.btnAutoMode.selected(false)
+            }
+
+            BaseViewModel.NightMode.DAY.name -> {
+                binding.btnNighMode.selected(false)
+                binding.btnDayMode.selected(true)
+                binding.btnAutoMode.selected(false)
+            }
+
+            else -> {
+                binding.btnNighMode.selected(false)
+                binding.btnDayMode.selected(false)
+                binding.btnAutoMode.selected(true)
+            }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
-
-
+        viewModel.checkNightMode()
         viewModel.getProfile()
-
         viewModel.sendScreenViewEvent(activityName())
     }
 
