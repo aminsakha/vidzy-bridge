@@ -48,18 +48,15 @@ class SubscriptionViewModel @Inject constructor(
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
-    enum class SubscriptionState { PREMIUM_SERVICES, SELECT_PLAN, SET_VOUCHER }
 
     var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
-    var currentState: MutableLiveData<SubscriptionState> = MutableLiveData()
     var redirectUrl: String? = null
     var initialSelectedSubscription: Long? = null
 
     var needObservePlans: Boolean = true
 
 
-    private var lastState: SubscriptionState? = null
 
 
     val voucherIsSet: MutableLiveData<Boolean> = MutableLiveData()
@@ -69,8 +66,8 @@ class SubscriptionViewModel @Inject constructor(
 
     init {
         paymentIsSuccessful.value = false
-        showPremiumServicesState()
         getSubscriptionTimeEnds()
+        loadSubscriptionsPlans()
     }
 
     /**
@@ -81,19 +78,11 @@ class SubscriptionViewModel @Inject constructor(
         voucherIsSet.value = isSet
     }
 
-    fun isSelectPlanState(): Boolean = currentState.value == SubscriptionState.SELECT_PLAN
 
-    fun isPremiumServicesState(): Boolean = currentState.value == SubscriptionState.PREMIUM_SERVICES
 
-    fun showSelectPlanState() {
-        changeState(SubscriptionState.SELECT_PLAN)
-    }
 
-    private fun showPremiumServicesState() {
-        changeState(SubscriptionState.PREMIUM_SERVICES)
-    }
 
-    fun isSetVoucherState(): Boolean = currentState.value == SubscriptionState.SET_VOUCHER
+
 
     fun showSetVoucherState(
         productId: String?,
@@ -102,25 +91,13 @@ class SubscriptionViewModel @Inject constructor(
     ) {
         selectedPlan?.let {
             sendSelectSubscriptionToBuy()
-            changeState(SubscriptionState.SET_VOUCHER)
         } ?: kotlin.run {
             errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
         }
 
     }
 
-    private fun changeState(newState: SubscriptionState) {
-        lastState = currentState.value
-        currentState.value = newState
-    }
 
-    fun backToTheLastState() {
-        lastState?.let {
-            currentState.value = it
-            if (it == SubscriptionState.SELECT_PLAN)
-                lastState = SubscriptionState.PREMIUM_SERVICES
-        }
-    }
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
@@ -139,7 +116,7 @@ class SubscriptionViewModel @Inject constructor(
     fun getSelectedPlan() = selectedPlan
 
 
-    fun loadSubscriptionsPlans(needObserve: Boolean) {
+    fun loadSubscriptionsPlans(needObserve: Boolean = false) {
         needObservePlans = needObserve
         viewModelScope.launch {
             if (needObserve)

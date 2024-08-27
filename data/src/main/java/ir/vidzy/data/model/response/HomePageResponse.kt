@@ -21,6 +21,8 @@ data class HomePageItem(
     val type: String,
     @SerializedName("persianListName")
     val title: String,
+    @SerializedName("englishListName")
+    val englishTitle: String,
     @SerializedName("entities")
     val homeItems: MutableList<HomeItem>?
 )

@@ -24,6 +24,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
@@ -32,11 +33,6 @@ import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.PromotionType
-import kotlinx.android.synthetic.main.dialog_promotion.btnClose
-import kotlinx.android.synthetic.main.dialog_promotion.dataLoading
-import kotlinx.android.synthetic.main.dialog_promotion.dialogParent
-import kotlinx.android.synthetic.main.dialog_promotion.promotionContent
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 
@@ -52,6 +48,8 @@ class PromotionDialog : BaseDialog() {
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.MATCH_PARENT
     )
+
+    lateinit var binding: DialogPromotionBinding
 
     fun setValues(
         promotionModel: PromotionModel,
@@ -69,7 +67,8 @@ class PromotionDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_promotion, container)
+        binding = DialogPromotionBinding.inflate(layoutInflater)
+        return binding.root
     }
 
     override fun onResume() {
@@ -90,9 +89,9 @@ class PromotionDialog : BaseDialog() {
         initViews()
 
         try {
-            dialogParent.postDelayed({
+            binding.dialogParent.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
                 } catch (e: Exception) {
                     Logger.e(e)
                 }
@@ -104,16 +103,16 @@ class PromotionDialog : BaseDialog() {
 
     private fun initViews() {
 
-        promotionContent.setTvFocusableChange()
-        promotionContent.setOnClickListener {
+        binding.promotionContent.setTvFocusableChange()
+        binding.promotionContent.setOnClickListener {
             if (::onOpenLink.isInitialized) {
                 onOpenLink(promotionModel?.link)
             }
             dismiss()
         }
 
-        btnClose.setTvFocusableChange()
-        btnClose.setOnClickListener { dismiss() }
+        binding.btnClose.setTvFocusableChange()
+        binding.btnClose.setOnClickListener { dismiss() }
 
         when (promotionModel?.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()
@@ -126,16 +125,16 @@ class PromotionDialog : BaseDialog() {
         // create responsive dialog
         val width =
             resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.margin_padding_promotion)
-        val params = promotionContent.layoutParams
+        val params = binding.promotionContent.layoutParams
         params.width = width.roundToInt()
         params.height = width.roundToInt() / 2
-        promotionContent.layoutParams = params
+        binding.promotionContent.layoutParams = params
     }
 
     private fun addImageViewAndLoadImage() {
-        val imageView = ImageView(promotionContent.context)
+        val imageView = ImageView(binding.promotionContent.context)
         imageView.layoutParams = params
-        promotionContent.addView(imageView)
+        binding.promotionContent.addView(imageView)
         imageView.loadImageWithRoundedCorners(
             promotionModel?.hash,
             resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
@@ -143,9 +142,9 @@ class PromotionDialog : BaseDialog() {
     }
 
     private fun addGifImageViewAndLoadGif() {
-        val imageView = ImageView(promotionContent.context)
+        val imageView = ImageView(binding.promotionContent.context)
         imageView.layoutParams = params
-        promotionContent.addView(imageView)
+        binding.promotionContent.addView(imageView)
         imageView.loadGif(
             promotionModel?.hash,
             resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
@@ -154,8 +153,8 @@ class PromotionDialog : BaseDialog() {
 
     private fun addExoPlayerAndLoadVideo() {
         MusicManager.getInstance().muteMusic()
-        val playerView = PlayerView(promotionContent.context)
-        dataLoading.show()
+        val playerView = PlayerView(binding.promotionContent.context)
+        binding.dataLoading.show()
         playerView.layoutParams = params
         playerView.resizeMode = RESIZE_MODE_FILL
         playerView.outlineProvider = object : ViewOutlineProvider() {
@@ -170,16 +169,16 @@ class PromotionDialog : BaseDialog() {
             }
         }
         playerView.clipToOutline = true
-        promotionContent.addView(playerView)
+        binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
             MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
-        exoPlayer = SimpleExoPlayer.Builder(promotionContent.context).build()
+        exoPlayer = SimpleExoPlayer.Builder(binding.promotionContent.context).build()
         exoPlayer?.addListener(object : Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 super.onPlaybackStateChanged(playbackState)
                 if (playbackState == STATE_READY) {
-                    Logger.d("promotion" , "state is : STATE_READY")
-                    dataLoading.gone()
+                    Logger.d("promotion", "state is : STATE_READY")
+                    binding.dataLoading.gone()
                 }
             }
         })
@@ -200,7 +199,7 @@ class PromotionDialog : BaseDialog() {
     }
 
     private fun addLottieViewAndLoadAnimation() {
-        val lottieView = LottieAnimationView(promotionContent.context)
+        val lottieView = LottieAnimationView(binding.promotionContent.context)
         lottieView.layoutParams = params
         lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
         lottieView.repeatCount = 0
@@ -216,7 +215,7 @@ class PromotionDialog : BaseDialog() {
             }
         }
         lottieView.clipToOutline = true
-        promotionContent.addView(lottieView)
+        binding.promotionContent.addView(lottieView)
         lottieView.setAnimationFromUrl(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
         lottieView.playAnimation()
     }

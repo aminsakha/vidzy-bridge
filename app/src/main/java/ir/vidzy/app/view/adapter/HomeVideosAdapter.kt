@@ -1,25 +1,24 @@
 package ir.vidzy.app.view.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowHomeVideosBinding
+import ir.vidzy.app.mappers.toCharacter
+import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.mappers.toVideoModel
 import ir.vidzy.app.model.HomeGroupModel
-import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.domain.model.ProductType
-import kotlinx.android.synthetic.main.activity_main.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 
 class HomeVideosAdapter(
     objects: MutableList<HomeGroupModel>,
-    val onBannerClick: (HomeModel) -> Unit,
     val onVideoClick: (VideoModel) -> Unit,
-    val scrolledToEndBannerList: () -> Unit
+    val onCharacterClick: (String) -> Unit,
+    val onMoreItemClick: (HomeGroupModel) -> Unit,
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
 
@@ -43,11 +42,20 @@ class HomeVideosAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(videoGroupModel: HomeGroupModel, position: Int) {
-            binding.videoGroup = videoGroupModel
-            binding.executePendingBindings()
+            if (!videoGroupModel.isCharacterGroup()) {
+                binding.videoGroup = videoGroupModel
+                binding.executePendingBindings()
 
-            if (!videoGroupModel.isBannerGroup()) {
+                binding.moreItemsIcon.setVidzyClickListener {
+                    onMoreItemClick(videoGroupModel)
+                }
+
+                binding.moreItemsTextView.setVidzyClickListener {
+                    onMoreItemClick(videoGroupModel)
+                }
+
                 binding.videoList.apply {
+
                     layoutManager = LinearLayoutManager(
                         binding.root.context,
                         LinearLayoutManager.HORIZONTAL,
@@ -64,48 +72,34 @@ class HomeVideosAdapter(
                     adapter = horizontalAdapter
                 }
                 binding.videoList.setItemViewCacheSize(20)
+                if (!videoGroupModel.isFilmOrSerialGroup()) {
+                    binding.moreItemsIcon.gone()
+                    binding.moreItemsTextView.gone()
+                }
             } else {
-                // banner list
-                binding.txtListHeader.visibility = View.GONE
-
+                binding.moreItemsIcon.gone()
+                binding.moreItemsTextView.gone()
+                binding.txtListHeader.gone()
                 binding.videoList.apply {
                     layoutManager = LinearLayoutManager(
                         binding.root.context,
                         LinearLayoutManager.HORIZONTAL,
                         true
                     )
-
                     itemAnimator = null
                     itemAnimator?.changeDuration = 0
                     setHasFixedSize(true)
-                    val horizontalAdapter =
-                        HorizontalBannerAdapter(videoGroupModel.items) { banner ->
-                            onBannerClick(banner)
+                    adapter =
+                        CharactersAdapter(videoGroupModel.items.map { item ->
+                            item.toCharacter().toPresentation()
                         }
-                    adapter = horizontalAdapter
+                            .toMutableList(), onClick = {
+                            onCharacterClick(it.title)
+                        })
                 }
-                binding.videoList.setItemViewCacheSize(20)
-
-                binding.videoList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                        super.onScrolled(recyclerView, dx, dy)
-
-                        if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                            //send event to firebase
-                            scrolledToEndBannerList()
-                        }
-                    }
-                })
             }
         }
     }
 
-    fun updateSubscriptionStatus() {
-        allItems.forEach {
-            it.items.forEach { video ->
-                video.hasSubscription = true
-            }
-        }
-        notifyItemRangeChanged(0, itemCount)
-    }
+
 }

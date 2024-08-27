@@ -13,16 +13,29 @@
         android:scaleType="centerCrop"
         app:srcCompat="@drawable/bg_background" />
 
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/toolbar_layout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        />
+
 
     <ScrollView
         android:id="@+id/iconsScrollView"
-        android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
         android:fadeScrollbars="false"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/headerHolder">
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolBar">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/menuShowItems"
@@ -36,8 +49,9 @@
                 android:layout_height="50dp"
                 android:layout_margin="@dimen/margin_padding_tiny"
                 app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/btnSetPassword"
                 app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:srcCompat="@drawable/ic_calendar_white" />
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -45,9 +59,11 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_margin="@dimen/margin_padding_tiny"
-                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintLeft_toRightOf="@id/btnShowReposts"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btnShowReposts"
+                app:layout_constraintRight_toLeftOf="@id/btnUsageTimer"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:srcCompat="@drawable/ic_lock_white" />
 
             <androidx.appcompat.widget.AppCompatImageView
@@ -55,9 +71,10 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:layout_margin="@dimen/margin_padding_tiny"
-                app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btnSetPassword"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toRightOf="@id/btnSetPassword"
                 app:srcCompat="@drawable/ic_setting_timer_white" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -65,48 +82,7 @@
     </ScrollView>
 
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/headerHolder"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
 
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/btnBack"
-            style="@style/ImageButton"
-            android:layout_marginLeft="@dimen/margin_padding_small"
-            app:ib_icon="@drawable/ic_back_button"
-            app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
-
-
-
-        <ir.vidzy.app.view.widget.ImageButton
-            android:id="@+id/vidzyIcon"
-            style="@style/ImageButton"
-            android:layout_marginTop="@dimen/margin_padding_xNormal"
-            android:layout_marginRight="@dimen/margin_padding_small"
-            app:ib_icon="@drawable/ic_vidzy_white"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/pageTitle"
-            style="@style/Text.White.Bold"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_marginRight="@dimen/margin_padding_very_tiny"
-            android:text="@string/activity_setting_header"
-            android:textSize="@dimen/text_size_xHeader"
-            app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
-            app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
-            app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
-
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
     <FrameLayout
@@ -114,13 +90,14 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginLeft="@dimen/margin_padding_xSmall"
-        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginRight="@dimen/margin_padding_xSmall"
+        android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:background="@drawable/bg_button_white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toLeftOf="@id/iconsScrollView"
-        app:layout_constraintTop_toBottomOf="@id/headerHolder" />
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/iconsScrollView" />
 
 
     <com.airbnb.lottie.LottieAnimationView
@@ -167,7 +144,7 @@
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_dialogs_purple"
+        android:background="@drawable/bg_dialog_white"
         android:clickable="true"
         android:focusable="true"
         android:padding="@dimen/dialog_stroke_width"
@@ -181,7 +158,7 @@
             android:id="@+id/btnClose"
             style="@style/ImageButton"
             android:padding="@dimen/margin_padding_tiny"
-            app:ib_icon="@drawable/ic_close"
+            app:ib_icon="@drawable/ic_close_purple"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 

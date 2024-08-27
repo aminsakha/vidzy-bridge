@@ -20,10 +20,33 @@
             style="@style/ListHeader"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginBottom="@dimen/text_size_header"
+            android:layout_marginRight="@dimen/margin_padding_normal"
             android:text="@{videoGroup.title}"
-            app:layout_constraintLeft_toLeftOf="parent"
+            android:gravity="right"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/moreItemsIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/ic_more_items"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/txtListHeader"
+            app:layout_constraintLeft_toLeftOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/moreItemsTextView"
+            style="@style/ListHeader"
+            android:textStyle="normal"
+            android:text="بیشتر"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            app:layout_constraintLeft_toRightOf="@id/moreItemsIcon"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/txtListHeader"
+            android:layout_marginLeft="@dimen/margin_padding_xTiny"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/videoList"

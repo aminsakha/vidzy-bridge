@@ -10,8 +10,8 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_background" />
+        android:background="@color/primary_color_purple_500"
+        android:scaleType="centerCrop" />
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -36,41 +36,53 @@
                         android:id="@+id/btnBack"
                         style="@style/ImageButton"
                         android:layout_marginLeft="@dimen/margin_padding_small"
+                        android:layout_marginTop="@dimen/margin_padding_small"
+                        android:elevation="2dp"
                         app:ib_icon="@drawable/ic_back_button"
-                        app:layout_constraintBottom_toBottomOf="@+id/vidzyIcon"
                         app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
-
-                    <ir.vidzy.app.view.widget.ImageButton
-                        android:id="@+id/vidzyIcon"
-                        style="@style/ImageButton"
-                        android:layout_marginTop="@dimen/margin_padding_xNormal"
-                        android:layout_marginRight="@dimen/margin_padding_small"
-                        app:ib_icon="@drawable/ic_vidzy_white"
-                        app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
+
 
                     <TextView
                         style="@style/Text.White.Bold"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:layout_marginRight="@dimen/margin_padding_very_tiny"
+                        android:elevation="1dp"
                         android:text="@string/film_page_title"
-                        android:textSize="@dimen/text_size_xHeader"
-                        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
-                        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
-                        app:layout_constraintTop_toTopOf="@+id/vidzyIcon" />
+                        android:textSize="@dimen/text_size_xNormal"
+                        android:padding="@dimen/margin_padding_small"
+                        android:layout_marginRight="@dimen/margin_padding_normal"
+                        android:background="@drawable/bg_page_title"
+                        app:layout_constraintBottom_toBottomOf="@id/bannersList"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/bannersList" />
 
-                    <androidx.recyclerview.widget.RecyclerView
+                    <org.imaginativeworld.whynotimagecarousel.ImageCarousel
                         android:id="@+id/bannersList"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/margin_padding_small"
-                        android:paddingRight="@dimen/margin_padding_xNormal"
+                        android:layout_height="200dp"
                         android:visibility="visible"
+                        app:infiniteCarousel="true"
+                        app:autoPlay="true"
+                        app:touchToPause="true"
+                        app:carouselType="BLOCK"
+                        app:carouselGravity="CENTER"
+                        app:showCaption="false"
+                        app:showIndicator="true"
+                        app:indicatorMargin="10dp"
+                        app:imageScaleType="centerCrop"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/vidzyIcon" />
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:visibility="visible"
+                        android:background="@drawable/bg_text_row_video"
+                        app:layout_constraintBottom_toBottomOf="@id/bannersList"
+                        app:layout_constraintLeft_toLeftOf="parent"
+                        app:layout_constraintRight_toRightOf="parent" />
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
@@ -85,19 +97,47 @@
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/filmsList"
-                style="@style/collection_scrollbar_style"
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingRight="@dimen/margin_padding_xxNormal"
-                android:requiresFadingEdge="vertical"
-                android:scrollbarStyle="outsideOverlay"
-                android:verticalScrollbarPosition="right" />
+                android:layout_height="match_parent">
+
+
+                <include
+                    android:id="@+id/searchBox"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/search_box_height"
+                    layout="@layout/search_video_layout"
+                    android:layout_marginLeft="@dimen/margin_padding_normal"
+                    android:layout_marginRight="@dimen/margin_padding_normal"
+                    android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintRight_toRightOf="parent" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/filmsList"
+                    style="@style/collection_scrollbar_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:paddingRight="@dimen/margin_padding_small"
+                    android:requiresFadingEdge="vertical"
+                    android:scrollbarStyle="outsideOverlay"
+                    android:verticalScrollbarPosition="right"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/searchBox"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
+                    android:layout_marginRight="@dimen/margin_padding_small"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
         </FrameLayout>
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
 
     <com.airbnb.lottie.LottieAnimationView
@@ -125,9 +165,9 @@
         android:id="@+id/usageTimerLockView"
         layout="@layout/activity_base_timer_is_finished"
         android:layout_width="match_parent"
-        android:elevation="@dimen/margin_padding_tiny"
         android:layout_height="match_parent"
-        android:visibility="gone"/>
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

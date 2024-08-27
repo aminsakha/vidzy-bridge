@@ -16,32 +16,12 @@
         android:id="@+id/parent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/margin_padding_small">
-
-        <TextView
-            android:id="@+id/publishYearTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_edit_texts"
-            android:elevation="2dp"
-            android:layout_marginRight="@dimen/margin_padding_very_tiny"
-            android:fontFamily="@font/pelak_bold"
-            android:paddingRight="@dimen/margin_padding_xTiny"
-            android:paddingLeft="@dimen/margin_padding_xTiny"
-            android:text="@{film.publishYear.toString()}"
-            android:textStyle="bold"
-
-            android:textColor="@color/home_main_menu_bg"
-            android:visibility="visible"
-            app:layout_constraintRight_toRightOf="@id/videoParent"
-            app:layout_constraintTop_toTopOf="@id/videoParent" />
+        android:layout_margin="@dimen/margin_padding_xTiny">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/videoParent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_row_video_hover"
-            android:padding="@dimen/margin_padding_very_tiny"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -52,21 +32,10 @@
                 imageUrl="@{film.image}"
                 android:layout_width="@dimen/home_video_item_width"
                 android:layout_height="@dimen/home_video_list_height"
-                android:background="@drawable/bg_row_video_hover"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/premiumIcon"
-                style="@style/PremiumIcon"
-                android:layout_alignParentLeft="false"
-                android:layout_marginBottom="90dp"
-                android:elevation="2dp"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="@id/videoPicture"
-                app:layout_constraintLeft_toLeftOf="@id/videoPicture" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -74,12 +43,10 @@
             android:id="@+id/nameTextView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_padding_very_tiny"
-            android:layout_marginRight="@dimen/margin_padding_very_tiny"
-            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:textColor="@color/white"
             android:fontFamily="@font/pelak_bold"
-            android:gravity="right"
+            android:gravity="center"
             android:text="@{film.title}"
             android:textSize="12sp"
             android:ellipsize="marquee"
@@ -90,23 +57,11 @@
             android:focusableInTouchMode="true"
             android:freezesText="true"
             android:scrollHorizontally="true"
-            app:layout_constraintLeft_toRightOf="@id/durationTextView"
+            app:layout_constraintLeft_toLeftOf="@id/videoParent"
             app:layout_constraintRight_toRightOf="@+id/videoParent"
             app:layout_constraintTop_toBottomOf="@id/videoParent" />
 
-        <TextView
-            android:id="@+id/durationTextView"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:fontFamily="@font/pelak_bold"
-            android:textColor="@color/white"
-            android:layout_marginLeft="@dimen/margin_padding_very_tiny"
-            android:layout_marginTop="@dimen/margin_padding_very_tiny"
-            android:gravity="left"
-            app:layout_constraintLeft_toLeftOf="@id/videoParent"
-            app:layout_constraintTop_toBottomOf="@id/videoParent"
-            />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

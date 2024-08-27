@@ -48,10 +48,10 @@ class CollectionListAdapter(
         fun bind(serial: SerialModel) {
             binding.collection = serial
             binding.executePendingBindings()
-            binding.parent.layoutParams.width = itemWidth
-            binding.videoPicture.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
-            binding.parent.setTvFocusableChange()
-            binding.parent.setVidzyClickListener { onClick(serial) }
+            binding.pictureHolder.layoutParams.width = itemWidth
+            binding.pictureHolder.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
+            binding.pictureHolder.setTvFocusableChange()
+            binding.pictureHolder.setVidzyClickListener { onClick(serial) }
         }
     }
 

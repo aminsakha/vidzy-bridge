@@ -57,7 +57,7 @@
     <string name="dialog_update_app_default_title">بروزرسانی</string>
     <string name="dialog_update_app_default_description">نسخه جدید ویدزی ویژگی های زیر آماده ست</string>
 
-    <string name="dialog_logout_message">به همین زودی میخوای بری؟</string>
+    <string name="dialog_logout_message">میخوای از ویدزی خارج بشی ؟</string>
 
     <string name="exception_catch_detail">خطایی در برنامه رخ داده، سعی می کنیم زود برطرفش کنیم. می‌خوای ویدزی را دوباره اجرا کنی؟ </string>
 
@@ -88,7 +88,7 @@
     <string name="login_in_new_user_dialog">خرید اشتراک ویدزی</string>
     <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراهت رو وارد کن</string>
-    <string name="login_username_field_title">نام فرزندت رو وارد کن</string>
+    <string name="login_username_field_title">اسم فرزندت رو وارد کن</string>
     <string name="login_avatar_list_title">تصویر مورد علاقه کودک رو انتخاب کن</string>
     <string name="login_your_child_name">نام فرزند شما</string>
 
@@ -123,16 +123,25 @@
     <string name="dialog_update_profile_no_subscription">اشتراک ویدزی بخر، یه دنیا کارتون ببین</string>
     <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
+    <string name="profile_single_timer_day">روز</string>
+    <string name="profile_single_timer_hour">ساعت</string>
+    <string name="profile_single_timer_minute">دقیقه</string>
+    <string name="profile_single_timer_seconds">ثانیه</string>
+    <string name="activity_profile_log_out_title">خروج از ویدزی</string>
+    <string name="activity_edit_profile_title">ویرایش پروفایل</string>
+
 
     <!--Search-->
     <string name="search_text_hint">دنبال چی میگردی؟</string>
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
     <string name="search_not_found_error">درست نوشتی؟ هیچی پیدا نشد!</string>
 
-    <!--Season-->
+    <!--Season and serial-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
     <string name="season_not_found_error">برای این سریال کاتونی ثبت نشده</string>
     <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
+    <string name="serial_age_rage_description">این محتوا برای سنین بالای %1$s سال مناسب است</string>
+    <string name="serial_page_season_count">"تعداد فصل : "</string>
 
 
     <!--Single Video-->
@@ -165,7 +174,11 @@
     <string name="single_download_is_started">دانلود شروع شد.</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="single_ads_text">بعد از تبلیغ</string>
-
+    <string name="single_play_trailer">پخش پیش نمایش</string>
+    <string name="single_share_video">اشتراک گذاری</string>
+    <string name="single_download_video">دانلود</string>
+    <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
+    <string name="single_related_video"> کارتون های مرتبط :</string>
 
 
 
@@ -211,6 +224,7 @@
     <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
     <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
+    <string name="subscription_activity_toman">"  تومان "</string>
 
 
     <!--grid video list activity -->
@@ -222,7 +236,7 @@
     <string name="video_list_not_found">هیچ کارتونی یافت نشد ): </string>
     <string name="video_list_not_downloaded_found">هنوز کارتونی را دانلود نکرده ای ): </string>
     <string name="video_downloaded_list_page_name">. کارتونهای دانلود شده </string>
-    <string name="page_title_character_name" formatted="false">. کارتونهای %s</string>
+    <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>
 
     <!--free videos-->
     <string name="free_videos_title">. ویدیوهای رایگان</string>
@@ -236,18 +250,18 @@
 
     <!--download activity-->
     <string name="dialog_download_try_again">تلاش مجدد</string>
-    <string name="dialog_download_downloads">تماشای دانلودها</string>
+    <string name="dialog_download_downloads"> دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
-
+    <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
+    <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>
+    <string name="activity_download_no_downloaded_vidzy_title">هنوز کارتونی رو تو ویدزی دانلود نکردی</string>
 
 
     <!--film videos-->
-    <string name="film_page_title">. سینمایی ها</string>
-    <string name="film_page_title_dialog">سینمایی ها</string>
+    <string name="film_page_title"> سینمایی ها</string>
 
     <!--collection videos-->
-    <string name="collection_page_title">. مجموعه ها</string>
-    <string name="collection_page_title_dialog">مجموعه ها</string>
+    <string name="collection_page_title">سریال ها</string>
 
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>
@@ -271,7 +285,6 @@
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
 
 
-
     <!--vpn dialog -->
     <string name="dialog_vpn_tittle">فیلترشکنت وصله ):</string>
     <string name="dialog_vpn_description">برای استفاده از اینترنت نیم بها باید فیلتر شکنتو قطع کنی</string>
@@ -290,11 +303,12 @@
 
 
     <!--setting dialog-->
+    <string name="activity_profile_parent_setting_title">تنظیمات والد</string>
     <string name="dialog_setting_confirm">ادامه</string>
     <string name="dialog_setting_go">برو بریم</string>
     <string name="dialog_setting_ok">تایید</string>
     <string name="dialog_setting_enter">ورود</string>
-    <string name="activity_setting_header">. تنظیمات </string>
+    <string name="activity_setting_header"> تنظیمات </string>
     <string name="activity_setting_report_header">گزارش کارتون های دیده شده</string>
     <string name="activity_setting_password_header">رمز عبور </string>
     <string name="activity_setting_report_description">آیا تمایل دارید از کارتون های دیده شده فرزندتان در ویدزی آگاه شوید؟ </string>
@@ -320,15 +334,29 @@
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
     <string name="setting_usage_timer_is_coming">حواست باشه، فقط چند دقیقه از زمان قابل استقاده ات مونده ! </string>
     <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
-    <string name="activity_setting_report_weekly_header">گزارش هفتگی :</string>
-    <string name="activity_setting_report_monthly_header">گزارش ماهانه :</string>
+    <string name="activity_setting_report_weekly_header">گزارش هفتگی </string>
+    <string name="activity_setting_report_monthly_header">گزارش ماهانه </string>
     <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
     <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
     <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
-    <string name="dialog_end_episode_freemium_description">برای ادامه میتونی اشتراک بخری یا فیلم سینمایی ببینی</string>
-    <string name="dialog_end_movie_freemium_description">برای ادامه میتونی اشتراک بخری یا مجموعه ها رو ببینی</string>
+    <string name="dialog_end_freemium_description">برای ادامه باید اشتراک بخری</string>
+
+
+    <!--edit profile -->
+    <string name="activity_edit_profile_confirm">تایید</string>
+
+    <!--favourite activity-->
+    <string name="activity_favourites_text_description">کارتون های محبوبت رو به اینجا اضافه کن.</string>
+    <string name="activity_favourites_un_fav_description">دیگه این انیمیشن رو دوست نداری ؟</string>
+    <string name="activity_favourites_confirm_remove">حذف بشه</string>
+    <string name="activity_favourites_title">"لیست علاقه مندی ها "</string>
+    <string name="activity_profile_more_item">بیشتر</string>
+
+    <!--login layout-->
+    <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
+    <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
 
 </resources>

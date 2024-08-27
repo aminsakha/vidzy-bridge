@@ -15,7 +15,6 @@
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
-
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
@@ -26,10 +25,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
 
-
     <application
         android:name=".VidzyApp"
         android:allowBackup="true"
+        android:banner="@mipmap/ic_vidzy_banner"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -40,46 +39,48 @@
         android:theme="@style/Vidzy"
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
-        tools:targetApi="n"
-        android:banner="@mipmap/ic_vidzy_banner">
+        tools:targetApi="n">
+        <activity
+            android:name=".view.activity.PlayVideoActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+        <activity
+            android:name=".view.activity.EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.activity.VidzyInformationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.activity.FavouritesActivity"
+            android:exported="false" />
         <activity
             android:name=".view.activity.FilmsActivity"
-            android:exported="false"
-            android:screenOrientation="landscape">
+            android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".view.activity.SettingActivity"
-            android:exported="false"
-            android:screenOrientation="landscape"></activity>
-
-        <activity
-            android:name=".view.activity.DownloadVideoActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" /> <!-- support very long phone -->
-        <meta-data
-            android:name="android.max_aspect"
-            android:value="2.1" />
-
+            android:exported="false" />
         <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:theme="@style/Vidzy.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-
             </intent-filter>
         </activity>
         <activity
             android:name=".view.activity.MainActivity"
-            android:exported="true"
-            android:screenOrientation="landscape">
-            <intent-filter android:autoVerify="true">
+            android:exported="true">
+            <intent-filter
+                android:autoVerify="true"
+                android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
@@ -93,37 +94,23 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".view.activity.SearchActivity"
-            android:screenOrientation="landscape" />
-        <activity
             android:name=".view.activity.CrashActivity"
             android:launchMode="singleInstance"
-            android:screenOrientation="landscape"
             android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.SubscriptionActivity"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-        <activity
-            android:name=".view.activity.GridVideoListActivity"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.SeasonActivity"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.ProfileActivity"
-            android:screenOrientation="landscape" />
+        <activity android:name=".view.activity.GridVideoListActivity" />
+        <activity android:name=".view.activity.SerialActivity" />
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
-            android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape"
             android:usesCleartextTraffic="true">
             <intent-filter android:label="@string/app_name">
 
@@ -141,7 +128,7 @@
         <activity
             android:name=".view.activity.CollectionActivity"
             android:exported="false"
-            android:screenOrientation="landscape" /> <!-- file provider -->
+            android:screenOrientation="portrait" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -159,7 +146,6 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
-
         <service android:name=".util.downloader.DownloadForegroundService" />
 
         <meta-data

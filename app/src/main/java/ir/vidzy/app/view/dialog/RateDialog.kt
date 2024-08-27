@@ -7,19 +7,17 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogRateBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_rate.btnAction
-import kotlinx.android.synthetic.main.dialog_rate.btnClose
-import kotlinx.android.synthetic.main.dialog_rate.btnRememberMe
-import kotlinx.android.synthetic.main.dialog_rate.dialogParent
-import kotlinx.android.synthetic.main.dialog_rate.dontShowCheckBox
+
 
 class RateDialog : BaseDialog() {
 
     private lateinit var onGoAction: () -> Unit
     private lateinit var onRememberMe: () -> Unit
     private lateinit var onDontShowAction: () -> Unit
+
+    private lateinit var binding: DialogRateBinding
 
     fun setValues(
         onGoAction: () -> Unit,
@@ -37,40 +35,41 @@ class RateDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_rate, container)
+        binding = DialogRateBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        dialogParent.postDelayed({
+        binding.dialogParent.postDelayed({
             try {
-                YoYo.with(Techniques.BounceInUp).duration(400).playOn(dialogParent)
+                YoYo.with(Techniques.BounceInUp).duration(400).playOn(binding.dialogParent)
             } catch (e: Exception) {
                 Logger.e(e)
             }
         }, 200)
 
         //click listeners
-        btnAction.setVidzyClickListener {
+        binding.btnAction.setVidzyClickListener {
             onGoAction()
-            closeDialog(dialogParent)
+            closeDialog(binding.dialogParent)
         }
 
 
-        btnRememberMe.setVidzyClickListener {
+        binding.btnRememberMe.setVidzyClickListener {
             onRememberMe()
             dismiss()
         }
 
-        dontShowCheckBox.setVidzyClickListener {
+        binding.dontShowCheckBox.setVidzyClickListener {
             onDontShowAction()
             dismiss()
         }
 
 
-        btnClose.setVidzyClickListener {
+        binding.btnClose.setVidzyClickListener {
             dismiss()
         }
 

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="video"
+            type="ir.vidzy.domain.model.Video" />
+
+    </data>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/downloadItemHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginRight="@dimen/margin_padding_xTiny"
+        android:background="@drawable/bg_favourite_video_item">
+
+        <FrameLayout
+            android:id="@+id/videoImage"
+            android:layout_width="@dimen/download_item_width"
+            android:layout_height="@dimen/download_item_height"
+            android:layout_margin="@dimen/margin_padding_xTiny"
+            app:layout_constraintBottom_toBottomOf="@id/downloadItemHolder"
+            app:layout_constraintRight_toRightOf="@id/downloadItemHolder"
+            app:layout_constraintTop_toTopOf="@id/downloadItemHolder">
+
+            <ImageView
+                android:id="@+id/videoImageView"
+                cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
+                imageUrl="@{video.thumbnail}"
+                android:layout_width="match_parent"
+                android:layout_marginBottom="@dimen/margin_padding_tiny"
+                android:layout_marginRight="@dimen/margin_padding_tiny"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/videoTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:layout_marginLeft="@dimen/margin_padding_xTiny"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:ellipsize="marquee"
+            android:gravity="right"
+            android:marqueeRepeatLimit="5"
+            android:paddingLeft="@dimen/margin_padding_very_tiny"
+            android:singleLine="true"
+            android:text="@{video.name}"
+            android:textColor="@color/primary_color_purple_500"
+            android:textSize="@dimen/text_size_small"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintRight_toLeftOf="@id/videoImage"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/deleteVideo"/>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/deleteVideo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:src="@drawable/ic_delete_download"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

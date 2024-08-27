@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <variable
+            name="season"
+            type="ir.vidzy.app.model.SeasonModel" />
+
+    </data>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_text_view_light_primary"
+        android:layout_marginTop="@dimen/margin_padding_normal">
+
+        <TextView
+            android:id="@+id/seasonNameTextView"
+            style="@style/Text.Purple.Bold"
+            android:layout_marginLeft="@dimen/margin_padding_xNormal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
+            android:text="@{season.title}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="فصل اول" />
+
+        <TextView
+            android:id="@+id/serialNameTextView"
+            style="@style/Text.Purple.Bold"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:text="@{season.title}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/arrowImageView"
+            tools:text="فصل اول" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/arrowImageView"
+            android:layout_width="@dimen/right_arrow_icon_size"
+            android:layout_height="@dimen/right_arrow_icon_size"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:rotation="180"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

@@ -59,7 +59,7 @@ class VideoDataSource @Inject constructor(
             videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page))) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain(vidzyPreferences.hasSubscription()) })
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -82,7 +82,7 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getVideoHash(videoId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
+                    return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.Unknown)
             }
@@ -105,7 +105,7 @@ class VideoDataSource @Inject constructor(
         return when (val response = videoApiService.getNextVideo(videoId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return Result.Success(it.toDomain(vidzyPreferences.hasSubscription()))
+                    return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.Unknown)
             }
@@ -143,7 +143,7 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { listItem ->
                     if (listItem.isNotEmpty()) {
-                        return Result.Success(listItem.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                        return Result.Success(listItem.map { it.toDomain() })
                     }
                 }
                 return Result.Error(Error.NotFound)
@@ -172,7 +172,7 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { listItem ->
                     if (listItem.isNotEmpty()) {
-                        return Result.Success(listItem.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                        return Result.Success(listItem.map { it.toDomain() })
                     }
                 }
                 return Result.Error(Error.NotFound)
@@ -201,7 +201,33 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { item ->
                     if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain(vidzyPreferences.hasSubscription()) })
+                        return Result.Success(item.map { it.toDomain() })
+                }
+                Result.Error(Error.NotFound)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun searchFilm(page: Int, name: String): Result<List<Video>> {
+        return when (val response =
+            videoApiService.searchFilm(calculateOffsetFromPageNum(page), name = name)) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { item ->
+                    if (item.isNotEmpty())
+                        return Result.Success(item.map { it.toDomain() })
                 }
                 Result.Error(Error.NotFound)
             }
@@ -228,7 +254,7 @@ class VideoDataSource @Inject constructor(
         flavor: String,
     ): Result<Stream> {
         return when (val response =
-            videoApiService.registerHlsVideoV4(videoId, getDefaultQuality(), flavor)) {
+            videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
@@ -313,7 +339,7 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let {
                     if (it.isNotEmpty()) {
-                        return Result.Success(it.map { item -> item.toDomain(true) })
+                        return Result.Success(it.map { item -> item.toDomain() })
                     }
                 }
                 Result.Error(Error.NotFound)
@@ -437,9 +463,7 @@ class VideoDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { list ->
                     Result.Success(list.map { item ->
-                        item.toDomain(
-                            vidzyPreferences.hasSubscription()
-                        )
+                        item.toDomain()
                     })
                 } ?: kotlin.run {
                     Result.Error(Error.NotFound)
@@ -488,6 +512,33 @@ class VideoDataSource @Inject constructor(
 
     fun getFilmWatchTimeInterval() =
         vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
+
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean> {
+        return when (val response =
+            videoApiService.saveWatchTime(
+                entityId, watchTime, marketType
+            )) {
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.singleResult!!)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 
 
 }

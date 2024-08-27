@@ -13,6 +13,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.deleteFile
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -57,7 +58,7 @@ class MainViewModel @Inject constructor(
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
-    val promotionReady: MutableLiveData<PromotionModel> = MutableLiveData()
+    val promotionReady: SingleLiveEvent<PromotionModel> = SingleLiveEvent()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     //subscription
@@ -73,16 +74,36 @@ class MainViewModel @Inject constructor(
     private var canSendHomeListEvent = true
     private var canSendBannerListEvent = true
 
+    val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
+
+    enum class MainPageState {
+        PROFILE, HOME, DOWNLOAD
+    }
+
 
     init {
         // set initial value
         isMute.value = false
         vpnIsConnected.value = false
-        homeVideos.value = arrayListOf()
+
+        setMainPageState(MainPageState.HOME)
+
 
         //TODO has not been tested , so it was commented.
 //        getUsageSubscriptionStatus()
     }
+
+    /**
+     * page state
+     */
+    fun setMainPageState(mainPageState: MainPageState) {
+        this.mainPageState.value = mainPageState
+    }
+
+    fun isHomePageState() = mainPageState.value == MainPageState.HOME
+    fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
+    fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
+
 
     fun checkProgressiveDownloaderFiles(context: Context) {
         viewModelScope.launch {
@@ -394,7 +415,7 @@ class MainViewModel @Inject constructor(
 
     }
 
-    fun resumeBackgroundMusicState(){
+    fun resumeBackgroundMusicState() {
         isMute.value = baseRepositoryUseCase.readMusicState()
         if (isMute.value!!)
             muteBackgroundMusic()
@@ -419,7 +440,7 @@ class MainViewModel @Inject constructor(
         context.startActivity(intent)
     }
 
-     fun isVpnConnected(context: Context) {
+    fun isVpnConnected(context: Context) {
         viewModelScope.launch {
             delay(500)
             Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")

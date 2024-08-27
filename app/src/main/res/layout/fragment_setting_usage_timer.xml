@@ -109,7 +109,7 @@
         android:id="@+id/wholeUsageTimerTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_normal"
         style="@style/Text"
         android:text="مقدار تماشای روزانه : 5 ساعت"
         android:layout_marginRight="@dimen/margin_padding_normal"
@@ -124,8 +124,9 @@
         style="@style/Text"
         android:text="باقی مانده امروز :"
         android:layout_marginLeft="@dimen/margin_padding_normal"
-        app:layout_constraintTop_toTopOf="@+id/wholeUsageTimerTextView"
-        app:layout_constraintLeft_toRightOf="@+id/remainUsageTimerTextView"/>
+        android:layout_marginTop="@dimen/margin_padding_small"
+        app:layout_constraintTop_toBottomOf="@+id/wholeUsageTimerTextView"
+        app:layout_constraintRight_toRightOf="@+id/wholeUsageTimerTextView" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/remainUsageTimerTextView"
@@ -134,9 +135,9 @@
         style="@style/Text"
         android:textColor="@color/red_500"
         android:text="45 دقیقه"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        app:layout_constraintTop_toTopOf="@+id/wholeUsageTimerTextView"
-        app:layout_constraintLeft_toLeftOf="@id/shadowLayout"/>
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintTop_toTopOf="@+id/remainUsageTimerHolderTextView"
+        app:layout_constraintRight_toLeftOf="@id/remainUsageTimerHolderTextView"/>
 
     <TextView
         android:id="@+id/btnConfirm"

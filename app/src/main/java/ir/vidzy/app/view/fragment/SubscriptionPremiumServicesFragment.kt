@@ -46,12 +46,6 @@ class SubscriptionPremiumServicesFragment : BaseFragment() {
 
     fun initViews() {
 
-        btnShowSubscription.setVidzyClickListener {
-            viewModel.apply {
-                viewModel.sendClickOnSeeSubscriptionsList()
-                showSelectPlanState()
-            }
-        }
     }
 
     fun initObservers() {

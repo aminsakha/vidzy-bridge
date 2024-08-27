@@ -7,16 +7,16 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogOfflineBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_offline.btnAction
-import kotlinx.android.synthetic.main.dialog_offline.btnTryAgain
-import kotlinx.android.synthetic.main.dialog_offline.dialogParent
+
 
 class OfflineDialog : BaseDialog() {
 
     private lateinit var onDownloadsAction: () -> Unit
     private lateinit var onTryAgainAction: () -> Unit
+
+    private lateinit var binding: DialogOfflineBinding
 
     fun setValues(
         onDownloadsAction: () -> Unit,
@@ -32,34 +32,40 @@ class OfflineDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_offline, container)
+        binding = DialogOfflineBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        dialogParent.postDelayed({
+        binding.dialogParent.postDelayed({
             try {
-                YoYo.with(Techniques.BounceInUp).duration(400).playOn(dialogParent)
+                YoYo.with(Techniques.BounceInUp).duration(400).playOn(binding.dialogParent)
             } catch (e: Exception) {
                 Logger.e(e)
             }
         }, 200)
 
         //click listeners
-        btnAction.setVidzyClickListener {
+        binding.btnAction.setVidzyClickListener {
             if (::onDownloadsAction.isInitialized)
                 onDownloadsAction()
             dismiss()
         }
 
 
-        btnTryAgain.setVidzyClickListener {
+        binding.btnTryAgain.setVidzyClickListener {
             if (::onTryAgainAction.isInitialized)
                 onTryAgainAction()
             dismiss()
         }
+
+        binding.btnClose.setVidzyClickListener {
+            dismiss()
+        }
+
 
     }
 }

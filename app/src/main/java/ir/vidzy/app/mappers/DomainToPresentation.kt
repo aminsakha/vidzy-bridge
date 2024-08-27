@@ -75,10 +75,10 @@ fun Video.toPresentation(): VideoModel {
         image = thumbnail,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
-        offlineUrl = downloadLink
+        offlineUrl = downloadLink,
+        description = description
     )
 }
 
@@ -89,7 +89,7 @@ fun Download.toDomain(): Video {
             DownloadState.IS_DOWNLOADING
         }
 
-        Status.QUEUED->{
+        Status.QUEUED -> {
             DownloadState.IS_DOWNLOADING
         }
 
@@ -116,7 +116,6 @@ fun Download.toDomain(): Video {
         tag!!,
         null,
         0,
-        true,
         extras.getString("thumbnail", ""),
         true,
         extras.getString("videoHash", ""),
@@ -128,7 +127,7 @@ fun Download.toDomain(): Video {
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId =  extras.getString("downloadId", "0").toInt(),
+        downloadId = extras.getString("downloadId", "0").toInt()
     )
 }
 
@@ -141,13 +140,12 @@ fun Home.toPresentation(): HomeModel {
         image = thumbnail,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
         order = order,
-        ageRange = ageRange, publishYear = publishYear
+        ageRange = ageRange, publishYear = publishYear, description = description
     )
 }
 
@@ -160,10 +158,9 @@ fun HomeModel.toVideoModel(): VideoModel {
         image = image,
         videoHash = videoHash,
         price = price,
-        hasSubscription = hasSubscription,
         isFaved = isFaved,
         ageRange, publishYear, order, null,
-        offlineUrl = null
+        offlineUrl = null, description = null
     )
 }
 
@@ -178,7 +175,7 @@ fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList(),
-        type = if (items.isNotEmpty()) items[0].type!! else ProductType.Film
+        type = type
     )
 }
 
@@ -247,6 +244,29 @@ internal fun Promotion.toPresentation(): PromotionModel {
  */
 internal fun Character.toPresentation(): CharacterModel {
     return CharacterModel(title = title, image = image)
+}
+
+internal fun Character.toHome(): HomeModel {
+    return HomeModel(
+        1,
+        1,
+        ProductType.Character,
+        this.title,
+        image,
+        null,
+        0,
+        false,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null, null
+    )
+}
+
+internal fun HomeModel.toCharacter(): Character {
+    return Character(title, image)
 }
 
 /**

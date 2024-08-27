@@ -15,7 +15,7 @@
     <dimen name="text_size_xLarge">26dp</dimen>
     <dimen name="text_size_xxLarge">28dp</dimen>
     <dimen name="text_size_huge">32dp</dimen>
-    <dimen name="text_size_dialog">14dp</dimen>
+    <dimen name="text_size_dialog">12dp</dimen>
     <dimen name="text_size_dialog_tittle">18dp</dimen>
     <dimen name="text_size_dialog_txt">14dp</dimen>
 
@@ -37,7 +37,7 @@
     <dimen name="margin_padding_xxxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
-    <dimen name="margin_padding_promotion">100dp</dimen>
+    <dimen name="margin_padding_promotion">10dp</dimen>
     <dimen name="dialog_try_again_padding">40dp</dimen>
 
 
@@ -58,7 +58,7 @@
     <dimen name="corner_radius_normal">7dp</dimen>
     <dimen name="corner_radius_xNormal">10dp</dimen>
     <dimen name="corner_radius_xxNormal">16dp</dimen>
-    <dimen name="corner_radius_large">20dp</dimen>
+    <dimen name="corner_radius_large">10dp</dimen>
     <dimen name="corner_radius_xLarge">25dp</dimen>
     <dimen name="corner_infinity">100dp</dimen>
 
@@ -78,23 +78,24 @@
 
     <!--edit text-->
     <dimen name="edit_text_corner_radius">20dp</dimen>
+    <dimen name="edit_text_corner_radius_small">10dp</dimen>
 
 
     <!--Image button-->
     <dimen name="image_button_small_size">50dp</dimen>
     <dimen name="image_button_size">65dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
-    <dimen name="image_button_main_menu_size">65dp</dimen>
+    <dimen name="image_button_main_menu_size">55dp</dimen>
     <dimen name="button_stroke_width">3dp</dimen>
     <dimen name="button_corner_radius">10dp</dimen>
 
 
 
     <!--GuidLines-->
-    <item name="top_guideline_percent" format="float" type="dimen">0.04</item>
-    <item name="bottom_guideline_percent" format="float" type="dimen">0.96</item>
-    <item name="left_guideline_percent" format="float" type="dimen">0.04</item>
-    <item name="right_guideline_percent" format="float" type="dimen">0.96</item>
+    <item name="top_guideline_percent" format="float" type="dimen">0.25</item>
+    <item name="bottom_guideline_percent" format="float" type="dimen">0.77</item>
+    <item name="left_guideline_percent" format="float" type="dimen">0.05</item>
+    <item name="right_guideline_percent" format="float" type="dimen">0.95</item>
     <!--    dialog-->
     <item name="dialog_top_guideline_percent" format="float" type="dimen">0.15</item>
     <item name="dialog_bottom_guideline_percent" format="float" type="dimen">0.85</item>
@@ -137,7 +138,7 @@
     <dimen name="primary_btn_negative_margin">-20dp</dimen>
     <dimen name="primary_btn_minWidth">200dp</dimen>
     <dimen name="primary_btn_stroke_width">5dp</dimen>
-    <dimen name="primary_btn_corner_radius">30dp</dimen>
+    <dimen name="primary_btn_corner_radius">10dp</dimen>
 
     <!--toolbar-->
     <dimen name="statusbar_height">0dp</dimen>
@@ -151,26 +152,26 @@
     <dimen name="dialog_update_list_height">110dp</dimen>
 
     <!--Login-->
-    <item name="login_top_guideline_percent" format="float" type="dimen">0.08</item>
-    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.88</item>
-    <item name="login_left_guideline_percent" format="float" type="dimen">0.1</item>
-    <item name="login_right_guideline_percent" format="float" type="dimen">0.9</item>
+    <item name="login_top_guideline_percent" format="float" type="dimen">0.2</item>
+    <item name="login_bottom_guideline_percent" format="float" type="dimen">0.7</item>
+    <item name="login_left_guideline_percent" format="float" type="dimen">0.05</item>
+    <item name="login_right_guideline_percent" format="float" type="dimen">0.95</item>
 
     <dimen name="login_mobile_field_width">290dp</dimen>
     <dimen name="login_age_list_width">240dp</dimen>
     <dimen name="login_avatar_list_height">55dp</dimen>
     <dimen name="login_avatar_list_width">320dp</dimen>
-    <dimen name="login_otp_view_size">60dp</dimen>
+    <dimen name="login_otp_view_size">45dp</dimen>
     <dimen name="login_star_image_size">80dp</dimen>
 
 
     <!--    Home-->
     <dimen name="home_icons_size">55dp</dimen>
     <dimen name="home_search_box_size">300dp</dimen>
-    <dimen name="home_video_list_height">124dp</dimen>
-    <dimen name="home_video_item_width">190dp</dimen>
+    <dimen name="home_video_list_height">85dp</dimen>
+    <dimen name="home_video_item_width">130dp</dimen>
     <dimen name="home_video_list_padding_top">30dp</dimen>
-    <dimen name="home_video_row_image_corner_radius">17dp</dimen>
+    <dimen name="home_video_row_image_corner_radius">7dp</dimen>
     <dimen name="home_video_row_bg_corner_radius">24dp</dimen>
     <dimen name="home_main_menu_home_recyclerview">-7dp</dimen>
     <dimen name="home_video_item_padding">2dp</dimen>
@@ -220,7 +221,7 @@
 
 
     <!--Search-->
-    <dimen name="search_box_height">50dp</dimen>
+    <dimen name="search_box_height">45dp</dimen>
     <dimen name="main_menu_icon_padding">22dp</dimen>
     <dimen name="login_frame_margin_padding">40dp</dimen>
     <dimen name="player_frame_margin_padding">8dp</dimen>
@@ -244,12 +245,12 @@
 
 
     <!--Download-->
-    <dimen name="download_item_height">97dp</dimen>
-    <dimen name="download_item_width">156dp</dimen>
+    <dimen name="download_item_height">77dp</dimen>
+    <dimen name="download_item_width">123dp</dimen>
 
 
     <!--Subscription-->
-    <dimen name="subscription_item_width">230dp</dimen>
+    <dimen name="subscription_item_height">50dp</dimen>
     <dimen name="subscription_voucher_height">40dp</dimen>
     <dimen name="subscription_voucher_width">175dp</dimen>
     <dimen name="right_arrow_icon_size">20dp</dimen>
@@ -271,5 +272,9 @@
     <!--setting-->
     <dimen name="setting_stroke_width">2dp</dimen>
     <dimen name="setting_batch_size">10dp</dimen>
+
+
+    <!--timer-->
+    <dimen name="single_bg_timer_width">35dp</dimen>
 
 </resources>

@@ -39,7 +39,6 @@ class AvatarPagerAdapter(
             view.avatarList.layoutManager = GridLayoutManager(view.context, columnNum)
             view.avatarList.itemAnimator = DefaultItemAnimator()
             view.avatarList.setHasFixedSize(true)
-            view.avatarList.setPadding(view.dpToPx(32),0,0,0)
             val adapter = GridAvatarsAdapter(position, avatarsModel.categoryAvatars, onClick)
             view.avatarList.adapter = adapter
             currentAvatar?.let { adapter.setCurrentAvatar(it) }

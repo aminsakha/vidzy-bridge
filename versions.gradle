@@ -38,6 +38,8 @@ versions.shaped_layout = "1.4.7"
 versions.ratingbar = "1.4.0"
 versions.lottie = "4.2.2"
 versions.emptyState = "1.2.0"
+versions.slider = "2.1.0"
+versions.indicator = "2.1.6"
 
 //Exo PLayer
 versions.exo_player = "2.15.1"
@@ -243,6 +245,10 @@ deps.logger = "com.orhanobut:logger:$versions.logger"
 
 //downloader
 deps.fetch = "androidx.tonyodev.fetch2rx:xfetch2rx:$versions.fetch"
+
+//slider
+deps.slider = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel:$versions.slider"
+deps.indicator = "me.relex:circleindicator:$versions.indicator"
 
 //test
 def test = [:]

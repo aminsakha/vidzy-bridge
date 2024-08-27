@@ -99,6 +99,13 @@ interface VideoApiService {
         @Query("name") name: String,
     ): GenericResponse<VideoItem>
 
+    @GET("api/product/search-film")
+    suspend fun searchFilm(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("name") name: String,
+    ): GenericResponse<VideoItem>
+
 
     /**
      * get free videos
@@ -165,8 +172,8 @@ interface VideoApiService {
 
     @UseGuestToken
     @NeedAuthentication
-    @GET("api/stream/registerHLS/v4")
-    suspend fun registerHlsVideoV4(
+    @GET("api/stream/registerHLS/v5")
+    suspend fun registerHlsVideoV5(
         @Query("entityId") entityId: Long,
         @Query("videoQuality") quality: String,
         @Query("marketType") marketType: String,
@@ -221,5 +228,18 @@ interface VideoApiService {
 
     @GET("api/content/getFilmBanners")
     suspend fun getFilmsBanners(): GenericResponse<FilmBannerItem>
+
+
+    /**
+     * watch time
+     */
+
+    @NeedAuthentication
+    @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
+    suspend fun saveWatchTime(
+        @Query("entityId") entityId: Long,
+        @Query("watchTime") watchTime: Long,
+        @Query("marketType") marketType: String,
+    ): GenericResponse<Boolean>
 
 }
