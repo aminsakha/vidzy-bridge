@@ -55,7 +55,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_moon_day" />
+            app:srcCompat="@drawable/ic_moon_unselected" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/ic_auto"
@@ -63,7 +63,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_sun_moon_day" />
+            app:srcCompat="@drawable/ic_auto_night_mode_unselected" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/ic_day"
@@ -71,10 +71,9 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_sun_day" />
+            app:srcCompat="@drawable/ic_sun_selected" />
 
     </LinearLayout>
-
 
     <com.gigamole.library.ShadowLayout
         android:id="@+id/btnNightModeActionParent"
@@ -119,37 +118,6 @@
                 app:text="حالت روز" />
 
         </LinearLayout>
-
-    </com.gigamole.library.ShadowLayout>
-
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/btnLoginActionParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:elevation="@dimen/cardview_default_elevation"
-        app:layout_constraintVertical_bias="0.9"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/btnNightModeActionParent"
-        app:layout_constraintStart_toStartOf="@+id/btnNightModeActionParent">
-
-        <FrameLayout
-            android:id="@+id/btnLoginAction"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:shadowColor="@color/black_transparent_25"
-            android:shadowDy="5"
-            android:shadowRadius="2">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
-
-            <TextView
-                android:id="@+id/btnLoginTextView"
-                style="@style/ButtonText"
-                android:text="@string/profile_page_save" />
-        </FrameLayout>
 
     </com.gigamole.library.ShadowLayout>
 

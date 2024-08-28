@@ -4,11 +4,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySettingBinding
-import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.SettingViewModel
@@ -92,44 +95,8 @@ class SettingActivity : BaseActivity() {
             setNightModeSelected(nightMode)
         }
 
-        viewModel.profileEmptyStateCause.observe(this) { state ->
-
-            when (state) {
-                EmptyStateCause.Internet -> showInternetError {
-//                        viewModel.getAvatarsFromServer()
-                }
-
-                EmptyStateCause.None -> hideNoData()
-                else -> showServerError {
-//                        viewModel.getAvatarsFromServer()
-                }
-            }
-            hideNoData()
-            viewModel.stopLoading()
-        }
-
-        viewModel.profileNoDataViewStateCause.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.Internet -> showInternetError {
-                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.getProfile()
-                }
-
-                EmptyStateCause.Server -> showServerError {
-                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.getProfile()
-                }
-
-                else -> hideNoData()
-            }
-        }
-
-        viewModel.closeProfileActivity.observe(this) { dismiss ->
-            if (dismiss) {
-                super.onBackPressed()
-            }
-        }
     }
+
 
     private fun setNightModeSelected(nightMode: String) {
         when (nightMode) {
@@ -137,18 +104,39 @@ class SettingActivity : BaseActivity() {
                 binding.btnNighMode.selected(true)
                 binding.btnDayMode.selected(false)
                 binding.btnAutoMode.selected(false)
+
+                binding.icNight.setImageResource(R.drawable.ic_moon_selected)
+                binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
+                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
+
+                YoYo.with(Techniques.SlideInUp).duration(1000).delay(0)
+                    .playOn(binding.icNight)
             }
 
             BaseViewModel.NightMode.DAY.name -> {
                 binding.btnNighMode.selected(false)
                 binding.btnDayMode.selected(true)
                 binding.btnAutoMode.selected(false)
+
+                binding.icNight.setImageResource(R.drawable.ic_moon_unselected)
+                binding.icDay.setImageResource(R.drawable.ic_sun_selected)
+                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
+
+                YoYo.with(Techniques.RotateIn).duration(1000).delay(0)
+                    .playOn(binding.icDay)
             }
 
             else -> {
                 binding.btnNighMode.selected(false)
                 binding.btnDayMode.selected(false)
                 binding.btnAutoMode.selected(true)
+
+                binding.icNight.setImageResource(R.drawable.ic_moon_unselected)
+                binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
+                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_selected)
+
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.icAuto)
             }
         }
     }
@@ -170,10 +158,10 @@ class SettingActivity : BaseActivity() {
             R.string.error_no_network,
             R.string.retry
         ) {
-//            binding.settingNoData.gone()
+            binding.settingNoData.gone()
             action()
         }
-//        binding.settingNoData.show()
+        binding.settingNoData.show()
     }
 
     private fun showServerError(action: () -> Unit) {
@@ -183,13 +171,13 @@ class SettingActivity : BaseActivity() {
             R.string.error_server_unknown,
             R.string.retry
         ) {
-//            binding.settingNoData.gone()
+            binding.settingNoData.gone()
             action()
         }
-//        binding.settingNoData.show()
+        binding.settingNoData.show()
     }
 
     private fun hideNoData() {
-//        binding.settingNoData.gone()
+        binding.settingNoData.gone()
     }
 }

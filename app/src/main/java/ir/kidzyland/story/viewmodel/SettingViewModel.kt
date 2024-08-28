@@ -8,13 +8,10 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.story.R
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,7 +29,7 @@ class SettingViewModel @Inject constructor(
 
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
     val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+//    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
     init {
@@ -87,40 +84,6 @@ class SettingViewModel @Inject constructor(
             return !TextUtils.isEmpty(profile!!.fullName)
         }
         return false
-    }
-
-    fun updateProfile() {
-        if (isLoading())
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result =
-                profileRepositoryUseCase.updateProfile(
-                    profile?.fullName!!,
-                    getUserAge(),
-                    getUserAvatar()
-                )) {
-                is Result.Success -> {
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.profile_updated_successfully)
-
-                    closeProfileActivity.value = true
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.Internet -> profileNoDataViewStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.ServerError -> profileNoDataViewStateCause.postValue(
-                            EmptyStateCause.Server
-                        )
-
-                        else -> handleError(result.error)
-                    }
-                }
-            }
-            stopLoading()
-        }
     }
 
     fun sendScreenViewEvent(activityName: String) {
