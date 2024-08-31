@@ -3,7 +3,6 @@ package ir.vidzy.app.view.activity
 import android.app.Activity
 import android.content.IntentFilter
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
@@ -12,16 +11,27 @@ import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityLoginBinding
 import ir.vidzy.app.helper.SMSReceiver
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.openAppPageInMarket
+import ir.vidzy.app.util.extension.orientationInitialization
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.LoginAboutFragment
+import ir.vidzy.app.view.fragment.LoginDependentUsersFragment
+import ir.vidzy.app.view.fragment.LoginEnterDataFragment
+import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
+import ir.vidzy.app.view.fragment.LoginPrivacyFragment
+import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_login.*
 
 
 @AndroidEntryPoint
@@ -30,17 +40,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private val viewModel: LoginViewModel by viewModels()
     private var smsReceiver: SMSReceiver? = null
 
+    private lateinit var binding: ActivityLoginBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = orientationInitialization()
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        setContentView(R.layout.activity_login)
-        viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
 
-        // just need to be called once!
-//        val appSign = AppSignatureHashHelper(this)
-//        Logger.e("App hash is : ${appSign.appSignatures[0]}")
+
     }
 
     override fun onResume() {
@@ -51,7 +62,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun initView() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        viewModel.sendOpenAppLoginModeEvent()
+
+        binding.toolBar.titleTextView.text =
+            resources.getText(R.string.layout_login_register_or_login)
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -59,44 +76,45 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        btnLoginAction.setTvFocusableChange()
-        btnLoginAction.setVidzyClickListener {
-            when {
-                viewModel.isEnterPhoneNumState() -> viewModel.apply {
-                    requestForOtpCode(mobileNumber)
-                }
+        /*        binding.btnLoginAction.setTvFocusableChange()
+                binding.btnLoginAction.setVidzyClickListener {
+                    when {
+                        viewModel.isEnterPhoneNumState() -> viewModel.apply {
+                            requestForOtpCode(mobileNumber)
+                        }
 
-                viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
-                viewModel.isDependentUsersState() -> {
-                    if (viewModel.canCreateNewUser()) {
-                        viewModel.showEnterUserData()
-                    } else
-                        this.message(message = R.string.max_dependent_user_count)
-                }
+                        viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
+                        viewModel.isDependentUsersState() -> {
+                            if (viewModel.canCreateNewUser()) {
+                                viewModel.showEnterUserData()
+                            } else
+                                this.message(message = R.string.max_dependent_user_count)
+                        }
 
-                else -> {
-                    viewModel.confirmOtp(this)
-                }
-            }
-        }
+                        else -> {
+                            viewModel.confirmOtp(this)
+                        }
+                    }
+                }*/
 
-        btnAbout.setTvFocusableChange()
-        btnAbout.setVidzyClickListener {
+
+        binding.btnAbout.setTvFocusableChange()
+        binding.btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
         }
 
-        btnPrivacy.setTvFocusableChange()
-        btnPrivacy.setVidzyClickListener {
+        binding.btnPrivacy.setTvFocusableChange()
+        binding.btnPrivacy.setVidzyClickListener {
             viewModel.showPrivacyPolicy()
         }
 
-        btnLoginClose.setTvFocusableChange()
-        btnLoginClose.setVidzyClickListener {
-            finish()
-        }
+        /*        binding.btnLoginClose.setTvFocusableChange()
+                binding.btnLoginClose.setVidzyClickListener {
+                    finish()
+                }*/
 
-        btnBack.setTvFocusableChange()
-        btnBack.setVidzyClickListener {
+        binding.toolBar.backButton.setTvFocusableChange()
+        binding.toolBar.backButton.setVidzyClickListener {
             onBackPressed()
         }
     }
@@ -125,32 +143,32 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 }
             }
 
-            if (viewModel.isEnterPhoneNumState()) {
-                btnAbout.show()
-                btnPrivacy.show()
-                btnLoginAction.show()
-            } else {
-                btnAbout.hide()
-                btnPrivacy.hide()
-            }
+            /*            if (viewModel.isEnterPhoneNumState()) {
+                            binding.btnAbout.show()
+                            binding.btnPrivacy.show()
+                            binding.btnLoginAction.show()
+                        } else {
+                            binding.btnAbout.hide()
+                            binding.btnPrivacy.hide()
+                        }*/
 
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
-                btnLoginAction.hide()
+//                binding.btnLoginAction.hide()
             } else {
-                btnLoginAction.show()
+//                binding.btnLoginAction.show()
             }
 
             if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
-                btnLoginAction.hide()
+//                binding.btnLoginAction.hide()
             }
 
         }
 
         viewModel.backPressedDisabled.observe(this) { disabled ->
-            if (disabled)
-                btnLoginClose.hide()
+/*            if (disabled)
+                binding.btnLoginClose.hide()
             else
-                btnLoginClose.show()
+                binding.btnLoginClose.show()*/
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -252,41 +270,45 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
      */
 
     private fun showEnterMobileFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        btnBack.gone()
-        showFragment(LoginEnterMobileFragment())
+        showSmallFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
-        btnLoginAction.text = getString(R.string.login_in_new_user)
-        btnBack.show()
-        showFragment(LoginDependentUsersFragment())
+
+        showSmallFragment(LoginDependentUsersFragment())
     }
 
     private fun showEnterUserDataFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        btnBack.show()
-        showFragment(LoginEnterDataFragment())
+        showLargeFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {
-        btnLoginAction.text = getString(R.string.login_confirm_button)
-        btnBack.show()
-        showFragment(LoginValidateCodeFragment())
+
+        showSmallFragment(LoginValidateCodeFragment())
     }
 
     private fun showAboutFragment() {
-        btnBack.show()
-        showFragment(LoginAboutFragment())
+        VidzyInformationActivity.showAboutUsActivity(this)
     }
 
     private fun showPrivacyFragment() {
-        btnBack.show()
-        showFragment(LoginPrivacyFragment())
+        VidzyInformationActivity.showPrivacyActivity(this)
     }
 
-    private fun showFragment(fragment: BaseFragment) {
+    private fun showSmallFragment(fragment: BaseFragment) {
+        binding.loginContentFrameParent.show()
+        binding.enterUserDataContentFrameParent.gone()
+        binding.btnAbout.show()
+        binding.btnPrivacy.show()
         showFragment(fragment, R.id.loginContentFrame, false)
+    }
+
+    private fun showLargeFragment(fragment: BaseFragment) {
+        binding.loginContentFrameParent.gone()
+        binding.enterUserDataContentFrameParent.show()
+        binding.btnAbout.gone()
+        binding.btnPrivacy.gone()
+        showFragment(fragment, R.id.enterUserDataContentFrame, false)
     }
 
 

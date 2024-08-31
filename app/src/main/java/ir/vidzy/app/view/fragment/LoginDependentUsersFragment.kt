@@ -7,9 +7,13 @@ import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.FragmentLoginDependentUsersBinding
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.message
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.DependentUsersAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.fragment_login_dependent_users.*
 
 class LoginDependentUsersFragment : BaseFragment() {
 
@@ -17,13 +21,16 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     private lateinit var viewModel: LoginViewModel
 
+    private lateinit var binding: FragmentLoginDependentUsersBinding
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
-        return inflater.inflate(R.layout.fragment_login_dependent_users, container, false)
+        binding = FragmentLoginDependentUsersBinding.inflate(layoutInflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -38,12 +45,25 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     private fun initView() {
         initDependentUserList()
+
+        binding.confirmMobileNumberButton.setVidzyClickListener {
+            if (viewModel.canCreateNewUser()) {
+                viewModel.showEnterUserData()
+            } else
+                requireActivity().message(message = R.string.max_dependent_user_count)
+        }
     }
 
     private fun initDependentUserList() {
-        dependentUsersList.layoutManager =
+        binding.dependentUsersList.layoutManager =
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
-        dependentUsersList.itemAnimator = null
+        binding.dependentUsersList.itemAnimator = null
+        viewModel.dependentUsers.value?.let {
+            if (it.size > 1)
+                binding.confirmMobileNumberButton.gone()
+            else
+                binding.confirmMobileNumberButton.show()
+        }
         val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
             DependentUsersAdapter(it) { dependentUser ->
                 viewModel.username = dependentUser.username
@@ -51,7 +71,7 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.loginTheChild(dependentUser)
             }
         }
-        dependentUsersList.adapter = dependentUsersAdapter
+        binding.dependentUsersList.adapter = dependentUsersAdapter
     }
 
 

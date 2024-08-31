@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -14,10 +16,16 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.GridVideoListActivity
+import ir.vidzy.app.view.activity.MainActivity
+import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SettingActivity
 import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
+import ir.vidzy.app.view.activity.SingleVideoActivity
+import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +41,20 @@ const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
+
+const val RQ_SPEECH_REC = 102
+
+const val ACTION_BUY_SUBSCRIPTION = "subscription"
+private const val ACTION_OPEN_FILM = "films"
+private const val ACTION_OPEN_SEASON = "episodes"
+private const val ACTION_OPEN_SERIAL = "seasons"
+private const val ACTION_EDIT_PROFILE = "profile"
+private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+
+private const val REDIRECT_URL_KEY = "redirectUrl"
+
+private const val TOAST_DELAY_TIME: Long = 1000
+private const val DEEPLINK_DOMAIN = "kidzy.land"
 
 
 /**
@@ -149,10 +171,28 @@ fun Activity.showKeyboard(view: View) {
     inputMethodManager.showSoftInput(view, 0)
 }
 
-fun Activity.hideKeyboard(view: View) {
+fun Activity.hideKeyboard(view: View?) {
     val inputMethodManager: InputMethodManager =
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
+    inputMethodManager.hideSoftInputFromWindow(view?.windowToken, 0)
+}
+
+fun Activity.askSpeechInput() {
+    if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        Toaster.message(this, "تشخیص صدا فعال نیست")
+    } else {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        i.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        )
+        i.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE, "fa"
+        )
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "اسم ویدیو رو بگو")
+
+        startActivityForResult(i, RQ_SPEECH_REC)
+    }
 }
 
 /**
@@ -172,6 +212,17 @@ fun Activity.getListsGridSize(): Int {
         DeviceSize.TABLET -> 4
         DeviceSize.PHONE_SMALL -> 2
         else -> 3
+    }
+}
+
+/**
+ * soft key
+ */
+
+fun Activity.closeSoftKey(){
+    this.currentFocus?.let { view ->
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 }
 
@@ -206,4 +257,99 @@ fun Activity.initializeUsageTimerLocker(
         finishAffinity()
     }
 
+}
+
+/**
+ * deep link
+ */
+
+fun Activity.handleDeepLink(
+    link: String,
+    dataUri: Uri? = null,
+    onBuyingSubscription: (uri: Uri) -> Unit
+) {
+    when {
+        link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+            var subscriptionId: Long? = null
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        subscriptionId = it.toLong()
+                    } catch (e: NumberFormatException) {
+                        Logger.e(e)
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    subscriptionId = it.toLong()
+                } catch (e: NumberFormatException) {
+                    Logger.e(e)
+                }
+            }
+
+            SubscriptionActivity.showSubscription(
+                this,
+                redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                selectedSubscriptionId = subscriptionId
+            )
+        }
+
+        link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+            dataUri?.let { onBuyingSubscription(it) }
+        }
+
+        link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        SingleVideoActivity.showVideo(this, it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    SingleVideoActivity.showVideo(this, it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
+            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+                ?.let {
+                    try {
+                        SerialActivity.showSerial(this, serialId = it.toLong())
+                    } catch (e: NumberFormatException) {
+                        finish()
+                    }
+                } ?: dataUri?.lastPathSegment?.let {
+                try {
+                    SerialActivity.showSerial(this, serialId = it.toLong())
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+        }
+
+        link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+            MainActivity.showProfilePage(this)
+        }
+    }
 }

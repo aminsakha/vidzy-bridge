@@ -94,26 +94,24 @@ internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
         name = name,
         description = description,
         price = price,
-        hasSubscription = hasSubscription,
         thumbnail = imageHash,
         ageRange = ageRange
     )
 }
 
-internal fun SeasonItem.toDomain(hasSubscription: Boolean): Season {
+internal fun SeasonItem.toDomain(): Season {
     return Season(
         postId = postId,
         entityId = entityId,
         name = name,
         description = description,
         price = price,
-        hasSubscription = hasSubscription,
         thumbnail = imageHash,
-        episodes = episodes?.map { it.toDomain(hasSubscription) }
+        episodes = episodes?.map { it.toDomain() }
     )
 }
 
-internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
+internal fun VideoItem.toDomain(): Video {
     val productType = when (cmsProductTypeUniqueId) {
         "serial" -> ProductType.Serial
         "season" -> ProductType.Season
@@ -127,7 +125,6 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
         name = name,
         description = description,
         price = price,
-        hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash, ageRange, publishYear, order, duration,
@@ -136,19 +133,27 @@ internal fun VideoItem.toDomain(hasSubscription: Boolean): Video {
     )
 }
 
-internal fun HomePageListItem.toDomain(hasSubscription: Boolean): VideoGroup {
+internal fun HomePageListItem.toDomain(): VideoGroup {
     return VideoGroup(
         title,
-        items = videos?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
+        items = videos?.map { it.toDomain() } ?: kotlin.run { arrayListOf() })
 }
 
-internal fun HomePageItem.toDomain(hasSubscription: Boolean): HomeGroup {
+internal fun HomePageItem.toDomain(): HomeGroup {
     return HomeGroup(
         title,
-        items = homeItems?.map { it.toDomain(hasSubscription) } ?: kotlin.run { arrayListOf() })
+        items = homeItems?.map { it.toDomain() } ?: kotlin.run { arrayListOf() },
+        type = when (englishTitle) {
+            "mainPageBanners" -> HomeProductType.Banners
+            "film_products" -> HomeProductType.Films
+            "serial_products" -> HomeProductType.Serials
+            "character_products" -> HomeProductType.Characters
+            else -> HomeProductType.Others
+        }
+    )
 }
 
-internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
+internal fun HomeItem.toDomain(): Home {
     var productType: ProductType = ProductType.Banner
     if (!cmsProductTypeUniqueId.isNullOrBlank()) {
         productType = when (cmsProductTypeUniqueId) {
@@ -166,7 +171,6 @@ internal fun HomeItem.toDomain(hasSubscription: Boolean): Home {
         name = name,
         description = description,
         price = price,
-        hasSubscription = hasSubscription,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash,
@@ -315,6 +319,14 @@ internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boole
     return UsageSubscriptionStatus(
         isCandidForPurchase && !isEndDialogShowedBefore,
         isCandidForReserve
+    )
+}
+
+internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
+    return PurchasedSubscription(
+        status = status,
+        remained = remained,
+        name = plan.name
     )
 }
 

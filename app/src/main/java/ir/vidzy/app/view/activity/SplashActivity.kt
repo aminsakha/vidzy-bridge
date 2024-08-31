@@ -1,21 +1,18 @@
 package ir.vidzy.app.view.activity
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivitySplashBinding
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.viewmodel.SplashViewModel
-import kotlinx.android.synthetic.main.activity_splash.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -24,9 +21,13 @@ class SplashActivity : BaseActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
 
+    private lateinit var binding: ActivitySplashBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_splash)
+        requestedOrientation = orientationInitialization()
+        binding = ActivitySplashBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         initViews()
     }
@@ -42,15 +43,15 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun initViews() {
-        txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
+        binding.txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
         lifecycleScope.launch {
             MusicManager.getInstance().playSplashSound(this@SplashActivity)
 
             delay(300)
-            YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
+            YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
 
-            delay(4000)
+            delay(6000)
             MusicManager.getInstance().stopSplashSound()
             startMainActivity()
         }

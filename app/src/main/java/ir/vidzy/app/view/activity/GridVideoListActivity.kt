@@ -7,36 +7,28 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityGridVideoListBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
-import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
-import kotlinx.android.synthetic.main.activity_grid_video_list.*
-import kotlinx.android.synthetic.main.activity_grid_video_list.btnBack
+
 
 @AndroidEntryPoint
 class GridVideoListActivity : BaseActivity() {
 
 
     companion object {
-        const val ACTIVITY_TYPE = "activity_type"
-        const val FAVOURITE_ACTIVITY_TYPE = "favourite_activity_type"
+        private const val ACTIVITY_TYPE = "activity_type"
         const val CHARACTER_DATA_ACTIVITY_TYPE = "character_data_activity_type"
-
+        const val SEASON_DATA_ACTIVITY_TYPE = "season_data_activity_type"
+        private const val EXTRA_SEASON_ID = "serial_id_extra"
+        private const val SEASON_TITLE = "title_extra"
         private const val CHARACTER_NAME = "character_name"
 
-        fun showFavouritesActivity(context: Context) {
-            val intent = Intent(context, GridVideoListActivity::class.java)
-            intent.putExtra(ACTIVITY_TYPE, FAVOURITE_ACTIVITY_TYPE)
-            context.startActivity(intent)
-        }
 
         fun showCharacterVideosActivity(
             context: Context,
@@ -47,55 +39,49 @@ class GridVideoListActivity : BaseActivity() {
             intent.putExtra(CHARACTER_NAME, characterName)
             context.startActivity(intent)
         }
+
+        fun showSeasonActivity(context: Context, seasonId: Long, title: String) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, SEASON_DATA_ACTIVITY_TYPE)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            intent.putExtra(SEASON_TITLE, title)
+            context.startActivity(intent)
+        }
+
+        fun showSeasonActivity(context: Context, seasonId: Long) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, SEASON_DATA_ACTIVITY_TYPE)
+            intent.putExtra(EXTRA_SEASON_ID, seasonId)
+            context.startActivity(intent)
+        }
     }
 
     private val viewModel: VideoGridListViewModel by viewModels()
 
+    private lateinit var binding: ActivityGridVideoListBinding
 
-    private var currentActivityType: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_grid_video_list)
+        requestedOrientation = orientationInitialization()
+        binding = ActivityGridVideoListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         handleActivityTypeIntent()
         initViews()
         initObservers()
-        viewModel.resetData()
     }
 
     private fun handleActivityTypeIntent() {
-        intent.getStringExtra(ACTIVITY_TYPE).let {
+        intent.getStringExtra(ACTIVITY_TYPE)?.let {
             viewModel.setActivityType(it!!)
-            currentActivityType = it
-            when (it) {
-                FAVOURITE_ACTIVITY_TYPE -> {
-                    pageTitle.text = resources.getString(R.string.favourites_title)
-                    // noData
-                    videosNoData.setData(
-                        R.drawable.ic_no_video,
-                        R.string.favourites_not_found_error
-                    )
-                }
-
-                CHARACTER_DATA_ACTIVITY_TYPE -> {
-                    intent.getStringExtra(CHARACTER_NAME).let { characterName ->
-                        viewModel.characterName = characterName!!
-                        pageTitle.text =
-                            getString(R.string.page_title_character_name, characterName)
-                    }
-                    videosNoData.setData(
-                        R.drawable.ic_no_video,
-                        R.string.video_list_not_found
-                    )
-                }
-            }
         }
     }
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(usageTimerLockView.renewalButton, usageTimerLockView.exitButton,
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             },
@@ -107,45 +93,84 @@ class GridVideoListActivity : BaseActivity() {
         viewModel.sendEventToFirebase()
 
         // search list
-        val rowCount = getListsGridSize()
+        val rowCount = if (isTablet(this)) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
-        videosList.layoutManager = layoutManager
-        videosList.itemAnimator = DefaultItemAnimator()
-        videosList.setHasFixedSize(true)
+        binding.videosList.layoutManager = layoutManager
+        binding.videosList.itemAnimator = DefaultItemAnimator()
+        binding.videosList.setHasFixedSize(true)
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
-        videosList.adapter = GridVideoListAdapter(itemWidth, arrayListOf(), onClick = { video ->
-            viewModel.sendClickOnVideo(video.title, video.type)
+            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_xTiny) - rowCount * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_normal
+            )) / rowCount
+        binding.videosList.adapter =
+            GridVideoListAdapter(
+                itemWidth,
+                arrayListOf(),
+                isSeasonAdapter = viewModel.isSeasonDataType(),
+                onClick = { video ->
+                    viewModel.sendClickOnVideo(video.title, video.type)
 
-            when {
-                video.isVideo() -> {
-                    SingleVideoActivity.showVideo(this, video)
-                }
+                    when {
+                        video.isVideo() -> {
+                            SingleVideoActivity.showVideo(this, video)
+                        }
 
-                video.isSeason() -> SeasonActivity.showSeason(this, video.entityId, video.title)
-                video.isSerial() -> SeasonActivity.showSerial(this, video.entityId, video.title)
-            }
-        })
-        videosList.addOnScrollListener(object :
+                        video.isSeason() -> {
+                            GridVideoListActivity.showSeasonActivity(
+                                this,
+                                video.entityId,
+                                video.title
+                            )
+                        }
+
+
+                        video.isSerial() -> SerialActivity.showSerial(this, video.entityId)
+                    }
+                })
+        binding.videosList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
                 viewModel.getVideoList()
             }
         })
 
-        btnBack.setTvFocusableChange()
-        btnBack.setVidzyClickListener {
+        binding.toolBar.backButton.setTvFocusableChange()
+        binding.toolBar.backButton.setVidzyClickListener {
             finish()
         }
     }
 
     private fun initObservers() {
 
+        viewModel.activityType.observe(this) { activityType ->
+            when (activityType) {
+
+                VideoGridListViewModel.ActivityType.CHARACTER_DATA -> {
+                    intent.getStringExtra(CHARACTER_NAME).let { characterName ->
+                        viewModel.characterName = characterName!!
+                        binding.toolBar.titleTextView.text =
+                            getString(R.string.page_title_character_name, characterName)
+                        viewModel.resetData()
+                    }
+                }
+
+                VideoGridListViewModel.ActivityType.SEASON_DATA -> {
+                    intent.getStringExtra(SEASON_TITLE).let { seasonName ->
+                        viewModel.seasonName = seasonName!!
+                        viewModel.seasonId = intent.getLongExtra(EXTRA_SEASON_ID, -1)
+                        binding.toolBar.titleTextView.text = seasonName
+                        viewModel.resetData()
+                    }
+                }
+            }
+
+        }
+
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
+                binding.usageTimerLockView.root.show()
             } else {
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.gone()
             }
         }
 
@@ -153,10 +178,7 @@ class GridVideoListActivity : BaseActivity() {
             DialogManager.showOfflineDialog(
                 this,
                 onDownloadsAction = {
-                    DownloadVideoActivity.showDownloadActivity(
-                        this,
-                        DownloadVideoActivity.State.OFFLINE_MODE
-                    )
+                    MainActivity.showDownloadPage(this)
                 },
                 onTryAgainAction = {
                     viewModel.getVideoList()
@@ -164,61 +186,31 @@ class GridVideoListActivity : BaseActivity() {
         }
 
         viewModel.loading.observe(this) { isLoading ->
-            videosLoading.changeState(isLoading)
+            binding.videosLoading.changeState(isLoading)
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (currentActivityType == FAVOURITE_ACTIVITY_TYPE && notLoggedIn) {
-                goToLoginActivity()
-                finish()
-            }
-
-        }
 
         viewModel.videosUpdated.observe(this) { videos ->
-            videosList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
+            binding.videosList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
         }
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
                 EmptyStateCause.None -> hideEmptyState()
-                EmptyStateCause.Data -> videosNoData.unFade()
+                EmptyStateCause.Data -> binding.videosNoData.unFade()
                 else -> showServerEmptyState()
             }
         }
     }
 
-
-    private fun goToLoginActivity() {
-        Toaster.mustLoginMessage(this, getString(R.string.error_not_login))
-        startActivity(Intent(this, LoginActivity::class.java))
-    }
-
     override fun onResume() {
         super.onResume()
 
-        videosList.adapter?.let {
-            (it as GridVideoListAdapter).clear()
-        }
-
-        viewModel.resetData()
     }
 
     private fun hideEmptyState() {
-        videoFullScreenNoData.hide()
+        binding.videoFullScreenNoData.hide()
     }
 
-    private fun showServerEmptyState() {
-        videoFullScreenNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getVideoList()
-            }
-        )
-        videoFullScreenNoData.show()
-    }
+    private fun showServerEmptyState() {}
 }

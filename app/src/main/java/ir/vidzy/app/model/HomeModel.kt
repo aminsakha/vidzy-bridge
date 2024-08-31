@@ -1,6 +1,7 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import kotlinx.android.parcel.Parcelize
 
@@ -17,7 +18,6 @@ data class HomeModel(
     val image: String?,
     var videoHash: String?,
     val price: Int,
-    var hasSubscription: Boolean,
     var isFaved: Boolean,
     val jsonAnimationHash: String?,
     val link: String?,
@@ -25,11 +25,9 @@ data class HomeModel(
     val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
+    val description:String?
 ) : Parcelable {
 
-    fun isPremium(): Boolean = price > 0
-
-    fun isLocked(): Boolean = isPremium() && !hasSubscription
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 
@@ -39,9 +37,25 @@ data class HomeModel(
 
 }
 
-data class HomeGroupModel(val title: String, val items: MutableList<HomeModel> , val type: ProductType  ){
+data class HomeGroupModel(
+    val title: String,
+    val items: MutableList<HomeModel>,
+    val type: HomeProductType
+) {
 
-    fun isBannerGroup() :Boolean = type == ProductType.Banner
+    fun isBannerGroup(): Boolean = type == HomeProductType.Banners
+
+    fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
+
+    fun isFilmOrSerialGroup(): Boolean =
+        type == HomeProductType.Films || type == HomeProductType.Serials
+
+    fun isFilmGroup() = type == HomeProductType.Films
+
+    fun isSerialGroup() = type == HomeProductType.Serials
+
+
 }
+
 
 class HomeErrorModel(val errorMessage: String, val errorCode: Int)

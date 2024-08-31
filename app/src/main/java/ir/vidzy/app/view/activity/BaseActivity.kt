@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
@@ -13,22 +14,14 @@ import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
-import ir.vidzy.app.viewmodel.CollectionViewModel
-import ir.vidzy.app.viewmodel.SettingViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.usageTimerLockView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import kotlin.system.exitProcess
 
 open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
@@ -269,13 +262,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSeason(this, seasonId = it.toLong())
+//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -285,13 +278,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-                        SeasonActivity.showSerial(this, serialId = it.toLong())
+                        SerialActivity.showSerial(this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -299,7 +292,7 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             }
 
             link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                ProfileActivity.showProfile(this)
+                MainActivity.showProfilePage(this)
             }
         }
     }

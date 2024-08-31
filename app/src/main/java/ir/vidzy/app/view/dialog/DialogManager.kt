@@ -5,7 +5,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 object DialogManager {
@@ -200,6 +201,65 @@ object DialogManager {
         )
     }
 
+    fun showFactorDialog(
+        context: Context,
+        subscriptionModel: SubscriptionModel,
+        onActionClick: () -> Unit,
+        onCloseClick: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            FactorDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
+            "showFactorDialog"
+        )
+    }
+
+    fun showProfileMoreOptions(
+        context: Context,
+        onSettingClick: () -> Unit,
+        onLogOutClick: () -> Unit,
+        onAboutUsClick: () -> Unit,
+        onPrivacyClick: () -> Unit,
+        onCloseClick: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ProfileMoreOptionDialog().setValues(
+                onSettingClick,
+                onLogOutClick,
+                onAboutUsClick,
+                onPrivacyClick,
+                onCloseClick
+            ),
+            "showProfileMoreOptions"
+        )
+    }
+
+    fun showUnFavDialog(
+        context: Context,
+        imageHash: String?,
+        onRemoveClick: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            UnFavDialog().setValues(imageHash, onRemoveClick),
+            "showUnFavDialog"
+        )
+    }
+
+    fun showLogOutDialog(
+        context: Context,
+        onActionClick: () -> Unit,
+        onRemoveClick: () -> Unit,
+    ) {
+        showDialogFragment(
+            context,
+            LogOutDialog().setValues(onActionClick, onRemoveClick),
+            "showLogOutDialog"
+        )
+    }
+
+
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,
@@ -213,18 +273,14 @@ object DialogManager {
 
     }
 
-    fun showEndEpisodeOrMovieFreemiumDialog(
+    fun showEndWatchTimeFreemiumDialog(
         context: Context,
-        finishedFreemiumStatus: SingleVideoViewModel.FinishedFreemiumState,
-        onActionClicked: () -> Unit,
         onBuyingSubscriptionClicked: () -> Unit,
         onCloseClicked: () -> Unit
     ) {
         showDialogFragment(
             context,
-            EndEpisodeOrMovieFreemiumDialog().setValues(
-                finishedFreemiumStatus,
-                onActionClicked,
+            EndWatchTimeFreemiumDialog().setValues(
                 onBuyingSubscriptionClicked,
                 onCloseClicked
             ), "EndEpisodeOrMovieFreemiumDialog"

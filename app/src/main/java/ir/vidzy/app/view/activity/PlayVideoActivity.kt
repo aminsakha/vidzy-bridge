@@ -1,0 +1,780 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.transition.ChangeBounds
+import android.transition.Transition
+import android.transition.TransitionManager
+import android.util.Log
+import android.view.View
+import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintSet
+import androidx.lifecycle.viewModelScope
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
+import com.google.android.exoplayer2.C
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.Player.Listener
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.source.hls.HlsMediaSource
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
+import com.google.android.exoplayer2.trackselection.MappingTrackSelector
+import com.google.android.exoplayer2.trackselection.TrackSelector
+import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
+import com.google.android.exoplayer2.upstream.DataSource
+import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityPlayVideoBinding
+import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.ExoHttpDataSource
+import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.PlayVideoViewModel
+import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
+import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
+import kotlinx.android.synthetic.main.player_control_view.view.exo_play
+import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
+import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
+import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
+import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
+import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
+import kotlinx.coroutines.launch
+import java.io.File
+
+@AndroidEntryPoint
+class PlayVideoActivity : BaseActivity(), Listener {
+
+
+    companion object {
+
+
+        private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
+
+        private const val EXTRA_VIDEO = "video_extra"
+        private const val EXTRA_VIDEO_ID = "video_extra_id"
+
+
+        fun showVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, PlayVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            context.startActivity(intent)
+        }
+
+        fun showVideo(context: Context, videoId: Long) {
+            val intent = Intent(context, PlayVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            context.startActivity(intent)
+        }
+    }
+
+
+    lateinit var binding: ActivityPlayVideoBinding
+
+    private val viewModel: PlayVideoViewModel by viewModels()
+
+    private var videoViewCornerSize = 35
+
+    private var isFullScreen = false
+    private var isFullScreenForFirstTime = false
+
+    //player
+    private var trackSelector: TrackSelector? = null
+    var videoPlayer: SimpleExoPlayer? = null
+    private var exoQuality: View? = null
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityPlayVideoBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        handleIntentData()
+        initViews()
+        initObservers()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        removeSystemUi(window)
+        MusicManager.getInstance().pauseMusic()
+        viewModel.resumeVideo()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this, {})
+        }
+    }
+
+    private fun initObservers() {
+
+        viewModel.adsActionLink.observe(this) { link ->
+            link?.let {
+                if (it.isNotEmpty()) {
+                    if (link.contains(DEEPLINK_DOMAIN)) {
+                        handleDeepLink(it, Uri.parse(it), {})
+                    } else {
+                        openUrlInBrowser(it)
+                    }
+                }
+            }
+        }
+
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                binding.playVideoLoading.show()
+            } else {
+                binding.playVideoLoading.gone()
+            }
+        }
+
+        viewModel.needRegisterAgain.observe(this) {
+            if (it) {
+                binding.registerAgainButton.show()
+                videoPlayer?.release()
+            } else
+                binding.registerAgainButton.gone()
+        }
+
+        viewModel.hlsControllerIsVisible.observe(this) {
+/*            if (it) {
+                binding.btnFullScreenToggle.show()
+                if (!viewModel.isAdVideo)
+                    binding.videoTitle.unFade()
+                binding.btnFullScreenToggle.unFade()
+                if (viewModel.isMyketType) {
+                    binding.btnInnerDownload.show()
+                    binding.btnInnerDownload.unFade()
+                }
+            } else {
+                binding.videoTitle.fade()
+                binding.btnFullScreenToggle.fade()
+                binding.btnInnerDownload.fade()
+            }*/
+        }
+
+        viewModel.videoIsLoading.observe(this) {
+/*            binding.videoLoading.changeState(it)
+            if (it) {
+                binding.btnVideoAction.hide()
+                binding.registerView.gone()
+                binding.transparentHolder.gone()
+                binding.playVideoButton.gone()
+            }*/
+        }
+
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                videoPlayer?.pause()
+            }
+        }
+
+        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+            if (!binding.exoPlayerView.isControllerVisible)
+                binding.exoPlayerView.showController()
+        }
+
+        viewModel.activeSkippAdsButton.observe(this) { isActive ->
+            if (isActive) {
+                changeAdsState(true, showActionLinkButton = true, isSkippable = true)
+            }
+        }
+
+        viewModel.remainedSkippTime.observe(this) { remainedSkippTime ->
+            Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
+            if (remainedSkippTime < 1) {
+                // todo active skippable icon and change its text
+                binding.apply {
+                    changeAdsClickableState(true)
+                    skipTextView.text = "رد کردن تبلیغ"
+                }
+            } else {
+                binding.apply {
+                    skipTextView.text = "$remainedSkippTime ثانیه "
+                    changeAdsClickableState(false)
+
+                }
+
+            }
+        }
+
+        viewModel.newVideoIsReady.observe(this) { newVideoIsReady ->
+            if (newVideoIsReady) {
+                binding.actionLinkTextView.text = resources.getString(R.string.single_ads_text)
+
+                changeAdsClickableState(false)
+            }
+        }
+
+        viewModel.offlineVideo.observe(this) { videoModel ->
+
+            changeAdsState(
+                hasAdVideo = false,
+                showActionLinkButton = false,
+                isSkippable = true
+            )
+            exoQuality?.gone()
+
+
+            val file = File(this.filesDir.path)
+
+
+            videoPlayer = SimpleExoPlayer.Builder(this).build()
+
+            val mediaItem: MediaItem =
+                MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
+            videoPlayer!!.setMediaItem(mediaItem)
+            videoPlayer!!.prepare()
+
+            binding.exoPlayerView!!.clipToOutline = true
+            binding.exoPlayerView.controllerAutoShow = true
+            binding.exoPlayerView.useController = true
+
+            videoPlayer!!.playWhenReady = true
+            binding.exoPlayerView.player = videoPlayer
+            binding.exoPlayerView.keepScreenOn = true
+            videoPlayer!!.addListener(this)
+
+
+        }
+
+        viewModel.needWatchingPremiumService.observe(this) {
+            if (it) {
+                videoPlayer?.release()
+                DialogManager.showEndWatchTimeFreemiumDialog(
+                    this,
+                    onBuyingSubscriptionClicked = {
+                        SubscriptionActivity.showSubscription(
+                            this,
+                            BuildConfig.PAYMENT_REDIRECT_URL
+                        )
+                    },
+                    onCloseClicked = {
+                        finish()
+                    })
+            }
+        }
+
+        viewModel.needRegisterPremiumService.observe(this) {
+            if (it) {
+                videoPlayer?.release()
+                DialogManager.showEndWatchTimeFreemiumDialog(
+                    this,
+                    onBuyingSubscriptionClicked = {
+                        SubscriptionActivity.showSubscription(
+                            this,
+                            BuildConfig.PAYMENT_REDIRECT_URL
+                        )
+                    },
+                    onCloseClicked = {
+                        finish()
+                    })
+            }
+        }
+
+        viewModel.hlsStream.observe(this) { stream ->
+
+            stream?.link?.let { link ->
+
+                changeAdsState(
+                    viewModel.isAdVideo,
+                    stream.advertisement?.actionLink != null,
+                    stream.advertisement?.isSkippable,
+                    adsHash = viewModel.getVideoImage(),
+                    actionImageHash = stream.advertisement?.imageHash
+                )
+
+                videoPlayer?.release()
+                val playLink = if (viewModel.isAdVideo) stream.advertisement?.link else link
+
+                // Create a data source factory.
+                val headersMap: MutableMap<String, String> = HashMap()
+                headersMap["Authorization"] = "Bearer ${stream.userToken}"
+                val dataSourceFactory: DataSource.Factory =
+                    ExoHttpDataSource.Factory(viewModel.tokenRefresher)
+                        .setDefaultRequestProperties(headersMap)
+
+                // Create a HLS media source pointing to a playlist uri.
+                val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(playLink!!))
+
+
+                Logger.d("hlsPlayerTest", "this is  :  $this")
+
+                // Create a player instance.
+                Logger.d("hlsPlayerTest", "trackSelector is initialized ")
+                trackSelector = DefaultTrackSelector(this)
+                if (!viewModel.isAdVideo) {
+                    (trackSelector as DefaultTrackSelector).parameters =
+                        (trackSelector as DefaultTrackSelector).buildUponParameters()
+                            .setForceLowestBitrate(true).build()
+                }
+
+                videoPlayer = SimpleExoPlayer.Builder(this)
+                    .setTrackSelector(trackSelector as DefaultTrackSelector).build()
+
+
+                viewModel.hlsVideoPlayer = videoPlayer
+
+                // Set the media source to be played.
+                videoPlayer!!.setMediaSource(hlsMediaSource)
+
+                videoPlayer!!.addListener(this)
+
+
+                // Prepare the player.
+                videoPlayer!!.playWhenReady = true
+
+                videoPlayer!!.prepare()
+                binding.exoPlayerView.player = videoPlayer
+                viewModel.stopLoading()
+
+
+                /*                currentPosition?.let {
+                                    videoPlayer?.seekTo(it)
+                                }
+                                currentPosition = null*/
+
+
+            }
+
+        }
+
+        viewModel.video.observe(this) {
+            setVideo(it)
+        }
+
+        viewModel.fullscreenStateChanged.observe(this) {
+            if (it) {
+                animateVideoToFullscreenAndBack()
+            }
+
+        }
+
+    }
+
+    private fun initViews() {
+
+
+        initializeControllerViewsForTv()
+
+
+        binding.exoPlayerView.controllerAutoShow = false
+        binding.exoPlayerView.controllerShowTimeoutMs = 3000
+        binding.exoPlayerView.clipToOutline = true
+        binding.exoPlayerView.useController = true
+
+        videoPlayer?.addListener(this)
+
+        binding.exoPlayerView.setControllerVisibilityListener { visibility ->
+            viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+            if (visibility == View.VISIBLE) {
+                binding.actionLinkButton.setMargins(
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
+                )
+                binding.skippButton.setMargins(
+                    0,
+                    0,
+                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt()
+                )
+
+            }
+            viewModel.apply {
+                if (isAdVideo)
+                    changeAdsState(
+                        visibility == View.VISIBLE,
+                        videoStream.advertisement?.actionLink != null,
+                        videoStream.advertisement?.isSkippable
+                    )
+            }
+        }
+
+
+        binding.registerAgainButton.setVidzyClickListener {
+            viewModel.apply {
+                registerVideo(videoModel.entityId)
+            }
+        }
+
+
+        exoQuality?.setOnClickListener {
+            initPopupQuality()
+        }
+
+
+        binding.exoPlayerView
+
+        changeAdsClickableState(false)
+        binding.skippButton.setVidzyClickListener {
+            viewModel.apply {
+                if (isVideoStreamInitialized && isAdVideo && videoStream.advertisement != null && videoStream.advertisement!!.isSkippable) {
+                    viewModel.sendClickOnSkippIcon(videoStream.advertisement!!.videoHash)
+                    videoPlayer?.release()
+                    startLoading()
+                    viewModelScope.launch {
+                        //                        delay(1000)
+                        isAdVideo = false
+                    }
+
+                    hlsStream.value = videoStream
+                }
+            }
+        }
+
+        binding.actionLinkButton.setVidzyClickListener {
+            viewModel.apply {
+                adsActionLink.value = hlsStream.value?.advertisement?.actionLink
+                viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
+            }
+        }
+
+    }
+
+
+    private fun handleIntentData() {
+
+        // get game data from intent
+        intent?.extras?.apply {
+
+            if (containsKey(EXTRA_VIDEO)) {
+                setVideo(getParcelable(EXTRA_VIDEO))
+            } else if (containsKey(EXTRA_VIDEO_ID)) {
+                viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
+            }
+
+        }
+
+        // check for payment or deep link data
+        intent?.data?.apply {
+            handleDeepLink(this.toString(), this, {})
+        }
+    }
+
+    private fun setVideo(video: VideoModel?) {
+        video?.let {
+            viewModel.videoModel = video
+            viewModel.getVideoImage()?.let { image ->
+                binding.videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
+                binding.videoImage.show()
+            }
+
+            if (video.videoHash == null)
+                Log.d("javad", "videoHash is null   :  ")
+
+
+//            binding.playerViewHolder.gone()
+            isFullScreenForFirstTime = false
+//            binding.videoTitle.unFade()
+            viewModel.apply { setVideo(videoModel) }
+
+        }
+    }
+
+
+    private fun initializeControllerViewsForTv() {
+        exoQuality = findViewById(R.id.exo_quality)
+        binding.exoPlayerView.exo_rew.setTvFocusableChange()
+        binding.exoPlayerView.exo_shuffle.setTvFocusableChange()
+        binding.exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
+        binding.exoPlayerView.exo_play.setTvFocusableChange()
+        binding.exoPlayerView.exo_pause.setTvFocusableChange()
+        binding.exoPlayerView.exo_ffwd.setTvFocusableChange()
+
+        if (exoQuality != null) {
+            exoQuality?.setTvFocusableChange()
+            exoQuality?.show()
+        }
+
+    }
+
+    private fun changeAdsClickableState(isClickable: Boolean) {
+        binding.skippButton.isEnabled = isClickable
+        binding.skippButton.isFocusable = isClickable
+    }
+
+    private fun initPopupQuality() {
+        val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
+        var videoRenderer: Int? = null
+
+        if (mappedTrackInfo == null) return else exoQuality?.visibility =
+            View.VISIBLE
+
+        for (i in 0 until mappedTrackInfo.rendererCount) {
+            if (isVideoRenderer(mappedTrackInfo, i)) {
+                videoRenderer = i
+            }
+        }
+
+        if (videoRenderer == null) {
+            exoQuality?.visibility = View.GONE
+            return
+        }
+
+        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
+            this, resources.getString(R.string.video_qualitySelector),
+            trackSelector as DefaultTrackSelector, videoRenderer
+        )
+        trackSelectionDialogBuilder.setTrackNameProvider {
+            // Override function getTrackName
+            it.height.toString()
+        }
+        val trackDialog = trackSelectionDialogBuilder.build()
+        trackDialog.show()
+
+    }
+
+    private fun shakeSkipButton() {
+        try {
+            YoYo.with(Techniques.SlideInLeft).duration(200).playOn(binding.actionLinkButton)
+            YoYo.with(Techniques.SlideInLeft).duration(200).playOn(binding.skippButton)
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun changeAdsState(
+        hasAdVideo: Boolean,
+        showActionLinkButton: Boolean,
+        isSkippable: Boolean?,
+        adsHash: String? = "",
+        actionImageHash: String? = ""
+    ) {
+        if (hasAdVideo) {
+            binding.exoPlayerView.controllerShowTimeoutMs = 0
+            binding.exoPlayerView.controllerHideOnTouch = false
+            if (!binding.exoPlayerView.isControllerVisible)
+                binding.exoPlayerView.showController()
+
+            if (adsHash!!.isNotEmpty())
+                binding.imageViewSkip.loadImageWithRoundedCorners(
+                    adsHash,
+                    resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius),
+                    RoundedCornersTransformations.CornerType.RIGHT
+                )
+
+            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
+            binding.exoPlayerView.playerHolder.gone()
+            binding.exoPlayerView.exo_progress.hideScrubber(false)
+//            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
+            binding.lockController.show()
+            binding.skippButton.show()
+            shakeSkipButton()
+            if (showActionLinkButton) {
+                binding.actionLinkButton.show()
+
+                binding.actionLinkTextView.text = viewModel.hlsStream.value?.let { stream ->
+                    stream.advertisement?.tittle?.let {
+                        it.ifEmpty {
+                            resources.getString(R.string.single_action_link)
+                        }
+                    } ?: kotlin.run {
+                        resources.getString(R.string.single_action_link)
+
+                    }
+                }
+                actionImageHash?.let {
+                    if (it.isNotEmpty()) {
+                        binding.imageViewAction.show()
+                        binding.imageViewAction.loadImageWithRoundedCorners(
+                            it,
+                            resources.getDimensionPixelOffset(R.dimen.skip_button_corner_radius)
+                        )
+                    } else {
+                        binding.imageViewAction.gone()
+                    }
+                }
+            }
+        } else {
+            binding.exoPlayerView.controllerHideOnTouch = true
+            binding.exoPlayerView.controllerShowTimeoutMs = 2000
+            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
+            binding.exoPlayerView.exo_progress.showScrubber()
+            binding.actionLinkButton.gone()
+            binding.skippButton.gone()
+            binding.exoPlayerView.playerHolder.show()
+            binding.lockController.gone()
+        }
+    }
+
+
+    private fun isVideoRenderer(
+        mappedTrackInfo: MappingTrackSelector.MappedTrackInfo,
+        rendererIndex: Int
+    ): Boolean {
+        val trackGroupArray = mappedTrackInfo.getTrackGroups(rendererIndex)
+        if (trackGroupArray.length == 0) {
+            return false
+        }
+        val trackType = mappedTrackInfo.getRendererType(rendererIndex)
+        return C.TRACK_TYPE_VIDEO == trackType
+    }
+
+    private fun animateVideoToFullscreenAndBack() {
+        val constraint1 = ConstraintSet()
+        constraint1.clone(this, R.layout.activity_play_video)
+        val constraint2 = ConstraintSet()
+        constraint2.clone(this, R.layout.activity_play_video_full)
+
+        val transition: Transition = ChangeBounds()
+        transition.addListener(object : Transition.TransitionListener {
+            override fun onTransitionStart(transition: Transition?) {
+                removeSystemUi(window)
+            }
+
+            override fun onTransitionEnd(transition: Transition?) {
+                if (isFullScreen) {
+                    isFullScreenForFirstTime = true
+
+                } else {
+
+                }
+            }
+
+            override fun onTransitionCancel(transition: Transition?) {
+                // it is not used
+            }
+
+            override fun onTransitionPause(transition: Transition?) {
+                // it is not used
+            }
+
+            override fun onTransitionResume(transition: Transition?) {
+                // it is not used
+            }
+        })
+        TransitionManager.beginDelayedTransition(binding.root, transition)
+        val constraint = if (isFullScreen) constraint1 else constraint2
+        constraint.applyTo(binding.root)
+        isFullScreen = !isFullScreen
+    }
+
+    override fun onBackPressed() {
+
+        if (isFullScreen) {
+            animateVideoToFullscreenAndBack()
+        } else {
+            super.onBackPressed()
+        }
+
+
+    }
+
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
+            setVideo(viewModel.videoModel)
+        }
+    }
+
+
+    override fun onPlayerError(error: PlaybackException) {
+        super.onPlayerError(error)
+
+        Log.d(
+            "onPlayerError",
+            "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
+        )
+        error.message?.let {
+            Toaster.error(this, message = it, isFullScreen = false)
+        }
+
+        if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
+            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
+//            currentPosition = videoPlayer?.currentPosition
+            viewModel.apply {
+                viewModel.registerVideo(videoModel.entityId, true)
+            }
+        }
+    }
+
+    override fun onPlayerErrorChanged(error: PlaybackException?) {
+        super.onPlayerErrorChanged(error)
+    }
+
+    override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int
+    ) {
+        super.onPositionDiscontinuity(oldPosition, newPosition, reason)
+        Log.d(
+            "playertest",
+            "onPositionDiscontinuity : oldPosition = ${oldPosition.positionMs} and newPosition = ${newPosition.positionMs}"
+        )
+    }
+
+    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+        super.onPlayerStateChanged(playWhenReady, playbackState)
+        Log.d("playertest", "onPlayerStateChanged : player duration is : ${videoPlayer?.duration}")
+        Log.d("playertest", "onPlayerStateChanged : playbackState is : $playbackState")
+
+        viewModel.apply {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> startLoading()
+                Player.STATE_READY -> stopLoading()
+                Player.STATE_ENDED -> stopLoading()
+                Player.STATE_IDLE -> stopLoading()
+            }
+        }
+
+        if (playbackState == Player.STATE_READY)
+            viewModel.halfDurationOfVideo = videoPlayer?.duration?.div(1000)?.div(2)
+
+    }
+
+    override fun onPlaybackStateChanged(playbackState: Int) {
+        super.onPlaybackStateChanged(playbackState)
+
+        when (playbackState) {
+            Player.STATE_READY -> {
+                viewModel.apply {
+                    if (isAdVideo) {
+                        setSkippTimer()
+                    }
+
+                }
+            }
+
+            Player.STATE_ENDED -> {
+                videoPlayer?.pause()
+                viewModel.getNextVideo(
+                    this
+                )
+            }
+        }
+        Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
+
+
+    }
+
+    override fun onDestroy() {
+        videoPlayer?.release()
+        videoPlayer = null
+        super.onDestroy()
+    }
+}

@@ -1,7 +1,15 @@
 package ir.vidzy.app.view.activity
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
+import android.speech.RecognizerIntent
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -10,18 +18,34 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityCollectionBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.CharactersAdapter
+import ir.vidzy.app.util.extension.GlideApp
+import ir.vidzy.app.util.extension.RQ_SPEECH_REC
+import ir.vidzy.app.util.extension.askSpeechInput
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.closeSoftKey
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.giveMarketRate
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.orientationInitialization
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.CollectionViewModel
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.exitButton
-import kotlinx.android.synthetic.main.activity_base_timer_is_finished.view.renewalButton
-import kotlinx.android.synthetic.main.activity_collection.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,9 +54,21 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class CollectionActivity : BaseActivity() {
 
+
+    companion object {
+
+        fun showCollectionActivity(context: Context) {
+            context.startActivity(Intent(context, CollectionActivity::class.java))
+        }
+
+    }
+
     private val viewModel: CollectionViewModel by viewModels()
 
-    private lateinit var collectionAdapter: CollectionListAdapter
+    private lateinit var binding: ActivityCollectionBinding
+
+    private var collectionAdapter: CollectionListAdapter? = null
+    private var searchedAdapter: CollectionListAdapter? = null
 
     private var selectedAgeRange: AgeRange = AgeRange.NONE
     private val collectionItems: ArrayList<SerialModel> = arrayListOf()
@@ -45,7 +81,9 @@ class CollectionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_collection)
+        requestedOrientation = orientationInitialization()
+        binding = ActivityCollectionBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         initViews()
         initObservers()
@@ -54,14 +92,8 @@ class CollectionActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        Logger.d("tst", "onResume collection")
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        Logger.d("tst", "onPause collection")
-
+        closeSoftKey()
+        removeSystemUi(window)
     }
 
     override fun onTrimMemory(level: Int) {
@@ -75,17 +107,10 @@ class CollectionActivity : BaseActivity() {
 
     override fun onBackPressed() {
 
-        if (selectedAgeRange!=AgeRange.NONE){
+        if (selectedAgeRange != AgeRange.NONE) {
             selectedAgeRange = AgeRange.NONE
-            collectionAdapter.clear()
-            collectionAdapter.addAll(collectionItems)
-            imageAgaRange_2_5.background = getDrawable(R.color.transparent)
-            imageAgaRange_6_9.background = getDrawable(R.color.transparent)
-            imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
-            changeCollectionListTopMargin(false)
-            triangle_10.gone()
-            triangle_2.gone()
-            triangle_6.gone()
+            collectionAdapter?.clear()
+            collectionAdapter?.addAll(collectionItems)
             return
         }
 
@@ -96,8 +121,8 @@ class CollectionActivity : BaseActivity() {
     private fun initViews() {
 
         initializeUsageTimerLocker(
-            usageTimerLockView.renewalButton,
-            usageTimerLockView.exitButton,
+            binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
             }, onExitClick = {
@@ -105,123 +130,142 @@ class CollectionActivity : BaseActivity() {
             })
 
         viewModel.enterCollectionActivity()
-        val rowCount = 5
+        val rowCount = if (isTablet(this)) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
-        collectionList.layoutManager = layoutManager
-        collectionList.itemAnimator = DefaultItemAnimator()
-        collectionList.setHasFixedSize(true)
+        binding.collectionList.layoutManager = layoutManager
+        binding.collectionList.itemAnimator = DefaultItemAnimator()
+        binding.collectionList.setHasFixedSize(true)
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
 
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                SeasonActivity.showSerial(this, serialId = serial.id, serial.name)
+                SerialActivity.showSerial(this, serialId = serial.id, serial.name)
             }, this)
 
-        val bannerWidth =
-            (windowManager.defaultDisplay.width - 3 * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny)) - 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_xNormal
-            ) - 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / 2.8
-        val bannerHeight = bannerWidth / 3
+        searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+            SerialActivity.showSerial(this, serialId = serial.id, serial.name)
+        }, this)
 
-        bannerPic_6_9.layoutParams.height = bannerHeight.toInt()
-        bannerPic_2_5.layoutParams.height = bannerHeight.toInt()
-        bannerPic_10_plus.layoutParams.height = bannerHeight.toInt()
+        binding.collectionList.adapter = collectionAdapter
 
-        collectionList.adapter = collectionAdapter
-
-        collectionList.addOnScrollListener(object :
+        binding.collectionList.addOnScrollListener(object :
             EndlessRecyclerViewScrollListener(layoutManager) {
             override fun onLoadMore() {
-                viewModel.getAllSerials()
+                if (viewModel.pageState.value == CollectionViewModel.PageState.SERIALS)
+                    viewModel.getAllSerials()
             }
         })
 
-        btnBack.setTvFocusableChange()
-        btnBack.setVidzyClickListener {
+        binding.btnBack.setTvFocusableChange()
+        binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }
 
-        // buttons
-        ageRangeHolder_2_5.setTvFocusableChange()
-        ageRangeHolder_2_5.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_2_5) {
-                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_2_5")
-                var list: ArrayList<SerialModel>? = arrayListOf()
+        binding.searchBox.voiceSearchIcon.setVidzyClickListener {
+            hideKeyboard(binding.searchBox.searchVideoEditText)
+            askSpeechInput()
 
-                for (item in collectionItems)
-                    if (item.ageRange in 2..5)
-                        list!!.add(item)
+        }
 
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
-                selectedAgeRange = AgeRange.AGE_2_5
-                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_2_5)
-                ageRangeHolder_10_plus.background =
-                    getDrawable(R.drawable.bg_age_range_icon_white)
-                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
+        binding.searchBox.searchVideoIcon.setVidzyClickListener {
+            viewModel.searchButtonMode.value?.let {
+                when (it) {
+                    CollectionViewModel.SearchButtonMode.SEARCH_READY -> {
+                        searchForTheWord()
+                    }
+
+                    CollectionViewModel.SearchButtonMode.CLEAR_READY -> {
+                        binding.searchBox.searchVideoEditText.hint = "جست  و جو کن"
+                        binding.searchBox.searchVideoEditText.text?.clear()
+                        binding.collectionList.adapter = collectionAdapter
+                        binding.collectionList.show()
+                        viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+
+                    }
+                }
             }
         }
 
-        ageRangeHolder_10_plus.setTvFocusableChange()
-        ageRangeHolder_10_plus.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
-                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_10_PLUS")
-                var list: ArrayList<SerialModel>? = arrayListOf()
+        binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus)
+                binding.searchBox.searchVideoEditText.showSoftKey(this)
+        }
 
-                for (item in collectionItems)
-                    if (item.ageRange >= 10)
-                        list!!.add(item)
+        binding.searchBox.searchVideoEditText.setOnEditorActionListener(object :
+            TextView.OnEditorActionListener {
+            override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    hideKeyboard(binding.searchBox?.searchVideoEditText)
+                    searchForTheWord()
+                    return true
+                }
+                return false
+            }
+        })
 
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
-                selectedAgeRange = AgeRange.AGE_10_PLUS
-                ageRangeHolder_10_plus.background = getDrawable(R.drawable.bg_age_range_10_plus)
-                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
-                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                ageRangeHolder_10_plus.background =
-                    getDrawable(R.drawable.bg_age_range_icon_white)
+        binding.searchBox.searchVideoEditText.setOnKeyListener({ view, keyCode, keyEvent ->
+            if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.action == KeyEvent.ACTION_UP) {
+                //do something.
+                searchForTheWord()
+                true
+            } else false
+        })
+
+
+        binding.searchBox.clearTextIcon.setVidzyClickListener {
+            binding.searchBox.searchVideoEditText.hint = "جست  و جو کن"
+            binding.searchBox.searchVideoEditText.text?.clear()
+            binding.collectionList.adapter = collectionAdapter
+            binding.collectionList.layoutManager = RtlGridLayoutManager(this, rowCount)
+            binding.collectionList.show()
+            viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
+            viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+        }
+
+        binding.searchBox.searchVideoEditText.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                if (!s.isNullOrEmpty()) {
+                    if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED) {
+                        viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+                    }
+                }
+            }
+
+        })
+
+
+        viewModel.searchButtonMode.observe(this) {
+            when (it) {
+                CollectionViewModel.SearchButtonMode.CLEAR_READY -> {
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.clearTextIcon.show()
+                }
+
+                CollectionViewModel.SearchButtonMode.SEARCH_READY -> {
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
+                        binding.searchBox.clearTextIcon.gone()
+                    else
+                        binding.searchBox.clearTextIcon.show()
+                }
             }
         }
 
-        ageRangeHolder_6_9.setTvFocusableChange()
-        ageRangeHolder_6_9.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_6_9) {
-                viewModel.clickCollectionAgeRangeNotBannerEvent("AGE_6_9")
-                var list: ArrayList<SerialModel>? = arrayListOf()
 
-                for (item in collectionItems)
-                    if (item.ageRange in 6..9)
-                        list!!.add(item)
-
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
-                selectedAgeRange = AgeRange.AGE_6_9
-                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_6_9)
-                ageRangeHolder_10_plus.background =
-                    getDrawable(R.drawable.bg_age_range_icon_white)
-                ageRangeHolder_2_5.background = getDrawable(R.drawable.bg_age_range_icon_white)
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                ageRangeHolder_6_9.background = getDrawable(R.drawable.bg_age_range_icon_white)
-            }
-        }
-
-
-        // banners
-        bannerAgeRangeHolder_2_5.setTvFocusableChange()
-        bannerAgeRangeHolder_2_5.setVidzyClickListener {
+        // age ranges
+        binding.bannerAgeRangeHolder25.setTvFocusableChange()
+        binding.bannerAgeRangeHolder25.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_2_5")
                 var list: ArrayList<SerialModel>? = arrayListOf()
@@ -230,28 +274,26 @@ class CollectionActivity : BaseActivity() {
                     if (item.ageRange in 2..5)
                         list!!.add(item)
 
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(list)
                 selectedAgeRange = AgeRange.AGE_2_5
-                changeCollectionListTopMargin(true)
-                imageAgaRange_2_5.background = getDrawable(R.drawable.bg_banner_age_range)
-                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
-                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
-                triangle_10.gone()
-                triangle_2.show()
-                triangle_6.gone()
+                binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_yellow)
+                binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.primary_color_purple_500))
             } else {
-                changeCollectionListTopMargin(false)
                 selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
-                triangle_2.gone()
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(collectionItems)
+                binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
+                binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
             }
+            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
+            (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
         }
 
-        bannerAgeRangeHolder_6_9.setTvFocusableChange()
-        bannerAgeRangeHolder_6_9.setVidzyClickListener {
+        binding.bannerAgeRangeHolder69.setTvFocusableChange()
+        binding.bannerAgeRangeHolder69.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_6_9")
                 var list: ArrayList<SerialModel>? = arrayListOf()
@@ -260,28 +302,26 @@ class CollectionActivity : BaseActivity() {
                     if (item.ageRange in 6..9)
                         list!!.add(item)
 
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(list)
                 selectedAgeRange = AgeRange.AGE_6_9
-                changeCollectionListTopMargin(true)
-                imageAgaRange_6_9.background = getDrawable(R.drawable.bg_banner_age_range)
-                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
-                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
-                triangle_10.gone()
-                triangle_6.show()
-                triangle_2.gone()
+                binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_yellow)
+                binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.primary_color_purple_500))
             } else {
                 selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
-                changeCollectionListTopMargin(false)
-                triangle_6.gone()
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(collectionItems)
+                binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
+                binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
             }
+            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
+            (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
         }
 
-        bannerAgeRangeHolder_10_plus.setTvFocusableChange()
-        bannerAgeRangeHolder_10_plus.setVidzyClickListener {
+        binding.bannerAgeRangeHolder10Plus.setTvFocusableChange()
+        binding.bannerAgeRangeHolder10Plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_10_PLUS")
                 var list: ArrayList<SerialModel>? = arrayListOf()
@@ -290,28 +330,27 @@ class CollectionActivity : BaseActivity() {
                     if (item.ageRange >= 10)
                         list!!.add(item)
 
-                collectionAdapter.clear()
-                collectionAdapter.addAll(list)
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(list)
                 selectedAgeRange = AgeRange.AGE_10_PLUS
-                changeCollectionListTopMargin(true)
-                imageAgaRange_10_plus.background = getDrawable(R.drawable.bg_banner_age_range)
-                imageAgaRange_2_5.background = getDrawable(R.color.transparent)
-                imageAgaRange_6_9.background = getDrawable(R.color.transparent)
-                triangle_6.gone()
-                triangle_10.show()
-                triangle_2.gone()
+                binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_yellow)
+                (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.primary_color_purple_500))
             } else {
-                changeCollectionListTopMargin(false)
                 selectedAgeRange = AgeRange.NONE
-                collectionAdapter.clear()
-                collectionAdapter.addAll(collectionItems)
-                imageAgaRange_10_plus.background = getDrawable(R.color.transparent)
-                triangle_10.gone()
+                collectionAdapter?.clear()
+                collectionAdapter?.addAll(collectionItems)
+                binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
+                (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
             }
+
+            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
         }
 
 
-        collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding.collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 super.onScrolled(recyclerView, dx, dy)
@@ -322,36 +361,27 @@ class CollectionActivity : BaseActivity() {
                 }
             }
         })
-
-        val characterLayoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
-        charactersList.layoutManager = characterLayoutManager
-        charactersList.itemAnimator = DefaultItemAnimator()
-        charactersList.setHasFixedSize(true)
-        charactersList.adapter = CharactersAdapter(mutableListOf(), onClick = { character ->
-            // got to character page
-            GridVideoListActivity.showCharacterVideosActivity(this, character.title)
-        })
-
-        charactersList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-
-                if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                    //send event to firebase
-                    viewModel.sendCharactersScreenEndListEvent()
-                }
-            }
-        })
     }
 
     private fun initObservers() {
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
-                usageTimerLockView.show()
+                binding.usageTimerLockView.root.show()
             } else {
-                usageTimerLockView.gone()
+                binding.usageTimerLockView.root.gone()
+            }
+        }
+
+        viewModel.updatedSearchedSerials.observe(this) { serials ->
+            if (serials.isNotEmpty()) {
+                binding.collectionList.adapter = searchedAdapter
+                binding.collectionList.adapter.let {
+                    (it as CollectionListAdapter).addAll(serials)
+                }
+            } else {
+                binding.collectionList.gone()
+                Toaster.error(this, "نتیجه ای یافت نشد. ")
             }
         }
 
@@ -374,10 +404,7 @@ class CollectionActivity : BaseActivity() {
                 DialogManager.showOfflineDialog(
                     this,
                     onDownloadsAction = {
-                        DownloadVideoActivity.showDownloadActivity(
-                            this,
-                            DownloadVideoActivity.State.OFFLINE_MODE
-                        )
+                        MainActivity.showDownloadPage(this)
                     },
                     onTryAgainAction = {
                         viewModel.getAllSerials()
@@ -385,7 +412,7 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.loading.observe(this) { isLoading ->
-            collectionLoading.changeState(isLoading)
+            binding.collectionLoading.changeState(isLoading)
         }
 
         viewModel.serialsUpdated.observe(this) { videos ->
@@ -395,7 +422,7 @@ class CollectionActivity : BaseActivity() {
                 isAgeRangeInitialized = true
             }
             if (selectedAgeRange == AgeRange.NONE)
-                collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
+                binding.collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
             else {
                 var list: ArrayList<SerialModel>? = arrayListOf()
                 when (selectedAgeRange) {
@@ -418,20 +445,7 @@ class CollectionActivity : BaseActivity() {
                     }
                 }
 
-                collectionAdapter.addAll(list)
-            }
-
-        }
-
-        viewModel.charactersUpdated.observe(this) { characters ->
-            charactersList.adapter?.let { (it as CharactersAdapter).addAll(characters) }
-        }
-
-        viewModel.hasAnyCharacter.observe(this) {
-            if (!it) {
-                charactersList.visibility = View.GONE
-            } else {
-                charactersList.visibility = View.VISIBLE
+                collectionAdapter?.addAll(list)
             }
 
         }
@@ -444,25 +458,24 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                collectionNoData.unFade()
+                binding.collectionNoData.unFade()
             } else {
-                collectionNoData.fade()
+                binding.collectionNoData.fade()
             }
         }
     }
 
-    private fun changeCollectionListTopMargin(remove: Boolean) {
-        if (remove) {
-            collectionList.setMargins(topMarginPx = 0)
-        } else {
-            collectionList.setMargins(
-                topMarginPx = resources.getDimension(R.dimen.margin_padding_normal).toInt()
-            )
+    private fun searchForTheWord(searchType: String = "keyboard") {
+        binding.searchBox.searchVideoEditText.text.toString().let { word ->
+            searchedAdapter?.clear()
+            removeSystemUi(window)
+            closeSoftKey()
+            viewModel.searchTheWord(word, searchType)
         }
     }
 
     private fun showNoInternetEmptyState() {
-        collectionNoData.setData(
+        binding.collectionNoData.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
             R.string.retry, backClickListener = {
@@ -472,15 +485,15 @@ class CollectionActivity : BaseActivity() {
                 viewModel.getAllSerials()
             }
         )
-        collectionNoData.show()
+        binding.collectionNoData.show()
     }
 
     private fun hideEmptyState() {
-        collectionNoData.hide()
+        binding.collectionNoData.hide()
     }
 
     private fun showServerEmptyState() {
-        collectionNoData.setData(
+        binding.collectionNoData.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry, backClickListener = {
@@ -490,7 +503,7 @@ class CollectionActivity : BaseActivity() {
                 viewModel.getAllSerials()
             })
 
-        collectionNoData.show()
+        binding.collectionNoData.show()
     }
 
     private fun initializeBannerUi() {
@@ -498,9 +511,9 @@ class CollectionActivity : BaseActivity() {
         lifecycleScope.launch(Dispatchers.Main) {
             try {
                 delay(300)
-                appBarLayout.setExpanded(false)
+                binding.appBarLayout.setExpanded(false)
                 delay(700)
-                appBarLayout.setExpanded(true)
+                binding.appBarLayout.setExpanded(true)
 
             } catch (e: Exception) {
                 e.message?.let {
@@ -511,24 +524,33 @@ class CollectionActivity : BaseActivity() {
 
         if (!isBannerTypeUI) {
             viewModel.enterCollectionActivityNotBanner()
-            bannerAgeRangeHolder_2_5.gone()
-            bannerAgeRangeHolder_6_9.gone()
-            bannerAgeRangeHolder_10_plus.gone()
-            ageRangeHolder_2_5.show()
-            ageRangeHolder_6_9.show()
-            ageRangeHolder_10_plus.show()
+            binding.bannerAgeRangeHolder25.gone()
+            binding.bannerAgeRangeHolder69.gone()
+            binding.bannerAgeRangeHolder10Plus.gone()
         } else {
             viewModel.enterCollectionActivityBanner()
-            ageRangeHolder_2_5.gone()
-            ageRangeHolder_6_9.gone()
-            ageRangeHolder_10_plus.gone()
-            bannerAgeRangeHolder_2_5.show()
-            bannerAgeRangeHolder_6_9.show()
-            bannerAgeRangeHolder_10_plus.show()
+            binding.bannerAgeRangeHolder25.show()
+            binding.bannerAgeRangeHolder69.show()
+            binding.bannerAgeRangeHolder10Plus.show()
         }
     }
 
-    enum class AgeRange {
+    private enum class AgeRange {
         AGE_2_5, AGE_6_9, AGE_10_PLUS, NONE
+    }
+
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+
+        if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
+            val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            res?.get(0).toString()
+            res?.get(0)?.let {
+                binding.searchBox.searchVideoEditText.setText(it)
+                viewModel.searchTheWord(it, "voice")
+            }
+        }
     }
 }

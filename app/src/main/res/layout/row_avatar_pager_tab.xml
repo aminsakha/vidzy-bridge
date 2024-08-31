@@ -4,13 +4,6 @@
     android:layout_width="@dimen/edit_profile_avatar_tab_height"
     android:layout_height="@dimen/edit_profile_avatar_tab_height">
 
-    <View
-        android:id="@+id/selectedTab"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0"
-        android:background="@drawable/bg_avatar_selected_tab"/>
-
     <ImageView
         android:id="@+id/avatar"
         android:layout_width="match_parent"

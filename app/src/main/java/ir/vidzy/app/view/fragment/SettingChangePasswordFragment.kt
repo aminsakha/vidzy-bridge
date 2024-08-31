@@ -1,11 +1,15 @@
 package ir.vidzy.app.view.fragment
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.widget.TextView.OnEditorActionListener
 import androidx.lifecycle.ViewModelProvider
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -50,6 +54,39 @@ class SettingChangePasswordFragment : BaseFragment() {
     }
 
     private fun initView() {
+
+        binding.passwordEditText.setOnEditorActionListener(OnEditorActionListener { v, keyCode, event ->
+            if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
+                // hide virtual keyboard
+                val imm =
+                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(binding.passwordEditText.getWindowToken(), 0)
+                return@OnEditorActionListener true
+            }
+            false
+        })
+
+        binding.previousPasswordEditText.setOnEditorActionListener(OnEditorActionListener { v, keyCode, event ->
+            if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
+                // hide virtual keyboard
+                val imm =
+                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(binding.previousPasswordEditText.getWindowToken(), 0)
+                return@OnEditorActionListener true
+            }
+            false
+        })
+
+        binding.confirmPasswordEditText.setOnEditorActionListener(OnEditorActionListener { v, keyCode, event ->
+            if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
+                // hide virtual keyboard
+                val imm =
+                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(binding.confirmPasswordEditText.getWindowToken(), 0)
+                return@OnEditorActionListener true
+            }
+            false
+        })
 
         if (viewModel.isSetPassword()) {
             binding.previousPasswordEditText.show()

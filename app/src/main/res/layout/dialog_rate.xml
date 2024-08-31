@@ -11,29 +11,35 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Fit" />
+        style="@style/GuideLine.LeftVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Fit" />
+        style="@style/GuideLine.RightVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Fit" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".25" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Fit" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".85" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:scaleType="fitXY"
-        app:srcCompat="@drawable/bg_rate_dialog"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline"/>
+        app:layout_constraintTop_toTopOf="@+id/topGuideline"
+        app:srcCompat="@drawable/bg_dialog_white" />
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -48,15 +54,15 @@
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnClose"
-            style="@style/ImageButton"
+            style="@style/ImageButton.Small"
             android:padding="@dimen/margin_padding_tiny"
-            app:ib_icon="@drawable/ic_close"
+            app:ib_icon="@drawable/ic_close_purple"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/dialogTitle"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
@@ -69,54 +75,54 @@
             android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/btnClose" />
 
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/margin_padding_xxxLarge"
-            android:layout_marginRight="@dimen/margin_padding_xxxLarge"
-            android:fontFamily="@font/pelak"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
             android:gravity="center"
             android:orientation="vertical"
             android:text="@string/dialog_rate_description"
-            android:textColor="@color/white"
-            android:textSize="@dimen/text_size_small"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle" />
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:padding="@dimen/margin_padding_xSmall"
             android:src="@drawable/bg_dialog_rate_image"
-            app:layout_constraintBottom_toTopOf="@id/dontShowCheckBox"
+            app:layout_constraintBottom_toTopOf="@+id/btnAction"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/dialogDescription" />
+            app:layout_constraintTop_toBottomOf="@+id/dontShowCheckBox" />
 
         <androidx.appcompat.widget.AppCompatCheckBox
             android:id="@+id/dontShowCheckBox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:buttonTint="@color/primary_color_purple_500"
             android:minWidth="0dp"
             android:minHeight="0dp"
-            android:layout_marginBottom="@dimen/margin_padding_tiny"
-            android:buttonTint="@color/green_500"
-            app:layout_constraintBottom_toTopOf="@+id/btnRememberMe"
-            app:layout_constraintRight_toRightOf="@+id/btnRememberMe" />
+            app:layout_constraintRight_toRightOf="@+id/dialogDescription"
+            app:layout_constraintTop_toBottomOf="@+id/dialogDescription" />
 
         <TextView
+            style="@style/Text.Purple"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginRight="@dimen/margin_padding_tiny"
-            android:fontFamily="@font/pelak_bold"
             android:text="@string/dialog_rate_dont_show"
-            android:textColor="@color/white"
             android:textSize="@dimen/text_size_small"
             app:layout_constraintBottom_toBottomOf="@+id/dontShowCheckBox"
             app:layout_constraintRight_toLeftOf="@+id/dontShowCheckBox"
@@ -124,25 +130,31 @@
 
         <TextView
             android:id="@+id/btnRememberMe"
-            style="@style/Button.Primary.NoData"
+            style="@style/Button.PrimaryLight"
+            android:layout_width="0dp"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:text="@string/dialog_remember_me_btn"
             android:textSize="@dimen/text_size_dialog"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toRightOf="@+id/btnAction"
-            app:layout_constraintRight_toRightOf="parent" />
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/btnAction" />
 
 
         <TextView
             android:id="@+id/btnAction"
-            style="@style/Button.Primary.NoData"
+            style="@style/Button.Primary"
+            android:layout_width="0dp"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:fontFamily="@font/pelak_bold"
             android:text="@string/dialog_action_go_btn"
             android:textSize="@dimen/text_size_dialog"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@+id/btnRememberMe" />
+            app:layout_constraintLeft_toRightOf="@+id/btnRememberMe"
+            app:layout_constraintRight_toRightOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

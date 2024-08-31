@@ -1,51 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
-        <import type="android.view.View"/>
+        <import type="android.view.View" />
 
         <variable
             name="viewModel"
             type="ir.vidzy.app.viewmodel.LoginViewModel" />
     </data>
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/otpParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fitsSystemWindows="true"
-        android:gravity="center"
-        android:animateLayoutChanges="true"
-        android:orientation="vertical">
+        android:animateLayoutChanges="true">
+
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.4" />
 
         <TextView
             android:id="@+id/txtViewEnterCode"
             style="@style/LoginTitle"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_small"
             android:focusable="true"
-            android:text="@string/login_validate_code_description" />
+            android:text="@string/login_validate_code_description"
+            app:layout_constraintBottom_toTopOf="@id/otpDescription"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
 
         <TextView
-            style="@style/Text.White"
+            android:id="@+id/otpDescription"
+            style="@style/Text.Purple"
             android:layout_marginTop="@dimen/margin_padding_small"
-            android:text="@{String.format(@string/login_validate_code_sent_to, viewModel.mobileNumber)}" />
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:text="@{String.format(@string/login_validate_code_sent_to, viewModel.mobileNumber)}"
+            app:layout_constraintBottom_toTopOf="@id/otpCodeView"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
 
         <com.mukesh.OtpView
             android:id="@+id/otpCodeView"
             style="@style/LoginOtpView"
-            android:text="@={viewModel.otpCode}" />
+            android:text="@={viewModel.otpCode}"
+            android:paddingRight="@dimen/margin_padding_tiny"
+            android:paddingLeft="@dimen/margin_padding_tiny"
+            app:layout_constraintBottom_toBottomOf="@id/guideLine"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/guideLine" />
 
         <TextView
             android:id="@+id/optCodeTimer"
-            style="@style/Text.Secondary"
+            style="@style/Text.Purple"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_small"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
-            android:textSize="@dimen/text_size_normal" />
+            android:textSize="@dimen/text_size_normal"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/otpCodeView" />
 
         <TextView
             android:id="@+id/btnSendCodeAgain"
-            style="@style/Button"
+            style="@style/Text.Purple.Bold"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_small"
             android:onClick="@{() -> viewModel.requestForOtpCode(viewModel.mobileNumber)}"
-            android:text="@string/login_validate_send_code_again"/>
+            android:text="@string/login_validate_send_code_again"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/optCodeTimer" />
 
-    </LinearLayout>
+
+        <TextView
+            android:id="@+id/confirmButton"
+            style="@style/Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:elevation="5dp"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:paddingTop="@dimen/margin_padding_xTiny"
+            android:paddingRight="@dimen/margin_padding_small"
+            android:paddingBottom="@dimen/margin_padding_xTiny"
+            android:text="@string/dialog_update_profile_confirm_button"
+            android:textSize="@dimen/text_size_xNormal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

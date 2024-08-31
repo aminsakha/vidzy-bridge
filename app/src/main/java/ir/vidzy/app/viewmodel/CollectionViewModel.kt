@@ -1,21 +1,22 @@
 package ir.vidzy.app.viewmodel
 
-import android.util.Log
+import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import ir.vidzy.domain.usecase.RateRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
@@ -23,8 +24,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val eventManager: EventManager,
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
     private val rateRepositoryUseCase: RateRepositoryUseCase,
 
     ) : BaseViewModel() {
@@ -37,22 +38,45 @@ class CollectionViewModel @Inject constructor(
     private val itemsSize = 50
 
     private var canSendCollectionListEvent = true
-    private var canSendCharactersListEvent = true
 
-    private val characters: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
-    val charactersUpdated: MutableLiveData<MutableList<CharacterModel>> = MutableLiveData()
-    val hasAnyCharacter: MutableLiveData<Boolean> = MutableLiveData()
-    private var characterPageNum = 0
-    private var hasMoreCharacters = true
-    private val characterItemsSize = 50
 
     val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
+
+
+    //search
+    private var searchKeyword: String = ""
+    private var pageNumSearch = 1
+    private var hasMoreSearchedVideos = true
+
+    enum class SearchButtonMode {
+        SEARCH_READY,
+        CLEAR_READY
+    }
+
+    enum class PageState {
+        SEARCHED, SERIALS
+    }
+
+    val pageState: MutableLiveData<PageState> = MutableLiveData()
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+    private val searchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val updatedSearchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
 
 
 
     init {
         resetData()
         isUserAllowedToRate()
+        changePageState(PageState.SERIALS)
+        changeSearchButtonState(SearchButtonMode.SEARCH_READY)
+    }
+
+    fun changePageState(pageState: PageState) {
+        this.pageState.value = pageState
+    }
+
+    fun changeSearchButtonState(buttonState: SearchButtonMode) {
+        this.searchButtonMode.value = buttonState
     }
 
 
@@ -63,51 +87,8 @@ class CollectionViewModel @Inject constructor(
         serialPageNum = 1
         hasMoreSerials = true
 
-        characters.value = arrayListOf()
-        charactersUpdated.value = arrayListOf()
-        hasAnyCharacter.value = false
-        characterPageNum = 1
-        hasMoreCharacters = true
-
         getAllSerials()
 
-        getAllCharacters()
-    }
-
-    private fun getAllCharacters() {
-
-        if (!hasMoreCharacters)
-            return
-
-        viewModelScope.launch {
-            when (val response = characterRepositoryUseCase.getCollectionCharacter(
-                page = characterPageNum,
-                characterItemsSize
-            )) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        handleNoCharacters()
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-
-                        if (result.size < characterItemsSize)
-                            hasMoreCharacters = false
-
-                        hasAnyCharacter.value = true
-                        characters.value?.addAll(result)
-                        charactersUpdated.value = result.toMutableList()
-                        characterPageNum += 1
-                    }
-                }
-                is Result.Error -> {
-                    Logger.d("Error in getting All Characters")
-                }
-            }
-        }
-    }
-
-    private fun handleNoCharacters() {
-        hasAnyCharacter.value = false
     }
 
     fun getAllSerials() {
@@ -155,6 +136,70 @@ class CollectionViewModel @Inject constructor(
         }
     }
 
+    fun searchTheWord(keyword: String, searchType: String) {
+        if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
+        }
+
+        when (searchType) {
+            "keyboard" -> {
+//                sendClickOnSearchBoxSearchPage(keyword)
+                Logger.d("searchButtonMode", "SEARCH_READY: ")
+            }
+
+            "voice" -> {
+//                sendVoiceSearchKeyWord(keyword)
+                Logger.d("searchButtonMode", "VOICE_READY: ")
+            }
+        }
+
+        searchSerials(keyword)
+    }
+
+    private fun searchSerials(keyword: String) {
+        changePageState(PageState.SEARCHED)
+
+
+        if (!hasMoreSearchedVideos)
+            return
+
+        startLoading()
+        viewModelScope.launch {
+            when (val response =
+                serialRepositoryUseCase.searchSerial(page = pageNumSearch, keyword)
+                    .also {
+                        stopLoading()
+                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                    }) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreSearchedVideos = false
+                        updatedSearchedSerials.value = arrayListOf()
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        searchedSerials.value?.addAll(result)
+                        updatedSearchedSerials.value = result.toMutableList()
+//                        pageNumSearch += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    when (response.error) {
+                        is Error.NotFound -> {
+                            // show noData
+                            updatedSearchedSerials.value = arrayListOf()
+
+                        }
+
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Firebase events
      */
@@ -185,14 +230,6 @@ class CollectionViewModel @Inject constructor(
             canSendCollectionListEvent = false
         }
     }
-
-    fun sendCharactersScreenEndListEvent() {
-        if (canSendCharactersListEvent) {
-            eventManager.charactersListEndList()
-            canSendCharactersListEvent = false
-        }
-    }
-
     /**
      * Rate
      */

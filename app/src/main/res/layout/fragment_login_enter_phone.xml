@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout>
+<layout xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -8,23 +8,31 @@
             type="ir.vidzy.app.viewmodel.LoginViewModel" />
     </data>
 
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/parent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="@dimen/margin_padding_xxxLarge"
-        android:gravity="center"
         android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:orientation="vertical">
+        android:focusableInTouchMode="true">
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/verticalGuideLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintGuide_percent=".5"
+            android:orientation="horizontal"
+            />
 
 
         <TextView
             android:id="@+id/txtPhoneTitle"
             style="@style/LoginTitle"
             android:shadowColor="@color/shadow"
-            android:shadowDy="5"
-            android:shadowRadius="2"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/edtLoginMobileNum"
             android:text="@string/login_enter_mobile_title" />
 
 
@@ -33,6 +41,11 @@
             android:id="@+id/edtLoginMobileNum"
             style="@style/EditText.Mobile"
             android:focusable="true"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/verticalGuideLine"
+            app:layout_constraintTop_toTopOf="@id/verticalGuideLine"
+            android:background="@drawable/bg_enter_number_edit_text"
             android:focusableInTouchMode="true"
             android:focusedByDefault="true"
             android:layout_width="@dimen/login_mobile_field_width"
@@ -40,6 +53,25 @@
             android:hint="@string/login_mobile_number_hint"
             android:text="@={viewModel.mobileNumber}" />
 
-    </LinearLayout>
+        <TextView
+            android:id="@+id/confirmMobileNumberButton"
+            style="@style/Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:paddingTop="@dimen/margin_padding_xTiny"
+            android:paddingRight="@dimen/margin_padding_small"
+            android:paddingBottom="@dimen/margin_padding_xTiny"
+            android:text="@string/login_confirm_button"
+            android:textSize="@dimen/text_size_xNormal"
+            android:elevation="5dp"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </layout>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle" >
 
-    <solid android:color="@color/edit_profile_age_selected"/>
-    <stroke android:color="@color/white"
-        android:width="1.5dp"/>
+    <solid android:color="@color/primary_color_purple_500" />
+    <corners android:radius="@dimen/button_corner_radius"/>
+
 
 </shape>

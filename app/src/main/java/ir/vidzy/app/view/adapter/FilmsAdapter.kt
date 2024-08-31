@@ -44,12 +44,6 @@ class FilmsAdapter(
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()
 
-            film.duration?.let {
-                binding.durationTextView.text = "$it دقیقه "
-            } ?: kotlin.run {
-                binding.durationTextView.gone()
-            }
-
             binding.nameTextView.setSelected(true)
 
             binding.executePendingBindings()

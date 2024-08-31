@@ -31,6 +31,8 @@ interface IVideoRepository {
 
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
+    suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>>
+
     suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
 
     suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
@@ -69,5 +71,11 @@ interface IVideoRepository {
     suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>>
 
     fun getAllowedWatchTimeFilm(): String?
+
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchTime: Long,
+        marketType: String
+    ): Result<Boolean>
 
 }

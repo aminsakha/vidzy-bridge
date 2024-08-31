@@ -6,40 +6,46 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:background="@color/dialog_back_color"
     tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog.Fit" />
+        style="@style/GuideLine.LeftVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog.Fit" />
+        style="@style/GuideLine.RightVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Fit" />
+        style="@style/GuideLine.TopVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Fit" />
+        style="@style/GuideLine.BottomVertical" />
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_download_dialog"
-        android:padding="@dimen/dialog_stroke_width"
+        android:background="@drawable/bg_dialog_white"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
         app:layout_constraintTop_toTopOf="@+id/topGuideline">
 
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnClose"
+            style="@style/ImageButton.Small"
+            android:padding="@dimen/margin_padding_tiny"
+            app:ib_icon="@drawable/ic_close_purple"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <TextView
             android:id="@+id/dialogTitle"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
@@ -52,50 +58,103 @@
             android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/btnClose" />
 
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_dialog"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginRight="@dimen/margin_padding_dialog"
             android:fontFamily="@font/pelak"
             android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:text="@string/dialog_download_description_text"
-            android:textColor="@color/white"
             android:textSize="@dimen/text_size_dialog"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
-
             />
 
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/bg_download_dialog"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dialogDescription"
+            app:layout_constraintBottom_toTopOf="@id/btnAction"/>
 
-        <TextView
+
+        <!--action button -->
+        <View
             android:id="@+id/btnAction"
-            style="@style/Button.Primary.NoData"
-            android:text="@string/dialog_download_downloads"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
-            android:textSize="@dimen/text_size_dialog"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/nodata_button_height"
+            android:background="@drawable/bg_button_purple"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
             app:layout_constraintLeft_toRightOf="@+id/btnTryAgain"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/dialogDescription" />
-
+            app:layout_constraintBottom_toBottomOf="@id/promotionContent"/>
 
         <TextView
+            android:id="@+id/downloadTextView"
+            style="@style/Text.White.Bold"
+            android:text="@string/dialog_download_downloads"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintRight_toRightOf="@id/btnAction"
+            app:layout_constraintTop_toTopOf="@id/btnAction"
+            app:layout_constraintBottom_toBottomOf="@id/btnAction"
+            app:layout_constraintLeft_toRightOf="@id/downloadImageView"/>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/downloadImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/ic_download"
+            app:layout_constraintLeft_toLeftOf="@id/btnAction"
+            app:layout_constraintTop_toTopOf="@id/btnAction"
+            app:layout_constraintBottom_toBottomOf="@id/btnAction"
+            app:layout_constraintRight_toLeftOf="@id/downloadTextView"/>
+
+        <!--try again button -->
+        <View
             android:id="@+id/btnTryAgain"
-            style="@style/Button.Primary.NoData"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/nodata_button_height"
+            android:background="@drawable/bg_button_purple_light"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            app:layout_constraintRight_toLeftOf="@id/btnAction"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/promotionContent"/>
+
+        <TextView
+            android:id="@+id/tryAgainTextView"
+            style="@style/Text.White.Bold"
             android:fontFamily="@font/pelak_bold"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
             android:text="@string/dialog_download_try_again"
             android:textSize="@dimen/text_size_dialog"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@+id/btnAction"
-            app:layout_constraintTop_toBottomOf="@+id/dialogDescription" />
+            app:layout_constraintRight_toRightOf="@id/btnTryAgain"
+            app:layout_constraintTop_toTopOf="@id/btnAction"
+            app:layout_constraintLeft_toRightOf="@id/tryAgainImageView"
+            app:layout_constraintBottom_toBottomOf="@id/btnAction"/>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/tryAgainImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/ic_try_again_light_purple"
+            app:layout_constraintLeft_toLeftOf="@id/btnTryAgain"
+            app:layout_constraintTop_toTopOf="@id/btnAction"
+            app:layout_constraintBottom_toBottomOf="@id/btnAction"
+            app:layout_constraintRight_toLeftOf="@id/tryAgainTextView"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

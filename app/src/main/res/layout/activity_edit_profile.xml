@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".view.activity.EditProfileActivity">
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_background"
+        android:scaleType="centerCrop" />
+
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        android:paddingBottom="@dimen/margin_padding_normal"
+        app:layout_constraintBottom_toTopOf="@id/saveChangeButton"
+        android:fillViewport="true">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <include
+                android:id="@+id/toolBar"
+                layout="@layout/toolbar_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/userAvatarGuideLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent=".15" />
+
+            <!--  User  Avatar-->
+            <com.gigamole.library.ShadowLayout
+                android:id="@+id/userAvatarParent"
+                style="@style/ShadowLayout.Bottom.Wrap"
+                android:elevation="12dp"
+                app:layout_constraintBottom_toBottomOf="@id/userAvatarGuideLine"
+                app:layout_constraintEnd_toEndOf="@id/userInformationHolder"
+                app:layout_constraintStart_toStartOf="@id/userInformationHolder"
+                app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine">
+
+                <ImageView
+                    android:id="@+id/userAvatar"
+                    android:layout_width="@dimen/edit_profile_avatar_size"
+                    android:layout_height="@dimen/edit_profile_avatar_size"
+                    android:layout_margin="@dimen/margin_padding_xTiny"
+                    android:src="@mipmap/ic_default_avatar" />
+            </com.gigamole.library.ShadowLayout>
+
+
+            <!--name title-->
+            <TextView
+                android:id="@+id/txtNameTitle"
+                style="@style/Text.Purple"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:elevation="2dp"
+                android:text="@string/dialog_update_profile_name_title"
+                android:textSize="@dimen/text_size_xNormal"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
+
+            <!--username-->
+            <EditText
+                android:id="@+id/edtUsername"
+                style="@style/EditText.Purple"
+                android:layout_width="0dp"
+                android:layout_marginLeft="@dimen/margin_padding_large"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_large"
+                android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                android:elevation="2dp"
+                android:maxLength="@integer/username_limit"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/txtNameTitle"
+                app:layout_constraintWidth_percent=".5" />
+
+            <View
+                android:id="@+id/userInformationVerticalGuideLine"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_marginTop="@dimen/margin_padding_xNormal"
+                app:layout_constraintTop_toBottomOf="@id/edtUsername" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/userInformationHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginLeft="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:cardCornerRadius="@dimen/button_corner_radius"
+                app:layout_constraintBottom_toBottomOf="@id/userInformationVerticalGuideLine"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    app:srcCompat="@drawable/bg_dialog_white" />
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/userAgeHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginLeft="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:cardCornerRadius="@dimen/button_corner_radius"
+                app:layout_constraintBottom_toBottomOf="@id/userAgeGuideLine"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/txtAgeTitle">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    app:srcCompat="@drawable/bg_dialog_white" />
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!--age title-->
+            <TextView
+                android:id="@+id/txtAgeTitle"
+                style="@style/Text.Purple"
+                android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                android:elevation="2dp"
+                android:paddingTop="@dimen/margin_padding_normal"
+                android:text="@string/dialog_update_profile_age_title"
+                android:textSize="@dimen/text_size_xNormal"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/userInformationHolder" />
+
+            <!--age range-->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/ageRangeList"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/edit_profile_age_list_height"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                android:elevation="2dp"
+                android:fadingEdge="horizontal"
+                android:fadingEdgeLength="@dimen/margin_padding_normal"
+                android:paddingLeft="@dimen/margin_padding_tiny"
+                android:paddingRight="@dimen/margin_padding_tiny"
+                android:requiresFadingEdge="horizontal"
+                app:layout_constraintEnd_toStartOf="@id/rightArrow"
+                app:layout_constraintStart_toEndOf="@+id/leftArrow"
+                app:layout_constraintTop_toBottomOf="@+id/txtAgeTitle" />
+
+            <!--right arrow-->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/rightArrow"
+                android:layout_width="@dimen/iconSize_normal"
+                android:layout_height="@dimen/iconSize_normal"
+                android:layout_marginRight="@dimen/margin_padding_xSmall"
+                android:elevation="2dp"
+                android:rotation="180"
+                app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                app:layout_constraintEnd_toEndOf="@id/userAgeHolder"
+                app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+                app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+            <!--left arrow-->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/leftArrow"
+                android:layout_width="@dimen/iconSize_normal"
+                android:layout_height="@dimen/iconSize_normal"
+                android:layout_marginLeft="@dimen/margin_padding_xSmall"
+                android:elevation="2dp"
+                app:layout_constraintBottom_toBottomOf="@+id/ageRangeList"
+                app:layout_constraintStart_toStartOf="@+id/userAgeHolder"
+                app:layout_constraintTop_toTopOf="@+id/ageRangeList"
+                app:srcCompat="@drawable/ic_edit_profile_arrow" />
+
+            <View
+                android:id="@+id/userAgeGuideLine"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                app:layout_constraintTop_toBottomOf="@id/ageRangeList" />
+
+
+            <!--Avatars-->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/avatarPagerTabLayout"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/edit_profile_avatar_tab_height"
+                android:layout_marginStart="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginEnd="@dimen/margin_padding_normal"
+                android:background="@color/white"
+                android:elevation="2dp"
+                app:layout_constraintLeft_toLeftOf="@id/avatarListHolder"
+                app:layout_constraintRight_toRightOf="@id/avatarListHolder"
+                app:layout_constraintTop_toTopOf="@id/avatarListHolder"
+                app:tabIndicatorColor="@color/primary_color_purple_500"
+                app:tabIndicatorFullWidth="false" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/avatarListHolder"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:cardCornerRadius="@dimen/button_corner_radius"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/userAgeGuideLine">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    app:srcCompat="@drawable/bg_dialog_white" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!--Add negative margin to cover tab indicator bottom's border-->
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/avatarsPager"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:elevation="2dp"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:paddingLeft="@dimen/margin_padding_normal"
+                android:paddingRight="@dimen/margin_padding_normal"
+                android:paddingBottom="@dimen/margin_padding_large"
+                app:layout_constraintBottom_toBottomOf="@id/avatarListHolder"
+                app:layout_constraintLeft_toLeftOf="@id/avatarListHolder"
+                app:layout_constraintRight_toRightOf="@id/avatarListHolder"
+                app:layout_constraintTop_toBottomOf="@id/avatarPagerTabLayout" />
+
+
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/saveChangeButton"
+        style="@style/Button.Secondary"
+        android:layout_width="0dp"
+        app:layout_constraintWidth_percent="0.46"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:text="@string/activity_edit_profile_confirm"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -97,7 +97,6 @@ class LoginViewModel @Inject constructor(
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
 
-
     init {
         getFirebaseToken()
 
@@ -356,7 +355,7 @@ class LoginViewModel @Inject constructor(
     /**
      * Get children of parent in the new login flow
      */
-    private fun getParentChildren(context: Context) {
+    private fun getParentChildren() {
         startLoading()
         viewModelScope.launch {
             when (val result =
@@ -364,9 +363,9 @@ class LoginViewModel @Inject constructor(
                 is Result.Success -> {
                     sendGetChildrenEvent()
                     if (result.data.isNullOrEmpty()) {
-                        username = context.getString(R.string.login_your_child_name)
+                        username = "نام فرزند شما"
                         userAvatar = "K7P4I3F2TOD6Y9LY"
-                        registerNewChild(context)
+                        registerNewChild()
 //                        showEnterUserData()
                     } else {
                         dependentUsers.value = result.data.map { dependentUser ->
@@ -394,7 +393,7 @@ class LoginViewModel @Inject constructor(
         loginCurrentChild(dependentUserModel.ssoId)
     }
 
-    fun registerNewChild(context: Context) {
+    fun registerNewChild() {
         if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
             return
 
@@ -402,11 +401,11 @@ class LoginViewModel @Inject constructor(
             return
 
         startLoading()
-        addNewChild(context)
+        addNewChild()
 
     }
 
-    private fun addNewChild(context: Context) {
+    private fun addNewChild() {
         startLoading()
         viewModelScope.launch {
             when (val result = authRepositoryUseCase.createChild(
@@ -426,7 +425,7 @@ class LoginViewModel @Inject constructor(
                 is Result.Error -> {
                     when (result.error) {
                         is Error.CreateChild -> {
-                            getParentChildren(context)
+                            getParentChildren()
                         }
 
                         else -> {
@@ -471,9 +470,11 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun requestOtpForParent(parentPhoneNumber: String) {
+        startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)) {
+                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)
+                    .also { stopLoading() }) {
                 is Result.Success -> {
                     sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
@@ -482,7 +483,7 @@ class LoginViewModel @Inject constructor(
                     resetAndStartTimer()
                 }
 
-                is Result.Error ->{
+                is Result.Error -> {
                     when (result.error) {
                         is Error.TestUser -> {
                             showSuccessLogin()
@@ -505,11 +506,11 @@ class LoginViewModel @Inject constructor(
      * Confirm OTP code
      */
 
-    fun confirmOtp(context: Context) {
-        confirmParentOtpCode(context)
+    fun confirmOtp() {
+        confirmParentOtpCode()
     }
 
-    private fun confirmParentOtpCode(context: Context) {
+    private fun confirmParentOtpCode() {
         startLoading()
         viewModelScope.launch {
             when (val response =
@@ -519,7 +520,7 @@ class LoginViewModel @Inject constructor(
                     parentTokenId = response.data.parentTokenId
                     parentAccessToken = response.data.parentAccessToken
                     response.data
-                    getParentChildren(context)
+                    getParentChildren()
                     sendSuccessOtpEvent()
                 }
 
@@ -693,7 +694,7 @@ class LoginViewModel @Inject constructor(
         eventManager.sendSuccessOtp()
     }
 
-    private fun sendGetChildrenEvent(){
+    private fun sendGetChildrenEvent() {
         eventManager.sendGetChildren()
     }
 }

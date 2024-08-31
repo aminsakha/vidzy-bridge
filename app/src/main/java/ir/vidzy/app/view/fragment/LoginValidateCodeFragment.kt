@@ -5,17 +5,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginValidateCodeBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.viewmodel.LoginViewModel
-import kotlinx.android.synthetic.main.fragment_login_validate_code.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -25,6 +24,8 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
     private lateinit var viewModel: LoginViewModel
 
+    private lateinit var binding: FragmentLoginValidateCodeBinding
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -33,9 +34,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
 
-        val binding: FragmentLoginValidateCodeBinding = DataBindingUtil.inflate(
-            inflater, R.layout.fragment_login_validate_code, container, false
-        )
+        binding = FragmentLoginValidateCodeBinding.inflate(layoutInflater)
 
         binding.viewModel = viewModel
         return binding.root
@@ -43,30 +42,50 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+
         initViews()
         initObservers()
     }
 
     private fun initViews() {
-        otpCodeView.setOtpCompletionListener {
+
+
+        // otp width and height initialization
+        val itemWidth =
+            (requireActivity().windowManager.defaultDisplay.width - 10 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_tiny
+            ) - 2 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_normal
+            )) / 6
+
+        binding.otpCodeView.itemWidth = itemWidth
+        binding.otpCodeView.itemHeight = itemWidth
+
+        binding.confirmButton.setVidzyClickListener {
             activity?.hideKeyboard(requireView())
-            viewModel.confirmOtp(requireContext())
+            viewModel.confirmOtp()
         }
 
-        otpCodeView.setOnFocusChangeListener { v, hasFocus ->
+        binding.otpCodeView.setOtpCompletionListener {
+            activity?.hideKeyboard(requireView())
+            viewModel.confirmOtp()
+        }
+
+        binding.otpCodeView.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus)
-                lifecycleScope.launch{
+                lifecycleScope.launch {
                     delay(1000)
-                    otpCodeView.showSoftKey(requireActivity())
+                    binding.otpCodeView.showSoftKey(requireActivity())
                 }
         }
 
-        otpCodeView.setOnEditorActionListener { v, actionId, _ ->
+        binding.otpCodeView.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
-                txtViewEnterCode.requestFocus()
-                viewModel.confirmOtp(requireContext())
+                binding.txtViewEnterCode.requestFocus()
+                viewModel.confirmOtp()
             }
             false
         }
@@ -75,23 +94,23 @@ open class LoginValidateCodeFragment : BaseFragment() {
     fun initObservers() {
         viewModel.timerUpdated.observe(viewLifecycleOwner) { seconds ->
             if (seconds > 0) {
-                optCodeTimer.text =
+                binding.optCodeTimer.text =
                     getString(R.string.login_validate_send_code_again_timer, seconds.toString())
-                optCodeTimer.show()
-                btnSendCodeAgain.gone()
+                binding.optCodeTimer.show()
+                binding.btnSendCodeAgain.gone()
             } else {
-                btnSendCodeAgain.show()
-                optCodeTimer.gone()
+                binding.btnSendCodeAgain.show()
+                binding.optCodeTimer.gone()
             }
         }
 
         viewModel.clearOtpView.observe(viewLifecycleOwner) {
             if (it)
-                otpCodeView.setText("")
+                binding.otpCodeView.setText("")
         }
 
         viewModel.retrivedOtpCode.observe(viewLifecycleOwner) { code ->
-            otpCodeView.setText(code)
+            binding.otpCodeView.setText(code)
         }
     }
 }

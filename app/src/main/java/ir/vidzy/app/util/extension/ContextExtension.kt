@@ -3,6 +3,8 @@ package ir.vidzy.app.util.extension
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -44,6 +46,26 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 }
 
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
+
+
+
+/**
+ * Screen Orientation
+ */
+
+fun Context.isTablet(context: Context): Boolean {
+    return ((context.resources.configuration.screenLayout
+            and Configuration.SCREENLAYOUT_SIZE_MASK)
+            >= Configuration.SCREENLAYOUT_SIZE_LARGE)
+}
+
+fun Context.orientationInitialization(): Int {
+    return if (isTablet(this)) {
+        ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+    } else {
+        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+}
 
 
 /**
@@ -270,7 +292,7 @@ fun Context.giveMarketRate() {
 fun Context.startDownloadService(intent: Intent) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         startForegroundService(intent)
-    }else{
+    } else {
         startService(intent)
     }
 }

@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="@color/secondary_color_yellow_50" /> <!-- Yellow background -->
+            <stroke
+                android:width="2dp"
+                android:color="@color/primary_color_purple_200" /> <!-- Light Purple border -->
+        </shape>
+    </item>
+</layer-list>

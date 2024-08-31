@@ -12,8 +12,7 @@ import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 class CharacterDataSource @Inject constructor(
-    private val characterApiService: CharacterApiService,
-    private val vidzyPreferences: VidzyPreferences
+    private val characterApiService: CharacterApiService
 ) {
 
     suspend fun getCollectionCharacter(page: Int, pageSize: Int = 50): Result<List<Character>> {
@@ -33,9 +32,11 @@ class CharacterDataSource @Inject constructor(
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -62,9 +63,7 @@ class CharacterDataSource @Inject constructor(
                 if (response.body.result != null) {
                     if (!response.body.result.isNullOrEmpty()) {
                         return Result.Success(response.body.result.map { item ->
-                            item.toDomain(
-                                vidzyPreferences.hasSubscription()
-                            )
+                            item.toDomain()
                         })
                     }
                 }
@@ -74,9 +73,11 @@ class CharacterDataSource @Inject constructor(
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

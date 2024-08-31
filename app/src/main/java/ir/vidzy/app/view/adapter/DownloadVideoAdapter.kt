@@ -7,9 +7,11 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
@@ -62,21 +64,24 @@ class DownloadVideoAdapter(
             when (video.downloadState) {
                 DownloadState.DOWNLOAD_COMPLETED -> {
                     binding.downloadingProgressBar.hide()
-                    binding.percentTextView.hide()
                     binding.imageViewTransparent.hide()
-                    binding.startDownload.setImageResource(R.drawable.ic_play_purple)
+                    binding.startDownload.setImageResource(R.drawable.ic_play_white)
+                    binding.playVideoIcon.show()
                 }
 
                 DownloadState.IS_DOWNLOADING -> {
                     binding.startDownload.setImageResource(R.drawable.ic_pause)
+                    binding.playVideoIcon.gone()
                 }
 
                 DownloadState.IS_PAUSED -> {
                     binding.startDownload.setImageResource(R.drawable.ic_resume_download)
+                    binding.playVideoIcon.gone()
                 }
 
                 DownloadState.HAS_ERROR -> {
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
+                    binding.playVideoIcon.gone()
                 }
             }
 
@@ -91,7 +96,15 @@ class DownloadVideoAdapter(
             val total = video.size!! / (1024 * 1024)
 
             binding.percentTextView.text =
-                "${(percent * 100).roundToInt()} %  ( ${downloaded}/${total} )MB"
+                "${(percent * 100).roundToInt()} %  "
+
+            if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
+                binding.sizeTextView.text = "(${downloaded}/${total}) MB"
+            } else {
+                binding.percentTextView.text =
+                    "100 %  "
+                binding.sizeTextView.text = "$total MB"
+            }
 
             binding.startDownload.setTvFocusableChange()
             binding.startDownload.setVidzyClickListener {
@@ -113,6 +126,11 @@ class DownloadVideoAdapter(
                 onStartClick(video, position)
             }
 
+            binding.playVideoIcon.setVidzyClickListener {
+                onStartClick(video, position)
+            }
+
+
         }
 
         fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {
@@ -125,7 +143,9 @@ class DownloadVideoAdapter(
             val downloaded = ((downloadedPercent / 100f) * videoSize) / (1024 * 1024)
             val total = videoSize / (1024 * 1024)
             binding.percentTextView.text =
-                "$downloadedPercent %  ( ${downloaded.toInt()}/${total.toInt()} )MB"
+                "$downloadedPercent % "
+
+            binding.sizeTextView.text = "( ${downloaded.toInt()}/${total.toInt()} )MB"
         }
     }
 

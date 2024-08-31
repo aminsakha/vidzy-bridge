@@ -2,6 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
@@ -102,20 +103,16 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getLastActiveSubscriptionOfUser()
     }
 
-    override suspend fun saveWatchTime(
-        entityId: Long,
-        watchTime: Long,
-        marketType: String
-    ): Result<Boolean> {
-        return subscriptionDataSource.saveWatchTime(entityId,watchTime, marketType)
-    }
-
     override suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
         return subscriptionDataSource.checkUserUsageSubscriptionStatus()
     }
 
     override fun isUserLogIn(): Boolean {
         return subscriptionDataSource.isUserLogIn()
+    }
+
+    override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> {
+        return subscriptionDataSource.getActiveSubscriptionOfUserInfo()
     }
 
 
