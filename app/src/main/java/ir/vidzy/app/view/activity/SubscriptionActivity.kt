@@ -28,6 +28,7 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.relativeDateSubscription
@@ -35,6 +36,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 
@@ -126,8 +128,9 @@ class SubscriptionActivity : BaseActivity() {
 
 
     private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
+        val rowCount = if (isTablet()) 3 else 1
         binding.subscriptionsList.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+            RtlGridLayoutManager(this, rowCount)
         binding.subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(
             items,

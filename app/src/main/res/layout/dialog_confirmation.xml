@@ -25,6 +25,7 @@
         style="@style/GuideLine.BottomVertical" />
 
     <include
+        android:id="@+id/baseDialog"
         layout="@layout/dialog_base"
         android:layout_width="0dp"
         android:layout_height="0dp"

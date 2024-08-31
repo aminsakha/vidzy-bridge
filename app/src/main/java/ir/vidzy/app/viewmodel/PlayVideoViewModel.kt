@@ -20,6 +20,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -32,9 +33,9 @@ import javax.inject.Inject
 @HiltViewModel
 class PlayVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val ipAddressRepositoryUseCase: IpAddressRepositoryUseCase,
     private val eventManager: EventManager,
     val tokenRefresher: TokenRefresher
 ) : BaseViewModel() {
@@ -57,6 +58,9 @@ class PlayVideoViewModel @Inject constructor(
     val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needRegisterPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
+
+
+    val isUsingIranianIp: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
@@ -105,6 +109,21 @@ class PlayVideoViewModel @Inject constructor(
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
+        isUsingIranianIp()
+    }
+
+    private fun isUsingIranianIp() {
+        viewModelScope.launch {
+            when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
+                is Result.Success -> {
+                    isUsingIranianIp.value = result.data
+                }
+
+                is Result.Error -> {
+
+                }
+            }
+        }
     }
 
     fun setSingleActivityType(activityType: String) {
@@ -168,7 +187,8 @@ class PlayVideoViewModel @Inject constructor(
     private fun getNextVideoData(videoId: Long) {
         startLoading()
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
+            when (val result =
+                videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
                 is Result.Success -> {
 //                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()

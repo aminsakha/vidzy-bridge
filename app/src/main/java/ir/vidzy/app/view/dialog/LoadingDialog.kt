@@ -7,26 +7,28 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
-import kotlinx.android.synthetic.main.dialog_loading.*
+import ir.vidzy.app.databinding.DialogLoadingBinding
 
 class LoadingDialog : BaseDialog() {
+
+    private lateinit var binding: DialogLoadingBinding
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_loading, container)
+        binding = DialogLoadingBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         try {
-            dialogParent.postDelayed({
+            binding.dialogParent.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
                 } catch (e: Exception) {
                     Logger.e(e)
                 }

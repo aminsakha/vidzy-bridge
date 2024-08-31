@@ -111,6 +111,12 @@ class CollectionActivity : BaseActivity() {
             selectedAgeRange = AgeRange.NONE
             collectionAdapter?.clear()
             collectionAdapter?.addAll(collectionItems)
+            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
+            binding.bannerAgeRangeHolder10Plus.setTextColor(resources.getColor(R.color.white))
             return
         }
 
@@ -289,7 +295,7 @@ class CollectionActivity : BaseActivity() {
             binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
             binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
             binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
-            (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
+            binding.bannerAgeRangeHolder10Plus.setTextColor(resources.getColor(R.color.white))
         }
 
         binding.bannerAgeRangeHolder69.setTvFocusableChange()

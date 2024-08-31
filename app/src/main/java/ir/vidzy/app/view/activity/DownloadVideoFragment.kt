@@ -26,6 +26,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
@@ -140,9 +141,9 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
         fetch = Fetch.getInstance(fetchConfiguration)
 
-
+        val rowCount = if (requireActivity().isTablet()) 2 else 1
         binding.downloadsList.layoutManager =
-            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
+            RtlGridLayoutManager(requireContext(), rowCount, LinearLayoutManager.VERTICAL, false)
         binding.downloadsList.itemAnimator = DefaultItemAnimator()
         binding.downloadsList.setHasFixedSize(true)
 
@@ -296,7 +297,10 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
         viewModel.isInternetConnected.observe(this) {
             if (it)
-                Toaster.message(requireContext(), getString(R.string.service_download_internet_is_connected))
+                Toaster.message(
+                    requireContext(),
+                    getString(R.string.service_download_internet_is_connected)
+                )
         }
     }
 

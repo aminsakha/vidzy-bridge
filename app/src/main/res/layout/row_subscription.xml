@@ -18,6 +18,8 @@
         android:background="@drawable/bg_row_subscription"
         android:gravity="center"
         android:orientation="vertical"
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_tiny"
         android:paddingLeft="@dimen/margin_padding_normal"
         android:paddingTop="@dimen/margin_padding_small"
         android:paddingRight="@dimen/margin_padding_normal"

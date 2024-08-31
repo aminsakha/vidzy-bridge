@@ -7,12 +7,10 @@ import android.view.ViewGroup
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_base.*
-import kotlinx.android.synthetic.main.dialog_confirmation.*
-import kotlinx.android.synthetic.main.dialog_confirmation.dialogParent
-import kotlinx.android.synthetic.main.dialog_promotion.*
+import kotlinx.android.synthetic.main.dialog_need_premium.view.dialog_base
+
 
 class ConfirmationDialog : BaseDialog() {
 
@@ -20,9 +18,13 @@ class ConfirmationDialog : BaseDialog() {
     private lateinit var onPositive: () -> Unit
     private lateinit var onNegative: () -> Unit
 
-    fun setValues(message: String,
-                  onPositive: () -> Unit,
-                  onNegative: () -> Unit) : ConfirmationDialog {
+    private lateinit var binding: DialogConfirmationBinding
+
+    fun setValues(
+        message: String,
+        onPositive: () -> Unit,
+        onNegative: () -> Unit
+    ): ConfirmationDialog {
         this.message = message
         this.onPositive = onPositive
         this.onNegative = onNegative
@@ -34,19 +36,20 @@ class ConfirmationDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_confirmation, container)
+        binding = DialogConfirmationBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        dialogDescription.text = message
+        binding.dialogDescription.text = message
 
         try {
-            dialogParent.postDelayed({
+            binding.dialogParent.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
                 } catch (e: Exception) {
                     Logger.e(e)
                 }
@@ -56,13 +59,15 @@ class ConfirmationDialog : BaseDialog() {
         }
 
         //click listeners
-        btnPositive.setVidzyClickListener {
-            onPositive()
+        binding.baseDialog.btnPositive.setVidzyClickListener {
+            if (::onPositive.isInitialized)
+                onPositive()
             dismiss()
         }
 
-        btnNegative.setVidzyClickListener {
-            onNegative()
+        binding.baseDialog.btnNegative.setVidzyClickListener {
+            if (::onNegative.isInitialized)
+                onNegative()
             dismiss()
         }
     }

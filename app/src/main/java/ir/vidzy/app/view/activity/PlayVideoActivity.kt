@@ -116,6 +116,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
         viewModel.resumeVideo()
     }
 
+    override fun onPause() {
+        super.onPause()
+
+        videoPlayer?.pause()
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         // check for payment or deep link data
@@ -125,6 +131,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
+            if (isUsingIranianIp) {
+                binding.internetStateTextView.text = "نیم بها"
+            } else {
+                binding.internetStateTextView.text = "تمام بها"
+            }
+        }
 
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
@@ -156,51 +170,47 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.hlsControllerIsVisible.observe(this) {
-/*            if (it) {
-                binding.btnFullScreenToggle.show()
-                if (!viewModel.isAdVideo)
-                    binding.videoTitle.unFade()
-                binding.btnFullScreenToggle.unFade()
-                if (viewModel.isMyketType) {
-                    binding.btnInnerDownload.show()
-                    binding.btnInnerDownload.unFade()
-                }
-            } else {
-                binding.videoTitle.fade()
-                binding.btnFullScreenToggle.fade()
-                binding.btnInnerDownload.fade()
-            }*/
-        }
-
-        viewModel.videoIsLoading.observe(this) {
-/*            binding.videoLoading.changeState(it)
             if (it) {
-                binding.btnVideoAction.hide()
-                binding.registerView.gone()
-                binding.transparentHolder.gone()
-                binding.playVideoButton.gone()
-            }*/
+                binding.headerGroupIds.show()
+            } else {
+                binding.headerGroupIds.gone()
+            }
+        }
+
+        viewModel.videoIsLoading.observe(this)
+        {
+            /*            binding.videoLoading.changeState(it)
+                        if (it) {
+                            binding.btnVideoAction.hide()
+                            binding.registerView.gone()
+                            binding.transparentHolder.gone()
+                            binding.playVideoButton.gone()
+                        }*/
         }
 
 
-        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+        usageTimerViewModel.usageTimerIsFinished.observe(this)
+        { isFinished ->
             if (isFinished) {
                 videoPlayer?.pause()
             }
         }
 
-        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+        viewModel.dpadIsSelected.observe(this)
+        { dpadIsSelected ->
             if (!binding.exoPlayerView.isControllerVisible)
                 binding.exoPlayerView.showController()
         }
 
-        viewModel.activeSkippAdsButton.observe(this) { isActive ->
+        viewModel.activeSkippAdsButton.observe(this)
+        { isActive ->
             if (isActive) {
                 changeAdsState(true, showActionLinkButton = true, isSkippable = true)
             }
         }
 
-        viewModel.remainedSkippTime.observe(this) { remainedSkippTime ->
+        viewModel.remainedSkippTime.observe(this)
+        { remainedSkippTime ->
             Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
             if (remainedSkippTime < 1) {
                 // todo active skippable icon and change its text
@@ -218,7 +228,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.newVideoIsReady.observe(this) { newVideoIsReady ->
+        viewModel.newVideoIsReady.observe(this)
+        { newVideoIsReady ->
             if (newVideoIsReady) {
                 binding.actionLinkTextView.text = resources.getString(R.string.single_ads_text)
 
@@ -226,7 +237,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.offlineVideo.observe(this) { videoModel ->
+        viewModel.offlineVideo.observe(this)
+        { videoModel ->
 
             changeAdsState(
                 hasAdVideo = false,
@@ -258,7 +270,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         }
 
-        viewModel.needWatchingPremiumService.observe(this) {
+        viewModel.needWatchingPremiumService.observe(this)
+        {
             if (it) {
                 videoPlayer?.release()
                 DialogManager.showEndWatchTimeFreemiumDialog(
@@ -275,7 +288,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.needRegisterPremiumService.observe(this) {
+        viewModel.needRegisterPremiumService.observe(this)
+        {
             if (it) {
                 videoPlayer?.release()
                 DialogManager.showEndWatchTimeFreemiumDialog(
@@ -292,7 +306,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.hlsStream.observe(this) { stream ->
+        viewModel.hlsStream.observe(this)
+        { stream ->
 
             stream?.link?.let { link ->
 
@@ -360,11 +375,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         }
 
-        viewModel.video.observe(this) {
+        viewModel.video.observe(this)
+        {
             setVideo(it)
         }
 
-        viewModel.fullscreenStateChanged.observe(this) {
+        viewModel.fullscreenStateChanged.observe(this)
+        {
             if (it) {
                 animateVideoToFullscreenAndBack()
             }
@@ -385,6 +402,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         binding.exoPlayerView.useController = true
 
         videoPlayer?.addListener(this)
+
+        binding.backButton.setVidzyClickListener {
+            finish()
+        }
 
         binding.exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
@@ -477,6 +498,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     private fun setVideo(video: VideoModel?) {
         video?.let {
             viewModel.videoModel = video
+            binding.videoNameTextView.text = video.title
             viewModel.getVideoImage()?.let { image ->
                 binding.videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 binding.videoImage.show()
