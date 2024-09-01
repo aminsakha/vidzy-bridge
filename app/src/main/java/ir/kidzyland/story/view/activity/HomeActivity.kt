@@ -396,7 +396,7 @@ class HomeActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -411,7 +411,7 @@ class HomeActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

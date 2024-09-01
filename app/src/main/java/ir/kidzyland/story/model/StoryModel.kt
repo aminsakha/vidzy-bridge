@@ -44,6 +44,7 @@ data class StoryModel(
     var downloadLink: String? = null,
     var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
+    var nightMode: Boolean = false
 ) : Parcelable {
 
     //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
