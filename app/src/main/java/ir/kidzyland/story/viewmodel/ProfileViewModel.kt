@@ -221,6 +221,7 @@ class ProfileViewModel @Inject constructor(
             when (val result = profileRepositoryUseCase.logout()) {
                 is Result.Success -> {
                     favouriteRepositoryUseCases.deleteAllFav()
+                    resetNightMode()
                     userLoggedOut.value = true
                     sendLogOutEvent()
                 }

@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -25,7 +26,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     private var loadingDialog: DialogFragment? = null
 
-    val nightModeViewModel : NightModeViewModel by viewModels()
+    val nightModeViewModel: NightModeViewModel by viewModels()
 
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
@@ -111,6 +112,10 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             startActivity(Intent(this, HomeActivity::class.java))
         }
         finish()
+    }
+
+    fun isNightMode(): Boolean {
+        return nightModeViewModel.nightMode.value == NightMode.NIGHT.name
     }
 
     /**

@@ -120,7 +120,6 @@ class ProfileActivity : BaseActivity() {
         DialogManager.showConfirmationDialogNewDesign(this,
             getString(R.string.dialog_logout_message),
             onPositive = {
-                viewModel.resetNightMode()
                 viewModel.logout()
             }, onNegative = {
                 // just dismiss dialog, do nothing
