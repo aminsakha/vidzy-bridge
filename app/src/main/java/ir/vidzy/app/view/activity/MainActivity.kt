@@ -170,7 +170,7 @@ class MainActivity : BaseActivity() {
         initHomeList()
 
         // check subscription
-        subscriptionViewModel.loadSubscriptionsPlans(false)
+//        subscriptionViewModel
 
     }
 
