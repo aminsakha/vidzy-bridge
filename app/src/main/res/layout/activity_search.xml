@@ -7,11 +7,12 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_search"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_search_base" />
+        app:srcCompat="@drawable/bg_search_day" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/blurView"

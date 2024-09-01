@@ -16,6 +16,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityNewsBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -129,6 +130,14 @@ class NewsActivity : BaseActivity() {
                 showLoading()
             else
                 hideLoading()
+        }
+
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_night)
+            } else {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_day)
+            }
         }
 
         viewModel.sliders.observe(this) { sliders ->

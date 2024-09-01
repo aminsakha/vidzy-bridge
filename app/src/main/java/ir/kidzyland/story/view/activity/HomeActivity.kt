@@ -15,6 +15,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -35,7 +36,6 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
-import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import ir.kidzyland.story.viewmodel.MainViewModel
 
@@ -156,7 +156,6 @@ class HomeActivity : BaseActivity() {
         viewModel.checkForUpdate()
         loadData()
         viewModel.sendScreenViewEvent(activityName())
-        viewModel.checkNightMode()
     }
 
     private fun loadData() {
@@ -349,8 +348,8 @@ class HomeActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
-        viewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == BaseViewModel.NightMode.NIGHT.name) {
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
                 binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
             } else {

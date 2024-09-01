@@ -10,6 +10,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
@@ -98,6 +99,15 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun initObservers() {
+
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
+                binding.bgDetails.setImageResource(R.drawable.bg_story_details_night)
+            } else {
+                binding.bgDetails.setImageResource(R.drawable.bg_story_details_day)
+            }
+        }
+
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             initOpenStoryButton()
             if (notLoggedIn) {

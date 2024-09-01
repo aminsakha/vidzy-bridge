@@ -13,6 +13,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
@@ -97,6 +98,16 @@ class FavouritesActivity : BaseActivity() {
                 showLoadingDialog()
             else
                 hideLoadingDialog()
+        }
+
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
+                binding.bgFavorite.setImageResource(R.drawable.bg_base_circle_night)
+                binding.bgFavoriteTree.setImageResource(R.drawable.bg_base_tree_night)
+            } else {
+                binding.bgFavorite.setImageResource(R.drawable.bg_base_circle_day)
+                binding.bgFavoriteTree.setImageResource(R.drawable.bg_base_tree_day)
+            }
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->

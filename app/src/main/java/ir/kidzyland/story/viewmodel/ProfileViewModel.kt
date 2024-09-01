@@ -13,6 +13,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.launchIn
@@ -238,12 +239,7 @@ class ProfileViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-
-    fun checkNightMode() {
-        updateNightMode(
-            profileRepositoryUseCase.getNightMode(),
-            profileRepositoryUseCase.getStartDay(),
-            profileRepositoryUseCase.getEndDay()
-        )
+    fun resetNightMode() {
+        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
     }
 }

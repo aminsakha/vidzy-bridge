@@ -22,35 +22,20 @@
         style="@style/GuideLine.Right" />
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_favorite"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_base_circle_day" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_favorite_tree"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="fitXY"
-        app:srcCompat="@drawable/bg_list" />
-
-<!--    <androidx.appcompat.widget.AppCompatImageView-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:adjustViewBounds="true"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toTopOf="parent"-->
-<!--        app:srcCompat="@drawable/bg_leaves" />-->
-
-<!--    <androidx.appcompat.widget.AppCompatImageView-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:adjustViewBounds="true"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toTopOf="parent"-->
-<!--        app:srcCompat="@drawable/bg_branches" />-->
-
-
-<!--    <androidx.appcompat.widget.AppCompatImageView-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="match_parent"-->
-<!--        android:scaleType="fitXY"-->
-<!--        app:srcCompat="@drawable/bg_trees" />-->
-
+        app:srcCompat="@drawable/bg_base_tree_day" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/favouritesList"

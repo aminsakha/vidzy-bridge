@@ -9,11 +9,8 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySettingBinding
-import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.widget.NoData
-import ir.kidzyland.story.viewmodel.BaseViewModel
 import ir.kidzyland.story.viewmodel.SettingViewModel
 
 
@@ -49,19 +46,18 @@ class SettingActivity : BaseActivity() {
             }
 
             btnDayMode.setOnClick {
-                viewModel.setNighMode(BaseViewModel.NightMode.DAY)
+                viewModel.setNighMode(NightMode.DAY)
             }
 
             btnAutoMode.setOnClick {
-                viewModel.setNighMode(BaseViewModel.NightMode.AUTO)
+                viewModel.setNighMode(NightMode.AUTO)
             }
 
             btnNighMode.setOnClick {
-                viewModel.setNighMode(BaseViewModel.NightMode.NIGHT)
+                viewModel.setNighMode(NightMode.NIGHT)
             }
         }
     }
-
 
     private fun initObservers() {
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -79,28 +75,29 @@ class SettingActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        viewModel.nightMode.observe(this) { nightMode ->
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            viewModel.nightModeSwitch.value = nightMode
+        }
+
+        viewModel.nightModeSwitch.observe(this) { nightMode ->
+            setNightModeSwitchSelected(nightMode)
 
             when (nightMode) {
-                BaseViewModel.NightMode.NIGHT.name -> {
+                NightMode.NIGHT.name -> {
                     binding.bgSetting.setImageResource(R.drawable.bg_profile_night)
                 }
+
                 else -> {
                     binding.bgSetting.setImageResource(R.drawable.bg_profile_day)
                 }
             }
         }
-
-        viewModel.nightModeSwitch.observe(this) { nightMode ->
-            setNightModeSelected(nightMode)
-        }
-
     }
 
 
-    private fun setNightModeSelected(nightMode: String) {
+    private fun setNightModeSwitchSelected(nightMode: String) {
         when (nightMode) {
-            BaseViewModel.NightMode.NIGHT.name -> {
+            NightMode.NIGHT.name -> {
                 binding.btnNighMode.selected(true)
                 binding.btnDayMode.selected(false)
                 binding.btnAutoMode.selected(false)
@@ -109,11 +106,11 @@ class SettingActivity : BaseActivity() {
                 binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
                 binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
 
-                YoYo.with(Techniques.SlideInUp).duration(1000).delay(0)
+                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
                     .playOn(binding.icNight)
             }
 
-            BaseViewModel.NightMode.DAY.name -> {
+            NightMode.DAY.name -> {
                 binding.btnNighMode.selected(false)
                 binding.btnDayMode.selected(true)
                 binding.btnAutoMode.selected(false)
@@ -122,7 +119,7 @@ class SettingActivity : BaseActivity() {
                 binding.icDay.setImageResource(R.drawable.ic_sun_selected)
                 binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
 
-                YoYo.with(Techniques.RotateIn).duration(1000).delay(0)
+                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
                     .playOn(binding.icDay)
             }
 
@@ -135,7 +132,7 @@ class SettingActivity : BaseActivity() {
                 binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
                 binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_selected)
 
-                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
                     .playOn(binding.icAuto)
             }
         }
@@ -143,41 +140,6 @@ class SettingActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.checkNightMode()
-        viewModel.getProfile()
         viewModel.sendScreenViewEvent(activityName())
-    }
-
-    /**
-     * Error in ui
-     */
-    private fun showInternetError(action: () -> Unit) {
-        binding.settingNoData.setData(
-            R.drawable.bg_error,
-            NoData.ErrorType.INTERNET_ERROR,
-            R.string.error_no_network,
-            R.string.retry
-        ) {
-            binding.settingNoData.gone()
-            action()
-        }
-        binding.settingNoData.show()
-    }
-
-    private fun showServerError(action: () -> Unit) {
-        binding.settingNoData.setData(
-            R.drawable.bg_error,
-            NoData.ErrorType.SERVER_ERROR,
-            R.string.error_server_unknown,
-            R.string.retry
-        ) {
-            binding.settingNoData.gone()
-            action()
-        }
-        binding.settingNoData.show()
-    }
-
-    private fun hideNoData() {
-        binding.settingNoData.gone()
     }
 }

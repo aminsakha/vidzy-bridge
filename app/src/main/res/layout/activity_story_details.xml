@@ -19,10 +19,11 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/bg_details"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            app:srcCompat="@drawable/bg_story_details" />
+            app:srcCompat="@drawable/bg_story_details_day" />
 
 
         <androidx.appcompat.widget.AppCompatImageView

@@ -106,13 +106,13 @@ class HomeViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun checkNightMode() {
-        updateNightMode(
-            profileRepositoryUseCase.getNightMode(),
-            profileRepositoryUseCase.getStartDay(),
-            profileRepositoryUseCase.getEndDay()
-        )
-    }
+//    fun checkNightMode() {
+//        updateNightMode(
+//            profileRepositoryUseCase.getNightMode(),
+//            profileRepositoryUseCase.getStartDay(),
+//            profileRepositoryUseCase.getEndDay()
+//        )
+//    }
 
     fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
     fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)

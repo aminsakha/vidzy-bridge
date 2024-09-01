@@ -15,6 +15,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
@@ -216,6 +217,16 @@ class DownloadActivity : BaseActivity() {
                 showLoadingDialog()
             else
                 hideLoadingDialog()
+        }
+
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
+                binding.bgDownload.setImageResource(R.drawable.bg_base_circle_night)
+                binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_night)
+            } else {
+                binding.bgDownload.setImageResource(R.drawable.bg_base_circle_day)
+                binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_day)
+            }
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->

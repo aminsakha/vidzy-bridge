@@ -22,6 +22,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.gone
@@ -217,6 +218,14 @@ class SearchActivity : BaseActivity() {
                 binding.loading.start()
             else
                 binding.loading.stop()
+        }
+
+        nightModeViewModel.nightMode.observe(this) { nightMode ->
+            if (nightMode == NightMode.NIGHT.name) {
+                binding.bgSearch.setImageResource(R.drawable.bg_search_night)
+            } else {
+                binding.bgSearch.setImageResource(R.drawable.bg_search_day)
+            }
         }
 
         viewModel.storyNotFound.observe(this) { storyNotFound ->

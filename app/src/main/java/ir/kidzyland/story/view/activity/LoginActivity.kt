@@ -230,13 +230,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
-        /*        viewModel.backPressedDisabled.observe(this) { disabled ->
-                    if (disabled)
-                        binding.btnLoginClose.hide()
-                    else
-                        binding.btnLoginClose.show()
-                }*/
-
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }

@@ -7,11 +7,12 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_page_new" />
+        app:srcCompat="@drawable/bg_list_page_liberary_day" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/listPageBlurView"

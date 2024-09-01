@@ -160,4 +160,12 @@ class DownloadViewModel @Inject constructor(
             }
         }
     }
+
+//    fun checkNightMode() {
+//        updateNightMode(
+//            profileRepositoryUseCase.getNightMode(),
+//            profileRepositoryUseCase.getStartDay(),
+//            profileRepositoryUseCase.getEndDay()
+//        )
+//    }
 }
