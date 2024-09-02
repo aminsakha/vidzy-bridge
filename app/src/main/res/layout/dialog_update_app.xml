@@ -9,21 +9,22 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
-        style="@style/GuideLine.Top.Dialog.Large" />
+        style="@style/GuideLine.TopVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.Bottom.Dialog.Large" />
+        style="@style/GuideLine.BottomVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/leftGuideline"
-        style="@style/GuideLine.Left.Dialog" />
+        style="@style/GuideLine.LeftVertical" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/rightGuideline"
-        style="@style/GuideLine.Right.Dialog" />
+        style="@style/GuideLine.RightVertical" />
 
     <include
+        android:id="@+id/baseDialogLayout"
         layout="@layout/dialog_base"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -49,7 +50,7 @@
 
         <TextView
             android:id="@+id/updateTitle"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Purple.Bold"
             android:layout_width="match_parent"
             android:gravity="center"
             android:text="@string/dialog_update_app_default_title"
@@ -57,7 +58,7 @@
 
         <TextView
             android:id="@+id/updateDescription"
-            style="@style/Text.White"
+            style="@style/Text.Purple"
             android:layout_width="match_parent"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
@@ -71,6 +72,8 @@
             android:id="@+id/updateFeatureList"
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_gravity="center"
             android:layout_weight="1"
             android:clipToPadding="false"
             android:fadingEdge="vertical"

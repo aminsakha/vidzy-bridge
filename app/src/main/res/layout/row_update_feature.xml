@@ -19,7 +19,7 @@
         <TextView
             android:layout_width="0dp"
             android:layout_weight="1"
-            style="@style/Text.Secondary"
+            style="@style/Text.Purple.Dark"
             android:id="@+id/txt_new_features"
             android:gravity="right"
             android:textSize="@dimen/text_size_small"
