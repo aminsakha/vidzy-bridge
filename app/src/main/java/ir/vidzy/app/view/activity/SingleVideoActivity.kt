@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -174,6 +175,11 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun initViews() {
+
+        binding.favouriteTextView.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            resources.getDimension(R.dimen.text_size_normal)
+        )
 
         binding.playVideoButton.setVidzyClickListener {
             if (viewModel.isLoggedIn())
