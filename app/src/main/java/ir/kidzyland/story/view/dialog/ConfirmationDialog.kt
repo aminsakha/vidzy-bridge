@@ -17,17 +17,20 @@ class ConfirmationDialog : BaseDialog() {
     private lateinit var onPositive: () -> Unit
     private lateinit var onNegative: () -> Unit
     private var closeDialogWhenClickOutside: Boolean = false
+    private var nightMode: Boolean = false
 
     fun setValues(
         message: String,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean = false
     ): ConfirmationDialog {
         this.message = message
         this.onPositive = onPositive
         this.onNegative = onNegative
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+        this.nightMode = nightMode
         return this
     }
 

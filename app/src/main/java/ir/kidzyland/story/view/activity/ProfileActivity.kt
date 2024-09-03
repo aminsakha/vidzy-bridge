@@ -124,7 +124,8 @@ class ProfileActivity : BaseActivity() {
             }, onNegative = {
                 // just dismiss dialog, do nothing
             },
-            true
+            true,
+            nightMode = isNightMode()
         )
     }
 
@@ -290,7 +291,7 @@ class ProfileActivity : BaseActivity() {
     private fun showEnterAgeDialog() {
         DialogManager.showEnterAgeDialog(
             this,
-            "سن",
+            getString(R.string.login_write_your_age),
             getString(R.string.login_enter_age_hint),
             onPositive = { age ->
                 setNewAge(age)
@@ -298,7 +299,8 @@ class ProfileActivity : BaseActivity() {
             onDismiss = {
 
             },
-            true
+            true,
+            isNightMode()
         )
     }
 

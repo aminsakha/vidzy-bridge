@@ -42,7 +42,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:srcCompat="@drawable/bg_dialog_update" />
+        app:srcCompat="@drawable/bg_dialog_day" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/fieldsParent"
@@ -58,7 +58,7 @@
         app:layout_constraintTop_toTopOf="@+id/bgDialogUpdate">
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/updateDescription"
+            android:id="@+id/description"
             style="@style/Text.Bold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -93,7 +93,7 @@
             app:layout_constraintDimensionRatio="H,355:74"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/updateDescription"
+            app:layout_constraintTop_toBottomOf="@+id/description"
             app:layout_constraintVertical_bias="0.0"
             app:layout_constraintWidth_percent="0.75" />
 

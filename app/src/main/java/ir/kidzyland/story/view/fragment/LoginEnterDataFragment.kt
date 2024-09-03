@@ -156,7 +156,8 @@ class LoginEnterDataFragment : BaseFragment() {
                         onDismiss = {
 
                         },
-                        true
+                        true,
+                        viewModel.isNightMode()
                     )
                 } else {
                     setSelectedAge(selectedAge)

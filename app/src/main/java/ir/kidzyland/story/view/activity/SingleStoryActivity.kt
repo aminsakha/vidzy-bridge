@@ -731,14 +731,13 @@ class SingleStoryActivity : BaseActivity() {
 
                                     override fun onDownloadFailed(errorMessage: String?) {
                                         Log.d("DOWNLOAD", "File download failed")
-
                                     }
                                 })
                         }
-
                     },
                     onNegative = {},
-                    true
+                    true,
+                    nightMode = isNightMode()
                 )
             }
         }

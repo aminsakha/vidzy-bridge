@@ -17,6 +17,7 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -118,6 +119,10 @@ class LoginViewModel @Inject constructor(
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
+    }
+
+    fun isNightMode(): Boolean {
+        return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
     /**

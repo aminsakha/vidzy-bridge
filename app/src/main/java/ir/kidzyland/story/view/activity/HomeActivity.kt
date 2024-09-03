@@ -337,7 +337,8 @@ class HomeActivity : BaseActivity() {
                         if (updateModel.isForceUpdate)
                             finish()
                     },
-                    !updateModel.isForceUpdate
+                    !updateModel.isForceUpdate,
+                    isNightMode()
                 )
             } else {
                 checkVPN()
@@ -427,7 +428,7 @@ class HomeActivity : BaseActivity() {
     private fun showNoDataView() {
         binding.homeNoData.setData(
             R.drawable.bg_transparent,
-            R.string.error_no_story_found,
+            R.string.error_no_collection_found_for_this_category,
             R.string.retry
         ) {
             binding.homeNoData.gone()
@@ -481,7 +482,8 @@ class HomeActivity : BaseActivity() {
                 },
                 onDismiss = {
                 },
-                true
+                true,
+                isNightMode()
             )
     }
 

@@ -457,7 +457,8 @@ class MainActivity : BaseActivity() {
                         if (updateModel.isForceUpdate)
                             finish()
                     },
-                    !updateModel.isForceUpdate
+                    !updateModel.isForceUpdate,
+                    isNightMode()
                 )
         }
 

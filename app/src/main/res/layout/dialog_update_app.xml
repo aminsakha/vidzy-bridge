@@ -42,7 +42,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:srcCompat="@drawable/bg_dialog_update" />
+        app:srcCompat="@drawable/bg_dialog_day" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/fieldsParent"

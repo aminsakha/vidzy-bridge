@@ -6,6 +6,7 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
@@ -21,19 +22,22 @@ class EnterAgeDialog : BaseDialog() {
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
     private lateinit var binding: DialogEnterAgeBinding
+    private var nightMode: Boolean = false
 
     fun setValues(
         title: String?,
         hint: String?,
         onPositive: (age: Int) -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean = false
     ): EnterAgeDialog {
         this.title = title
         this.hint = hint
         this.onPositive = onPositive
         this.onDismiss = onDismiss
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+        this.nightMode = nightMode
         return this
     }
 
@@ -51,7 +55,7 @@ class EnterAgeDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         if (!TextUtils.isEmpty(title))
-            binding.updateDescription.text = title
+            binding.description.text = title
 
         if (hint!!.isNotEmpty()) {
             binding.edtEnterAge.hint = hint
@@ -102,9 +106,26 @@ class EnterAgeDialog : BaseDialog() {
                 dismiss()
         }
 
-        binding.bgDialogUpdate.setOnClickListener {
+        binding.bgDialogUpdate.setOnClickListener { }
 
-        }
+        binding.bgDialogUpdate.setImageResource(
+            if (nightMode)
+                R.drawable.bg_dialog_night
+            else
+                R.drawable.bg_dialog_day
+
+        )
+
+        binding.description.setTextColor(
+            ContextCompat.getColor(
+                binding.description.context,
+
+                if (nightMode)
+                    R.color.white
+                else
+                    R.color.primaryText
+            )
+        )
     }
 
     override fun onDismiss(dialog: DialogInterface) {

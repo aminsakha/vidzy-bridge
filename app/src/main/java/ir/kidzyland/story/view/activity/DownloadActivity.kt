@@ -85,7 +85,8 @@ class DownloadActivity : BaseActivity() {
                             }
                         },
                         onNegative = {},
-                        true
+                        true,
+                        nightMode = isNightMode()
                     )
                 },
                     onPauseDownloadClicked = { story ->
