@@ -174,7 +174,7 @@ class FilmsActivity : BaseActivity() {
             viewModel.changePageState(FilmsViewModel.PageState.FILMS)
         }
 
-        binding.searchBox?.searchVideoEditText?.addTextChangedListener(object : TextWatcher {
+        binding.searchBox.searchVideoEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
             }
@@ -306,6 +306,7 @@ class FilmsActivity : BaseActivity() {
         viewModel.updatedSearchedFilms.observe(this) { films ->
             if (films.isNotEmpty()) {
                 binding.filmsList.adapter = searchedAdapter
+                binding.filmsList.show()
                 binding.filmsList.adapter.let {
                     (it as FilmsAdapter).addAll(films)
                 }

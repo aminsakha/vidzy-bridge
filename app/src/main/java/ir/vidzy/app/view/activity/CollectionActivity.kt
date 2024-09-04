@@ -382,6 +382,7 @@ class CollectionActivity : BaseActivity() {
         viewModel.updatedSearchedSerials.observe(this) { serials ->
             if (serials.isNotEmpty()) {
                 binding.collectionList.adapter = searchedAdapter
+                binding.collectionLoading.show()
                 binding.collectionList.adapter.let {
                     (it as CollectionListAdapter).addAll(serials)
                 }

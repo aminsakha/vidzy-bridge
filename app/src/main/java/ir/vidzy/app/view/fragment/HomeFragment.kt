@@ -105,6 +105,7 @@ class HomeFragment : BaseFragment() {
                     if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
                 binding.homeLists.layoutManager = filmLayoutManager
+                binding.homeLists.show()
                 binding.homeLists.adapter = searchedAdapter
                 binding.homeLists.adapter.let {
                     (it as SearchedHomeAdapter).addAll(films)
