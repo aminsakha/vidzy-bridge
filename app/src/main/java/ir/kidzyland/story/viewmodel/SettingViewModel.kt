@@ -23,10 +23,9 @@ class SettingViewModel @Inject constructor(
     fun setNighMode(nightMode: NightMode) {
         profileRepositoryUseCase.setNightMode(nightMode.name)
         nightModeSwitch.value = nightMode.name
-//        checkNightMode()
     }
 
-    fun checkNightMode() {
+    fun checkNightModeForSwitch() {
         nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
     }
 }

@@ -14,30 +14,32 @@ class NightModeViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase
 ) : ViewModel() {
 
-    var nightMode: MutableLiveData<String> = MutableLiveData()
-
+    var isNightMode: MutableLiveData<Boolean> = MutableLiveData()
+    private var current: Boolean = false
 
     fun updateNightMode() {
-        updateNightMode(
+        checkIsNightMode(
             profileRepositoryUseCase.getNightMode(),
             profileRepositoryUseCase.getStartDay(),
             profileRepositoryUseCase.getEndDay()
         )
     }
 
-    private fun updateNightMode(mode: String, startDay: String, endDay: String) {
-        nightMode.value = if (mode == NightMode.AUTO.name) {
+    private fun checkIsNightMode(mode: String, startDay: String, endDay: String) {
+
+        current = if (mode == NightMode.AUTO.name) {
             val currentTimeSec = getDaySeconds(getCurrentTime())
             val startDaySec = getDaySeconds(startDay)
             val endDaySec = getDaySeconds(endDay)
 
-            if (currentTimeSec < startDaySec || currentTimeSec > endDaySec) {
-                NightMode.NIGHT.name
-            } else {
-                NightMode.DAY.name
-            }
+            currentTimeSec < startDaySec || currentTimeSec > endDaySec
+
         } else {
-            mode
+            mode == NightMode.NIGHT.name
+        }
+
+        if (current != isNightMode.value) {
+            isNightMode.value = current
         }
     }
 }

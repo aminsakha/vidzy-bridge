@@ -349,8 +349,8 @@ class HomeActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == NightMode.NIGHT.name) {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
                 binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
             } else {

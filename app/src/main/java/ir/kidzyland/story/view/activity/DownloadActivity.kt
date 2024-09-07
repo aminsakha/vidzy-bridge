@@ -220,8 +220,8 @@ class DownloadActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == NightMode.NIGHT.name) {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
                 binding.bgDownload.setImageResource(R.drawable.bg_base_circle_night)
                 binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_night)
             } else {

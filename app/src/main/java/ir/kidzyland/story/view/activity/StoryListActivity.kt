@@ -17,7 +17,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.MusicManager
@@ -249,8 +248,8 @@ class StoryListActivity : BaseActivity() {
                 hideLoading()
         }
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == NightMode.NIGHT.name) {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
                 binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
             } else {
                 binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)

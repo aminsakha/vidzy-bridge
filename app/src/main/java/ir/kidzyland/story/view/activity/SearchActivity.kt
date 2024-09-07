@@ -220,8 +220,8 @@ class SearchActivity : BaseActivity() {
                 binding.loading.stop()
         }
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == NightMode.NIGHT.name) {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_night)
             } else {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_day)

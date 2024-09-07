@@ -3,6 +3,8 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.animation.AlphaAnimation
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -75,25 +77,29 @@ class SettingActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            viewModel.nightModeSwitch.value = nightMode
+        nightModeViewModel.isNightMode.observe(this) { isNightMode ->
+
+            val fadeIn = AlphaAnimation(0.5f, 1f).apply {
+                duration = 1000
+                interpolator = DecelerateInterpolator()
+            }
+
+            binding.bgSetting.setImageResource(
+                if (isNightMode)
+                    R.drawable.bg_profile_night
+                else
+                    R.drawable.bg_profile_day
+            )
+
+            binding.bgSetting.startAnimation(fadeIn)
+
         }
 
         viewModel.nightModeSwitch.observe(this) { nightMode ->
+
             setNightModeSwitchSelected(nightMode)
-
-            when (nightMode) {
-                NightMode.NIGHT.name -> {
-                    binding.bgSetting.setImageResource(R.drawable.bg_profile_night)
-                }
-
-                else -> {
-                    binding.bgSetting.setImageResource(R.drawable.bg_profile_day)
-                }
-            }
         }
     }
-
 
     private fun setNightModeSwitchSelected(nightMode: String) {
         when (nightMode) {
@@ -135,11 +141,15 @@ class SettingActivity : BaseActivity() {
                 YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
                     .playOn(binding.icAuto)
             }
+
+        }.also {
+            nightModeViewModel.updateNightMode()
         }
     }
 
     override fun onResume() {
         super.onResume()
+        viewModel.checkNightModeForSwitch()
         viewModel.sendScreenViewEvent(activityName())
     }
 }

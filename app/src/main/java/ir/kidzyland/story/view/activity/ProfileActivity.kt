@@ -16,7 +16,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -131,8 +130,8 @@ class ProfileActivity : BaseActivity() {
 
     private fun initObservers() {
 
-        nightModeViewModel.nightMode.observe(this) { nightMode ->
-            if (nightMode == NightMode.NIGHT.name) {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_night)
             } else {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_day)
