@@ -42,7 +42,7 @@
             android:id="@+id/tagDownloaded"
             android:layout_width="@dimen/iconSize_xLarge"
             android:layout_height="@dimen/iconSize_xLarge"
-            android:visibility="visible"
+            android:visibility="invisible"
             app:layout_constraintRight_toRightOf="@+id/storyImage"
             app:layout_constraintTop_toTopOf="@+id/storyImage"
             app:srcCompat="@drawable/download_badge" />
