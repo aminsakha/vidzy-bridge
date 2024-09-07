@@ -15,7 +15,6 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -56,6 +55,7 @@ class HomeActivity : BaseActivity() {
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
+    private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -357,37 +357,50 @@ class HomeActivity : BaseActivity() {
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
                 binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_day)
             }
+
+            updateListNightMode()
         }
 
         viewModel.categories.observe(this) { categories ->
-            if (!categories.isNullOrEmpty()) {
+            organizeCategoriesAndAddToAdapter(categories)
+        }
+    }
 
-                //remove news
-                val filteredCategories = categories.filterNot { category ->
-                    category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
-                }.toMutableList()
+    private fun updateListNightMode() {
+        // apply nightMode on every categories to change title color
+        if (filteredCategories.isNotEmpty()){
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.notifyDataSetChanged()
+        }
+    }
 
-                // Creating a TagTreeModel instance for All Stories
-                val tagTreeModelInstance = TagTreeModel(
-                    id = 1,
-                    name = "همه قصه\u200Cها",
-                    displayName = "همه قصه\u200Cها",
-                    image = "",
-                    iconSquare = "",
-                    children = listOf(),
-                    code = BuildConfig.LIST_TAG_ALL_CAT_ID,
-                    level = 1,
-                    order = "0",
-                    selected = false
+    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
+        if (!categories.isNullOrEmpty()) {
+            //remove news
+            filteredCategories = categories.filterNot { category ->
+                category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
+            }.toMutableList()
+
+            // Creating a TagTreeModel instance for All Stories
+            val tagTreeModelInstance = TagTreeModel(
+                id = 1,
+                name = "همه قصه\u200Cها",
+                displayName = "همه قصه\u200Cها",
+                image = "",
+                iconSquare = "",
+                children = listOf(),
+                code = BuildConfig.LIST_TAG_ALL_CAT_ID,
+                level = 1,
+                order = "0",
+                selected = false,
+            )
+
+            filteredCategories.add(0, tagTreeModelInstance)
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.let {
+                (it as GridCategoriesAdapter).addAll(
+                    filteredCategories
                 )
-
-                filteredCategories.add(0, tagTreeModelInstance)
-
-                binding.categoryList.adapter?.let {
-                    (it as GridCategoriesAdapter).addAll(
-                        filteredCategories
-                    )
-                }
             }
         }
     }

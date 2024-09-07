@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.adapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -51,6 +52,16 @@ class GridCategoriesAdapter(
                 tagTreeModel.code?.let { code ->
                     newBadge.visibility = if (code == BuildConfig.LIST_TAG_NEW_CAT_ID )  View.VISIBLE else View.INVISIBLE
                 }
+
+                storyCategoryName.setTextColor(
+                    ContextCompat.getColor(
+                        storyCategoryName.context,
+                        if (tagTreeModel.nightMode)
+                            R.color.white
+                        else
+                            R.color.secondaryText
+                    )
+                )
             }
         }
     }
