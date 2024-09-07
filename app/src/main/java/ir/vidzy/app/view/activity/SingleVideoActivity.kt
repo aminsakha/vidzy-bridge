@@ -328,11 +328,16 @@ class SingleVideoActivity : BaseActivity() {
             }
 
             video.ageRange?.let {
-                binding.ageRangeDescriptionTextView.show()
-                binding.ageRangeTextView.show()
-                binding.ageRangeDescriptionTextView.text =
-                    getString(R.string.serial_age_rage_description, it.toString())
-                binding.ageRangeTextView.text = " +" + "$it "
+                if (it > 0) {
+                    binding.ageRangeDescriptionTextView.show()
+                    binding.ageRangeTextView.show()
+                    binding.ageRangeDescriptionTextView.text =
+                        getString(R.string.serial_age_rage_description, it.toString())
+                    binding.ageRangeTextView.text = " +" + "$it "
+                }else{
+                    binding.ageRangeDescriptionTextView.gone()
+                    binding.ageRangeTextView.gone()
+                }
             } ?: run {
                 binding.ageRangeDescriptionTextView.gone()
                 binding.ageRangeTextView.gone()
