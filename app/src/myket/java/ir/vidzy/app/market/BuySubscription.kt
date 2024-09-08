@@ -65,6 +65,7 @@ class BuySubscription @Inject constructor(
                             "myketinitialization",
                             "launchPurchaseFlow failed : message : ${purchaseResult.message}: "
                         )
+                        errorMassage.postValue(purchaseResult.message)
                     }
                 }
             } catch (e: Exception) {
