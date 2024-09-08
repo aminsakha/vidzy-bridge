@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -152,15 +153,20 @@ class ProfileViewModel @Inject constructor(
             return
 
         loading.value = true
-        viewModelScope.launch {
-            when (val result = authRepositoryUseCase.revokeToken()) {
+        viewModelScope.launch(Dispatchers.IO) {
+            when (val result = authRepositoryUseCase.revokeToken().also {
+                withContext(Dispatchers.Main) {
+                    loading.value = false
+                }
+            }) {
                 is Result.Success -> {
-                    userLoggedOut.value = true
+                    withContext(Dispatchers.Main) {
+                        userLoggedOut.value = true
+                    }
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
             }
-            loading.value = false
         }
     }
 
