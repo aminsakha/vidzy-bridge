@@ -24,6 +24,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
 
     <application
         android:name=".VidzyApp"
@@ -143,8 +145,12 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
-        <service android:name=".util.downloader.DownloadForegroundService" />
+        </service>
+        <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
+        <service
+            android:name=".util.downloader.DownloadForegroundService"
+            android:label="Service"
+            android:foregroundServiceType="specialUse" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
