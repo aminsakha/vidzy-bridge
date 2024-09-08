@@ -129,9 +129,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
             if (isUsingIranianIp) {
-                binding.internetStateTextView.text = "نیم بها"
+                binding.internetStateTextView.text = "اینترنت نیم بها"
             } else {
-                binding.internetStateTextView.text = "تمام بها"
+                binding.internetStateTextView.text = "اینترنت تمام بها"
             }
         }
 
