@@ -46,7 +46,7 @@
         android:layout_marginTop="@dimen/margin_padding_tiny"
         android:autofillHints=""
         android:background="@drawable/bg_box_round"
-        android:drawableLeft="@drawable/pen"
+        android:drawableLeft="@drawable/ic_pen"
         android:hint="@string/login_enter_name_hint"
         android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
         android:maxLength="@integer/username_limit"
