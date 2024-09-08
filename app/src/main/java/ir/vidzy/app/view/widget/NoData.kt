@@ -2,19 +2,20 @@ package ir.vidzy.app.view.widget
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
-import android.view.View.OnClickListener
+import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.WidgetNoDataBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.widget_no_data.view.*
 
 class NoData : FrameLayout {
 
     private var buttonClickListener: OnClickListener? = null
+
+    private var bindig: WidgetNoDataBinding =
+        WidgetNoDataBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context?) : super(context!!) {
         initialView()
@@ -34,12 +35,11 @@ class NoData : FrameLayout {
 
     init {
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        View.inflate(context, R.layout.widget_no_data, this)
     }
 
     private fun initialView() {
-        btnNoDataAction.setVidzyClickListener {
-            buttonClickListener?.onClick(btnNoDataAction)
+        bindig.btnNoDataAction.setVidzyClickListener {
+            buttonClickListener?.onClick(bindig.btnNoDataAction)
         }
     }
 
@@ -57,12 +57,12 @@ class NoData : FrameLayout {
         @StringRes buttonText: Int,
         buttonClickListener: OnClickListener?
     ) {
-        iconImageView.visibility = VISIBLE
-        iconImageView.setImageResource(icon)
-        txtTitle.text = context.getString(title)
-        txtTitle.visibility = VISIBLE
-        btnNoDataAction.text = context.getString(buttonText)
-        btnNoDataAction.visibility = VISIBLE
+        bindig.iconImageView.visibility = VISIBLE
+        bindig.iconImageView.setImageResource(icon)
+        bindig.txtTitle.text = context.getString(title)
+        bindig.txtTitle.visibility = VISIBLE
+        bindig.btnNoDataAction.text = context.getString(buttonText)
+        bindig.btnNoDataAction.visibility = VISIBLE
         this.buttonClickListener = buttonClickListener
     }
 
@@ -71,11 +71,11 @@ class NoData : FrameLayout {
      * @param title               text
      */
     fun setData(@DrawableRes icon: Int, @StringRes title: Int) {
-        iconImageView.visibility = VISIBLE
-        iconImageView.setImageResource(icon)
-        txtTitle.text = context.getString(title)
-        txtTitle.visibility = VISIBLE
-        btnNoDataAction.visibility = GONE
+        bindig.iconImageView.visibility = VISIBLE
+        bindig.iconImageView.setImageResource(icon)
+        bindig.txtTitle.text = context.getString(title)
+        bindig.txtTitle.visibility = VISIBLE
+        bindig.btnNoDataAction.visibility = GONE
         buttonClickListener = null
     }
 
@@ -89,11 +89,11 @@ class NoData : FrameLayout {
         @StringRes buttonText: Int,
         buttonClickListener: OnClickListener?
     ) {
-        iconImageView.visibility = GONE
-        txtTitle.text = context.getString(title)
-        txtTitle.visibility = VISIBLE
-        btnNoDataAction.text = context.getString(buttonText)
-        btnNoDataAction.visibility = VISIBLE
+        bindig.iconImageView.visibility = GONE
+        bindig.txtTitle.text = context.getString(title)
+        bindig.txtTitle.visibility = VISIBLE
+        bindig.btnNoDataAction.text = context.getString(buttonText)
+        bindig.btnNoDataAction.visibility = VISIBLE
         this.buttonClickListener = buttonClickListener
     }
 }

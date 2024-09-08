@@ -3,7 +3,7 @@ package ir.vidzy.app.model
 import android.os.Parcelable
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 /**
  * Could be a season's episode or a film

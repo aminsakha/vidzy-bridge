@@ -445,7 +445,7 @@ class CollectionActivity : BaseActivity() {
                                 list!!.add(item)
                     }
 
-                    AgeRange.AGE_10_PLUS -> {
+                    else -> {
                         for (item in videos)
                             if (item.ageRange >= 10)
                                 list!!.add(item)
@@ -465,9 +465,9 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                binding.collectionNoData.unFade()
+                binding.collectionNoData?.unFade()
             } else {
-                binding.collectionNoData.fade()
+                binding.collectionNoData?.fade()
             }
         }
     }
@@ -482,7 +482,7 @@ class CollectionActivity : BaseActivity() {
     }
 
     private fun showNoInternetEmptyState() {
-        binding.collectionNoData.setData(
+        binding.collectionNoData?.setData(
             R.drawable.bg_connection_error_fullscreen,
             R.string.error_no_network,
             R.string.retry, backClickListener = {
@@ -492,15 +492,15 @@ class CollectionActivity : BaseActivity() {
                 viewModel.getAllSerials()
             }
         )
-        binding.collectionNoData.show()
+        binding.collectionNoData?.show()
     }
 
     private fun hideEmptyState() {
-        binding.collectionNoData.hide()
+        binding.collectionNoData?.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.collectionNoData.setData(
+        binding.collectionNoData?.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry, backClickListener = {
@@ -510,7 +510,7 @@ class CollectionActivity : BaseActivity() {
                 viewModel.getAllSerials()
             })
 
-        binding.collectionNoData.show()
+        binding.collectionNoData?.show()
     }
 
     private fun initializeBannerUi() {

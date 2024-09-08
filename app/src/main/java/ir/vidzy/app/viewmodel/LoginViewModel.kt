@@ -579,6 +579,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getAboutUsText()) {
                 is Result.Success -> aboutUsText.value = result.data
+                else->{}
             }
         }
     }
@@ -591,6 +592,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getPrivacyText()) {
                 is Result.Success -> privacyText.value = result.data
+                else->{}
             }
         }
     }

@@ -75,6 +75,8 @@ class AuthDataSource @Inject constructor(
                         return Result.Error(Error.TestUser)
                     }
                 }
+
+                else -> {}
             }
             Result.Error(Error.Unknown)
         }
@@ -239,6 +241,8 @@ class AuthDataSource @Inject constructor(
                         return Result.Error(Error.TestUser)
                     }
                 }
+
+                else -> {}
             }
             Result.Error(Error.Unknown)
         }

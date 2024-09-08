@@ -15,13 +15,13 @@ class SingleLiveEvent<T> : MutableLiveData<T>() {
             Logger.d("TAG", "Multiple observers registered but only one will be notified of changes.")
         }
         // Observe the internal MutableLiveData
-        super.observe(owner, object : Observer<T> {
+/*        super.observe(owner, object : Observer<T> {
             override fun onChanged(t: T?) {
                 if (mPending.compareAndSet(true, false)) {
                     observer.onChanged(t)
                 }
             }
-        })
+        })*/
     }
     @MainThread
     override fun setValue(t: T?) {

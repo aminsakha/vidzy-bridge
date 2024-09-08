@@ -9,10 +9,10 @@ def versions = [:]
 versions.android_gradle_plugin = '7.1.3'
 versions.annotations = "1.2.0"
 //kotlin
-versions.kotlin = "1.6.10"
+versions.kotlin = "1.8.20"
 versions.core_ktx = "1.7.0"
 versions.activity_ktx = "1.4.0"
-versions.fragment_ktx = "1.4.0"
+versions.fragment_ktx = "1.5.2"
 //Google & Firebase
 versions.playservice_gradle_plugin = '4.3.10'
 versions.playservice_auth = "17.0.0"
@@ -52,7 +52,7 @@ versions.blur_view = "version-2.0.0"
 versions.yoyo = "2.4"
 versions.additive_animation = "1.9.1"
 //DI
-versions.hilt = "2.38.1"
+versions.hilt = "2.48"
 versions.hilt_androidx = "1.0.0"
 //Architecture Component
 versions.lifecycle = "2.4.0"
@@ -97,7 +97,7 @@ versions.myket = "1.4"
 versions.play_store_review = "2.0.1"
 
 //downloader
-versions.fetch = "3.1.6"
+versions.fetch = "3.3.0"
 
 versions.multidex = "2.0.1"
 
@@ -114,8 +114,8 @@ versions.hamcrest = "2.2.0"
 
 def build_versions = [:]
 build_versions.min_sdk = 21
-build_versions.compile_sdk = 33
-build_versions.target_sdk = 33
+build_versions.compile_sdk = 34
+build_versions.target_sdk = 34
 ext.build_versions = build_versions
 
 
@@ -244,7 +244,7 @@ deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_rep
 deps.logger = "com.orhanobut:logger:$versions.logger"
 
 //downloader
-deps.fetch = "androidx.tonyodev.fetch2rx:xfetch2rx:$versions.fetch"
+deps.fetch = "com.github.tonyofrancis.Fetch:fetch2:$versions.fetch"
 
 //slider
 deps.slider = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel:$versions.slider"

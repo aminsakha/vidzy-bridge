@@ -2,18 +2,22 @@ package ir.vidzy.app.view.widget
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.vidzy.app.R
-import kotlinx.android.synthetic.main.widget_image_button.view.*
+import ir.vidzy.app.databinding.WidgetImageButtonBinding
 
 class ImageButton : FrameLayout{
 
     private var buttonSize = ButtonSize.NORMAL
     private var icon = 0
+
+    private var binding: WidgetImageButtonBinding =
+        WidgetImageButtonBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context) : super(context) {
         initialView()
@@ -35,7 +39,6 @@ class ImageButton : FrameLayout{
 
     init {
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-        View.inflate(context, R.layout.widget_image_button, this)
     }
 
     private fun handleAttribute(attrs: AttributeSet) {
@@ -50,7 +53,7 @@ class ImageButton : FrameLayout{
 
     private fun initialView() {
         //icon
-        buttonImage.setImageResource(icon)
+        binding.buttonImage.setImageResource(icon)
         setButtonSize(buttonSize)
 
     }
@@ -75,8 +78,8 @@ class ImageButton : FrameLayout{
                 resources.getDimensionPixelSize(R.dimen.image_button_size)
             }
         }
-        iconParent.layoutParams.height = size
-        iconParent.layoutParams.width = size
+        binding.iconParent.layoutParams.height = size
+        binding.iconParent.layoutParams.width = size
         requestLayout()
         return this
     }
@@ -87,11 +90,11 @@ class ImageButton : FrameLayout{
      * @return instance of ImageButton
      */
     fun setIcon(@DrawableRes resourceId: Int): ImageButton {
-        buttonImage.setImageResource(resourceId)
+        binding.buttonImage.setImageResource(resourceId)
         return this
     }
 
-    fun getImageView(): ImageView = buttonImage
+    fun getImageView(): ImageView = binding.buttonImage
 
 }
 

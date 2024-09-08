@@ -216,6 +216,7 @@ class MainActivity : BaseActivity() {
                         false
                     )
                 }
+                else->{}
             }
         }
 

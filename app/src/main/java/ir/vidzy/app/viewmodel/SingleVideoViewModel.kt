@@ -27,6 +27,7 @@ import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -343,16 +344,20 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     private fun getFavFromDb() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             when (favouriteRepositoryUseCase.isFav(videoModel.postId)) {
                 true -> {
-                    videoModel.isFaved = true
-                    favedStateSwitched.value = true
+                    withContext(Dispatchers.Main) {
+                        favedStateSwitched.value = true
+                        videoModel.isFaved = true
+                    }
                 }
 
                 false -> {
-                    videoModel.isFaved = false
-                    favedStateSwitched.value = false
+                    withContext(Dispatchers.Main) {
+                        favedStateSwitched.value = false
+                        videoModel.isFaved = false
+                    }
 
                 }
             }

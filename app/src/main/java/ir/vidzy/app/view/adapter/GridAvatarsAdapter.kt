@@ -1,15 +1,13 @@
 package ir.vidzy.app.view.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.RowAvatarItemBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadCircleImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import kotlinx.android.synthetic.main.row_avatar_item.view.*
 
 class GridAvatarsAdapter(private val tabIndex : Int, objects: MutableList<String>, val onClick: (String) -> Unit) :
     BaseRecyclerAdapter<String, GridAvatarsAdapter.AvatarViewHolder>(objects) {
@@ -24,26 +22,26 @@ class GridAvatarsAdapter(private val tabIndex : Int, objects: MutableList<String
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return AvatarViewHolder(inflater.inflate(R.layout.row_avatar_item, parent, false))
+        return AvatarViewHolder(RowAvatarItemBinding.inflate(inflater,parent,false))
     }
 
     override fun onBindViewHolder(holder: AvatarViewHolder, position: Int) {
         holder.bind(getItem(position), position)
     }
 
-    inner class AvatarViewHolder(private val view: View) :
-        RecyclerView.ViewHolder(view) {
+    inner class AvatarViewHolder(private val binding: RowAvatarItemBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(avatar: String, position: Int) {
 
-            view.avatar.loadCircleImage(avatar)
+            binding.avatar.loadCircleImage(avatar)
 
             if (tabIndex == selectedAvatarTabPosition && position == selectedAvatarListPosition)
-                view.selectedAvatar.show()
+                binding.selectedAvatar.show()
             else
-                view.selectedAvatar.gone()
+                binding.selectedAvatar.gone()
 
-            view.avatarParent.setVidzyClickListener {
+            binding.avatarParent.setVidzyClickListener {
                 onClick(avatar)
             }
         }

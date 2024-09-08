@@ -9,6 +9,7 @@ import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
 import android.view.View
+import android.widget.LinearLayout
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.viewModelScope
@@ -24,6 +25,7 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelector
+import com.google.android.exoplayer2.ui.DefaultTimeBar
 import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,16 +46,9 @@ import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
+import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
-import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
-import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
-import kotlinx.android.synthetic.main.player_control_view.view.exo_play
-import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
-import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
-import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
-import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
-import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -519,12 +514,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun initializeControllerViewsForTv() {
         exoQuality = findViewById(R.id.exo_quality)
-        binding.exoPlayerView.exo_rew.setTvFocusableChange()
-        binding.exoPlayerView.exo_shuffle.setTvFocusableChange()
-        binding.exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
-        binding.exoPlayerView.exo_play.setTvFocusableChange()
-        binding.exoPlayerView.exo_pause.setTvFocusableChange()
-        binding.exoPlayerView.exo_ffwd.setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_rew).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_shuffle).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_repeat_toggle).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_play).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_pause).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_ffwd).setTvFocusableChange()
 
         if (exoQuality != null) {
             exoQuality?.setTvFocusableChange()
@@ -597,9 +592,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     RoundedCornersTransformations.CornerType.RIGHT
                 )
 
-            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
-            binding.exoPlayerView.playerHolder.gone()
-            binding.exoPlayerView.exo_progress.hideScrubber(false)
+            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setPlayedColor(
+                resources.getColor(
+                    R.color.yellow_500
+                )
+            )
+            findViewById<LinearLayout>(R.id.playerHolder).gone()
+            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).hideScrubber(false)
 //            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
             binding.skippButton.show()
@@ -632,11 +631,15 @@ class PlayVideoActivity : BaseActivity(), Listener {
         } else {
             binding.exoPlayerView.controllerHideOnTouch = true
             binding.exoPlayerView.controllerShowTimeoutMs = 2000
-            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
-            binding.exoPlayerView.exo_progress.showScrubber()
+            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setPlayedColor(
+                resources.getColor(
+                    R.color.player_played_seek_bar
+                )
+            )
+            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).showScrubber()
             binding.actionLinkButton.gone()
             binding.skippButton.gone()
-            binding.exoPlayerView.playerHolder.show()
+            findViewById<LinearLayout>(R.id.playerHolder).show()
             binding.lockController.gone()
         }
     }

@@ -48,7 +48,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.HomeViewModel
-import kotlinx.android.synthetic.main.server_error_layout.view.tryAgainButton
 import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
@@ -95,11 +94,11 @@ class HomeFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        viewModel.loading.observe(this) { isLoading ->
+        viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
             binding.homeLoading.changeState(isLoading)
         }
 
-        viewModel.updatedSearchedVideos.observe(this) { films ->
+        viewModel.updatedSearchedVideos.observe(viewLifecycleOwner) { films ->
             if (films.isNotEmpty()) {
                 val rowCount =
                     if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
@@ -117,7 +116,7 @@ class HomeFragment : BaseFragment() {
         }
 
 
-        viewModel.searchButtonMode.observe(this) {
+        viewModel.searchButtonMode.observe(viewLifecycleOwner) {
             when (it) {
                 HomeViewModel.SearchButtonMode.CLEAR_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
@@ -135,7 +134,7 @@ class HomeFragment : BaseFragment() {
         }
 
 
-        viewModel.hasPremiumService.observe(this) {
+        viewModel.hasPremiumService.observe(viewLifecycleOwner) {
             if (it) {
                 binding.btnBuySubscription.gone()
                 binding.premiumIcon.gone()
@@ -159,7 +158,7 @@ class HomeFragment : BaseFragment() {
             }
         }
 
-        viewModel.videoEmptyState.observe(this) { state ->
+        viewModel.videoEmptyState.observe(viewLifecycleOwner) { state ->
             Logger.d("videoEmptyState", "videoEmptyState is : $state")
             when (state) {
                 EmptyStateCause.Internet -> {
@@ -173,6 +172,7 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.show()
                     binding.bannersList.gone()
                 }
+                else->{}
             }
         }
 
@@ -204,7 +204,7 @@ class HomeFragment : BaseFragment() {
                 }
         }
 
-        viewModel.videosLoading.observe(this) {
+        viewModel.videosLoading.observe(viewLifecycleOwner) {
             binding.homeNoData.hide()
             binding.homeLoading.changeState(it)
             if (!it) {
@@ -257,7 +257,7 @@ class HomeFragment : BaseFragment() {
             }
         })
 
-        binding.serverErrorLayout?.root?.tryAgainButton?.setVidzyClickListener {
+        binding.serverErrorLayout?.tryAgainButton?.setVidzyClickListener {
             viewModel.loadHomeData()
         }
 
@@ -317,7 +317,7 @@ class HomeFragment : BaseFragment() {
             })
 
         val rowCount = if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
-        val itemWidth: Int = activity!!.windowManager.defaultDisplay?.let {
+        val itemWidth: Int = requireActivity().windowManager.defaultDisplay?.let {
             (it.width - rowCount * (2 * resources.getDimensionPixelSize(
                 R.dimen.margin_padding_small
             )) - resources.getDimensionPixelSize(

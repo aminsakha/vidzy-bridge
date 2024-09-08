@@ -22,6 +22,8 @@ import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -68,7 +70,7 @@ class ProfileViewModel @Inject constructor(
     fun getUserProfile() {
         viewModelScope.launch {
             // no need to update from remote because updated in home page
-            profileRepositoryUseCase.getProfile(false).onEach { result ->
+            profileRepositoryUseCase.getProfile(false).flowOn(Dispatchers.IO).onEach { result ->
                 when (result) {
                     is Result.Success -> {
                         notLoggedIn.value = false
@@ -269,9 +271,10 @@ class ProfileViewModel @Inject constructor(
      * event
      */
 
-    fun enterProfilePage(){
+    fun enterProfilePage() {
         eventManager.enterProfilePage()
     }
+
     fun sendOpenSubscriptionFromProfilePage() {
         eventManager.openSubscriptionFromProfilePage()
     }

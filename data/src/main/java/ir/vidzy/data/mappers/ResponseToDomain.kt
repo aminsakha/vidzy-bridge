@@ -311,7 +311,7 @@ internal fun VoucherItem.toDomain(): Voucher {
         hash,
         name,
         discountPercentage,
-        ignoreSubscriptionPlans?.map { item -> item.planProductId }.toMutableList()
+        ignoreSubscriptionPlans.map { item -> item.planProductId }.toMutableList()
     )
 }
 

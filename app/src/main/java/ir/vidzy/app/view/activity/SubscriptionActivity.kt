@@ -334,6 +334,7 @@ class SubscriptionActivity : BaseActivity() {
 //                    viewModel.loadSubscriptionsPlans(true)
                 }
 
+                else -> {}
             }
         }
 

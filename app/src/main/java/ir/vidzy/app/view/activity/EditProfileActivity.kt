@@ -26,8 +26,6 @@ import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.AvatarPagerAdapter
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.EditProfileViewModel
-import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.avatar
-import kotlinx.android.synthetic.main.row_avatar_pager_tab.view.avatarTabParent
 
 
 @AndroidEntryPoint
@@ -127,19 +125,20 @@ class EditProfileActivity : BaseActivity() {
         TabLayoutMediator(binding.avatarPagerTabLayout, binding.avatarsPager) { tab, position ->
             val tabView = LayoutInflater.from(this).inflate(R.layout.row_avatar_pager_tab, null)
             try {
-                viewModel.avatars.value?.let {
+                TODO() // uncomment this line and use binding
+/*                viewModel.avatars.value?.let {
                     tabView.avatar.loadCircleImage(it[position].categoryIcon)
-                }
+                }*/
                 /*                if (position == binding.avatarsPager.currentItem)
                                     tabView.selectedTab.unFade()
                                 else
                                     tabView.selectedTab.fade()*/
-                tabView.avatarTabParent.setOnClickListener {
+/*                tabView.avatarTabParent.setOnClickListener {
                     binding.avatarsPager.setCurrentItem(
                         position,
                         false
                     )
-                }
+                }*/
             } catch (e: Exception) {
                 Logger.e(e)
             }
