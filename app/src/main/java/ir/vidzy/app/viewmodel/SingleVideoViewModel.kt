@@ -330,7 +330,9 @@ class SingleVideoViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCase.insertFav(videoModel.postId)
+                    withContext(Dispatchers.IO) {
+                        favouriteRepositoryUseCase.insertFav(videoModel.postId)
+                    }
                     sendClickOnFave(title = getVideoTitle())
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_added_to_favourite)
@@ -374,7 +376,9 @@ class SingleVideoViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCase.deleteFav(videoModel.postId)
+                    withContext(Dispatchers.IO){
+                        favouriteRepositoryUseCase.deleteFav(videoModel.postId)
+                    }
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_remove_from_favourite)
                     videoModel.isFaved = false

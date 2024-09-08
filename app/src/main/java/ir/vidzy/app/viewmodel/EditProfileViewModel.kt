@@ -18,6 +18,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -48,7 +50,7 @@ class EditProfileViewModel @Inject constructor(
     fun getUserProfile() {
         viewModelScope.launch {
             // no need to update from remote because updated in home page
-            profileRepositoryUseCase.getProfile(false).onEach { result ->
+            profileRepositoryUseCase.getProfile(false).flowOn(Dispatchers.IO).onEach { result ->
                 when (result) {
                     is Result.Success -> {
                         notLoggedIn.value = false
