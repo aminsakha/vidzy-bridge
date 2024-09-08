@@ -30,6 +30,7 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
@@ -422,7 +423,7 @@ class HomeFragment : BaseFragment() {
                     Uri.parse(bannerLink),
                     onBuyingSubscription = {})
             } else {
-//                openUrlInBrowser(banner.link)
+                requireActivity().openUrlInBrowser(bannerLink)
             }
         }
     }
