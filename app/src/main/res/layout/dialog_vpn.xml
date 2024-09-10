@@ -25,15 +25,16 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.BottomVertical" />
 
-    <androidx.appcompat.widget.AppCompatImageView
+    <include
+        layout="@layout/bg_dialog_layout"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline"
-        app:srcCompat="@drawable/bg_dialog_white" />
+        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
+
+
 
 
     <androidx.constraintlayout.widget.ConstraintLayout

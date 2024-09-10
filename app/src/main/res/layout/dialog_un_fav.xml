@@ -31,10 +31,18 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:paddingBottom="@dimen/margin_padding_normal"
-        android:background="@drawable/bg_dialog_white"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
         app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+        <include
+            layout="@layout/bg_dialog_layout"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ir.vidzy.app.view.widget.ImageButton
             android:id="@+id/btnClose"
@@ -78,7 +86,8 @@
             android:layout_marginTop="@dimen/margin_padding_xxNormal"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/dialogDescription"/>
+            app:layout_constraintTop_toBottomOf="@id/dialogDescription"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
         <TextView
             android:id="@+id/downloadTextView"
