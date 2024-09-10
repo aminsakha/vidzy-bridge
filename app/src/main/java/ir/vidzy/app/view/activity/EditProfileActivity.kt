@@ -15,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityEditProfileBinding
+import ir.vidzy.app.databinding.RowAvatarPagerTabBinding
 import ir.vidzy.app.util.extension.getAvatarGridSize
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
@@ -124,25 +125,27 @@ class EditProfileActivity : BaseActivity() {
     private fun initTabPager() {
         TabLayoutMediator(binding.avatarPagerTabLayout, binding.avatarsPager) { tab, position ->
             val tabView = LayoutInflater.from(this).inflate(R.layout.row_avatar_pager_tab, null)
+            val tabBinding: RowAvatarPagerTabBinding =
+                RowAvatarPagerTabBinding.inflate(LayoutInflater.from(this))
             try {
-                TODO() // uncomment this line and use binding
-/*                viewModel.avatars.value?.let {
-                    tabView.avatar.loadCircleImage(it[position].categoryIcon)
-                }*/
-                /*                if (position == binding.avatarsPager.currentItem)
-                                    tabView.selectedTab.unFade()
-                                else
-                                    tabView.selectedTab.fade()*/
-/*                tabView.avatarTabParent.setOnClickListener {
+                viewModel.avatars.value?.let {
+                    tabBinding.avatar.loadCircleImage(it[position].categoryIcon)
+                }
+/*                if (position == binding.avatarsPager.currentItem)
+                    tabView.selectedTab.unFade()
+                else
+                    tabView.selectedTab.fade()*/
+
+                tabBinding.avatarTabParent.setOnClickListener {
                     binding.avatarsPager.setCurrentItem(
                         position,
                         false
                     )
-                }*/
+                }
             } catch (e: Exception) {
                 Logger.e(e)
             }
-            tab.customView = tabView
+            tab.customView = tabBinding.root
         }.attach()
 
         val pagerScrollCallback = object : ViewPager2.OnPageChangeCallback() {
