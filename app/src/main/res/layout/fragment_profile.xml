@@ -6,12 +6,14 @@
     android:paddingBottom="@dimen/margin_padding_xNormal"
     android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:background="@color/primary_color_purple_500"
-        />
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/profileScrollView"
@@ -148,11 +150,14 @@
                 app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView">
 
-                <androidx.appcompat.widget.AppCompatImageView
+                <include
+                    layout="@layout/bg_dialog_layout"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@drawable/bg_dialog_white" />
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
             </com.google.android.material.card.MaterialCardView>
 
             <androidx.constraintlayout.widget.Guideline

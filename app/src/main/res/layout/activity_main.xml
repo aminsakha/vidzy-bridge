@@ -9,17 +9,18 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/primary_color_purple_500"
+        android:background="#4E1F9A"
         android:scaleType="centerCrop" />
 
     <FrameLayout
         android:id="@+id/homeContentFrame"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:paddingBottom="@dimen/margin_padding_xLarge"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/menuShowItemsShadow"/>
+        app:layout_constraintBottom_toBottomOf="parent"/>
 
 
     <!--MainMenu-->

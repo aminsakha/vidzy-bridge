@@ -15,8 +15,6 @@
     <path
         android:pathData="M56,-96m-264,0a264,264 0,1 1,528 0a264,264 0,1 1,-528 0"
         android:fillColor="#6D2DD5"/>
-    <path
-        android:pathData="M180,743m-264,0a264,264 0,1 1,528 0a264,264 0,1 1,-528 0"
-        android:fillColor="#4E1F9A"/>
+
   </group>
 </vector>
