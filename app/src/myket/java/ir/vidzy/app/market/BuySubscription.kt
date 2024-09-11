@@ -131,7 +131,7 @@ class BuySubscription @Inject constructor(
                 if (iabResult.isSuccess) {
                     iabHelperIsStarted = true
                     mHelper?.queryInventoryAsync { result, inv ->
-                        if (!inv.allPurchases.isNullOrEmpty()) {
+                        if (!inv?.allPurchases.isNullOrEmpty()) {
                             val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
                             subscription?.let {
                                 selectedPlan = subscription
