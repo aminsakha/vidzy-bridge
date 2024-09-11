@@ -193,7 +193,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                             }
                             sendClickOnPlayDownloadedVideo(video.name, mode)
                         }
-                        SingleVideoActivity.showDownloadedVideo(
+                        PlayVideoActivity.showOfflineVideo(
                             requireActivity(),
                             video.toPresentation()
                         )

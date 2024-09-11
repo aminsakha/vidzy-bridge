@@ -63,6 +63,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         private const val EXTRA_VIDEO = "video_extra"
         private const val EXTRA_VIDEO_ID = "video_extra_id"
+        private const val EXTRA_PLAYER_TYPE = "extra_player_type"
 
 
         fun showVideo(context: Context, video: VideoModel) {
@@ -74,6 +75,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
         fun showVideo(context: Context, videoId: Long) {
             val intent = Intent(context, PlayVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            context.startActivity(intent)
+        }
+
+        fun showOfflineVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, PlayVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            intent.putExtra(EXTRA_PLAYER_TYPE, true)
             context.startActivity(intent)
         }
     }
@@ -133,6 +141,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             } else {
                 binding.internetStateTextView.text = "اینترنت تمام بها"
             }
+            binding.internetStateTextView.background = resources.getDrawable(R.drawable.bg_text_view_yellow)
         }
 
         viewModel.adsActionLink.observe(this) { link ->
@@ -232,8 +241,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.offlineVideo.observe(this)
-        { videoModel ->
+        viewModel.offlineVideo.observe(this) { videoModel ->
 
             changeAdsState(
                 hasAdVideo = false,
@@ -242,6 +250,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             )
             exoQuality?.gone()
 
+            binding.internetStateTextView.background = resources.getDrawable(R.drawable.bg_text_view_yellow)
+            binding.internetStateTextView.text = "پخش آفلاین"
 
             val file = File(this.filesDir.path)
 
@@ -477,8 +487,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
         intent?.extras?.apply {
 
             if (containsKey(EXTRA_VIDEO)) {
+                if (containsKey(EXTRA_PLAYER_TYPE) && getBoolean(EXTRA_PLAYER_TYPE))
+                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
+                else
+                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
                 setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
+                viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
                 viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
             }
 

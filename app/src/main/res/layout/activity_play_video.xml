@@ -84,7 +84,6 @@
         android:paddingTop="@dimen/margin_padding_very_tiny"
         android:paddingBottom="@dimen/margin_padding_very_tiny"
         android:visibility="gone"
-        android:background="@drawable/bg_text_view_yellow"
         app:layout_constraintBottom_toBottomOf="@id/backButton"
         app:layout_constraintLeft_toRightOf="@id/backButton"
         app:layout_constraintTop_toTopOf="@id/backButton" />
