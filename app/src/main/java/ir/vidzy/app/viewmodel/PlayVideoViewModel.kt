@@ -303,7 +303,6 @@ class PlayVideoViewModel @Inject constructor(
         newVideoIsReady.value = false
         startLoading()
         lastRegisterJob = viewModelScope.launch {
-            delay(5000)
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(
                 entityId,
