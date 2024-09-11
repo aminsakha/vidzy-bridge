@@ -63,7 +63,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         private const val EXTRA_VIDEO = "video_extra"
         private const val EXTRA_VIDEO_ID = "video_extra_id"
-        private const val EXTRA_PLAYER_TYPE = "extra_player_type"
+        private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
 
 
         fun showVideo(context: Context, video: VideoModel) {
@@ -81,7 +81,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         fun showOfflineVideo(context: Context, video: VideoModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
-            intent.putExtra(EXTRA_PLAYER_TYPE, true)
+            intent.putExtra(EXTRA_IS_OFFLINE_PLAYER_TYPE, true)
             context.startActivity(intent)
         }
     }
@@ -487,7 +487,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         intent?.extras?.apply {
 
             if (containsKey(EXTRA_VIDEO)) {
-                if (containsKey(EXTRA_PLAYER_TYPE) && getBoolean(EXTRA_PLAYER_TYPE))
+                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(EXTRA_IS_OFFLINE_PLAYER_TYPE))
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
                 else
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)

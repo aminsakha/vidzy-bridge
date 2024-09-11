@@ -116,7 +116,6 @@ class PlayVideoViewModel @Inject constructor(
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
-        isUsingIranianIp()
     }
 
 
@@ -127,7 +126,8 @@ class PlayVideoViewModel @Inject constructor(
         this.playerType.value = playerType
     }
 
-    fun isOnlinePlayer(): Boolean = this.playerType.value == PlayerType.ONLINE
+    fun isOnlinePlayer(): Boolean =
+        this.playerType.value?.let { it == PlayerType.ONLINE } ?: run { true }
 
     private fun isUsingIranianIp() {
         if (isOnlinePlayer())
@@ -303,6 +303,7 @@ class PlayVideoViewModel @Inject constructor(
         newVideoIsReady.value = false
         startLoading()
         lastRegisterJob = viewModelScope.launch {
+            delay(5000)
             videoIsLoading.postValue(true)
             when (val result = videoRepositoryUseCase.registerVideoForStream(
                 entityId,
@@ -312,6 +313,7 @@ class PlayVideoViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
+                    isUsingIranianIp()
                     if (secondRegister) {
                         isAdVideo = false
                         hlsStream.value = result.data
