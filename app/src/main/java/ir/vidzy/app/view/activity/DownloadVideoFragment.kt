@@ -193,7 +193,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                             }
                             sendClickOnPlayDownloadedVideo(video.name, mode)
                         }
-                        SingleVideoActivity.showDownloadedVideo(
+                        PlayVideoActivity.showOfflineVideo(
                             requireActivity(),
                             video.toPresentation()
                         )
@@ -280,7 +280,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
     fun initObservers() {
 
-        viewModel.videos.observe(this) { videos ->
+        viewModel.videos.observe(viewLifecycleOwner) { videos ->
             if (videos.isNotEmpty()) {
                 binding.downloadsList.adapter?.let {
                     binding.noVideoImageView.gone()
@@ -292,10 +292,11 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                 binding.noVideoImageView.show()
                 binding.noVideosTextView.show()
                 binding.noVideosHolder.show()
+                binding.downloadsList.gone()
             }
         }
 
-        viewModel.isInternetConnected.observe(this) {
+        viewModel.isInternetConnected.observe(viewLifecycleOwner) {
             if (it)
                 Toaster.message(
                     requireContext(),

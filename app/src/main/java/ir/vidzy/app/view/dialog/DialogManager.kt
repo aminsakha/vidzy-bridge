@@ -57,25 +57,6 @@ object DialogManager {
         }
     }
 
-    fun showAvatarsDialog(
-        context: Context?,
-        currentAvatar: String? = null,
-        onNewAvatar: (String?) -> Unit
-    ): DialogFragment? {
-        context?.let {
-            val dialog =
-                AvatarsDialog().setValues(currentAvatar, onNewAvatar)
-            showDialogFragment(
-                context,
-                dialog,
-                "EditProfileDialogFragment"
-            )
-            return dialog
-        }
-
-        return null
-    }
-
     fun showUpdateAppDialog(
         context: Context?,
         title: String?,

@@ -18,9 +18,12 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,7 +51,7 @@ class EditProfileViewModel @Inject constructor(
     fun getUserProfile() {
         viewModelScope.launch {
             // no need to update from remote because updated in home page
-            profileRepositoryUseCase.getProfile(false).onEach { result ->
+            profileRepositoryUseCase.getProfile(false).flowOn(Dispatchers.IO).onEach { result ->
                 when (result) {
                     is Result.Success -> {
                         notLoggedIn.value = false
@@ -116,22 +119,27 @@ class EditProfileViewModel @Inject constructor(
             return
 
         startLoading()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             when (val result =
                 profileRepositoryUseCase.updateProfile(
                     newUserName,
                     newProfile?.age ?: run { 0 },
                     newProfile?.avatar
-                )) {
+                ).also {
+                    withContext(Dispatchers.Main) {
+                        stopLoading()
+                    }
+                }) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
-                    messageEvent.value = MessageEvent(text = loginSuccessString)
-                    profileIsUpdated.value = true
+                    withContext(Dispatchers.Main) {
+                        notLoggedIn.value = false
+                        profileIsUpdated.value = true
+                        messageEvent.value = MessageEvent(text = loginSuccessString)
+                    }
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
             }
-            stopLoading()
         }
     }
 

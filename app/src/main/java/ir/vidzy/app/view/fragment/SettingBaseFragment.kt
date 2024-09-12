@@ -10,7 +10,6 @@ import ir.vidzy.app.databinding.FragmentSettingBaseBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.KeyboardGridViewAdapter
 import ir.vidzy.app.viewmodel.SettingViewModel
-import kotlinx.android.synthetic.main.fragment_setting_base.answerTextView
 
 
 @AndroidEntryPoint
@@ -73,7 +72,7 @@ class SettingBaseFragment : BaseFragment() {
         numberList.add("12")
         val adapter = KeyboardGridViewAdapter(numberList, requireContext()) {
             if (it != "12") {
-                answerTextView.append(it)
+                binding.answerTextView.append(it)
             } else {
                 removeOneCharacter()
             }

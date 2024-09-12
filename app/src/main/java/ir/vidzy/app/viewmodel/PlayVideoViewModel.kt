@@ -106,24 +106,42 @@ class PlayVideoViewModel @Inject constructor(
     val isMyketType = BuildConfig.FLAVOR == "myket"
 
 
+    val playerType: MutableLiveData<PlayerType> = MutableLiveData()
+
+    enum class PlayerType {
+        ONLINE, OFFLINE
+    }
+
+
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
-        isUsingIranianIp()
     }
 
+
+    /**
+     * player type
+     */
+    fun setPlayerType(playerType: PlayerType) {
+        this.playerType.value = playerType
+    }
+
+    fun isOnlinePlayer(): Boolean =
+        this.playerType.value?.let { it == PlayerType.ONLINE } ?: run { true }
+
     private fun isUsingIranianIp() {
-        viewModelScope.launch {
-            when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
-                is Result.Success -> {
-                    isUsingIranianIp.value = result.data
-                }
+        if (isOnlinePlayer())
+            viewModelScope.launch {
+                when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
+                    is Result.Success -> {
+                        isUsingIranianIp.value = result.data
+                    }
 
-                is Result.Error -> {
+                    is Result.Error -> {
 
+                    }
                 }
             }
-        }
     }
 
     fun setSingleActivityType(activityType: String) {
@@ -163,8 +181,12 @@ class PlayVideoViewModel @Inject constructor(
         this.videoModel = videoModel
 
         videoTitleChanged.value = videoModel.title
-
-        registerVideo(videoModel.entityId)
+        if (isOnlinePlayer())
+            registerVideo(videoModel.entityId)
+        else {
+            //play offline video
+            offlineVideo.value = videoModel
+        }
 
 
     }
@@ -290,6 +312,7 @@ class PlayVideoViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
+                    isUsingIranianIp()
                     if (secondRegister) {
                         isAdVideo = false
                         hlsStream.value = result.data

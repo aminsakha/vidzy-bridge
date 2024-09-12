@@ -83,8 +83,7 @@
         android:paddingRight="@dimen/margin_padding_tiny"
         android:paddingTop="@dimen/margin_padding_very_tiny"
         android:paddingBottom="@dimen/margin_padding_very_tiny"
-        android:visibility="gone"
-        android:background="@drawable/bg_text_view_yellow"
+        android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="@id/backButton"
         app:layout_constraintLeft_toRightOf="@id/backButton"
         app:layout_constraintTop_toTopOf="@id/backButton" />
@@ -97,6 +96,8 @@
         app:constraint_referenced_ids="playerHeaderShadow,videoNameTextView,internetStateTextView,backButton" />
 
 
+
+    <!--Ads Action-->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/actionLinkButton"
         android:layout_width="wrap_content"
@@ -105,7 +106,7 @@
         android:layout_marginBottom="@dimen/margin_padding_xTiny"
         android:background="@drawable/bg_skipp_icon"
         android:elevation="@dimen/margin_padding_huge"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent">
 
@@ -138,6 +139,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
+    <!--Ads Action-->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/skippButton"
         android:layout_width="wrap_content"
@@ -148,7 +150,7 @@
         android:clickable="false"
         android:elevation="@dimen/margin_padding_huge"
         android:focusableInTouchMode="false"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent">
 

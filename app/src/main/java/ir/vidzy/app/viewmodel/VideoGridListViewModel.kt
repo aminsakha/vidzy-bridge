@@ -172,6 +172,8 @@ class VideoGridListViewModel @Inject constructor(
             ActivityType.CHARACTER_DATA -> {
                 eventManager.enterCharacterDataActivity(characterName)
             }
+
+            else -> {}
         }
     }
 

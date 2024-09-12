@@ -122,6 +122,8 @@ class SettingActivity : AppCompatActivity() {
                     removeSystemUi(window)
                     settingViewModel.getUserSettings()
                 }
+
+                else -> {}
             }
         }
 

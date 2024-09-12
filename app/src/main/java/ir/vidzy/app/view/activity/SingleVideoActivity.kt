@@ -183,7 +183,10 @@ class SingleVideoActivity : BaseActivity() {
 
         binding.playVideoButton.setVidzyClickListener {
             if (viewModel.isLoggedIn())
-                PlayVideoActivity.showVideo(this, viewModel.videoModel)
+                if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
+                    PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
+                else
+                    PlayVideoActivity.showVideo(this, viewModel.videoModel)
             else {
                 DialogManager.showMustLoginDialog(this, onLoginAction = {
                     showLoginActivity(false)
@@ -334,7 +337,7 @@ class SingleVideoActivity : BaseActivity() {
                     binding.ageRangeDescriptionTextView.text =
                         getString(R.string.serial_age_rage_description, it.toString())
                     binding.ageRangeTextView.text = " +" + "$it "
-                }else{
+                } else {
                     binding.ageRangeDescriptionTextView.gone()
                     binding.ageRangeTextView.gone()
                 }
@@ -360,15 +363,6 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
-    }
-
-    private fun setOfflineViews() {
-        removeSystemUi(window)
-        binding.btnFav.fade()
-        binding.btnShare.fade()
-        binding.downloadBtn.gone()
-        binding.videoTitle.unFade()
-        binding.relativeVideoList.gone()
     }
 
 
@@ -422,7 +416,10 @@ class SingleVideoActivity : BaseActivity() {
             viewModel.apply { setVideo(videoModel) }
             binding.downloadLoading.gone()
             if (isDownloaded) {
-                binding.downloadBtn.gone()
+                binding.downloadBtn.show()
+                binding.downloadTextView.show()
+                binding.downloadTextView.text = getString(R.string.single_is_download_video)
+                binding.downloadBtn.setIcon(R.drawable.ic_downloaded)
                 Toaster.message(
                     this,
                     R.string.video_downloaded_is_playing,

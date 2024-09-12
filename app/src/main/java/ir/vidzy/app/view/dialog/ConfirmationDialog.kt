@@ -9,7 +9,6 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_need_premium.view.dialog_base
 
 
 class ConfirmationDialog : BaseDialog() {

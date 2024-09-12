@@ -1,11 +1,11 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
-    id 'kotlin-android-extensions'
     id 'kotlin-kapt'
     id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
     id 'org.sonarqube'
+    id 'kotlin-parcelize'
 }
 
 //app versioning
@@ -143,14 +143,14 @@ android {
         targetCompatibility JavaVersion.VERSION_11
     }
 
-    // Add for using latest experimental build of Android Extensions
-    androidExtensions {
-        experimental = true
-    }
 
     testOptions.unitTests {
         includeAndroidResources = true
     }
+}
+
+kapt {
+    correctErrorTypes = true
 }
 
 dependencies {

@@ -8,13 +8,15 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import kotlinx.android.synthetic.main.dialog_try_again.*
+import ir.vidzy.app.databinding.DialogTryAgainBinding
 
 class TryAgainDialog : BaseDialog() {
 
     private var message: String? = null
     private lateinit var onTry: () -> Unit
     private lateinit var onNegative: () -> Unit
+
+    private lateinit var binding: DialogTryAgainBinding
 
     fun setValues(message: String, onTry: () -> Unit, onNegative: () -> Unit): TryAgainDialog {
         this.message = message
@@ -28,19 +30,21 @@ class TryAgainDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_try_again, container)
+
+        binding = DialogTryAgainBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        dialogDescription.text = message
+        binding.dialogDescription.text = message
 
         try {
-            dialogParent.postDelayed({
+            binding.dialogParent.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
                 } catch (e: Exception) {
                     Logger.e(e)
                 }
@@ -50,12 +54,12 @@ class TryAgainDialog : BaseDialog() {
         }
 
         //click listeners
-        btnAction.setOnClickListener {
+        binding.btnAction.setOnClickListener {
             onTry()
             dismiss()
         }
 
-        btnClose.setOnClickListener {
+        binding.btnClose.setOnClickListener {
             onNegative()
             dismiss()
         }

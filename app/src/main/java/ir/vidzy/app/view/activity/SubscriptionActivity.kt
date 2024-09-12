@@ -331,9 +331,10 @@ class SubscriptionActivity : BaseActivity() {
                 }
 
                 MarketPurchaseState.NOT_LOADING -> {
-//                    viewModel.loadSubscriptionsPlans(true)
+                    viewModel.stopLoading()
                 }
 
+                else -> {}
             }
         }
 

@@ -8,8 +8,8 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogReservationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.dialog_need_subscription.*
 
 class ReservationDialog : BaseDialog() {
 
@@ -17,6 +17,8 @@ class ReservationDialog : BaseDialog() {
     private var tittle: String? = null
     private lateinit var onAction: () -> Unit
     private lateinit var onClose: () -> Unit
+
+    private lateinit var binding:DialogReservationBinding
 
     fun setValues(
         message: String,
@@ -36,6 +38,7 @@ class ReservationDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        binding = DialogReservationBinding.inflate(inflater)
         return inflater.inflate(R.layout.dialog_reservation, container)
     }
 
@@ -43,25 +46,25 @@ class ReservationDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        txtTittle.text = tittle
-        dialogDescription.text = message
+        binding.txtTittle.text = tittle
+        binding.dialogDescription.text = message
 
-        dialogParent.postDelayed({
+        binding.dialogParent.postDelayed({
             try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
             } catch (e: Exception) {
                 Logger.e(e)
             }
         }, 500)
 
         //click listeners
-        btnAction.setVidzyClickListener {
+        binding.btnAction.setVidzyClickListener {
             onAction()
             dismiss()
         }
 
 
-        btnClose.setVidzyClickListener {
+        binding.btnClose.setVidzyClickListener {
             onClose()
             dismiss()
         }

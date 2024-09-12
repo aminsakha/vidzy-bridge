@@ -26,7 +26,9 @@ import ir.vidzy.domain.model.Film
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -135,7 +137,7 @@ class MainViewModel @Inject constructor(
 
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
+        profileRepositoryUseCase.getProfile(true).flowOn(Dispatchers.IO).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
@@ -370,7 +372,7 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnDownloadIconHomePage()
     }
 
-    fun clickOnProfileIconHomePage(){
+    fun clickOnProfileIconHomePage() {
         eventManager.clickOnProfileIconHomePage()
     }
 

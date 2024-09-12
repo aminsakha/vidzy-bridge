@@ -83,6 +83,8 @@ class DownloadVideoAdapter(
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                     binding.playVideoIcon.gone()
                 }
+
+                else -> {}
             }
 
             /*            binding.videoImage.layoutParams.width = itemWidth

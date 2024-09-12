@@ -262,13 +262,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
+                        SerialActivity.showSerial(context = this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
+                        SerialActivity.showSerial(context = this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }

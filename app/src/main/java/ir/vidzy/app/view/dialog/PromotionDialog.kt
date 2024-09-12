@@ -119,6 +119,7 @@ class PromotionDialog : BaseDialog() {
             PromotionType.GIF -> addGifImageViewAndLoadGif()
             PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
             PromotionType.LOTTIE -> addLottieViewAndLoadAnimation()
+            else->{}
         }
 
 

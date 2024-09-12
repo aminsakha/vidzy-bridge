@@ -22,7 +22,9 @@ import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -194,7 +196,7 @@ class LoginViewModel @Inject constructor(
         currentState.value?.let {
             lastStates.add(it)
         }
-        currentState.value = newState
+        currentState.postValue(newState)
     }
 
     private fun backToTheLastState() {
@@ -205,7 +207,7 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun disableBackPressed() {
-        backPressedDisabled.value = true
+        backPressedDisabled.postValue(true)
     }
 
     fun isBackPressedDisabled(): Boolean = backPressedDisabled.value == true
@@ -407,7 +409,7 @@ class LoginViewModel @Inject constructor(
 
     private fun addNewChild() {
         startLoading()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             when (val result = authRepositoryUseCase.createChild(
                 mobileNumber,
                 deviceId,
@@ -416,22 +418,18 @@ class LoginViewModel @Inject constructor(
                 username,
                 userAvatar,
                 userAge
-            ).also { stopLoading() }) {
+            ).also {
+                withContext(Dispatchers.Main) {
+                    stopLoading()
+                }
+            }) {
                 is Result.Success -> {
                     sendUserInfoEvent()
                     showSuccessLogin()
                 }
 
                 is Result.Error -> {
-                    when (result.error) {
-                        is Error.CreateChild -> {
-                            getParentChildren()
-                        }
-
-                        else -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
-                    }
+                    errorEvent.value = result.error.toEvent()
                 }
             }
         }
@@ -439,19 +437,19 @@ class LoginViewModel @Inject constructor(
 
     private fun loginCurrentChild(ssoId: Long) {
         startLoading()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             when (val result = authRepositoryUseCase.childLogin(
                 mobileNumber,
                 parentTokenId,
                 ssoId,
                 deviceId
-            ).also { stopLoading() }) {
+            ).also { withContext(Dispatchers.Main) { stopLoading() } }) {
                 is Result.Success -> {
                     showSuccessLogin()
                 }
 
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    errorEvent.postValue(result.error.toEvent())
                 }
             }
         }
@@ -579,6 +577,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getAboutUsText()) {
                 is Result.Success -> aboutUsText.value = result.data
+                else -> {}
             }
         }
     }
@@ -591,6 +590,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getPrivacyText()) {
                 is Result.Success -> privacyText.value = result.data
+                else -> {}
             }
         }
     }

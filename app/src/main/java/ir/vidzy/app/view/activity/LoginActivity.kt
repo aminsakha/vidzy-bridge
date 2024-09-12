@@ -24,11 +24,9 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.LoginAboutFragment
 import ir.vidzy.app.view.fragment.LoginDependentUsersFragment
 import ir.vidzy.app.view.fragment.LoginEnterDataFragment
 import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
-import ir.vidzy.app.view.fragment.LoginPrivacyFragment
 import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel

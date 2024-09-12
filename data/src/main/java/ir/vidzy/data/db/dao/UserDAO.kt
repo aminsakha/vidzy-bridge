@@ -7,21 +7,21 @@ import ir.vidzy.data.model.entity.UserEntity
 interface UserDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveUser(user: UserEntity)
+    fun saveUser(user: UserEntity)
 
     @Query("SELECT * FROM UserEntity WHERE id = :id")
-    suspend fun getUserWithId(id: Int): UserEntity?
+    fun getUserWithId(id: Int): UserEntity?
 
     @Query("SELECT * FROM UserEntity LIMIT 1")
-    suspend fun getUser(): UserEntity?
+    fun getUser(): UserEntity?
 
     @Delete
-    suspend fun removeUser(user: UserEntity)
+    fun removeUser(user: UserEntity)
 
     @Query("DELETE FROM UserEntity")
-    suspend fun removeTable()
+    fun removeTable()
 
     @Query("UPDATE UserEntity SET nick_name = :nickName, age =:age, picture =:avatar")
-    suspend fun updateUser(nickName: String, age: Int?, avatar: String?) :Int
+    fun updateUser(nickName: String, age: Int?, avatar: String?) :Int
 
 }

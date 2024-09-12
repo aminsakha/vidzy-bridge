@@ -167,7 +167,7 @@
     <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n برای دیدن جزئیات به صفحه دانلودها برو. </string>
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
-    <string name="video_downloaded_is_playing">این کارتون رو دانلود کردی، پس بدون مصرف اینترنت داری تماشا میکنی</string>
+    <string name="video_downloaded_is_playing">چون این کارتون رو دانلود کردی، بدون مصرف اینترنت میتونی تماشا کنی</string>
     <string name="single_ads"> تبلیغات</string>
     <string name="single_action_link">لینک تبلیغ</string>
     <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
@@ -177,6 +177,7 @@
     <string name="single_play_trailer">پخش پیش نمایش</string>
     <string name="single_share_video">اشتراک گذاری</string>
     <string name="single_download_video">دانلود</string>
+    <string name="single_is_download_video">دانلود شده</string>
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
     <string name="single_related_video"> کارتون های مرتبط :</string>
 
