@@ -3,8 +3,6 @@ package ir.kidzyland.data.source
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.response.CanPlayResponse
-import ir.kidzyland.data.models.response.CreateGuestResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
@@ -131,18 +129,6 @@ class StoryDataSource @Inject constructor(
 
             is Result.Error -> result
         }
-    }
-
-    suspend fun createGuestUserStory(
-        deviceId: String
-    ): Result<CreateGuestResponse> {
-        return remoteStoryDataSource.createGuestUserStory(deviceId)
-    }
-
-    suspend fun guestCanListen(
-        deviceId: String
-    ): Result<CanPlayResponse> {
-        return remoteStoryDataSource.guestCanListen(deviceId)
     }
 
     suspend fun registerStory(entityId: Long): Result<StreamItem> =

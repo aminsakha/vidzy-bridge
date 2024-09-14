@@ -39,11 +39,12 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
     fun setMusicMute(mute: Boolean) = profileRepository.setMusicMute(mute)
 
 
+    //////////////////////////////
     fun getGuestPlayedStoryCount(): Int = profileRepository.getGuestPlayedStoryCount()
 
-    private fun setGuestPlayedStoryCount(playedCount: Int) {
-        profileRepository.setGuestPlayedStoryCount(playedCount)
-    }
+//    private fun setGuestPlayedStoryCount(playedCount: Int) {
+//        profileRepository.setGuestPlayedStoryCount(playedCount)
+//    }
 
     fun getGuestPlayLimitCount(): Int = profileRepository.getGuestPlayLimitCount()
 
@@ -51,11 +52,21 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
         profileRepository.setGuestPlayLimitCount(limitCount)
     }
 
-    fun addOneToGuestPlayedStory() {
-        setGuestPlayedStoryCount(getGuestPlayedStoryCount() + 1)
-    }
+//    fun addOneToGuestPlayedStory() {
+//        setGuestPlayedStoryCount(getGuestPlayedStoryCount() + 1)
+//    }
 
-    fun getGuestPlayRemainCount(): Int = profileRepository.getGuestPlayRemainCount()
+//    fun getGuestPlayRemainCount(): Int = profileRepository.getGuestPlayRemainCount()
+
+
+    /////////////////////////////////
+
+
+    suspend fun addGuestPlayedStory(deviceId: String) =
+        profileRepository.addGuestPlayedStory(deviceId)
+
+    suspend fun askForGuestCredit(deviceId: String) = profileRepository.askForGuestCredit(deviceId)
+
 
     fun setNightMode(mode: String) = profileRepository.setNightMode(mode)
 

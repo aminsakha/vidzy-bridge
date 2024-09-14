@@ -11,8 +11,6 @@ import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
-import ir.kidzyland.data.models.response.CanPlayResponse
-import ir.kidzyland.data.models.response.CreateGuestResponse
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -436,60 +434,6 @@ class RemoteStoryDataSource @Inject constructor(
             storyApiService.getSingleStory(entityId)
         else
             storyApiService.getSingleStoryForGuest(entityId)
-    }
-
-    suspend fun createGuestUserStory(
-        deviceId: String
-    ): Result<CreateGuestResponse> {
-        return when (val response = storyApiService.createGuestUserStory(deviceId)) {
-
-            is NetworkResponse.Success -> {
-                Result.Success(response.body)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun guestCanListen(
-        deviceId: String
-    ): Result<CanPlayResponse> {
-
-        return when (val response = storyApiService.guestCanListen(deviceId)) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
     }
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {

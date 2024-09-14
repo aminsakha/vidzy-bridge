@@ -4,9 +4,7 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
-import ir.kidzyland.data.models.response.CanPlayResponse
 import ir.kidzyland.data.models.response.CollectionListResponse
-import ir.kidzyland.data.models.response.CreateGuestResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
@@ -62,16 +60,6 @@ interface StoryApiService {
     suspend fun getSingleStoryForGuest(
         @Query("id") entityId: Long
     ): GenericResponse<SingleStoryItem>
-
-    @GET("/api/Story/CreateGuestUserStory")
-    suspend fun createGuestUserStory(
-        @Query("deviceId") deviceId: String
-    ): GenericResponse<CreateGuestResponse>
-
-    @GET("/api/Story/CanListen")
-    suspend fun guestCanListen(
-        @Query("deviceId") deviceId: String
-    ): GenericResponse<CanPlayResponse>
 
 
     @NeedAuthentication
