@@ -196,17 +196,19 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun initObserver() {
         viewModel.currentState.observe(this) { loginState ->
-            when (loginState) {
-                LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
-                LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
-                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
-                LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
-                LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
-                LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
-                LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    Toaster.message(this, R.string.login_successful_page_description)
-                    showMainActivity()
+            loginState?.let {
+                when (loginState) {
+                    LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
+                    LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
+                    LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
+                    LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                    LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                    LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
+                    LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                        Toaster.message(this, R.string.login_successful_page_description)
+                        showMainActivity()
+                    }
                 }
             }
 
