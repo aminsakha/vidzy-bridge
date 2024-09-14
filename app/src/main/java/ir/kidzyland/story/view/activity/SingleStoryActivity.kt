@@ -157,7 +157,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        canPlayStory()
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -210,11 +209,11 @@ class SingleStoryActivity : BaseActivity() {
             }
     }
 
-    private fun canPlayStory() {
-        if (!viewModel.canPlayStory()) {
-            showLoginActivity(true, finish = true)
-        }
-    }
+//    private fun canPlayStory() {
+//        if (!viewModel.canPlayStory()) {
+//            showLoginActivity(true, finish = true)
+//        }
+//    }
 
     private fun handleIntentData() {
         // get story data from intent

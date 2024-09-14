@@ -57,6 +57,7 @@ class LoginViewModel @Inject constructor(
 
     var storyModel: StoryModel? = null
     var storyId: Long? = null
+    var guestPlayRemainCount: Int = 0
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
@@ -74,6 +75,8 @@ class LoginViewModel @Inject constructor(
         private set
     var mobileNumber = ""
     var nickname: MutableLiveData<String> = MutableLiveData("")
+    var freePlayRemainingCount: MutableLiveData<Int> = MutableLiveData(0)
+    var canPlay = false
     var userAge = 0
     var userAvatar = ""
     var otpCode = ""
@@ -372,6 +375,32 @@ class LoginViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    fun askForGuestCredit(androidId : String) {
+
+        startLoading()
+        viewModelScope.launch {
+
+            when (val result = profileRepositoryUseCase.askForGuestCredit(
+                androidId
+            )) {
+                is Result.Success -> {
+                    freePlayRemainingCount.value = profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount
+                    canPlay = result.data.canPlay
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        else -> {
+                            freePlayRemainingCount.value = 0
+                            canPlay = false
+                        }
+                    }
+                }
+            }
+            stopLoading()
         }
     }
 
@@ -790,13 +819,13 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun getGuestPlayRemainCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayRemainCount()
-    }
-
-    fun isGuestAllowedToPlayStory(): Boolean {
-        return getGuestPlayRemainCount() > 0
-    }
+//    fun getGuestPlayRemainCount(): Int {
+//        return profileRepositoryUseCase.getGuestPlayRemainCount()
+//    }
+//
+//    fun isGuestAllowedToPlayStory(): Boolean {
+//        return getGuestPlayRemainCount() > 0
+//    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
