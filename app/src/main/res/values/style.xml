@@ -262,8 +262,8 @@
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:ellipsize">marquee</item>
         <item name="android:marqueeRepeatLimit">marquee_forever</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
