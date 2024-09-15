@@ -25,7 +25,6 @@
             android:id="@+id/characterImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="@dimen/margin_padding_very_tiny"
             />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
