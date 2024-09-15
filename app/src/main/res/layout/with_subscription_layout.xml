@@ -16,7 +16,7 @@
 
     <TextView
         android:id="@+id/subscriptionName"
-        style="@style/Text.Purple"
+        style="@style/Text.Purple.Bold"
         android:elevation="2dp"
         android:paddingLeft="@dimen/margin_padding_xNormal"
         android:paddingTop="@dimen/margin_padding_small"
