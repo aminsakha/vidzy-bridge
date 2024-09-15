@@ -100,7 +100,7 @@
         android:layout_marginTop="@dimen/margin_padding_xTiny"
         app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toBottomOf="@id/loginContentFrameParent"
-        android:layout_marginRight="@dimen/margin_padding_large"
+        android:layout_marginRight="@dimen/margin_padding_very_tiny"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:focusable="true"
         android:text="@string/login_privacy" />
@@ -108,8 +108,8 @@
     <TextView
         android:id="@+id/btnAbout"
         style="@style/Text.White.Bold"
-        android:layout_marginLeft="@dimen/margin_padding_large"
         android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginLeft="@dimen/margin_padding_very_tiny"
         android:text="@string/login_about_page"
         app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
         app:layout_constraintTop_toBottomOf="@id/loginContentFrameParent" />
