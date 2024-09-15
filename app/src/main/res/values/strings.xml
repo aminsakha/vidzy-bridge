@@ -107,6 +107,7 @@
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
 
     <!--Home-->
+    <string name="home_page_edit_text_hint">نام کارتون</string>
 
     <!--edit profile-->
     <string name="dialog_update_buy_subscription">خرید اشتراک</string>
@@ -174,7 +175,7 @@
     <string name="single_download_is_started">دانلود شروع شد.</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="single_ads_text">بعد از تبلیغ</string>
-    <string name="single_play_trailer">پخش پیش نمایش</string>
+    <string name="single_play_trailer">پیش نمایش</string>
     <string name="single_share_video">اشتراک گذاری</string>
     <string name="single_download_video">دانلود</string>
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
@@ -259,9 +260,12 @@
 
     <!--film videos-->
     <string name="film_page_title"> سینمایی ها</string>
+    <string name="film_page_edit_text_hint">نام فیلم سینمایی</string>
+
 
     <!--collection videos-->
     <string name="collection_page_title">سریال ها</string>
+    <string name="collection_page_edit_text_hint">نام سریال</string>
 
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>

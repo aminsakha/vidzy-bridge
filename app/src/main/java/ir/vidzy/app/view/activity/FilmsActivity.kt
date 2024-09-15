@@ -108,6 +108,9 @@ class FilmsActivity : BaseActivity() {
 
     private fun initViews() {
 
+        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
+
+
         //calculate movie banner height
         val bannerWidth =
             windowManager.defaultDisplay.width
@@ -165,7 +168,7 @@ class FilmsActivity : BaseActivity() {
         }
 
         binding.searchBox?.clearTextIcon?.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+            binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
             binding.searchBox?.searchVideoEditText?.text?.clear()
             binding.filmsList.adapter = filmsAdapter
             binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
@@ -202,7 +205,7 @@ class FilmsActivity : BaseActivity() {
                     }
 
                     FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+                        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
                         binding.searchBox?.searchVideoEditText?.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
                         binding.filmsList.show()
