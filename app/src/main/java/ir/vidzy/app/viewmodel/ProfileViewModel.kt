@@ -293,16 +293,5 @@ class ProfileViewModel @Inject constructor(
         eventManager.clickOnParentSettingIconProfilePage()
     }
 
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
-    }
-
 
 }
