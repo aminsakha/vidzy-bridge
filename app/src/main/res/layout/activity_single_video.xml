@@ -319,7 +319,7 @@
                 android:id="@+id/relativeVideoList"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/single_video_relative_list_height"
-                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_small"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_small"
                 android:requiresFadingEdge="horizontal"
