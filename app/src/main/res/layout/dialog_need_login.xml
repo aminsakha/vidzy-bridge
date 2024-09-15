@@ -69,7 +69,7 @@
                 style="@style/Button.Primary"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="@dimen/margin_padding_tiny"
-                android:layout_marginBottom="@dimen/margin_padding_small"
+                android:layout_marginBottom="@dimen/margin_padding_xxNormal"
                 android:text="ورود / ثبت نام"
                 android:textSize="@dimen/text_size_dialog_txt"
                 app:layout_constraintBottom_toBottomOf="parent"
