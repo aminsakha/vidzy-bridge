@@ -60,7 +60,7 @@
         android:id="@+id/clearTextIcon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_normal"
         app:srcCompat="@drawable/ic_clear_text_purple"
         android:visibility="gone"
         android:layout_marginLeft="@dimen/margin_padding_normal"
