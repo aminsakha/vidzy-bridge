@@ -280,22 +280,20 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
     fun initObservers() {
 
-        viewModel.videos.observe(this) { videos ->
+        viewModel.videos.observe(viewLifecycleOwner) { videos ->
             if (videos.isNotEmpty()) {
                 binding.downloadsList.adapter?.let {
                     binding.noVideoImageView.gone()
                     binding.noVideosTextView.gone()
-                    binding.noVideosHolder.gone()
                     (it as DownloadVideoAdapter).updateDownloadListItems(videos)
                 }
             } else {
                 binding.noVideoImageView.show()
                 binding.noVideosTextView.show()
-                binding.noVideosHolder.show()
             }
         }
 
-        viewModel.isInternetConnected.observe(this) {
+        viewModel.isInternetConnected.observe(viewLifecycleOwner) {
             if (it)
                 Toaster.message(
                     requireContext(),
