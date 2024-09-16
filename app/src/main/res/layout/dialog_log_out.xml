@@ -59,7 +59,7 @@
             style="@style/Text.Purple.Bold"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginRight="@dimen/margin_padding_dialog"
             android:fontFamily="@font/pelak"
@@ -78,7 +78,7 @@
             android:layout_width="0dp"
             android:layout_height="@dimen/nodata_button_height"
             android:background="@drawable/bg_button_purple"
-            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
@@ -104,13 +104,14 @@
             android:layout_width="0dp"
             android:layout_height="@dimen/nodata_button_height"
             android:background="@drawable/bg_button_purple_light"
-            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             app:layout_constraintRight_toLeftOf="@id/btnAction"
             app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/dialogImageView"/>
+            app:layout_constraintTop_toBottomOf="@id/dialogImageView"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
         <TextView
             android:id="@+id/logOutTextView"
@@ -136,9 +137,10 @@
 
         <FrameLayout
             android:id="@+id/dialogImageView"
-            android:layout_width="@dimen/download_item_width"
-            android:layout_height="@dimen/download_item_height"
-            android:layout_margin="@dimen/margin_padding_xTiny"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            app:layout_constraintDimensionRatio="1:1"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             app:layout_constraintTop_toBottomOf="@id/dialogDescription"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintLeft_toLeftOf="parent">
