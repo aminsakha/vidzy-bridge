@@ -28,7 +28,7 @@
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/playMuteMusic"
-                style="@style/ImageButton.MainMenu"
+                style="@style/ImageButton.Small"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_xSmall"
                 app:ib_icon="@drawable/ic_play_bg_song"
@@ -37,7 +37,7 @@
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/moreOptionButton"
-                style="@style/ImageButton.MainMenu"
+                style="@style/ImageButton.Small"
                 android:layout_marginRight="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_xSmall"
                 app:ib_icon="@drawable/ic_profile_more_options"
@@ -118,9 +118,8 @@
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/editAvatar"
-                style="@style/ImageButton"
+                style="@style/ImageButton.Small"
                 app:ib_icon="@drawable/ic_edit_profile"
-                app:ib_size="NORMAL"
                 android:elevation="2dp"
                 app:layout_constraintBottom_toBottomOf="@+id/userNameTextView"
                 app:layout_constraintHorizontal_bias="1.0"
