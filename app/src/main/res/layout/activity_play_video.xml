@@ -34,6 +34,7 @@
         android:layout_height="0dp"
         android:background="@color/black_transparent_10"
         app:auto_show="true"
+        android:keepScreenOn="true"
         app:controller_layout_id="@layout/player_control_view"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
