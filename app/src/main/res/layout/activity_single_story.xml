@@ -80,7 +80,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_play_button" />
+            app:srcCompat="@drawable/ic_play" />
 
         <TextView
             android:id="@id/exo_position"
@@ -100,7 +100,7 @@
             android:layout_gravity="center_vertical"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/single_story_progress_end_margin"
-            app:buffered_color="@color/neutral_color_300"
+            app:buffered_color="@color/single_story_page_player_buffer"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/exo_position"
@@ -108,7 +108,7 @@
             app:played_color="@color/single_story_page_player_played"
             app:scrubber_color="#ff75e6"
             app:scrubber_enabled_size="20dp"
-            app:unplayed_color="@color/single_story_page_player_buffer" />
+            app:unplayed_color="@color/single_story_page_player_un_played" />
 
         <TextView
             android:id="@id/exo_duration"

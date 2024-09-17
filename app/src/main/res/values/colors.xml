@@ -138,8 +138,9 @@
 
     <!--*** Default material pallet ****-->
 
-    <color name="single_story_page_player_buffer">#6D2258</color>
-    <color name="single_story_page_player_played">#FF00A8</color>
+    <color name="single_story_page_player_buffer">@color/secondary_color_700</color>
+    <color name="single_story_page_player_played">@color/white</color>
+    <color name="single_story_page_player_un_played">@color/secondary_color_500</color>
     <color name="single_story_bg">#141533</color>
     <color name="color_sub_text_not_selected">@color/primary_color_100</color>
 
