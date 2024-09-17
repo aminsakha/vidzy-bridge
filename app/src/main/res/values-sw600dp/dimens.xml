@@ -51,6 +51,8 @@
     <dimen name="corner_radius_tiny">3dp</dimen>
     <dimen name="corner_radius_normal">7dp</dimen>
     <dimen name="corner_radius_xNormal">10dp</dimen>
+    <dimen name="corner_radius_cat">12dp</dimen>
+    <dimen name="corner_radius_cat_new">15dp</dimen>
     <dimen name="corner_radius_xxNormal">16dp</dimen>
     <dimen name="corner_radius_large">25dp</dimen>
     <dimen name="corner_radius_xLarge">35dp</dimen>

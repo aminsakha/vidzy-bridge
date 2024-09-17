@@ -59,7 +59,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingTop="@dimen/margin_padding_xxLarge"
+        android:paddingTop="@dimen/content_top_padding"
         android:paddingLeft="0dp"
         android:paddingRight="0dp"
         android:paddingBottom="@dimen/margin_padding_xxxLarge"
@@ -67,12 +67,12 @@
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        tools:listitem="@layout/row_grid_fav_card" />
+        tools:listitem="@layout/row_category" />
 
     <!-- Search-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnSearch"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xxNormal"
         android:padding="0dp"
@@ -83,7 +83,7 @@
     <!-- Profile-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnProfileParent"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:padding="0dp"
@@ -120,7 +120,7 @@
     <!-- Fav List-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnFavList"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="0dp"
@@ -131,7 +131,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnDownload"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="0dp"
@@ -144,7 +144,7 @@
     <!-- List-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnNotification"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
@@ -157,7 +157,7 @@
     <!-- Mute/ unMute-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/playMute"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="0dp"
