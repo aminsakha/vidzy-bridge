@@ -127,9 +127,9 @@ class BuySubscription @Inject constructor(
         checkMarketPurchase.value = MarketPurchaseState.LOADING
         initializeMyket(context)
         if (!iabHelperIsStarted) {
-            mHelper!!.startSetup { iabResult ->
+            iabHelperIsStarted = true
+            mHelper?.startSetup { iabResult ->
                 if (iabResult.isSuccess) {
-                    iabHelperIsStarted = true
                     mHelper?.queryInventoryAsync { result, inv ->
                         if (!inv?.allPurchases.isNullOrEmpty()) {
                             val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
