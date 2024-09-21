@@ -38,7 +38,6 @@
             android:id="@+id/loginContentFrameParent"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:background="@drawable/bg_login_page"
             app:layout_constraintBottom_toTopOf="@id/bottomGuideline"
             app:layout_constraintEnd_toEndOf="@id/rightGuideline"
             app:layout_constraintStart_toStartOf="@id/leftGuideline"

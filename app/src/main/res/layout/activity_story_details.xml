@@ -131,6 +131,7 @@
         style="@style/NoData"
         android:alpha="1"
         android:visibility="gone"
+        android:elevation="2dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

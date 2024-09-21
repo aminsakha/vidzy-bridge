@@ -18,6 +18,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
+import ir.kidzyland.story.databinding.ActivityLoginReasonBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
 import ir.kidzyland.story.model.StoryModel
@@ -49,6 +50,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
+    private lateinit var loginReasonBinding: ActivityLoginReasonBinding
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -74,6 +76,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
+        loginReasonBinding = binding.loginReason
 
         setContentView(binding.root)
         //viewModel.sendOpenAppLoginModeEvent()
@@ -200,6 +203,17 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initObserver() {
+
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_night)
+                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
+            } else {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_day)
+                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
+            }
+        }
+
         viewModel.currentState.observe(this) { loginState ->
             when (loginState) {
                 LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()

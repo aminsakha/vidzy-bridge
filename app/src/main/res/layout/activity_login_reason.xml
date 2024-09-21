@@ -7,11 +7,11 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/appCompatImageView"
+        android:id="@+id/bg_login_reason"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
-        app:srcCompat="@drawable/bg_login_info" />
+        app:srcCompat="@drawable/bg_login_reason_day" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/info_topGuideline"
@@ -34,7 +34,6 @@
         android:id="@+id/info_loginContentFrameParent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_login_page"
         android:orientation="horizontal"
         app:layout_constraintBottom_toTopOf="@id/info_bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/info_rightGuideline"
