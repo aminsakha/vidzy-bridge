@@ -15,9 +15,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -103,11 +101,6 @@ class DownloadActivity : BaseActivity() {
 
             btnBack.setStoryClickListener {
                 finish()
-            }
-
-            // toggle bg song
-            playMute.setStoryClickListener {
-                viewModel.toggleMainIntro()
             }
 
             btnScrollDown.setStoryClickListener {
@@ -264,10 +257,6 @@ class DownloadActivity : BaseActivity() {
                 hideNoData()
         }
 
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
-
         viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
             downloadLink?.let {
                 downloadingStoryModel?.let {
@@ -320,15 +309,7 @@ class DownloadActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value = MusicManager.getInstance().isMute
         viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
-    }
-
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 }

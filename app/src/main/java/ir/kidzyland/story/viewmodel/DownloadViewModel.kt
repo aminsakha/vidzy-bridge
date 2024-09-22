@@ -14,7 +14,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,13 +32,11 @@ class DownloadViewModel @Inject constructor(
 
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
-    val isMute: MutableLiveData<Boolean> = MutableLiveData()
     val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     fun isDownloadStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
     init {
-        isMute.value = isMusicMute()
         resetData()
     }
 
@@ -67,28 +64,10 @@ class DownloadViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    /**
-     * toggle music mute-unMute
-     */
-    fun toggleMainIntro() {
-        clickOnMuteUnMuteButtonEvent()
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            setMusicMute(true)
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            setMusicMute(false)
-        }
-    }
-
     fun updateAsIsDownloadingStory(singleStory: SingleStory) {
         CoroutineScope(Dispatchers.IO).launch {
             storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
         }
-    }
-
-    private fun clickOnMuteUnMuteButtonEvent() {
-        eventManager.clickOnMuteUnMuteButtonEvent()
     }
 
     private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
@@ -110,11 +89,6 @@ class DownloadViewModel @Inject constructor(
             return true
         }
         return false
-    }
-
-    private fun setMusicMute(mute: Boolean) {
-        isMute.value = mute
-        profileRepositoryUseCase.setMusicMute(mute)
     }
 
     private fun isMusicMute(): Boolean =
@@ -160,12 +134,4 @@ class DownloadViewModel @Inject constructor(
             }
         }
     }
-
-//    fun checkNightMode() {
-//        updateNightMode(
-//            profileRepositoryUseCase.getNightMode(),
-//            profileRepositoryUseCase.getStartDay(),
-//            profileRepositoryUseCase.getEndDay()
-//        )
-//    }
 }

@@ -56,6 +56,10 @@
         <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
+    <style name="Text.Bold.White.xxNormal">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+    </style>
+
 
     <style name="EditText">
         <item name="android:layout_height">@dimen/edit_text_height</item>

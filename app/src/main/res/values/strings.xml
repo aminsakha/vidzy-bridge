@@ -173,6 +173,7 @@
 
     <!--favourites-->
     <string name="favourites_title">قصه‌هایی که دوست داری</string>
+    <string name="favourites_title_2">قصه‌های مورد علاقت</string>
     <string name="favourites_not_found_error">هنوز هیچ قصه‌ای رو به قصه‌های مورد علاقه خودت اضافه نکردی</string>
     <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
     <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
@@ -187,6 +188,7 @@
     <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
 
     <!--download-->
+    <string name="download_page_title">قصه‌های دانلود شده</string>
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>
     <string name="THIS_STORY_IS_DOWNLOADED_BEFORE">این قصه رو قبلا دانلود کردی! </string>
     <string name="OTHER_STORY_IS_DOWNLOADING">یه قصه در حال دانلود شدنه! </string>

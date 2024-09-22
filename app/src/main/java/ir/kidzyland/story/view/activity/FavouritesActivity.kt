@@ -13,7 +13,6 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
@@ -80,9 +79,9 @@ class FavouritesActivity : BaseActivity() {
             }
 
             // toggle bg song
-            playMute.setStoryClickListener {
-                viewModel.toggleMainIntro()
-            }
+//            playMute.setStoryClickListener {
+//                viewModel.toggleMainIntro()
+//            }
 
             btnScrollDown.setStoryClickListener {
                 favouritesList.smoothScrollToPosition(
@@ -141,10 +140,10 @@ class FavouritesActivity : BaseActivity() {
             else
                 hideNoData()
         }
-
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
+//
+//        viewModel.isMute.observe(this) { isMute ->
+//            changeStateOfBgSongImage(isMute)
+//        }
     }
 
     private fun showInternetError() {
@@ -195,7 +194,6 @@ class FavouritesActivity : BaseActivity() {
             MusicManager.getInstance().muteMusic()
         }
 
-        viewModel.isMute.value = MusicManager.getInstance().isMute
         binding.favouritesList.adapter?.let {
             (it as GridFavListAdapter).clear()
         }
@@ -203,10 +201,10 @@ class FavouritesActivity : BaseActivity() {
         viewModel.sendScreenViewEvent(activityName())
     }
 
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
-    }
+//    private fun changeStateOfBgSongImage(isMute: Boolean) {
+//        if (isMute)
+//            binding.playMute.setIcon(R.drawable.ic_mute_music)
+//        else
+//            binding.playMute.setIcon(R.drawable.ic_play_music)
+//    }
 }
