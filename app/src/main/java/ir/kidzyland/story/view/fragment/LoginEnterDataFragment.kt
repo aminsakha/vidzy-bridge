@@ -19,10 +19,7 @@ import ir.kidzyland.story.databinding.FragmentLoginEnterDataBinding
 import ir.kidzyland.story.view.adapter.AgeRangeAdapter
 import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.viewmodel.LoginViewModel
 
 class LoginEnterDataFragment : BaseFragment() {
@@ -83,17 +80,43 @@ class LoginEnterDataFragment : BaseFragment() {
         binding.txtViewAgeLogin.setStoryClickListener {
             animateAgeList()
         }
+
+        binding.leftArrow.setStoryClickListener {
+//            viewModel.profile?.let {
+//                if (viewModel.profile!!.age!! > 2) {
+//                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
+//                    setNewAge(viewModel.profile!!.age!!)
+//                    ageAdapter?.let {
+//                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
+//                        binding.ageList.scrollToPosition(position)
+//                    }
+//                } else if (viewModel.profile!!.age!! > 11) {
+//                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
+//                    setNewAge(viewModel.profile!!.age!!)
+//                }
+//            }
+        }
+
+        binding.rightArrow.setStoryClickListener {
+//            viewModel.profile?.let {
+//                if (viewModel.profile!!.age!! < 11) {
+//                    addOne()
+//                } else {
+//                    addOne()
+//                }
+//            }
+        }
     }
 
     private fun animateAgeList() {
-        if (!binding.ageList.isVisible()) {
-            binding.ageList.show()
-            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.txtViewAgeLogin)
-            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.edtUsernameLogin)
-            YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.ageList)
-            binding.txtViewAgeLogin.gone()
-            binding.edtUsernameLogin.visibility = View.INVISIBLE
-        }
+//        if (!binding.ageList.isVisible()) {
+//            binding.ageList.show()
+//            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.txtViewAgeLogin)
+//            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.edtUsernameLogin)
+//            YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.ageList)
+//            binding.txtViewAgeLogin.gone()
+//            binding.edtUsernameLogin.visibility = View.INVISIBLE
+//        }
     }
 
     private fun initObservers() {
@@ -133,7 +156,6 @@ class LoginEnterDataFragment : BaseFragment() {
             setInfinite(true)
             setIntervalRatio(0.97f)
             setFlat(false)
-
         }
     }
 
@@ -174,11 +196,11 @@ class LoginEnterDataFragment : BaseFragment() {
         viewModel.userAge = selectedAge
         binding.txtViewAgeLogin.text = selectedAge.toString()
         binding.txtViewAgeLogin.setTextColor(Color.WHITE)
-        binding.txtViewAgeLogin.show()
-        binding.edtUsernameLogin.show()
-        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
-        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
-        YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
-        binding.ageList.gone()
+//        binding.txtViewAgeLogin.show()
+//        binding.edtUsernameLogin.show()
+//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
+//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
+//        YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
+//        binding.ageList.gone()
     }
 }

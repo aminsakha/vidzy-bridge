@@ -121,10 +121,9 @@
             android:paddingRight="@dimen/margin_padding_xLarge"
             android:paddingBottom="@dimen/margin_padding_xTiny"
             android:textSize="@dimen/text_size_header"
-            app:layout_constraintBottom_toBottomOf="@id/topGuideline"
+            app:layout_constraintBottom_toTopOf="@id/topGuideline"
             app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
             app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
-            app:layout_constraintTop_toTopOf="@id/topGuideline"
             tools:text="درباره ما" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -132,7 +131,7 @@
     <include
         android:id="@+id/login_reason"
         layout="@layout/activity_login_reason"
-        android:visibility="visible" />
+        android:visibility="gone" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"
