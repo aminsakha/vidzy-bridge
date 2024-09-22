@@ -182,10 +182,10 @@
     <string name="play_story_exit_description">"یه بار دیگه بازگشت رو بزن تا بری بیرون"</string>
 
     <!-- Search-->
-    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد!</string>
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
     <string name="voice_search_hint">اسم قصه رو بگو</string>
-    <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
+    <string name="search_text_hint">اسم قصه رو بگو: ----------------------------------------------------</string>
 
     <!--download-->
     <string name="download_page_title">قصه‌های دانلود شده</string>

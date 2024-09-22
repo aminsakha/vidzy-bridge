@@ -116,7 +116,7 @@
     <color name="profile_name_color">#094097</color>
 
     <!--search-->
-    <color name="search_box_blue">#06AAE1</color>
+    <color name="search_box_blue">@color/primary_color_500</color>
 
     <!--dialogs-->
     <color name="dialog_bg_color">@color/white_transparent_10</color>

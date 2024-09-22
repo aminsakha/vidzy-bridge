@@ -22,7 +22,6 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.extension.gone
@@ -223,8 +222,13 @@ class SearchActivity : BaseActivity() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_night)
+                binding.storyNotFound.setTextColor(resources.getColor(R.color.white))
+                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_200))
+
             } else {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_day)
+                binding.edtSearchFor.setTextColor(resources.getColor(R.color.tertiaryText))
+                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_800))
             }
         }
 
@@ -295,10 +299,10 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun showSuggestedView() {
-        binding.suggestedStoriesTitle.show()
+        binding.suggestedStoriesTitleParent.show()
     }
 
     private fun hideSuggestedView() {
-        binding.suggestedStoriesTitle.gone()
+        binding.suggestedStoriesTitleParent.gone()
     }
 }

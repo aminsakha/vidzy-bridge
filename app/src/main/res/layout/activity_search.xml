@@ -32,6 +32,7 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:padding="0dp"
                 app:ib_icon="@drawable/ic_home"
+                android:visibility="invisible"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -50,9 +51,9 @@
                 android:id="@+id/searchBox"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+                android:layout_marginLeft="@dimen/margin_padding_huge"
                 android:layout_marginTop="@dimen/margin_padding_xNormal"
-                android:layout_marginRight="@dimen/margin_padding_xxLarge"
+                android:layout_marginRight="@dimen/margin_padding_huge"
                 android:layout_marginBottom="@dimen/margin_padding_small"
                 android:layout_toRightOf="@+id/btnBack"
                 android:background="@drawable/bg_search_box"
@@ -92,30 +93,49 @@
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/storyNotFound"
                 style="@style/Text.Bold"
-                android:shadowColor="@color/black_transparent_60"
-                android:shadowDy="1"
-                android:shadowRadius="4"
                 android:text="@string/search_text_empty_error"
-                android:textColor="@color/primaryText"
-                android:textSize="@dimen/text_size_header"
+                android:textColor="@color/tertiaryText"
+                android:textSize="@dimen/text_size_xNormal"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/barrier" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/suggestedStoriesTitle"
-                style="@style/Text.Bold"
-                android:shadowColor="@color/black_transparent_60"
-                android:shadowDy="5"
-                android:shadowRadius="4"
-                android:text="@string/suggested_Stories"
-                android:textColor="@color/white"
-                android:textSize="@dimen/text_size_header"
-                android:visibility="gone"
+            <LinearLayout
+                android:id="@+id/suggestedStoriesTitleParent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/storyNotFound" />
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:gravity="center"
+                android:visibility="gone"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toBottomOf="@id/storyNotFound">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/primary_color_400"
+                    android:layout_marginHorizontal="@dimen/text_size_xNormal"/>
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/suggestedStoriesTitle"
+                    style="@style/Text.Bold"
+                    android:text="@string/suggested_Stories"
+                    android:textColor="@color/primary_color_800"
+                    android:textSize="@dimen/text_size_normal" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/primary_color_400"
+                    android:layout_marginHorizontal="@dimen/text_size_xNormal"/>
+
+            </LinearLayout>
+
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/searchList"
@@ -125,7 +145,9 @@
                 android:fadingEdgeLength="@dimen/margin_padding_large"
                 android:requiresFadingEdge="horizontal"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/suggestedStoriesTitle"
+                app:layout_constraintTop_toBottomOf="@id/suggestedStoriesTitleParent"
+                app:layout_constraintVertical_bias="1.0"
+                tools:layout_editor_absoluteX="0dp"
                 tools:listitem="@layout/row_search_story" />
 
             <com.airbnb.lottie.LottieAnimationView
