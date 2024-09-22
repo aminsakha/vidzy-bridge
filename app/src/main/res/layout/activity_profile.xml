@@ -7,7 +7,7 @@
     tools:context=".view.activity.ProfileActivity">
 
     <androidx.appcompat.widget.AppCompatImageView
-       android:id="@+id/bg_profile"
+        android:id="@+id/bg_profile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
@@ -60,26 +60,31 @@
         app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
 
 
-    <!--age title-->
-    <TextView
-        android:id="@+id/ageTitle"
-        style="@style/Text.Bold.White.xNormal"
+    <LinearLayout
+        android:id="@+id/ageParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/iconSize_small"
-        android:text="@string/profile_kid_age_title"
+        android:gravity="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.52"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edtUsername" />
+        app:layout_constraintTop_toBottomOf="@+id/edtUsername">
 
-    <!--age title-->
-    <TextView
-        android:id="@+id/age"
-        style="@style/LoginTitle"
-        tools:text="25"
-        android:layout_marginEnd="@dimen/text_size_xxTiny"
-        app:layout_constraintBottom_toBottomOf="@id/ageTitle"
-        app:layout_constraintEnd_toStartOf="@+id/ageTitle"
-        app:layout_constraintTop_toTopOf="@id/ageTitle" />
+        <TextView
+            android:id="@+id/age"
+            style="@style/LoginTitle"
+            android:layout_marginEnd="@dimen/text_size_xxTiny"
+            android:textColor="@color/primary_color_700"
+            tools:text="25" />
+
+        <TextView
+            android:id="@+id/ageTitle"
+            style="@style/Text.Bold.White.xNormal"
+            android:text="@string/profile_kid_age_title"
+            android:textColor="@color/primary_color" />
+
+    </LinearLayout>
+
 
     <!--Age-->
     <androidx.recyclerview.widget.RecyclerView
@@ -94,7 +99,7 @@
         android:requiresFadingEdge="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ageTitle" />
+        app:layout_constraintTop_toBottomOf="@+id/ageParent" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/rightArrow"

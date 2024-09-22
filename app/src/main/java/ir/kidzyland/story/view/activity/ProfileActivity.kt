@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -133,8 +134,16 @@ class ProfileActivity : BaseActivity() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_night)
+                binding.age.setTextColor(resources.getColor(R.color.white))
+                binding.ageTitle.setTextColor(resources.getColor(R.color.white))
+                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
+                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
             } else {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_day)
+                binding.age.setTextColor(resources.getColor(R.color.primary_color_700))
+                binding.ageTitle.setTextColor(resources.getColor(R.color.primary_color_500))
+                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
+                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
             }
         }
 
@@ -239,7 +248,7 @@ class ProfileActivity : BaseActivity() {
                     val position = ageAdapter!!.setCurrentAge(age)
                     binding.ageList.scrollToPosition(position)
                 }
-                binding.age.text = "$age"
+                binding.age.text = "$age ساله"
             }
         }
 
