@@ -9,6 +9,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,18 @@ class ProfileDataSource @Inject constructor(
         return remoteProfileDataSource.getAvatarsListForGuest()
     }
 
+    suspend fun addGuestPlayedStory(
+        deviceId: String
+    ): Result<Boolean> {
+        return remoteProfileDataSource.addGuestPlayedStory(deviceId)
+    }
+
+    suspend fun askForGuestCredit(
+        deviceId: String
+    ): Result<GuestCredit> {
+        return remoteProfileDataSource.askForGuestCredit(deviceId)
+    }
+
 
     /**
      * Logout
@@ -139,7 +152,7 @@ class ProfileDataSource @Inject constructor(
         storyPreferences.isBackgroundMusicMute = mute
     }
 
-    fun getGustPlayRemainCount(): Int = storyPreferences.getGustPlayRemainCount()
+//    fun getGustPlayRemainCount(): Int = storyPreferences.getGustPlayRemainCount()
 
     fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
 

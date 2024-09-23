@@ -4,6 +4,7 @@ import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.repositories.IProfileRepository
 import kotlinx.coroutines.flow.Flow
@@ -45,6 +46,18 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.getAvatarsListForGuest()
     }
 
+    override suspend fun addGuestPlayedStory(
+        deviceId: String
+    ): Result<Boolean>  {
+        return profileDataSource.addGuestPlayedStory(deviceId)
+    }
+
+    override suspend fun askForGuestCredit(
+        deviceId: String
+    ): Result<GuestCredit> {
+        return profileDataSource.askForGuestCredit(deviceId)
+    }
+
     override suspend fun logout(): Result<Unit> {
         return profileDataSource.logout()
     }
@@ -73,9 +86,9 @@ class ProfileRepository @Inject constructor(
         profileDataSource.setGuestPlayLimitCount(limitCount)
     }
 
-    override fun getGuestPlayRemainCount(): Int {
-        return profileDataSource.getGustPlayRemainCount()
-    }
+//    override fun getGuestPlayRemainCount(): Int {
+//        return profileDataSource.getGustPlayRemainCount()
+//    }
 
     override fun setNightMode(mode: String) {
         profileDataSource.setNightMode(mode)
