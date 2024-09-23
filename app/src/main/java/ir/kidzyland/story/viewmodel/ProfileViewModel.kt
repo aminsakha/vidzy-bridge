@@ -240,7 +240,7 @@ class ProfileViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-    fun resetNightMode() {
+    private fun resetNightMode() {
         profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
     }
 }

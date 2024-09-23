@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.fragment
 
-import android.graphics.Color
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -28,6 +27,8 @@ class LoginEnterDataFragment : BaseFragment() {
     private lateinit var binding: FragmentLoginEnterDataBinding
 
     override fun fragmentTag(): String = "EnterDataFragment"
+    private var ageAdapter: AgeRangeAdapter? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -57,8 +58,6 @@ class LoginEnterDataFragment : BaseFragment() {
             if (age != 0) {
                 binding.ageList.adapter.let {
                     (it as AgeRangeAdapter).setCurrentAge(age)
-                    binding.txtViewAgeLogin.text = age.toString()
-                    binding.txtViewAgeLogin.setTextColor(Color.WHITE)
                 }
             }
         }
@@ -77,46 +76,24 @@ class LoginEnterDataFragment : BaseFragment() {
     }
 
     private fun initView() {
-        binding.txtViewAgeLogin.setStoryClickListener {
-            animateAgeList()
-        }
 
         binding.leftArrow.setStoryClickListener {
-//            viewModel.profile?.let {
-//                if (viewModel.profile!!.age!! > 2) {
-//                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
-//                    setNewAge(viewModel.profile!!.age!!)
-//                    ageAdapter?.let {
-//                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
-//                        binding.ageList.scrollToPosition(position)
-//                    }
-//                } else if (viewModel.profile!!.age!! > 11) {
-//                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
-//                    setNewAge(viewModel.profile!!.age!!)
-//                }
-//            }
+            viewModel.userAge.let {
+                if (viewModel.userAge > 2) {
+                    viewModel.userAge = viewModel.userAge.minus(1)
+                    updateAgeList(viewModel.userAge)
+                } else if (viewModel.userAge > 11) {
+                    viewModel.userAge = viewModel.userAge.minus(1)
+                }
+            }
         }
 
         binding.rightArrow.setStoryClickListener {
-//            viewModel.profile?.let {
-//                if (viewModel.profile!!.age!! < 11) {
-//                    addOne()
-//                } else {
-//                    addOne()
-//                }
-//            }
+            viewModel.userAge++
+            if (viewModel.userAge <= 11) {
+                updateAgeList(viewModel.userAge)
+            }
         }
-    }
-
-    private fun animateAgeList() {
-//        if (!binding.ageList.isVisible()) {
-//            binding.ageList.show()
-//            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.txtViewAgeLogin)
-//            YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.edtUsernameLogin)
-//            YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.ageList)
-//            binding.txtViewAgeLogin.gone()
-//            binding.edtUsernameLogin.visibility = View.INVISIBLE
-//        }
     }
 
     private fun initObservers() {
@@ -159,14 +136,17 @@ class LoginEnterDataFragment : BaseFragment() {
         }
     }
 
-
     private fun initAgeRangeList() {
         binding.ageList.layoutManager =
             LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
         binding.ageList.itemAnimator = DefaultItemAnimator()
         binding.ageList.setHasFixedSize(true)
-        val adapter =
-            AgeRangeAdapter(requireContext(),false,resources.getIntArray(R.array.ages).toMutableList()) { selectedAge ->
+        ageAdapter =
+            AgeRangeAdapter(
+                requireContext(),
+                false,
+                resources.getIntArray(R.array.ages).toMutableList()
+            ) { selectedAge ->
                 if (selectedAge == 11) {
                     DialogManager.showEnterAgeDialog(
                         activity,
@@ -185,22 +165,19 @@ class LoginEnterDataFragment : BaseFragment() {
                     setSelectedAge(selectedAge)
                 }
             }
-        binding.ageList.adapter = adapter
-        viewModel.userAge.let {
-            val position = adapter.setCurrentAge(it)
+        binding.ageList.adapter = ageAdapter
+        updateAgeList(viewModel.userAge)
+    }
+
+    private fun updateAgeList(age: Int) {
+        ageAdapter?.let { ageAdapter ->
+            val position = ageAdapter.setCurrentAge(age)
             binding.ageList.scrollToPosition(position)
         }
     }
 
     private fun setSelectedAge(selectedAge: Int) {
         viewModel.userAge = selectedAge
-        binding.txtViewAgeLogin.text = selectedAge.toString()
-        binding.txtViewAgeLogin.setTextColor(Color.WHITE)
-//        binding.txtViewAgeLogin.show()
-//        binding.edtUsernameLogin.show()
-//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.txtViewAgeLogin)
-//        YoYo.with(Techniques.FadeIn).duration(500).playOn(binding.edtUsernameLogin)
-//        YoYo.with(Techniques.FadeOut).duration(500).playOn(binding.ageList)
-//        binding.ageList.gone()
+        updateAgeList(selectedAge)
     }
 }

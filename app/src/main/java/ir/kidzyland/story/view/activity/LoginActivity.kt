@@ -4,11 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.text.SpannableString
 import android.text.TextUtils
-import android.text.style.UnderlineSpan
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -151,11 +151,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 R.string.login_guest_play_remain_count,
                 viewModel.getGuestPlayRemainCount().toString()
             )
-            val content = SpannableString(text)
-            content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            binding.loginReason.gustPlayStoryRemainCount.text = content
+//            val content = SpannableString(text)
+//            content.setSpan(UnderlineSpan(), 0, content.length, 0)
+            binding.loginReason.gustPlayStoryRemainCount.text = text
 
-            binding.loginReason.gustPlayStoryRemainCount.setStoryClickListener {
+            binding.loginReason.btnGustPlayParent.setStoryClickListener {
 
                 if (viewModel.isGuestAllowedToPlayStory()) {
 
@@ -237,6 +237,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.btnPrivacy.hide()
             }
 
+            if (viewModel.isEnterUserDataState()) {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
+            } else {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
+            }
+
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 binding.btnLoginActionParent.hide()
             } else {
@@ -269,6 +275,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
     }
+
+    private fun changeBottomConstraint(view: View, targetViewId: Int) {
+        val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.bottomToBottom = targetViewId
+        view.layoutParams = layoutParams
+    }
+
 
     /**
      * Read Otp code from sms
