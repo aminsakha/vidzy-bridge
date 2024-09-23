@@ -131,6 +131,20 @@
                     android:layout_marginRight="@dimen/margin_padding_small"
                     android:layout_marginLeft="@dimen/margin_padding_small"
                     />
+
+
+                <include
+                    android:id="@+id/searchNotFoundLayout"
+                    layout="@layout/not_found_search_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_padding_xNormal"
+                    android:visibility="gone"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/searchBox" />
+
+
             </androidx.constraintlayout.widget.ConstraintLayout>
 
 

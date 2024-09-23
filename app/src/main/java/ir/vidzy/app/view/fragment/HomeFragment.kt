@@ -95,6 +95,10 @@ class HomeFragment : BaseFragment() {
 
     private fun initObservers() {
 
+        viewModel.errorEvent.observe(viewLifecycleOwner) { error ->
+            error.showToast(requireActivity())
+        }
+
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
             binding.homeLoading.changeState(isLoading)
         }
@@ -106,6 +110,7 @@ class HomeFragment : BaseFragment() {
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
                 binding.homeLists.layoutManager = filmLayoutManager
                 binding.homeLists.show()
+                binding.searchNotFoundLayout?.root?.gone()
                 binding.homeLists.adapter = searchedAdapter
                 binding.homeLists.adapter.let {
                     (it as SearchedHomeAdapter).addAll(films)
@@ -113,6 +118,7 @@ class HomeFragment : BaseFragment() {
             } else {
                 binding.homeLists.gone()
                 Toaster.error(requireContext(), "نتیجه ای یافت نشد. ")
+                binding.searchNotFoundLayout?.root?.show()
             }
         }
 
@@ -171,9 +177,11 @@ class HomeFragment : BaseFragment() {
 
                 EmptyStateCause.Data, EmptyStateCause.Server -> {
                     binding.serverErrorLayout?.root?.show()
+                    binding.searchNotFoundLayout?.root?.gone()
                     binding.bannersList.gone()
                 }
-                else->{}
+
+                else -> {}
             }
         }
 
@@ -191,6 +199,7 @@ class HomeFragment : BaseFragment() {
                     )
 
             binding.bannersList.show()
+            binding.searchNotFoundLayout?.root?.gone()
             binding.bannersList.setData(bannerList)
 
             if (videoGroups.size > 0)
@@ -273,6 +282,7 @@ class HomeFragment : BaseFragment() {
         binding.searchBox.clearTextIcon.setVidzyClickListener {
             binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
             binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.searchNotFoundLayout?.root?.gone()
             binding.homeLists.adapter = homeAdapter
             binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
             binding.homeLists.show()

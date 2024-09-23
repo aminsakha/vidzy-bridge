@@ -167,6 +167,7 @@ class FilmsActivity : BaseActivity() {
         binding.searchBox?.clearTextIcon?.setVidzyClickListener {
             binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
             binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
             binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
             binding.filmsList.show()
@@ -262,13 +263,16 @@ class FilmsActivity : BaseActivity() {
 
     private fun initObservers() {
 
-
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
+        }
+
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
         }
 
         viewModel.showRateDialog.observe(this) { isAllowed ->
@@ -307,12 +311,14 @@ class FilmsActivity : BaseActivity() {
             if (films.isNotEmpty()) {
                 binding.filmsList.adapter = searchedAdapter
                 binding.filmsList.show()
+                binding.searchNotFoundLayout.root.gone()
                 binding.filmsList.adapter.let {
                     (it as FilmsAdapter).addAll(films)
                 }
             } else {
                 binding.filmsList.gone()
                 Toaster.error(this, "نتیجه ای یافت نشد. ")
+                binding.searchNotFoundLayout.root.show()
             }
         }
 
@@ -344,8 +350,10 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.films.observe(this) { films ->
-            if (films.isNotEmpty())
+            if (films.isNotEmpty()) {
+                binding.searchNotFoundLayout.root.gone()
                 binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+            }
         }
 
         viewModel.filmEmptyState.observe(this) { state ->
