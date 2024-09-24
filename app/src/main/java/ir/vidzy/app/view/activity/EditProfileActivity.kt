@@ -65,8 +65,10 @@ class EditProfileActivity : BaseActivity() {
     private fun initObservers() {
 
         viewModel.profileIsUpdated.observe(this) {
-            if (it)
+            if (it){
+                viewModel.confirmEditProfileEvent()
                 finish()
+            }
         }
 
         viewModel.messageEvent.observe(this) {

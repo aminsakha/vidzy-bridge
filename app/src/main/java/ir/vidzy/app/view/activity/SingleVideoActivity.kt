@@ -182,6 +182,7 @@ class SingleVideoActivity : BaseActivity() {
         )
 
         binding.playVideoButton.setVidzyClickListener {
+            viewModel.sendClickOnPlayButtonEvent()
             if (viewModel.isLoggedIn())
                 if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
                     PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
@@ -197,6 +198,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         binding.buySubscriptionButton.setVidzyClickListener {
+            viewModel.sendOpenSubscriptionFromSinglePage()
             SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
         }
 

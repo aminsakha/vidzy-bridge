@@ -172,12 +172,12 @@ class FilmsViewModel @Inject constructor(
 
         when (searchType) {
             "keyboard" -> {
-//                sendClickOnSearchBoxSearchPage(keyword)
+                clickOnSearchBoxMovies(keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-//                sendVoiceSearchKeyWord(keyword)
+                voiceSearchMoviesPage(keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -237,6 +237,14 @@ class FilmsViewModel @Inject constructor(
 
     fun sendClickOnFilmBanner() {
         eventManager.clickOnFilmBanner()
+    }
+
+    fun clickOnSearchBoxMovies(name: String) {
+        eventManager.clickOnSearchBoxMoviesPage(name)
+    }
+
+    fun voiceSearchMoviesPage(name: String) {
+        eventManager.voiceSearchMoviesPage(name)
     }
 
     /**

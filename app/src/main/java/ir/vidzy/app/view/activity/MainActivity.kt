@@ -151,19 +151,25 @@ class MainActivity : BaseActivity() {
         //downloads
         binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
-            viewModel.clickOnDownloadIconHomePage()
-            if (!viewModel.isDownloadsPageState())
+            if (!viewModel.isDownloadsPageState()) {
+                viewModel.clickOnDownloadIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+            }
+
         }
 
         binding.btnShowProfile.setVidzyClickListener {
-            if (!viewModel.isProfilePageState())
+            if (!viewModel.isProfilePageState()) {
+                viewModel.clickOnProfileIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
+            }
         }
 
         binding.btnShowHome.setVidzyClickListener {
-            if (!viewModel.isHomePageState())
+            if (!viewModel.isHomePageState()) {
+                viewModel.clickOnHomeIconNavigation()
                 viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+            }
         }
 
         //home lists
@@ -216,7 +222,8 @@ class MainActivity : BaseActivity() {
                         false
                     )
                 }
-                else->{}
+
+                else -> {}
             }
         }
 
@@ -234,6 +241,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
+                    viewModel.clickOnPremiumIconHomePage()
                     showFragment(DownloadVideoFragment())
                 }
             }
@@ -339,6 +347,7 @@ class MainActivity : BaseActivity() {
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             if (allowToShowPromotionDialog) {
+                viewModel.showPromotionBannerEvent()
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                     if (!link.isNullOrEmpty()) {
                         if (link.contains(DEEPLINK_DOMAIN)) {
@@ -358,6 +367,8 @@ class MainActivity : BaseActivity() {
                 }, onDismiss = {
                     // do nothing
                     viewModel.resumeBackgroundMusicState()
+                }, onEndPromotionBanner = {
+                    viewModel.endPromotionVideoBannerEvent()
                 })
             }
 

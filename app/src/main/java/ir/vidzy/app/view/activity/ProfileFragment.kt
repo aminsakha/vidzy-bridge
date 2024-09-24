@@ -100,6 +100,7 @@ class ProfileFragment : BaseFragment() {
 
         binding.editAvatar.setTvFocusableChange()
         binding.editAvatar.setVidzyClickListener {
+            viewModel.sendClickOnEditProfile()
             EditProfileActivity.showEditProfileActivity(requireActivity())
         }
 
@@ -107,6 +108,7 @@ class ProfileFragment : BaseFragment() {
             DialogManager.showProfileMoreOptions(
                 requireActivity(),
                 onSettingClick = {
+                    viewModel.sendClickOnSettingParent()
                     SettingActivity.showSettingActivity(
                         requireActivity(), SettingActivity.SETTING_TYPE_WITH_PASS
                     )
@@ -267,7 +269,7 @@ class ProfileFragment : BaseFragment() {
         }
 
         // background music
-        viewModel.isMute.observe(this) { isMute ->
+        viewModel.isMute.observe(viewLifecycleOwner) { isMute ->
             changeStateOfBgSongImage(isMute)
         }
 

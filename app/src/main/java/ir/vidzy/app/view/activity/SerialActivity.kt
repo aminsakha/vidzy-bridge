@@ -108,24 +108,11 @@ class SerialActivity : BaseActivity() {
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
         binding.seasonList.adapter = SerialAdapter(arrayListOf(), onClick = { video ->
-//            viewModel.sendClickOnVideo(video.title, video.type)
+            viewModel.clickOnSeasonDetail(video.title)
             GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
         })
     }
 
-    private fun initEpisodesList(episodes: MutableList<VideoModel>) {
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this, rowCount)
-        binding.seasonList.layoutManager = layoutManager
-        binding.seasonList.itemAnimator = DefaultItemAnimator()
-        binding.seasonList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
-        binding.seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
-            viewModel.sendClickOnVideo(video.title, video.type)
-            SingleVideoActivity.showVideo(this, video)
-        })
-    }
 
     private fun initObservers() {
 

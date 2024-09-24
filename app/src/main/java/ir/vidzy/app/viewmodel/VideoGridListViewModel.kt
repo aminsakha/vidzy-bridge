@@ -103,38 +103,6 @@ class VideoGridListViewModel @Inject constructor(
         }
     }
 
-    private fun getAllSeasonsAndEpisodes() {
-        if (isLoading())
-            return
-        seasonId?.let {
-            startLoading()
-            viewModelScope.launch {
-                when (val response =
-                    serialRepositoryUseCase.getEpisodesOfSeason(it)
-                        .also { stopLoading() }) {
-                    is Result.Success -> {
-                        if (response.data.isNullOrEmpty()) {
-                            if (videos.value.isNullOrEmpty())
-                                videoEmptyState.postValue(EmptyStateCause.Data)
-                        } else {
-                            val result = response.data.map { it.toPresentation() }
-                            videos.value?.addAll(result)
-                            videosUpdated.value = result.toMutableList()
-                            videosPageNum += 1
-                        }
-                    }
-
-                    is Result.Error -> {
-                        handleNoVideos(error = response.error)
-                    }
-                }
-            }
-        } ?: run {
-            errorEvent.value = ErrorEvent("", R.string.season_there_is_problem)
-        }
-    }
-
-
     private fun handleNoVideos(error: Error? = null) {
 
         if (error is Error.NotLoggedIn) {
@@ -162,18 +130,32 @@ class VideoGridListViewModel @Inject constructor(
     }
 
 
+    /**
+     * Firebase Events
+     */
+
     fun sendClickOnVideo(title: String, type: ProductType) {
         eventManager.clickOnVideo(title, type)
+    }
+
+    private fun sendOpenSeasonEpisodesEvent(title: String) {
+        eventManager.openSeasonEvent(title)
+    }
+
+    fun enterCharacterDataActivity(characterName: String) {
+        eventManager.enterCharacterDataActivity(characterName)
     }
 
     fun sendEventToFirebase() {
         when (activityType.value) {
 
             ActivityType.CHARACTER_DATA -> {
-                eventManager.enterCharacterDataActivity(characterName)
+                enterCharacterDataActivity(characterName)
             }
 
-            else -> {}
+            else -> {
+                sendOpenSeasonEpisodesEvent(seasonName)
+            }
         }
     }
 
