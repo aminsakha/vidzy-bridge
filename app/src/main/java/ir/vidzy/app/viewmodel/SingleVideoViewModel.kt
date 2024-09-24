@@ -89,6 +89,7 @@ class SingleVideoViewModel @Inject constructor(
     init {
         videoIsDownloading.value = false
         isNotCompletedVideo.value = false
+        enterSinglePage()
     }
 
 
@@ -376,7 +377,7 @@ class SingleVideoViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    withContext(Dispatchers.IO){
+                    withContext(Dispatchers.IO) {
                         favouriteRepositoryUseCase.deleteFav(videoModel.postId)
                     }
                     messageEvent.value =
@@ -400,41 +401,16 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    private fun sendPlayVideoEvent(title: String) {
-        eventManager.playVideoEvent(title)
-        viewModelScope.launch {
-            videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
-        }
-    }
-
-
-    /**
-     * events
-     */
-
     fun sendOpenSubscriptionFromSinglePage() {
         eventManager.openSubscriptionFromSinglePage()
-
     }
 
     private fun sendClickOnFave(title: String) {
         eventManager.clickOnFave(title)
     }
 
-    fun sendEndVideoEvent() {
-        eventManager.videoEndEvent()
-    }
-
-    fun sendEndAdsEvent(videoHash: String) {
-        eventManager.endAdsSinglePage(videoHash)
-    }
-
     fun sendClickOnShare() {
         eventManager.clickOnShare(getVideoTitle())
-    }
-
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
     }
 
     private fun sendIsBoughtSubscription() {
@@ -447,26 +423,6 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnDownloadIcon(name: String) {
         eventManager.clickOnDownloadIconSinglePage(name)
-    }
-
-    fun sendClickOnInternalDownloadIcon(name: String) {
-        eventManager.clickOnInternalDownloadIconSinglePage(name)
-    }
-
-    fun sendClickOnSkippIcon(videoHash: String) {
-        eventManager.clickOnSkippAdsSinglePage(videoHash)
-    }
-
-    fun sendClickOnAdsLink(link: String) {
-        eventManager.clickOnAdsLinkSinglePage(link)
-    }
-
-    fun sendClickOnYesPremiumTimeDialog() {
-        eventManager.clickOnYesPremiumTimeDialog()
-    }
-
-    fun sendClickOnNoPremiumTimeDialog() {
-        eventManager.clickOnNoPremiumTimeDialog()
     }
 
     fun sendClickOnYesPremiumDownloadDialog() {
@@ -483,6 +439,14 @@ class SingleVideoViewModel @Inject constructor(
 
     fun sendClickOnPlayButtonEvent() {
         eventManager.clickOnPlayButtonEvent(videoModel.title)
+    }
+
+    fun enterSinglePage() {
+        eventManager.enterSinglePage()
+    }
+
+    fun clickOnTeaserSinglePage(name: String) {
+        eventManager.clickOnTeaserSinglePage(name)
     }
 
 

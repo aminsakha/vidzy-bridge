@@ -40,6 +40,7 @@ class PromotionDialog : BaseDialog() {
 
     private var promotionModel: PromotionModel? = null
     private lateinit var onDismiss: () -> Unit
+    private lateinit var onEndPromotionBanner: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
 
     private var exoPlayer: SimpleExoPlayer? = null
@@ -54,11 +55,13 @@ class PromotionDialog : BaseDialog() {
     fun setValues(
         promotionModel: PromotionModel,
         onOpenLink: (String?) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        onEndPromotionBanner: () -> Unit,
     ): PromotionDialog {
         this.promotionModel = promotionModel
         this.onOpenLink = onOpenLink
         this.onDismiss = onDismiss
+        this.onEndPromotionBanner = onEndPromotionBanner
         return this
     }
 
@@ -181,6 +184,9 @@ class PromotionDialog : BaseDialog() {
                     Logger.d("promotion", "state is : STATE_READY")
                     binding.dataLoading.gone()
                 }
+                if (playbackState== STATE_ENDED)
+                    if (::onEndPromotionBanner.isInitialized)
+                        onEndPromotionBanner()
             }
         })
         playerView.player = exoPlayer

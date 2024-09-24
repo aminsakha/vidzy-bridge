@@ -32,7 +32,6 @@ class SerialViewModel @Inject constructor(
     val serial: MutableLiveData<VideoModel> = MutableLiveData()
 
 
-
     fun isDataLoaded() = !seasons.value.isNullOrEmpty()
 
     init {
@@ -45,9 +44,8 @@ class SerialViewModel @Inject constructor(
     }
 
 
-
     fun reloadData() {
-            getAllSeasonsAndEpisodes()
+        getAllSeasonsAndEpisodes()
     }
 
 
@@ -107,8 +105,12 @@ class SerialViewModel @Inject constructor(
         eventManager.openCollectionEvent(title)
     }
 
-    private fun sendOpenSeasonEpisodesEvent(title: String) {
-        eventManager.openSeasonEvent(title)
+    fun clickOnSeasonDetail(name: String) {
+        eventManager.clickOnSeasonDetail(name)
+    }
+
+    fun autoPlayTeaser(name: String){
+        eventManager.autoPlayTeaser(name)
     }
 
 

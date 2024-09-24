@@ -5,10 +5,8 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
-import io.adtrace.sdk.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 /**
@@ -26,6 +24,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
         private const val FIREBASE_VIDEO_END = "play_video_end"
         private const val FIREBASE_OPEN_COLLECTION = "open_collection"
+        private const val FIREBASE_CLICK_ON_SEASON_DETAIL = "click_on_season_detail"
         private const val FIREBASE_OPEN_SEASON = "open_season"
         private const val FIREBASE_OPEN_SUBSCRIPTION_FROM_PROFILE_PAGE =
             "open_subscription_from_profile_page"
@@ -34,6 +33,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
         private const val FIREBASE_CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
         private const val FIREBASE_CLICK_ON_BANNER = "click_on_banner"
+        private const val FIREBASE_SHOW_PROMOTION_BANNER = "show_promotion_banner"
+        private const val FIREBASE_END_VIDEO_PROMOTION_BANNER = "end_video_promotion_banner"
         private const val FIREBASE_CLICK_ON_FAVE = "click_on_fave_button"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_VIDEO = "click_on_video"
@@ -69,11 +70,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_PREMIUM_ICON_HOME_PAGE =
             "click_on_premium_icon_home_page"
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE =
-            "click_on_download_icon_home_page"
+            "click_on_download_navigation"
+        private const val FIREBASE_CLICK_ON_HOME_ICON_NAVIGATION =
+            "click_on_home_navigation"
         private const val FIREBASE_CLICK_ON_PROFILE_ICON_HOME_PAGE =
-            "click_on_profile_icon_home_page"
+            "click_on_profile_navigation"
         private const val FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE =
             "click_on_download_icon_single_page"
+        private const val FIREBASE_CLICK_ON_TEASER_SINGLE_PAGE =
+            "click_on_teaser_single_page"
+        private const val FIREBASE_AUTO_PLAY_TEASER =
+            "auto_play_teaser"
+        private const val FIREBASE_ENTER_SINGLE_PAGE =
+            "enter_single_page"
         private const val FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE =
             "click_on_inner_dl_icon_single_page"
         private const val FIREBASE_CLICK_ON_SEE_SUBSCRIPTIONS_LIST =
@@ -154,11 +163,38 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "click_on_timer_icon_setting_page"
         private const val FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE =
             "click_on_save_report_setting_page"
+        private const val FIREBASE_VOICE_SEARCH_MOVIES_PAGE =
+            "voice_search_movies_page"
+        private const val FIREBASE_VOICE_SEARCH_HOME_PAGE =
+            "voice_search_home_page"
+        private const val FIREBASE_VOICE_SEARCH_SERIALS_PAGE =
+            "voice_search_serials_page"
+        private const val FIREBASE_CLICK_ON_SEARCH_BOX_SERIALS_PAGE =
+            "click_on_search_box_serials_page"
+        private const val FIREBASE_CLICK_ON_SEARCH_BOX_HOME_PAGE =
+            "click_on_search_box_home_page"
+        private const val FIREBASE_CLICK_ON_SEARCH_BOX_MOVIES_PAGE =
+            "click_on_search_box_movies_page"
+        private const val FIREBASE_CLICK_ON_SERIAL_SERIAL_PAGE =
+            "click_on_serial_serial_page"
+        private const val FIREBASE_CLICK_ON_SERIAL_SEARCHED_SERIAL =
+            "click_on_serial_searched_serial_page"
+        private const val FIREBASE_CLICK_ON_SERIAL_SEARCHED_HOME =
+            "click_on_serial_searched_home_page"
+        private const val FIREBASE_CLICK_ON_MOVIE_SEARCHED_HOME =
+            "click_on_movie_searched_home_page"
+        private const val FIREBASE_CLICK_ON_SERIAL_HOME =
+            "click_on_serial_home_page"
+        private const val FIREBASE_CLICK_ON_MOVIE_HOME =
+            "click_on_movie_home_page"
         private const val FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE =
             "click_on_save_pass_setting_page"
         private const val FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE =
             "click_on_save_timer_setting_page"
         private const val FIREBASE_SHOW_FINISH_TIMER_DIALOG = "show_finish_timer_dialog"
+        private const val FIREBASE_CONFIRM_EDIT_PROFILE = "confirm_edit_profile"
+        private const val FIREBASE_CLICK_ON_EDIT_PROFILE = "click_on_edit_profile"
+        private const val FIREBASE_CLICK_ON_MENU_PROFILE = "click_on_menu_in_profile"
         private const val FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG = "click_on_exit_timer_dialog"
         private const val FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG = "click_on_renewal_timer_dialog"
         private const val FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD =
@@ -184,6 +220,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_CLICK_ON_ABOUT_US = "v6ynv5"
         private const val ADTRACE_CLICK_ON_PRIVACY = "wscec4"
         private const val ADTRACE_CLICK_ON_BANNER = "idgl76"
+        private const val ADTRACE_SHOW_PROMOTION_BANNER = ""
+        private const val ADTRACE_END_VIDEO_PROMOTION_BANNER = ""
         private const val ADTRACE_CLICK_ON_FAVE = "prx3go"
         private const val ADTRACE_CLICK_ON_SHARE = "a7so2p"
         private const val ADTRACE_CLICK_ON_VIDEO = "l83yub"
@@ -245,6 +283,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_SHOW_FINISH_TIMER_DIALOG)
     }
 
+    fun clickOnMenuProfileEvent() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_menu_in_profile")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_MENU_PROFILE)
+    }
+
     fun clickOnSaveTimerButton(hour: String) {
         ir.kidzy.logger.Logger.d("Events", "click_on_save_timer_setting_page")
         val bundle = Bundle().apply {
@@ -264,6 +307,103 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             putString(FirebaseAnalytics.Param.ITEM_NAME, reportType)
         }
         sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE, bundle)
+    }
+
+    fun clickOnSerialSearchedSerialPageEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_serial_searched_serials_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SERIAL_SEARCHED_SERIAL, bundle)
+    }
+
+    fun clickOnSerialSerialsPageEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_serial_serial_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SERIAL_SERIAL_PAGE, bundle)
+    }
+
+    fun clickOnSearchBoxSerialsPage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_search_box_serials_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_SERIALS_PAGE, bundle)
+    }
+
+    fun clickOnSearchBoxHomePage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_search_box_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_HOME_PAGE, bundle)
+    }
+
+    fun clickOnSearchBoxMoviesPage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_search_box_movies_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_MOVIES_PAGE, bundle)
+    }
+
+    //
+    fun voiceSearchSerialsPage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "voice_search_serials_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_VOICE_SEARCH_SERIALS_PAGE, bundle)
+    }
+
+    fun voiceSearchHomePage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "voice_search_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_VOICE_SEARCH_HOME_PAGE, bundle)
+    }
+
+    fun voiceSearchMoviesPage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "voice_search_movies_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_VOICE_SEARCH_MOVIES_PAGE, bundle)
+    }
+
+    fun clickOnSerialSearchedHomeEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_serial_searched_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SERIAL_SEARCHED_HOME, bundle)
+    }
+
+    fun clickOnMovieSearchedHomeEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_movie_searched_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_MOVIE_SEARCHED_HOME, bundle)
+    }
+
+    fun clickOnSerialHomeEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_serial_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SERIAL_HOME, bundle)
+    }
+
+    fun clickOnMovieHomeEvent(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_movie_home_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_MOVIE_HOME, bundle)
     }
 
     fun clickOnTimerIcon() {
@@ -490,6 +630,22 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_SINGLE_PAGE, bundle)
     }
 
+    fun clickOnTeaserSinglePage(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_teaser_single_page")
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_TEASER_SINGLE_PAGE, bundle)
+    }
+
+    fun autoPlayTeaser(name: String) {
+        ir.kidzy.logger.Logger.d("Events", "auto_play_teaser")
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_AUTO_PLAY_TEASER, bundle)
+    }
+
+    fun enterSinglePage() {
+        sendFirebaseEvent(FIREBASE_ENTER_SINGLE_PAGE)
+    }
+
     fun clickOnInternalDownloadIconSinglePage(name: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_INTERNAL_DOWNLOAD_ICON_SINGLE_PAGE, bundle)
@@ -511,6 +667,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun clickOnDownloadIconHomePage() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_DOWNLOAD_ICON_HOME_PAGE)
+    }
+
+    fun clickOnHomeIconNavigation() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_HOME_ICON_NAVIGATION)
     }
 
     fun clickOnProfileIconHomePage() {
@@ -601,6 +761,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_CLICK_ON_BANNER)
     }
 
+    fun showPromotionBannerEvent() {
+        sendFirebaseEvent(FIREBASE_SHOW_PROMOTION_BANNER)
+        sendAdTraceEvent(ADTRACE_SHOW_PROMOTION_BANNER)
+    }
+
+    fun endPromotionVideoBannerEvent() {
+        sendFirebaseEvent(FIREBASE_END_VIDEO_PROMOTION_BANNER)
+        sendAdTraceEvent(ADTRACE_END_VIDEO_PROMOTION_BANNER)
+    }
+
     fun playVideoEvent(title: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
         sendFirebaseEvent(FIREBASE_PLAY_VIDEO, bundle)
@@ -637,6 +807,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         sendAdTraceEvent(ADTRACE_OPEN_COLLECTION, hashMap)
+    }
+
+    fun clickOnSeasonDetail(title: String) {
+        ir.kidzy.logger.Logger.d("Events", "click_on_season_detail")
+
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SEASON_DETAIL, bundle)
     }
 
     fun openSeasonEvent(title: String) {
@@ -785,6 +962,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
     }
 
+    fun confirmEditProfile() {
+        ir.kidzy.logger.Logger.d("Events", "confirm_edit_profile")
+        sendFirebaseEvent(FIREBASE_CONFIRM_EDIT_PROFILE)
+    }
+
+
+    fun clickOnEditProfile() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_edit_profile")
+        sendFirebaseEvent(FIREBASE_CLICK_ON_EDIT_PROFILE)
+    }
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
@@ -801,7 +988,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             firebaseAnalytics.logEvent(key, bundle)
         }
     }
-
 
 
 }
