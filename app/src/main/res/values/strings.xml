@@ -134,7 +134,7 @@
     <string name="login_choose_dependent_user">حساب‌های کاربری قبلی</string>
     <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
     <string name="default_username">کاربر جدید</string>
-    <string name="login_im_new_user">ثبت نام</string>
+    <string name="login_im_new_user">ورود / ثبت نام</string>
     <string name="max_dependent_user_count">با هر شماره حداکثر می توان دو حساب کاربری ایجاد کرد</string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد کنید</string>
     <string name="login_username_field_title">اسم و سن کودک را وارد کنید</string>
@@ -173,7 +173,6 @@
 
     <!--favourites-->
     <string name="favourites_title">قصه‌هایی که دوست داری</string>
-    <string name="favourites_title_2">قصه‌های مورد علاقت</string>
     <string name="favourites_not_found_error">هنوز هیچ قصه‌ای رو به قصه‌های مورد علاقه خودت اضافه نکردی</string>
     <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
     <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
