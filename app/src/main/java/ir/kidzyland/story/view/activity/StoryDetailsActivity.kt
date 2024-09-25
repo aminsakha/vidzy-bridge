@@ -98,6 +98,15 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun initObservers() {
+
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgDetails.setImageResource(R.drawable.bg_story_details_night)
+            } else {
+                binding.bgDetails.setImageResource(R.drawable.bg_story_details_day)
+            }
+        }
+
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
             initOpenStoryButton()
             if (notLoggedIn) {
@@ -256,7 +265,7 @@ class StoryDetailsActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyDetailsNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -269,7 +278,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyDetailsNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -281,8 +290,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        binding.bgPlayStory.setImageResource(R.drawable.bg_open_story_button)
-        binding.btnPlayStory.setIcon(R.drawable.ic_play_story)
+//        binding.btnPlayStory.setImageResource(R.drawable.bg_accept_confirm_dialog)
+//        binding.buttonImage.setImageResource(R.drawable.ic_play_story)
 
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()

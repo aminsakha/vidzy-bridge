@@ -51,7 +51,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyCategoryName"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_width="match_parent"
             android:layout_marginTop="-8dp"
             android:ellipsize="marquee"

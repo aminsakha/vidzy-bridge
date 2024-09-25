@@ -6,15 +6,17 @@
     android:layout_height="match_parent">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/parent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="visible">
 
         <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/bg_login"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            app:srcCompat="@drawable/bg_login" />
+            app:srcCompat="@drawable/bg_login_day" />
 
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/topGuideline"
@@ -37,7 +39,6 @@
             android:id="@+id/loginContentFrameParent"
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:background="@drawable/bg_login_page"
             app:layout_constraintBottom_toTopOf="@id/bottomGuideline"
             app:layout_constraintEnd_toEndOf="@id/rightGuideline"
             app:layout_constraintStart_toStartOf="@id/leftGuideline"
@@ -85,7 +86,7 @@
 
         <TextView
             android:id="@+id/btnPrivacy"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Medium.White"
             android:layout_marginLeft="@dimen/margin_padding_large"
             android:shadowColor="@color/black_transparent_25"
             android:shadowDy="5"
@@ -98,7 +99,7 @@
 
         <TextView
             android:id="@+id/btnAbout"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Medium.White"
             android:layout_marginRight="@dimen/margin_padding_large"
             android:shadowColor="@color/black_transparent_25"
             android:shadowDy="5"
@@ -112,7 +113,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/title"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_about_us_title"
@@ -121,10 +122,9 @@
             android:paddingRight="@dimen/margin_padding_xLarge"
             android:paddingBottom="@dimen/margin_padding_xTiny"
             android:textSize="@dimen/text_size_header"
-            app:layout_constraintBottom_toBottomOf="@id/topGuideline"
+            app:layout_constraintBottom_toTopOf="@id/topGuideline"
             app:layout_constraintEnd_toEndOf="@id/loginContentFrameParent"
             app:layout_constraintStart_toStartOf="@id/loginContentFrameParent"
-            app:layout_constraintTop_toTopOf="@id/topGuideline"
             tools:text="درباره ما" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -132,7 +132,7 @@
     <include
         android:id="@+id/login_reason"
         layout="@layout/activity_login_reason"
-        android:visibility="visible" />
+        android:visibility="gone" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"

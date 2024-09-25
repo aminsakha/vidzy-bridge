@@ -115,6 +115,7 @@
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_enter_name_hint">اسم---------------</string>
     <string name="login_enter_age_hint">سن خود را وارد کنید</string>
+    <string name="login_write_your_age">سنت را بنویس</string>
     <string name="login_mobile_number_hint">۰۹-----------</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">ورود به پرنده</string>
@@ -133,7 +134,7 @@
     <string name="login_choose_dependent_user">حساب‌های کاربری قبلی</string>
     <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
     <string name="default_username">کاربر جدید</string>
-    <string name="login_im_new_user">ثبت نام</string>
+    <string name="login_im_new_user">ورود / ثبت نام</string>
     <string name="max_dependent_user_count">با هر شماره حداکثر می توان دو حساب کاربری ایجاد کرد</string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد کنید</string>
     <string name="login_username_field_title">اسم و سن کودک را وارد کنید</string>
@@ -180,12 +181,13 @@
     <string name="play_story_exit_description">"یه بار دیگه بازگشت رو بزن تا بری بیرون"</string>
 
     <!-- Search-->
-    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد!</string>
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
     <string name="voice_search_hint">اسم قصه رو بگو</string>
-    <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
+    <string name="search_text_hint">اسم قصه رو بگو: ----------------------------------------------------</string>
 
     <!--download-->
+    <string name="download_page_title">قصه‌های دانلود شده</string>
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>
     <string name="THIS_STORY_IS_DOWNLOADED_BEFORE">این قصه رو قبلا دانلود کردی! </string>
     <string name="OTHER_STORY_IS_DOWNLOADING">یه قصه در حال دانلود شدنه! </string>

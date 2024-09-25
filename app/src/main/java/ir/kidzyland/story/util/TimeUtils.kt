@@ -1,6 +1,8 @@
 package ir.kidzyland.story.util
 
+import android.os.Build
 import java.text.SimpleDateFormat
+import java.time.LocalTime
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
@@ -17,4 +19,17 @@ fun getCurrentTime(): String {
     val date = Date(millis)
     val sdf = SimpleDateFormat("HH:mm")
     return sdf.format(date)
+}
+ fun getDaySeconds(timeString : String):Int{
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val time =  LocalTime.parse(timeString)
+        return time.hour * 60 * 60 + time.minute * 60
+
+    } else {
+        val parts = timeString.split(":")
+        val hours = parts[0].toInt()
+        val minutes = parts[1].toInt()
+        return hours * 60 * 60 + minutes * 60
+    }
 }

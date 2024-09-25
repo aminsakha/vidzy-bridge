@@ -30,8 +30,8 @@ class AgeRangeAdapter(private val context: Context,
         if (zoomSelectedItem!!){
             // Apply scaling based on selection
             if (position == selectedPosition) {
-                holder.itemView.scaleX = 1.3f // Make the selected item 10% wider
-                holder.itemView.scaleY = 1.3f // Make the selected item 10% taller
+                holder.itemView.scaleX = 1.2f // Make the selected item 10% wider
+                holder.itemView.scaleY = 1.2f // Make the selected item 10% taller
             } else {
                 holder.itemView.scaleX = 1f // Reset scale for unselected items
                 holder.itemView.scaleY = 1f

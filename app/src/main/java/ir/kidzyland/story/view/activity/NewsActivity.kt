@@ -131,6 +131,14 @@ class NewsActivity : BaseActivity() {
                 hideLoading()
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_night)
+            } else {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_day)
+            }
+        }
+
         viewModel.sliders.observe(this) { sliders ->
             binding.slider.show()
             binding.slider.removeAllViews()
@@ -279,7 +287,7 @@ class NewsActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -293,7 +301,7 @@ class NewsActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

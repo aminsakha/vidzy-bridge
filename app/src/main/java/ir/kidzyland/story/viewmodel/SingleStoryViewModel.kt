@@ -376,10 +376,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun canPlayStory(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn() || isGuestAllowedToPlayStory()
-    }
-
     fun downloadStory(isServiceRunning: Boolean) {
         loading.value = true
 
@@ -414,14 +410,6 @@ class SingleStoryViewModel @Inject constructor(
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
-    }
-
-    private fun getGuestPlayRemainCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayRemainCount()
-    }
-
-    private fun isGuestAllowedToPlayStory(): Boolean {
-        return getGuestPlayRemainCount() > 0
     }
 
     fun calculateNextSlideTime(playerCurrentTime: Int) {

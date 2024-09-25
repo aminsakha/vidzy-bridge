@@ -9,6 +9,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +83,7 @@ class ProfileDataSource @Inject constructor(
                 CoroutineScope(Dispatchers.IO).launch { remoteProfileDataSource.getAvatars() }
                 cacheResult
             }
+
             else -> {
                 remoteProfileDataSource.getAvatars()
             }
@@ -90,6 +92,18 @@ class ProfileDataSource @Inject constructor(
 
     suspend fun getAvatarsListForGuest(): Result<List<Avatar>> {
         return remoteProfileDataSource.getAvatarsListForGuest()
+    }
+
+    suspend fun addGuestPlayedStory(
+        deviceId: String
+    ): Result<Boolean> {
+        return remoteProfileDataSource.addGuestPlayedStory(deviceId)
+    }
+
+    suspend fun askForGuestCredit(
+        deviceId: String
+    ): Result<GuestCredit> {
+        return remoteProfileDataSource.askForGuestCredit(deviceId)
     }
 
 
@@ -138,7 +152,7 @@ class ProfileDataSource @Inject constructor(
         storyPreferences.isBackgroundMusicMute = mute
     }
 
-    fun getGustPlayRemainCount() : Int = storyPreferences.getGustPlayRemainCount()
+//    fun getGustPlayRemainCount(): Int = storyPreferences.getGustPlayRemainCount()
 
     fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
 
@@ -151,4 +165,30 @@ class ProfileDataSource @Inject constructor(
     fun setGuestPlayLimitCount(count: Int) {
         storyPreferences.gustPlayLimitCount = count
     }
+
+    fun setNightMode(mode: String) {
+        storyPreferences.nightMode = mode
+    }
+
+    fun getNightMode(): String {
+
+        return storyPreferences.nightMode!!
+    }
+
+    fun setStartDay(timeString: String) {
+        storyPreferences.startDay = timeString
+    }
+
+    fun getStartDay(): String {
+        return storyPreferences.startDay!!
+    }
+
+    fun setEndDay(timeString: String) {
+        storyPreferences.endDay = timeString
+    }
+
+    fun getEndDay() : String{
+        return storyPreferences.endDay!!
+    }
+
 }

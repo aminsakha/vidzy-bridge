@@ -52,7 +52,8 @@ class CrashActivity : BaseActivity() {
             }, onNegative = {
                 finish()
             },
-            true
+            true,
+            nightMode = isNightMode()
         )
     }
 

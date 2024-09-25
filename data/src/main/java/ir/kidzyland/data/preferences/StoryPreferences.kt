@@ -23,6 +23,11 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //check for music is mute
         private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
 
+        //nightMode
+        private const val PREF_NIGHT_MODE = "night_mode"
+        private const val PREF_START_DAY = "start_day"
+        private const val PREF_END_DAY = "end_day"
+
         //guest play story count
         private const val GUST_PLAYED_STORY_COUNT = "gust_Played_Story_Count"
         private const val GUST_PLAY_STORY_LIMIT_COUNT = "gust_Play_Story_limit_Count"
@@ -174,6 +179,27 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
 
     /**
+     * nightMode
+     */
+
+    var nightMode: String?
+        get() = sharedPreferences.getString(PREF_NIGHT_MODE, "auto")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_NIGHT_MODE, value)
+        }
+    var startDay: String?
+        get() = sharedPreferences.getString(PREF_START_DAY, "08:00")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_START_DAY, value)
+        }
+    var endDay: String?
+        get() = sharedPreferences.getString(PREF_END_DAY, "20:00")
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_END_DAY, value)
+        }
+
+
+    /**
      * Update
      */
     var onBoardingPageHasShown: Boolean
@@ -234,5 +260,4 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
     fun isTokenExpired(): Boolean {
         return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
     }
-
 }

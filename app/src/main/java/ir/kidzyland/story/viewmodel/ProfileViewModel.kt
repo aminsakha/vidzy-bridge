@@ -13,6 +13,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.launchIn
@@ -220,6 +221,7 @@ class ProfileViewModel @Inject constructor(
             when (val result = profileRepositoryUseCase.logout()) {
                 is Result.Success -> {
                     favouriteRepositoryUseCases.deleteAllFav()
+                    resetNightMode()
                     userLoggedOut.value = true
                     sendLogOutEvent()
                 }
@@ -236,5 +238,9 @@ class ProfileViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    private fun resetNightMode() {
+        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
     }
 }

@@ -22,34 +22,20 @@
         style="@style/GuideLine.Right" />
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_download"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_base" />
+        tools:srcCompat="@drawable/bg_base_circle_day" />
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/bg_leaves" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:adjustViewBounds="true"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/bg_branches" />
-
-
-    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_download_tree"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:adjustViewBounds="true"
         android:scaleType="fitXY"
-        app:srcCompat="@drawable/bg_trees" />
+        app:srcCompat="@drawable/bg_base_tree_day" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/downloadsList"
@@ -74,17 +60,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- playMute-->
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/playMute"
-        style="@style/ImageButton.Home"
+    <TextView
+        android:id="@+id/title"
+        style="@style/Text.Bold.White.xNormal"
+        android:layout_height="wrap_content"
+        android:text="@string/download_page_title"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xNormal"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_play_music"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"

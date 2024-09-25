@@ -13,7 +13,7 @@
     <eightbitlab.com.blurview.BlurView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:layout_editor_absoluteX="58dp"
+        tools:layout_editor_absoluteX="0dp"
         tools:layout_editor_absoluteY="0dp" />
 
     <androidx.constraintlayout.widget.Guideline
@@ -27,15 +27,15 @@
     <View
         android:layout_width="0dp"
         android:layout_height="24dp"
-        android:layout_marginHorizontal="3dp"
+        android:layout_marginHorizontal="6dp"
         android:layout_marginBottom="3dp"
         android:background="@drawable/shadow_bottom_round"
-        app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate" />
+        app:layout_constraintBottom_toBottomOf="@+id/bg_dialog"
+        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
+        app:layout_constraintStart_toStartOf="@id/bg_dialog" />
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bgDialogUpdate"
+        android:id="@+id/bg_dialog"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:adjustViewBounds="true"
@@ -45,57 +45,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:srcCompat="@drawable/bg_dialog_update" />
-
-
-    <!--    <androidx.appcompat.widget.AppCompatImageView-->
-    <!--        android:id="@+id/btnCloseDialog"-->
-    <!--        android:layout_width="32dp"-->
-    <!--        android:layout_height="32dp"-->
-    <!--        android:layout_marginLeft="18dp"-->
-    <!--        android:layout_marginTop="18dp"-->
-    <!--        android:adjustViewBounds="true"-->
-    <!--        android:scaleType="fitXY"-->
-    <!--        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"-->
-    <!--        app:layout_constraintTop_toTopOf="@id/bgDialogUpdate"-->
-    <!--        app:srcCompat="@drawable/ic_close" />-->
+        app:srcCompat="@drawable/bg_dialog_day" />
 
     <TextView
         android:id="@+id/dialogDescription"
-        style="@style/Text.White"
+        style="@style/Text.Medium.White"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:gravity="center"
         android:textSize="@dimen/text_size_header"
         tools:text="به همین زودی می خوای بری ؟"
-        app:layout_constraintTop_toTopOf="@+id/bgDialogUpdate"
+        app:layout_constraintTop_toTopOf="@+id/bg_dialog"
         app:layout_constraintBottom_toTopOf="@+id/btnNegative"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"/>
-
-    <RelativeLayout
-        android:id="@+id/btnNegative"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/iconSize_xxLarge"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/bg_accept_update"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintDimensionRatio="w,188:50"
-        app:layout_constraintBottom_toTopOf="@+id/btnPositive"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate">
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/btnNegativeText"
-            style="@style/Text.White.Bold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:paddingHorizontal="16dp"
-            android:text="خیر"
-            android:textSize="@dimen/text_size_header" />
-    </RelativeLayout>
+        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
+        app:layout_constraintStart_toStartOf="@id/bg_dialog"/>
 
     <RelativeLayout
         android:id="@+id/btnPositive"
@@ -104,22 +67,47 @@
         android:background="@drawable/bg_accept_confirm_dialog"
         android:gravity="center"
         android:orientation="horizontal"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintDimensionRatio="w,188:50"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate">
+        app:layout_constraintBottom_toTopOf="@+id/btnNegative"
+        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
+        app:layout_constraintStart_toStartOf="@id/bg_dialog">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/btnPositiveText"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Medium.White"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="4dp"
             android:paddingHorizontal="16dp"
             android:text="بله"
             android:textSize="@dimen/text_size_header" />
     </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/btnNegative"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/iconSize_xxLarge"
+        android:layout_marginBottom="32dp"
+        android:background="@drawable/bg_accept_update"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintDimensionRatio="w,188:50"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
+        app:layout_constraintStart_toStartOf="@id/bg_dialog">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/btnNegativeText"
+            style="@style/Text.Medium.White"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:paddingHorizontal="16dp"
+            android:text="خیر"
+            android:textSize="@dimen/text_size_header" />
+    </RelativeLayout>
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

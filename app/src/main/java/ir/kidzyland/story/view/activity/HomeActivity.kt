@@ -25,7 +25,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
@@ -55,6 +55,7 @@ class HomeActivity : BaseActivity() {
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
+    private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -230,7 +231,7 @@ class HomeActivity : BaseActivity() {
             }
 
             // category list
-            val rowCount = getListsGridSize()
+            val rowCount = getCatGridSize()
             val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
             categoryList.layoutManager = layoutManager
             categoryList.itemAnimator = DefaultItemAnimator()
@@ -259,7 +260,6 @@ class HomeActivity : BaseActivity() {
             else
                 hideLoadingDialog()
         }
-
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
@@ -306,6 +306,16 @@ class HomeActivity : BaseActivity() {
 
         viewModel.updateReady.observe(this) { updateModel ->
 
+            //update nightMode times
+            updateModel.startDay?.let {
+                viewModel.setStartDay(updateModel.startDay)
+            }
+
+            updateModel.endDay?.let {
+                viewModel.setEndDay(updateModel.endDay)
+            }
+
+
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
             updateModel.storyLimitCountForGuestUser?.let {
                 viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
@@ -329,7 +339,8 @@ class HomeActivity : BaseActivity() {
                         if (updateModel.isForceUpdate)
                             finish()
                     },
-                    !updateModel.isForceUpdate
+                    !updateModel.isForceUpdate,
+                    isNightMode()
                 )
             } else {
                 checkVPN()
@@ -340,35 +351,58 @@ class HomeActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
+            } else {
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_day)
+            }
+
+            updateListNightMode()
+        }
+
         viewModel.categories.observe(this) { categories ->
-            if (!categories.isNullOrEmpty()) {
+            organizeCategoriesAndAddToAdapter(categories)
+        }
+    }
 
-                //remove news
-                val filteredCategories = categories.filterNot { category ->
-                    category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
-                }.toMutableList()
+    private fun updateListNightMode() {
+        // apply nightMode on every categories to change title color
+        if (filteredCategories.isNotEmpty()){
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.notifyDataSetChanged()
+        }
+    }
 
-                // Creating a TagTreeModel instance for All Stories
-                val tagTreeModelInstance = TagTreeModel(
-                    id = 1,
-                    name = "همه قصه\u200Cها",
-                    displayName = "همه قصه\u200Cها",
-                    image = "",
-                    iconSquare = "",
-                    children = listOf(),
-                    code = BuildConfig.LIST_TAG_ALL_CAT_ID,
-                    level = 1,
-                    order = "0",
-                    selected = false
+    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
+        if (!categories.isNullOrEmpty()) {
+            //remove news
+            filteredCategories = categories.filterNot { category ->
+                category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
+            }.toMutableList()
+
+            // Creating a TagTreeModel instance for All Stories
+            val tagTreeModelInstance = TagTreeModel(
+                id = 1,
+                name = "همه قصه\u200Cها",
+                displayName = "همه قصه\u200Cها",
+                image = "",
+                iconSquare = "",
+                children = listOf(),
+                code = BuildConfig.LIST_TAG_ALL_CAT_ID,
+                level = 1,
+                order = "0",
+                selected = false,
+            )
+
+            filteredCategories.add(0, tagTreeModelInstance)
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.let {
+                (it as GridCategoriesAdapter).addAll(
+                    filteredCategories
                 )
-
-                filteredCategories.add(0, tagTreeModelInstance)
-
-                binding.categoryList.adapter?.let {
-                    (it as GridCategoriesAdapter).addAll(
-                        filteredCategories
-                    )
-                }
             }
         }
     }
@@ -378,7 +412,7 @@ class HomeActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -393,7 +427,7 @@ class HomeActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -409,7 +443,7 @@ class HomeActivity : BaseActivity() {
     private fun showNoDataView() {
         binding.homeNoData.setData(
             R.drawable.bg_transparent,
-            R.string.error_no_story_found,
+            R.string.error_no_collection_found_for_this_category,
             R.string.retry
         ) {
             binding.homeNoData.gone()
@@ -463,7 +497,8 @@ class HomeActivity : BaseActivity() {
                 },
                 onDismiss = {
                 },
-                true
+                true,
+                isNightMode()
             )
     }
 

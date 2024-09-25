@@ -1,8 +1,10 @@
 package ir.kidzyland.data.source.remote
 
+import android.util.Log
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.body.GuestPlayBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.AvatarItem
@@ -12,6 +14,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -195,4 +198,65 @@ class RemoteProfileDataSource @Inject constructor(
 
     }
 
+    suspend fun addGuestPlayedStory(
+        deviceId: String
+    ): Result<Boolean> {
+        Log.d("COUNTER","addGuestPlayedStory  $deviceId")
+         when (val response = profileApiService.addGuestPlayedStory(GuestPlayBody(deviceId))) {
+
+            is NetworkResponse.Success -> {
+                Log.d("COUNTER", "response ==> ${response.body.isSuccess}")
+
+                return    Result.Success(response.body.isSuccess)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return   Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                return   Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return   Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return   Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun askForGuestCredit(
+        deviceId: String
+    ): Result<GuestCredit> {
+
+        Log.d("COUNTER","askForGuestCredit  $deviceId")
+
+        when (val response = profileApiService.askForGuestCredit(deviceId)) {
+            is NetworkResponse.Success -> {
+
+                Log.d("COUNTER", "ask response ==> ${response.body.listenCount}")
+
+                return   Result.Success(response.body.toDomain())
+            }
+
+            is NetworkResponse.ApiError -> {
+                return   Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                return   Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return   Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return   Result.Error(Error.Unknown)
+            }
+        }
+    }
 }

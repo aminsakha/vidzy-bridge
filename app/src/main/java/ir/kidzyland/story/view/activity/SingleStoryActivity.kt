@@ -157,7 +157,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        canPlayStory()
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -210,11 +209,11 @@ class SingleStoryActivity : BaseActivity() {
             }
     }
 
-    private fun canPlayStory() {
-        if (!viewModel.canPlayStory()) {
-            showLoginActivity(true, finish = true)
-        }
-    }
+//    private fun canPlayStory() {
+//        if (!viewModel.canPlayStory()) {
+//            showLoginActivity(true, finish = true)
+//        }
+//    }
 
     private fun handleIntentData() {
         // get story data from intent
@@ -731,14 +730,13 @@ class SingleStoryActivity : BaseActivity() {
 
                                     override fun onDownloadFailed(errorMessage: String?) {
                                         Log.d("DOWNLOAD", "File download failed")
-
                                     }
                                 })
                         }
-
                     },
                     onNegative = {},
-                    true
+                    true,
+                    nightMode = isNightMode()
                 )
             }
         }
@@ -1211,13 +1209,13 @@ class SingleStoryActivity : BaseActivity() {
 
             if (mediaController.playbackState.state == PlaybackStateCompat.STATE_PLAYING) {
                 // Update your UI to reflect the new state
-                binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                binding.exoPlay.setImageResource(R.drawable.ic_pause)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.pause()
                 }
 
             } else {
-                binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                binding.exoPlay.setImageResource(R.drawable.ic_play)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.play()
                 }
@@ -1262,24 +1260,24 @@ class SingleStoryActivity : BaseActivity() {
             when (state?.state) {
                 PlaybackStateCompat.STATE_PLAYING -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause)
                     viewModel.storyIsLoading.value = false
                     Log.d("LOADING", "Story is Loading false STATE_PLAYING")
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play)
 
                 }
 
                 PlaybackStateCompat.STATE_STOPPED -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play)
                 }
 
                 PlaybackStateCompat.STATE_BUFFERING -> {
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause)
                 }
             }
         }

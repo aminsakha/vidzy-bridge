@@ -16,7 +16,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -84,7 +83,8 @@ class DownloadActivity : BaseActivity() {
                             }
                         },
                         onNegative = {},
-                        true
+                        true,
+                        nightMode = isNightMode()
                     )
                 },
                     onPauseDownloadClicked = { story ->
@@ -101,11 +101,6 @@ class DownloadActivity : BaseActivity() {
 
             btnBack.setStoryClickListener {
                 finish()
-            }
-
-            // toggle bg song
-            playMute.setStoryClickListener {
-                viewModel.toggleMainIntro()
             }
 
             btnScrollDown.setStoryClickListener {
@@ -218,6 +213,16 @@ class DownloadActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgDownload.setImageResource(R.drawable.bg_base_circle_night)
+                binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_night)
+            } else {
+                binding.bgDownload.setImageResource(R.drawable.bg_base_circle_day)
+                binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_day)
+            }
+        }
+
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
@@ -252,10 +257,6 @@ class DownloadActivity : BaseActivity() {
                 hideNoData()
         }
 
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
-
         viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
             downloadLink?.let {
                 downloadingStoryModel?.let {
@@ -270,7 +271,7 @@ class DownloadActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.downloadNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -283,7 +284,7 @@ class DownloadActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.downloadNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -308,15 +309,7 @@ class DownloadActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.isMute.value = MusicManager.getInstance().isMute
         viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
-    }
-
-    private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 }

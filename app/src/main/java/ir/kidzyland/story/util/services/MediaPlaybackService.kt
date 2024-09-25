@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.IBinder
 import android.os.ResultReceiver
+import android.provider.Settings
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
@@ -600,12 +601,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             prepare()
                             playWhenReady = true
                             mediaSessionConnector?.setPlayer(storyPlayer)
+                            addOneToGuestPlayedStoryCount()
                         }
                     }
                     mediaSession.setCallback(MediaSessionCallback())
                 }
             }
-            addOneToGuestPlayedStory()
 
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             hash?.let {
@@ -737,8 +738,22 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
     }
 
-    private fun addOneToGuestPlayedStory() {
-        profileRepositoryUseCase.addOneToGuestPlayedStory()
+    private fun addOneToGuestPlayedStoryCount() {
+
+       val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+
+        serviceScope.launch {
+            when (val result = profileRepositoryUseCase.addGuestPlayedStory(androidId)
+            ) {
+                is ir.kidzyland.domain.base.Result.Success -> {
+
+                }
+
+                is ir.kidzyland.domain.base.Result.Error -> {
+
+                }
+            }
+        }
     }
 
     private fun buildCustomMetadata(event: Long) {

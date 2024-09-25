@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -109,6 +110,10 @@ class ProfileActivity : BaseActivity() {
                 }
             }
         }
+
+        binding.btnSetting.setStoryClickListener {
+            SettingActivity.showSetting(this)
+        }
     }
 
     private fun showConfirmLogoutDialog() {
@@ -119,11 +124,29 @@ class ProfileActivity : BaseActivity() {
             }, onNegative = {
                 // just dismiss dialog, do nothing
             },
-            true
+            true,
+            nightMode = isNightMode()
         )
     }
 
     private fun initObservers() {
+
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgProfile.setImageResource(R.drawable.bg_profile_night)
+                binding.age.setTextColor(resources.getColor(R.color.white))
+                binding.ageTitle.setTextColor(resources.getColor(R.color.white))
+                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
+                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
+            } else {
+                binding.bgProfile.setImageResource(R.drawable.bg_profile_day)
+                binding.age.setTextColor(resources.getColor(R.color.primary_color_700))
+                binding.ageTitle.setTextColor(resources.getColor(R.color.primary_color_500))
+                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
+                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
+            }
+        }
+
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }
@@ -225,7 +248,7 @@ class ProfileActivity : BaseActivity() {
                     val position = ageAdapter!!.setCurrentAge(age)
                     binding.ageList.scrollToPosition(position)
                 }
-                binding.age.text = "$age"
+                binding.age.text = "$age ساله"
             }
         }
 
@@ -276,7 +299,7 @@ class ProfileActivity : BaseActivity() {
     private fun showEnterAgeDialog() {
         DialogManager.showEnterAgeDialog(
             this,
-            "سن",
+            getString(R.string.login_write_your_age),
             getString(R.string.login_enter_age_hint),
             onPositive = { age ->
                 setNewAge(age)
@@ -284,7 +307,8 @@ class ProfileActivity : BaseActivity() {
             onDismiss = {
 
             },
-            true
+            true,
+            isNightMode()
         )
     }
 
@@ -303,7 +327,6 @@ class ProfileActivity : BaseActivity() {
             viewModel.getAvatarsFromServer()
 
         viewModel.getProfile()
-
         viewModel.sendScreenViewEvent(activityName())
     }
 
@@ -312,7 +335,7 @@ class ProfileActivity : BaseActivity() {
      */
     private fun showInternetError(action: () -> Unit) {
         binding.childProfileNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -325,7 +348,7 @@ class ProfileActivity : BaseActivity() {
 
     private fun showServerError(action: () -> Unit) {
         binding.childProfileNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

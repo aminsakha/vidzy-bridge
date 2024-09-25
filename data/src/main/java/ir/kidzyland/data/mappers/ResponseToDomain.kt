@@ -3,6 +3,7 @@ package ir.kidzyland.data.mappers
 import ir.kidzyland.data.models.response.AvatarCat
 import ir.kidzyland.data.models.response.AvatarItem
 import ir.kidzyland.data.models.response.BannerItem
+import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.ChildLoginResponse
 import ir.kidzyland.data.models.response.Children
 import ir.kidzyland.data.models.response.ChildrenItem
@@ -21,6 +22,7 @@ import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
@@ -125,6 +127,17 @@ internal fun ProfileResponse.toDomain(accessToken: String): User {
     )
 }
 
+/**
+ * Guest can play
+ */
+
+internal fun GuestCreditResponse.toDomain(): GuestCredit {
+    return GuestCredit(
+        canPlay = canPlay,
+        remainingCount = listenCount
+    )
+}
+
 
 /**
  * Avatar
@@ -171,6 +184,8 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
         link.value,
         newFeature.toMutableList(),
         podBoxLink = podBoxLink?.value.toString(),
+        startDay = startDay?.value.toString(),
+        endDay = endDay?.value.toString(),
         adminMobileNumber = adminMobileNumber?.value,
         freeDownloadLimitCount = try {
             freeDownloadLimitCount.value.toInt()
