@@ -6,6 +6,7 @@ import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.Tag
 import ir.kidzyland.domain.models.TagTree
@@ -15,6 +16,7 @@ import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.GuestCreditModel
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.model.TagTreeModel
@@ -31,6 +33,17 @@ fun User.toPresentation(): UserModel {
         fullName = getFullName(),
         avatar = picture,
         age = age
+    )
+}
+
+/**
+ * Guest can play
+ */
+
+internal fun GuestCredit.toPresentation():GuestCreditModel {
+    return GuestCreditModel(
+        canPlay = canPlay,
+        remainingCount = remainingCount
     )
 }
 

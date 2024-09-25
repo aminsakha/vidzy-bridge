@@ -14,7 +14,11 @@ import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryPosition
+import ir.kidzyland.story.model.UpdateInfoModel
+import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -352,10 +356,6 @@ class MainViewModel @Inject constructor(
 
     fun isMusicMute(): Boolean =
         profileRepositoryUseCase.isMusicMute()
-
-    private fun getGustPlayRemainCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayLimitCount() - profileRepositoryUseCase.getGuestPlayedStoryCount()
-    }
 
     private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {
         eventManager.addFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)

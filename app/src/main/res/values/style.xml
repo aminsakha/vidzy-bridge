@@ -266,7 +266,7 @@
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:ellipsize">marquee</item>
         <item name="android:marqueeRepeatLimit">marquee_forever</item>
-        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
@@ -331,6 +331,10 @@
         <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom.ZeroMargin">
+        <item name="sl_shadow_angle">90</item>
     </style>
 
     <style name="ShadowLayout.Bottom.Wrap">

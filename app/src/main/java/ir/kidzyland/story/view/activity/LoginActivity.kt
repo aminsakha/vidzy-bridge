@@ -4,11 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.text.SpannableString
+import android.provider.Settings
 import android.text.TextUtils
-import android.text.style.UnderlineSpan
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -96,6 +97,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         })
     }
 
+    private fun getAndroidId() =
+        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+
 
     private fun initView() {
         binding.apply {
@@ -137,7 +141,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
             binding.loginReason.btnLoginReason.setStoryClickListener {
                 viewModel.sendLoginReasonRegisterClickedEvent(
-                    viewModel.getGuestPlayRemainCount(),
+                    viewModel.guestPlayRemainCount,
                     getGustStoryId(),
                     getGustStoryTitle()
                 )
@@ -146,18 +150,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
+            binding.loginReason.btnGustPlayParent.setStoryClickListener {
 
-            val text = getString(
-                R.string.login_guest_play_remain_count,
-                viewModel.getGuestPlayRemainCount().toString()
-            )
-            val content = SpannableString(text)
-            content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            binding.loginReason.gustPlayStoryRemainCount.text = content
-
-            binding.loginReason.gustPlayStoryRemainCount.setStoryClickListener {
-
-                if (viewModel.isGuestAllowedToPlayStory()) {
+                if (viewModel.canPlay) {
 
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
@@ -215,17 +210,19 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         }
 
         viewModel.currentState.observe(this) { loginState ->
-            when (loginState) {
-                LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
-                LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
-                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
-                LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
-                LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
-                LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
-                LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    Toaster.message(this, R.string.login_successful_page_description)
-                    showMainActivity()
+            loginState?.let {
+                when (loginState) {
+                    LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
+                    LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
+                    LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
+                    LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                    LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                    LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
+                    LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                        Toaster.message(this, R.string.login_successful_page_description)
+                        showMainActivity()
+                    }
                 }
             }
 
@@ -237,11 +234,27 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.btnPrivacy.hide()
             }
 
+            if (viewModel.isEnterUserDataState()) {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
+            } else {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
+            }
+
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 binding.btnLoginActionParent.hide()
             } else {
                 binding.btnLoginActionParent.show()
             }
+        }
+
+        viewModel.freePlayRemainingCount.observe(this) { freePlayRemainingCount ->
+            val text = getString(
+                R.string.login_guest_play_remain_count,
+                freePlayRemainingCount.toString()
+            )
+            binding.loginReason.gustPlayStoryRemainCount.text = text
+
+            viewModel.guestPlayRemainCount = freePlayRemainingCount
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -269,6 +282,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
     }
+
+    private fun changeBottomConstraint(view: View, targetViewId: Int) {
+        val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.bottomToBottom = targetViewId
+        view.layoutParams = layoutParams
+    }
+
 
     /**
      * Read Otp code from sms
@@ -337,6 +357,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private fun showLoginInfo() {
         binding.apply {
             binding.loginReason.loginInfoParent.show()
+            viewModel.askForGuestCredit(getAndroidId())
             viewModel.sendLoginReasonOpenEvent()
         }
     }
@@ -395,7 +416,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     // one of these events will be sent
 
                     viewModel.sendLoginReasonDismissedEvent(
-                        viewModel.getGuestPlayRemainCount(),
+                        viewModel.guestPlayRemainCount,
                         getGustStoryId(),
                         getGustStoryTitle()
                     )

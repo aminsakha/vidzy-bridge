@@ -78,11 +78,13 @@ class HomeActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent(
-                    MainViewModel.selectedStoryModel!!.persianName
-                        ?: ""
-                )
-                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+                MainViewModel.selectedStoryModel?.let {
+                    viewModel.sendOpenPlayerByNotificationEvent(
+                        MainViewModel.selectedStoryModel!!.persianName
+                            ?: ""
+                    )
+                    SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+                }
             }
         }
         // check for payment or deep link data
