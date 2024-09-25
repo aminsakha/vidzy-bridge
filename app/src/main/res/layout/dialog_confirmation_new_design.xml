@@ -27,7 +27,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="24dp"
-        android:layout_marginHorizontal="3dp"
+        android:layout_marginHorizontal="6dp"
         android:layout_marginBottom="3dp"
         android:background="@drawable/shadow_bottom_round"
         app:layout_constraintBottom_toBottomOf="@+id/bg_dialog"
