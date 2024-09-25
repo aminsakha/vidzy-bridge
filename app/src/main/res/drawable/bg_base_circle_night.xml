@@ -44,10 +44,5 @@
         android:strokeAlpha="0.25"
         android:fillColor="#799EFF"
         android:fillAlpha="0.25"/>
-    <path
-        android:pathData="M399.8,250.2m-92.96,0a92.96,92.96 0,1 1,185.91 0a92.96,92.96 0,1 1,-185.91 0"
-        android:strokeAlpha="0.4"
-        android:fillColor="#5885FF"
-        android:fillAlpha="0.4"/>
   </group>
 </vector>
