@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.provider.Settings
-import android.text.SpannableString
 import android.text.TextUtils
 import android.view.View
 import androidx.activity.OnBackPressedCallback
@@ -151,15 +150,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-
-            val text = getString(
-                R.string.login_guest_play_remain_count,
-                viewModel.getGuestPlayRemainCount().toString()
-            )
-//            val content = SpannableString(text)
-//            content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            binding.loginReason.gustPlayStoryRemainCount.text = text
-
             binding.loginReason.btnGustPlayParent.setStoryClickListener {
 
                 if (viewModel.canPlay) {
@@ -247,7 +237,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             if (viewModel.isEnterUserDataState()) {
                 changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
             } else {
-                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
             }
 
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
@@ -262,9 +252,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 R.string.login_guest_play_remain_count,
                 freePlayRemainingCount.toString()
             )
-            val content = SpannableString(text)
-            content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            binding.loginReason.gustPlayStoryRemainCount.text = content
+            binding.loginReason.gustPlayStoryRemainCount.text = text
 
             viewModel.guestPlayRemainCount = freePlayRemainingCount
         }
