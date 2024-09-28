@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".view.fragment.HomeFragment">
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -18,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-    <com.google.android.material.appbar.AppBarLayout
+        <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appBarLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,24 +38,24 @@
                         android:layout_width="wrap_content"
                         android:layout_height="200dp"
                         android:visibility="visible"
-                        app:infiniteCarousel="true"
                         app:autoPlay="true"
-                        app:touchToPause="true"
-                        app:carouselType="BLOCK"
                         app:carouselGravity="CENTER"
-                        app:showCaption="false"
-                        app:showIndicator="true"
-                        app:indicatorMargin="10dp"
+                        app:carouselType="BLOCK"
                         app:imageScaleType="centerCrop"
+                        app:indicatorMargin="10dp"
+                        app:infiniteCarousel="true"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:showCaption="false"
+                        app:showIndicator="true"
+                        app:touchToPause="true" />
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="30dp"
-                        android:visibility="visible"
                         android:background="@drawable/bg_text_row_video"
+                        android:visibility="visible"
                         app:layout_constraintBottom_toBottomOf="@id/bannersList"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toRightOf="parent" />
@@ -81,52 +80,51 @@
                     android:id="@+id/btnBuySubscription"
                     style="@style/Button.Secondary"
                     android:layout_width="0dp"
-                    android:visibility="gone"
                     android:layout_marginTop="@dimen/margin_padding_xSmall"
                     android:text="@string/subscription_premium_service_watch_unlimited"
+                    android:visibility="gone"
                     app:layout_constraintLeft_toLeftOf="@id/searchBox"
                     app:layout_constraintRight_toRightOf="@id/searchBox"
-                    app:layout_constraintTop_toBottomOf="@id/searchBox"
-                    />
+                    app:layout_constraintTop_toBottomOf="@id/searchBox" />
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/premiumIcon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:srcCompat="@drawable/ic_premium"
-                    android:visibility="gone"
                     android:layout_marginRight="@dimen/margin_padding_normal"
-                    app:layout_constraintTop_toTopOf="@id/btnBuySubscription"
+                    android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="@id/btnBuySubscription"
-                    app:layout_constraintRight_toRightOf="@id/btnBuySubscription"/>
+                    app:layout_constraintRight_toRightOf="@id/btnBuySubscription"
+                    app:layout_constraintTop_toTopOf="@id/btnBuySubscription"
+                    app:srcCompat="@drawable/ic_premium" />
 
                 <include
                     android:id="@+id/searchBox"
+                    layout="@layout/search_video_layout"
                     android:layout_width="0dp"
                     android:layout_height="@dimen/search_box_height"
-                    layout="@layout/search_video_layout"
                     android:layout_marginLeft="@dimen/margin_padding_normal"
-                    android:layout_marginRight="@dimen/margin_padding_normal"
                     android:layout_marginTop="@dimen/margin_padding_tiny"
+                    android:layout_marginRight="@dimen/margin_padding_normal"
                     app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintRight_toRightOf="parent" />
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <!--Lists-->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/homeLists"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:layout_marginRight="@dimen/home_main_menu_home_recyclerview"
                     android:layout_marginTop="@dimen/margin_padding_normal"
+                    android:layout_marginRight="@dimen/home_main_menu_home_recyclerview"
                     android:alpha="1"
                     android:clipToPadding="false"
                     android:descendantFocusability="beforeDescendants"
                     android:focusableInTouchMode="true"
                     android:paddingBottom="@dimen/margin_padding_xxLarge"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/searchBox"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/btnBuySubscription" />
 
 
@@ -136,11 +134,22 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <include
+                    android:id="@+id/searchNotFoundLayout"
+                    layout="@layout/not_found_search_layout"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:visibility="gone"
+                    android:layout_marginTop="@dimen/text_size_header"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    />
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/premiumIcon"/>
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -168,8 +177,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
-
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

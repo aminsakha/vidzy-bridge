@@ -415,6 +415,24 @@ class PlayVideoViewModel @Inject constructor(
                                         activeSkippAdsButton.value = true
                                 }
 
+                                if (!isAdVideo) {
+                                    Logger.d(
+                                        "durationEvents",
+                                        "currentPosition is : ${currentPosition / 1000} and halfDurationOfVideo is : $halfDurationOfVideo"
+                                    )
+                                    if (halfDurationOfVideo / 2 == currentPosition / 1000) {
+                                        send25PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if (halfDurationOfVideo == currentPosition / 1000) {
+                                        send50PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000) {
+                                        send75PercentIsWatched(videoModel.title)
+                                    }
+                                }
+
                             }
 
                         }
@@ -550,6 +568,18 @@ class PlayVideoViewModel @Inject constructor(
 
     fun sendClickOnPlayButtonEvent() {
         eventManager.clickOnPlayButtonEvent(videoModel.title)
+    }
+
+    fun send25PercentIsWatched(title: String) {
+        eventManager.percent25IsWatched(title)
+    }
+
+    fun send50PercentIsWatched(title: String) {
+        eventManager.percent50IsWatched(title)
+    }
+
+    fun send75PercentIsWatched(title: String) {
+        eventManager.percent75IsWatched(title)
     }
 
 

@@ -95,6 +95,10 @@ class HomeFragment : BaseFragment() {
 
     private fun initObservers() {
 
+        viewModel.errorEvent.observe(viewLifecycleOwner) { error ->
+            error.showToast(requireActivity())
+        }
+
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
             binding.homeLoading.changeState(isLoading)
         }
@@ -106,6 +110,7 @@ class HomeFragment : BaseFragment() {
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
                 binding.homeLists.layoutManager = filmLayoutManager
                 binding.homeLists.show()
+                binding.searchNotFoundLayout?.root?.gone()
                 binding.homeLists.adapter = searchedAdapter
                 binding.homeLists.adapter.let {
                     (it as SearchedHomeAdapter).addAll(films)
@@ -113,6 +118,7 @@ class HomeFragment : BaseFragment() {
             } else {
                 binding.homeLists.gone()
                 Toaster.error(requireContext(), "نتیجه ای یافت نشد. ")
+                binding.searchNotFoundLayout?.root?.show()
             }
         }
 
@@ -150,6 +156,7 @@ class HomeFragment : BaseFragment() {
 
             override fun onClick(position: Int, carouselItem: CarouselItem) {
                 carouselItem.caption?.let {
+                    viewModel.sendClickOnHomeBanner(it)
                     handleBannerAction(it)
                 }
             }
@@ -171,9 +178,11 @@ class HomeFragment : BaseFragment() {
 
                 EmptyStateCause.Data, EmptyStateCause.Server -> {
                     binding.serverErrorLayout?.root?.show()
+                    binding.searchNotFoundLayout?.root?.gone()
                     binding.bannersList.gone()
                 }
-                else->{}
+
+                else -> {}
             }
         }
 
@@ -191,6 +200,7 @@ class HomeFragment : BaseFragment() {
                     )
 
             binding.bannersList.show()
+            binding.searchNotFoundLayout?.root?.gone()
             binding.bannersList.setData(bannerList)
 
             if (videoGroups.size > 0)
@@ -273,6 +283,7 @@ class HomeFragment : BaseFragment() {
         binding.searchBox.clearTextIcon.setVidzyClickListener {
             binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
             binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.searchNotFoundLayout?.root?.gone()
             binding.homeLists.adapter = homeAdapter
             binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
             binding.homeLists.show()
@@ -280,8 +291,8 @@ class HomeFragment : BaseFragment() {
             viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
         }
 
-
         binding.btnBuySubscription.setVidzyClickListener {
+            viewModel.clickOnPremiumIconHomePage()
             SubscriptionActivity.showSubscription(
                 requireActivity(),
                 BuildConfig.PAYMENT_REDIRECT_URL
@@ -293,6 +304,16 @@ class HomeFragment : BaseFragment() {
                 when {
                     video.isVideo() -> {
                         viewModel.sendClickOnVideo(video.title, video.type)
+
+                        if (video.isFilm()) {
+                            if (viewModel.isSearchedState()) {
+                                viewModel.clickOnMovieSearchedHomeEvent(video.title)
+
+                            } else {
+                                viewModel.clickOnMovieHomeEvent(video.title)
+                            }
+                        }
+
                         SingleVideoActivity.showVideo(requireActivity(), video)
                     }
 
@@ -302,16 +323,27 @@ class HomeFragment : BaseFragment() {
                         video.title
                     )
 
-                    video.isSerial() -> SerialActivity.showSerial(
-                        requireActivity(), serial = video
-                    )
+                    video.isSerial() -> {
+                        if (viewModel.isSearchedState()) {
+                            viewModel.clickOnSerialSearchedHomeEvent(video.title)
+                        } else {
+                            viewModel.clickOnSerialHomeEvent(video.title)
+                        }
+                        SerialActivity.showSerial(
+                            requireActivity(), serial = video
+                        )
+                    }
                 }
             }, onMoreItemClick = {
-                if (it.isFilmGroup())
+                if (it.isFilmGroup()) {
+                    viewModel.sendClickOnFilmIconHomePage()
                     FilmsActivity.showMoviesActivity(requireActivity())
+                }
 
-                if (it.isSerialGroup())
+                if (it.isSerialGroup()) {
+                    viewModel.sendClickOnCollectionIconHomePage()
                     CollectionActivity.showCollectionActivity(requireActivity())
+                }
             }, onCharacterClick = {
                 // got to character page
                 GridVideoListActivity.showCharacterVideosActivity(requireActivity(), it)

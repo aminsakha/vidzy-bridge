@@ -62,6 +62,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         profile.value = UserModel(0, null, null, 1)
+        enterProfilePage()
     }
 
     fun checkUserLogin() {
@@ -292,6 +293,12 @@ class ProfileViewModel @Inject constructor(
     fun sendClickOnSettingParent() {
         eventManager.clickOnParentSettingIconProfilePage()
     }
+
+
+    fun sendClickOnEditProfile() {
+        eventManager.clickOnEditProfile()
+    }
+
 
     /**
      * setting

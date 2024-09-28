@@ -78,12 +78,13 @@ object DialogManager {
         context: Context?,
         promotionModel: PromotionModel,
         onOpenLink: (String?) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        onEndPromotionBanner: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss),
+                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss,onEndPromotionBanner),
                 "PromotionDialogFragment"
             )
         }

@@ -159,4 +159,13 @@ class EditProfileViewModel @Inject constructor(
     }
 
 
+    /**
+     *  Events
+     */
+
+    fun confirmEditProfileEvent() {
+        eventManager.confirmEditProfile()
+    }
+
+
 }

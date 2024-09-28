@@ -81,7 +81,6 @@ class MainActivity : BaseActivity() {
 
 
     private var backedOnce = false
-    private var allowToShowPromotionDialog = true
 
     private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
 
@@ -151,19 +150,25 @@ class MainActivity : BaseActivity() {
         //downloads
         binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
-            viewModel.clickOnDownloadIconHomePage()
-            if (!viewModel.isDownloadsPageState())
+            if (!viewModel.isDownloadsPageState()) {
+                viewModel.clickOnDownloadIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+            }
+
         }
 
         binding.btnShowProfile.setVidzyClickListener {
-            if (!viewModel.isProfilePageState())
+            if (!viewModel.isProfilePageState()) {
+                viewModel.clickOnProfileIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
+            }
         }
 
         binding.btnShowHome.setVidzyClickListener {
-            if (!viewModel.isHomePageState())
+            if (!viewModel.isHomePageState()) {
+                viewModel.clickOnHomeIconNavigation()
                 viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+            }
         }
 
         //home lists
@@ -216,7 +221,8 @@ class MainActivity : BaseActivity() {
                         false
                     )
                 }
-                else->{}
+
+                else -> {}
             }
         }
 
@@ -234,6 +240,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
+                    viewModel.clickOnPremiumIconHomePage()
                     showFragment(DownloadVideoFragment())
                 }
             }
@@ -338,28 +345,30 @@ class MainActivity : BaseActivity() {
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
-            if (allowToShowPromotionDialog) {
-                DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                    if (!link.isNullOrEmpty()) {
-                        if (link.contains(DEEPLINK_DOMAIN)) {
-                            handleDeepLink(
-                                link,
-                                Uri.parse(link),
-                                onBuyingSubscription = {
-                                    viewModel.extractionDataFromPaymentUri(
-                                        Uri.parse(link)
-                                    )
-                                })
-                        } else {
-                            openUrlInBrowser(link)
-                        }
+            Logger.d("promotionReady", " promotion is :${promotionModel.title}")
+            viewModel.showPromotionBannerEvent()
+            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                if (!link.isNullOrEmpty()) {
+                    if (link.contains(DEEPLINK_DOMAIN)) {
+                        handleDeepLink(
+                            link,
+                            Uri.parse(link),
+                            onBuyingSubscription = {
+                                viewModel.extractionDataFromPaymentUri(
+                                    Uri.parse(link)
+                                )
+                            })
+                    } else {
+                        openUrlInBrowser(link)
                     }
-                    viewModel.sendBannerClickedEvent()
-                }, onDismiss = {
-                    // do nothing
-                    viewModel.resumeBackgroundMusicState()
-                })
-            }
+                }
+                viewModel.sendBannerClickedEvent()
+            }, onDismiss = {
+                // do nothing
+                viewModel.resumeBackgroundMusicState()
+            }, onEndPromotionBanner = {
+                viewModel.endPromotionVideoBannerEvent()
+            })
 
         }
 
@@ -446,7 +455,6 @@ class MainActivity : BaseActivity() {
 
         Logger.d("javad", "onResume")
 
-        allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.loadHomeData()
@@ -460,18 +468,15 @@ class MainActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
-        allowToShowPromotionDialog = false
     }
 
     override fun onPause() {
         super.onPause()
-        allowToShowPromotionDialog = false
     }
 
     override fun onDestroy() {
         super.onDestroy()
         viewModel.stopMainInto()
-        allowToShowPromotionDialog = false
     }
 
     override fun onBackPressed() {

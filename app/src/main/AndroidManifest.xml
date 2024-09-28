@@ -128,6 +128,7 @@
         </activity>
         <activity
             android:name=".view.activity.CollectionActivity"
+            android:windowSoftInputMode="stateAlwaysHidden"
             android:exported="false" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"

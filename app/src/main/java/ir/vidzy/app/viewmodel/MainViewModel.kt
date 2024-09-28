@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
@@ -323,6 +322,15 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnBannerEvent()
     }
 
+    fun showPromotionBannerEvent() {
+        eventManager.showPromotionBannerEvent()
+    }
+
+    fun endPromotionVideoBannerEvent(){
+        eventManager.endPromotionVideoBannerEvent()
+    }
+
+
     fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**
@@ -360,10 +368,6 @@ class MainViewModel @Inject constructor(
      * Firebase send events methods
      */
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
     fun clickOnPremiumIconHomePage() {
         eventManager.clickOnPremiumIconHomePage()
     }
@@ -372,20 +376,12 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnDownloadIconHomePage()
     }
 
+    fun clickOnHomeIconNavigation(){
+        eventManager.clickOnHomeIconNavigation()
+    }
+
     fun clickOnProfileIconHomePage() {
         eventManager.clickOnProfileIconHomePage()
-    }
-
-    fun sendClickOnFilmIconHomePage() {
-        eventManager.clickOnFilmIconHomePage()
-    }
-
-    fun sendClickOnCollectionIconHomePage() {
-        eventManager.clickOnCollectionIconHomePage()
-    }
-
-    fun sendClickOnSearchIconHomePage() {
-        eventManager.clickOnSearchIconHomePage()
     }
 
     fun sendClickOnNoUpdateDialog() {
@@ -459,32 +455,5 @@ class MainViewModel @Inject constructor(
     }
 
 
-    /**
-     * Firebase send events methods
-     */
-    fun sendHomeScreenEndListEvent() {
-        if (canSendHomeListEvent) {
-            eventManager.homeScreenEndList()
-            canSendHomeListEvent = false
-        }
-    }
-
-    /**
-     * Firebase send events methods
-     */
-    fun sendClickOnHomeBanner(parameter: String) {
-        eventManager.clickOnHomeBannerEvent(parameter)
-    }
-
-    /**
-     * Firebase send events methods
-     */
-    fun sendHomeBannerEndList() {
-        if (canSendBannerListEvent) {
-            eventManager.scrolledToEndHomeEndList()
-            canSendBannerListEvent = false
-        }
-    }
-
-
 }
+

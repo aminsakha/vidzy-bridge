@@ -146,10 +146,12 @@ class CollectionActivity : BaseActivity() {
 
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+                viewModel.clickOnSerialSerialsPageEvent(serial.name)
                 SerialActivity.showSerial(this, serialId = serial.id, serial.name)
             }, this)
 
         searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
+            viewModel.clickOnSerialSearchedSerialsEvent(serial.name)
             SerialActivity.showSerial(this, serialId = serial.id, serial.name)
         }, this)
 
@@ -379,15 +381,21 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
+        }
+
         viewModel.updatedSearchedSerials.observe(this) { serials ->
             if (serials.isNotEmpty()) {
                 binding.collectionList.adapter = searchedAdapter
                 binding.collectionLoading.show()
+                binding.searchNotFoundLayout?.root?.gone()
                 binding.collectionList.adapter.let {
                     (it as CollectionListAdapter).addAll(serials)
                 }
             } else {
                 binding.collectionList.gone()
+                binding.searchNotFoundLayout?.root?.show()
                 Toaster.error(this, "نتیجه ای یافت نشد. ")
             }
         }
@@ -424,6 +432,7 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.serialsUpdated.observe(this) { videos ->
             collectionItems.addAll(videos)
+            binding.searchNotFoundLayout?.root?.gone()
             if (videos.isNotEmpty() && !isAgeRangeInitialized) {
                 initializeBannerUi()
                 isAgeRangeInitialized = true
