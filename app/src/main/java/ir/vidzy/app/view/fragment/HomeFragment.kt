@@ -450,12 +450,12 @@ class HomeFragment : BaseFragment() {
     private fun handleBannerAction(bannerLink: String) {
         if (!bannerLink.isNullOrEmpty()) {
             if (bannerLink.contains(DEEPLINK_DOMAIN)) {
-                requireActivity().handleDeepLink(
+                activity?.handleDeepLink(
                     bannerLink,
                     Uri.parse(bannerLink),
                     onBuyingSubscription = {})
             } else {
-                requireActivity().openUrlInBrowser(bannerLink)
+                activity?.openUrlInBrowser(bannerLink)
             }
         }
     }
