@@ -475,8 +475,8 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         viewModel.stopMainInto()
+        super.onDestroy()
     }
 
     override fun onBackPressed() {
