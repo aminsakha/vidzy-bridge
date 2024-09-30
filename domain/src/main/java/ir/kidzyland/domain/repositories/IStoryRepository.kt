@@ -6,7 +6,9 @@ import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +30,7 @@ interface IStoryRepository {
         storyDurationTime: Long
     ): Result<Unit>
 
-     fun getAllAudioStories(
+    fun getAllAudioStories(
         page: Int,
         pageSize: Int,
         query: String?,
@@ -102,6 +104,10 @@ interface IStoryRepository {
     fun updateUserChangedSliderTimerCount(timerCount: Int?)
 
     fun getUserChangedSliderTimerCount(): Int
+
+    suspend fun rateStory(storyBody: RateStory) : Result<Boolean>
+
+    suspend fun getRatingReportByStoryId(storyId: Int): Result<StoryRateReport>
 
     suspend fun downloadStoryFile(
         singleStory: SingleStory, downloadRange: Int,

@@ -3,7 +3,6 @@ package ir.kidzyland.data.mappers
 import ir.kidzyland.data.models.response.AvatarCat
 import ir.kidzyland.data.models.response.AvatarItem
 import ir.kidzyland.data.models.response.BannerItem
-import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.ChildLoginResponse
 import ir.kidzyland.data.models.response.Children
 import ir.kidzyland.data.models.response.ChildrenItem
@@ -11,8 +10,10 @@ import ir.kidzyland.data.models.response.CollectionItem
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
 import ir.kidzyland.data.models.response.CreateChildResponse
 import ir.kidzyland.data.models.response.DependentUserItem
+import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.ProfileResponse
+import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.TagTreeItem
@@ -22,13 +23,14 @@ import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryInfo
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.Tag
 import ir.kidzyland.domain.models.TagTree
@@ -311,5 +313,16 @@ internal fun BannerItem.toDomain(): Banner {
         title = fields?.title?.value,
         productIds = productIds,
         timelineId = timelineId
+    )
+}
+
+/*
+RateStory
+ */
+internal fun RateReportResponse.toDomain() : StoryRateReport {
+    return StoryRateReport(
+        storyId = entity.storyId,
+        averageRating = entity.averageRating,
+        totalRatings = entity.totalRatings
     )
 }

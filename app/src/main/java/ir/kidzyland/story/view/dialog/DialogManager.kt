@@ -136,7 +136,30 @@ object DialogManager {
                     closeDialogWhenClickOutside,
                     nightMode
                 ),
-                "UpdateAppDialogFragment"
+                "EnterAgeDialogFragment"
+            )
+        }
+    }
+
+    fun showRateStoryDialog(
+        context: Context?,
+        title: String?,
+        onPositive: (age: Int) -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                RateStoryDialog().setValues(
+                    title,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside,
+                    nightMode
+                ),
+                "RateStoryDialogFragment"
             )
         }
     }
