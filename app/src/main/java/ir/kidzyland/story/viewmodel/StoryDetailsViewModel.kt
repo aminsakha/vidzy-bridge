@@ -30,6 +30,8 @@ class StoryDetailsViewModel @Inject constructor(
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val storyRate: MutableLiveData<Int> = MutableLiveData()
+    val totalStoryRate: MutableLiveData<Int> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
@@ -129,6 +131,27 @@ class StoryDetailsViewModel @Inject constructor(
 
                 false -> {
                     isDownloaded.postValue(false)
+                }
+            }
+        }
+    }
+
+
+    /*
+    Rate report
+     */
+    fun getRateStoryReport(id: Int) {
+        viewModelScope.launch {
+            when (val result =
+                storyRepositoryUseCase.getRateStoryReport(id)
+            ) {
+                is Result.Success -> {
+                    storyRate.value =result.data.averageRating
+                    totalStoryRate.value =result.data.totalRatings
+                }
+
+                is Result.Error -> {
+
                 }
             }
         }
