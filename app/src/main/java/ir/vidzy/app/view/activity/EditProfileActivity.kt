@@ -124,7 +124,6 @@ class EditProfileActivity : BaseActivity() {
 
     private fun initTabPager() {
         TabLayoutMediator(binding.avatarPagerTabLayout, binding.avatarsPager) { tab, position ->
-            val tabView = LayoutInflater.from(this).inflate(R.layout.row_avatar_pager_tab, null)
             val tabBinding: RowAvatarPagerTabBinding =
                 RowAvatarPagerTabBinding.inflate(LayoutInflater.from(this))
             try {

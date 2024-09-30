@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:background="@color/dialog_back_color"
     tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline
@@ -70,6 +69,7 @@
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="@dimen/margin_padding_tiny"
                 android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                android:elevation="5dp"
                 android:text="ورود / ثبت نام"
                 android:textSize="@dimen/text_size_dialog_txt"
                 app:layout_constraintBottom_toBottomOf="parent"

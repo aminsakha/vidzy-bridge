@@ -29,6 +29,7 @@
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xxNormal"
             android:text="@string/video_premium_yes"
+            android:elevation="5dp"
             app:layout_constraintBottom_toBottomOf="@id/buttonsParent"
             app:layout_constraintRight_toRightOf="@id/buttonsParent"
             app:layout_constraintLeft_toRightOf="@id/btnNegative"/>
@@ -41,6 +42,7 @@
             android:layout_marginRight="@dimen/margin_padding_small"
             android:layout_marginBottom="@dimen/margin_padding_xxNormal"
             android:text="@string/video_premium_no"
+            android:elevation="5dp"
             app:layout_constraintBottom_toBottomOf="@id/buttonsParent"
             app:layout_constraintLeft_toLeftOf="@id/buttonsParent"
             app:layout_constraintRight_toLeftOf="@id/btnPositive"/>

@@ -7,12 +7,11 @@
     tools:context=".view.fragment.SettingBaseFragment">
 
 
-    <androidx.appcompat.widget.AppCompatImageView
+    <include
+        layout="@layout/bg_dialog_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="fitXY"
-        app:srcCompat="@drawable/bg_dialog_white" />
-
+        android:scaleType="fitXY" />
 
 
     <TextView
@@ -44,16 +43,16 @@
         style="@style/Text.Purple"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:fontFamily="@font/pelak"
         android:gravity="right"
         android:text="@string/activity_setting_enter_correct_answer"
         android:textSize="@dimen/text_size_normal"
+        app:layout_constraintBottom_toTopOf="@id/keyboard"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pageTittle"
-        app:layout_constraintBottom_toTopOf="@id/keyboard"/>
+        app:layout_constraintTop_toBottomOf="@id/pageTittle" />
 
     <TextView
         android:id="@+id/multiplyTextView"
@@ -71,16 +70,16 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/answerTextView"
+        style="@style/Text.Purple.Bold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/Text.Purple.Bold"
+        android:layout_marginTop="@dimen/margin_padding_small"
         android:backgroundTint="@color/primary_color_purple_200"
         android:fontFamily="@font/pelak_bold"
-        android:layout_marginTop="@dimen/margin_padding_small"
-        android:maxLength="2"
         android:hint="__  __ "
-        android:textColorHint="@color/primary_color_purple_50"
+        android:maxLength="2"
         android:textColor="@color/primary_color_purple_500"
+        android:textColorHint="@color/primary_color_purple_50"
         android:textSize="@dimen/text_size_xNormal"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
@@ -92,11 +91,11 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginBottom="@dimen/margin_padding_xTiny"
         android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_xTiny"
+        android:gravity="center"
         android:horizontalSpacing="6dp"
         android:numColumns="3"
-        android:gravity="center"
         android:scrollbarFadeDuration="0"
         android:verticalSpacing="6dp"
         app:layout_constraintBottom_toTopOf="@+id/btnConfirm"

@@ -208,40 +208,47 @@
 
 
             <!--Avatars-->
+            <include
+                android:id="@+id/avatarListHolder"
+                layout="@layout/bg_dialog_layout"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintDimensionRatio="1:1"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                app:cardCornerRadius="@dimen/button_corner_radius"
+                app:layout_constraintLeft_toLeftOf="@id/userAgeHolder"
+                app:layout_constraintRight_toRightOf="@id/userAgeHolder"
+                app:layout_constraintTop_toBottomOf="@id/userAgeHolder"
+                app:layout_constraintBottom_toBottomOf="@id/avatarsPager"
+                />
+
+
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/avatarPagerTabLayout"
                 android:layout_width="0dp"
-                android:layout_height="@dimen/edit_profile_avatar_tab_height"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginEnd="@dimen/margin_padding_normal"
-                android:background="@color/white"
-                android:elevation="2dp"
+                app:tabIndicatorAnimationMode="elastic"
+                app:tabIndicatorColor="@color/primary_color_purple_500"
+                app:tabIndicatorHeight="@dimen/margin_padding_very_tiny"
+                android:background="@color/transparent"
                 app:layout_constraintLeft_toLeftOf="@id/avatarListHolder"
                 app:layout_constraintRight_toRightOf="@id/avatarListHolder"
                 app:layout_constraintTop_toTopOf="@id/avatarListHolder"
-                app:tabIndicatorColor="@color/primary_color_purple_500"
                 app:tabIndicatorFullWidth="false" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/avatarListHolder"
+
+            <View
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_normal"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="@id/userAgeGuideLine">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@drawable/bg_dialog_white" />
-
-            </com.google.android.material.card.MaterialCardView>
+                android:layout_height="1dp"
+                android:background="@color/primary_color_purple_500"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                android:layout_marginBottom="@dimen/margin_padding_small"
+                app:layout_constraintTop_toBottomOf="@id/avatarPagerTabLayout"
+                app:layout_constraintLeft_toLeftOf="@id/avatarPagerTabLayout"
+                app:layout_constraintRight_toRightOf="@id/avatarPagerTabLayout"/>
 
             <!--Add negative margin to cover tab indicator bottom's border-->
             <androidx.viewpager2.widget.ViewPager2
@@ -257,8 +264,6 @@
                 app:layout_constraintLeft_toLeftOf="@id/avatarListHolder"
                 app:layout_constraintRight_toRightOf="@id/avatarListHolder"
                 app:layout_constraintTop_toBottomOf="@id/avatarPagerTabLayout" />
-
-
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
