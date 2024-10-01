@@ -51,13 +51,26 @@ class RateStoryDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // make rating bar rtl
+        binding.ratingbar.scaleX = -1f
+
         if (!TextUtils.isEmpty(title))
             binding.description.text = title
 
         var rate = 0
-        binding.ratingbar.numStars = 5
-        binding.ratingbar.setOnRatingBarChangeListener {_, rating, _ ->
+        binding.ratingbar.setOnRatingBarChangeListener { _, rating, _ ->
             rate = rating.toInt()
+        }
+
+        binding.dialogParent.postDelayed({
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+            } catch (_: Exception) {
+            }
+        }, 500)
+
+        //click listeners
+        binding.btnPositive.setStoryClickListener {
 
             if (rate == 0) {
                 this.context?.let {
@@ -69,20 +82,8 @@ class RateStoryDialog : BaseDialog() {
 
             } else {
                 onPositive(rate)
+                dismiss()
             }
-        }
-
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
-
-        //click listeners
-        binding.btnPositive.setStoryClickListener {
-            onPositive(rate)
-            dismiss()
         }
 
         binding.btnNegative.setStoryClickListener {
@@ -111,7 +112,7 @@ class RateStoryDialog : BaseDialog() {
                 if (nightMode)
                     R.color.white
                 else
-                    R.color.primaryText
+                    R.color.primary_color_600
             )
         )
     }

@@ -45,7 +45,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:layout_marginTop="@dimen/margin_padding_large"
+        android:layout_marginTop="@dimen/margin_padding_xLarge"
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_normal"
         android:paddingRight="@dimen/margin_padding_normal"
@@ -60,34 +60,31 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:textColor="@color/primary_color_600"
+
             android:gravity="center"
             android:paddingTop="@dimen/margin_padding_tiny"
             android:text="@string/rating_dialog_text"
-            android:textSize="@dimen/text_size_header"
+            android:textColor="@color/primary_color_600"
+            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-
-        <!--age-->
-        <RatingBar
+        <androidx.appcompat.widget.AppCompatRatingBar
             android:id="@+id/ratingbar"
-            style="@style/EditText"
+            style="?android:attr/ratingBarStyle"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:stepSize="1"
+            android:numStars="5"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="H,355:74"
+            android:progressTint="@color/rating_progress_color"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/description"
-            app:layout_constraintVertical_bias="0.5"
-            app:layout_constraintWidth_percent="0.75" />
-
-        <eightbitlab.com.blurview.BlurView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            app:layout_constraintVertical_bias="0.5" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
