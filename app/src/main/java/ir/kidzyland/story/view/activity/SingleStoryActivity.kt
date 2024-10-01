@@ -512,7 +512,7 @@ class SingleStoryActivity : BaseActivity() {
         )
 
         // Specify the service type for android 14
-        downloadIntent.putExtra("service_type", "generic");
+        downloadIntent.putExtra("service_type", "generic")
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
@@ -1004,6 +1004,21 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
+    private fun showRatingDialog(){
+        DialogManager.showRateStoryDialog(
+            this@SingleStoryActivity,
+            getString(R.string.rating_dialog_text),
+            onPositive = { rate ->
+                viewModel.rateStory(viewModel.story.value!!.entityId.toInt(), rate)
+            },
+            onDismiss = {
+
+            },
+            true,
+            viewModel.isNightMode()
+        )
+    }
+
     private fun initializeSliderItemsStartTimes(duration: Long) {
         if (duration > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
             viewModel.sliderItemsStartTimes =
@@ -1059,6 +1074,14 @@ class SingleStoryActivity : BaseActivity() {
                         }
 
                     } else {
+
+                        // calculate rating dialog show time
+                        viewModel.storyDuration.value?.let {
+                            if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 10000)) && !viewModel.dialogRatingShowed)
+                                showRatingDialog()
+                            viewModel.dialogRatingShowed = true
+                        }
+
                         binding.exoPosition.text =
                             mediaController.playbackState.position.millisToTimeString()
                         binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)

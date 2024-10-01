@@ -80,6 +80,7 @@ class SingleStoryViewModel @Inject constructor(
 
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
+    var dialogRatingShowed = false
 
     fun showSuggested() {
         showSuggestedView.value = true
