@@ -189,6 +189,9 @@
     <!-- rating-->
     <string name="rating_dialog_text">این داستان رو چقدر دوست داشتی؟</string>
     <string name="rating_button_text">ثبت کردن امتیاز</string>
+    <string name="empty_rating_dialog_text">امتیاز انتخاب نشده است</string>
+    <string name="rating_title">امتیاز کاربران به این قصه</string>
+
 
     <!--download-->
     <string name="download_page_title">قصه‌های دانلود شده</string>
