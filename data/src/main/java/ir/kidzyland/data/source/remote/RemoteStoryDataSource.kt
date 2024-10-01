@@ -6,7 +6,6 @@ import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.mappers.toBody
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
@@ -720,7 +719,7 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getRatingReportByStoryId(storyId: Int): Result<StoryRateReport> {
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
         return when (val response = storyApiService.getRatingReportByStoryId(storyId)) {
 
             is NetworkResponse.Success -> {

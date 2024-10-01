@@ -133,7 +133,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return  iStoryRepository.rateStory(rateStory)
     }
 
-    suspend fun getRateStoryReport(storyId: Int) : Result<StoryRateReport> {
+    suspend fun getRateStoryReport(storyId: Long) : Result<StoryRateReport> {
         return iStoryRepository.getRatingReportByStoryId(storyId)
     }
 }

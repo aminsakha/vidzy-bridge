@@ -161,7 +161,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
        return storyDataSource.rateStory(storyBody)
     }
 
-    override suspend fun getRatingReportByStoryId(storyId: Int): Result<StoryRateReport> {
+    override suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
         return storyDataSource.getRatingReportByStoryId(storyId)
     }
 

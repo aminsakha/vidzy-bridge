@@ -107,7 +107,7 @@ interface IStoryRepository {
 
     suspend fun rateStory(storyBody: RateStory) : Result<Boolean>
 
-    suspend fun getRatingReportByStoryId(storyId: Int): Result<StoryRateReport>
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport>
 
     suspend fun downloadStoryFile(
         singleStory: SingleStory, downloadRange: Int,

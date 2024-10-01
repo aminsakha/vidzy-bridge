@@ -9,7 +9,7 @@ data class RateReportResponse(
 data class StoryRate(
     val storyId: Int,
     val totalRatings: Int,
-    val averageRating: Int,
+    val averageRating: Float,
     val ratingsBreakdown: RatingsBreakdown
 )
 

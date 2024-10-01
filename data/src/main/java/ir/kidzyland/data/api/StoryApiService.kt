@@ -160,7 +160,7 @@ interface StoryApiService {
     @NeedAuthentication
     @GET("/api/Story/GetRatingReportByStoryId")
     suspend fun getRatingReportByStoryId(
-        @Query("storyId") storyId : Int ,
+        @Query("storyId") storyId : Long ,
     ): GenericResponse<RateReportResponse>
 
     @GET

@@ -498,7 +498,7 @@ class StoryDataSource @Inject constructor(
        return remoteStoryDataSource.rateStory(storyBody.toBody())
     }
 
-    suspend fun getRatingReportByStoryId(storyId: Int): Result<StoryRateReport> {
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
         return remoteStoryDataSource.getRatingReportByStoryId(storyId)
     }
 }
