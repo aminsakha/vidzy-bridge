@@ -232,7 +232,7 @@ class RemoteProfileDataSource @Inject constructor(
         deviceId: String
     ): Result<GuestCredit> {
 
-        Log.d("COUNTER","askForGuestCredit  $deviceId")
+        Log.d("ADVERTISING","askForGuestCredit  $deviceId")
 
         when (val response = profileApiService.askForGuestCredit(deviceId)) {
             is NetworkResponse.Success -> {

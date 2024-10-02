@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.IBinder
 import android.os.ResultReceiver
-import android.provider.Settings
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
@@ -588,7 +587,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             headersMap["Authorization"] =
                                 "Bearer ${storyRepositoryUseCase.getToken()}"
 
-                            val defaultHttpDataSourceFactory = CustomHttpDataSource.Factory(tokenRefresher)
+                            val defaultHttpDataSourceFactory =
+                                CustomHttpDataSource.Factory(tokenRefresher)
                             defaultHttpDataSourceFactory.setDefaultRequestProperties(headersMap)
                             val mediaItem =
                                 MediaItem.fromUri(linkHLS)
@@ -729,8 +729,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-                    if (getNextStoryCounter>0){
-                    getSuggestedStories(storyId)
+                    if (getNextStoryCounter > 0) {
+                        getSuggestedStories(storyId)
                         getNextStoryCounter--
                     }
                 }
@@ -739,19 +739,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     }
 
     private fun addOneToGuestPlayedStoryCount() {
-
-       val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
-
-        serviceScope.launch {
-            when (val result = profileRepositoryUseCase.addGuestPlayedStory(androidId)
-            ) {
-                is ir.kidzyland.domain.base.Result.Success -> {
-
-                }
-
-                is ir.kidzyland.domain.base.Result.Error -> {
-
-                }
+        val advertisingId = profileRepositoryUseCase.getAdvertisingId()
+        advertisingId?.let {
+            serviceScope.launch {
+                profileRepositoryUseCase.addGuestPlayedStory(advertisingId)
             }
         }
     }
