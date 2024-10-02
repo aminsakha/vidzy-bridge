@@ -35,7 +35,7 @@ class SettingUsageTimerFragment : BaseFragment() {
     override fun onAttach(context: Context) {
         super.onAttach(context)
         Log.d("fragmentState", "onAttach : UsageTimerFragment , context is : ${getContext()}")
-        this.context = getContext()!!
+        this.context = requireContext()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
