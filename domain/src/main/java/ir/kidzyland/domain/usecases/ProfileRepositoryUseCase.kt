@@ -38,29 +38,18 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun setMusicMute(mute: Boolean) = profileRepository.setMusicMute(mute)
 
-
-    //////////////////////////////
-    fun getGuestPlayedStoryCount(): Int = profileRepository.getGuestPlayedStoryCount()
-
-//    private fun setGuestPlayedStoryCount(playedCount: Int) {
-//        profileRepository.setGuestPlayedStoryCount(playedCount)
-//    }
-
     fun getGuestPlayLimitCount(): Int = profileRepository.getGuestPlayLimitCount()
 
     fun setGuestPlayLimitCount(limitCount: Int) {
         profileRepository.setGuestPlayLimitCount(limitCount)
     }
 
-//    fun addOneToGuestPlayedStory() {
-//        setGuestPlayedStoryCount(getGuestPlayedStoryCount() + 1)
-//    }
-
-//    fun getGuestPlayRemainCount(): Int = profileRepository.getGuestPlayRemainCount()
+     fun getAdvertisingId(): String? = profileRepository.getAdvertisingId()
 
 
-    /////////////////////////////////
-
+     fun setAdvertisingId(advertingId: String?) {
+         profileRepository.setAdvertisingId(advertingId)
+    }
 
     suspend fun addGuestPlayedStory(deviceId: String) =
         profileRepository.addGuestPlayedStory(deviceId)

@@ -109,7 +109,10 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
+    var advertingId : String? = null
+
     init {
+        advertingId = profileRepositoryUseCase.getAdvertisingId()
         childLoginProcess = false
         getFirebaseToken()
         showLoginInfo()
@@ -399,9 +402,19 @@ class LoginViewModel @Inject constructor(
                         }
                     }
                 }
+
+                else -> {
+                    freePlayRemainingCount.value = 0
+                    canPlay = false
+                }
             }
             stopLoading()
         }
+    }
+
+    fun setAdvertisingId(advertingId: String?) {
+        profileRepositoryUseCase.setAdvertisingId(advertingId)
+        this.advertingId = advertingId
     }
 
     fun getDependentUsers() {

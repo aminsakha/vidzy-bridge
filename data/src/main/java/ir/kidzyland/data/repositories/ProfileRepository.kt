@@ -48,7 +48,7 @@ class ProfileRepository @Inject constructor(
 
     override suspend fun addGuestPlayedStory(
         deviceId: String
-    ): Result<Boolean>  {
+    ): Result<Boolean> {
         return profileDataSource.addGuestPlayedStory(deviceId)
     }
 
@@ -86,9 +86,13 @@ class ProfileRepository @Inject constructor(
         profileDataSource.setGuestPlayLimitCount(limitCount)
     }
 
-//    override fun getGuestPlayRemainCount(): Int {
-//        return profileDataSource.getGustPlayRemainCount()
-//    }
+    override fun getAdvertisingId(): String? = profileDataSource.getAdvertisingId()
+
+
+    override fun setAdvertisingId(advertingId: String?) {
+        profileDataSource.setAdvertisingId(advertingId)
+    }
+
 
     override fun setNightMode(mode: String) {
         profileDataSource.setNightMode(mode)

@@ -44,7 +44,9 @@ interface IProfileRepository {
 
     fun setGuestPlayLimitCount(limitCount: Int)
 
-//    fun getGuestPlayRemainCount(): Int
+    fun getAdvertisingId(): String?
+
+    fun setAdvertisingId(advertingId: String?)
 
     suspend fun addGuestPlayedStory(deviceId: String): Result<Boolean>
 

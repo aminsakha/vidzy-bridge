@@ -29,6 +29,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_END_DAY = "end_day"
 
         //guest play story count
+        private const val PREF_ADVERTISING_ID = "advertising_id"
         private const val GUST_PLAYED_STORY_COUNT = "gust_Played_Story_Count"
         private const val GUST_PLAY_STORY_LIMIT_COUNT = "gust_Play_Story_limit_Count"
 
@@ -229,6 +230,12 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
     /**
      * guest play limit
      */
+    var advertisingId: String?
+        get() = sharedPreferences.getString(PREF_ADVERTISING_ID, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_ADVERTISING_ID, value)
+        }
+
     var gustPlayedStoryCount: Int
         get() = sharedPreferences.getInt(GUST_PLAYED_STORY_COUNT, 0)
         set(value) = sharedPreferences.edit {

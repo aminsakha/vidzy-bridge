@@ -249,6 +249,8 @@ dependencies {
     // blur view
     implementation deps.blur_view
 
+    implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'
+
 }
 
 sonarqube {

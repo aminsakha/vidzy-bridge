@@ -4,12 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -41,6 +42,9 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 @AndroidEntryPoint
@@ -84,6 +88,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         initView()
         initObserver()
         handleIntentData()
+        saveAdvertisingId()
 
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
@@ -97,8 +102,36 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         })
     }
 
-    private fun getAndroidId() =
-        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+//    private fun getAndroidId() =
+//        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+
+
+    private fun saveAdvertisingId() {
+//        if (viewModel.advertingId.isNullOrEmpty()) {
+            Logger.d("ADVERTISING", viewModel.advertingId.toString())
+
+            lifecycleScope.launch(Dispatchers.Main) {
+                val advertisingId = getAdvertisingId()
+                advertisingId?.let {
+                    viewModel.setAdvertisingId(advertisingId)
+                    viewModel.askForGuestCredit(viewModel.advertingId!!)
+                } ?: run {
+                    println("Failed to retrieve Advertising ID")
+                }
+            }
+//        }
+    }
+
+
+    private suspend fun getAdvertisingId(): String? = withContext(Dispatchers.IO) {
+        try {
+            val adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
+            adInfo.id
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 
 
     private fun initView() {
@@ -356,9 +389,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showLoginInfo() {
         binding.apply {
-            binding.loginReason.loginInfoParent.show()
-            viewModel.askForGuestCredit(getAndroidId())
+            loginReason.loginInfoParent.show()
             viewModel.sendLoginReasonOpenEvent()
+        }
+
+        if (viewModel.advertingId.isNullOrEmpty()) {
+            saveAdvertisingId()
+
+        } else {
+            Logger.d("ADVERTISING", viewModel.advertingId!!)
+            viewModel.askForGuestCredit(viewModel.advertingId!!)
         }
     }
 

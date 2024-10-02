@@ -152,7 +152,11 @@ class ProfileDataSource @Inject constructor(
         storyPreferences.isBackgroundMusicMute = mute
     }
 
-//    fun getGustPlayRemainCount(): Int = storyPreferences.getGustPlayRemainCount()
+    fun getAdvertisingId(): String? = storyPreferences.advertisingId
+
+    fun setAdvertisingId(advertingId : String?) {
+        storyPreferences.advertisingId = advertingId
+    }
 
     fun getGuestPlayedStoryCount(): Int = storyPreferences.gustPlayedStoryCount
 
