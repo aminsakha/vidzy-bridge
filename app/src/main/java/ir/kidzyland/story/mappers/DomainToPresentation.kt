@@ -160,7 +160,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         size = size,
         downloadLink = downloadLink,
         downloadedBytes = downloadedBytes,
-        downloadState = downloadState
+        downloadState = downloadState,
+        isRated = isRated
     )
 }
 

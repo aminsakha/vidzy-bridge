@@ -204,22 +204,6 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-
-//    private fun showRatingDialog() {
-//        DialogManager.showRateStoryDialog(
-//            this@StoryDetailsActivity,
-//            getString(R.string.rating_dialog_text),
-//            onPositive = { rate ->
-//                Toaster.message(this@StoryDetailsActivity, "= $rate امتیاز: ")
-//            },
-//            onDismiss = {
-//
-//            },
-//            true,
-//            true
-//        )
-//    }
-
     private fun changeFavBtnUi(isFav: Boolean) {
         if (isFav)
             binding.btnFavStory.setIcon(R.drawable.ic_fav_star)

@@ -1004,7 +1004,7 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
-    private fun showRatingDialog(){
+    private fun showRatingDialog() {
         DialogManager.showRateStoryDialog(
             this@SingleStoryActivity,
             getString(R.string.rating_dialog_text),
@@ -1076,11 +1076,13 @@ class SingleStoryActivity : BaseActivity() {
                     } else {
 
                         // calculate rating dialog show time
-                        viewModel.storyDuration.value?.let {
-                            if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 10000)) && !viewModel.dialogRatingShowed)
-                                showRatingDialog()
-                            viewModel.dialogRatingShowed = true
-                        }
+                        if (viewModel.story.value?.isRated == false)
+                            viewModel.storyDuration.value?.let {
+                                if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
+                                    showRatingDialog()
+                                    viewModel.dialogRatingShowed = true
+                                }
+                            }
 
                         binding.exoPosition.text =
                             mediaController.playbackState.position.millisToTimeString()
