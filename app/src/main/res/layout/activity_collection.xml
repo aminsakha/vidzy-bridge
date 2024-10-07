@@ -47,12 +47,12 @@
 
                     <TextView
                         android:id="@+id/pageTitle"
-                        style="@style/Text.White.Bold"
+                        style="@style/Text.Purple.Bold"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:elevation="1dp"
                         android:text="@string/collection_page_title"
-                        android:textSize="@dimen/text_size_xNormal"
+                        android:textSize="@dimen/text_size_normal"
                         android:paddingTop="@dimen/margin_padding_small"
                         android:paddingBottom="@dimen/margin_padding_small"
                         android:paddingLeft="@dimen/margin_padding_xNormal"
@@ -60,6 +60,7 @@
                         android:layout_marginRight="@dimen/margin_padding_normal"
                         android:background="@drawable/bg_page_title"
                         app:layout_constraintTop_toTopOf="@id/btnBack"
+                        app:layout_constraintBottom_toBottomOf="@id/btnBack"
                         app:layout_constraintRight_toRightOf="parent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
@@ -85,7 +86,7 @@
                     android:layout_width="0dp"
                     android:layout_height="@dimen/search_box_height"
                     android:layout_marginLeft="@dimen/margin_padding_normal"
-                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
                     android:layout_marginRight="@dimen/margin_padding_normal"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
