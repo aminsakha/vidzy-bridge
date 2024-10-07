@@ -42,7 +42,6 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
 
-
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
@@ -80,7 +79,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         loginReasonBinding = binding.loginReason
 
         setContentView(binding.root)
-        //viewModel.sendOpenAppLoginModeEvent()
+        // viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
         handleIntentData()
@@ -89,17 +88,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         val appSign = AppSignatureHashHelper(this)
         Logger.e("App hash is : ${appSign.appSignatures[0]}")
 
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                handleBackPressed()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
             }
-        })
+        )
     }
 
     private fun getAndroidId() =
         Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
-
 
     private fun initView() {
         binding.apply {
@@ -117,8 +117,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         if (viewModel.canCreateNewUser()) {
                             viewModel.isNewUser = true
                             viewModel.showEnterUserData()
-                        } else
+                        } else {
                             this@LoginActivity.message(message = R.string.max_dependent_user_count)
+                        }
                     }
 
                     else -> {
@@ -151,9 +152,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
 
             binding.loginReason.btnGustPlayParent.setStoryClickListener {
-
                 if (viewModel.canPlay) {
-
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
                             this@LoginActivity,
@@ -161,7 +160,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             true
                         )
                         sendPlayEvent()
-
                     } else if (viewModel.storyId != null) {
                         SingleStoryActivity.playStory(
                             this@LoginActivity,
@@ -198,7 +196,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initObserver() {
-
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgLogin.setImageResource(R.drawable.bg_login_night)
@@ -270,8 +267,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         }
 
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
-            if (startListeneing)
+            if (startListeneing) {
                 listenForOtpCode()
+            }
         }
 
         viewModel.reasonText.observe(this) { loginReasonText ->
@@ -289,7 +287,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         view.layoutParams = layoutParams
     }
 
-
     /**
      * Read Otp code from sms
      * Start listening for SMS User Consent broadcasts from senderPhoneNumber
@@ -303,17 +300,20 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             this.registerReceiver(smsReceiver, intentFilter)
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
-            task.addOnSuccessListener(OnSuccessListener<Void?> {
-                Logger.d("SmsRetriever start successfully")
-            })
-            task.addOnFailureListener(OnFailureListener {
-                Logger.d("SmsRetriever start has error, ${it.stackTrace}")
-            })
+            task.addOnSuccessListener(
+                OnSuccessListener<Void?> {
+                    Logger.d("SmsRetriever start successfully")
+                }
+            )
+            task.addOnFailureListener(
+                OnFailureListener {
+                    Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+                }
+            )
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -348,7 +348,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         val matchResult = regex.find(input)
         return matchResult?.value
     }
-
 
     /**
      * Fragments
@@ -431,14 +430,20 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun getGustStoryId(): Long {
-        return if (viewModel.storyId != null) viewModel.storyId!!
-        else if (viewModel.storyModel != null) viewModel.storyModel!!.entityId
-        else 0
+        return if (viewModel.storyId != null) {
+            viewModel.storyId!!
+        } else if (viewModel.storyModel != null) {
+            viewModel.storyModel!!.entityId
+        } else {
+            0
+        }
     }
 
     private fun getGustStoryTitle(): String {
-        return if (viewModel.storyModel != null) viewModel.storyModel!!.persianName ?: ""
-        else ""
+        return if (viewModel.storyModel != null) {
+            viewModel.storyModel!!.persianName ?: ""
+        } else {
+            ""
+        }
     }
-
 }

@@ -588,7 +588,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             headersMap["Authorization"] =
                                 "Bearer ${storyRepositoryUseCase.getToken()}"
 
-                            val defaultHttpDataSourceFactory = CustomHttpDataSource.Factory(tokenRefresher)
+                            val defaultHttpDataSourceFactory =
+                                CustomHttpDataSource.Factory(tokenRefresher)
                             defaultHttpDataSourceFactory.setDefaultRequestProperties(headersMap)
                             val mediaItem =
                                 MediaItem.fromUri(linkHLS)
@@ -729,8 +730,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-                    if (getNextStoryCounter>0){
-                    getSuggestedStories(storyId)
+                    if (getNextStoryCounter > 0) {
+                        getSuggestedStories(storyId)
                         getNextStoryCounter--
                     }
                 }
@@ -740,7 +741,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     private fun addOneToGuestPlayedStoryCount() {
 
-       val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+        val androidId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
 
         serviceScope.launch {
             when (val result = profileRepositoryUseCase.addGuestPlayedStory(androidId)

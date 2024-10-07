@@ -50,6 +50,7 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
@@ -1076,7 +1077,7 @@ class SingleStoryActivity : BaseActivity() {
                     } else {
 
                         // calculate rating dialog show time
-                        if (viewModel.story.value?.isRated == false)
+//                        if (viewModel.story.value?.isRated == false)
                             viewModel.storyDuration.value?.let {
                                 if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
                                     showRatingDialog()
@@ -1329,7 +1330,11 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
                     MainViewModel.nextStoryModel?.let {
                         viewModel.story.value = MainViewModel.nextStoryModel
+                        viewModel.dialogRatingShowed = false
                     }
+
+                    DialogManager.cancelRatingDialog(this@SingleStoryActivity)
+
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
                     viewModel.storyIsLoading.value = true

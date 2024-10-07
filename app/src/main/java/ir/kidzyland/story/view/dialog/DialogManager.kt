@@ -214,4 +214,13 @@ object DialogManager {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
     }
+
+    fun cancelRatingDialog(context: Context) {
+        val fm = (context as AppCompatActivity).supportFragmentManager
+
+        val ratingDialog = fm.findFragmentByTag("RateStoryDialogFragment") as? DialogFragment
+        if (ratingDialog != null && ratingDialog.isAdded()) {
+            ratingDialog.dismiss()
+        }
+    }
 }
