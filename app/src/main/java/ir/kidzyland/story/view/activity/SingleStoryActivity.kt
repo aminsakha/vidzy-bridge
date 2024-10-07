@@ -265,8 +265,6 @@ class SingleStoryActivity : BaseActivity() {
         super.onNewIntent(intent)
     }
 
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun initViews() {
 
         binding.apply {
@@ -338,7 +336,9 @@ class SingleStoryActivity : BaseActivity() {
 
             btnDownload.setStoryClickListener {
                 if (!viewModel.isLoading()) {
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 }
             }
 
