@@ -38,8 +38,9 @@
 
                     <org.imaginativeworld.whynotimagecarousel.ImageCarousel
                         android:id="@+id/bannersList"
-                        android:layout_width="wrap_content"
-                        android:layout_height="200dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        app:layout_constraintDimensionRatio="2.18:1"
                         android:visibility="visible"
                         app:autoPlay="true"
                         app:carouselGravity="CENTER"
@@ -47,6 +48,7 @@
                         app:imageScaleType="centerCrop"
                         app:indicatorMargin="10dp"
                         app:infiniteCarousel="true"
+                        app:showTopShadow="false"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toRightOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
