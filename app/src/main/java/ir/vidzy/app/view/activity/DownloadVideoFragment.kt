@@ -290,7 +290,6 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
             } else {
                 binding.noVideoImageView.show()
                 binding.noVideosTextView.show()
-                binding.noVideosHolder.show()
                 binding.downloadsList.gone()
             }
         }
