@@ -139,7 +139,7 @@ fun ImageView.loadImageWithRoundedCorners(
  */
 fun ImageView.loadCircleImage(
     hash: String?,
-    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder_circle
 ) {
     Glide
         .with(context)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/secondary_color_yellow_50" />
-    <corners android:radius="@dimen/button_corner_radius" />
+    <solid android:color="@color/color_orange_50" />
+    <corners android:radius="@dimen/home_video_row_image_corner_radius" />
     <stroke
         android:width="@dimen/margin_padding_very_tiny"
         android:color="@color/primary_color_purple_50" />

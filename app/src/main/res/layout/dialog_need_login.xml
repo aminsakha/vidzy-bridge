@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:background="@color/dialog_back_color"
     tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline
@@ -30,13 +29,19 @@
             android:id="@+id/promotionContent"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_dialog_white"
             android:padding="@dimen/dialog_stroke_width"
             app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
             app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
             app:layout_constraintStart_toStartOf="@+id/leftGuideline">
 
-
+            <include
+                layout="@layout/bg_dialog_layout"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
 
             <TextView
@@ -63,7 +68,8 @@
                 style="@style/Button.Primary"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="@dimen/margin_padding_tiny"
-                android:layout_marginBottom="@dimen/margin_padding_small"
+                android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+                android:elevation="5dp"
                 android:text="ورود / ثبت نام"
                 android:textSize="@dimen/text_size_dialog_txt"
                 app:layout_constraintBottom_toBottomOf="parent"

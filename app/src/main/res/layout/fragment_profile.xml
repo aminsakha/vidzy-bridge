@@ -6,12 +6,14 @@
     android:paddingBottom="@dimen/margin_padding_xNormal"
     android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:background="@color/primary_color_purple_500"
-        />
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
         android:id="@+id/profileScrollView"
@@ -26,28 +28,16 @@
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/playMuteMusic"
-                style="@style/ImageButton.MainMenu"
+                style="@style/ImageButton.Small"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_xSmall"
                 app:ib_icon="@drawable/ic_play_bg_song"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <View
-                android:id="@+id/settingIconBadge"
-                android:layout_width="@dimen/setting_batch_size"
-                android:layout_height="@dimen/setting_batch_size"
-                android:layout_marginTop="@dimen/margin_padding_xTiny"
-                android:layout_marginRight="@dimen/margin_padding_xTiny"
-                android:background="@drawable/circle_icon_batch_"
-                android:elevation="1dp"
-                android:visibility="gone"
-                app:layout_constraintRight_toRightOf="@id/btnSetting"
-                app:layout_constraintTop_toTopOf="@id/btnSetting" />
-
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/moreOptionButton"
-                style="@style/ImageButton.MainMenu"
+                style="@style/ImageButton.Small"
                 android:layout_marginRight="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_xSmall"
                 app:ib_icon="@drawable/ic_profile_more_options"
@@ -60,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                app:layout_constraintGuide_percent=".2"/>
+                app:layout_constraintGuide_percent=".15"/>
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnSetting"
@@ -128,9 +118,8 @@
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/editAvatar"
-                style="@style/ImageButton"
+                style="@style/ImageButton.Small"
                 app:ib_icon="@drawable/ic_edit_profile"
-                app:ib_size="NORMAL"
                 android:elevation="2dp"
                 app:layout_constraintBottom_toBottomOf="@+id/userNameTextView"
                 app:layout_constraintHorizontal_bias="1.0"
@@ -148,11 +137,14 @@
                 app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView">
 
-                <androidx.appcompat.widget.AppCompatImageView
+                <include
+                    layout="@layout/bg_dialog_layout"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@drawable/bg_dialog_white" />
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
             </com.google.android.material.card.MaterialCardView>
 
             <androidx.constraintlayout.widget.Guideline

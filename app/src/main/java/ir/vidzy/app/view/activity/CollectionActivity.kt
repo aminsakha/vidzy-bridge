@@ -126,6 +126,8 @@ class CollectionActivity : BaseActivity() {
 
     private fun initViews() {
 
+        binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
+
         initializeUsageTimerLocker(
             binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
@@ -184,7 +186,7 @@ class CollectionActivity : BaseActivity() {
                     }
 
                     CollectionViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox.searchVideoEditText.hint = "جست  و جو کن"
+                        binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
                         binding.searchBox.searchVideoEditText.text?.clear()
                         binding.collectionList.adapter = collectionAdapter
                         binding.collectionList.show()
@@ -223,7 +225,7 @@ class CollectionActivity : BaseActivity() {
 
 
         binding.searchBox.clearTextIcon.setVidzyClickListener {
-            binding.searchBox.searchVideoEditText.hint = "جست  و جو کن"
+            binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
             binding.searchBox.searchVideoEditText.text?.clear()
             binding.collectionList.adapter = collectionAdapter
             binding.collectionList.layoutManager = RtlGridLayoutManager(this, rowCount)
