@@ -46,7 +46,7 @@ class StoryDetailsActivity : BaseActivity() {
         fun showStory(
             context: Context,
             story: StoryModel,
-            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
@@ -56,7 +56,7 @@ class StoryDetailsActivity : BaseActivity() {
 
         fun showStory(
             context: Context, entityId: Long,
-            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
@@ -182,13 +182,28 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.storyRate.observe(this) { rate ->
             binding.ratingbar.rating = rate
+            val title =
+                if (rate == 0f)
+                    getString(
+                        rating_title
+                    )
+                else getString(
+                    R.string.rating_title
+                ) + "  $rate"
+            binding.rateTitle.text = title
         }
 
         viewModel.totalStoryRate.observe(this) { totalStoryRate ->
-            val title = getString(
-                rating_title
-            ) + "  $totalStoryRate  نفر"
-            binding.rateTitle.text = title
+            val title =
+                if (totalStoryRate == 0)
+                    getString(
+                        R.string.rating_user_count_zero
+                    )
+                else "  $totalStoryRate  " + getString(
+                    R.string.rating_user_count
+                )
+
+            binding.rateUserCount.text = title
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -218,6 +233,8 @@ class StoryDetailsActivity : BaseActivity() {
                 createImageUrlFromHash(viewModel.story.value?.previewImage),
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
+
+            viewModel.story.value?.author
 
             btnPlayStory.setStoryClickListener {
 
