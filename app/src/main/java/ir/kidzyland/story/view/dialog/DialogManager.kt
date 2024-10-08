@@ -136,7 +136,30 @@ object DialogManager {
                     closeDialogWhenClickOutside,
                     nightMode
                 ),
-                "UpdateAppDialogFragment"
+                "EnterAgeDialogFragment"
+            )
+        }
+    }
+
+    fun showRateStoryDialog(
+        context: Context?,
+        title: String?,
+        onPositive: (age: Int) -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                RateStoryDialog().setValues(
+                    title,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside,
+                    nightMode
+                ),
+                "RateStoryDialogFragment"
             )
         }
     }
@@ -190,5 +213,14 @@ object DialogManager {
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
+    }
+
+    fun cancelRatingDialog(context: Context) {
+        val fm = (context as AppCompatActivity).supportFragmentManager
+
+        val ratingDialog = fm.findFragmentByTag("RateStoryDialogFragment") as? DialogFragment
+        if (ratingDialog != null && ratingDialog.isAdded()) {
+            ratingDialog.dismiss()
+        }
     }
 }

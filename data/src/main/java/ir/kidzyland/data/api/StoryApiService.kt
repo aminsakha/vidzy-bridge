@@ -4,8 +4,11 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
+import ir.kidzyland.data.models.body.RateStoryBody
 import ir.kidzyland.data.models.response.CollectionListResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
+import ir.kidzyland.data.models.response.RateReportResponse
+import ir.kidzyland.data.models.response.RateStoryResponse
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.StreamItemResponse
@@ -147,6 +150,18 @@ interface StoryApiService {
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
     ): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @POST("/api/Story/RateStory")
+    suspend fun rateStory(
+        @Body rateStoryBody: RateStoryBody
+    ): GenericResponse<RateStoryResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetRatingReportByStoryId")
+    suspend fun getRatingReportByStoryId(
+        @Query("storyId") storyId : Long ,
+    ): GenericResponse<RateReportResponse>
 
     @GET
     suspend fun progressive(

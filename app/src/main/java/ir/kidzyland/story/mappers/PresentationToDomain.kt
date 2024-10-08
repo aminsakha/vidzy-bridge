@@ -49,6 +49,7 @@ fun StoryModel.toDomain(): SingleStory {
         size = size,
         downloadLink = downloadLink,
         category = category,
-        downloadState = downloadState
+        downloadState = downloadState,
+        isRated = isRated
     )
 }

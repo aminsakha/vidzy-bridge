@@ -9,6 +9,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
@@ -76,9 +77,10 @@ class StoryDetailsActivity : BaseActivity() {
         binding.btnBack.setStoryClickListener {
             finish()
         }
+        // make rating bar rtl
+        binding.ratingbar.scaleX = -1f
         handleIntent()
         initObservers()
-
     }
 
     override fun onResume() {
@@ -125,9 +127,10 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.story.observe(this) { story ->
             story?.let {
                 initView()
+
                 CoroutineScope(Dispatchers.IO).launch {
                     viewModel.getIsStoryDownloaded(story.entityId)
-
+                    viewModel.getStoryRateById(story.entityId)
                     delay(500)
                     MusicManager.getInstance()
                         .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
@@ -175,6 +178,17 @@ class StoryDetailsActivity : BaseActivity() {
                     errorEvent.showToast(this)
                 }
             }
+        }
+
+        viewModel.storyRate.observe(this) { rate ->
+            binding.ratingbar.rating = rate
+        }
+
+        viewModel.totalStoryRate.observe(this) { totalStoryRate ->
+            val title = getString(
+                rating_title
+            ) + "  $totalStoryRate  نفر"
+            binding.rateTitle.text = title
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->

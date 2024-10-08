@@ -50,6 +50,7 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
@@ -265,8 +266,6 @@ class SingleStoryActivity : BaseActivity() {
         super.onNewIntent(intent)
     }
 
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun initViews() {
 
         binding.apply {
@@ -338,7 +337,9 @@ class SingleStoryActivity : BaseActivity() {
 
             btnDownload.setStoryClickListener {
                 if (!viewModel.isLoading()) {
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 }
             }
 
@@ -512,7 +513,7 @@ class SingleStoryActivity : BaseActivity() {
         )
 
         // Specify the service type for android 14
-        downloadIntent.putExtra("service_type", "generic");
+        downloadIntent.putExtra("service_type", "generic")
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
@@ -1004,6 +1005,21 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
+    private fun showRatingDialog() {
+        DialogManager.showRateStoryDialog(
+            this@SingleStoryActivity,
+            getString(R.string.rating_dialog_text),
+            onPositive = { rate ->
+                viewModel.rateStory(viewModel.story.value!!.entityId.toInt(), rate)
+            },
+            onDismiss = {
+
+            },
+            true,
+            viewModel.isNightMode()
+        )
+    }
+
     private fun initializeSliderItemsStartTimes(duration: Long) {
         if (duration > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
             viewModel.sliderItemsStartTimes =
@@ -1059,6 +1075,16 @@ class SingleStoryActivity : BaseActivity() {
                         }
 
                     } else {
+
+                        // calculate rating dialog show time
+//                        if (viewModel.story.value?.isRated == false)
+                            viewModel.storyDuration.value?.let {
+                                if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
+                                    showRatingDialog()
+                                    viewModel.dialogRatingShowed = true
+                                }
+                            }
+
                         binding.exoPosition.text =
                             mediaController.playbackState.position.millisToTimeString()
                         binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
@@ -1304,7 +1330,11 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
                     MainViewModel.nextStoryModel?.let {
                         viewModel.story.value = MainViewModel.nextStoryModel
+                        viewModel.dialogRatingShowed = false
                     }
+
+                    DialogManager.cancelRatingDialog(this@SingleStoryActivity)
+
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
                     viewModel.storyIsLoading.value = true

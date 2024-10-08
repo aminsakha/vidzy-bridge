@@ -3,7 +3,9 @@ package ir.kidzyland.domain.usecases
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -46,7 +48,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
-    suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
+        suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
 
     suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
@@ -125,5 +127,13 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getDownloadedStory(entityId: Long): SingleStory {
         return iStoryRepository.getDownloadedStory(entityId)
+    }
+
+    suspend fun rateStory(rateStory: RateStory) : Result<Boolean> {
+        return  iStoryRepository.rateStory(rateStory)
+    }
+
+    suspend fun getRateStoryReport(storyId: Long) : Result<StoryRateReport> {
+        return iStoryRepository.getRatingReportByStoryId(storyId)
     }
 }

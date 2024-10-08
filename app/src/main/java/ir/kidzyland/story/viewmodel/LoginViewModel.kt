@@ -35,7 +35,7 @@ class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     companion object {
@@ -381,7 +381,7 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun askForGuestCredit(androidId : String) {
+    fun askForGuestCredit(androidId: String) {
 
         startLoading()
         viewModelScope.launch {
@@ -390,7 +390,12 @@ class LoginViewModel @Inject constructor(
                 androidId
             )) {
                 is Result.Success -> {
-                    freePlayRemainingCount.value = profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount
+                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount) > 0)
+                        freePlayRemainingCount.value =
+                            profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount
+                    else
+                        freePlayRemainingCount.value = 0
+
                     canPlay = result.data.canPlay
                 }
 
@@ -877,7 +882,7 @@ class LoginViewModel @Inject constructor(
     fun sendLoginReasonDismissedEvent(
         remainingFreeStory: Int,
         entityId: Long = 0,
-        title: String = ""
+        title: String = "",
     ) {
         eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
@@ -893,7 +898,7 @@ class LoginViewModel @Inject constructor(
     fun sendLoginReasonRegisterClickedEvent(
         remainingFreeStory: Int,
         entityId: Long = 0,
-        title: String = ""
+        title: String = "",
     ) {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }

@@ -6,7 +6,9 @@ import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -153,6 +155,14 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun getUserChangedSliderTimerCount(): Int {
         return storyDataSource.getUserChangedSliderTimerCount()
+    }
+
+    override suspend fun rateStory(storyBody: RateStory): Result<Boolean> {
+       return storyDataSource.rateStory(storyBody)
+    }
+
+    override suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
+        return storyDataSource.getRatingReportByStoryId(storyId)
     }
 
     override suspend fun cleanDownloadData() {

@@ -9,6 +9,7 @@ import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
+import ir.kidzyland.data.models.body.RateStoryBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
 import ir.kidzyland.data.models.response.SingleStoryItem
@@ -23,6 +24,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import retrofit2.HttpException
@@ -689,6 +691,56 @@ class RemoteStoryDataSource @Inject constructor(
             Logger.d("DOWNLOAD", "Exception =$e , ${e.message} = ${e.cause}")
 
             Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun rateStory(storyBody: RateStoryBody): Result<Boolean> {
+        return when (val response = storyApiService.rateStory(storyBody)) {
+
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.isSuccess)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
+        return when (val response = storyApiService.getRatingReportByStoryId(storyId)) {
+
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.toDomain())
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
         }
     }
 }
