@@ -32,7 +32,6 @@ interface StoryApiService {
         @Query("tags") tags: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
-
     /**
      * Add user story playing time
      * @return Unit
@@ -51,24 +50,20 @@ interface StoryApiService {
         @Query("tags") tags: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
-
     @NeedAuthentication
     @GET("/api/Story/GetSingleStory")
     suspend fun getSingleStory(
         @Query("id") entityId: Long
     ): GenericResponse<SingleStoryItem>
 
-
     @GET("/api/Story/GetSingleStoryForGuest")
     suspend fun getSingleStoryForGuest(
         @Query("id") entityId: Long
     ): GenericResponse<SingleStoryItem>
 
-
     @NeedAuthentication
     @GET("/api/Story/GetMyFavoriteStories")
-    suspend fun getMyFavoriteStories(
-    ): GenericResponse<StoryListResponse>
+    suspend fun getMyFavoriteStories(): GenericResponse<StoryListResponse>
 
     @NeedAuthentication
     @GET("/api/Stream/RegisterFile")
@@ -160,7 +155,7 @@ interface StoryApiService {
     @NeedAuthentication
     @GET("/api/Story/GetRatingReportByStoryId")
     suspend fun getRatingReportByStoryId(
-        @Query("storyId") storyId : Long ,
+        @Query("storyId") storyId: Long,
     ): GenericResponse<RateReportResponse>
 
     @GET

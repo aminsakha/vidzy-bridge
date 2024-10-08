@@ -23,7 +23,6 @@ import android.view.Window
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,7 +49,6 @@ import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.util.services.MediaPlaybackConstants
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.IS_LOADING_TRUE
@@ -529,7 +527,7 @@ class SingleStoryActivity : BaseActivity() {
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
-        hash: String? = null
+        hash: String? = null,
     ) {
         MainViewModel.playingStoryType = storyType
         resetPlayer(false)

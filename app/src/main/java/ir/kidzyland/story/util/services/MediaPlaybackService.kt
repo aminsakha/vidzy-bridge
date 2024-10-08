@@ -197,7 +197,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 player: Player,
                 command: String,
                 extras: Bundle?,
-                cb: ResultReceiver?
+                cb: ResultReceiver?,
             ): Boolean {
                 TODO("Not yet implemented")
                 Logger.d("BACK_PLAY", "onCommand is called ")
@@ -215,7 +215,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             override fun onPrepareFromMediaId(
                 mediaId: String,
                 playWhenReady: Boolean,
-                extras: Bundle?
+                extras: Bundle?,
             ) {
                 // Implement the logic to prepare the player from a media ID
                 serviceScope.launch {
@@ -257,7 +257,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             override fun onPrepareFromSearch(
                 query: String,
                 playWhenReady: Boolean,
-                extras: Bundle?
+                extras: Bundle?,
             ) {
                 // This method is not used in this example
             }
@@ -305,7 +305,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     override fun onGetRoot(
         clientPackageName: String,
         clientUid: Int,
-        rootHints: Bundle?
+        rootHints: Bundle?,
     ): BrowserRoot {
         Logger.d("BACK_PLAY", "onGetRoot is called ")
 
@@ -314,7 +314,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onLoadChildren(
         parentId: String,
-        result: Result<MutableList<MediaBrowserCompat.MediaItem>>
+        result: Result<MutableList<MediaBrowserCompat.MediaItem>>,
     ) {
         Logger.d("BACK_PLAY", "onLoadChildren is called ")
         result.sendResult(null)
@@ -325,7 +325,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         override fun onNotificationPosted(
             notificationId: Int,
             notification: Notification,
-            ongoing: Boolean
+            ongoing: Boolean,
         ) {
             if (ongoing && !isForegroundService) {
                 ContextCompat.startForegroundService(
@@ -352,7 +352,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             Logger.d(TAG, "playbackState:  $playbackState")
             when (playbackState) {
                 Player.STATE_BUFFERING,
-                Player.STATE_READY -> {
+                Player.STATE_READY,
+                -> {
                     Log.d("PLAYS_TATE", "STATE_READY STATE_BUFFERING")
                     buildCustomMetadata(IS_LOADING_TRUE)
 
@@ -667,7 +668,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                         getSuggestedStories(entityId.toInt())
                     }
                     sendStoryRegisterDurationEvent()
-//                    storyIsLoading.value = false
                     Log.d("HLS", result.data.toString())
 
                     result.data.let { hlsItem ->
@@ -687,7 +687,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-//                    storyIsLoading.value = false
                     registerStoryErrorEvent(entityId, storyName)
 
                     Log.d("HLS", result.error.toString())
@@ -725,7 +724,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
-                        Log.d("NEXTSTORY", "${MainViewModel.nextStoryModel!!.persianName}")
+                        Log.d("NEXTSTORY", " set Next Story === ${MainViewModel.nextStoryModel!!.persianName}")
                         getNextStoryCounter = 3
                     }
                 }
