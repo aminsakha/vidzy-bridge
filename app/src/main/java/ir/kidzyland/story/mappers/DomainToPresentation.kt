@@ -40,10 +40,10 @@ fun User.toPresentation(): UserModel {
  * Guest can play
  */
 
-internal fun GuestCredit.toPresentation():GuestCreditModel {
+internal fun GuestCredit.toPresentation(): GuestCreditModel {
     return GuestCreditModel(
         canPlay = canPlay,
-        remainingCount = remainingCount
+        listenedCount = listenedCount
     )
 }
 

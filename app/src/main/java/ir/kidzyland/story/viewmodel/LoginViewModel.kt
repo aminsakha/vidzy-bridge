@@ -390,9 +390,9 @@ class LoginViewModel @Inject constructor(
                 androidId
             )) {
                 is Result.Success -> {
-                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount) > 0)
+                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount) > 0)
                         freePlayRemainingCount.value =
-                            profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.remainingCount
+                            profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount
                     else
                         freePlayRemainingCount.value = 0
 

@@ -136,7 +136,7 @@ internal fun ProfileResponse.toDomain(accessToken: String): User {
 internal fun GuestCreditResponse.toDomain(): GuestCredit {
     return GuestCredit(
         canPlay = canPlay,
-        remainingCount = listenCount
+        listenedCount = listenCount
     )
 }
 
