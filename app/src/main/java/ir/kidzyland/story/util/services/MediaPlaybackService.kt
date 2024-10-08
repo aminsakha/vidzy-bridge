@@ -663,7 +663,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
             when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
-                    getSuggestedStories(entityId.toInt())
+                    if (profileRepositoryUseCase.isLoggedIn()) {
+                        getSuggestedStories(entityId.toInt())
+                    }
                     sendStoryRegisterDurationEvent()
 //                    storyIsLoading.value = false
                     Log.d("HLS", result.data.toString())
