@@ -339,6 +339,11 @@ class SingleStoryActivity : BaseActivity() {
                 if (!viewModel.isLoading()) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        val isServiceRunning = applicationContext.isMyServiceRunning(
+                            DownloadForegroundService::class.java
+                        )
+                        viewModel.downloadStory(isServiceRunning)
                     }
                 }
             }
@@ -1077,7 +1082,7 @@ class SingleStoryActivity : BaseActivity() {
                     } else {
 
                         // calculate rating dialog show time
-//                        if (viewModel.story.value?.isRated == false)
+                        if (viewModel.isLoggedIn() && viewModel.story.value?.isRated == false)
                             viewModel.storyDuration.value?.let {
                                 if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
                                     showRatingDialog()

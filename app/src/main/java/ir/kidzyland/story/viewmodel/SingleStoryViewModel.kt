@@ -103,8 +103,10 @@ class SingleStoryViewModel @Inject constructor(
     fun isDownloadReady(): Boolean = showDownloadIcon.value == true
 
     private fun isStoryDownloaded() {
-        viewModelScope.launch(Dispatchers.IO) {
-            showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+        if (profileRepositoryUseCase.isLoggedIn()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+            }
         }
     }
 
