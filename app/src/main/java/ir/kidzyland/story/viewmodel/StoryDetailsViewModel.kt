@@ -140,18 +140,26 @@ class StoryDetailsViewModel @Inject constructor(
     /*
     Rate report
      */
+    private var canOneMoreTryForGetRating = true
     fun getStoryRateById(id: Long) {
         viewModelScope.launch {
-            when (val result =
-                storyRepositoryUseCase.getRateStoryReport(id)
+            when (
+                val result =
+                    storyRepositoryUseCase.getRateStoryReport(id)
             ) {
                 is Result.Success -> {
-                    storyRate.value =result.data.averageRating
-                    totalStoryRate.value =result.data.totalRatings
+                    storyRate.value = result.data.averageRating
+                    totalStoryRate.value = result.data.totalRatings
+                    canOneMoreTryForGetRating = true
                 }
 
                 is Result.Error -> {
-
+                    if (canOneMoreTryForGetRating) {
+                        story.value?.entityId.let {
+                            getStoryRateById(story.value!!.entityId)
+                        }
+                        canOneMoreTryForGetRating = false
+                    }
                 }
             }
         }
