@@ -401,3 +401,28 @@ internal fun UserSetting.toData(): SettingItem {
         password
     )
 }
+
+
+/**
+ * Comment
+ */
+
+internal fun CommentResponse.toDomain(): Comment {
+    return Comment(
+        id,
+        text,
+        timestamp,
+        confirmed,
+        numOfLikes,
+        numOfComments,
+        numOfDislikes,
+        liked,
+        disliked,
+        user = user.toDomain()
+    )
+}
+
+
+internal fun UserCommentResponse.toDomain(): UserComment {
+    return UserComment(id, ssoId, name, profileImage)
+}

@@ -1,0 +1,155 @@
+package ir.vidzy.app.viewmodel
+
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.CommentModel
+import ir.vidzy.app.util.extension.toEvent
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.view.activity.SerialActivity.Companion.SHOW_COMMENTS_ITEM_COUNTS
+import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.CommentRepositoryUseCase
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class CommentViewModel @Inject constructor(
+    private val commentRepositoryUseCase: CommentRepositoryUseCase,
+    private val eventManager: EventManager
+) : BaseViewModel() {
+
+
+    val comments: MutableLiveData<MutableList<CommentModel>> = MutableLiveData()
+
+    var page: Int = 1
+    var hasMoreComments = true
+    var isShortCommentState = true
+    var pageSize = 10
+
+    val updatedCommentModel: MutableLiveData<CommentModel> = MutableLiveData()
+
+    init {
+        hasMoreComments = true
+    }
+
+    fun isFirstPage(): Boolean = page == 1
+
+    /**
+     * Comments
+     */
+
+    fun getAllComments(entityId: Long) {
+
+        if (!hasMoreComments)
+            return
+
+        viewModelScope.launch {
+            when (val result = commentRepositoryUseCase.getAllComments(entityId, page, pageSize)) {
+                is Result.Success -> {
+                    Logger.d("getAllComments", "comments size is : ${result.data.size}")
+                    val commentsList = result.data
+
+                    if (!commentsList.isNullOrEmpty()) {
+
+                        if (commentsList.size < pageSize)
+                            hasMoreComments = false
+                        page = page + 1
+                        comments.value =
+                            commentsList.map { item -> item.toPresentation() }.toMutableList()
+                    } else {
+                        hasMoreComments = false
+
+                    }
+                }
+
+                else -> {
+
+                }
+            }
+        }
+    }
+
+    fun comment(entityId: Long, postId: Long, description: String) {
+        startLoading()
+        viewModelScope.launch {
+            when (val result = commentRepositoryUseCase.comment(entityId, postId, description)
+                .also { stopLoading() }) {
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(text = result.data)
+                }
+
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                }
+            }
+        }
+    }
+
+    fun disLikeOrRemoveDisLikeComment(comment: CommentModel) {
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                if (comment.liked) commentRepositoryUseCase.removeDisLikeComment(commentId = comment.id) else commentRepositoryUseCase.disLikeComment(
+                    commentId = comment.id
+                )) {
+
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(text = result.data)
+                    val disliked = !comment.disliked
+                    comment.numOfDislikes =
+                        if (disliked) comment.numOfDislikes + 1 else comment.numOfDislikes - 1
+                    comment.disliked = disliked
+                    updatedCommentModel.value = comment
+                    stopLoading()
+                }
+
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                    stopLoading()
+                }
+
+                else -> {}
+            }
+        }
+    }
+
+
+    fun likeOrRemoveLikeComment(comment: CommentModel) {
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                if (comment.liked) commentRepositoryUseCase.removeLikeComment(commentId = comment.id) else commentRepositoryUseCase.likeComment(
+                    commentId = comment.id
+                )) {
+
+                is Result.Success -> {
+                    messageEvent.value = MessageEvent(text = result.data)
+                    val liked = !comment.liked
+                    comment.numOfLikes =
+                        if (liked) comment.numOfLikes + 1 else comment.numOfLikes - 1
+                    comment.liked = liked
+                    updatedCommentModel.value = comment
+                    stopLoading()
+                }
+
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                    stopLoading()
+                }
+            }
+        }
+    }
+
+
+    /**
+     * send firebase events
+     */
+
+
+}
+

@@ -166,6 +166,12 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideCommentApiService(retrofit: Retrofit): CommentApiService {
+        return retrofit.create(CommentApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideRateApiService(retrofit: Retrofit): RateApiService {
         return retrofit.create(RateApiService::class.java)
     }

@@ -277,4 +277,9 @@
     <!--timer-->
     <dimen name="single_bg_timer_width">45dp</dimen>
 
+
+    <!--comment-->
+    <dimen name="comment_user_avatar_width">35dp</dimen>
+
+
 </resources>

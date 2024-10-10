@@ -13,6 +13,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.delay
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class SerialViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -33,6 +35,10 @@ class SerialViewModel @Inject constructor(
 
 
     fun isDataLoaded() = !seasons.value.isNullOrEmpty()
+
+    fun getSerialId() = this.serialId
+
+    fun getEntityId() = serial.value?.entityId
 
     init {
         seasons.value = arrayListOf()
@@ -94,6 +100,12 @@ class SerialViewModel @Inject constructor(
         }
     }
 
+
+    fun isLoggedIn(): Boolean {
+        return profileRepositoryUseCase.isLoggedIn()
+    }
+
+
     /**
      * send firebase events
      */
@@ -109,7 +121,7 @@ class SerialViewModel @Inject constructor(
         eventManager.clickOnSeasonDetail(name)
     }
 
-    fun autoPlayTeaser(name: String){
+    fun autoPlayTeaser(name: String) {
         eventManager.autoPlayTeaser(name)
     }
 

@@ -13,6 +13,8 @@ import android.provider.Settings
 import android.util.Log
 import android.util.TypedValue
 import android.view.KeyEvent
+import android.view.View
+import android.view.View.OnFocusChangeListener
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -27,6 +29,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
+import ir.vidzy.app.model.CommentModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
@@ -48,9 +51,11 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.adapter.CommentAdapter
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.CommentViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
@@ -95,6 +100,7 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private val viewModel: SingleVideoViewModel by viewModels()
+    private val commentViewmodel: CommentViewModel by viewModels()
 
 
     var fetch: Fetch? = null
@@ -180,6 +186,41 @@ class SingleVideoActivity : BaseActivity() {
             TypedValue.COMPLEX_UNIT_PX,
             resources.getDimension(R.dimen.text_size_normal)
         )
+
+        initCommentList()
+
+        binding.moreCommentsTextView.setVidzyClickListener {
+            viewModel.getVideoEntityId().let {
+                commentViewmodel.getAllComments(it)
+            }
+        }
+
+        binding.writeCommentEditText.setOnFocusChangeListener(object : OnFocusChangeListener {
+            override fun onFocusChange(p0: View?, hasFocus: Boolean) {
+                if (hasFocus) {
+                    if (!viewModel.isLoggedIn()) {
+                        binding.writeCommentEditText.clearFocus()
+                        DialogManager.showMustLoginDialog(
+                            this@SingleVideoActivity,
+                            onLoginAction = {
+                                showLoginActivity(false)
+                            },
+                            onCloseAction = {})
+                    }
+                }
+            }
+        })
+
+        binding.sendIcon.setVidzyClickListener {
+            if (!binding.writeCommentEditText.text.isNullOrBlank())
+                viewModel.apply {
+                    commentViewmodel.comment(
+                        entityId = getVideoEntityId(),
+                        getVideoPostId(),
+                        binding.writeCommentEditText.text.toString()
+                    )
+                }
+        }
 
         binding.playVideoButton.setVidzyClickListener {
             viewModel.sendClickOnPlayButtonEvent()
@@ -362,6 +403,10 @@ class SingleVideoActivity : BaseActivity() {
             setFavState()
             binding.videoTitle.unFade()
 
+            // get Comments
+            if (viewModel.isMovie())
+                commentViewmodel.getAllComments(it.entityId)
+
         }
 
 
@@ -375,6 +420,22 @@ class SingleVideoActivity : BaseActivity() {
         } else {
             binding.btnFav.setIcon(R.drawable.ic_not_like)
         }
+    }
+
+    private fun initCommentList() {
+        if (viewModel.isMovie()) {
+            val layoutManager = LinearLayoutManager(this)
+            layoutManager.isAutoMeasureEnabled = true
+            binding.commentsList.layoutManager = layoutManager
+            binding.commentsList.itemAnimator = DefaultItemAnimator()
+            binding.commentsList.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
+            }, onDisLikeClicked = { comment ->
+                commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
+            }, onLikeClicked = { comment ->
+                commentViewmodel.likeOrRemoveLikeComment(comment.copy())
+            })
+        } else
+            binding.commentHolder.gone()
     }
 
 
@@ -412,7 +473,6 @@ class SingleVideoActivity : BaseActivity() {
                 binding.usageTimerLockView.root.gone()
             }
         }
-
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
             viewModel.apply { setVideo(videoModel) }
@@ -512,6 +572,43 @@ class SingleVideoActivity : BaseActivity() {
                 })
         }
 
+        commentViewmodel.updatedCommentModel.observe(this) {
+            updateComment(it)
+        }
+
+        commentViewmodel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+        commentViewmodel.messageEvent.observe(this) {
+            binding.writeCommentEditText.setText("")
+            it.showToast(this)
+        }
+
+        commentViewmodel.errorEvent.observe(this) {
+            it.showToast(this)
+        }
+
+        commentViewmodel.comments.observe(this) { comments ->
+
+            if (commentViewmodel.hasMoreComments)
+                binding.moreCommentsViews.show()
+            else {
+                binding.moreCommentsViews.gone()
+            }
+            if (!comments.isNullOrEmpty()) {
+
+                binding.commentsList.adapter?.let {
+                    (it as CommentAdapter).updateList(comments)
+                }
+
+
+            }
+        }
 
         /*                viewModel.needWatchingPremiumService.observe(this) {
                             if (it) {
@@ -646,6 +743,25 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
+    fun updateComment(commentModel: CommentModel) {
+        val currentList =
+            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+        val copyList = ArrayList(currentList.map { it.copy() })
+
+        val newList = copyList.map {
+            if (it.id == commentModel.id) {
+                commentModel.apply {
+                    it.numOfLikes = numOfLikes
+                    it.numOfDislikes = numOfDislikes
+                    it.liked = liked
+                    it.disliked = disliked
+                }
+            } else {
+                it
+            }
+        }.toList()
+        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+    }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

@@ -92,10 +92,15 @@ class SingleVideoViewModel @Inject constructor(
         enterSinglePage()
     }
 
+    fun getVideoEntityId(): Long = videoModel.entityId
+
+    fun getVideoPostId(): Long = videoModel.postId
 
     fun getVideoTitle(): String = videoModel.title
 
     fun getVideoImage(): String? = videoModel.image
+
+    fun isMovie(): Boolean = videoModel.isFilm()
 
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
