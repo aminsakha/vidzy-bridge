@@ -14,7 +14,6 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class NeedLoginDialog : BaseDialog() {
 
     private var message: String? = null
-    private var tittle: String? = null
     private lateinit var onCancelDialog: () -> Unit
     private lateinit var onAction: () -> Unit
 
@@ -22,14 +21,12 @@ class NeedLoginDialog : BaseDialog() {
 
     fun setValues(
         message: String,
-        tittle: String,
         onCancel: () -> Unit,
         onAction: () -> Unit,
     ): NeedLoginDialog {
         this.message = message
         this.onCancelDialog = onCancel
         this.onAction = onAction
-        this.tittle = tittle
         return this
     }
 
@@ -54,6 +51,10 @@ class NeedLoginDialog : BaseDialog() {
                 Logger.e(e)
             }
         }, 500)
+
+        message?.let {
+            binding.dialogDescription.text = this.message
+        }
 
         //click listeners
         binding.btnAction.setVidzyClickListener {

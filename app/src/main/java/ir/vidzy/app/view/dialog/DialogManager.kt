@@ -6,7 +6,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.SubscriptionModel
-import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 object DialogManager {
@@ -245,11 +244,12 @@ object DialogManager {
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,
-        onCloseAction: () -> Unit
+        onCloseAction: () -> Unit,
+        description: String,
     ) {
         showDialogFragment(
             context,
-            NeedLoginDialog().setValues("", "", onCloseAction, onLoginAction), ""
+            NeedLoginDialog().setValues(description, onCloseAction, onLoginAction), "NeedLoginDialog"
 
         )
 

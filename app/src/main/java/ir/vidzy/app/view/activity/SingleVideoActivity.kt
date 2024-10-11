@@ -205,7 +205,9 @@ class SingleVideoActivity : BaseActivity() {
                             onLoginAction = {
                                 showLoginActivity(false)
                             },
-                            onCloseAction = {})
+                            onCloseAction = {},
+                            description = resources.getString(R.string.layout_must_login_comment)
+                        )
                     }
                 }
             }
@@ -234,7 +236,7 @@ class SingleVideoActivity : BaseActivity() {
                     showLoginActivity(false)
                 }, onCloseAction = {
 
-                })
+                }, description = resources.getString(R.string.layout_must_login_watch))
             }
         }
 

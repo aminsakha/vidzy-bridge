@@ -361,6 +361,8 @@
 
     <!--login layout-->
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
+    <string name="layout_must_login_comment">برای نظر دادن وارد بشو!</string>
+    <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
 
