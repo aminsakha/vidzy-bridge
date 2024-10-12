@@ -55,7 +55,8 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         fun showStory(
-            context: Context, entityId: Long,
+            context: Context,
+            entityId: Long,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
@@ -63,7 +64,6 @@ class StoryDetailsActivity : BaseActivity() {
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             context.startActivity(intent)
         }
-
     }
 
     private var btnPlayStoryClicked = false
@@ -86,7 +86,9 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-
+        viewModel.story.value?.let {
+            viewModel.getStoryRateById(viewModel.story.value!!.entityId)
+        }
         viewModel.sendScreenViewEvent(activityName())
     }
 
@@ -98,9 +100,7 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-
     private fun initObservers() {
-
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgDetails.setImageResource(R.drawable.bg_story_details_night)
@@ -183,25 +183,29 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.storyRate.observe(this) { rate ->
             binding.ratingbar.rating = rate
             val title =
-                if (rate == 0f)
+                if (rate == 0f) {
                     getString(
                         rating_title
                     )
-                else getString(
-                    R.string.rating_title
-                ) + "  $rate"
+                } else {
+                    getString(
+                        rating_title
+                    ) + "  $rate"
+                }
             binding.rateTitle.text = title
         }
 
         viewModel.totalStoryRate.observe(this) { totalStoryRate ->
             val title =
-                if (totalStoryRate == 0)
+                if (totalStoryRate == 0) {
                     getString(
                         R.string.rating_user_count_zero
                     )
-                else "  $totalStoryRate  " + getString(
-                    R.string.rating_user_count
-                )
+                } else {
+                    "  $totalStoryRate  " + getString(
+                        R.string.rating_user_count
+                    )
+                }
 
             binding.rateUserCount.text = title
         }
@@ -220,10 +224,11 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun changeFavBtnUi(isFav: Boolean) {
-        if (isFav)
+        if (isFav) {
             binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
-        else
+        } else {
             binding.btnFavStory.setIcon(R.drawable.ic_fav)
+        }
     }
 
     private fun initView() {
@@ -237,7 +242,6 @@ class StoryDetailsActivity : BaseActivity() {
             viewModel.story.value?.author
 
             btnPlayStory.setStoryClickListener {
-
                 if (!btnPlayStoryClicked) {
                     btnPlayStoryClicked = true
 
@@ -277,24 +281,21 @@ class StoryDetailsActivity : BaseActivity() {
                 }
             }
 
-
             btnShareStory.setStoryClickListener {
                 viewModel.sendClickOnShare()
                 sharePost(
                     getString(
                         R.string.story_share_description,
                         viewModel.story.value?.persianName
-                    )
-                            + "\r\n"
-                            + shareUrl()
+                    ) +
+                        "\r\n" +
+                        shareUrl()
                 )
             }
-
         }
     }
 
     private fun showInternetError() {
-
         binding.storyDetailsNoData.setData(
             if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
@@ -347,16 +348,16 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun shareUrl(): String {
         val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
-        return if (BuildConfig.DEBUG)
+        return if (BuildConfig.DEBUG) {
             getString(
                 R.string.story_deep_link_url_debug,
                 marketUrl
             ) + viewModel.story.value?.entityId
-        else
+        } else {
             getString(
                 R.string.story_deep_link_url,
                 marketUrl
             ) + viewModel.story.value?.entityId
+        }
     }
-
 }

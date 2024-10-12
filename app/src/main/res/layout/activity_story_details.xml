@@ -83,7 +83,7 @@
         android:layout_marginBottom="@dimen/text_size_normal"
         android:numStars="5"
         android:stepSize="0.5"
-        android:rating="4"
+        android:rating="0"
         android:progressTint="@color/rating_progress_color"
         app:layout_constraintEnd_toEndOf="@id/rateTitle"
         app:layout_constraintBottom_toTopOf="@+id/btnFavStory"/>
