@@ -60,6 +60,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_UNKNOWN_ERROR
+import ir.kidzyland.story.view.utils.extension.millisToTimeString
 import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -248,6 +249,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             )
 
                             duration = storyPlayer.duration
+                            Log.d("DURATION_S", "DURATION is set  onPrepareFromMediaId  ${storyPlayer.duration.millisToTimeString()}")
                             mediaSession.setMetadata(metadataBuilder.build())
                         }
                     }
@@ -384,6 +386,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                                 )
 
                                 mediaSession.setMetadata(metadataBuilder.build())
+                                Log.d("DURATION_S", "DURATION is set  onPlayerStateChanged  ${storyPlayer.duration.millisToTimeString()}")
+
                                 sendStoryPreparationDurationEvent()
                             }
                         }

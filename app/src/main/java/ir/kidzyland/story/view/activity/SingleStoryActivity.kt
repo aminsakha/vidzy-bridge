@@ -1056,29 +1056,23 @@ class SingleStoryActivity : BaseActivity() {
                         "mediaController.playbackState: ${mediaController.playbackState} "
                     )
 
-                    if (!durationIsSet) {
-                        Log.d("PLAYS_TATE", "duration: $durationIsSet ")
-
-                        mediaController.metadata?.let {
-                            it.getLong(
-                                MediaMetadataCompat.METADATA_KEY_DURATION
-                            ).let { duration ->
-                                Log.d("PLAYS_TATE", "duration: $duration ")
-
-                                if (duration > 0) {
-                                    binding.exoDuration.text = duration.millisToTimeString()
-                                    binding.exoProgress.setDuration(duration)
-                                    viewModel.storyDuration.value = duration
-                                    durationIsSet = true
-                                    if (viewModel.slideIsLoading.value != true)
-                                        viewModel.storyIsLoading.value = false
-                                    initializeSliderItemsStartTimes(duration)
-                                }
+                    mediaController.metadata?.let {
+                        it.getLong(
+                            MediaMetadataCompat.METADATA_KEY_DURATION
+                        ).let { duration ->
+                            if (duration > 0 && duration != viewModel.storyDuration.value) {
+                                binding.exoDuration.text = duration.millisToTimeString()
+                                binding.exoProgress.setDuration(duration)
+                                viewModel.storyDuration.value = duration
+                                durationIsSet = true
+                                if (viewModel.slideIsLoading.value != true)
+                                    viewModel.storyIsLoading.value = false
+                                initializeSliderItemsStartTimes(duration)
                             }
                         }
+                    }
 
-                    } else {
-
+                    if (durationIsSet) {
                         // calculate rating dialog show time
                         if (viewModel.isLoggedIn() && viewModel.story.value?.isRated == false)
                             viewModel.storyDuration.value?.let {
@@ -1331,6 +1325,7 @@ class SingleStoryActivity : BaseActivity() {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
+                    reset()
                     MainViewModel.nextStoryModel?.let {
                         viewModel.story.value = MainViewModel.nextStoryModel
                         viewModel.dialogRatingShowed = false
