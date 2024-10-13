@@ -238,7 +238,6 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
-                    viewModel.clickOnPremiumIconHomePage()
                     showFragment(DownloadVideoFragment())
                 }
             }

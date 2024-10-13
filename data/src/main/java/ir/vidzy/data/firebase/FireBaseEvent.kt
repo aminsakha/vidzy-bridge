@@ -662,6 +662,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnPremiumIconHomePage() {
+        ir.kidzy.logger.Logger.d("Events", "click_on_premium_icon_home_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PREMIUM_ICON_HOME_PAGE)
     }
 

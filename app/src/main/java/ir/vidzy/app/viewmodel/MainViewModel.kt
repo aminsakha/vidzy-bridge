@@ -368,9 +368,6 @@ class MainViewModel @Inject constructor(
      * Firebase send events methods
      */
 
-    fun clickOnPremiumIconHomePage() {
-        eventManager.clickOnPremiumIconHomePage()
-    }
 
     fun clickOnDownloadIconHomePage() {
         eventManager.clickOnDownloadIconHomePage()
