@@ -71,5 +71,7 @@ class BuySubscription @Inject constructor(
         return MutableLiveData(null)
     }
 
+    override fun dispose() {}
+
 
 }

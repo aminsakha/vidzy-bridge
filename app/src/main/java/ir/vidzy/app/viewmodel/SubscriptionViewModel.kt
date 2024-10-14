@@ -50,7 +50,6 @@ class SubscriptionViewModel @Inject constructor(
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
-
     var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
     var redirectUrl: String? = null
@@ -83,7 +82,6 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-
     fun showSetVoucherState(
         productId: String?,
         context: Context?,
@@ -96,7 +94,6 @@ class SubscriptionViewModel @Inject constructor(
         }
 
     }
-
 
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
@@ -572,5 +569,9 @@ class SubscriptionViewModel @Inject constructor(
         eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
     }
 
+    override fun onCleared() {
+        buySubscription.dispose()
+        super.onCleared()
+    }
 
 }
