@@ -136,7 +136,11 @@ class SubscriptionActivity : BaseActivity() {
             viewModel.initialSelectedSubscription,
             onItemSelected = { plan ->
                 if (!viewModel.isUserLogIn()) {
-                    showLoginActivity(showToast = true, finishLastActivity = false)
+                    showLoginActivity(
+                        showToast = true,
+                        activity = this@SubscriptionActivity,
+                        finishLastActivity = true
+                    )
                     return@SubscriptionsAdapter
                 }
 
