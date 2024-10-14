@@ -38,6 +38,11 @@ class SplashActivity : BaseActivity() {
         viewModel.resetUpdateCheckFlag()
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(this::class.simpleName)
+    }
+
     override fun onStop() {
         super.onStop()
     }
