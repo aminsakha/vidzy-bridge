@@ -13,7 +13,6 @@ import android.text.TextWatcher
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.renderscript.Allocation
 import androidx.renderscript.Element
 import androidx.renderscript.RenderScript
@@ -179,6 +178,14 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initView() {
+
+        if (viewModel.hasSubscription()) {
+            DialogManager.showHasSubDialog(this, onDismissClicked = {
+                finish()
+            })
+            viewModel.getLastActiveSubscriptionOfUserRemainedTime()
+        }
+
 
         binding.btnBack.setVidzyClickListener {
             onBackPressed()

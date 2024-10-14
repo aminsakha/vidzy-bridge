@@ -6,7 +6,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.SubscriptionModel
-import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 object DialogManager {
@@ -84,7 +83,12 @@ object DialogManager {
         context?.let {
             showDialogFragment(
                 context,
-                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss,onEndPromotionBanner),
+                PromotionDialog().setValues(
+                    promotionModel,
+                    onOpenLink,
+                    onDismiss,
+                    onEndPromotionBanner
+                ),
                 "PromotionDialogFragment"
             )
         }
@@ -238,6 +242,17 @@ object DialogManager {
             context,
             LogOutDialog().setValues(onActionClick, onRemoveClick),
             "showLogOutDialog"
+        )
+    }
+
+    fun showHasSubDialog(
+        context: Context,
+        onDismissClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            HasSubscriptionDialog().setValues(onDismissClicked),
+            "HasSubscriptionDialog"
         )
     }
 
